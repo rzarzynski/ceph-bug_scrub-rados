@@ -1,0 +1,22 @@
+{
+ "search": {
+  "found": [
+   {
+    "datetime": "2021-10-19T01:05:57Z",
+    "description": "down former:\r\n--- POOLS ---\r\nPOOL                   ID  STORED  OBJECTS  USED     %USED  MAX AVAIL\r\ndevice_health_metrics   1     0 B        5      0 B      0    138 GiB\r\ntfs                     2  79 MiB       91  236 MiB   0.17     46 GiB\r\ndata                    3     0 B        0      0 B      0    138 GiB\r\n[root@lnhost116 ~]# ceph osd tree\r\nID   CLASS  WEIGHT   TYPE NAME                   STATUS  REWEIGHT  PRI-AFF\r\n-17         0.14639  root tfs\r\n-16         0.14639      rack tfs-rack_0\r\n-22         0.04880          host tfs-lnhost116\r\n  4    ssd  0.04880              osd.4               up   1.00000  1.00000\r\n-25         0.04880          host tfs-lnhost117\r\n  2    ssd  0.04880              osd.2               up   1.00000  1.00000\r\n-28         0.04880          host tfs-lnhost118\r\n  0    ssd  0.04880              osd.0               up   1.00000  1.00000\r\n\r\ndown after:\r\n--- POOLS ---\r\nPOOL                   ID  STORED  OBJECTS  USED     %USED  MAX AVAIL\r\ndevice_health_metrics   1     0 B        5      0 B      0    207 GiB\r\ntfs                     2  79 MiB       91  158 MiB   0.11     70 GiB\r\ndata                    3     0 B        0      0 B      0    138 GiB\r\n[root@lnhost116 ~]# ceph osd tree\r\nID   CLASS  WEIGHT   TYPE NAME                   STATUS  REWEIGHT  PRI-AFF\r\n-17         0.14639  root tfs\r\n-16         0.14639      rack tfs-rack_0\r\n-22         0.04880          host tfs-lnhost116\r\n  4    ssd  0.04880              osd.4               up   1.00000  1.00000\r\n-25         0.04880          host tfs-lnhost117\r\n  2    ssd  0.04880              osd.2             down   1.00000  1.00000\r\n-28         0.04880          host tfs-lnhost118\r\n  0    ssd  0.04880              osd.0               up   1.00000  1.00000\r\n\r\n\r\nThe TFS storage pool is a triple copy, and hosts the fault domain rule. I took an OSD from the TFS storage pool down, but its Max Avail increased, which was illogical.\r\n\r\n\r\n\r\n\r\n ",
+    "id": 52969,
+    "title": "Bug #52969 (Fix Under Review): use \"ceph df\" command found pool max avail increase when there are degraded objects in it "
+   }
+  ],
+  "query": "PGMap::get_rule_avail",
+  "signatures": [
+   [
+    "function",
+    "PGMap::get_rule_avail"
+   ]
+  ]
+ },
+ "seen": [],
+ "since": "2026-11-03T00:00:00Z",
+ "tags": []
+}

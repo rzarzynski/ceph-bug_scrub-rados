@@ -1,0 +1,52 @@
+{
+ "search": {
+  "found": [
+   {
+    "datetime": "2021-02-05T10:34:01Z",
+    "description": "I created the branch two days ago and haven't seen this error before:\r\n\r\n<pre>\r\n2021-02-05T09:43:02.428 INFO:tasks.workunit.client.0.smithi074.stdout:                 api_misc: 2021-02-05T09:43:02.385+0000 7fb2c183e700 10 monclient: discarding stray monitor message auth_reply(proto 2 0 (0) Success) v1\r\n2021-02-05T09:43:02.428 INFO:tasks.workunit.client.0.smithi074.stdout:                 api_misc: /home/jenkins-build/build/workspace/ceph-dev-new-build/ARCH/x86_64/AVAILABLE_ARCH/x86_64/AVAILABLE_DIST/centos8/DIST/centos8/MACHINE_SIZE/gigantic/release/17.0.0-435-g49e81916/rpm/el8/BUILD/ceph-17.0.0-435-g49e81916/src/common/config_proxy.h: In function 'void ceph::common::ConfigProxy::call_gate_close(ceph::common::ConfigProxy::md_config_obs_t*)' thread 7fb2d4732500 time 2021-02-05T09:43:02.387202+0000\r\n2021-02-05T09:43:02.429 INFO:tasks.workunit.client.0.smithi074.stdout:                 api_misc: /home/jenkins-build/build/workspace/ceph-dev-new-build/ARCH/x86_64/AVAILABLE_ARCH/x86_64/AVAILABLE_DIST/centos8/DIST/centos8/MACHINE_SIZE/gigantic/release/17.0.0-435-g49e81916/rpm/el8/BUILD/ceph-17.0.0-435-g49e81916/src/common/config_proxy.h: 71: FAILED ceph_assert(p != obs_call_gate.end())\r\n2021-02-05T09:43:02.429 INFO:tasks.workunit.client.0.smithi074.stdout:                 api_misc:  ceph version 17.0.0-435-g49e81916 (49e81916e1db40399401bf6993250bf570285966) quincy (dev)\r\n2021-02-05T09:43:02.429 INFO:tasks.workunit.client.0.smithi074.stdout:                 api_misc:  1: (ceph::__ceph_assert_fail(char const*, char const*, int, char const*)+0x158) [0x7fb2caca479a]\r\n2021-02-05T09:43:02.429 INFO:tasks.workunit.client.0.smithi074.stdout:                 api_misc:  2: /usr/lib64/ceph/libceph-common.so.2(+0x2769b4) [0x7fb2caca49b4]\r\n2021-02-05T09:43:02.430 INFO:tasks.workunit.client.0.smithi074.stdout:                 api_misc:  3: (MonClient::shutdown()+0x8eb) [0x7fb2cb035feb]\r\n2021-02-05T09:43:02.430 INFO:tasks.workunit.client.0.smithi074.stdout:                 api_misc:  4: (MonClient::get_monmap_and_config()+0x4ad) [0x7fb2cb03ac1d]\r\n2021-02-05T09:43:02.430 INFO:tasks.workunit.client.0.smithi074.stdout:                 api_misc:  5: /lib64/librados.so.2(+0xb8ef8) [0x7fb2d4235ef8]\r\n2021-02-05T09:43:02.430 INFO:tasks.workunit.client.0.smithi074.stdout:                 api_misc:  6: rados_connect()\r\n2021-02-05T09:43:02.430 INFO:tasks.workunit.client.0.smithi074.stdout:                 api_misc:  7: (LibRadosMiscConnectFailure_ConnectFailure_Test::TestBody()+0x35d) [0x561eec3dcc3d]\r\n2021-02-05T09:43:02.431 INFO:tasks.workunit.client.0.smithi074.stdout:                 api_misc:  8: (void testing::internal::HandleExceptionsInMethodIfSupported<testing::Test, void>(testing::Test*, void (testing::Test::*)(), char const*)+0x4e) [0x561eec435d4e]\r\n2021-02-05T09:43:02.431 INFO:tasks.workunit.client.0.smithi074.stdout:                 api_misc:  9: (testing::Test::Run()+0xcb) [0x561eec428d3b]\r\n2021-02-05T09:43:02.431 INFO:tasks.workunit.client.0.smithi074.stdout:                 api_misc:  10: (testing::TestInfo::Run()+0x135) [0x561eec428ea5]\r\n2021-02-05T09:43:02.431 INFO:tasks.workunit.client.0.smithi074.stdout:                 api_misc:  11: (testing::TestSuite::Run()+0xc1) [0x561eec429401]\r\n2021-02-05T09:43:02.431 INFO:tasks.workunit.client.0.smithi074.stdout:                 api_misc:  12: (testing::internal::UnitTestImpl::RunAllTests()+0x445) [0x561eec42b015]\r\n2021-02-05T09:43:02.432 INFO:tasks.workunit.client.0.smithi074.stdout:                 api_misc:  13: (bool testing::internal::HandleExceptionsInMethodIfSupported<testing::internal::UnitTestImpl, bool>(testing::internal::UnitTestImpl*, bool (testing::internal::UnitTestImpl::*)(), char const*)+0x4e) [0x561eec4362be]\r\n2021-02-05T09:43:02.432 INFO:tasks.workunit.client.0.smithi074.stdout:                 api_misc:  14: (testing::UnitTest::Run()+0xa0) [0x561eec428f70]\r\n2021-02-05T09:43:02.432 INFO:tasks.workunit.client.0.smithi074.stdout:                 api_misc:  15: main()\r\n2\r\n</pre>\r\n\r\n* https://pulpito.ceph.com/swagner-2021-02-05_09:14:24-rados:cephadm-wip-swagner4-testing-2021-02-03-1650-distro-basic-smithi/5859038\r\n* https://pulpito.ceph.com/swagner-2021-02-05_09:14:24-rados:cephadm-wip-swagner4-testing-2021-02-03-1650-distro-basic-smithi/5859039\r\n* https://pulpito.ceph.com/swagner-2021-02-05_09:14:24-rados:cephadm-wip-swagner4-testing-2021-02-03-1650-distro-basic-smithi/5859041\r\n* https://pulpito.ceph.com/swagner-2021-02-05_09:14:24-rados:cephadm-wip-swagner4-testing-2021-02-03-1650-distro-basic-smithi/5859042\r\n\r\nSee https://pulpito.ceph.com/swagner-2021-02-05_09:14:24-rados:cephadm-wip-swagner4-testing-2021-02-03-1650-distro-basic-smithi/",
+    "id": 49190,
+    "title": "Bug #49190 (Resolved): LibRadosMiscConnectFailure_ConnectFailure_Test: FAILED ceph_assert(p != obs_call_gate.end())"
+   },
+   {
+    "datetime": "2019-08-20T16:07:47Z",
+    "description": "Since Nautilus, our python based management tools keep crashing. By examining GDB backtraces we think there might be some locking issue. I'm attaching simple reproducer scripts, multithreaded one crashes within seconds, single threaded within minutes. Backtrace attached as well.",
+    "id": 41354,
+    "title": "Bug #41354 (Resolved): RBD image manipulation using python API crashing since Nautilus"
+   }
+  ],
+  "query": "obs_call_gate.end()",
+  "signatures": [
+   [
+    "assert",
+    "p != obs_call_gate.end()"
+   ],
+   [
+    "script",
+    "qa/workunits/rbd/test_librbd_python.sh"
+   ],
+   [
+    "function",
+    "ConfigProxy::call_gate_leave"
+   ],
+   [
+    "function",
+    "ConfigProxy::md_config_obs_t"
+   ],
+   [
+    "function",
+    "FunctionContext::finish"
+   ],
+   [
+    "function",
+    "Context::complete"
+   ],
+   [
+    "function",
+    "Finisher::finisher_thread_entry"
+   ]
+  ]
+ },
+ "seen": [],
+ "since": "2026-11-03T00:00:00Z",
+ "tags": []
+}

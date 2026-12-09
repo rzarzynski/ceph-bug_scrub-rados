@@ -1,0 +1,50 @@
+{
+ "search": {
+  "found": [
+   {
+    "datetime": "2019-11-27T12:14:11Z",
+    "description": "when we want to use cpu lcores more than 64 to run DPDK, we set the DPDK coremask such as \"oXf0000000000000000\" in the ceph.conf.\r\n\r\nThe \"stoll\" function used by \"dpdk::eal:init\" in src/msg/async/dpdk/dpdk_rte.cc will occur out of range error, because the \"stoll\" is designed for 64 bits.\r\n\r\nThis error maybe also occur in spdk, where the \"stoll\" be used by \"NVMEManager::try_get\" in src/os/bluestore/NVMEDevice.cc.\r\n\r\nHere is the log printed by ceph_perf_msgr_server:\r\n\r\n<pre><code class=\"c\">\r\n[root@ceph2 ~]# CEPH_CONF=/root/ceph.conf /usr/bin/ceph_perf_msgr_server 172.19.20.180:7000 1 10\r\n This tool won't handle connection error alike things,\r\nplease ensure the proper network environment to test.\r\n Or ctrl+c when meeting error and restart tests\r\n using ms-public-type async+dpdk\r\n       bind ip:port 172.19.20.180:7000\r\n       worker threads 1\r\n       thinktime(us) 10\r\nterminate called after throwing an instance of 'std::out_of_range'\r\n  what():  stoull\r\n*** Caught signal (Aborted) **\r\n in thread 7fc105d24d40 thread_name:ceph_perf_msgr_\r\n ceph version 15.0.0-4716-gae4d6f4901 (ae4d6f49016ec331c88734f7210c0eec36e6168e) octopus (dev)\r\n 1: (()+0xf5d0) [0x7fc1059215d0]\r\n 2: (gsignal()+0x37) [0x7fc0f9403207]\r\n 3: (abort()+0x148) [0x7fc0f94048f8]\r\n 4: (__gnu_cxx::__verbose_terminate_handler()+0x165) [0x7fc0f9d127d5]\r\n 5: (()+0x5e746) [0x7fc0f9d10746]\r\n 6: (()+0x5e773) [0x7fc0f9d10773]\r\n 7: (()+0x5e993) [0x7fc0f9d10993]\r\n 8: (std::__throw_out_of_range(char const*)+0x77) [0x7fc0f9d65857]\r\n 9: (dpdk::eal::init(CephContext*)+0x289) [0x7fc0fb961869]\r\n 10: (DPDKStack::spawn_worker(unsigned int, std::function<void ()>&&)+0xa1) [0x7fc0fb931521]\r\n 11: (NetworkStack::start()+0xb5) [0x7fc0fb696d25]\r\n 12: (AsyncMessenger::AsyncMessenger(CephContext*, entity_name_t, std::string const&, std::string, unsigned long)+0x904) [0x7fc0fb64c104]\r\n 13: (Messenger::create(CephContext*, std::string const&, entity_name_t, std::string, unsigned long, unsigned long)+0xd1) [0x7fc0fb6353b1]\r\n 14: (MessengerServer::MessengerServer(std::string const&, std::string const&, int, int)+0x298) [0x559a804b6b38]\r\n 15: (main()+0x2eb) [0x559a804ae06b]\r\n 16: (__libc_start_main()+0xf5) [0x7fc0f93ef3d5]\r\n 17: (()+0x11350) [0x559a804ae350]\r\n2019-11-27T15:35:25.454+0800 7fc105d24d40 -1 *** Caught signal (Aborted) **\r\n\r\n</code></pre>\r\n",
+    "id": 43044,
+    "title": "Bug #43044 (Resolved): parse dpdk coremask occur out of range while using stoull"
+   }
+  ],
+  "query": "dpdk::eal::init DPDKStack::spawn_worker",
+  "signatures": [
+   [
+    "function",
+    "dpdk::eal::init"
+   ],
+   [
+    "function",
+    "DPDKStack::spawn_worker"
+   ],
+   [
+    "function",
+    "NetworkStack::start"
+   ],
+   [
+    "function",
+    "AsyncMessenger::AsyncMessenger"
+   ],
+   [
+    "function",
+    "Messenger::create"
+   ],
+   [
+    "function",
+    "Messenger::create_client_messenger"
+   ],
+   [
+    "function",
+    "MonClient::get_monmap_and_config"
+   ],
+   [
+    "function",
+    "eal::mem_size"
+   ]
+  ]
+ },
+ "seen": [],
+ "since": "2026-11-03T00:00:00Z",
+ "tags": []
+}

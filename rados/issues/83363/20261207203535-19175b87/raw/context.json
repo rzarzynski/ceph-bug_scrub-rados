@@ -1,0 +1,30 @@
+{
+ "search": {
+  "found": [
+   {
+    "datetime": "2026-08-21T11:32:51Z",
+    "description": "The FastEC changes introduced in tentacle have a bug in proc_master_log which merges the definitive log into the primary's log during peering where it creates an iterator that points to the end sentinel of olog and then de-references it which is not allowed. The code was meant to be looking at the last entry in olog.\r\n\r\nThis bug only affects FastEC. It is very rare for olog not to be empty because EC chooses the definitive log as the the shard which is furthest behind, and normally GetLog::GetLog only requests log entries that are ahead of the Primary - which will result in olog being empty. There is however an exception in GetLog::GetLog when there is a backfilling shard and the definitive log has entries which could be used to perform recovery instead of a backfill. \r\n\r\n<pre>\r\n@@ -3467,25 +3467,28 @@ void PeeringState::proc_master_log(\r\n       // of p->version. So long as there are no entries in olog between\r\n       // p->version and olog.head we can still try to wind forward\r\n       // partially written entries\r\n       auto op = olog.log.end();                     <<< NOTE op iterator initialized to end sentinel\r\n       if (op == olog.log.begin()) {                 <<< THIS IS THE NORMAL PATH\r\n         // Other log is emtpy\r\n         if (p->version <= olog.head) {\r\n           consider_adjusting_pwlc(p->version);\r\n           ++p;\r\n         } else {\r\n           consider_adjusting_pwlc(pg_log.get_tail());\r\n         }\r\n       } else if (op->version == p->version) {       <<< BUG\r\n         // Normal case - both logs have this entry\r\n         consider_adjusting_pwlc(p->version);\r\n         ++p;\r\n       } else if (op->version < p->version) {        <<< BUG\r\n         // Last entry in other log is before this entry\r\n         consider_adjusting_pwlc(pg_log.get_tail());\r\n       } else {\r\n         // Other log is ahead of the primary log - give up\r\n         p = pg_log.get_log().log.end();\r\n       }\r\n</pre>",
+    "id": 79706,
+    "title": "Bug #79706 (Backporting): osd/PeeringState: fix proc_master_log divergence check vs olog.head"
+   }
+  ],
+  "query": "ps->info.last_update pwlc.first",
+  "signatures": [
+   [
+    "assert",
+    "ps->info.last_update >= pwlc.first"
+   ],
+   [
+    "function",
+    "PeeringState::Stray::react"
+   ],
+   [
+    "function",
+    "PGBackend::partial_write"
+   ]
+  ]
+ },
+ "seen": [],
+ "since": "2026-11-03T00:00:00Z",
+ "tags": []
+}

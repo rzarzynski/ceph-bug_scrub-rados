@@ -1,0 +1,27 @@
+signature: function: OSD::ShardedOpWQ::_process
+signature: function: PGQueueable::RunVis
+signature: function: mpl_::int_
+signature: function: mpl_::long_
+signature: function: ShardedThreadPool::shardedthreadpool_worker
+signature: function: ShardedThreadPool::WorkThreadSharded::entry
+query: OSD::ShardedOpWQ::_process
+found: 83878: Bug #83878 (Fix Under Review): OSD aborts with "bad state machine event" when RequestScrub,SetForceRecovery,SetForceBackfill reaches a PG still in Reset after OSD restart
+excerpt: 83878: Description of problem: Primary OSD aborts when a mgr-originated RequestScrub(shallow) is delivered to a PG whose PeeringState is still in Reset after the OSD process was killed and restarted while nodown/noup were set (so the PG remains mapped to that OSD). This failure mode was first identified vi
+found: 83356: Bug #83356 (Fix Under Review): osd: optimized EC recovery aborts in get_sparse_buffer on a zero-length bufferptr (interval_set insert len > 0)
+excerpt: 83356: <pre> Two OSDs crashed the same way a minute apart in one rados:thrash-erasure-code job (ec_optimizations on, balance_reads on, jerasure k=4 m=2 cs=16k, num_zones 1, pool snaps + overwrites, bluestore compression zlib aggressive), build b6d0b6865a1 = main 0cb54484949 + PRs 73794/74028 (which touch n
+found: 83024: Bug #83024 (Triaged): Valgrind Leak_DefinitelyLost in rocksdb::ThreadPoolImpl
+excerpt: 83024: Seen in 2 jobs of lflores-2026-11-10_03:03:20-rados-wip-lflores-testing-3-2026-11-09-2115-distro-default-gibba: * https://pulpito.ceph.com/lflores-2026-11-10_03:03:20-rados-wip-lflores-testing-3-2026-11-09-2115-distro-default-gibba/738498/ * https://pulpito.ceph.com/lflores-2026-11-10_03:03:20-rados
+found: 81934: Bug #81934 (Duplicate): src/os/bluestore/bluestore_types.cc: FAILED ceph_assert(!end_it->is_valid())
+excerpt: 81934: /a/yuriw-2026-10-16_15:50:03-rados-tentacle-release-distro-default-trial/646846 <pre> 2026-10-16T19:45:35.372 INFO:tasks.ceph.osd.1.trial054.stderr:./src/os/bluestore/bluestore_types.cc: In function 'void bluestore_blob_t::allocated(uint32_t, uint32_t, const PExtentVector&)' thread 709f0b62f6c0 time
+found: 80587: Bug #80587 (Duplicate): rados/singleton/all/thrash-backfill-full: [ERR] : full status failsafe engaged, dropping updates, now 95% full
+excerpt: 80587: description: rados/singleton/{all/thrash-backfill-full mon_election/classic msgr-failures/few msgr/async-v2only objectstore/{bluestore/{alloc$/{stupid} base mem$/{normal-1} onode-segment$/{none} write$/{v1/{compr$/{no$/{no}} v1}}}} rados supported-random-distro/{centos_9.stream}} /a/pdonnell-2026-09
+found: 80415: Bug #80415 (Backporting): src/osd/ReplicatedBackend.cc: ceph_abort_msg("Out of space (failsafe) processing push request")
+excerpt: 80415: Seen in https://pulpito.ceph.com/skanta-2026-09-03_10:37:47-rados-wip-bharath10-testing-20260903.050751-main-distro-default-trial/534739/ description: rados/singleton/{all/thrash-backfill-full mon_election/classic msgr-failures/none msgr/async objectstore/{bluestore/{alloc$/{stupid} base mem$/{norma
+found: 79515: Bug #79515 (Resolved): osd: coroutine lifecycle bugs in PrimaryLogPG/ECBackend
+excerpt: 79515: #74531 introduced coroutine-based synchronous EC reads. PrimaryLogPG::do_op() spawns a boost::coroutines2::push_type (resume_token_t) stored in unique_ptr<resume_token_t> coro_resumer. ECBackend::objects_read_sync() stores a CoroHandles struct which holds references to both the yield_token_t and the
+found: 79450: Bug #79450 (Resolved): osd/PrimaryLogPG.cc: FAILED ceph_assert(latest->is_update() || latest->is_delete())
+excerpt: 79450: Seen in an upgrade test: https://pulpito-ng.ceph.com/runs/yuriw-2026-08-08_21:03:31-upgrade-umbrella-release-distro-default-trial/jobs/448661 for Tentacle RC Description: upgrade/tentacle-x/stress-split/{0-distro/rocky_10 0-roles 1-start 2-first-half-tasks/rbd-import-export 3-stress-tasks/{radosbenc
+found: 79140: Bug #79140 (Resolved): src/osd/PrimaryLogPG.cc: 666: FAILED ceph_assert(!get_acting_recovery_backfill().empty()) - dedup + balanced reads
+excerpt: 79140: /a/cjames-2026-08-03_13:42:37-rados-main-distro-default-trial/423783 Note: This is a dedup test being run with balance_reads_on - not a test that is covered by the existing QA suites. Description: rados/thrash/{0-size-min-size-overrides/3-size-2-min-size 1-pg-log-overrides/short_pg_log 2-recovery-ov
+found: 78779: Bug #78779 (Duplicate): Dead: rados/thrash-erasure-code-isa : Dead Teuthology job due to repeated OSError: Socket is closed errors
+excerpt: 78779: /a/jayaprakash-2026-07-24_10:03:54-rados-wip-jaya-bs-testing-tentacle-23-07-2026-distro-default-trial/396052 <pre> description: rados/thrash-erasure-code-isa/{arch/x86_64 ceph clusters/{fixed-4} ec_optimizations/ec_optimizations_on mon_election/connectivity msgr-failures/osd-dispatch-delay objectsto

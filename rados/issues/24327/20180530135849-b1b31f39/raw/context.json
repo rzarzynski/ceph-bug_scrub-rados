@@ -1,0 +1,106 @@
+{
+ "search": {
+  "found": [
+   {
+    "datetime": "2022-03-19T01:25:53Z",
+    "description": "\r\nhttp://telemetry.front.sepia.ceph.com:4000/d/jByk5HaMz/crash-spec-x-ray?orgId=1&var-sig_v2=e902522d127801a9d19f96b8ca530caab2a019fe8f06826419719d82a04dd1d2\r\n\r\nSanitized backtrace:\r\n<pre>    ceph::buffer::ptr::append(char const*, unsigned int)\r\n    ceph::buffer::list::append(char const*, unsigned int)\r\n    pg_log_entry_t::encode(ceph::buffer::list&) const\r\n    pg_log_entry_t::encode_with_checksum(ceph::buffer::list&) const\r\n    PGLog::_write_log_and_missing(ceph::os::Transaction&, std::map<std::basic_string<char, std::char_traits<char>, std::allocator<char> >, ceph::buffer::list, std::less<std::basic_string<char, std::char_traits<char>, std::allocator<char> > >, std::allocator<std::pair<std::basic_string<char, std::char_traits<char>, std::allocator<char> > const, ceph::buffer::list> > >*, pg_log_t&, coll_t const&, ghobject_t const&, eversion_t, eversion_t, eversion_t, std::set<eversion_t, std::less<eversion_t>, std::allocator<eversion_t> >&&, std::set<std::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::less<std::basic_string<char, std::char_traits<char>, std::allocator<char> > >, std::allocator<std::basic_string<char, std::char_traits<char>, std::allocator<char> > > >&&, pg_missing_set<true> const&, bool, bool, bool, eversion_t, eversion_t, eversion_t, bool*, std::set<std::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::less<std::basic_string<char, std::char_traits<char>, std::allocator<char> > >, std::allocator<std::basic_string<char, std::char_traits<char>, std::allocator<char> > > >*)\r\n    PGLog::write_log_and_missing(ceph::os::Transaction&, std::map<std::basic_string<char, std::char_traits<char>, std::allocator<char> >, ceph::buffer::list, std::less<std::basic_string<char, std::char_traits<char>, std::allocator<char> > >, std::allocator<std::pair<std::basic_string<char, std::char_traits<char>, std::allocator<char> > const, ceph::buffer::list> > >*, coll_t const&, ghobject_t const&, bool)\r\n    PG::prepare_write(pg_info_t&, pg_info_t&, PastIntervals&, PGLog&, bool, bool, bool, ceph::os::Transaction&)\r\n    PeeringState::write_if_dirty(ceph::os::Transaction&)\r\n    OSD::dequeue_peering_evt(OSDShard*, PG*, std::shared_ptr<PGPeeringEvent>, ThreadPool::TPHandle&)\r\n    ceph::osd::scheduler::PGPeeringItem::run(OSD*, OSDShard*, boost::intrusive_ptr<PG>&, ThreadPool::TPHandle&)\r\n    OSD::ShardedOpWQ::_process(unsigned int, ceph::heartbeat_handle_d*)\r\n    ShardedThreadPool::shardedthreadpool_worker(unsigned int)\r\n    ShardedThreadPool::WorkThreadSharded::entry()\r\n</pre>\r\nCrash dump sample:\r\n<pre>{\r\n    \"backtrace\": [\r\n        \"/lib/x86_64-linux-gnu/libc.so.6(+0x46520) [0x7fc212f17520]\",\r\n        \"(ceph::buffer::v15_2_0::ptr::append(char const*, unsigned int)+0x4b) [0x564aa310831b]\",\r\n        \"(ceph::buffer::v15_2_0::list::append(char const*, unsigned int)+0x52) [0x564aa310c932]\",\r\n        \"(pg_log_entry_t::encode(ceph::buffer::v15_2_0::list&) const+0x13b) [0x564aa2ad7a9b]\",\r\n        \"(pg_log_entry_t::encode_with_checksum(ceph::buffer::v15_2_0::list&) const+0x60) [0x564aa2ad7ec0]\",\r\n        \"(PGLog::_write_log_and_missing(ceph::os::Transaction&, std::map<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, ceph::buffer::v15_2_0::list, std::less<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > >, std::allocator<std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const, ceph::buffer::v15_2_0::list> > >*, pg_log_t&, coll_t const&, ghobject_t const&, eversion_t, eversion_t, eversion_t, std::set<eversion_t, std::less<eversion_t>, std::allocator<eversion_t> >&&, std::set<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::less<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > >, std::allocator<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > > >&&, pg_missing_set<true> const&, bool, bool, bool, eversion_t, eversion_t, eversion_t, bool*, std::set<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::less<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > >, std::allocator<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > > >*)+0x869) [0x564aa2990659]\",\r\n        \"(PGLog::write_log_and_missing(ceph::os::Transaction&, std::map<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, ceph::buffer::v15_2_0::list, std::less<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > >, std::allocator<std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const, ceph::buffer::v15_2_0::list> > >*, coll_t const&, ghobject_t const&, bool)+0x125) [0x564aa2999145]\",\r\n        \"(PG::prepare_write(pg_info_t&, pg_info_t&, PastIntervals&, PGLog&, bool, bool, bool, ceph::os::Transaction&)+0x1c0) [0x564aa295a280]\",\r\n        \"(PeeringState::write_if_dirty(ceph::os::Transaction&)+0x73) [0x564aa2b3ba83]\",\r\n        \"(OSD::dequeue_peering_evt(OSDShard*, PG*, std::shared_ptr<PGPeeringEvent>, ThreadPool::TPHandle&)+0x159) [0x564aa28d7889]\",\r\n        \"(ceph::osd::scheduler::PGPeeringItem::run(OSD*, OSDShard*, boost::intrusive_ptr<PG>&, ThreadPool::TPHandle&)+0x5b) [0x564aa2b1ef4b]\",\r\n        \"(OSD::ShardedOpWQ::_process(unsigned int, ceph::heartbeat_handle_d*)+0xa13) [0x564aa28c8013]\",\r\n        \"(ShardedThreadPool::shardedthreadpool_worker(unsigned int)+0x434) [0x564aa2f52754]\",\r\n        \"(ShardedThreadPool::WorkThreadSharded::entry()+0x14) [0x564aa2f54a84]\",\r\n        \"/lib/x86_64-linux-gnu/libc.so.6(+0x98927) [0x7fc212f69927]\",\r\n        \"clone()\"\r\n    ],\r\n    \"ceph_version\": \"16.2.7\",\r\n    \"crash_id\": \"2022-02-01T01:39:20.714847Z_b94a6be8-5a01-4c17-addb-589369980a9d\",\r\n    \"entity_name\": \"osd.cf2d87a544f2d01c86cc8943c98210960447f7e0\",\r\n    \"os_id\": \"22.04\",\r\n    \"os_name\": \"Ubuntu Jammy Jellyfish (development branch)\",\r\n    \"os_version\": \"22.04 (Jammy Jellyfish)\",\r\n    \"os_version_id\": \"22.04\",\r\n    \"process_name\": \"ceph-osd\",\r\n    \"stack_sig\": \"c548b45960db51056e811947c3f4343d3b143202efea465e93313af55246c4ab\",\r\n    \"timestamp\": \"2022-02-01T01:39:20.714847Z\",\r\n    \"utsname_machine\": \"x86_64\",\r\n    \"utsname_release\": \"5.15.0-17-generic\",\r\n    \"utsname_sysname\": \"Linux\",\r\n    \"utsname_version\": \"#17-Ubuntu SMP Thu Jan 13 16:27:23 UTC 2022\"\r\n}</pre>",
+    "id": 54842,
+    "title": "Bug #54842 (New): crash: ceph::buffer::ptr::append(char const*, unsigned int)"
+   },
+   {
+    "datetime": "2020-07-21T13:26:49Z",
+    "description": "Hi everyone,\r\n\r\nI'm operating a Ceph cluster (Octopus 15.2.4 7447c15c6ff58d7fce91843b705a268a1917325c) upgraded from Nautilus, Mimic and Luminous year after year and since I upgraded it to Nautilus and now Octopus I'm facing something that appear to be a memory leak.\r\n\r\nMy issue : hour after hour memory used by ceph-osd daemon grows until it crash due to OOM. It starts with ~2GB of ram and crashed when it consumed ~16GB.\r\n\r\nTechnical details : \r\n- Cluster is ~2 year old and upgrade from Luminous, Mimic and Nautilus\r\n- My cluster is running ceph Octopus 15.2.4 7447c15c6ff58d7fce91843b705a268a1917325c (including OSD, monitors, MGR, MDS)\r\n- All my servers are running up to date Debian 10 with kernel 4.19.0-9-amd64\r\n- I'm operating a small cluster with 4 only OSDs on SSD disks\r\n- ~100 IOPS and 2MB/s \r\n- I export all rados images every nights, and memory used by OSD grows very quickly during this operation\r\n- This issue appeared just after upgrade from Mimic to Nautilus.\r\n\r\nWhat I checked : \r\n- osd_memory_target = 23546088652 (2GB) setted by osd class (ceph config set osd/class:ssd osd_memory_target 23546088652), I checked with \"ceph config get osd.X osd_memory_target\"\r\n- ceph daemon osd.X dump_mempools => total memory used is ~1-2GB according to previous setting\r\n- before crash due to OOM memory used by ceph-OSD is > 16GB but \"ceph daemon osd.X dump_mempools\" stull shows memory usage at ~2GB\r\n\r\nI join a graph that show memory free on my 4 servers, I restart ceph-osd daemons twice a night and now consumption is between 2GB and 7GB.\r\n\r\nLogs when it crashed : \r\n\r\nJul 20 00:00:00 [SERVER NAME] ceph-osd[3996874]: 2020-07-20T00:00:00.624+0000 7f6289a79700 -1 Fail to open '/proc/2600629/cmdline' error = (2) No such file or directory\r\nJul 20 00:00:00 [SERVER NAME] ceph-osd[3996874]: 2020-07-20T00:00:00.628+0000 7f6289a79700 -1 received  signal: Hangup from <unknown> (PID: 2600629) UID: 0\r\nJul 20 00:00:00 [SERVER NAME] ceph-osd[3996874]: 2020-07-20T00:00:00.684+0000 7f6289a79700 -1 received  signal: Hangup from pkill -1 -x ceph-mon|ceph-mgr|ceph-mds|ceph-osd|ceph-fuse|radosgw|rbd-mirror  (PID: 2600630) UID: 0\r\nJul 20 00:06:49 [SERVER NAME] systemd[1]: ceph-osd@0.service: Main process exited, code=killed, status=6/ABRT\r\nJul 20 00:06:49 [SERVER NAME] systemd[1]: ceph-osd@0.service: Failed with result 'signal'.\r\nJul 20 00:07:00 [SERVER NAME] systemd[1]: ceph-osd@0.service: Service RestartSec=10s expired, scheduling restart.\r\nJul 20 00:07:00 [SERVER NAME] systemd[1]: ceph-osd@0.service: Scheduled restart job, restart counter is at 1.\r\nJul 20 00:07:00 [SERVER NAME] systemd[1]: Stopped Ceph object storage daemon osd.0.\r\nJul 20 00:07:00 [SERVER NAME] systemd[1]: Starting Ceph object storage daemon osd.0...\r\nJul 20 00:07:00 [SERVER NAME] systemd[1]: Started Ceph object storage daemon osd.0.\r\nJul 20 00:07:21 [SERVER NAME] ceph-osd[2618153]: 2020-07-20T00:07:21.170+0000 7fad1273ae00 -1 osd.0 9901 log_to_monitors {default=true}\r\nJul 20 00:07:21 [SERVER NAME] ceph-osd[2618153]: 2020-07-20T00:07:21.206+0000 7fad0bc4b700 -1 osd.0 9901 set_numa_affinity unable to identify public interface 'enp3s0' numa node: (0) Success\r\n\r\nMy questions : \r\n- How can I confirm memory leak ? Is \"ceph daemon osd.X dump_mempools\" supposed to show total memory used by ceph-osd daemon ?\r\n- Is there something wrong in my configuration ? (I just setted osd_memory_target to 2GB)\r\n\r\nI'll try to reproduce this issue on a install from scratch on a test deployment.\r\n\r\nThanks for your help :)",
+    "id": 46658,
+    "title": "Bug #46658 (Rejected): Ceph-OSD nautilus/octopus memory leak ?"
+   },
+   {
+    "datetime": "2017-02-14T11:40:26Z",
+    "description": "Version: K11.2.0, bluestore, two replication.\r\n\r\ntest: testing cluster with fio, with parmeters \"-direct=1 -iodepth 64 -thread -rw=write -ioengine=libaio -bs=1M -numjobs=1\". \r\n\r\nThe memory occupied by osd is growing, upto more than 2GB by every osd without recovery process. I'm not sure whether it was a memory leak issue or not.\r\nThe cluster runs about an hour, the client io will be aborted. At the time, some osds are marked as down, I find the process ceph-osd related with \r\nosd has been killed. According to the osd log, I can see some assert info as following:\r\n\r\nTraceback (most recent call last):\r\n    import rados\r\nImportError: libceph-common.so.0: cannot map zero-fill pages: Cannot allocate memory\r\n\r\nosd.8\r\n ceph version 12.0.0 (b7d9d6eb542e2b946ac778bd3a381ce466f60f6a)\r\n 1: (()+0x8f451f) [0x7fbf662f451f]\r\n 2: (()+0xf130) [0x7fbf636a8130]\r\n 3: (gsignal()+0x37) [0x7fbf626d45d7]\r\n 4: (abort()+0x148) [0x7fbf626d5cc8]\r\n 5: (__gnu_cxx::__verbose_terminate_handler()+0x165) [0x7fbf62fd89b5]\r\n 6: (()+0x5e926) [0x7fbf62fd6926]\r\n 7: (()+0x5e953) [0x7fbf62fd6953]\r\n 8: (()+0xb5275) [0x7fbf6302d275]\r\n 9: (()+0x7df5) [0x7fbf636a0df5]\r\n 10: (clone()+0x6d) [0x7fbf627951ad]\r\n\r\n osd.9\r\n 2017-02-10 12:35:29.980996 7fda40b70700  0 -- 14.1.2.2:6816/6834 >> 14.1.2.2:6818/16198 conn(0x7fda53e2d800 :-1 s=STATE_OPEN pgs=2 cs=1 l=0).fault initiating reconnect\r\n2017-02-10 12:35:38.802506 7fda39989700 -1 /home/sda4/g00352/ceph-12.0.0/src/os/bluestore/KernelDevice.cc: In function 'void KernelDevice::_aio_thread()' thread 7fda39989700 time 2017-02-10 12:35:38.800554\r\n/home/sda4/g00352/ceph-12.0.0/src/os/bluestore/KernelDevice.cc: 267: FAILED assert(r >= 0)\r\n\r\n ceph version 12.0.0 (b7d9d6eb542e2b946ac778bd3a381ce466f60f6a)\r\n 1: (ceph::__ceph_assert_fail(char const*, char const*, int, char const*)+0x110) [0x7fda455ce940]\r\n 2: (KernelDevice::_aio_thread()+0x49c) [0x7fda4555a75c]\r\n 3: (KernelDevice::AioCompletionThread::entry()+0xd) [0x7fda4555f79d]\r\n 4: (Thread::entry_wrapper()+0x75) [0x7fda4569d3d5]\r\n 5: (()+0x7df5) [0x7fda42921df5]\r\n 6: (clone()+0x6d) [0x7fda41a161ad]\r\n\r\nosd.11\r\n ceph version 12.0.0 (b7d9d6eb542e2b946ac778bd3a381ce466f60f6a)\r\n 1: (()+0x8f451f) [0x7f9174c7951f]\r\n 2: (()+0xf130) [0x7f917202d130]\r\n 3: (gsignal()+0x37) [0x7f91710595d7]\r\n 4: (abort()+0x148) [0x7f917105acc8]\r\n 5: (__gnu_cxx::__verbose_terminate_handler()+0x165) [0x7f917195d9b5]\r\n 6: (()+0x5e926) [0x7f917195b926]\r\n 7: (()+0x5e953) [0x7f917195b953]\r\n 8: (()+0x5eb73) [0x7f917195bb73]\r\n 9: (()+0x37ded5) [0x7f9174702ed5]\r\n 10: (ceph::buffer::create_aligned(unsigned int, unsigned int)+0x2eb) [0x7f9174c804db]\r\n 11: (ceph::buffer::list::rebuild_aligned_size_and_memory(unsigned int, unsigned int)+0x203) [0x7f9174c811c3]\r\n 12: (KernelDevice::aio_write(unsigned long, ceph::buffer::list&, IOContext*, bool)+0x11a) [0x7f9174c60a4a]\r\n 13: (BlueStore::_do_alloc_write(BlueStore::TransContext*, boost::intrusive_ptr<BlueStore::Collection>, BlueStore::WriteContext*)+0xe76) [0x7f9174b9f876]\r\n 14: (BlueStore::_do_write(BlueStore::TransContext*, boost::intrusive_ptr<BlueStore::Collection>&, boost::intrusive_ptr<BlueStore::Onode>, unsigned long, unsigned long, ceph::buffer::list&, unsigned int)+0x725) [0x7f9174ba1235]\r\n 15: (BlueStore::_write(BlueStore::TransContext*, boost::intrusive_ptr<BlueStore::Collection>&, boost::intrusive_ptr<BlueStore::Onode>&, unsigned long, unsigned long, ceph::buffer::list&, unsigned int)+0x10b) [0x7f9174ba1fcb]\r\n 16: (BlueStore::_txc_add_transaction(BlueStore::TransContext*, ObjectStore::Transaction*)+0x15b7) [0x7f9174ba5367]\r\n 17: (BlueStore::queue_transactions(ObjectStore::Sequencer*, std::vector<ObjectStore::Transaction, std::allocator<ObjectStore::Transaction> >&, boost::intrusive_ptr<TrackedOp>, ThreadPool::TPHandle*)+0x599) [0x7f9174ba6389]\r\n 18: (PrimaryLogPG::queue_transaction(ObjectStore::Transaction&&, boost::intrusive_ptr<OpRequest>)+0xa5) [0x7f9174969215]\r\n 19: (ReplicatedBackend::_do_push(boost::intrusive_ptr<OpRequest>)+0x3be) [0x7f9174a2b26e]\r\n 20: (ReplicatedBackend::handle_message(boost::intrusive_ptr<OpRequest>)+0x3a1) [0x7f9174a3a4f1]\r\n 21: (PrimaryLogPG::do_request(boost::intrusive_ptr<OpRequest>&, ThreadPool::TPHandle&)+0xc4) [0x7f9174905374]\r\n 22: (OSD::dequeue_op(boost::intrusive_ptr<PG>, boost::intrusive_ptr<OpRequest>, ThreadPool::TPHandle&)+0x206) [0x7f91747b93a6]\r\n 23: (PGQueueable::RunVis::operator()(boost::intrusive_ptr<OpRequest> const&)+0x57) [0x7f91747b9747]\r\n 24: (OSD::ShardedOpWQ::_process(unsigned int, ceph::heartbeat_handle_d*)+0x640) [0x7f91747decc0]\r\n 25: (ShardedThreadPool::shardedthreadpool_worker(unsigned int)+0x98c) [0x7f9174cd50bc]\r\n 26: (ShardedThreadPool::WorkThreadSharded::entry()+0x10) [0x7f9174cda520]\r\n 27: (Thread::entry_wrapper()+0x75) [0x7f9174da13d5]\r\n 28: (()+0x7df5) [0x7f9172025df5]\r\n 29: (clone()+0x6d) [0x7f917111a1ad]",
+    "id": 18926,
+    "title": "Bug #18926 (Duplicate): Why osds do not release memory?"
+   }
+  ],
+  "query": "pg_log_entry_t::encode",
+  "signatures": [
+   [
+    "function",
+    "pg_log_entry_t::encode"
+   ],
+   [
+    "function",
+    "fer::list::contiguous_appender"
+   ],
+   [
+    "function",
+    "ReplicatedBackend::generate_subop"
+   ],
+   [
+    "function",
+    "ObjectStore::Transaction"
+   ],
+   [
+    "function",
+    "ReplicatedBackend::issue_op"
+   ],
+   [
+    "function",
+    "ReplicatedBackend::InProgressOp"
+   ],
+   [
+    "function",
+    "ReplicatedBackend::submit_transaction"
+   ],
+   [
+    "function",
+    "PrimaryLogPG::issue_repop"
+   ],
+   [
+    "function",
+    "PrimaryLogPG::RepGather"
+   ],
+   [
+    "function",
+    "PrimaryLogPG::OpContext"
+   ],
+   [
+    "function",
+    "PrimaryLogPG::execute_ctx"
+   ],
+   [
+    "function",
+    "PrimaryLogPG::do_request"
+   ],
+   [
+    "function",
+    "ThreadPool::TPHandle"
+   ],
+   [
+    "function",
+    "OSD::dequeue_op"
+   ],
+   [
+    "function",
+    "PGQueueable::RunVis::operator"
+   ],
+   [
+    "function",
+    "OSD::ShardedOpWQ::_process"
+   ],
+   [
+    "function",
+    "ShardedThreadPool::shardedthreadpool_worker"
+   ],
+   [
+    "function",
+    "ShardedThreadPool::WorkThreadSharded::entry"
+   ],
+   [
+    "function",
+    "Thread::entry_wrapper"
+   ]
+  ]
+ },
+ "seen": [],
+ "since": "2026-11-03T00:00:00Z",
+ "tags": []
+}

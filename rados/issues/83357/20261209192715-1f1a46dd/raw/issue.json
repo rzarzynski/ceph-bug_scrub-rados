@@ -1,0 +1,283 @@
+{
+ "assigned_to": {
+  "id": 10217,
+  "name": "Kamoltat (Junior) Sirivadhna"
+ },
+ "attachments": [],
+ "author": {
+  "id": 15114,
+  "name": "Jaya Prakash"
+ },
+ "closed_on": null,
+ "created_on": "2026-11-20T12:09:04Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": "scrubbed-2026-12-07"
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": ""
+  }
+ ],
+ "description": "_Analyzed by the qa_triage tool, with an AI analysis that a person checked before filing it._\r\n\r\nSeen in 2 jobs of jayaprakash-2026-11-19_17:04:34-rados-wip-jaya-bs-testing2-18-11-2026-distro-default-trial:\r\n* https://pulpito.ceph.com/jayaprakash-2026-11-19_17:04:34-rados-wip-jaya-bs-testing2-18-11-2026-distro-default-trial/773790/\r\n* https://pulpito.ceph.com/jayaprakash-2026-11-19_17:04:34-rados-wip-jaya-bs-testing2-18-11-2026-distro-default-trial/773863/\r\n\r\n<pre>\r\ndescription: rados/thrash-erasure-code/{ceph clusters/fixed-4 erasure-code/{ec_optimizations/on/{balance_reads/balance_reads_on\r\n    num_zones/2/{2 profile/jerasure-k=2-m=1} on} fast/normal} mon_election/connectivity\r\n    msgr-failures/few objectstore/{bluestore/{alloc$/{hybrid} base mem$/{low} onode-segment$/{1M}\r\n    write$/{v1/{compr$/{no$/{no}} v1}}}} pool-migration$/{enabled} rados recovery-overrides/{default}\r\n    supported-random-distro/{rocky_10} thrashers/morepggrow thrashosds-health workloads/rados-snaps-overwrites}\r\n</pre>\r\n\r\nFailure: The WatchDog barked due to Thrasher OSDThrasher threw exception timed out waiting for admin_socket to appear after osd.3 restart\r\n\r\nWhat qa_triage's checks found:\r\n\r\n<pre>\r\n1. What went wrong first? crash: osd.3 crashed at 23:10:29, before the job failed\r\n   teuthology.log:151827: 2026-11-19T23:10:29.276 INFO:tasks.ceph.osd.3.trial151.stderr:/ceph/rpmbuild/BUILD/ceph-22.0.0-1071-ge97b61bc/src/osd/PrimaryLogPG.h: 425: FAILED ceph_assert(m)\r\n   teuthology.log:584788: 2026-11-19T23:15:44.960 DEBUG:tasks.rados:Stopping ceph-test-rados-ceph due to exception The WatchDog barked due to Thrasher OSDThrasher threw exception timed out waiting for admin_socket to appear after osd.3 restart\r\n2. Which process crashed, and how? assert: osd.3 on trial151 at 23:10:29: FAILED ceph_assert(m) at osd/PrimaryLogPG.h:425 in virtual const pg_missing_const_i& PrimaryLogPG::get_shard_missing(pg_shard_t) const\r\n   teuthology.log:151826: 2026-11-19T23:10:29.276 INFO:tasks.ceph.osd.3.trial151.stderr:/ceph/rpmbuild/BUILD/ceph-22.0.0-1071-ge97b61bc/src/osd/PrimaryLogPG.h: In function 'virtual const pg_missing_const_i& PrimaryLogPG::get_shard_missing(pg_shard_t) const' thread 7fc46c2c46c0 time 2026-11-19T23:10:29.233909+0000\r\n   teuthology.log:151827: 2026-11-19T23:10:29.276 INFO:tasks.ceph.osd.3.trial151.stderr:/ceph/rpmbuild/BUILD/ceph-22.0.0-1071-ge97b61bc/src/osd/PrimaryLogPG.h: 425: FAILED ceph_assert(m)\r\n   teuthology.log:151830: 2026-11-19T23:10:29.276 INFO:tasks.ceph.osd.3.trial151.stderr: 2: (ECCommon::ReadPipeline::select_shards_for_read(hobject_t const&, bitset_set<128ul, shard_id_t> const&, bool, bool, std::optional<std::set<pg_shard_t, std::less<pg_shard_t>, std::allocator<pg_shard_t> > > const&)+0x1ed) [0x562322bbd06\r\n   teuthology.log:151831: 2026-11-19T23:10:29.276 INFO:tasks.ceph.osd.3.trial151.stderr: 3: (ECCommon::ReadPipeline::get_min_avail_to_read_shards(hobject_t const&, bool, bool, ECCommon::read_request_t&, std::optional<std::set<pg_shard_t, std::less<pg_shard_t>, std::allocator<pg_shard_t> > > const&)+0x16d) [0x562322bd08fd]\r\n   teuthology.log:151832: 2026-11-19T23:10:29.276 INFO:tasks.ceph.osd.3.trial151.stderr: 4: (ECCommon::ReadPipeline::objects_read_and_reconstruct(std::map<hobject_t, std::__cxx11::list<ec_align_t, std::allocator<ec_align_t> >, std::less<hobject_t>, std::allocator<std::pair<hobject_t const, std::__cxx11::list<ec_align_t, std:\r\n3. Is the assert one that tells problems apart by itself? specific: \"FAILED ceph_assert(m)\" in osd/PrimaryLogPG.h names the check that failed\r\n   teuthology.log:151827: 2026-11-19T23:10:29.276 INFO:tasks.ceph.osd.3.trial151.stderr:/ceph/rpmbuild/BUILD/ceph-22.0.0-1071-ge97b61bc/src/osd/PrimaryLogPG.h: 425: FAILED ceph_assert(m)\r\nConclusive: crash/assert/specific.\r\nFacts: task=print; source=osd/PrimaryLogPG.h; line=425; message=FAILED ceph_assert(m); function=virtual const pg_missing_const_i& PrimaryLogPG::get_shard_missing(pg_shard_t) const; frames=ECCommon::ReadPipeline::select_shards_for_read(hobject_t const&, bitset_set<128ul, shard_id_t> const&, bool, bool, std::optional<std::set<pg_shard_t, std::less<pg_shard_t>, std::allocator<pg_shard_t> > > const&) < ECCommon::ReadPipeline::get_min_avail_to_read_shards(hobject_t const&, bool, bool, ECC; daemon=osd.3; daemon_type=osd; host=trial151; top=ECCommon::ReadPipeline::select_shards_for_read < ECCommon::ReadPipeline::get_min_avail_to_read_shards < ECCommon::ReadPipeline::objects_read_and_reconstruct < ECBackend::objects_read_async < PrimaryLogPG::OpContext::start_async_reads; function_name=PrimaryLogPG::get_shard_missing; caller=ECCommon::ReadPipeline::select_shards_for_read; log=remote/trial151/log/ceph-osd.3.log.gz; thread_name=tp_osd_tp; before=osd.3 pg_epoch: pg[3.14s3( v '22 (0'0,'22] local-lis/les=/ n=2 ec=65/54 lis/c=/67 les/c/f=/68/0 sis=) [14,NONE,15,3,7,0]...\r\n</pre>\r\n\r\nThe lines that show it:\r\n\r\n<pre>\r\nteuthology.log:151827: 2026-11-19T23:10:29.276 INFO:tasks.ceph.osd.3.trial151.stderr:/ceph/rpmbuild/BUILD/ceph-22.0.0-1071-ge97b61bc/src/osd/PrimaryLogPG.h: 425: FAILED ceph_assert(m)\r\nteuthology.log:584788: 2026-11-19T23:15:44.960 DEBUG:tasks.rados:Stopping ceph-test-rados-ceph due to exception The WatchDog barked due to Thrasher OSDThrasher threw exception timed out waiting for admin_socket to appear after osd.3 restart\r\nteuthology.log:151826: 2026-11-19T23:10:29.276 INFO:tasks.ceph.osd.3.trial151.stderr:/ceph/rpmbuild/BUILD/ceph-22.0.0-1071-ge97b61bc/src/osd/PrimaryLogPG.h: In function 'virtual const pg_missing_const_i& PrimaryLogPG::get_shard_missing(pg_shard_t) const' thread 7fc46c2c46c0 time 2026-11-19T23:10:29.233909+0000\r\nteuthology.log:151827: 2026-11-19T23:10:29.276 INFO:tasks.ceph.osd.3.trial151.stderr:/ceph/rpmbuild/BUILD/ceph-22.0.0-1071-ge97b61bc/src/osd/PrimaryLogPG.h: 425: FAILED ceph_assert(m)\r\nteuthology.log:151830: 2026-11-19T23:10:29.276 INFO:tasks.ceph.osd.3.trial151.stderr: 2: (ECCommon::ReadPipeline::select_shards_for_read(hobject_t const&, bitset_set<128ul, shard_id_t> const&, bool, bool, std::optional<std::set<pg_shard_t, std::less<pg_shard_t>, std::allocator<pg_shard_t> > > const&)+0x1ed) [0x562322bbd06d]\r\nteuthology.log:151831: 2026-11-19T23:10:29.276 INFO:tasks.ceph.osd.3.trial151.stderr: 3: (ECCommon::ReadPipeline::get_min_avail_to_read_shards(hobject_t const&, bool, bool, ECCommon::read_request_t&, std::optional<std::set<pg_shard_t, std::less<pg_shard_t>, std::allocator<pg_shard_t> > > const&)+0x16d) [0x562322bd08fd]\r\nteuthology.log:151832: 2026-11-19T23:10:29.276 INFO:tasks.ceph.osd.3.trial151.stderr: 4: (ECCommon::ReadPipeline::objects_read_and_reconstruct(std::map<hobject_t, std::__cxx11::list<ec_align_t, std::allocator<ec_align_t> >, std::less<hobject_t>, std::allocator<std::pair<hobject_t const, std::__cxx11::list<ec_align_t, std::allocator<ec_align_t> > > > > const&, bool, unsigned long, std::unique_ptr<GenContext<std::map<hobject_t, ECCommon::ec_extent_t, std::less<hobject_t>, std::allocator<std::pair<hobject_t const, ECCommon::ec_extent_t> > >&&>, std::default_delete<GenContext<std::map<hobject_t, ECCommon::ec_extent_t, std::less<hobject_t>, std::allocator<std::pair<hobject_t const, ECCommon::ec_extent_t> > >&&> > >&&)+0x7a5) [0x562322be6fe5]\r\nteuthology.log:151827: 2026-11-19T23:10:29.276 INFO:tasks.ceph.osd.3.trial151.stderr:/ceph/rpmbuild/BUILD/ceph-22.0.0-1071-ge97b61bc/src/osd/PrimaryLogPG.h: 425: FAILED ceph_assert(m)\r\n</pre>\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 83357,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2026-11-20T12:12:28Z",
+   "details": [
+    {
+     "name": "subject",
+     "new_value": "rados/thrash-erasure-code: osd.3, a replica of EC PG 3.14, asserted ceph_assert(m) in PrimaryLogPG::get_shard_missing() because the checksum op ...",
+     "old_value": "osd.3, a replica of EC PG 3.14, asserted ceph_assert(m) in PrimaryLogPG::get_shard_missing() because the checksum op ...",
+     "property": "attr"
+    },
+    {
+     "name": "description",
+     "new_value": "_Analyzed by the qa_triage tool, with an AI analysis that a person checked before filing it._\r\n\r\nSeen in 2 jobs of jayaprakash-2026-11-19_17:04:34-rados-wip-jaya-bs-testing2-18-11-2026-distro-default-trial:\r\n* https://pulpito.ceph.com/jayaprakash-2026-11-19_17:04:34-rados-wip-jaya-bs-testing2-18-11-2026-distro-default-trial/773790/\r\n* https://pulpito.ceph.com/jayaprakash-2026-11-19_17:04:34-rados-wip-jaya-bs-testing2-18-11-2026-distro-default-trial/773863/\r\n\r\n<pre>\r\ndescription: rados/thrash-erasure-code/{ceph clusters/fixed-4 erasure-code/{ec_optimizations/on/{balance_reads/balance_reads_on\r\n    num_zones/2/{2 profile/jerasure-k=2-m=1} on} fast/normal} mon_election/connectivity\r\n    msgr-failures/few objectstore/{bluestore/{alloc$/{hybrid} base mem$/{low} onode-segment$/{1M}\r\n    write$/{v1/{compr$/{no$/{no}} v1}}}} pool-migration$/{enabled} rados recovery-overrides/{default}\r\n    supported-random-distro/{rocky_10} thrashers/morepggrow thrashosds-health workloads/rados-snaps-overwrites}\r\n</pre>\r\n\r\nFailure: The WatchDog barked due to Thrasher OSDThrasher threw exception timed out waiting for admin_socket to appear after osd.3 restart\r\n\r\nWhat qa_triage's checks found:\r\n\r\n<pre>\r\n1. What went wrong first? crash: osd.3 crashed at 23:10:29, before the job failed\r\n   teuthology.log:151827: 2026-11-19T23:10:29.276 INFO:tasks.ceph.osd.3.trial151.stderr:/ceph/rpmbuild/BUILD/ceph-22.0.0-1071-ge97b61bc/src/osd/PrimaryLogPG.h: 425: FAILED ceph_assert(m)\r\n   teuthology.log:584788: 2026-11-19T23:15:44.960 DEBUG:tasks.rados:Stopping ceph-test-rados-ceph due to exception The WatchDog barked due to Thrasher OSDThrasher threw exception timed out waiting for admin_socket to appear after osd.3 restart\r\n2. Which process crashed, and how? assert: osd.3 on trial151 at 23:10:29: FAILED ceph_assert(m) at osd/PrimaryLogPG.h:425 in virtual const pg_missing_const_i& PrimaryLogPG::get_shard_missing(pg_shard_t) const\r\n   teuthology.log:151826: 2026-11-19T23:10:29.276 INFO:tasks.ceph.osd.3.trial151.stderr:/ceph/rpmbuild/BUILD/ceph-22.0.0-1071-ge97b61bc/src/osd/PrimaryLogPG.h: In function 'virtual const pg_missing_const_i& PrimaryLogPG::get_shard_missing(pg_shard_t) const' thread 7fc46c2c46c0 time 2026-11-19T23:10:29.233909+0000\r\n   teuthology.log:151827: 2026-11-19T23:10:29.276 INFO:tasks.ceph.osd.3.trial151.stderr:/ceph/rpmbuild/BUILD/ceph-22.0.0-1071-ge97b61bc/src/osd/PrimaryLogPG.h: 425: FAILED ceph_assert(m)\r\n   teuthology.log:151830: 2026-11-19T23:10:29.276 INFO:tasks.ceph.osd.3.trial151.stderr: 2: (ECCommon::ReadPipeline::select_shards_for_read(hobject_t const&, bitset_set<128ul, shard_id_t> const&, bool, bool, std::optional<std::set<pg_shard_t, std::less<pg_shard_t>, std::allocator<pg_shard_t> > > const&)+0x1ed) [0x562322bbd06\r\n   teuthology.log:151831: 2026-11-19T23:10:29.276 INFO:tasks.ceph.osd.3.trial151.stderr: 3: (ECCommon::ReadPipeline::get_min_avail_to_read_shards(hobject_t const&, bool, bool, ECCommon::read_request_t&, std::optional<std::set<pg_shard_t, std::less<pg_shard_t>, std::allocator<pg_shard_t> > > const&)+0x16d) [0x562322bd08fd]\r\n   teuthology.log:151832: 2026-11-19T23:10:29.276 INFO:tasks.ceph.osd.3.trial151.stderr: 4: (ECCommon::ReadPipeline::objects_read_and_reconstruct(std::map<hobject_t, std::__cxx11::list<ec_align_t, std::allocator<ec_align_t> >, std::less<hobject_t>, std::allocator<std::pair<hobject_t const, std::__cxx11::list<ec_align_t, std:\r\n3. Is the assert one that tells problems apart by itself? specific: \"FAILED ceph_assert(m)\" in osd/PrimaryLogPG.h names the check that failed\r\n   teuthology.log:151827: 2026-11-19T23:10:29.276 INFO:tasks.ceph.osd.3.trial151.stderr:/ceph/rpmbuild/BUILD/ceph-22.0.0-1071-ge97b61bc/src/osd/PrimaryLogPG.h: 425: FAILED ceph_assert(m)\r\nConclusive: crash/assert/specific.\r\nFacts: task=print; source=osd/PrimaryLogPG.h; line=425; message=FAILED ceph_assert(m); function=virtual const pg_missing_const_i& PrimaryLogPG::get_shard_missing(pg_shard_t) const; frames=ECCommon::ReadPipeline::select_shards_for_read(hobject_t const&, bitset_set<128ul, shard_id_t> const&, bool, bool, std::optional<std::set<pg_shard_t, std::less<pg_shard_t>, std::allocator<pg_shard_t> > > const&) < ECCommon::ReadPipeline::get_min_avail_to_read_shards(hobject_t const&, bool, bool, ECC; daemon=osd.3; daemon_type=osd; host=trial151; top=ECCommon::ReadPipeline::select_shards_for_read < ECCommon::ReadPipeline::get_min_avail_to_read_shards < ECCommon::ReadPipeline::objects_read_and_reconstruct < ECBackend::objects_read_async < PrimaryLogPG::OpContext::start_async_reads; function_name=PrimaryLogPG::get_shard_missing; caller=ECCommon::ReadPipeline::select_shards_for_read; log=remote/trial151/log/ceph-osd.3.log.gz; thread_name=tp_osd_tp; before=osd.3 pg_epoch: pg[3.14s3( v '22 (0'0,'22] local-lis/les=/ n=2 ec=65/54 lis/c=/67 les/c/f=/68/0 sis=) [14,NONE,15,3,7,0]...\r\n</pre>\r\n\r\nThe lines that show it:\r\n\r\n<pre>\r\nteuthology.log:151827: 2026-11-19T23:10:29.276 INFO:tasks.ceph.osd.3.trial151.stderr:/ceph/rpmbuild/BUILD/ceph-22.0.0-1071-ge97b61bc/src/osd/PrimaryLogPG.h: 425: FAILED ceph_assert(m)\r\nteuthology.log:584788: 2026-11-19T23:15:44.960 DEBUG:tasks.rados:Stopping ceph-test-rados-ceph due to exception The WatchDog barked due to Thrasher OSDThrasher threw exception timed out waiting for admin_socket to appear after osd.3 restart\r\nteuthology.log:151826: 2026-11-19T23:10:29.276 INFO:tasks.ceph.osd.3.trial151.stderr:/ceph/rpmbuild/BUILD/ceph-22.0.0-1071-ge97b61bc/src/osd/PrimaryLogPG.h: In function 'virtual const pg_missing_const_i& PrimaryLogPG::get_shard_missing(pg_shard_t) const' thread 7fc46c2c46c0 time 2026-11-19T23:10:29.233909+0000\r\nteuthology.log:151827: 2026-11-19T23:10:29.276 INFO:tasks.ceph.osd.3.trial151.stderr:/ceph/rpmbuild/BUILD/ceph-22.0.0-1071-ge97b61bc/src/osd/PrimaryLogPG.h: 425: FAILED ceph_assert(m)\r\nteuthology.log:151830: 2026-11-19T23:10:29.276 INFO:tasks.ceph.osd.3.trial151.stderr: 2: (ECCommon::ReadPipeline::select_shards_for_read(hobject_t const&, bitset_set<128ul, shard_id_t> const&, bool, bool, std::optional<std::set<pg_shard_t, std::less<pg_shard_t>, std::allocator<pg_shard_t> > > const&)+0x1ed) [0x562322bbd06d]\r\nteuthology.log:151831: 2026-11-19T23:10:29.276 INFO:tasks.ceph.osd.3.trial151.stderr: 3: (ECCommon::ReadPipeline::get_min_avail_to_read_shards(hobject_t const&, bool, bool, ECCommon::read_request_t&, std::optional<std::set<pg_shard_t, std::less<pg_shard_t>, std::allocator<pg_shard_t> > > const&)+0x16d) [0x562322bd08fd]\r\nteuthology.log:151832: 2026-11-19T23:10:29.276 INFO:tasks.ceph.osd.3.trial151.stderr: 4: (ECCommon::ReadPipeline::objects_read_and_reconstruct(std::map<hobject_t, std::__cxx11::list<ec_align_t, std::allocator<ec_align_t> >, std::less<hobject_t>, std::allocator<std::pair<hobject_t const, std::__cxx11::list<ec_align_t, std::allocator<ec_align_t> > > > > const&, bool, unsigned long, std::unique_ptr<GenContext<std::map<hobject_t, ECCommon::ec_extent_t, std::less<hobject_t>, std::allocator<std::pair<hobject_t const, ECCommon::ec_extent_t> > >&&>, std::default_delete<GenContext<std::map<hobject_t, ECCommon::ec_extent_t, std::less<hobject_t>, std::allocator<std::pair<hobject_t const, ECCommon::ec_extent_t> > >&&> > >&&)+0x7a5) [0x562322be6fe5]\r\nteuthology.log:151827: 2026-11-19T23:10:29.276 INFO:tasks.ceph.osd.3.trial151.stderr:/ceph/rpmbuild/BUILD/ceph-22.0.0-1071-ge97b61bc/src/osd/PrimaryLogPG.h: 425: FAILED ceph_assert(m)\r\n</pre>\r\n",
+     "old_value": "_Analyzed by the qa_triage tool, with an AI analysis that a person checked before filing it._\r\n\r\nSeen in 2 jobs of jayaprakash-2026-11-19_17:04:34-rados-wip-jaya-bs-testing2-18-11-2026-distro-default-trial:\r\n* https://pulpito.ceph.com/jayaprakash-2026-11-19_17:04:34-rados-wip-jaya-bs-testing2-18-11-2026-distro-default-trial/773790/\r\n* https://pulpito.ceph.com/jayaprakash-2026-11-19_17:04:34-rados-wip-jaya-bs-testing2-18-11-2026-distro-default-trial/773863/\r\n\r\nFailure: The WatchDog barked due to Thrasher OSDThrasher threw exception timed out waiting for admin_socket to appear after osd.3 restart\r\n\r\nWhat the analysis found:\r\n\r\nThe tree's 'new' verdict was right (no record or tracker issue fits), but it stopped at the assert's name. The cause is in the OSD log and the source. osd.3 held shard 3 of PG 3.14 as a replica (r=3, primary osd.14). It served a client op [read, checksum] flagged balance_reads and ec_direct_read: the read ran locally (`EC local read ... result=0`). PrimaryLogPG::do_checksum() has no ec_direct_read case, so it queued a normal async EC read ('do_checksum: async_read noted'). That path, ECBackend::objects_read_async -> ECCommon::get_all_avail_shards, calls get_shard_missing(0(5)). On a replica maybe_get_shard_missing() returns nullptr for every shard but itself, because peer_missing is only filled on the primary, so ceph_assert(m) aborted osd.3. The thrasher then timed out waiting for osd.3's admin socket and the watchdog failed the job. The new node at crash/assert/specific gives the tree this cause.\r\n\r\nHow to check it:\r\n1. Job failure. Open job.yaml and read failure_reason, then open osd.3's log (daemon-log.txt) and search for 'FAILED ceph_assert'. The watchdog failed the job because the OSD thrasher timed out waiting for osd.3's admin socket after restarting it. The cause is earlier: osd.3 crashed on an assert at 23:10:29.\r\n   remote/trial151/log/ceph-osd.3.log.gz:298245: /ceph/rpmbuild/BUILD/ceph-22.0.0-1071-ge97b61bc/src/osd/PrimaryLogPG.h: 425: FAILED ceph_assert(m)\r\n2. The crashing thread's last ops. In daemon-log.txt search for thread 7fc46c2c46c0 just before the assert. PG 3.14s3 is a replica shard on this OSD (r=3, primary osd.14). The client op is a read plus a checksum. The read is served locally, and then the checksum op queues an async read.\r\n   remote/trial151/log/ceph-osd.3.log.gz:298229: 2026-11-19T23:10:29.232+0000 7fc46c2c46c0 10 osd.3 pg_epoch: 123 pg[3.14s3( v 108'22 (0'0,108'22] local-lis/les=115/116 n=2 ec=65/54 lis/c=115/67 les/c/f=116/68/0 sis=115) [14,NONE,15,3,7,0]p14(0) r=3 lpr=115 pi=[67,115)/1 crt=108'22 active mbc={} ps=[1d~2,20~1]] do_osd_op read 3842509~6261\r\n   remote/trial151/log/ceph-osd.3.log.gz:298240: 2026-11-19T23:10:29.232+0000 7fc46c2c46c0 10 osd.3 pg_epoch: 123 pg[3.14s3( v 108'22 (0'0,108'22] local-lis/les=115/116 n=2 ec=65/54 lis/c=115/67 les/c/f=116/68/0 sis=115) [14,NONE,15,3,7,0]p14(0) r=3 lpr=115 pi=[67,115)/1 crt=108'22 active mbc={} ps=[1d~2,20~1]] do_checksum: async_read noted for 3:...\r\n3. Where the assert fires. Read the log line just before the assert, then source/src/osd/PrimaryLogPG.h lines 423-427 and 2113-2126. ECCommon::get_all_avail_shards asks get_shard_missing for acting shard 0(5). On a replica maybe_get_shard_missing() returns nullptr for any shard other than the local one, because only the primary has peer_missing, so ceph_assert(m) fires.\r\n   remote/trial151/log/ceph-osd.3.log.gz:298243: 2026-11-19T23:10:29.232+0000 7fc46c2c46c0 10 osd.3 pg_epoch: 123 pg[3.14s3( v 108'22 (0'0,108'22] local-lis/les=115/116 n=2 ec=65/54 lis/c=115/67 les/c/f=116/68/0 sis=115) [14,NONE,15,3,7,0]p14(0) r=3 lpr=115 pi=[67,115)/1 crt=108'22 active mbc={} ps=[1d~2,20~1]] get_all_avail_shards: checking actin...\r\n4. Is it a known problem?. Compare with records/ and the tracker search results in requested/. No record or tracker issue matches. Related PR 70909 (TR 76957) fixes the same kind of replica-with-balanced-read assert, but only in rep_repair_primary_object and it is merged. PR 72977 is about pool migration, not this assert. So 'new' is right, but the tool called it new while knowing only the assert, not its cause.\r\n5. What to do now. File a tracker issue. Title: replica OSD asserts ceph_assert(m) in get_shard_missing() when an EC balanced/direct read carries a checksum op. do_checksum() needs an ec_direct_read case, or the replica should return -EAGAIN so the client retries on the primary. Example job: this one.\r\n\r\nWhat qa_triage's checks found:\r\n\r\n<pre>\r\n1. What went wrong first? crash: osd.3 crashed at 23:10:29, before the job failed\r\n   teuthology.log:151827: 2026-11-19T23:10:29.276 INFO:tasks.ceph.osd.3.trial151.stderr:/ceph/rpmbuild/BUILD/ceph-22.0.0-1071-ge97b61bc/src/osd/PrimaryLogPG.h: 425: FAILED ceph_assert(m)\r\n   teuthology.log:584788: 2026-11-19T23:15:44.960 DEBUG:tasks.rados:Stopping ceph-test-rados-ceph due to exception The WatchDog barked due to Thrasher OSDThrasher threw exception timed out waiting for admin_socket to appear after osd.3 restart\r\n2. Which process crashed, and how? assert: osd.3 on trial151 at 23:10:29: FAILED ceph_assert(m) at osd/PrimaryLogPG.h:425 in virtual const pg_missing_const_i& PrimaryLogPG::get_shard_missing(pg_shard_t) const\r\n   teuthology.log:151826: 2026-11-19T23:10:29.276 INFO:tasks.ceph.osd.3.trial151.stderr:/ceph/rpmbuild/BUILD/ceph-22.0.0-1071-ge97b61bc/src/osd/PrimaryLogPG.h: In function 'virtual const pg_missing_const_i& PrimaryLogPG::get_shard_missing(pg_shard_t) const' thread 7fc46c2c46c0 time 2026-11-19T23:10:29.233909+0000\r\n   teuthology.log:151827: 2026-11-19T23:10:29.276 INFO:tasks.ceph.osd.3.trial151.stderr:/ceph/rpmbuild/BUILD/ceph-22.0.0-1071-ge97b61bc/src/osd/PrimaryLogPG.h: 425: FAILED ceph_assert(m)\r\n   teuthology.log:151830: 2026-11-19T23:10:29.276 INFO:tasks.ceph.osd.3.trial151.stderr: 2: (ECCommon::ReadPipeline::select_shards_for_read(hobject_t const&, bitset_set<128ul, shard_id_t> const&, bool, bool, std::optional<std::set<pg_shard_t, std::less<pg_shard_t>, std::allocator<pg_shard_t> > > const&)+0x1ed) [0x562322bbd06\r\n   teuthology.log:151831: 2026-11-19T23:10:29.276 INFO:tasks.ceph.osd.3.trial151.stderr: 3: (ECCommon::ReadPipeline::get_min_avail_to_read_shards(hobject_t const&, bool, bool, ECCommon::read_request_t&, std::optional<std::set<pg_shard_t, std::less<pg_shard_t>, std::allocator<pg_shard_t> > > const&)+0x16d) [0x562322bd08fd]\r\n   teuthology.log:151832: 2026-11-19T23:10:29.276 INFO:tasks.ceph.osd.3.trial151.stderr: 4: (ECCommon::ReadPipeline::objects_read_and_reconstruct(std::map<hobject_t, std::__cxx11::list<ec_align_t, std::allocator<ec_align_t> >, std::less<hobject_t>, std::allocator<std::pair<hobject_t const, std::__cxx11::list<ec_align_t, std:\r\n3. Is the assert one that tells problems apart by itself? specific: \"FAILED ceph_assert(m)\" in osd/PrimaryLogPG.h names the check that failed\r\n   teuthology.log:151827: 2026-11-19T23:10:29.276 INFO:tasks.ceph.osd.3.trial151.stderr:/ceph/rpmbuild/BUILD/ceph-22.0.0-1071-ge97b61bc/src/osd/PrimaryLogPG.h: 425: FAILED ceph_assert(m)\r\nConclusive: crash/assert/specific.\r\nFacts: task=print; source=osd/PrimaryLogPG.h; line=425; message=FAILED ceph_assert(m); function=virtual const pg_missing_const_i& PrimaryLogPG::get_shard_missing(pg_shard_t) const; frames=ECCommon::ReadPipeline::select_shards_for_read(hobject_t const&, bitset_set<128ul, shard_id_t> const&, bool, bool, std::optional<std::set<pg_shard_t, std::less<pg_shard_t>, std::allocator<pg_shard_t> > > const&) < ECCommon::ReadPipeline::get_min_avail_to_read_shards(hobject_t const&, bool, bool, ECC; daemon=osd.3; daemon_type=osd; host=trial151; top=ECCommon::ReadPipeline::select_shards_for_read < ECCommon::ReadPipeline::get_min_avail_to_read_shards < ECCommon::ReadPipeline::objects_read_and_reconstruct < ECBackend::objects_read_async < PrimaryLogPG::OpContext::start_async_reads; function_name=PrimaryLogPG::get_shard_missing; caller=ECCommon::ReadPipeline::select_shards_for_read; log=remote/trial151/log/ceph-osd.3.log.gz; thread_name=tp_osd_tp; before=osd.3 pg_epoch: pg[3.14s3( v '22 (0'0,'22] local-lis/les=/ n=2 ec=65/54 lis/c=/67 les/c/f=/68/0 sis=) [14,NONE,15,3,7,0]...\r\n</pre>\r\n\r\nThe lines that show it:\r\n\r\n<pre>\r\nteuthology.log:151827: 2026-11-19T23:10:29.276 INFO:tasks.ceph.osd.3.trial151.stderr:/ceph/rpmbuild/BUILD/ceph-22.0.0-1071-ge97b61bc/src/osd/PrimaryLogPG.h: 425: FAILED ceph_assert(m)\r\nteuthology.log:584788: 2026-11-19T23:15:44.960 DEBUG:tasks.rados:Stopping ceph-test-rados-ceph due to exception The WatchDog barked due to Thrasher OSDThrasher threw exception timed out waiting for admin_socket to appear after osd.3 restart\r\nteuthology.log:151826: 2026-11-19T23:10:29.276 INFO:tasks.ceph.osd.3.trial151.stderr:/ceph/rpmbuild/BUILD/ceph-22.0.0-1071-ge97b61bc/src/osd/PrimaryLogPG.h: In function 'virtual const pg_missing_const_i& PrimaryLogPG::get_shard_missing(pg_shard_t) const' thread 7fc46c2c46c0 time 2026-11-19T23:10:29.233909+0000\r\nteuthology.log:151827: 2026-11-19T23:10:29.276 INFO:tasks.ceph.osd.3.trial151.stderr:/ceph/rpmbuild/BUILD/ceph-22.0.0-1071-ge97b61bc/src/osd/PrimaryLogPG.h: 425: FAILED ceph_assert(m)\r\nteuthology.log:151830: 2026-11-19T23:10:29.276 INFO:tasks.ceph.osd.3.trial151.stderr: 2: (ECCommon::ReadPipeline::select_shards_for_read(hobject_t const&, bitset_set<128ul, shard_id_t> const&, bool, bool, std::optional<std::set<pg_shard_t, std::less<pg_shard_t>, std::allocator<pg_shard_t> > > const&)+0x1ed) [0x562322bbd06d]\r\nteuthology.log:151831: 2026-11-19T23:10:29.276 INFO:tasks.ceph.osd.3.trial151.stderr: 3: (ECCommon::ReadPipeline::get_min_avail_to_read_shards(hobject_t const&, bool, bool, ECCommon::read_request_t&, std::optional<std::set<pg_shard_t, std::less<pg_shard_t>, std::allocator<pg_shard_t> > > const&)+0x16d) [0x562322bd08fd]\r\nteuthology.log:151832: 2026-11-19T23:10:29.276 INFO:tasks.ceph.osd.3.trial151.stderr: 4: (ECCommon::ReadPipeline::objects_read_and_reconstruct(std::map<hobject_t, std::__cxx11::list<ec_align_t, std::allocator<ec_align_t> >, std::less<hobject_t>, std::allocator<std::pair<hobject_t const, std::__cxx11::list<ec_align_t, std::allocator<ec_align_t> > > > > const&, bool, unsigned long, std::unique_ptr<GenContext<std::map<hobject_t, ECCommon::ec_extent_t, std::less<hobject_t>, std::allocator<std::pair<hobject_t const, ECCommon::ec_extent_t> > >&&>, std::default_delete<GenContext<std::map<hobject_t, ECCommon::ec_extent_t, std::less<hobject_t>, std::allocator<std::pair<hobject_t const, ECCommon::ec_extent_t> > >&&> > >&&)+0x7a5) [0x562322be6fe5]\r\nteuthology.log:151827: 2026-11-19T23:10:29.276 INFO:tasks.ceph.osd.3.trial151.stderr:/ceph/rpmbuild/BUILD/ceph-22.0.0-1071-ge97b61bc/src/osd/PrimaryLogPG.h: 425: FAILED ceph_assert(m)\r\n</pre>\r\n",
+     "property": "attr"
+    }
+   ],
+   "id": 386812,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-11-20T12:12:28Z",
+   "user": {
+    "id": 15114,
+    "name": "Jaya Prakash"
+   }
+  },
+  {
+   "created_on": "2026-11-20T12:20:53Z",
+   "details": [
+    {
+     "name": "subject",
+     "new_value": "rados/thrash-erasure-code: osd.3, a replica of EC PG 3.14, asserted ceph_assert(m) in PrimaryLogPG::get_shard_missing()",
+     "old_value": "rados/thrash-erasure-code: osd.3, a replica of EC PG 3.14, asserted ceph_assert(m) in PrimaryLogPG::get_shard_missing() because the checksum op ...",
+     "property": "attr"
+    }
+   ],
+   "id": 386818,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-11-20T12:20:53Z",
+   "user": {
+    "id": 15114,
+    "name": "Jaya Prakash"
+   }
+  },
+  {
+   "created_on": "2026-11-24T23:00:51Z",
+   "details": [],
+   "id": 387699,
+   "notes": "/a/lflores-2026-11-23_15:31:46-rados-wip-vallari-testing-20261120.045904-main-distro-default-trial/785441",
+   "private_notes": false,
+   "updated_on": "2026-11-24T23:00:51Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-11-25T20:32:54Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": "10217",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 387955,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-11-25T20:32:54Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2026-11-25T20:33:31Z",
+   "details": [],
+   "id": 387958,
+   "notes": "assigning this to myself",
+   "private_notes": false,
+   "updated_on": "2026-11-25T20:33:31Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2026-11-27T07:36:03Z",
+   "details": [],
+   "id": 388387,
+   "notes": "/a/jayaprakash-2026-11-26_10:28:29-rados-wip-jaya-bs-testing-25-11-2026-distro-default-trial/796792",
+   "private_notes": false,
+   "updated_on": "2026-11-27T07:36:03Z",
+   "user": {
+    "id": 15114,
+    "name": "Jaya Prakash"
+   }
+  },
+  {
+   "created_on": "2026-11-27T10:33:56Z",
+   "details": [],
+   "id": 388428,
+   "notes": "Seen again in 2 jobs of a run where pool migration was not enabled:\r\nbuild 1cd35513b0a = main 40e758bb5bf + pool migration fix pack 1 (no ECCommon changes)\r\n\r\n* https://pulpito.ceph.com/jamiepryde-2026-11-26_22:40:44-rados-wip-jamiepryde-pool-migration-fix-pack-1-261126-distro-default-trial/798734/\r\n  osd.14, osd.4, osd.7 and osd.1 within 35 seconds. jerasure k=2 m=1, thrashers/careful, rados-overwrites\r\n* https://pulpito.ceph.com/jamiepryde-2026-11-26_22:40:44-rados-wip-jamiepryde-pool-migration-fix-pack-1-261126-distro-default-trial/798724/\r\n  osd.5. isa k=2 m=1, thrashers/careful, rados-pool-snaps-overwrites\r\n  (the description says pool-migration$/{enabled}, but enabled.yaml is commented out on this branch, so nothing migrated)\r\n\r\nThe same two jobs failed the same way in a second run with pool migration enabled, plus one more:\r\n* .../jamiepryde-2026-11-26_23:00:57-rados-wip-jamiepryde-pool-migration-fix-pack-1-261126-distro-default-trial/798836/  (6 OSDs within 20 seconds)\r\n* .../798826/  (osd.13; the job's failure reason is a later 'ceph osd dump' timeout)\r\n* .../798912/  (osd.6, reached through get_all_avail_shards(); profile default, thrashers/morepggrow)\r\n\r\n    ./src/osd/PrimaryLogPG.h: 425: FAILED ceph_assert(m)\r\n     (ECCommon::ReadPipeline::select_shards_for_read(...))\r\n     (ECCommon::ReadPipeline::get_min_avail_to_read_shards(...))\r\n     (ECCommon::ReadPipeline::objects_read_and_reconstruct(...))\r\n\r\nEvery job here, and both in the description, had ec_optimizations on with balance_reads_on and num_zones/2.",
+   "private_notes": false,
+   "updated_on": "2026-11-27T10:33:56Z",
+   "user": {
+    "id": 14639,
+    "name": "Jamie Pryde"
+   }
+  },
+  {
+   "created_on": "2026-12-07T20:41:54Z",
+   "details": [
+    {
+     "name": "31",
+     "new_value": "scrubbed-2026-12-07",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 390704,
+   "notes": "Bug scrub: Seen in 2 QA runs since the last scrub, on 2026-11-25 (comments link 2 QA runs): its priority may need to go up",
+   "private_notes": false,
+   "updated_on": "2026-12-07T20:41:54Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-12-08T04:27:24Z",
+   "details": [],
+   "id": 390822,
+   "notes": "/a/skanta-2026-11-26_06:23:16-rados-wip-bharath37-testing-20261125.115806-main-distro-default-trial/795444",
+   "private_notes": false,
+   "updated_on": "2026-12-08T04:27:24Z",
+   "user": {
+    "id": 10181,
+    "name": "Sridhar Seshasayee"
+   }
+  },
+  {
+   "created_on": "2026-12-08T18:03:13Z",
+   "details": [],
+   "id": 390999,
+   "notes": "Watcher note: Seen in nightly run\r\n/a/jenkins-build-2026-12-03_06:05:23-rados-main-distro-default-trial/816596",
+   "private_notes": false,
+   "updated_on": "2026-12-08T18:03:13Z",
+   "user": {
+    "id": 12136,
+    "name": "Aishwarya Mathuria"
+   }
+  },
+  {
+   "created_on": "2026-12-09T19:27:15Z",
+   "details": [],
+   "id": 391402,
+   "notes": "/a/skanta-2026-11-24_11:21:45-rados-wip-bharath38-testing-20261124.045808-main-distro-default-trial/787803",
+   "private_notes": false,
+   "updated_on": "2026-12-09T19:27:15Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "rados/thrash-erasure-code: osd.3, a replica of EC PG 3.14, asserted ceph_assert(m) in PrimaryLogPG::get_shard_missing()",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2026-12-09T19:27:15Z"
+}
