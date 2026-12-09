@@ -1,0 +1,154 @@
+{
+ "attachments": [
+  {
+   "author": {
+    "id": 12635,
+    "name": "David Prude"
+   },
+   "content_type": "application/gzip",
+   "content_url": "https://tracker.ceph.com/attachments/download/5463/mon0_crash.log.gz",
+   "created_on": "2021-04-21T18:03:44Z",
+   "description": "Crash log for mon daemon running on first node.",
+   "filename": "mon0_crash.log.gz",
+   "filesize": 147890,
+   "id": 5463
+  }
+ ],
+ "author": {
+  "id": 12635,
+  "name": "David Prude"
+ },
+ "closed_on": null,
+ "created_on": "2021-04-21T18:06:21Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Community (user)"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "618"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "I have a newly installed 16.2.0 cluster consisting of 5 nodes deployed using cephadm on Ubuntu 18.04.5. I have created three cephfs filesystems:\r\n\r\n<pre>\r\nname: cephfstest1, metadata pool: cephfs.cephfstest1.meta, data pools: [cephfs.cephfstest1.data ]\r\nname: cephfsnfs, metadata pool: cephfs.cephfsnfs.meta, data pools: [cephfs.cephfsnfs.data ]\r\nname: cephfsnfsv3, metadata pool: cephfs.cephfsnfsv3.meta, data pools: [cephfs.cephfsnfsv3.data ]\r\nname: sambatest1, metadata pool: cephfs.sambatest1.meta, data pools: [cephfs.sambatest1.data ]\r\n</pre>\r\n\r\nall created as follows:\r\n<pre>\r\nceph fs volume create sambatest1\r\n</pre>\r\n\r\nMounting the cephfstest1 works either via kernel client or ceph-fuse. Attempting to mount the cephfs \"sambatest1\" using either method times out and results in all 5 mon daemons simultaneously crashing. All monitors show the same stack trace:\r\n<pre>\r\n{\r\n    \"crash_id\": \"2021-04-20T17:20:50.694919Z_085f320d-276c-4f62-9b60-bc0ba1284813\",\r\n    \"timestamp\": \"2021-04-20T17:20:50.694919Z\",\r\n    \"process_name\": \"ceph-mon\",\r\n    \"entity_name\": \"mon.ceph-01\",\r\n    \"ceph_version\": \"16.2.0\",\r\n    \"utsname_hostname\": \"ceph-01\",\r\n    \"utsname_sysname\": \"Linux\",\r\n    \"utsname_release\": \"4.15.0-141-generic\",\r\n    \"utsname_version\": \"#145-Ubuntu SMP Wed Mar 24 18:08:07 UTC 2021\",\r\n    \"utsname_machine\": \"x86_64\",\r\n    \"os_name\": \"CentOS Linux\",\r\n    \"os_id\": \"centos\",\r\n    \"os_version_id\": \"8\",\r\n    \"os_version\": \"8\",\r\n    \"backtrace\": [\r\n        \"/lib64/libpthread.so.0(+0x12b20) [0x7f26f5b68b20]\",\r\n        \"gsignal()\",\r\n        \"abort()\",\r\n        \"/lib64/libstdc++.so.6(+0x9009b) [0x7f26f518609b]\",\r\n        \"/lib64/libstdc++.so.6(+0x9653c) [0x7f26f518c53c]\",\r\n        \"/lib64/libstdc++.so.6(+0x96597) [0x7f26f518c597]\",\r\n        \"/lib64/libstdc++.so.6(+0x967f8) [0x7f26f518c7f8]\",\r\n        \"/lib64/libstdc++.so.6(+0x92045) [0x7f26f5188045]\",\r\n        \"/usr/bin/ceph-mon(+0x4d78a6) [0x55bfb12c78a6]\",\r\n        \"(MDSMonitor::check_sub(Subscription*)+0x819) [0x55bfb12bde69]\",\r\n        \"(Monitor::handle_subscribe(boost::intrusive_ptr<MonOpRequest>)+0xcd8) [0x55bfb10b0da8]\",\r\n        \"(Monitor::dispatch_op(boost::intrusive_ptr<MonOpRequest>)+0x4cd) [0x55bfb10d6c7d]\",\r\n        \"(Monitor::_ms_dispatch(Message*)+0x5f6) [0x55bfb10d8236]\",\r\n        \"(Dispatcher::ms_dispatch2(boost::intrusive_ptr<Message> const&)+0x5c) [0x55bfb11067bc]\",\r\n        \"(DispatchQueue::entry()+0x126a) [0x7f26f82a7e0a]\",\r\n        \"(DispatchQueue::DispatchThread::entry()+0x11) [0x7f26f8357b01]\",\r\n        \"/lib64/libpthread.so.0(+0x814a) [0x7f26f5b5e14a]\",\r\n        \"clone()\"\r\n    ]\r\n}\r\n</pre>\r\n\r\nAttached is the crash log for one of the mon daemons. I also have a capture of the mon log with full debug running which I can supply but it exceeds the attachment limit.\r\n\r\n-David\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 50468,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2021-05-05T14:21:19Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "category_id",
+     "new_value": null,
+     "old_value": "3",
+     "property": "attr"
+    }
+   ],
+   "id": 194009,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2021-05-05T14:21:19Z",
+   "user": {
+    "id": 3,
+    "name": "Sage Weil"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "Simultaneous mon daemon crash on cephfs mount",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2021-05-05T14:21:19Z"
+}

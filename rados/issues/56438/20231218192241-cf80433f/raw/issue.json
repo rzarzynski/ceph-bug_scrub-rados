@@ -1,0 +1,211 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 10181,
+  "name": "Sridhar Seshasayee"
+ },
+ "category": {
+  "id": 118,
+  "name": "Snapshots"
+ },
+ "closed_on": null,
+ "created_on": "2022-07-01T12:55:36Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Q/A"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": [
+    "rados"
+   ]
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "OSD"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "/a/yuriw-2022-06-29_18:22:37-rados-wip-yuri2-testing-2022-06-29-0820-distro-default-smithi/6906226\r\n\r\nThe error looks similar to the one reported in an existing tracker: https://tracker.ceph.com/issues/49525\r\nBut the fix for the existing tracker is already merged and therefore this may be something new. In this\r\ncase the error was reported when the pg 3.bs0 was being scrubbed as shown below:\r\n\r\n\r\n<pre>\r\n2022-06-30T04:02:32.039+0000 7f120425d700 20 osd.3 pg_epoch: 1051 pg[3.bs0( v 1042'663 (1031'653,1042'663] local-lis/les=1034/1035 n=36 ec=23/23 lis/c=1034/1034 les/c/f=1035/1035/0 sis=1034) [3,1,4]p3(0) r=0 lpr=1034 crt=1042'663 lcod 1039'661 mlcod 1039'661 active+clean+scrubbing [ 3.bs0:  ]  ps=122] scrubber <WaitReplicas/>:  b.e.: scan_snaps 3:d81a0fb3:::smithi10749189-30:137\r\n2022-06-30T04:02:32.039+0000 7f120425d700 15 bluestore(/var/lib/ceph/osd/ceph-3) omap_get_values meta oid #-1:c0371625:::snapmapper:0#\r\n2022-06-30T04:02:32.039+0000 7f120425d700 20 _pin 0x5615857cc000   #-1:c0371625:::snapmapper:0# pinned\r\n2022-06-30T04:02:32.039+0000 7f120425d700 20 bluestore.onode(0x561585a8e580).flush flush done\r\n2022-06-30T04:02:32.039+0000 7f120425d700 10 bluestore(/var/lib/ceph/osd/ceph-3) omap_get_values meta oid #-1:c0371625:::snapmapper:0# = 0\r\n2022-06-30T04:02:32.039+0000 7f120425d700 20 _unpin 0x5615857cc000   #-1:c0371625:::snapmapper:0# unpinned\r\n2022-06-30T04:02:32.039+0000 7f120425d700 20 snap_mapper.get_snaps 3:d81a0fb3:::smithi10749189-30:137 got.empty()\r\n\r\n...\r\n\r\n2022-06-30T04:02:32.039+0000 7f120425d700 15 osd.3 pg_epoch: 1051 pg[3.bs0( v 1042'663 (1031'653,1042'663] local-lis/les=1034/1035 n=36 ec=23/23 lis/c=1034/1034 les/c/f=1035/1035/0 sis=1034) [3,1,4]p3(0) r=0 lpr=1034 crt=1042'663 lcod 1039'661 mlcod 1039'661 active+clean+scrubbing [ 3.bs0:  ]  ps=122] scrubber <WaitReplicas/>:  b.e.: scan_snaps 1 fix orders\r\n2022-06-30T04:02:32.039+0000 7f120425d700 15 osd.3 pg_epoch: 1051 pg[3.bs0( v 1042'663 (1031'653,1042'663] local-lis/les=1034/1035 n=36 ec=23/23 lis/c=1034/1034 les/c/f=1035/1035/0 sis=1034) [3,1,4]p3(0) r=0 lpr=1034 crt=1042'663 lcod 1039'661 mlcod 1039'661 active+clean+scrubbing [ 3.bs0:  ]  ps=122] scrubber <WaitReplicas/>: apply_snap_mapper_fixes 1 fixes\r\n2022-06-30T04:02:32.039+0000 7f120425d700 -1 log_channel(cluster) log [ERR] : osd.3(0) found snap mapper error on pg 3.bs0> oid 3:d81a0fb3:::smithi10749189-30:137 snaps missing in mapper, should be: 132,137 ...repaired\r\n</pre>\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 56438,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2022-07-13T18:41:33Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "49525",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 220339,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2022-07-13T18:41:33Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2022-07-13T18:42:46Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "11",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 220341,
+   "notes": "Waiting for reoccurrences.",
+   "private_notes": false,
+   "updated_on": "2022-07-13T18:42:46Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2023-12-16T20:12:29Z",
+   "details": [
+    {
+     "name": "category_id",
+     "new_value": "118",
+     "old_value": null,
+     "property": "attr"
+    },
+    {
+     "name": "1",
+     "new_value": "Q/A",
+     "old_value": "",
+     "property": "cf"
+    },
+    {
+     "name": "19",
+     "new_value": "OSD",
+     "old_value": null,
+     "property": "cf"
+    }
+   ],
+   "id": 251865,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2023-12-16T20:12:29Z",
+   "user": {
+    "id": 4673,
+    "name": "Konstantin Shalygin"
+   }
+  },
+  {
+   "created_on": "2023-12-18T19:22:41Z",
+   "details": [],
+   "id": 251917,
+   "notes": "https://pulpito.ceph.com/yuriw-2023-12-14_22:21:13-rbd-wip-yuri11-testing-2023-12-14-1108-quincy-distro-default-smithi/7492290\r\n(from https://trello.com/c/E5nWNGcB/1910-wip-yuri11-testing-2023-12-14-1108-quincy)",
+   "private_notes": false,
+   "updated_on": "2023-12-18T19:22:41Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "relations": [
+  {
+   "delay": null,
+   "id": 14881,
+   "issue_id": 56438,
+   "issue_to_id": 49525,
+   "relation_type": "relates"
+  }
+ ],
+ "start_date": null,
+ "status": {
+  "id": 11,
+  "is_closed": false,
+  "name": "Need More Info"
+ },
+ "subject": "found snap mapper error on pg 3.bs0> oid 3:d81a0fb3:::smithi10749189-30:137 snaps missing in mapper, should be: 132,137 ...repaired",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2023-12-18T19:22:41Z"
+}

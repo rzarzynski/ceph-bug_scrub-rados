@@ -1,0 +1,315 @@
+{
+ "attachments": [
+  {
+   "author": {
+    "id": 10993,
+    "name": "Sven Anderson"
+   },
+   "content_type": "application/x-bzip2",
+   "content_url": "https://tracker.ceph.com/attachments/download/5506/ceph.tar.bz2",
+   "created_on": "2021-05-21T15:07:07Z",
+   "description": "ceph test cluster data",
+   "filename": "ceph.tar.bz2",
+   "filesize": 229849,
+   "id": 5506
+  }
+ ],
+ "author": {
+  "id": 10993,
+  "name": "Sven Anderson"
+ },
+ "category": {
+  "id": 117,
+  "name": "Performance/Resource Usage"
+ },
+ "closed_on": null,
+ "created_on": "2021-05-06T18:31:25Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Community (dev)"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "617"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "OSD"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "When I create and unlink big files like in this[1] little program in my development environment, the OSD daemon keeps claiming more and more memory (using the memstore backend), eventually resulting in an OOM kill. If I limit the memory with \"osd memory target\" and disable the cache, it just blocks when the memory is used up. If I change to the filestore backend, the memory leak is gone. Although memstore is not meant for production use, it is an issue, when it is used for benchmarking other ceph-related code.\r\n\r\nThis is my ceph.conf:\r\n\r\n<pre>\r\n[global]\r\nfsid = $(uuidgen)\r\nosd crush chooseleaf type = 0\r\nrun dir = ${DIR}/run\r\nauth cluster required = none\r\nauth service required = none\r\nauth client required = none\r\nosd pool default size = 1\r\nmon host = ${HOSTNAME}\r\n\r\n[mds.${MDS_NAME}]\r\nhost = ${HOSTNAME}\r\n\r\n[mon.${MON_NAME}]\r\nlog file = ${LOG_DIR}/mon.log\r\nchdir = \"\"\r\nmon cluster log file = ${LOG_DIR}/mon-cluster.log\r\nmon data = ${MON_DATA}\r\nmon data avail crit = 0\r\nmon addr = ${HOSTNAME}\r\nmon allow pool delete = true\r\n\r\n[osd.0]\r\nlog file = ${LOG_DIR}/osd.log\r\nchdir = \"\"\r\nosd data = ${OSD_DATA}\r\nosd journal = ${OSD_DATA}.journal\r\nosd journal size = 100\r\nosd objectstore = memstore\r\nosd class load list = *\r\nosd class default list = *\r\nosd_max_object_name_len = 256\r\n</pre>\r\n\r\n[1] https://paste.ee/p/fUmYX\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 50681,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2021-05-06T19:05:52Z",
+   "details": [],
+   "id": 194260,
+   "notes": "The title should say \"osd objectstore = memstore\"",
+   "private_notes": false,
+   "updated_on": "2021-05-06T19:05:52Z",
+   "user": {
+    "id": 10993,
+    "name": "Sven Anderson"
+   }
+  },
+  {
+   "created_on": "2021-05-06T21:49:56Z",
+   "details": [
+    {
+     "name": "subject",
+     "new_value": "Memory leak when creating and unlinking files with osd objectstore = memstore",
+     "old_value": "Memory leak when creating and unlinking files with osd objectstore = filestore",
+     "property": "attr"
+    }
+   ],
+   "id": 194261,
+   "notes": "I\u2019m not totally clear on what you\u2019re doing here and what you think the erroneous behavior is. Memstore only stores data in memory, so of course storing more uses up the memory.\r\n\r\nFile deleted are not processed instantaneously, but neither are files being automatically snapshotted. The mds has to do background deletes of the relevant objects when a client performs an unlink, but it can\u2019t do that until the client drops all the capabilities for the file in question.\r\n\r\nMy guess is that you have a mount which is maintaining caps on the files because you\u2019re not generating enough files to push them out of its LRU list, and not waiting for it to decide you\u2019ve lost interest in the files in question.",
+   "private_notes": false,
+   "updated_on": "2021-05-06T21:49:56Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  },
+  {
+   "created_on": "2021-05-07T12:34:40Z",
+   "details": [],
+   "id": 194308,
+   "notes": "Thanks Greg for your answer. So my expectation was, that at least when there is memory pressure or I am unmounting the cephfs, that the memory from the unlinked files is either returned to the system, or that it is reused for the next run of the benchmark. Did you notice the code snipped, that I linked here: https://paste.ee/p/fUmYX ? That's all I am running. After each run, the RSS of the osd daemon is 2.5GB larger. Since I'm unmounting, I assume all caps are dropped as well.\u00a0Can I manually trigger the GC in the mds to check if that would solve the issue?",
+   "private_notes": false,
+   "updated_on": "2021-05-07T12:34:40Z",
+   "user": {
+    "id": 10993,
+    "name": "Sven Anderson"
+   }
+  },
+  {
+   "created_on": "2021-05-10T13:46:46Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "13",
+     "property": "attr"
+    },
+    {
+     "name": "category_id",
+     "new_value": "117",
+     "old_value": "95",
+     "property": "attr"
+    }
+   ],
+   "id": 194600,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2021-05-10T13:46:46Z",
+   "user": {
+    "id": 3452,
+    "name": "Patrick Donnelly"
+   }
+  },
+  {
+   "created_on": "2021-05-10T17:07:17Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "13",
+     "old_value": "36",
+     "property": "attr"
+    },
+    {
+     "name": "category_id",
+     "new_value": "95",
+     "old_value": "117",
+     "property": "attr"
+    }
+   ],
+   "id": 194618,
+   "notes": "How long did you wait to see if memory usage dropped? Did you look at any logs or dump any pool object info?\r\n\r\nI really think you're just seeing the impact of the background file deletion from the MDS. Not sure how to manually trigger it; I think it just runs at what it considers an appropriate rate.\r\n\r\nAlso, it's memstore: there may be tunings that don't work well on OSDs of this size which we aren't going to fuss over.",
+   "private_notes": false,
+   "updated_on": "2021-05-10T17:07:17Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  },
+  {
+   "created_on": "2021-05-14T07:26:24Z",
+   "details": [
+    {
+     "name": "fixed_version_id",
+     "new_value": null,
+     "old_value": "617",
+     "property": "attr"
+    }
+   ],
+   "id": 195056,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2021-05-14T07:26:24Z",
+   "user": {
+    "id": 789,
+    "name": "Lo\u00efc Dachary"
+   }
+  },
+  {
+   "created_on": "2021-05-21T15:08:03Z",
+   "details": [
+    {
+     "name": "5506",
+     "new_value": "ceph.tar.bz2",
+     "old_value": null,
+     "property": "attachment"
+    }
+   ],
+   "id": 195721,
+   "notes": "Greg Farnum wrote:\r\n> How long did you wait to see if memory usage dropped? Did you look at any logs or dump any pool object info?\r\n\r\nFor hours. I did look at logs, but I guess I can't interpret if there is something unusual. Please check out the attached files. I also added some command dumps in the out/ subdirectory.\r\n\r\n> I really think you're just seeing the impact of the background file deletion from the MDS. Not sure how to manually trigger it; I think it just runs at what it considers an appropriate rate.\r\n> \r\n> Also, it's memstore: there may be tunings that don't work well on OSDs of this size which we aren't going to fuss over.\r\n\r\nI also tried 4MB files. Same effect.\r\n",
+   "private_notes": false,
+   "updated_on": "2021-05-21T15:08:03Z",
+   "user": {
+    "id": 10993,
+    "name": "Sven Anderson"
+   }
+  },
+  {
+   "created_on": "2021-05-21T15:11:24Z",
+   "details": [],
+   "id": 195722,
+   "notes": "The ceph-osd had a RES memory footprint of 2.6GB while I created above files.",
+   "private_notes": false,
+   "updated_on": "2021-05-21T15:11:24Z",
+   "user": {
+    "id": 10993,
+    "name": "Sven Anderson"
+   }
+  },
+  {
+   "created_on": "2021-06-08T16:50:18Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "13",
+     "property": "attr"
+    },
+    {
+     "name": "subject",
+     "new_value": "memstore: apparent memory leak when removing objects",
+     "old_value": "Memory leak when creating and unlinking files with osd objectstore = memstore",
+     "property": "attr"
+    },
+    {
+     "name": "category_id",
+     "new_value": "117",
+     "old_value": "95",
+     "property": "attr"
+    },
+    {
+     "name": "19",
+     "new_value": "OSD",
+     "old_value": null,
+     "property": "cf"
+    }
+   ],
+   "id": 196775,
+   "notes": "Sven Anderson wrote:\r\n> Greg Farnum wrote:\r\n> > How long did you wait to see if memory usage dropped? Did you look at any logs or dump any pool object info?\r\n> \r\n> For hours. I did look at logs, but I guess I can't interpret if there is something unusual. Please check out the attached files. I also added some command dumps in the out/ subdirectory.\r\n\r\nOkay, well, the pg dump does say there are only like 6 MB of data in RADOS, so that's pretty good evidence it's an issue in memstore.\r\n\r\nThanks for the report and the logs!",
+   "private_notes": false,
+   "updated_on": "2021-06-08T16:50:18Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "memstore: apparent memory leak when removing objects",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2021-06-08T16:50:18Z"
+}

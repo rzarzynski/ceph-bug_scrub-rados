@@ -1,0 +1,165 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 13265,
+  "name": "changzhi tan"
+ },
+ "category": {
+  "id": 126,
+  "name": "Backfill/Recovery"
+ },
+ "closed_on": null,
+ "created_on": "2023-09-19T02:57:23Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "2 - major"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "662"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "OSD"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "In the ceph 17 version, the ceph recovery parameters do not take effect. After checking the configuration parameters, it is found that although \"osd_op_queue\" is \"mclock_scheduler\", there are many unreasonable values\uff1a\r\n    \"osd_max_backfills\": \"1000\",\r\n    \"osd_mclock_scheduler_background_best_effort_lim\": \"999999\",\r\n    \"osd_mclock_scheduler_client_lim\": \"999999\",\r\n    \"osd_recovery_max_active\": \"1000\",\r\n    \"osd_recovery_max_active_hdd\": \"1000\",\r\n    \"osd_recovery_max_active_ssd\": \"1000\",",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "fixed_version": {
+  "id": 662,
+  "name": "v17.2.6"
+ },
+ "id": 62872,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2023-09-20T06:39:37Z",
+   "details": [],
+   "id": 246542,
+   "notes": "I found that there is already a solution here: https://tracker.ceph.com/issues/58529. Under the mclock_scheduler flow control policy, if data recovery does not occur, will the client's IO still be limited in proportion? This does not provide maximum performance",
+   "private_notes": false,
+   "updated_on": "2023-09-20T06:39:37Z",
+   "user": {
+    "id": 13265,
+    "name": "changzhi tan"
+   }
+  },
+  {
+   "created_on": "2023-09-21T17:41:49Z",
+   "details": [
+    {
+     "name": "duplicates",
+     "new_value": "58529",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 246812,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2023-09-21T17:41:49Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "relations": [
+  {
+   "delay": null,
+   "id": 17423,
+   "issue_id": 62872,
+   "issue_to_id": 58529,
+   "relation_type": "duplicates"
+  }
+ ],
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "ceph osd_max_backfills default value is 1000",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2023-09-20T06:39:37Z"
+}

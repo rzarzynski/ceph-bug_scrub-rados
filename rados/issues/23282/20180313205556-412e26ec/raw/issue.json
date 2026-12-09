@@ -1,0 +1,249 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 6762,
+  "name": "Amine Liu"
+ },
+ "category": {
+  "id": 111,
+  "name": "Administration/Usability"
+ },
+ "closed_on": "2018-03-13T11:44:51Z",
+ "created_on": "2018-03-09T08:08:29Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "550"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": [
+    "upgrade/luminous-x"
+   ]
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "ceph cli"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": null
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "\r\n\r\n[root@s3-master-1 my-cluster]# ceph --show-config |grep fsid\r\nfsid = 00000000-0000-0000-0000-000000000000\r\n[root@s3-master-1 my-cluster]# ceph daemon /run/ceph/ceph-mon* config show |grep fsid\r\n    \"fsid\": \"00000000-0000-0000-0000-000000000000\",\r\n[root@s3-master-1 my-cluster]# head -2 /etc/ceph/ceph.conf \r\n[global]\r\nfsid = 808053ccc7-0974-40f1-9cd5-54f0ec08a3c2\r\n[root@s3-master-1 my-cluster]# ceph -v\r\nceph version 12.2.4 (52085d5249a80c5f5121a76d6288429f35e4e77b) luminous (stable)\r\n[root@s3-master-1 my-cluster]# ",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "fixed_version": {
+  "id": 550,
+  "name": "v12.2.4"
+ },
+ "id": 23282,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2018-03-09T08:37:02Z",
+   "details": [],
+   "id": 108815,
+   "notes": "[root@s3-master-1 my-cluster]# ceph --cluster=ceph --admin-daemon /var/run/ceph/ceph-mon.s3-master-1.asok   ter-1.asok  quorum_status\r\n{\r\n    \"election_epoch\": 62,\r\n    \"quorum\": [\r\n        0,\r\n        1,\r\n        2\r\n    ],\r\n    \"quorum_names\": [\r\n        \"s3-master-1\",\r\n        \"s3-master-2\",\r\n        \"s3-master-3\"\r\n    ],\r\n    \"quorum_leader_name\": \"s3-master-1\",\r\n    \"monmap\": {\r\n        \"epoch\": 1,\r\n        \"fsid\": \"8053ccc7-0974-40f1-9cd5-54f0ec08a3c2\",\r\n        \"modified\": \"2018-01-23 17:32:11.445201\",\r\n        \"created\": \"2018-01-23 17:32:11.445201\",\r\n        \"features\": {\r\n            \"persistent\": [\r\n                \"kraken\",\r\n                \"luminous\"\r\n            ],\r\n            \"optional\": []\r\n        },\r\n        \"mons\": [\r\n            {\r\n                \"rank\": 0,\r\n                \"name\": \"s3-master-1\",\r\n                \"addr\": \"172.26.161.41:6789/0\",\r\n                \"public_addr\": \"172.26.161.41:6789/0\"\r\n            },\r\n            {\r\n                \"rank\": 1,\r\n                \"name\": \"s3-master-2\",\r\n                \"addr\": \"172.26.161.42:6789/0\",\r\n                \"public_addr\": \"172.26.161.42:6789/0\"\r\n            },\r\n            {\r\n                \"rank\": 2,\r\n                \"name\": \"s3-master-3\",\r\n                \"addr\": \"172.26.161.43:6789/0\",\r\n                \"public_addr\": \"172.26.161.43:6789/0\"\r\n            }\r\n        ]\r\n    }\r\n}",
+   "private_notes": false,
+   "updated_on": "2018-03-09T08:37:02Z",
+   "user": {
+    "id": 6762,
+    "name": "Amine Liu"
+   }
+  },
+  {
+   "created_on": "2018-03-09T10:33:49Z",
+   "details": [],
+   "id": 108819,
+   "notes": "[root@s3-master-1 ceph]# ceph --show-config --debug_mon=5|grep fsid               \r\nfsid = 00000000-0000-0000-0000-000000000000\r\n[root@s3-master-1 ceph]# \r\n[root@s3-master-1 ceph]# ceph config-key set fsid 8053ccc7-0974-40f1-9cd5-54f0ec08a3c2\r\nset fsid\r\n[root@s3-master-1 ceph]# ceph --show-config --debug_mon=5|grep fsid                   \r\nfsid = 00000000-0000-0000-0000-000000000000\r\n[root@s3-master-1 ceph]# ceph config set fsid 8053ccc7-0974-40f1-9cd5-54f0ec08a3c2    \r\nSet fsid to 8053ccc7-0974-40f1-9cd5-54f0ec08a3c2\r\n[root@s3-master-1 ceph]# ceph --show-config --debug_mon=5|grep fsid               \r\nfsid = 00000000-0000-0000-0000-000000000000\r\n[root@s3-master-1 ceph]# ",
+   "private_notes": false,
+   "updated_on": "2018-03-09T10:33:49Z",
+   "user": {
+    "id": 6762,
+    "name": "Amine Liu"
+   }
+  },
+  {
+   "created_on": "2018-03-12T06:31:40Z",
+   "details": [],
+   "id": 108878,
+   "notes": "My mistake.  I don't know why there's an extra \"80\" of fsid in My conf.\r\n ",
+   "private_notes": false,
+   "updated_on": "2018-03-12T06:31:40Z",
+   "user": {
+    "id": 6762,
+    "name": "Amine Liu"
+   }
+  },
+  {
+   "created_on": "2018-03-12T17:19:59Z",
+   "details": [],
+   "id": 108964,
+   "notes": "So it got better when you took away the extra \"80\" prefix?",
+   "private_notes": false,
+   "updated_on": "2018-03-12T17:19:59Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  },
+  {
+   "created_on": "2018-03-13T04:00:23Z",
+   "details": [],
+   "id": 108995,
+   "notes": "Greg Farnum wrote:\r\n> So it got better when you took away the extra \"80\" prefix?\r\n\r\nyes\uff0cmy mistake.  ",
+   "private_notes": false,
+   "updated_on": "2018-03-13T04:00:23Z",
+   "user": {
+    "id": 6762,
+    "name": "Amine Liu"
+   }
+  },
+  {
+   "created_on": "2018-03-13T11:44:51Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "5",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 109011,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2018-03-13T11:44:51Z",
+   "user": {
+    "id": 1235,
+    "name": "John Spray"
+   }
+  },
+  {
+   "created_on": "2018-03-13T20:55:56Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "subject",
+     "new_value": "If you add extra characters to an fsid, it gets parsed as \"00000000-0000-0000-0000-000000000000\" without an error\"",
+     "old_value": "when update 12.2.2 to 12.2.4,one cluster fsid become '00000000-0000-0000-0000-000000000000'",
+     "property": "attr"
+    },
+    {
+     "name": "category_id",
+     "new_value": "111",
+     "old_value": null,
+     "property": "attr"
+    },
+    {
+     "name": "status_id",
+     "new_value": "1",
+     "old_value": "5",
+     "property": "attr"
+    },
+    {
+     "name": "19",
+     "new_value": "ceph cli",
+     "old_value": null,
+     "property": "cf"
+    }
+   ],
+   "id": 109045,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2018-03-13T20:55:56Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": "2018-03-09",
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "If you add extra characters to an fsid, it gets parsed as \"00000000-0000-0000-0000-000000000000\" without an error\"",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2018-03-13T20:55:56Z"
+}

@@ -1,0 +1,137 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 7976,
+  "name": "Erik Bernoth"
+ },
+ "closed_on": null,
+ "created_on": "2018-06-28T08:45:11Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "2 - major"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": null
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "Following the quick start guide I get at a point where the monitor is supposed to come up but it doesn't. It doesn't report why though.\r\n\r\nI have no doubt that I did something wrong (ceph noob) and I have no doubt that I will fix it and debug it without external help. But it's really bad if the default setup isn't able to say why it doesn't work, don't you think?\r\n\r\n```\r\n$ systemctl status ceph-mon*\r\n\u25cf ceph-mon@mo-378c784d4.service - Ceph cluster monitor daemon\r\n   Loaded: loaded (/usr/lib/systemd/system/ceph-mon@.service; enabled; vendor preset: disabled)\r\n   Active: activating (auto-restart) (Result: exit-code) since Thu 2018-06-28 08:33:44 UTC; 5s ago\r\n  Process: 29954 ExecStart=/usr/bin/ceph-mon -f --cluster ${CLUSTER} --id %i --setuser ceph --setgroup ceph (code=exited, status=1/FAILURE)\r\n Main PID: 29954 (code=exited, status=1/FAILURE)\r\n\r\nJun 28 08:33:44 mo-378c784d4 systemd[1]: Unit ceph-mon@mo-378c784d4.service entered failed state.\r\nJun 28 08:33:44 mo-378c784d4 systemd[1]: ceph-mon@mo-378c784d4.service failed.\r\n```",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 24683,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2018-06-28T08:47:21Z",
+   "details": [],
+   "id": 115809,
+   "notes": "If I execute the same command that systemd uses, I get a great readable error message:\r\n\r\n<pre>$ /usr/bin/ceph-mon -f --cluster ceph --id %i --setuser ceph --setgroup ceph\r\n2018-06-28 08:45:36.627547 7fedea477ec0 -1 monitor data directory at '/var/lib/ceph/mon/ceph-%i' does not exist: have you run 'mkfs'?\r\n</pre>\r\n\r\nBut for some reason this message doesn't make it into the journal.",
+   "private_notes": false,
+   "updated_on": "2018-06-28T08:47:21Z",
+   "user": {
+    "id": 7976,
+    "name": "Erik Bernoth"
+   }
+  },
+  {
+   "created_on": "2018-07-11T23:21:26Z",
+   "details": [],
+   "id": 116696,
+   "notes": "Does this show up in the monitor's log in /var/log/ceph/ ?",
+   "private_notes": false,
+   "updated_on": "2018-07-11T23:21:26Z",
+   "user": {
+    "id": 58,
+    "name": "Josh Durgin"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": "2018-06-28",
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "ceph-mon binary doesn't report to systemd why it dies",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2018-07-11T23:21:26Z"
+}

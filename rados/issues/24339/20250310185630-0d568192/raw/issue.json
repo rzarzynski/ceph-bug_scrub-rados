@@ -1,0 +1,277 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 1296,
+  "name": "Ilya Dryomov"
+ },
+ "category": {
+  "id": 113,
+  "name": "Correctness/Safety"
+ },
+ "closed_on": null,
+ "created_on": "2018-05-29T19:38:36Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "FULL_FORCE ops are dropped if fail-safe full check fails in do_op().  scan_requests() uses op->respects_full() which returns false for FULL_FORCE ops.  This means that stuck FULL_FORCE ops may not get resent.\r\n\r\nFULL_TRY ops aren't resent for the same reason, but they are never dropped -- either -ENOSPC or -EDQUOT is returned to the client.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 24339,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2018-05-29T20:46:41Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "category_id",
+     "new_value": "113",
+     "old_value": null,
+     "property": "attr"
+    },
+    {
+     "name": "priority_id",
+     "new_value": "5",
+     "old_value": "4",
+     "property": "attr"
+    }
+   ],
+   "id": 114269,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2018-05-29T20:46:41Z",
+   "user": {
+    "id": 58,
+    "name": "Josh Durgin"
+   }
+  },
+  {
+   "created_on": "2018-05-30T13:46:43Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "12",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 114327,
+   "notes": "This is somewhat by design (or lack thereof)... the fail-safe check is there to prevent us from writing when we are *really* close to full.  We aren't supposed to get to this point.\r\n\r\nWhat is the scenario where you're seeing this happen?",
+   "private_notes": false,
+   "updated_on": "2018-05-30T13:46:43Z",
+   "user": {
+    "id": 3,
+    "name": "Sage Weil"
+   }
+  },
+  {
+   "created_on": "2018-05-30T13:55:38Z",
+   "details": [],
+   "id": 114332,
+   "notes": "Josh and I noticed this by code inspection.  I'm nailing down out of space handling nits in the kernel client and wanted to confirm that both FULL_TRY and FULL_FORCE are guaranteed to return an error -- was making sure that neither needed resending.\r\n\r\nWould it make sense to return -ENOSPC instead of just dropping a FULL_FORCE write, for consistency with FULL_TRY in the client code if nothing else?",
+   "private_notes": false,
+   "updated_on": "2018-05-30T13:55:38Z",
+   "user": {
+    "id": 1296,
+    "name": "Ilya Dryomov"
+   }
+  },
+  {
+   "created_on": "2019-08-20T22:52:02Z",
+   "details": [],
+   "id": 143635,
+   "notes": "Eek what did you end up doing, Ilya? Anything happen here?",
+   "private_notes": false,
+   "updated_on": "2019-08-20T22:52:02Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  },
+  {
+   "created_on": "2019-08-21T07:53:29Z",
+   "details": [],
+   "id": 143660,
+   "notes": "Not to my knowledge, but I haven't checked in a while.",
+   "private_notes": false,
+   "updated_on": "2019-08-21T07:53:29Z",
+   "user": {
+    "id": 1296,
+    "name": "Ilya Dryomov"
+   }
+  },
+  {
+   "created_on": "2019-12-05T21:36:20Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "1",
+     "old_value": "12",
+     "property": "attr"
+    }
+   ],
+   "id": 153376,
+   "notes": null,
+   "private_notes": false,
+   "updated_on": "2019-12-05T21:36:20Z",
+   "user": {
+    "id": 3452,
+    "name": "Patrick Donnelly"
+   }
+  },
+  {
+   "created_on": "2020-07-01T22:00:28Z",
+   "details": [
+    {
+     "name": "priority_id",
+     "new_value": "4",
+     "old_value": "5",
+     "property": "attr"
+    }
+   ],
+   "id": 169526,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2020-07-01T22:00:28Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  },
+  {
+   "created_on": "2025-03-04T19:48:43Z",
+   "details": [],
+   "id": 289376,
+   "notes": "What behavior would be preferable here for rbd?  ENOSPC seems like the best answer?",
+   "private_notes": false,
+   "updated_on": "2025-03-04T19:48:43Z",
+   "user": {
+    "id": 57,
+    "name": "Samuel Just"
+   }
+  },
+  {
+   "created_on": "2025-03-04T20:05:16Z",
+   "details": [],
+   "id": 289381,
+   "notes": "The way I see it, it's not specific to RBD and anything would be better than an infinite hang.  I'd vote for returning ENOSPC for consistency with FULL_TRY handling.",
+   "private_notes": false,
+   "updated_on": "2025-03-04T20:05:16Z",
+   "user": {
+    "id": 1296,
+    "name": "Ilya Dryomov"
+   }
+  },
+  {
+   "created_on": "2025-03-10T18:56:30Z",
+   "details": [],
+   "id": 289825,
+   "notes": "Update: Discussion on Slack: https://ceph-storage.slack.com/archives/C1HFZTW81/p1741116120326189?thread_ts=1738618966.093909&cid=C1HFZTW81",
+   "private_notes": false,
+   "updated_on": "2025-03-10T18:56:30Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "FULL_FORCE ops are dropped if fail-safe full check fails, but not resent in scan_requests()",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2025-03-10T18:56:30Z"
+}

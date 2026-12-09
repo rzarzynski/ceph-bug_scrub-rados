@@ -1,0 +1,181 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 5,
+  "name": "Greg Farnum"
+ },
+ "closed_on": null,
+ "created_on": "2021-05-06T23:48:45Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "1 - critical"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "618"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "Copied from https://tracker.ceph.com/issues/50169\r\n\r\nUsing Ubuntu 20.04, none cephadm, packages from ceph repositories.\r\n\r\nUpgraded from latest Octopus to Pacific.\r\n\r\nAfter the upgrade radosgw AND osds do not start with permission errors. There are multiple users with the same issues on ceph-users mailinglist.\r\n\r\nfor OSDs:\r\n\r\n2021-04-06T11:27:23.402+0200 7f527b714f00  0 osd.20:3.OSDShard using op scheduler ClassedOpQueueScheduler(queue=WeightedPriorityQueue, cutoff=196)\r\n2021-04-06T11:27:23.402+0200 7f527b714f00  1 bdev(0x55815696a400 /var/lib/ceph/osd/ceph-20/block) open path /var/lib/ceph/osd/ceph-20/block\r\n2021-04-06T11:27:23.402+0200 7f527b714f00 -1 bdev(0x55815696a400 /var/lib/ceph/osd/ceph-20/block) open open got: (1) Operation not permitted\r\n2021-04-06T11:27:23.402+0200 7f527b714f00  0 osd.20:4.OSDShard using op scheduler ClassedOpQueueScheduler(queue=WeightedPriorityQueue, cutoff=196)\r\n2021-04-06T11:27:23.402+0200 7f527b714f00 -1 bluestore(/var/lib/ceph/osd/ceph-20/block) _read_bdev_label failed to open /var/lib/ceph/osd/ceph-20/block: (1) Operation not permitted\r\n2021-04-06T11:27:23.402+0200 7f527b714f00  1 bluestore(/var/lib/ceph/osd/ceph-20) _mount path /var/lib/ceph/osd/ceph-20\r\n2021-04-06T11:27:23.402+0200 7f527b714f00  0 bluestore(/var/lib/ceph/osd/ceph-20) _open_db_and_around read-only:0 repair:0\r\n2021-04-06T11:27:23.402+0200 7f527b714f00 -1 bluestore(/var/lib/ceph/osd/ceph-20/block) _read_bdev_label failed to open /var/lib/ceph/osd/ceph-20/block: (1) Operation not permitted\r\n2021-04-06T11:27:23.402+0200 7f527b714f00  1 bdev(0x55815696a400 /var/lib/ceph/osd/ceph-20/block) open path /var/lib/ceph/osd/ceph-20/block\r\n2021-04-06T11:27:23.402+0200 7f527b714f00 -1 bdev(0x55815696a400 /var/lib/ceph/osd/ceph-20/block) open open got: (1) Operation not permitted\r\n2021-04-06T11:27:23.402+0200 7f527b714f00 -1 osd.20 0 OSD:init: unable to mount object store\r\n2021-04-06T11:27:23.402+0200 7f527b714f00 -1 ^[[0;31m ** ERROR: osd init failed: (1) Operation not permitted^[[0m\r\n\r\npermissions to block etc. are all correct. Utilizing manual start of the osd with as example:\r\n\r\n/usr/bin/ceph-osd -f --cluster ceph --id 20 --setuser ceph --setgroup ceph\r\n\r\nstarts the OSD just fine. But via systemctl it is not working.\r\n\r\n\r\nComments from original bug:\r\n\u73ae\u6587 \u80e1 wrote:\r\n> I believe RGW and OSD have different issues and should be filed seperately.\r\n> \r\n> Links to mailing-list threads:\r\n> RGW: https://lists.ceph.io/hyperkitty/list/ceph-users@ceph.io/thread/ZQNA65QMUOPJKBPNLHAOSI5W4BXYWC73/\r\n> OSD: https://lists.ceph.io/hyperkitty/list/ceph-users@ceph.io/thread/TNBGGNN6STGDKARAQTQCIPTU4KLIVJQV/\r\n\r\n\r\nEnrico Kern wrote:\r\n> I can confirm that setting\r\n> \r\n> rgw_data_log_backing = omap\r\n> \r\n> is resolving the radosGW startup issues. I coupled them together here as both show the same problems (permission denied). Could create a seperate one about the OSD issue.\r\n\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 50682,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2021-05-06T23:48:47Z",
+   "details": [
+    {
+     "name": "copied_from",
+     "new_value": "50169",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 194273,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2021-05-06T23:48:47Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  },
+  {
+   "created_on": "2021-05-07T21:44:13Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "50347",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 194335,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2021-05-07T21:44:13Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  },
+  {
+   "created_on": "2021-05-07T21:45:29Z",
+   "details": [],
+   "id": 194337,
+   "notes": "This issue has been fixed by https://github.com/ceph/ceph/pull/40845 and will be released in the next pacific point release.",
+   "private_notes": false,
+   "updated_on": "2021-05-07T21:45:29Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "relations": [
+  {
+   "delay": null,
+   "id": 12401,
+   "issue_id": 50682,
+   "issue_to_id": 50347,
+   "relation_type": "relates"
+  },
+  {
+   "delay": null,
+   "id": 12396,
+   "issue_id": 50169,
+   "issue_to_id": 50682,
+   "relation_type": "copied_to"
+  }
+ ],
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "Pacific - OSD not starting after upgrade",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2021-05-07T21:45:29Z"
+}

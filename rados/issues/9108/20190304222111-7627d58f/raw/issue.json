@@ -1,0 +1,124 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 489,
+  "name": "John Wilkins"
+ },
+ "closed_on": null,
+ "created_on": "2014-08-13T14:37:38Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "other"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "ceph cli"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "The \"ceph auth get <user>\" command with the -o option is an ideal way to create a keyring for an individual user. However, there is no way to retrieve multiple users with ceph auth get in a single command. That means that when creating a keyring, a user has to do something like: \r\n\r\nceph-authtool --create-keyring /etc/ceph/ceph.keyring\r\n\r\nThen, the user has to do: \r\n\r\nceph-authtool /etc/ceph/ceph.keyring --import-keyring ceph.client.username.keyring\r\n\r\nRepeating the step for each end user.\r\n\r\nSo creating a \"beatles.keyring\" would look like this: \r\n\r\nceph-authtool --create-keyring /etc/ceph/beatles.keyring\r\n\r\nceph auth get client.john -o ceph.client.john.keyring\r\nceph auth get client.paul -o ceph.client.paul.keyring\r\nceph auth get client.george -o ceph.client.george.keyring\r\nceph auth get client.ringo -o ceph.client.ringo.keyring\r\n\r\nThen, the user would have to import each of the users into\r\na single keyring.\r\n\r\nceph-authtool /etc/ceph/beatles.keyring --import-keyring ceph.client.john.keyring\r\nceph-authtool /etc/ceph/beatles.keyring --import-keyring ceph.client.paul.keyring\r\nceph-authtool /etc/ceph/beatles.keyring --import-keyring ceph.client.george.keyring\r\nceph-authtool /etc/ceph/beatles.keyring --import-keyring ceph.client.ringo.keyring\r\n\r\nIt would be nice if we had an option like: \r\n\r\nceph auth get-users client.john client.paul client.george client.ringo -o beatles.keyring",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 9108,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2019-03-04T22:21:11Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "19",
+     "new_value": "ceph cli",
+     "old_value": null,
+     "property": "cf"
+    }
+   ],
+   "id": 130637,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2019-03-04T22:21:11Z",
+   "user": {
+    "id": 3452,
+    "name": "Patrick Donnelly"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": "2014-08-13",
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "ceph auth get: Get multiple users",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 2,
+  "name": "Feature"
+ },
+ "updated_on": "2019-03-04T22:21:11Z"
+}

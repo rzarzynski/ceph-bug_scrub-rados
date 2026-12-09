@@ -1,0 +1,339 @@
+{
+ "assigned_to": {
+  "id": 13516,
+  "name": "Nitzan Mordechai"
+ },
+ "attachments": [
+  {
+   "author": {
+    "id": 2897,
+    "name": "Wes Dillingham"
+   },
+   "content_type": "application/gzip",
+   "content_url": "https://tracker.ceph.com/attachments/download/6885/osd.1267.redacted.log.gz",
+   "created_on": "2024-05-22T16:50:38Z",
+   "description": "",
+   "filename": "osd.1267.redacted.log.gz",
+   "filesize": 810557,
+   "id": 6885
+  },
+  {
+   "author": {
+    "id": 2897,
+    "name": "Wes Dillingham"
+   },
+   "content_type": null,
+   "content_url": "https://tracker.ceph.com/attachments/download/6886/pg_query_18.2cf",
+   "created_on": "2024-05-22T16:52:42Z",
+   "description": "",
+   "filename": "pg_query_18.2cf",
+   "filesize": 28785,
+   "id": 6886
+  },
+  {
+   "author": {
+    "id": 2897,
+    "name": "Wes Dillingham"
+   },
+   "content_type": null,
+   "content_url": "https://tracker.ceph.com/attachments/download/6897/osd_config_diff_redacted",
+   "created_on": "2024-05-29T13:08:03Z",
+   "description": "",
+   "filename": "osd_config_diff_redacted",
+   "filesize": 8778,
+   "id": 6897
+  },
+  {
+   "author": {
+    "id": 2897,
+    "name": "Wes Dillingham"
+   },
+   "content_type": null,
+   "content_url": "https://tracker.ceph.com/attachments/download/6898/mon_cofig_diff_redacted",
+   "created_on": "2024-05-29T13:08:03Z",
+   "description": "",
+   "filename": "mon_cofig_diff_redacted",
+   "filesize": 5711,
+   "id": 6898
+  }
+ ],
+ "author": {
+  "id": 2897,
+  "name": "Wes Dillingham"
+ },
+ "category": {
+  "id": 124,
+  "name": "Peering"
+ },
+ "closed_on": null,
+ "created_on": "2024-05-22T17:23:10Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "670"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "On version 18.2.0 clusters exhibit an issue that can be reproduced in this environment with the following steps:\r\n\r\n- Create new OSDs on a new server with the config parameter osd_crush_initial_weight = 0. \r\n- Add CRUSH weight to the OSDs in question to trigger peering\r\n- Some subset of PGs will go into stuck peering state. [Attached find a pg query during this stuck peering state]\r\n- Changing the primary affinity (to == 0) of the OSD which was given weight induces more peering and this peering succeeds.\r\n\r\nAn alternative workaround process was found to not cause the peering issue. When adding OSDs with osd_crush_initial_weight = 0\r\n\r\n- Iterate over new OSDs and set their primary affinity to 0 Iterate again and give them weight. Once all that peering completes iterate again setting their primary-affinity to 1. This peering succeeds with no issue.\r\n\r\nAttached find logs of an impacted OSD with debug_ms = 1 and debug_osd = 20\r\n\r\nThe config parameter osd_crush_initial_weight = 0 is mentioned but I have no reason to believe the creation of an OSD without it would not cause the stuck peering issue as well. ",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 66181,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2024-05-28T14:11:17Z",
+   "details": [],
+   "id": 264161,
+   "notes": "97 is the primary in that query -- can you add a query from 97 here?",
+   "private_notes": false,
+   "updated_on": "2024-05-28T14:11:17Z",
+   "user": {
+    "id": 57,
+    "name": "Samuel Just"
+   }
+  },
+  {
+   "created_on": "2024-05-28T14:12:55Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": "13516",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 264162,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-05-28T14:12:55Z",
+   "user": {
+    "id": 57,
+    "name": "Samuel Just"
+   }
+  },
+  {
+   "created_on": "2024-05-29T09:48:21Z",
+   "details": [],
+   "id": 264283,
+   "notes": "@wwdillingham can you please add osd.97 log as well?\r\ni still was not able to recreate, all the pgs active and clean after rewight",
+   "private_notes": false,
+   "updated_on": "2024-05-29T09:48:21Z",
+   "user": {
+    "id": 13516,
+    "name": "Nitzan Mordechai"
+   }
+  },
+  {
+   "created_on": "2024-05-29T13:08:13Z",
+   "details": [
+    {
+     "name": "6898",
+     "new_value": "mon_cofig_diff_redacted",
+     "old_value": null,
+     "property": "attachment"
+    },
+    {
+     "name": "6897",
+     "new_value": "osd_config_diff_redacted",
+     "old_value": null,
+     "property": "attachment"
+    }
+   ],
+   "id": 264337,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-05-29T13:08:13Z",
+   "user": {
+    "id": 2897,
+    "name": "Wes Dillingham"
+   }
+  },
+  {
+   "created_on": "2024-05-29T13:09:57Z",
+   "details": [],
+   "id": 264338,
+   "notes": "Nitzan Mordechai wrote in #note-3:\r\n> @wwdillingham can you please add osd.97 log as well?\r\n> i still was not able to recreate, all the pgs active and clean after rewight\r\n\r\nHi Nitzan,\r\n\r\nI will see if a reproduction is possible with a log gather on osd.97 as well with the dame debug levels. \r\n\r\nI have attached the results of \"config diff\" for both mon and osd so you can see how this environment may differ from defaults. ",
+   "private_notes": false,
+   "updated_on": "2024-05-29T13:09:57Z",
+   "user": {
+    "id": 2897,
+    "name": "Wes Dillingham"
+   }
+  },
+  {
+   "created_on": "2024-06-03T18:06:06Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "11",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 264672,
+   "notes": "Note from bug scrub: Need more info per https://tracker.ceph.com/issues/66181#note-3",
+   "private_notes": false,
+   "updated_by": {
+    "id": 13065,
+    "name": "Laura Flores"
+   },
+   "updated_on": "2024-06-03T18:06:22Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2024-06-04T14:20:07Z",
+   "details": [],
+   "id": 264739,
+   "notes": "according to the log that we do have:\r\n<pre>\r\nMay 20 12:13:36 node-1 ceph.docker.osd.1267[3478759]: 2024-05-20T12:13:36.800+0000 7f59c2b04700 10 osd.1267 pg_epoch: 470357 pg[18.2cf( empty local-lis/les=0/0 n=0 ec=247835/247776 lis/c=404131/404131 les/c/f=404132/404132/0 sis=470357) [1267,97,116]/[97,116] r=-1 lpr=470357 pi=[404131,470357)/2 crt=0'0 mlcod 0'0 remapped NOTIFY mbc={}] scrubber<NotActive>: on_primary_change (from on_primary_status_change (plnd:)): Replica/other. <in-qu>&<unregister> --> <in-qu>&<unregistering>\r\nMay 20 12:13:36 node-1 ceph.docker.osd.1267[3478759]: 2024-05-20T12:13:36.800+0000 7f59c2b04700 10 osd.1267 pg_epoch: 470357 pg[18.2cf( empty local-lis/les=0/0 n=0 ec=247835/247776 lis/c=404131/404131 les/c/f=404132/404132/0 sis=470357) [1267,97,116]/[97,116] r=-1 lpr=470357 pi=[404131,470357)/2 crt=0'0 mlcod 0'0 remapped NOTIFY mbc={}] plpg_on_role_change\r\nMay 20 12:13:36 node-1 ceph.docker.osd.1267[3478759]: 2024-05-20T12:13:36.800+0000 7f59c2b04700 10 osd.1267 pg_epoch: 470357 pg[18.2cf( empty local-lis/les=0/0 n=0 ec=247835/247776 lis/c=404131/404131 les/c/f=404132/404132/0 sis=470357) [1267,97,116]/[97,116] r=-1 lpr=470357 pi=[404131,470357)/2 crt=0'0 mlcod 0'0 remapped NOTIFY mbc={}] check_recovery_sources no source osds () went down\r\nMay 20 12:13:36 node-1 ceph.docker.osd.1267[3478759]: 2024-05-20T12:13:36.800+0000 7f59c2b04700 10 osd.1267 pg_epoch: 470357 pg[18.2cf( empty local-lis/les=0/0 n=0 ec=247835/247776 lis/c=404131/404131 les/c/f=404132/404132/0 sis=470357) [1267,97,116]/[97,116] r=-1 lpr=470357 pi=[404131,470357)/2 crt=0'0 mlcod 0'0 remapped NOTIFY mbc={}] handle_activate_map: 470357\r\nMay 20 12:13:36 node-1 ceph.docker.osd.1267[3478759]: 2024-05-20T12:13:36.800+0000 7f59c2b04700 10 osd.1267 pg_epoch: 470357 pg[18.2cf( empty local-lis/les=0/0 n=0 ec=247835/247776 lis/c=404131/404131 les/c/f=404132/404132/0 sis=470357) [1267,97,116]/[97,116] r=-1 lpr=470357 pi=[404131,470357)/2 crt=0'0 mlcod 0'0 remapped NOTIFY mbc={}] activate_map\r\nMay 20 12:13:36 node-1 ceph.docker.osd.1267[3478759]: 2024-05-20T12:13:36.800+0000 7f59c2b04700  5 osd.1267 pg_epoch: 470357 pg[18.2cf( empty local-lis/les=0/0 n=0 ec=247835/247776 lis/c=404131/404131 les/c/f=404132/404132/0 sis=470357) [1267,97,116]/[97,116] r=-1 lpr=470357 pi=[404131,470357)/2 crt=0'0 mlcod 0'0 remapped NOTIFY mbc={}] exit Reset 0.000230 1 0.000309\r\nMay 20 12:13:36 node-1 ceph.docker.osd.1267[3478759]: 2024-05-20T12:13:36.800+0000 7f59c2b04700  5 osd.1267 pg_epoch: 470357 pg[18.2cf( empty local-lis/les=0/0 n=0 ec=247835/247776 lis/c=404131/404131 les/c/f=404132/404132/0 sis=470357) [1267,97,116]/[97,116] r=-1 lpr=470357 pi=[404131,470357)/2 crt=0'0 mlcod 0'0 remapped NOTIFY mbc={}] enter Started\r\nMay 20 12:13:36 node-1 ceph.docker.osd.1267[3478759]: 2024-05-20T12:13:36.800+0000 7f59c2b04700  5 osd.1267 pg_epoch: 470357 pg[18.2cf( empty local-lis/les=0/0 n=0 ec=247835/247776 lis/c=404131/404131 les/c/f=404132/404132/0 sis=470357) [1267,97,116]/[97,116] r=-1 lpr=470357 pi=[404131,470357)/2 crt=0'0 mlcod 0'0 remapped NOTIFY mbc={}] enter Start\r\nMay 20 12:13:36 node-1 ceph.docker.osd.1267[3478759]: 2024-05-20T12:13:36.800+0000 7f59c2b04700  1 osd.1267 pg_epoch: 470357 pg[18.2cf( empty local-lis/les=0/0 n=0 ec=247835/247776 lis/c=404131/404131 les/c/f=404132/404132/0 sis=470357) [1267,97,116]/[97,116] r=-1 lpr=470357 pi=[404131,470357)/2 crt=0'0 mlcod 0'0 remapped NOTIFY mbc={}] state<Start>: transitioning to Stray\r\nMay 20 12:13:36 node-1 ceph.docker.osd.1267[3478759]: 2024-05-20T12:13:36.800+0000 7f59c2b04700  5 osd.1267 pg_epoch: 470357 pg[18.2cf( empty local-lis/les=0/0 n=0 ec=247835/247776 lis/c=404131/404131 les/c/f=404132/404132/0 sis=470357) [1267,97,116]/[97,116] r=-1 lpr=470357 pi=[404131,470357)/2 crt=0'0 mlcod 0'0 remapped NOTIFY mbc={}] exit Start 0.000005 0 0.000000\r\nMay 20 12:13:36 node-1 ceph.docker.osd.1267[3478759]: 2024-05-20T12:13:36.800+0000 7f59c2b04700  5 osd.1267 pg_epoch: 470357 pg[18.2cf( empty local-lis/les=0/0 n=0 ec=247835/247776 lis/c=404131/404131 les/c/f=404132/404132/0 sis=470357) [1267,97,116]/[97,116] r=-1 lpr=470357 pi=[404131,470357)/2 crt=0'0 mlcod 0'0 remapped NOTIFY mbc={}] enter Started/Stray\r\nMay 20 12:13:36 node-1 ceph.docker.osd.1267[3478759]: 2024-05-20T12:13:36.800+0000 7f59c2b04700 20 osd.1267 pg_epoch: 470357 pg[18.2cf( empty local-lis/les=0/0 n=0 ec=247835/247776 lis/c=404131/404131 les/c/f=404132/404132/0 sis=470357) [1267,97,116]/[97,116] r=-1 lpr=470357 pi=[404131,470357)/2 crt=0'0 mlcod 0'0 remapped NOTIFY mbc={}] activate_map: Not dirtying info: last_persisted is 470356 while current is 470357\r\nMay 20 12:13:36 node-1 ceph.docker.osd.1267[3478759]: 2024-05-20T12:13:36.800+0000 7f59c2b04700 10 osd.1267 pg_epoch: 470357 pg[18.2cf( empty local-lis/les=0/0 n=0 ec=247835/247776 lis/c=404131/404131 les/c/f=404132/404132/0 sis=470357) [1267,97,116]/[97,116] r=-1 lpr=470357 pi=[404131,470357)/2 crt=0'0 mlcod 0'0 remapped NOTIFY mbc={}] do_peering_event: epoch_sent: 470357 epoch_requested: 470357 NullEvt\r\nMay 20 12:13:36 node-1 ceph.docker.osd.1267[3478759]: 2024-05-20T12:13:36.831+0000 7f59beafc700 10 osd.1267 pg_epoch: 470357 pg[18.2cf( empty local-lis/les=0/0 n=0 ec=247835/247776 lis/c=404131/404131 les/c/f=404132/404132/0 sis=470357) [1267,97,116]/[97,116] r=-1 lpr=470357 pi=[404131,470357)/2 crt=0'0 mlcod 0'0 remapped NOTIFY mbc={}] do_peering_event: epoch_sent: 470357 epoch_requested: 470357 MQuery 18.2cf from 97 query_epoch 470357 query: query(info 0'0 epoch_sent 470357)\r\nMay 20 12:13:36 node-1 ceph.docker.osd.1267[3478759]: 2024-05-20T12:13:36.831+0000 7f59beafc700 15 osd.1267 scrub-queue::remove_from_osd_queue removing pg[18.2cf] from OSD scrub queue\r\nMay 20 12:13:36 node-1 ceph.docker.osd.1267[3478759]: 2024-05-20T12:13:36.831+0000 7f59beafc700  5 osd.1267 scrub-queue::remove_from_osd_queue removing pg[18.2cf] failed. State was: unregistering\r\nMay 20 12:13:36 node-1 ceph.docker.osd.1267[3478759]: 2024-05-20T12:13:36.831+0000 7f59beafc700 10 osd.1267 pg_epoch: 470357 pg[18.2cf( empty local-lis/les=0/0 n=0 ec=247835/247776 lis/c=404131/404131 les/c/f=404132/404132/0 sis=470357) [1267,97,116]/[97,116] r=-1 lpr=470357 pi=[404131,470357)/2 crt=0'0 mlcod 0'0 remapped NOTIFY mbc={}] scrubber<NotActive>: on_primary_change (from on_info_history_change (plnd:)): Replica/other. <in-qu>&<unregister> --> <in-qu>&<unregistering>\r\nMay 20 12:13:36 node-1 ceph.docker.osd.1267[3478759]: 2024-05-20T12:13:36.831+0000 7f59beafc700 10 osd.1267 pg_epoch: 470357 pg[18.2cf( empty local-lis/les=0/0 n=0 ec=247835/247776 lis/c=404131/404131 les/c/f=404132/404132/0 sis=470357) [1267,97,116]/[97,116] r=-1 lpr=470357 pi=[404131,470357)/2 crt=0'0 mlcod 0'0 remapped NOTIFY mbc={}] sending info\r\nMay 20 12:13:38 node-1 ceph.docker.osd.1267[3478759]: 2024-05-20T12:13:38.309+0000 7f59beafc700 10 osd.1267 pg_epoch: 470357 pg[18.2cf( empty local-lis/les=0/0 n=0 ec=247835/247776 lis/c=404131/404131 les/c/f=404132/404132/0 sis=470357) [1267,97,116]/[97,116] r=-1 lpr=470357 pi=[404131,470357)/2 crt=0'0 mlcod 0'0 remapped NOTIFY mbc={}] handle_advance_map: 470358\r\nMay 20 12:13:38 node-1 ceph.docker.osd.1267[3478759]: 2024-05-20T12:13:38.309+0000 7f59beafc700 10 osd.1267 pg_epoch: 470357 pg[18.2cf( empty local-lis/les=0/0 n=0 ec=247835/247776 lis/c=404131/404131 les/c/f=404132/404132/0 sis=470357) [1267,97,116]/[97,116] r=-1 lpr=470357 pi=[404131,470357)/2 crt=0'0 mlcod 0'0 remapped NOTIFY mbc={}] handle_advance_map [1267,97,116]/[1267,97,116] -- 1267/1267\r\nMay 20 12:13:38 node-1 ceph.docker.osd.1267[3478759]: 2024-05-20T12:13:38.309+0000 7f59beafc700 10 osd.1267 pg_epoch: 470358 pg[18.2cf( empty local-lis/les=0/0 n=0 ec=247835/247776 lis/c=404131/404131 les/c/f=404132/404132/0 sis=470357) [1267,97,116]/[97,116] r=-1 lpr=470357 pi=[404131,470357)/2 crt=0'0 mlcod 0'0 remapped NOTIFY mbc={}] state<Started>: Started advmap\r\nMay 20 12:13:38 node-1 ceph.docker.osd.1267[3478759]: 2024-05-20T12:13:38.309+0000 7f59beafc700 20 osd.1267 pg_epoch: 470358 pg[18.2cf( empty local-lis/les=0/0 n=0 ec=247835/247776 lis/c=404131/404131 les/c/f=404132/404132/0 sis=470357) [1267,97,116]/[97,116] r=-1 lpr=470357 pi=[404131,470357)/2 crt=0'0 mlcod 0'0 remapped NOTIFY mbc={}] new interval newup [1267,97,116] newacting [1267,97,116]\r\nMay 20 12:13:38 node-1 ceph.docker.osd.1267[3478759]: 2024-05-20T12:13:38.309+0000 7f59beafc700 10 osd.1267 pg_epoch: 470358 pg[18.2cf( empty local-lis/les=0/0 n=0 ec=247835/247776 lis/c=404131/404131 les/c/f=404132/404132/0 sis=470357) [1267,97,116]/[97,116] r=-1 lpr=470357 pi=[404131,470357)/2 crt=0'0 mlcod 0'0 remapped NOTIFY mbc={}] state<Started>: should_restart_peering, transitioning to Reset\r\nMay 20 12:13:38 node-1 ceph.docker.osd.1267[3478759]: 2024-05-20T12:13:38.309+0000 7f59beafc700  5 osd.1267 pg_epoch: 470358 pg[18.2cf( empty local-lis/les=0/0 n=0 ec=247835/247776 lis/c=404131/404131 les/c/f=404132/404132/0 sis=470357) [1267,97,116]/[97,116] r=-1 lpr=470357 pi=[404131,470357)/2 crt=0'0 mlcod 0'0 remapped NOTIFY mbc={}] exit Started/Stray 1.508170 3 0.000072\r\nMay 20 12:13:38 node-1 ceph.docker.osd.1267[3478759]: 2024-05-20T12:13:38.309+0000 7f59beafc700  5 osd.1267 pg_epoch: 470358 pg[18.2cf( empty local-lis/les=0/0 n=0 ec=247835/247776 lis/c=404131/404131 les/c/f=404132/404132/0 sis=470357) [1267,97,116]/[97,116] r=-1 lpr=470357 pi=[404131,470357)/2 crt=0'0 mlcod 0'0 remapped NOTIFY mbc={}] exit Started 1.508192 0 0.000000\r\nMay 20 12:13:38 node-1 ceph.docker.osd.1267[3478759]: 2024-05-20T12:13:38.309+0000 7f59beafc700  5 osd.1267 pg_epoch: 470358 pg[18.2cf( empty local-lis/les=0/0 n=0 ec=247835/247776 lis/c=404131/404131 les/c/f=404132/404132/0 sis=470357) [1267,97,116]/[97,116] r=-1 lpr=470357 pi=[404131,470357)/2 crt=0'0 mlcod 0'0 remapped NOTIFY mbc={}] enter Reset\r\nMay 20 12:13:38 node-1 ceph.docker.osd.1267[3478759]: 2024-05-20T12:13:38.309+0000 7f59beafc700 20 osd.1267 pg_epoch: 470358 pg[18.2cf( empty local-lis/les=0/0 n=0 ec=247835/247776 lis/c=404131/404131 les/c/f=404132/404132/0 sis=470357) [1267,97,116]/[97,116] r=-1 lpr=470357 pi=[404131,470357)/2 crt=0'0 mlcod 0'0 remapped NOTIFY mbc={}] set_last_peering_reset 470358\r\nMay 20 12:13:38 node-1 ceph.docker.osd.1267[3478759]: 2024-05-20T12:13:38.309+0000 7f59beafc700 10 osd.1267 pg_epoch: 470358 pg[18.2cf( empty local-lis/les=0/0 n=0 ec=247835/247776 lis/c=404131/404131 les/c/f=404132/404132/0 sis=470357) [1267,97,116]/[97,116] r=-1 lpr=470358 pi=[404131,470357)/2 crt=0'0 mlcod 0'0 remapped NOTIFY mbc={}] Clearing blocked outgoing recovery messages\r\nMay 20 12:13:38 node-1 ceph.docker.osd.1267[3478759]: 2024-05-20T12:13:38.309+0000 7f59beafc700 10 osd.1267 pg_epoch: 470358 pg[18.2cf( empty local-lis/les=0/0 n=0 ec=247835/247776 lis/c=404131/404131 les/c/f=404132/404132/0 sis=470357) [1267,97,116]/[97,116] r=-1 lpr=470358 pi=[404131,470357)/2 crt=0'0 mlcod 0'0 remapped NOTIFY mbc={}] Not blocking outgoing recovery messages\r\nMay 20 12:13:38 node-1 ceph.docker.osd.1267[3478759]: 2024-05-20T12:13:38.309+0000 7f59beafc700 10 osd.1267 pg_epoch: 470358 pg[18.2cf( empty local-lis/les=0/0 n=0 ec=247835/247776 lis/c=404131/404131 les/c/f=404132/404132/0 sis=470357) [1267,97,116]/[97,116] r=-1 lpr=470358 pi=[404131,470357)/2 crt=0'0 mlcod 0'0 remapped NOTIFY mbc={}] state<Reset>: Reset advmap\r\nMay 20 12:13:38 node-1 ceph.docker.osd.1267[3478759]: 2024-05-20T12:13:38.309+0000 7f59beafc700 20 osd.1267 pg_epoch: 470358 pg[18.2cf( empty local-lis/les=0/0 n=0 ec=247835/247776 lis/c=404131/404131 les/c/f=404132/404132/0 sis=470357) [1267,97,116]/[97,116] r=-1 lpr=470358 pi=[404131,470357)/2 crt=0'0 mlcod 0'0 remapped NOTIFY mbc={}] new interval newup [1267,97,116] newacting [1267,97,116]\r\nMay 20 12:13:38 node-1 ceph.docker.osd.1267[3478759]: 2024-05-20T12:13:38.309+0000 7f59beafc700 10 osd.1267 pg_epoch: 470358 pg[18.2cf( empty local-lis/les=0/0 n=0 ec=247835/247776 lis/c=404131/404131 les/c/f=404132/404132/0 sis=470357) [1267,97,116]/[97,116] r=-1 lpr=470358 pi=[404131,470357)/2 crt=0'0 mlcod 0'0 remapped NOTIFY mbc={}] state<Reset>: should restart peering, calling start_peering_interval again\r\nMay 20 12:13:38 node-1 ceph.docker.osd.1267[3478759]: 2024-05-20T12:13:38.309+0000 7f59beafc700 20 osd.1267 pg_epoch: 470358 pg[18.2cf( empty local-lis/les=0/0 n=0 ec=247835/247776 lis/c=404131/404131 les/c/f=404132/404132/0 sis=470357) [1267,97,116]/[97,116] r=-1 lpr=470358 pi=[404131,470357)/2 crt=0'0 mlcod 0'0 remapped NOTIFY mbc={}] set_last_peering_reset 470358\r\nMay 20 12:13:38 node-1 ceph.docker.osd.1267[3478759]: 2024-05-20T12:13:38.309+0000 7f59beafc700 15 osd.1267 pg_epoch: 470358 pg[18.2cf( empty local-lis/les=0/0 n=0 ec=247835/247776 lis/c=404131/404131 les/c/f=404132/404132/0 sis=470357) [1267,97,116] r=-1 lpr=470358 pi=[404131,470357)/2 crt=0'0 mlcod 0'0 remapped NOTIFY mbc={}] clear_stats\r\nMay 20 12:13:38 node-1 ceph.docker.osd.1267[3478759]: 2024-05-20T12:13:38.309+0000 7f59beafc700 10 osd.1267 pg_epoch: 470358 pg[18.2cf( empty local-lis/les=0/0 n=0 ec=247835/247776 lis/c=404131/404131 les/c/f=404132/404132/0 sis=470357) [1267,97,116] r=0 lpr=470358 pi=[404131,470358)/2 crt=0'0 mlcod 0'0 unknown NOTIFY mbc={}] start_peering_interval: check_new_interval output: check_new_interval interval(470357-470357 up [1267,97,116](1267) acting [97,116](97)) up_thru 470355 up_from 323426 last_epoch_clean 404132 interval(470357-470357 up [1267,97,116](1267) acting [97,116](97)) : primary up 323426-470355 does not include interval\r\nMay 20 12:13:38 node-1 ceph.docker.osd.1267[3478759]: 2024-05-20T12:13:38.309+0000 7f59beafc700 10 osd.1267 pg_epoch: 470358 pg[18.2cf( empty local-lis/les=0/0 n=0 ec=247835/247776 lis/c=404131/404131 les/c/f=404132/404132/0 sis=470357) [1267,97,116] r=0 lpr=470358 pi=[404131,470358)/2 crt=0'0 mlcod 0'0 unknown NOTIFY mbc={}]  noting past ([404131,470357] all_participants=97,116,844,1216,1267 intervals=([404131,469927] acting 97,844,1216),([470138,470139] acting 97,116,1267))\r\nMay 20 12:13:38 node-1 ceph.docker.osd.1267[3478759]: 2024-05-20T12:13:38.309+0000 7f59beafc700 20 osd.1267 pg_epoch: 470358 pg[18.2cf( empty local-lis/les=0/0 n=0 ec=247835/247776 lis/c=404131/404131 les/c/f=404132/404132/0 sis=470358) [1267,97,116] r=0 lpr=470358 pi=[404131,470358)/2 crt=0'0 mlcod 0'0 unknown NOTIFY mbc={}] on_new_interval\r\n</pre>\r\n\r\nwe are completing the remapped with \"state<Reset>: should restart peering, calling start_peering_interval again\" and re-peering again (from the log that we have it happened a few times)\r\nit doesn't look like the acting set was changed or the primary \r\n",
+   "private_notes": false,
+   "updated_on": "2024-06-04T14:20:07Z",
+   "user": {
+    "id": 13516,
+    "name": "Nitzan Mordechai"
+   }
+  },
+  {
+   "created_on": "2024-06-04T14:24:53Z",
+   "details": [],
+   "id": 264740,
+   "notes": "Hi, Mentioned this in the RADOS meeting but wanted to say here: I am no longer working with the org which had this issue so i have a bit of barrier now reproducing however I will do my best to facilitate repro and log collection on this bug if possible. Those internal at the CO. are aware of this bug and may take over providing further logs. Thanks.",
+   "private_notes": false,
+   "updated_on": "2024-06-04T14:24:53Z",
+   "user": {
+    "id": 2897,
+    "name": "Wes Dillingham"
+   }
+  },
+  {
+   "created_on": "2024-06-10T19:02:10Z",
+   "details": [],
+   "id": 265096,
+   "notes": "Scrub note: thanks for the info! Tomorrow and Wednesday are holidays for Nitzan.",
+   "private_notes": false,
+   "updated_on": "2024-06-10T19:02:10Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2024-06-17T19:02:30Z",
+   "details": [],
+   "id": 265840,
+   "notes": "@nmordech were you able to take a look? Noting from bug scrub.",
+   "private_notes": false,
+   "updated_on": "2024-06-17T19:02:30Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2024-06-18T14:19:57Z",
+   "details": [],
+   "id": 265967,
+   "notes": "I was not able to reproduce that issue in my environment. \r\ni have vstart cluster, created a few osd and filled them with data.\r\nto recreate the issue I added a new osd to the cluster with  osd_crush_initial_weight =0 when the osd was up, rewight and let him join the peering, then examined all the pgs, all of them went into active+clean state\r\n\r\nplease let me know if I have some more steps or missed anything,\r\ncurrently, I can't reproduce it.\r\n",
+   "private_notes": false,
+   "updated_on": "2024-06-18T14:19:57Z",
+   "user": {
+    "id": 13516,
+    "name": "Nitzan Mordechai"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 11,
+  "is_closed": false,
+  "name": "Need More Info"
+ },
+ "subject": "PGs get stuck peering with recovery_state 'waiting for pg acting set to change' and are resolved by setting primary-affininity of affected OSD to 0",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2024-06-18T14:19:57Z"
+}

@@ -1,0 +1,328 @@
+{
+ "assigned_to": {
+  "id": 13065,
+  "name": "Laura Flores"
+ },
+ "attachments": [],
+ "author": {
+  "id": 13065,
+  "name": "Laura Flores"
+ },
+ "closed_on": null,
+ "created_on": "2022-09-19T15:08:16Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "/a/yuriw-2022-06-23_21:29:45-rados-wip-yuri4-testing-2022-06-22-1415-pacific-distro-default-smithi/6895209\r\n\r\nDescription: rados/thrash-erasure-code-big/{ceph cluster/{12-osds openstack} mon_election/connectivity msgr-failures/osd-dispatch-delay objectstore/filestore-xfs rados recovery-overrides/{more-async-partial-recovery} supported-random-distro$/{ubuntu_latest} thrashers/morepggrow thrashosds-health workloads/ec-rados-plugin=jerasure-k=4-m=2}\r\n\r\nLooks like this one hit the \"wait for recovery\" assertion because a pg went into `forced_recovery`:\r\n<pre><code class=\"text\">\r\n{\r\n  \"pgs_by_state\": [\r\n    {\r\n      \"state_name\": \"active+clean\",\r\n      \"count\": 407\r\n    },\r\n    {\r\n      \"state_name\": \"recovering+undersized+remapped+peered\",\r\n      \"count\": 6\r\n    },\r\n    {\r\n      \"state_name\": \"active+clean+snaptrim\",\r\n      \"count\": 1\r\n    },\r\n    {\r\n      \"state_name\": \"recovering+forced_recovery+undersized+remapped+peered\",\r\n      \"count\": 1\r\n    }\r\n  ],\r\n  \"num_pgs\": 415,\r\n  \"num_pools\": 3,\r\n  \"num_objects\": 278,\r\n  \"data_bytes\": 546573824,\r\n  \"bytes_used\": 8648445952,\r\n  \"bytes_avail\": 854885040128,\r\n  \"bytes_total\": 863533486080,\r\n  \"inactive_pgs_ratio\": 0.016867469996213913,\r\n  \"misplaced_objects\": 117,\r\n  \"misplaced_total\": 1668,\r\n  \"misplaced_ratio\": 0.07014388489208633\r\n}\r\n</code></pre>\r\n\r\nLater in the teuthology log..\r\n<pre><code class=\"text\">\r\n2022-06-23T22:55:42.575 INFO:tasks.ceph.ceph_manager.ceph:{'pgid': '3.f6', 'version': \"1050'1105\", 'reported_seq': 2239, 'reported_epoch': 2542, 'state': 'recovering+undersized+remapped+peered', 'last_fresh': '2022-06-23T22:55:36.783346+0000', 'last_change': '2022-06-23T22:13:23.574428+0000', 'last_active': '2022-06-23T22:11:26.264154+0000', 'last_peered': '2022-06-23T22:55:36.783346+0000', 'last_clean': '2022-06-23T22:08:24.299325+0000', 'last_became_active': '2022-06-23T22:07:20.871370+0000', 'last_became_peered': '2022-06-23T22:12:36.928103+0000', 'last_unstale': '2022-06-23T22:55:36.783346+0000', 'last_undegraded': '2022-06-23T22:55:36.783346+0000', 'last_fullsized': '2022-06-23T22:12:36.695006+0000', 'mapping_epoch': 1288, 'log_start': \"0'0\", 'ondisk_log_start': \"0'0\", 'created': 800, 'last_epoch_clean': 998, 'parent': '0.0', 'parent_split_bits': 8, 'last_scrub': \"244'423\", 'last_scrub_stamp': '2022-06-23T21:54:14.774033+0000', 'last_deep_scrub': \"0'0\", 'last_deep_scrub_stamp': '2022-06-23T21:50:29.365864+0000', 'last_clean_scrub_stamp': '2022-06-23T21:54:14.774033+0000', 'log_size': 1105, 'ondisk_log_size': 1105, 'stats_invalid': True, 'dirty_stats_invalid': False, 'omap_stats_invalid': False, 'hitset_stats_invalid': False, 'hitset_bytes_stats_invalid': False, 'pin_stats_invalid': False, 'manifest_stats_invalid': False, 'snaptrimq_len': 40, 'stat_sum': {'num_bytes': 18419712, 'num_objects': 4, 'num_object_clones': 3, 'num_object_copies': 24, 'num_objects_missing_on_primary': 0, 'num_objects_missing': 0, 'num_objects_degraded': 0, 'num_objects_misplaced': 40, 'num_objects_unfound': 0, 'num_objects_dirty': 4, 'num_whiteouts': 0, 'num_read': 57, 'num_read_kb': 52748, 'num_write': 117, 'num_write_kb': 31772, 'num_scrub_errors': 0, 'num_shallow_scrub_errors': 0, 'num_deep_scrub_errors': 0, 'num_objects_recovered': 182, 'num_bytes_recovered': 43966464, 'num_keys_recovered': 0, 'num_objects_omap': 0, 'num_objects_hit_set_archive': 0, 'num_bytes_hit_set_archive': 0, 'num_flush': 0, 'num_flush_kb': 0, 'num_evict': 0, 'num_evict_kb': 0, 'num_promote': 0, 'num_flush_mode_high': 0, 'num_flush_mode_low': 0, 'num_evict_mode_some': 0, 'num_evict_mode_full': 0, 'num_objects_pinned': 0, 'num_legacy_snapsets': 0, 'num_large_omap_objects': 0, 'num_objects_manifest': 0, 'num_omap_bytes': 0, 'num_omap_keys': 0, 'num_objects_repaired': 0}, 'up': [10, 3, 9, 4, 5, 2], 'acting': [2147483647, 3, 2147483647, 4, 5, 2], 'avail_no_missing': ['3(1)', '1(2)', '4(4)', '7(0)', '8(5)', '9(3)'], 'object_location_counts': [{'shards': '1(2),3(1),4(4),7(0),8(5),9(3)', 'objects': 8}, {'shards': '2(5),3(1),4(3),5(4)', 'objects': -4}], 'blocked_by': [], 'up_primary': 10, 'acting_primary': 3, 'purged_snaps': []}\r\n2022-06-23T22:55:42.579 INFO:tasks.thrashosds.thrasher:Traceback (most recent call last):\r\n  File \"/home/teuthworker/src/github.com_ceph_ceph-c_b8c7a7fe6f1f3e950cd5e719a5cb21ef1c2a0433/qa/tasks/ceph_manager.py\", line 188, in wrapper\r\n    return func(self)\r\n  File \"/home/teuthworker/src/github.com_ceph_ceph-c_b8c7a7fe6f1f3e950cd5e719a5cb21ef1c2a0433/qa/tasks/ceph_manager.py\", line 1404, in _do_thrash\r\n    timeout=self.config.get('timeout')\r\n  File \"/home/teuthworker/src/github.com_ceph_ceph-c_b8c7a7fe6f1f3e950cd5e719a5cb21ef1c2a0433/qa/tasks/ceph_manager.py\", line 2809, in wait_for_recovery\r\n    'wait_for_recovery: failed before timeout expired'\r\nAssertionError: wait_for_recovery: failed before timeout expired\r\n</code></pre>\r\n\r\nPG 3.ae went into `forced_recovery` state:\r\n<pre><code class=\"text\">\r\n2022-06-23T22:55:42.572 INFO:tasks.ceph.ceph_manager.ceph:{'pgid': '3.ae', 'version': \"1081'540\", 'reported_seq': 2812, 'reported_epoch': 2542, 'state': 'recovering+forced_recovery+undersized+remapped+peered', 'last_fresh': '2022-06-23T22:55:36.378940+0000', 'last_change': '2022-06-23T22:17:16.147493+0000', 'last_active': '2022-06-23T22:09:22.746237+0000', 'last_peered': '2022-06-23T22:55:36.378940+0000', 'last_clean': '2022-06-23T22:09:01.856350+0000', 'last_became_active': '2022-06-23T22:09:13.359637+0000', 'last_became_peered': '2022-06-23T22:14:42.238691+0000', 'last_unstale': '2022-06-23T22:55:36.378940+0000', 'last_undegraded': '2022-06-23T22:55:36.378940+0000', 'last_fullsized': '2022-06-23T22:12:32.059228+0000', 'mapping_epoch': 1253, 'log_start': \"0'0\", 'ondisk_log_start': \"0'0\", 'created': 579, 'last_epoch_clean': 1005, 'parent': '0.0', 'parent_split_bits': 8, 'last_scrub': \"171'179\", 'last_scrub_stamp': '2022-06-23T21:53:00.560586+0000', 'last_deep_scrub': \"0'0\", 'last_deep_scrub_stamp': '2022-06-23T21:50:29.365864+0000', 'last_clean_scrub_stamp': '2022-06-23T21:53:00.560586+0000', 'log_size': 540, 'ondisk_log_size': 540, 'stats_invalid': True, 'dirty_stats_invalid': False, 'omap_stats_invalid': False, 'hitset_stats_invalid': False, 'hitset_bytes_stats_invalid': False, 'pin_stats_invalid': False, 'manifest_stats_invalid': False, 'snaptrimq_len': 25, 'stat_sum': {'num_bytes': 3735552, 'num_objects': 4, 'num_object_clones': 4, 'num_object_copies': 24, 'num_objects_missing_on_primary': 0, 'num_objects_missing': 0, 'num_objects_degraded': 0, 'num_objects_misplaced': 10, 'num_objects_unfound': 0, 'num_objects_dirty': 4, 'num_whiteouts': 0, 'num_read': 65, 'num_read_kb': 327557, 'num_write': 121, 'num_write_kb': 42260, 'num_scrub_errors': 0, 'num_shallow_scrub_errors': 0, 'num_deep_scrub_errors': 0, 'num_objects_recovered': 53, 'num_bytes_recovered': 26013696, 'num_keys_recovered': 0, 'num_objects_omap': 0, 'num_objects_hit_set_archive': 0, 'num_bytes_hit_set_archive': 0, 'num_flush': 0, 'num_flush_kb': 0, 'num_evict': 0, 'num_evict_kb': 0, 'num_promote': 0, 'num_flush_mode_high': 0, 'num_flush_mode_low': 0, 'num_evict_mode_some': 0, 'num_evict_mode_full': 0, 'num_objects_pinned': 0, 'num_legacy_snapsets': 0, 'num_large_omap_objects': 0, 'num_objects_manifest': 0, 'num_omap_bytes': 0, 'num_omap_keys': 0, 'num_objects_repaired': 0}, 'up': [3, 4, 6, 7, 2, 9], 'acting': [3, 4, 2147483647, 7, 2147483647, 9], 'avail_no_missing': ['3(0)', '0(2)', '4(1)', '7(3)', '8(4)', '9(5)'], 'object_location_counts': [{'shards': '0(2),3(0),4(1),7(3),8(4),9(5)', 'objects': 5}, {'shards': '3(0),4(1),7(3),9(5)', 'objects': -1}], 'blocked_by': [], 'up_primary': 3, 'acting_primary': 3, 'purged_snaps': [{'start': '26f', 'length': '1'}, {'start': '271', 'length': '1'}, {'start': '276', 'length': '1'}, {'start': '279', 'length': '2'}, {'start': '27c', 'length': '2'}, {'start': '282', 'length': '1'}, {'start': '284', 'length': '1'}, {'start': '286', 'length': '1'}, {'start': '28c', 'length': '2'}, {'start': '28f', 'length': '1'}, {'start': '291', 'length': '1'}, {'start': '294', 'length': '1'}]}\r\n</code></pre>\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 57599,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2022-09-19T15:08:17Z",
+   "details": [
+    {
+     "name": "copied_from",
+     "new_value": "56149",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 225897,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2022-09-19T15:08:17Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2022-09-19T15:10:42Z",
+   "details": [
+    {
+     "name": "priority_id",
+     "new_value": "4",
+     "old_value": "3",
+     "property": "attr"
+    }
+   ],
+   "id": 225900,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2022-09-19T15:10:42Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2022-12-15T22:46:26Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "58289",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 229476,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2022-12-15T22:46:26Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2024-08-07T23:14:19Z",
+   "details": [],
+   "id": 271842,
+   "notes": "/a/yuriw-2024-08-06_00:08:05-rados-wip-yuri6-testing-2024-08-05-0905-squid-distro-default-smithi/7838259",
+   "private_notes": false,
+   "updated_on": "2024-08-07T23:14:19Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2024-08-08T23:19:36Z",
+   "details": [],
+   "id": 272207,
+   "notes": "/a/yuriw-2024-08-04_14:59:37-rados-squid-release-distro-default-smithi",
+   "private_notes": false,
+   "updated_on": "2024-08-08T23:19:36Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2024-08-29T22:09:40Z",
+   "details": [],
+   "id": 275419,
+   "notes": "/a/yuriw-2024-08-28_23:20:36-rados-wip-yuri4-testing-2024-08-28-1359-distro-default-smithi/7879489",
+   "private_notes": false,
+   "updated_on": "2024-08-29T22:09:40Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2024-09-09T18:46:31Z",
+   "details": [],
+   "id": 276057,
+   "notes": "Note from Radek: try increasing timeout if nothing has died.",
+   "private_notes": false,
+   "updated_on": "2024-09-09T18:46:31Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2024-09-10T04:29:21Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "67971",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 276089,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-09-10T04:29:21Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2025-03-04T11:08:11Z",
+   "details": [
+    {
+     "name": "child_id",
+     "new_value": "70279",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 289281,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2025-03-04T11:08:11Z",
+   "user": {
+    "id": 15114,
+    "name": "Jaya Prakash"
+   }
+  },
+  {
+   "created_on": "2025-03-04T11:09:00Z",
+   "details": [
+    {
+     "name": "child_id",
+     "new_value": null,
+     "old_value": "70279",
+     "property": "attr"
+    }
+   ],
+   "id": 289283,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2025-03-04T11:09:00Z",
+   "user": {
+    "id": 15114,
+    "name": "Jaya Prakash"
+   }
+  },
+  {
+   "created_on": "2025-03-04T11:09:30Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "70279",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 289284,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2025-03-04T11:09:30Z",
+   "user": {
+    "id": 15114,
+    "name": "Jaya Prakash"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "relations": [
+  {
+   "delay": null,
+   "id": 15659,
+   "issue_id": 58289,
+   "issue_to_id": 57599,
+   "relation_type": "relates"
+  },
+  {
+   "delay": null,
+   "id": 20230,
+   "issue_id": 57599,
+   "issue_to_id": 67971,
+   "relation_type": "relates"
+  },
+  {
+   "delay": null,
+   "id": 21184,
+   "issue_id": 57599,
+   "issue_to_id": 70279,
+   "relation_type": "relates"
+  },
+  {
+   "delay": null,
+   "id": 15344,
+   "issue_id": 56149,
+   "issue_to_id": 57599,
+   "relation_type": "copied_to"
+  }
+ ],
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "thrash-erasure-code: AssertionError: wait_for_recovery timeout due to \"recovering+forced_recovery+undersized+remapped+peered\" pg",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2025-03-04T11:09:00Z"
+}

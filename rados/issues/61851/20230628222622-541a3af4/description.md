@@ -1,0 +1,1 @@
+Today NVMe devices are classed as "ssd" which is accurate but precise.  It is not uncommon for Ceph operators to manually reassign such to an 'nvme' device class.  Today we only distinguish based on the rotational flag, but it should not be difficult to gather from the kernel or even device name that a given device is NVMe.

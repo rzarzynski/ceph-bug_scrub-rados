@@ -1,0 +1,273 @@
+{
+ "attachments": [
+  {
+   "author": {
+    "id": 3588,
+    "name": "Vaibhav Bhembre"
+   },
+   "content_type": "application/x-gzip",
+   "content_url": "https://tracker.ceph.com/attachments/download/4206/decode.83.issue.hexdump.txt.tar.gz",
+   "created_on": "2019-05-22T14:23:29Z",
+   "description": "hexdump for decode 83 failure",
+   "filename": "decode.83.issue.hexdump.txt.tar.gz",
+   "filesize": 180739,
+   "id": 4206
+  }
+ ],
+ "author": {
+  "id": 3588,
+  "name": "Vaibhav Bhembre"
+ },
+ "category": {
+  "id": 124,
+  "name": "Peering"
+ },
+ "closed_on": null,
+ "created_on": "2019-05-22T14:27:09Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Community (user)"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "2 - major"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "551"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "OSD"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "Currently we are having our cluster in an HEALTH_ERR state with 4 PGs inactive (3 of which are \"peering\" and 4th is \"activating+degraded\") as seen below.\r\n\r\n<pre><code class=\"text\">\r\n32.160                                            peering         [395,172,321,335,152,77]        395         [395,172,321,335,152,77]            395\r\n32.756                                            peering          [197,395,50,65,384,369]        197          [197,395,50,65,384,369]            197\r\n32.dd1                                            peering         [276,306,152,40,214,245]        276         [276,306,152,40,214,245]            276\r\n32.1329                               activating+degraded         [306,276,129,43,186,241]        306         [306,276,129,43,186,241]            306\r\n</code></pre>\r\n\r\nThe primary OSDs all show a stream of following errors, that we think is causing to stay the OSDs in its inactive state.\r\n\r\n<pre><code class=\"text\">\r\n2019-05-22 14:08:46.588585 7f47e9ba1700 -1 failed to decode message of type 83 v5: buffer::end_of_buffer\r\n2019-05-22 14:08:48.482542 7f47ea3a2700 -1 failed to decode message of type 83 v5: buffer::end_of_buffer\r\n2019-05-22 14:08:50.412120 7f47e9ba1700 -1 failed to decode message of type 83 v5: buffer::end_of_buffer\r\n2019-05-22 14:08:52.265173 7f47e9ba1700 -1 failed to decode message of type 83 v5: buffer::end_of_buffer\r\n2019-05-22 14:08:54.191465 7f47eaba3700 -1 failed to decode message of type 83 v5: buffer::end_of_buffer\r\n2019-05-22 14:08:56.022749 7f47eaba3700 -1 failed to decode message of type 83 v5: buffer::end_of_buffer\r\n2019-05-22 14:08:57.742697 7f47ea3a2700 -1 failed to decode message of type 83 v5: buffer::end_of_buffer\r\n</code></pre>\r\n\r\nWe attempted to inject \"ms_dump_corrupt_message_level = -1\" to capture the hexdump of the message which is attached herewith. Would it be possible to see what might be causing this issue and have a possible workaround?\r\n\r\nOne thing to note is this issue seems to have started after we saw a lot of calls to \"refcount.get\" hung on certain OSDs. We could see these made from RGWs in their \"objecter_requests\". We could also see that these originated from S3 PutObjectCopy requests that were issued to those RGWs.\r\n\r\nAnother thing to note is, all these OSDs that currently show this message are provisioned on Filestore. We have a small number of BlueStore OSDs in the mix but they are not showing this issue (could be because we only have 4 PGs stuck in this state). The pool on these OSDs is erasure-coded.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 40000,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2019-06-05T21:15:07Z",
+   "details": [
+    {
+     "name": "priority_id",
+     "new_value": "6",
+     "old_value": "4",
+     "property": "attr"
+    }
+   ],
+   "id": 137985,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2019-06-05T21:15:07Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  },
+  {
+   "created_on": "2019-07-17T20:42:38Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "11",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 140909,
+   "notes": "The message dump is 260M (once de-hexified), but the decode of the pg_log_t in the message indicates it is 2484154195 bytes (~2.4GB) long.  The message is incomplete.  Probably it was truncated in the messaging layer somewhere?\r\n\r\nIn any case, the bug is something else.. probably abuse/misused of object xattrs, inflating the pg log size?",
+   "private_notes": false,
+   "updated_on": "2019-07-17T20:42:38Z",
+   "user": {
+    "id": 3,
+    "name": "Sage Weil"
+   }
+  },
+  {
+   "created_on": "2019-07-17T20:43:52Z",
+   "details": [],
+   "id": 140910,
+   "notes": "from the ML,\r\n<pre>\r\nDate: Thu, 23 May 2019 19:47:13 -0700\r\nFrom: Alex Marangone <amarangone@digitalocean.com>\r\nTo: Sage Weil <sage@newdream.net>\r\nCc: Vaibhav Bhembre <vaibhav@digitalocean.com>,\r\n    Al Sene <asene@digitalocean.com>, Vaibhav Bhembre <vb@digitalocean.com>,\r\n    nojha@redhat.com, jdurgin@redhat.com\r\nSubject: Re: Bug #40000: OSDs throw failed to decode message of type 83 - RADOS\r\n    - Ceph\r\nParts/Attachments:\r\n   1 Shown    162 lines  Text\r\n   2   OK    ~206 lines  Text\r\n----------------------------------------\r\n\r\nWe fixed it last night. We dumped the pglog on one of these OSD and noticed\r\na lot of setattr entries with refcounts.\r\nThey were all for one customer, one bucket. After dumping some of these\r\npglog entries we saw some were huge, close to 1MB.\r\nSince that customer caused the initial issue that resulted in the flapping\r\nOSDs and stuck peering, we decided to delete all pglog entries referring to\r\nthis operation on that bucket. Tried it on a OSD where the PG was safe to\r\nrm if things went wrong, after bringing it back, PG peered and recovered.\r\n\r\nBecause of this, I'm not sure we can find more info in the xattr of the\r\nobject but I'll try to give it a shot tomorrow.\r\n\r\nAlex\r\n</pre>",
+   "private_notes": false,
+   "updated_on": "2019-07-17T20:43:52Z",
+   "user": {
+    "id": 3,
+    "name": "Sage Weil"
+   }
+  },
+  {
+   "created_on": "2019-08-20T20:40:09Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": "3",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 143566,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2019-08-20T20:40:09Z",
+   "user": {
+    "id": 58,
+    "name": "Josh Durgin"
+   }
+  },
+  {
+   "created_on": "2019-08-20T20:40:19Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "12",
+     "old_value": "11",
+     "property": "attr"
+    }
+   ],
+   "id": 143567,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2019-08-20T20:40:19Z",
+   "user": {
+    "id": 58,
+    "name": "Josh Durgin"
+   }
+  },
+  {
+   "created_on": "2019-11-25T22:05:07Z",
+   "details": [
+    {
+     "name": "subject",
+     "new_value": "osds do not bound xattrs and/or aggregate xattr data in pg log",
+     "old_value": "OSDs throw failed to decode message of type 83",
+     "property": "attr"
+    },
+    {
+     "name": "assigned_to_id",
+     "new_value": null,
+     "old_value": "3",
+     "property": "attr"
+    },
+    {
+     "name": "priority_id",
+     "new_value": "5",
+     "old_value": "6",
+     "property": "attr"
+    }
+   ],
+   "id": 152656,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2019-11-25T22:05:07Z",
+   "user": {
+    "id": 3,
+    "name": "Sage Weil"
+   }
+  },
+  {
+   "created_on": "2019-12-05T21:36:59Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "1",
+     "old_value": "12",
+     "property": "attr"
+    }
+   ],
+   "id": 153440,
+   "notes": null,
+   "private_notes": false,
+   "updated_on": "2019-12-05T21:36:59Z",
+   "user": {
+    "id": 3452,
+    "name": "Patrick Donnelly"
+   }
+  }
+ ],
+ "priority": {
+  "id": 5,
+  "name": "High"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "osds do not bound xattrs and/or aggregate xattr data in pg log",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2019-12-05T21:36:59Z"
+}

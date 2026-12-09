@@ -1,0 +1,160 @@
+{
+ "assigned_to": {
+  "id": 13516,
+  "name": "Nitzan Mordechai"
+ },
+ "attachments": [],
+ "author": {
+  "id": 13516,
+  "name": "Nitzan Mordechai"
+ },
+ "closed_on": null,
+ "created_on": "2026-12-06T15:37:03Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": ""
+  }
+ ],
+ "description": "/a/skanta-2026-12-01_06:05:47-rados-wip-bharath3-testing-20261127.055027-main-distro-default-trial/810994\r\n\r\nrados/test.sh failed because the list_parallel test (ceph_test_rados_list_parallel) aborted. All 16 runnables printed \"shutting down\", then the process aborted and dumped core:\r\n  <pre>\r\n  list_parallel: process_16_[30718]: shutting down.\r\n  list_parallel: terminate called after throwing an instance of 'std::out_of_range'\r\n  list_parallel:   what():  map::at\r\n  bash: line 1: 29504 Aborted                 (core dumped) ceph_test_rados_list_parallel ...\r\n  </pre>\r\n  Expected: the test exits 0 and prints \"******* SUCCESS **********\".\r\n\r\n  Client log of the aborted process (remote/trial144/log/ceph-client.admin.29504.log.gz, excerpt, thread ids removed). The pool delete succeeded, the mon session to mon.b was reset, the client reconnected to mon.f and received a config message and osdmap 23. The \r\n  log ends there:\r\n  <pre>\r\n  2026-12-01T13:09:01.521 <== mon.2 v1:10.20.193.20:6790/0 9 ==== pool_op_reply(tid 1 (0) Success v23)\r\n  2026-12-01T13:09:01.522 monclient: ms_handle_reset current mon v1:10.20.193.20:6790/0\r\n  2026-12-01T13:09:01.524 monclient: found mon.f\r\n  2026-12-01T13:09:01.525 <== mon.1 v1:10.20.193.144:6789/0 4 ==== config(0 keys)\r\n  2026-12-01T13:09:01.526 client.5132.objecter dump_active .. 0 homeless\r\n  </pre>\r\n  Core file: remote/trial144/coredump/1796130541.29504.core\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 84042,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2026-12-06T15:42:51Z",
+   "details": [
+    {
+     "name": "description",
+     "new_value": "/a/skanta-2026-12-01_06:05:47-rados-wip-bharath3-testing-20261127.055027-main-distro-default-trial/810994\r\n\r\nrados/test.sh failed because the list_parallel test (ceph_test_rados_list_parallel) aborted. All 16 runnables printed \"shutting down\", then the process aborted and dumped core:\r\n  <pre>\r\n  list_parallel: process_16_[30718]: shutting down.\r\n  list_parallel: terminate called after throwing an instance of 'std::out_of_range'\r\n  list_parallel:   what():  map::at\r\n  bash: line 1: 29504 Aborted                 (core dumped) ceph_test_rados_list_parallel ...\r\n  </pre>\r\n  Expected: the test exits 0 and prints \"******* SUCCESS **********\".\r\n\r\n  Client log of the aborted process (remote/trial144/log/ceph-client.admin.29504.log.gz, excerpt, thread ids removed). The pool delete succeeded, the mon session to mon.b was reset, the client reconnected to mon.f and received a config message and osdmap 23. The \r\n  log ends there:\r\n  <pre>\r\n  2026-12-01T13:09:01.521 <== mon.2 v1:10.20.193.20:6790/0 9 ==== pool_op_reply(tid 1 (0) Success v23)\r\n  2026-12-01T13:09:01.522 monclient: ms_handle_reset current mon v1:10.20.193.20:6790/0\r\n  2026-12-01T13:09:01.524 monclient: found mon.f\r\n  2026-12-01T13:09:01.525 <== mon.1 v1:10.20.193.144:6789/0 4 ==== config(0 keys)\r\n  2026-12-01T13:09:01.526 client.5132.objecter dump_active .. 0 homeless\r\n  </pre>\r\n  Core file: remote/trial144/coredump/1796130541.29504.core\r\n",
+     "old_value": "\r\n\r\n<pre>\r\n2026-12-01T13:09:01.543 INFO:tasks.workunit.client.0.trial144.stdout:            list_parallel: terminate called after throwing an instance of 'std::out_of_range'\r\n2026-12-01T13:09:01.543 INFO:tasks.workunit.client.0.trial144.stdout:            list_parallel:   what():  map::at\r\n2026-12-01T13:09:01.544 INFO:tasks.workunit.client.0.trial144.stderr:bash: line 1: 29504 Aborted                 (core dumped) ceph_test_rados_list_parallel --gtest_output=xml:/home/ubuntu/cephtest/archive/unit_test_xml_report/list_parallel.xm>\r\n2026-12-01T13:09:01.544 INFO:tasks.workunit.client.0.trial144.stderr:     29508 Done                    | tee ceph_test_rados_list_parallel.log\r\n2026-12-01T13:09:01.544 INFO:tasks.workunit.client.0.trial144.stderr:     29510 Done                    | sed \"s/^/            list_parallel: /\"\r\n</pre>",
+     "property": "attr"
+    }
+   ],
+   "id": 390344,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-12-06T15:42:51Z",
+   "user": {
+    "id": 13516,
+    "name": "Nitzan Mordechai"
+   }
+  },
+  {
+   "created_on": "2026-12-06T15:44:54Z",
+   "details": [],
+   "id": 390345,
+   "notes": "Analysis of the core, symbolized with librados2-debuginfo for 28d5db1e.\r\n \r\nThe process was already exiting when it aborted. The main thread (LWP 29504) is in the libc exit handlers, destroying the global @ceph_options@ vector:\r\n<pre>\r\n  #3  Option::~Option (...) at src/common/options.h:15\r\n  #8  std::vector<Option, std::allocator<Option> >::~vector (...)\r\n  </pre>\r\n  gdb could not unwind the aborting thread (LWP 30776) through libc. A scan of its stack finds these frames, and the instruction just before the set_mon_vals return address is @call md_config_t::update_legacy_vals@:\r\n  <pre>\r\n  md_config_t::set_mon_vals\r\n  ceph::common::ConfigProxy::set_mon_vals\r\n  MonClient::handle_config(MConfig*)::{lambda()#1}   (asio executor_op)\r\n  boost::asio::detail::scheduler::run\r\n  </pre>\r\n\r\nLikely cause: at the end of @main()@ in src/test/system/rados_list_parallel.cc the test creates a new @rados_t cl@, deletes the pool, and returns without @rados_shutdown(cl)@. That code has been there since a4da24d3bcc (2014). The librados threads keep running while static destructors run. @md_config_t::schema@ is a @std::map<std::string_view, const Option&>@ whose keys point into @ceph_options@. Once that vector is being destroyed, @update_legacy_vals()@ calls @schema.at(name)@, the key no longer matches, and std::out_of_range is thrown and terminates the process. The window is only a few ms, so a mon message has to arrive right at exit. Here the mon session dropped right after the pool delete (the job runs with @ms inject socket failures: \r\n  5000@, but I have not confirmed that caused this drop), and the reconnect to mon.f delivered a new config message during exit. That would explain why this is rare and not tied to the branch under test.\r\n\r\nProposed fix: \r\ncall @rados_shutdown(cl)@ before returning from @main()@, and optionally check the return codes of @rados_connect()@ and @rados_pool_delete()@, which are ignored today. It may also be worth checking the other src/test/system tests for the same missing shutdown.\r\n",
+   "private_notes": false,
+   "updated_on": "2026-12-06T15:44:54Z",
+   "user": {
+    "id": 13516,
+    "name": "Nitzan Mordechai"
+   }
+  },
+  {
+   "created_on": "2026-12-07T07:36:33Z",
+   "details": [],
+   "id": 390421,
+   "notes": "/a/skanta-2026-12-01_06:05:47-rados-wip-bharath3-testing-20261127.055027-main-distro-default-trial/810994",
+   "private_notes": false,
+   "updated_on": "2026-12-07T07:36:33Z",
+   "user": {
+    "id": 13516,
+    "name": "Nitzan Mordechai"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "rados/monthrash: rados/tests.sh failed on ceph_test_rados_list_parallel",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2026-12-07T07:36:33Z"
+}

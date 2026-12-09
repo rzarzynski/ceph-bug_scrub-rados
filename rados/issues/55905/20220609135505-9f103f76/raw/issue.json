@@ -1,0 +1,136 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 10581,
+  "name": "Hualong Feng"
+ },
+ "closed_on": null,
+ "created_on": "2022-06-07T01:56:41Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Community (dev)"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "I build ceph on Ubuntu22.04, but I meet the error. And under my research, I found a way to solve the error, but I don't know why.\r\n\r\nWhen I delete the line cmake/modules/Distutils.cmake+100, that is OPT=\"-DNDEBUG -g -fwrapv -O2 -w\", ceph can build normally.\r\n```\r\nFAILED: lib/cython_modules/lib.3/rados.cpython-310-x86_64-linux-gnu.so /mnt/ceph/build/lib/cython_modules/lib.3/rados.cpython-310-x86_64-linux-gnu.so\r\ncd /mnt/ceph/src/pybind/rados && env CC=\"/usr/bin/cc\" CFLAGS=\"-fno-var-tracking-assignments\" CPPFLAGS=\"-iquote/mnt/ceph/src/include -w -D'void0=dead_function(void)' -D'__Pyx_check_single_interpreter(ARG)=ARG ## 0'\" CXX=\"/usr/bin/c++\" LDSHARED=\"/usr/bin/cc -shared\" OPT=\"-DNDEBUG -g -fwrapv -O2 -w\" LDFLAGS=-L/mnt/ceph/build/lib CYTHON_BUILD_DIR=/mnt/ceph/build/src/pybind/rados CEPH_LIBDIR=/mnt/ceph/build/lib /usr/bin/python3.10 /mnt/ceph/src/pybind/rados/setup.py build --build-base /mnt/ceph/build/lib/cython_modules --build-platlib /mnt/ceph/build/lib/cython_modules/lib.3\r\nrunning build\r\nrunning build_ext\r\nbuilding 'rados' extension\r\nC compiler: /usr/bin/cc -Wno-unused-result -Wsign-compare -DNDEBUG -g -fwrapv -O2 -Wall -g -fstack-protector-strong -Wformat -Werror=format-security -g -fwrapv -O2 -fno-var-tracking-assignments -iquote/mnt/ceph/src/include -w -Dvoid0=dead_function(void) -D__Pyx_check_single_interpreter(ARG)=ARG ## 0 -fPIC\r\n\r\ncompile options: '-I/usr/include/python3.10 -I/usr/include/python3.10 -c'\r\nextra options: '-Wno-unused-result -Wsign-compare -DNDEBUG -g -fwrapv -O2 -Wall -g -fstack-protector-strong -Wformat -Werror=format-security -g -fwrapv -O2 -fno-var-tracking-assignments -iquote/mnt/ceph/src/include -w -Dvoid0=dead_function(void) -D__Pyx_check_single_interpreter(ARG)=ARG ## 0 -Wno-unused-result -Wsign-compare -DNDEBUG -g -fwrapv -O2 -Wall -g -fstack-protector-strong -Wformat -Werror=format-security -g -fwrapv -O2'\r\ncc: /mnt/ceph/build/src/pybind/rados/rados.c\r\ncc: warning: ##: linker input file unused because linking not done\r\ncc: error: ##: linker input file not found: No such file or directory\r\ncc: warning: 0: linker input file unused because linking not done\r\ncc: error: 0: linker input file not found: No such file or directory\r\nerror: Command \"/usr/bin/cc -Wno-unused-result -Wsign-compare -DNDEBUG -g -fwrapv -O2 -w -g -fstack-protector-strong -Wformat -Werror=format-security -g -fwrapv -O2 -fno-var-tracking-assignments -iquote/mnt/ceph/src/include -w -Dvoid0=dead_function(void) -D__Pyx_check_single_interpreter(ARG)=ARG ## 0 -fPIC -I/usr/include/python3.10 -I/usr/include/python3.10 -c /mnt/ceph/build/src/pybind/rados/rados.c -o /mnt/ceph/build/lib/cython_modules/temp.linux-x86_64-3.10/mnt/ceph/build/src/pybind/rados/rados.o -Wno-unused-result -Wsign-compare -DNDEBUG -g -fwrapv -O2 -Wall -g -fstack-protector-strong -Wformat -Werror=format-security -g -fwrapv -O2 -fno-var-tracking-assignments -iquote/mnt/ceph/src/include -w -Dvoid0=dead_function(void) -D__Pyx_check_single_interpreter(ARG)=ARG ## 0 -Wno-unused-result -Wsign-compare -DNDEBUG -g -fwrapv -O2 -Wall -g -fstack-protector-strong -Wformat -Werror=format-security -g -fwrapv -O2\" failed with exit status 1\r\n\r\n```",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "fixed_version": {
+  "id": 642,
+  "name": "v18.0.0"
+ },
+ "id": 55905,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2022-06-09T13:55:06Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "10",
+     "property": "attr"
+    }
+   ],
+   "id": 217669,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2022-06-09T13:55:06Z",
+   "user": {
+    "id": 2735,
+    "name": "Casey Bodley"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "Failed to build rados.cpython-310-x86_64-linux-gnu.so",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2022-06-09T13:55:05Z"
+}

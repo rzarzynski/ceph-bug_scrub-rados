@@ -1,0 +1,172 @@
+{
+ "attachments": [
+  {
+   "author": {
+    "id": 3680,
+    "name": "Vitaliy Filippov"
+   },
+   "content_type": "text/plain",
+   "content_url": "https://tracker.ceph.com/attachments/download/5041/ops7.txt",
+   "created_on": "2020-08-14T08:03:52Z",
+   "description": "",
+   "filename": "ops7.txt",
+   "filesize": 500454,
+   "id": 5041
+  }
+ ],
+ "author": {
+  "id": 3680,
+  "name": "Vitaliy Filippov"
+ },
+ "closed_on": null,
+ "created_on": "2020-08-14T08:04:01Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "2 - major"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "596"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "Hi,\r\n\r\nI have another unpleasant bug to report.\r\n\r\nRight after I upgraded my cluster to Octopus 15.2.4 I started to experience some deadlocks which result in a lot of \"slow ops\" and make the whole cluster unresponsive until I restart some OSDs.\r\n\r\nIt happens every day or so, yesterday it happened twice. It's usually caused by one specific OSD: osd.7 and it's usually sufficient to restart it. However, yesterday evening it was a different OSD, I ended up restarting the whole cluster.\r\n\r\nThe cluster has 3 SAS SSD + 11 NVMe drives, 1 OSD per SSD/NVMe, all drives look healthy according to SMART. Also I'm using a configuration that seems a \"bug-bingo\": EC 2+1 + compression.\r\n\r\nceph daemon osd.7 dump_blocked_ops shows a number of blocked ops in the \"queued for pg\" state and one \"started\" operation (see attachment). Other OSDs also show a lot of blocked ops, sometimes it's obvious that they're waiting for osd.7 (there's something like \"waiting for sub ops from 7\"), sometimes not.\r\n\r\nWhat other details do you want for me to provide to start looking into this bug?\r\n\r\nNow I basically restart my Octopus cluster every day, it's pretty annoying :)",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 46969,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2020-08-18T20:34:03Z",
+   "details": [],
+   "id": 173178,
+   "notes": "It *seems* the problem has gone away after removing the following non-default variables from the configuration:\r\n\r\n#bluestore_prefer_deferred_size_ssd = 16384\r\n#bluestore_sync_submit_transaction = true\r\n#bdev_enable_discard = true\r\n#bdev_async_discard = true\r\n#bluestore_rocksdb_options = compression=kNoCompression,max_write_buffer_number=32,min_write_buffer_number_to_merge=8,recycle_log_file_num=32,write_buffer_size=33554432,writable_file_max_buffer_size=0,compaction_readahead_size=2097152\r\n\r\nAt least the cluster is alive for several days without reboots. Before these changes it required manual intervention every day.",
+   "private_notes": false,
+   "updated_on": "2020-08-18T20:34:03Z",
+   "user": {
+    "id": 3680,
+    "name": "Vitaliy Filippov"
+   }
+  },
+  {
+   "created_on": "2020-08-19T12:53:28Z",
+   "details": [],
+   "id": 173282,
+   "notes": "Oops, sorry, there was one more change - I changed shards*threads to 1*16 from default 2*8:\r\n\r\nosd_op_num_threads_per_shard = 16\r\nosd_op_num_shards = 1\r\n\r\nIt could also be the thing that helped.\r\n\r\nI did it after looking here https://github.com/ceph/ceph/pull/36032/commits/51d3e7f4877b97717bce15e93f691f273da325df and seeing the word \"wakeup\" :) where there's a lack of wakeup there may be deadlocks too... :)",
+   "private_notes": false,
+   "updated_on": "2020-08-19T12:53:28Z",
+   "user": {
+    "id": 3680,
+    "name": "Vitaliy Filippov"
+   }
+  },
+  {
+   "created_on": "2021-05-09T05:38:09Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 194476,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2021-05-09T05:38:09Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "Octopus OSDs deadlock with slow ops and make the whole cluster unresponsive",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2021-05-09T05:38:09Z"
+}

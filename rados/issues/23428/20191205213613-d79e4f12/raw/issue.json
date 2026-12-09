@@ -1,0 +1,199 @@
+{
+ "assigned_to": {
+  "id": 716,
+  "name": "David Zafman"
+ },
+ "attachments": [],
+ "author": {
+  "id": 716,
+  "name": "David Zafman"
+ },
+ "category": {
+  "id": 114,
+  "name": "Scrub/Repair"
+ },
+ "closed_on": null,
+ "created_on": "2018-03-21T03:05:48Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "other"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "\r\n<pre>\r\n\r\n$ sudo rados list-inconsistent-snapset 3.7f\r\n{\"epoch\":79,\"inconsistents\":[]}\r\n\r\n$ sudo rados list-inconsistent-obj 3.7f --format=json-pretty\r\n{\r\n    \"epoch\": 79,\r\n    \"inconsistents\": [\r\n        {\r\n            \"object\": {\r\n                \"name\": \"obj1\",\r\n                \"nspace\": \"\",\r\n                \"locator\": \"\",\r\n                \"snap\": \"head\",\r\n                \"version\": 13\r\n            },\r\n            \"errors\": [\r\n                \"snapset_inconsistency\"\r\n            ],\r\n            \"union_shard_errors\": [],\r\n            \"selected_object_info\": \"3:ff7b1f36:::obj1:head(73'13 client.4471.0:1 dirty|data_digest|omap_digest s 1682 uv 13 dd 735b0743 od ffffffff alloc_hint [0 0 0])\",\r\n            \"shards\": [\r\n                {\r\n                    \"osd\": 1,\r\n                    \"primary\": false,\r\n                    \"errors\": [],\r\n                    \"size\": 1682,\r\n                    \"omap_digest\": \"0xffffffff\",\r\n                    \"data_digest\": \"0x735b0743\",\r\n                    \"snapset\": \"0=[]:[]+stray_clone_snaps={1=[1],2=[2],3=[3],4=[4],5=[5],6=[6]}\"\r\n                },\r\n                {\r\n                    \"osd\": 6,\r\n                    \"primary\": true,\r\n                    \"errors\": [],\r\n                    \"size\": 1682,\r\n                    \"omap_digest\": \"0xffffffff\",\r\n                    \"data_digest\": \"0x735b0743\",\r\n                    \"snapset\": \"6=[6,5,4,3,2,1]:{1=[1],2=[2],3=[3],4=[4],5=[5],6=[6]}\"\r\n                },\r\n                {\r\n                    \"osd\": 8,\r\n                    \"primary\": false,\r\n                    \"errors\": [],\r\n                    \"size\": 1682,\r\n                    \"omap_digest\": \"0xffffffff\",\r\n                    \"data_digest\": \"0x735b0743\",\r\n                    \"snapset\": \"6=[6,5,4,3,2,1]:{1=[1],2=[2],3=[3],4=[4],5=[5],6=[6]}\"\r\n                }\r\n            ]\r\n        }\r\n    ]\r\n}\r\n</pre>\r\n\r\nFor now the user would have to increase the debug_osd log level and examine the osd logs to find the selected authoritative copy for a specific object.  With 2 or different snapsets we could make it more complex by showing the snapshot results using each snapset for comparison or easier would be to indicate which is the authoritative copy.  The existing code in PG::scrub_compare_maps() doesn't pass enough information to PrimaryLogPG::scrub_snapshot_metadata() for it to see both snapset variants or know which shard it is using.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 23428,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2018-03-21T21:07:25Z",
+   "details": [
+    {
+     "name": "subject",
+     "new_value": "Snapset inconsistency is hard to diagnose because authoritative copy used by list-inconsistent-snapset not shown",
+     "old_value": "Snapset inconsistency is hard to diagnose because authoritative copy used by list-inconsistent-snapset",
+     "property": "attr"
+    }
+   ],
+   "id": 109466,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2018-03-21T21:07:25Z",
+   "user": {
+    "id": 716,
+    "name": "David Zafman"
+   }
+  },
+  {
+   "created_on": "2018-04-10T20:50:11Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "23364",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 110828,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2018-04-10T20:50:11Z",
+   "user": {
+    "id": 716,
+    "name": "David Zafman"
+   }
+  },
+  {
+   "created_on": "2018-04-10T21:13:50Z",
+   "details": [],
+   "id": 110834,
+   "notes": "In the pull request https://github.com/ceph/ceph/pull/20947 there is a change to partially address this issue.  Unfortunately, in the scenario shown in this tracker's description, we don't have any particular shards in error.  So in this case the list-inconsistent-snapset will still have inconsistents empty.\r\n\r\nHere is an example of what is improved:\r\n<pre>\r\n    {\r\n      \"name\": \"obj14\",\r\n      \"nspace\": \"\",\r\n      \"locator\": \"\",\r\n      \"snap\": \"head\",\r\n      \"snapset\": {\r\n        \"snap_context\": {\r\n          \"seq\": 1,\r\n          \"snaps\": [\r\n            1\r\n          ]\r\n        },\r\n        \"clones\": [\r\n          {\r\n            \"snap\": 1,\r\n            \"size\": 1033,\r\n            \"overlap\": \"[]\",\r\n            \"snaps\": [\r\n              1\r\n            ]\r\n          }\r\n        ]\r\n      },\r\n      \"errors\": []\r\n    }, \r\n    {\r\n      \"errors\": [\r\n        \"size_mismatch\"\r\n      ],\r\n      \"snap\": 1,\r\n      \"locator\": \"\",\r\n      \"nspace\": \"\",\r\n      \"name\": \"obj14\"\r\n    }\r\n</pre>",
+   "private_notes": false,
+   "updated_on": "2018-04-10T21:13:50Z",
+   "user": {
+    "id": 716,
+    "name": "David Zafman"
+   }
+  },
+  {
+   "created_on": "2019-12-05T21:36:13Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "1",
+     "old_value": "12",
+     "property": "attr"
+    }
+   ],
+   "id": 153364,
+   "notes": null,
+   "private_notes": false,
+   "updated_on": "2019-12-05T21:36:13Z",
+   "user": {
+    "id": 3452,
+    "name": "Patrick Donnelly"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "relations": [
+  {
+   "delay": null,
+   "id": 4817,
+   "issue_id": 23428,
+   "issue_to_id": 23364,
+   "relation_type": "relates"
+  }
+ ],
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "Snapset inconsistency is hard to diagnose because authoritative copy used by list-inconsistent-snapset not shown",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2019-12-05T21:36:13Z"
+}

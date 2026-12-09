@@ -1,0 +1,275 @@
+{
+ "attachments": [
+  {
+   "author": {
+    "id": 10543,
+    "name": "Deepika Upadhyay"
+   },
+   "content_type": "application/gzip",
+   "content_url": "https://tracker.ceph.com/attachments/download/5496/mgr.tar.gz",
+   "created_on": "2021-05-12T16:24:00Z",
+   "description": "",
+   "filename": "mgr.tar.gz",
+   "filesize": 379132,
+   "id": 5496
+  },
+  {
+   "author": {
+    "id": 10543,
+    "name": "Deepika Upadhyay"
+   },
+   "content_type": "application/gzip",
+   "content_url": "https://tracker.ceph.com/attachments/download/5497/client.admin.4638.log.tar.gz",
+   "created_on": "2021-05-12T16:24:32Z",
+   "description": "",
+   "filename": "client.admin.4638.log.tar.gz",
+   "filesize": 1229,
+   "id": 5497
+  }
+ ],
+ "author": {
+  "id": 10543,
+  "name": "Deepika Upadhyay"
+ },
+ "closed_on": null,
+ "created_on": "2021-05-11T15:37:22Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "\r\n<pre>\r\n\u276f g++ -L/home/ideepika/ceph3/ceph/build/bin -L/home/ideepika/ceph3/ceph/build/lib -lrados -g hello_world.o -o hello-world --verbose\r\n</pre>\r\n\r\n\r\n<pre>\r\n\u276f ./hello-world\r\nwe just set up a rados cluster object\r\nwe just parsed our config options\r\nunable to get monitor info from DNS SRV with service name: ceph-mon\r\ncouldn't connect to cluster! error -2\r\nWe failed to delete our test pool!\r\n\r\n</pre>\r\n```\r\n\r\n\r\n<pre>\r\n/home/ideepika/ceph3/ceph/examples/librados/hello-world --conf /home/ideepika/ceph3/ceph/build/ceph.conf\r\n....\r\n.\r\n.\r\n//gets stuck while parsing mon config\r\n\u276f ./hello-world --conf /home/ideepika/ceph3/ceph/build/ceph.conf\r\nwe just set up a rados cluster object\r\nwe just parsed our config options\r\n</pre>\r\n\r\ndebugging through gdb\r\n\r\n\r\n<pre>\r\nThread 1 (Thread 0x7f14f1175380 (LWP 747126) \"hello-world\"):\r\n#0  0x00007f14f168ed18 in pthread_cond_clockwait () from /lib64/libpthread.so.0\r\n#1  0x00007f14f1c6cadc in MonClient::get_monmap_and_config() () from /usr/lib64/ceph/libceph-common.so.2\r\n#2  0x00007f14fa88b7ae in librados::v14_2_0::RadosClient::connect() () from /lib64/librados.so.2\r\n#3  0x000000000040371d in main (argc=3, argv=0x7fff9d268e38) at hello_world.cc:76\r\n</pre>\r\n```\r\n\r\nis \r\n\r\n\r\n<pre>\r\nint MonClient::get_monmap_and_config()\r\n{\r\n  ldout(cct, 10) << __func__ << dendl;\r\n  ceph_assert(!messenger);\r\n\r\n  int tries = 10;\r\n\r\n  cct->init_crypto();\r\n  auto shutdown_crypto = make_scope_guard([this] {\r\n    cct->shutdown_crypto();\r\n  });\r\n\r\n  int r = build_initial_monmap();\r\n  if (r < 0) {\r\n    lderr(cct) << __func__ << \" cannot identify monitors to contact\" << dendl;\r\n    return r;\r\n  }\r\n\r\n  messenger = Messenger::create_client_messenger(\r\n    cct, \"temp_mon_client\");\r\n  ceph_assert(messenger);\r\n  messenger->add_dispatcher_head(this);\r\n  messenger->start();\r\n  auto shutdown_msgr = make_scope_guard([this] {\r\n    messenger->shutdown();\r\n    messenger->wait();\r\n    delete messenger;\r\n    messenger = nullptr;\r\n    if (!monmap.fsid.is_zero()) {\r\n      cct->_conf.set_val(\"fsid\", stringify(monmap.fsid));\r\n    }\r\n  });\r\n\r\n  want_bootstrap_config = true;\r\n  auto shutdown_config = make_scope_guard([this] {\r\n    std::unique_lock l(monc_lock);\r\n    want_bootstrap_config = false;\r\n    bootstrap_config.reset();\r\n  });\r\n\r\n  ceph::ref_t<MConfig> config;\r\n  while (tries-- > 0) {\r\n    r = init();\r\n    if (r < 0) {\r\n      return r;\r\n    }\r\n    r = authenticate(cct->_conf->client_mount_timeout);\r\n    if (r == -ETIMEDOUT) {\r\n      shutdown();\r\n      continue;\r\n    }\r\n    if (r < 0) {\r\n      break;\r\n    }\r\n    {\r\n      std::unique_lock l(monc_lock);\r\n      if (monmap.get_epoch() &&\r\n\t  !monmap.persistent_features.contains_all(\r\n\t    ceph::features::mon::FEATURE_MIMIC)) {\r\n\tldout(cct,10) << __func__ << \" pre-mimic monitor, no config to fetch\"\r\n\t\t      << dendl;\r\n\tr = 0;\r\n\tbreak;\r\n      }\r\n      while ((!bootstrap_config || monmap.get_epoch() == 0) && r == 0) {\r\n\tldout(cct,20) << __func__ << \" waiting for monmap|config\" << dendl;\r\n\tauto status = map_cond.wait_for(l, ceph::make_timespan(\r\n\t    cct->_conf->mon_client_hunt_interval));\r\n\tif (status == std::cv_status::timeout) {\r\n\t  r = -ETIMEDOUT;\r\n\t}\r\n      }\r\n\r\n      if (bootstrap_config) {\r\n\tldout(cct,10) << __func__ << \" success\" << dendl;\r\n\tconfig = std::move(bootstrap_config);\r\n\tr = 0;\r\n\tbreak;\r\n      }\r\n    }\r\n    lderr(cct) << __func__ << \" failed to get config\" << dendl;\r\n    shutdown();\r\n    continue;\r\n  }\r\n</pre>",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 50761,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2021-05-11T16:11:47Z",
+   "details": [
+    {
+     "name": "5494",
+     "new_value": "mon_short.log",
+     "old_value": null,
+     "property": "attachment"
+    }
+   ],
+   "id": 194747,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2021-05-11T16:11:47Z",
+   "user": {
+    "id": 10543,
+    "name": "Deepika Upadhyay"
+   }
+  },
+  {
+   "created_on": "2021-05-12T15:51:06Z",
+   "details": [],
+   "id": 194877,
+   "notes": "Where client.admin.4803.log came from?  How was it captured?",
+   "private_notes": false,
+   "updated_on": "2021-05-12T15:51:06Z",
+   "user": {
+    "id": 1296,
+    "name": "Ilya Dryomov"
+   }
+  },
+  {
+   "created_on": "2021-05-12T16:03:39Z",
+   "details": [],
+   "id": 194878,
+   "notes": "Ilya Dryomov wrote:\r\n> Where client.admin.4803.log came from?  How was it captured?\r\n\r\nI ran a hello world script:\r\n<pre>\r\n/home/ideepika/ceph3/ceph/examples/librados/hello-world --conf /home/ideepika/ceph3/ceph/build/ceph.conf\r\n</pre>\r\n\r\nI increased debug_monc=20, normally we do not use it:\r\n<pre>\r\n#3  0x00007f27816cddd1 in MonClient::authenticate (this=0x7ffcc0c21ff0, timeout=300) at ../src/mon/MonClient.cc:580\r\n#4  0x00007f27816c990e in MonClient::get_monmap_and_config (this=0x7ffcc0c21ff0) at ../src/mon/MonClient.cc:157\r\n</pre>\r\n\r\nit only contains monclient logs, no other client operations( is redundant)",
+   "private_notes": false,
+   "updated_on": "2021-05-12T16:03:39Z",
+   "user": {
+    "id": 10543,
+    "name": "Deepika Upadhyay"
+   }
+  },
+  {
+   "created_on": "2021-05-12T16:25:53Z",
+   "details": [
+    {
+     "name": "5496",
+     "new_value": "mgr.tar.gz",
+     "old_value": null,
+     "property": "attachment"
+    },
+    {
+     "name": "5497",
+     "new_value": "client.admin.4638.log.tar.gz",
+     "old_value": null,
+     "property": "attachment"
+    }
+   ],
+   "id": 194882,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2021-05-12T16:25:53Z",
+   "user": {
+    "id": 10543,
+    "name": "Deepika Upadhyay"
+   }
+  },
+  {
+   "created_on": "2021-05-12T16:38:17Z",
+   "details": [],
+   "id": 194883,
+   "notes": "logs: https://drive.google.com/file/d/1RdLToyo3vpL3nFMI2U3hfGrY4tpfQ9Az/view?usp=sharing",
+   "private_notes": false,
+   "updated_on": "2021-05-12T16:38:17Z",
+   "user": {
+    "id": 10543,
+    "name": "Deepika Upadhyay"
+   }
+  },
+  {
+   "created_on": "2021-05-12T17:15:20Z",
+   "details": [],
+   "id": 194885,
+   "notes": "Are you sure that client.admin.4638.log was generated by your hello-world binary?  Because the complete log attached as client.admin.4638.log.tar.gz indicates that it authenticated successfully:\r\n\r\n<pre>\r\n...\r\n2021-05-12T20:45:05.452+0530 7f5ed1ca3640  5 monclient: authenticate success, global_id 4107\r\n...\r\n2021-05-12T20:45:05.452+0530 7f5ed1ca3640 10 monclient: get_monmap_and_config success\r\n...\r\n2021-05-12T20:45:05.462+0530 7f5ed1ca3640  5 monclient: authenticate success, global_id 4108\r\n</pre>",
+   "private_notes": false,
+   "updated_on": "2021-05-12T17:15:20Z",
+   "user": {
+    "id": 1296,
+    "name": "Ilya Dryomov"
+   }
+  },
+  {
+   "created_on": "2021-05-12T18:02:11Z",
+   "details": [],
+   "id": 194888,
+   "notes": "Ilya Dryomov wrote:\r\n> Are you sure that client.admin.4638.log was generated by your hello-world binary?  Because the complete log attached as client.admin.4638.log.tar.gz indicates that it authenticated successfully:\r\n> \r\n> [...]\r\n\r\non enabling debug ms logging, seems like they are coming from vstart init",
+   "private_notes": false,
+   "updated_on": "2021-05-12T18:02:11Z",
+   "user": {
+    "id": 10543,
+    "name": "Deepika Upadhyay"
+   }
+  },
+  {
+   "created_on": "2021-05-13T15:15:32Z",
+   "details": [
+    {
+     "name": "5494",
+     "new_value": null,
+     "old_value": "mon_short.log",
+     "property": "attachment"
+    }
+   ],
+   "id": 194942,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2021-05-13T15:15:32Z",
+   "user": {
+    "id": 10543,
+    "name": "Deepika Upadhyay"
+   }
+  },
+  {
+   "created_on": "2021-05-13T15:15:52Z",
+   "details": [],
+   "id": 194943,
+   "notes": "removed logs since they are unrelated",
+   "private_notes": false,
+   "updated_on": "2021-05-13T15:15:52Z",
+   "user": {
+    "id": 10543,
+    "name": "Deepika Upadhyay"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "ceph mon hangs forever while trying to parse config",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2021-05-13T15:15:52Z"
+}

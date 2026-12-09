@@ -1,0 +1,12 @@
+signature: function: OSD::osd_op_tp
+signature: function: CephContextServiceThread::entry
+signature: function: __gnu_cxx::__verbose_terminate_handler
+query: OSD::osd_op_tp CephContextServiceThread::entry
+found: 14341: Bug #14341 (Rejected): OSD crashed due to suicide timeout
+excerpt: 14341: we deployed hammer 0.94.5 on our product environment. each host run 9 osd instances. one osd in one host occasionally crashed with following stack information: -2> 2016-01-08 23:52:52.863213 7f1d1b3ff700 1 heartbeat_map is_healthy 'OSD::osd_op_tp thread 0x7f1cc55fe700' had timed out after 15 -1> 201
+found: 12328: Bug #12328 (Won't Fix): Ceph KV OSD crashes sometimes with FAILED assert(0 == "hit suicide timeout") on 0.94.1
+excerpt: 12328: When rsyncing data to cephfs , sometimes one or more osds crashes. Content of log file of such an osd: <pre> -12> 2015-07-14 13:29:04.693090 7f6743db0700 0 log_channel(cluster) log [WRN] : slow request 142.985014 seconds old, received at 2015-07-14 13:26:41.707961: osd_repop(osd.1.0:474288 1.20 99cd
+found: 11558: Bug #11558 (Won't Fix): assert(0 == "hit suicide timeout") in HeartbeatMap due to dead lock in rocksdb
+excerpt: 11558: hi, all: when I use kvstore(I use rocksdb as its kv impl). the ceph verion is 0.94, the rocksdb 05da593(which is default branch in hammer). There is bug. The track log is: <pre> #1 0x00000000009e701d in rocksdb::port::CondVar::Wait (this=this@entry=0x41d08b8) at port/port_posix.cc:80 #2 0x0000000000
+found: 9921: Bug #9921 (Resolved): msgr/osd/pg dead lock giant
+excerpt: 9921: commit:2d6980570af2226fdee0edfcfe5a8e7f60fae615 /a/teuthology-2014-10-27_02:32:02-rados-giant-distro-basic-multi/573639 /a/samuelj-2014-10-27_21:32:10-rados-giant-wip-testing-vanilla-fixes-basic-multi/575303

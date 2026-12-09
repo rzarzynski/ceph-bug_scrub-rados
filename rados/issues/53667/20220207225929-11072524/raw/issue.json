@@ -1,0 +1,181 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 13265,
+  "name": "changzhi tan"
+ },
+ "closed_on": null,
+ "created_on": "2021-12-20T08:55:15Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": "v16.2.7 v17.0.1"
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "2 - major"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "634"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": "44363"
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "after setting osd stop, osd cannot be pulled up again\r\n[root@controller-2 ~]# ceph osd status \r\nID  HOST           USED  AVAIL  WR OPS  WR DATA  RD OPS  RD DATA  STATE                   \r\n 0  controller-1  4014G  1267G      0        0       0        0   backfillfull,exists,up  \r\n 1  controller-1  4036G  1246G      0        0       1        0   backfillfull,exists,up  \r\n 2  controller-1  4007G  1274G      0        0       0        0   backfillfull,exists,up  \r\n 3  controller-1  4019G  1262G      0        0       0        0   backfillfull,exists,up  \r\n 4  controller-1  4032G  1250G      0        0       0        0   backfillfull,exists,up  \r\n 5  controller-1  4020G  1261G      0        0       0        0   backfillfull,exists,up  \r\n 6  controller-1  4023G  1258G      0        0       0        0   backfillfull,exists,up  \r\n 7  controller-1  4021G  1260G      0        0       0        0   backfillfull,exists,up  \r\n 8  controller-1  4015G  1267G      0        0       0        0   backfillfull,exists,up  \r\n 9  controller-1  4018G  1264G      0        0       0        0   backfillfull,exists,up  \r\n10  controller-1  4017G  1264G      0        0       0        0   backfillfull,exists,up  \r\n11  controller-1  4009G  1272G      0        0       0        0   backfillfull,exists,up  \r\n12  controller-2  3430G  1852G      0        0       0        0   autoout,exists,stop     \r\n13  controller-2  3436G  1846G      0        0       0        0   autoout,exists,stop     \r\n14  controller-2  3436G  1846G      0        0       0        0   autoout,exists,stop     \r\n15  controller-2  3444G  1838G      0        0       0        0   autoout,exists,stop     \r\n16  controller-2  3434G  1848G      0        0       0        0   autoout,exists,stop     \r\n17  controller-2  3419G  1863G      0        0       0        0   autoout,exists,stop     \r\n18  controller-2  3442G  1840G      0        0       0        0   autoout,exists,stop     \r\n19  controller-2  3454G  1828G      0        0       0        0   autoout,exists,stop     \r\n20  controller-2  3442G  1840G      0        0       0        0   autoout,exists,stop     \r\n21  controller-2  3423G  1859G      0        0       0        0   autoout,exists,stop     \r\n22  controller-2  3438G  1843G      0        0       0        0   autoout,exists,stop     \r\n23  controller-2  3426G  1855G      0        0       0        0   autoout,exists,stop     \r\n24  controller-3  4034G  1248G      0        0       0        0   backfillfull,exists,up  \r\n25  controller-3  4746G   536G      0        0       0        0   backfillfull,exists,up  \r\n26  controller-3  4549G   732G      0        0       0        0   exists,nearfull,up      \r\n27  controller-3  4006G  1275G      0        0       0        0   backfillfull,exists,up  \r\n28  controller-3  4009G  1273G      0        0       0        0   backfillfull,exists,up  \r\n29  controller-3  4003G  1278G      0        0       2        0   backfillfull,exists,up  \r\n30  controller-3  4006G  1275G      0        0       0        0   backfillfull,exists,up  \r\n31  controller-3  4019G  1263G      0        0       0        0   backfillfull,exists,up  \r\n32  controller-3  4035G  1246G      0        0       0        0   backfillfull,exists,up  \r\n33  controller-3  4032G  1250G      0        0       9     2381   backfillfull,exists,up  \r\n34  controller-3  4014G  1267G      0        0       0        0   backfillfull,exists,up  \r\n35  controller-3  4020G  1262G      0        0       0        0   backfillfull,exists,up  \r\n36  controller-4  4029G  1252G      0        0       0        0   backfillfull,exists,up  \r\n37  controller-4  4024G  1257G      0        0       0        0   backfillfull,exists,up  \r\n38  controller-4  4018G  1263G      0        0       1        0   backfillfull,exists,up  \r\n39  controller-4  4019G  1263G      0        0       0        0   backfillfull,exists,up  \r\n40  controller-4  4014G  1268G      0        0       0        0   backfillfull,exists,up  \r\n41  controller-4  4009G  1273G      0        0       0        0   backfillfull,exists,up  \r\n42  controller-4  4016G  1266G      0        0       1        0   backfillfull,exists,up  \r\n43  controller-4  4004G  1278G      0        0       0        0   backfillfull,exists,up  \r\n44  controller-4  4013G  1268G      0        0       0        0   backfillfull,exists,up  \r\n45  controller-4  4026G  1255G      0        0       0        0   backfillfull,exists,up  \r\n46  controller-4  4016G  1266G      0        0       0        0   backfillfull,exists,up  \r\n47  controller-4  4024G  1258G      0        0       0        0   backfillfull,exists,up  \r\n[root@controller-2 ~]# ",
+ "done_ratio": 100,
+ "due_date": null,
+ "estimated_hours": null,
+ "fixed_version": {
+  "id": 608,
+  "name": "v17.0.0"
+ },
+ "id": 53667,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2021-12-20T09:10:58Z",
+   "details": [],
+   "id": 207602,
+   "notes": "fix in https://github.com/ceph/ceph/pull/44363",
+   "private_notes": false,
+   "updated_on": "2021-12-20T09:10:58Z",
+   "user": {
+    "id": 13265,
+    "name": "changzhi tan"
+   }
+  },
+  {
+   "created_on": "2022-02-01T00:28:39Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "category_id",
+     "new_value": null,
+     "old_value": "2",
+     "property": "attr"
+    },
+    {
+     "name": "status_id",
+     "new_value": "13",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 209575,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2022-02-01T00:28:39Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  },
+  {
+   "created_on": "2022-02-07T22:59:29Z",
+   "details": [
+    {
+     "name": "21",
+     "new_value": "44363",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 209984,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2022-02-07T22:59:29Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 13,
+  "is_closed": false,
+  "name": "Fix Under Review"
+ },
+ "subject": "osd cannot be started after being set to stop",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2022-02-07T22:59:29Z"
+}

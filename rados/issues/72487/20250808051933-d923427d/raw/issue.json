@@ -1,0 +1,145 @@
+{
+ "assigned_to": {
+  "id": 15031,
+  "name": "Naveen Naidu"
+ },
+ "attachments": [],
+ "author": {
+  "id": 15031,
+  "name": "Naveen Naidu"
+ },
+ "closed_on": null,
+ "created_on": "2025-08-08T04:43:17Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": "64839"
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": ""
+  }
+ ],
+ "description": "Umbrella will be based on C++23, so we should replace TartanLlama\u2019s `tl::expected` with the standard `std::expected`. The migration is mostly straightforward but requires handling a few API differences.\r\n\r\nThere are two main tasks for this issue:\r\n1. Namespace change: Replace `tl::expected` to `std::expected` and `tl::unexpected` to `std::unexpected`\r\n2. Monadic API renames, tl::expected offered a rich monadic interface early on, with functions like map, map_error, and_then, and or_else for fluent error/value handling. The initial C++23 std::expected lacked some of these, but later proposals (e.g., P2505R5) brought it in line with tl::expected, adding and_then, or_else, transform (replacing map), and transform_error (replacing map_error). The main difference now is the naming change for value and error transformations.\r\n\r\nMy investigation regarding compatibility analysis:\r\nOur development and CI environments use GCC 13 and Clang 17, both of which fully support C++23 monadic operations for std::expected. (ref: https://en.cppreference.com/w/cpp/compiler_support.html). This ensures that all required functions are available. Currently, we do not use monadic operations in Umbrella, so there is no functional impact. Future code can safely use the standard monadic API.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 72487,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2025-08-08T05:19:19Z",
+   "details": [
+    {
+     "name": "21",
+     "new_value": "64839",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 316414,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2025-08-08T05:19:19Z",
+   "user": {
+    "id": 15031,
+    "name": "Naveen Naidu"
+   }
+  },
+  {
+   "created_on": "2025-08-08T05:19:33Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "2",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 316415,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2025-08-08T05:19:33Z",
+   "user": {
+    "id": 15031,
+    "name": "Naveen Naidu"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 2,
+  "is_closed": false,
+  "name": "In Progress"
+ },
+ "subject": "Migrate from tl::expected to std::expected in Umbrella",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 7,
+  "name": "Enhancement"
+ },
+ "updated_on": "2025-08-08T05:19:33Z"
+}

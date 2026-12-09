@@ -1,0 +1,184 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 11103,
+  "name": "lei  cao"
+ },
+ "closed_on": null,
+ "created_on": "2021-09-17T03:15:25Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": [
+    "performance"
+   ]
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "Monitor"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "At first,my cluster have 6 osds,3 pools which pgnum are all 256 and size are 2,mon_max_pg_per_osd is 300.So ,we need 1536 pgs < 1800. \r\nThen 2 osd disks have bad sector, so we mark them out. To prevent too much pgs for 4 osds, we want to reduce pool size temporarily, but cmd reports a error \"Error ERANGE: pool id # pg_num 256 size 1 would mean 1280 total pgs, which exceeds max 1200 (mon_max_pg_per_osd 300 * num_in_osds 4)\"",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 52640,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2021-09-17T03:41:53Z",
+   "details": [],
+   "id": 203137,
+   "notes": "https://github.com/ceph/ceph/pull/43201",
+   "private_notes": false,
+   "updated_on": "2021-09-17T03:41:53Z",
+   "user": {
+    "id": 11103,
+    "name": "lei  cao"
+   }
+  },
+  {
+   "created_on": "2021-09-17T21:35:41Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "11",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 203207,
+   "notes": "We can workaround this by temporarily increasing mon_max_pg_per_osd, right?",
+   "private_notes": false,
+   "updated_on": "2021-09-17T21:35:41Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  },
+  {
+   "created_on": "2021-09-18T01:08:55Z",
+   "details": [],
+   "id": 203225,
+   "notes": "global parms like mon_max_pg_per_osd can be update at runtime?It seems that mon_max_pg_per_osd is not be observed by mgr.",
+   "private_notes": false,
+   "updated_on": "2021-09-18T01:08:55Z",
+   "user": {
+    "id": 11103,
+    "name": "lei  cao"
+   }
+  },
+  {
+   "created_on": "2021-09-27T19:47:05Z",
+   "details": [],
+   "id": 203616,
+   "notes": "lei  cao wrote:\r\n> global parms like mon_max_pg_per_osd can be update at runtime?It seems that mon_max_pg_per_osd is not be observed by mgr.\r\n\r\nThis config option is injectable at runtime, but is missing \"flag: runtime\"(needs to be fixed), which is why you see \"not observed by mgr\"",
+   "private_notes": false,
+   "updated_on": "2021-09-27T19:47:05Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  },
+  {
+   "created_on": "2021-10-08T22:22:23Z",
+   "details": [],
+   "id": 204120,
+   "notes": "merged https://github.com/ceph/ceph/pull/43324",
+   "private_notes": false,
+   "updated_on": "2021-10-08T22:22:23Z",
+   "user": {
+    "id": 1332,
+    "name": "Yuri Weinstein"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 11,
+  "is_closed": false,
+  "name": "Need More Info"
+ },
+ "subject": "when osds out,reduce pool size reports a error \"Error ERANGE: pool id # pg_num 256 size 1 would mean 1280 total pgs, which exceeds max 1200 (mon_max_pg_per_osd 300 * num_in_osds 4)\"",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2021-10-08T22:22:23Z"
+}

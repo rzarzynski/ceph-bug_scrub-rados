@@ -1,0 +1,21 @@
+signature: function: EpollDriver::event_wait
+signature: function: EventCenter::process_events
+query: EpollDriver::event_wait
+found: 70553: Bug #70553 (Backporting): Client: ceph_ll_unlink() after ceph_ll_lookup() hangs ceph_unmount()
+excerpt: 70553: During some tests using the libcephfs proxy, we have seen an issue that happens when ceph_unmount() is called. All operations seem to work fine until we try to unmount the volume. At this point the request gets blocked. We are using a recent version from main branch (commit 844e80bf80). This is the 
+found: 70057: Bug #70057 (In Progress): msgr-worker-x thread Segfaults possibly due to reap_dead call
+excerpt: 70057: /a/teuthology-2025-02-06_20:32:19-powercycle-main-distro-default-smithi/8119628 - coredump available /a/teuthology-2025-02-06_20:32:19-powercycle-main-distro-default-smithi/8119642 - coredump available <pre> 2025-02-18T03:24:53.967 INFO:tasks.ceph.mon.a.smithi043.stderr:*** Caught signal (Segmentati
+found: 67709: Bug #67709 (New): nautilus ceph-mgr rwlock deadlock
+excerpt: 67709: The write-first read-write lock WRLock deadlocks with the GIL required to execute Python code The thread call stack when deadlock occurs is as follows: <pre> Thread 64 (Thread 0x7f6d0fd06700 (LWP 3196957)): #0 0x00007f6d159a4945 in pthread_cond_wait@@GLIBC_2.3.2 () from /lib64/libpthread.so.0 #1 0x0
+found: 67244: Bug #67244 (Backporting): mon/test_mon_osdmap_prune.sh: Calling `ceph osd getmap` results in a coredump
+excerpt: 67244: <pre> 2024-07-24T01:14:02.731 INFO:tasks.workunit.client.0.smithi151.stderr:+ osdmaptool --print /tmp/tmp.YT7srdIo3e 2024-07-24T01:14:02.738 INFO:tasks.workunit.client.0.smithi151.stderr:+ grep 'epoch 215' 2024-07-24T01:14:02.746 INFO:tasks.workunit.client.0.smithi151.stderr:osdmaptool: osdmap file 
+found: 66678: Bug #66678 (New): mds crash when MDSContext::complete() testing for mutex ownership
+excerpt: 66678: <pre> #0 0x00007f903668b94c in __pthread_kill_implementation () from /lib64/libc.so.6 #1 0x00007f903663e646 in raise () from /lib64/libc.so.6 #2 0x00005576bac6108c in reraise_fatal (signum=signum@entry=6) at /usr/src/debug/ceph-19.0.0-4456.gd9d08d54.el9.x86_64/src/global/signal_handler.cc:88 #3 0x00
+found: 62832: Bug #62832 (Resolved): common: config_proxy deadlock during shutdown (and possibly other times)
+excerpt: 62832: Saw this deadlock in teuthology where I was doing parallel `ceph config set` commands: <pre> Thread 15 (Thread 0x7f8b127fc700 (LWP 132980)): #0 0x00007f8b4460e44c in pthread_cond_wait@@GLIBC_2.3.2 () from /lib64/libpthread.so.0 #1 0x00007f8b3c8bc8f0 in std::condition_variable::wait(std::unique_lock<
+found: 62512: Bug #62512 (Backporting): osd msgr-worker high cpu 300% due to throttle-osd_client_messages get_or_fail_fail (osd_client_message_cap=256)
+excerpt: 62512: problem: osd high cpu !top-osd-cpu! !top-H-msgr-worker-cpu! <pre><code class="text"> # ceph daemon osd.0 perf dump throttle-osd_client_messages { "throttle-osd_client_messages": { "val": 256, "max": 256, "get_started": 0, "get": 147211691, "get_sum": 147211691, "get_or_fail_fail": 539294322, "get_or
+found: 48381: Bug #48381 (Resolved): Memory leak ceph-mon in ConfigMonitor::load_config
+excerpt: 48381: Hello everyone! I have a memory leak on 2 clusters: QAS, PROD after update from Ceph version 13.2.5 to 15.2.5 in ceph-mon process. One hour uptime statistics: <pre><code class="php"> # ceph tell mon.service01-qas heap dump mon.service01-qas dumping heap profile now. ---------------------------------
+found: 46658: Bug #46658 (Rejected): Ceph-OSD nautilus/octopus memory leak ?
+excerpt: 46658: Hi everyone, I'm operating a Ceph cluster (Octopus 15.2.4 7447c15c6ff58d7fce91843b705a268a1917325c) upgraded from Nautilus, Mimic and Luminous year after year and since I upgraded it to Nautilus and now Octopus I'm facing something that appear to be a memory leak. My issue : hour after hour memory u

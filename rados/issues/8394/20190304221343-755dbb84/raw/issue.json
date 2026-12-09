@@ -1,0 +1,142 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 5,
+  "name": "Greg Farnum"
+ },
+ "closed_on": null,
+ "created_on": "2014-05-19T17:05:59Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Development"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "Monitor"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "Right now, the monitor subscription mechanism lets you specify the map you want to start receiving updates as of. Unfortunately, this maps *horribly* onto the needs of the OSD's map subscription.\r\n\r\nWhen the OSD discovers it is missing a map M needed for a particular message, it needs to go from its present map (C) *up to* the missing map. Right now, it sends an osdmap subscription to the monitor containing M. But if M > C+1, then when the OSD gets map M, it has to send *another* request for C+1, and only when it gets that message can it process the message (plus, it puts more load on the monitors).\r\nThis is all compounded by the fact that with the current interface, the OSD can't have much memory about what it's asked the monitors for (because when receiving a *newer* map it doesn't have, it has no idea if the previous request for M-1 is going to include M in the response or not). So if it's not getting maps from its peers, it needs to keep spewing the monitor with requests for maps that are likely to be overlapping. :(",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 8394,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2019-03-04T22:13:43Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "category_id",
+     "new_value": null,
+     "old_value": "3",
+     "property": "attr"
+    },
+    {
+     "name": "start_date",
+     "new_value": null,
+     "old_value": "2014-05-19",
+     "property": "attr"
+    },
+    {
+     "name": "19",
+     "new_value": "Monitor",
+     "old_value": null,
+     "property": "cf"
+    }
+   ],
+   "id": 130620,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2019-03-04T22:13:43Z",
+   "user": {
+    "id": 3452,
+    "name": "Patrick Donnelly"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "Monitor: allow specifying \"begin\" and \"target\" values on map subscriptions",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 7,
+  "name": "Enhancement"
+ },
+ "updated_on": "2019-03-04T22:13:43Z"
+}

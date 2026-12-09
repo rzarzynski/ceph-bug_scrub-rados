@@ -1,0 +1,20 @@
+signature: function: AdminSocket::do_tell_queue
+query: AdminSocket::do_tell_queue
+found: 83260: Bug #83260 (Duplicate): osd: crash during fast shutdown while an admin-socket scrub_purged_snaps is still running (use of closed RocksDB)
+excerpt: 83260: h2. Summary @ceph tell osd.N scrub_purged_snaps@ runs SnapMapper::Scrubber::run() synchronously on the admin-socket thread. If the OSD receives SIGTERM while the scrub is still running, osd_fast_shutdown unmounts BlueStore and closes RocksDB underneath it. The scrub's next RocksDB access then crashe
+found: 80530: Bug #80530 (New): mds: crash in `dump inode` before SnapClient initialization
+excerpt: 80530: The MDS aborted in the admin-socket thread while processing @dump inode@: <pre><code class="c"> /home/abuild/rpmbuild/BUILD/ceph-18.2.7/src/mds/SnapClient.cc: In function 'std::set<snapid_t> SnapClient::filter(const std::set<snapid_t>&) const' thread 7f2bbd5f9700 time 2026-09-11T18:23:17.062599+0000
+found: 67603: Bug #67603 (Need More Info): qa: crash during scrub status request from Test failure: test_scrub_abort_mds0 (tasks.cephfs.test_multimds_misc.TestScrub2)
+excerpt: 67603: main: https://pulpito.ceph.com/mchangir-2024-08-02_07:51:06-fs-wip-mchangir-uninline-debug-distro-default-smithi/7831979 <pre> 2024-08-03T11:48:32.759 INFO:tasks.ceph.mds.c.smithi092.stderr: 0> 2024-08-03T11:48:32.740+0000 7fecc2161640 -1 *** Caught signal (Aborted) ** 2024-08-03T11:48:32.759 INFO:t
+found: 67592: Bug #67592 (Need More Info): mds/scrub: assertion failure in stl_vector.h during Test failure: test_scrub_dup_inode (tasks.cephfs.test_scrub.TestScrub)
+excerpt: 67592: <pre> 2024-08-02T10:41:59.212 INFO:tasks.ceph.mds.a.smithi099.stdout:/usr/include/c++/11/bits/stl_vector.h:1045: std::vector<_Tp, _Alloc>::reference std::vector<_Tp, _Alloc>::operator[](std::vector<_Tp, _Alloc>::size_type) [with _Tp = ScrubStack::scrub_stat_t; _Alloc = std::allocator<ScrubStack::scr
+found: 64853: Bug #64853 (Duplicate): Assertion failure common/buffer.cc: 510: FAILED ceph_assert(_raw) while dumping inode
+excerpt: 64853: I found this crash on one of the clusters to which I have access. It was not me who told the MDS to dump the inode, so I don't know all the details. However, on that day, the cluster had a problematic rsync workload initiated by an old kernel client (the default kernel in Rocky Linux 8.9, was 4.18.0
+found: 59775: Bug #59775 (New): crash: void SignalHandler::queue_signal_info(int, siginfo_t*, void*): assert(r == 1)
+excerpt: 59775: http://telemetry.front.sepia.ceph.com:4000/d/jByk5HaMz/crash-spec-x-ray?orgId=1&var-sig_v2=6e8c12772c508250d3a542df66d29f7e74ec25d85a1153235c193c612cc493fa Assert condition: r == 1 Assert function: void SignalHandler::queue_signal_info(int, siginfo_t*, void*) Sanitized backtrace: <pre> __close() Sub
+found: 57119: Bug #57119 (Resolved): Heap command prints with "ceph tell", but not with "ceph daemon"
+excerpt: 57119: *How to reproduce:* # Start a vstart cluster, or access any working cluster # Run `ceph tell <daemon>.<id> heap <heapcmd>` and `ceph daemon <daemon>.<id> heap <heapcmd>` on any OSD or MDS daemon (Same will apply to monitors after https://github.com/ceph/ceph/pull/47184 is merged.) # Compare the diff
+found: 56329: Bug #56329 (New): crash: rocksdb::DBImpl::CompactRange(rocksdb::CompactRangeOptions const&, rocksdb::ColumnFamilyHandle*, rocksdb::Slice const*, rocksdb::Slice const*)
+excerpt: 56329: http://telemetry.front.sepia.ceph.com:4000/d/jByk5HaMz/crash-spec-x-ray?orgId=1&var-sig_v2=bfc26738960c1795f6c7671ab3de3e7d0051a8942453f040f0800bdad6060e2f Sanitized backtrace: <pre> rocksdb::DBImpl::CompactRange(rocksdb::CompactRangeOptions const&, rocksdb::ColumnFamilyHandle*, rocksdb::Slice const
+found: 53726: Bug #53726 (Resolved): mds: crash when `ceph tell mds.0 dump tree ''`
+excerpt: 53726: <pre> 1528 -1> 2021-12-24T12:20:07.873+0800 15330e44e700 1 mds.b asok_command: dump tree {prefix=dump tree,root=} (starting...) 1529 0> 2021-12-24T12:20:07.887+0800 15330e44e700 -1 *** Caught signal (Aborted) ** 1530 in thread 15330e44e700 thread_name:admin_socket 1531 1532 ceph version 17.0.0-9662-

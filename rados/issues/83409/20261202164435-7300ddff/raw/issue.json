@@ -1,0 +1,133 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 864,
+  "name": "Dan van der Ster"
+ },
+ "closed_on": null,
+ "created_on": "2026-11-22T00:35:17Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": ""
+  }
+ ],
+ "description": "h3. Proposal\r\n\r\nToday a cluster has one budget of PGs per OSD (@mon_target_pg_per_osd@) that all pools share, and the autoscaler divides it between pools by their size. I think that is the wrong model. I propose that *every pool gets about 100 PGs per OSD of its own* (per OSD that the pool's CRUSH rule can use), so that one PG holds about 1% of an OSD's share of that pool, whatever the pool's size.\r\n\r\nA cluster with P pools then has about 100 x P PGs per OSD. That is far more than we allow today, so the real work is to make a PG, in particular an empty or idle one, cheap enough. I intend to work on that and am filing this to say so and to collect objections early.\r\n\r\nh3. Why\r\n\r\nThe properties we want from PGs depend on a pool's own PG count per OSD, not on the cluster total:\r\n\r\n* *Durability and availability.* In a durability model of a 3x replicated HDD pool (160 OSDs, 10 hosts, 2% AFR, host failure domain), changing only the pool's PGs per OSD:\r\n\r\n|_. PGs per OSD |_. data per PG |_. expected data loss per year |_. PG downtime per year (min_size 2) |\r\n| 5 | 2.1 TB | 6.8 MB | 1.3 h |\r\n| 20 | 533 GB | 439 KB | 18 min |\r\n| 77 | 133 GB | 171 KB | 8 min |\r\n| 614 | 17 GB | 31 KB | 40 s |\r\n\r\nMore PGs do make \"some PG is lost\" more likely per incident, because more distinct OSD sets are in use, but each loss is smaller and recovery of each PG is faster; the expected amount of data lost and the downtime both fall. A pool that gets 5 PGs per OSD out of a shared budget sits at the bad end of this table, and which pool that is depends on what else is in the cluster.\r\n\r\n* *Balance.* With CRUSH alone, on 1,200 OSDs the fullest OSD of a pool holds 2.7x its fair share at 5 PGs per OSD (and 13 OSDs hold none of the pool), 1.7x at 20, 1.3x at 82. With upmap balancing to +-1 PG that becomes 1.17x, 1.03x and 1.00x: the granularity of one PG is what limits it.\r\n\r\n* *Simplicity.* pg_num becomes a function of the pool's CRUSH rule and the OSD count only. It no longer depends on how full the pool is or on other pools, so target ratios, @bulk@, @pg_num_min@ and most splitting and merging as data grows go away. Pools are sized right from creation and change pg_num only when the cluster grows.\r\n\r\nh3. What a PG costs today\r\n\r\nFirst measurement, to see where the work is: main (5f927c81a9c), RelWithDebInfo, vstart with 8 BlueStore OSDs on one host, 3x pools of 256 PGs added until each OSD held ~10,000 PGs. All PGs empty, no client IO, single run on a machine that was busy with other jobs.\r\n\r\n|_. PGs per OSD |_. OSD RSS |_. OSD idle CPU |_. OSD CPU per osdmap epoch |_. mgr RSS / idle CPU |_. OSD restart: up to clean |\r\n| 96 | 79 MiB | 0.7% | 3.7 ms | 147 MiB / 0.3% | 8.4 s |\r\n| 960 | 142 MiB | 2.3% | 14 ms | 174 MiB / 0.8% | 8.3 s |\r\n| 2,496 | 227 MiB | 5.6% | 34 ms | 198 MiB / 1.7% | 5.7 s |\r\n| 4,992 | 370 MiB | 10.4% | 79 ms | 265 MiB / 3.7% | 8.3 s |\r\n| 9,984 | 656 MiB | 20.6% | 139 ms | 316 MiB / 10.1% | 8.3 s |\r\n\r\n* about 59 KB of OSD memory per empty PG, of which about 16 KB is in mempools;\r\n* about 2% of a core per 1,000 PGs on each OSD while nothing is happening;\r\n* about 14 us of OSD CPU per PG per osdmap epoch;\r\n* restart-to-clean and pool creation did not slow down.\r\n\r\nSo ten pools would cost each OSD roughly 60 MiB and 2% of a core today. Not measured yet: PGs with data (PG log memory, peering with logs, scrub scheduling, recovery), upmap entries, and the mon and mgr with several hundred thousand PGs (PG map size, stats reports, @pg dump@, balancer, prometheus). Those are next.\r\n\r\nh3. What I expect has to change\r\n\r\n* per-PG fixed memory and idle CPU in the OSD; per-PG work per osdmap epoch (see #78474);\r\n* the PG log budget is already per OSD (@osd_target_pg_log_entries_per_osd@);\r\n* PG stats: size of the PG map in the mgr and mon, and everything that walks it;\r\n* @mon_max_pg_per_osd@ and @osd_max_pg_per_osd_hard_ratio@, which would refuse this today;\r\n* scrub scheduling with many small PGs;\r\n* the autoscaler: a much smaller job, or none.\r\n\r\nh3. Related\r\n\r\n* https://github.com/ceph/ceph/pull/70535 (simple autoscaler with effective ratio) also gives each pool an absolute size that other pools do not renormalise, within the shared budget.\r\n* #83289, #75620, https://github.com/ceph/ceph/pull/70981: refinements and enforcement of the shared budget.\r\n* #78474: make per-epoch OSDMap handling cost independent of map size.\r\n\r\nComments welcome, especially on costs of many PGs that are not in the list above.\r\n\r\nAssisted-by: Claude-Code-v2.1.330:claude-fable-5-2\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 83409,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2026-11-22T01:51:38Z",
+   "details": [],
+   "id": 387006,
+   "notes": "Update after a day of measuring and modelling. Two things change how I see this.\n\nFirst, a correction to the number: I wrote \"about 100 PGs per OSD\", but the default target is 200 today (@mon_target_pg_per_osd@), so read the goal as \"every pool gets the full target, 200 or whatever we consider right, for itself\". I use 200 below.\n\nh3. 1. The durability argument has to be made cluster-wide, not per pool\n\nWith 3 copies, the expected amount of data lost per year depends on the disk failure rate and on how fast redundancy is restored, not on how many PGs there are. More PGs only trade frequency for size. Per pool that looks fine, but across a cluster it does not: 10,000 OSDs, 300 pools, first-order arithmetic:\n\n|_. layout |_. OSD triples in use |_. a triple failure loses data with probability |_. size of a loss |_. pools hit |\n| today: 200 PGs per OSD shared by all pools | 667,000 | 0.0004% | 100 GB | 1 |\n| 200 PGs per OSD for each of 300 pools | 200 million | 0.12% | 333 MB | 1 |\n| 200 PGs per OSD, one set shared by all pools | 667,000 | 0.0004% | 100 GB | all |\n\nSo what I proposed makes \"some data was lost\" about 300 times more frequent cluster-wide, with the same expected loss. What a pool gains from the full PG count is real (faster, more parallel recovery, better balance, better availability), but it should not be bought by multiplying the number of distinct OSD sets by the number of pools.\n\nh3. 2. What many PGs cost centrally\n\nSame build as above, 16 OSDs, single-replica pools, all PGs empty:\n\n|_. total PGs |_. mgr RSS |_. mgr idle CPU |_. mgr CPU per osdmap epoch |_. mon CPU per osdmap epoch |_. pg dump (json) |\n| 16,384 | 186 MiB | 3% | 37 ms | 36 ms | 1.0 s, 41 MB |\n| 65,536 | 712 MiB | 13% | 184 ms | 83 ms | 3.8 s, 165 MB |\n| 131,072 | 2.3 GiB | 33% | 460 ms | 148 ms | 25 s, 331 MB |\n| 262,144 | 3.9 GiB | 51% | 968 ms | 278 ms | 38 s, 662 MB |\n\n(The machine was busy, so the command timings at the two largest sizes are inflated.) In the mgr, 57% of the idle CPU is ClusterState::ingest_pgstats: every OSD re-sends the stats of every PG each period, changed or not. In the mon, 82% of the per-epoch CPU is recomputing CRUSH for every PG (see #78474). On the OSD, an idle 3x PG is not idle: the op threads and the messenger are busy with periodic per-PG work, about 2% of a core per 1,000 PGs.\n\nThose are worth fixing whatever happens here. But I do not think lazy or cheaper PGs alone get to hundreds of pools at 200 PGs per OSD each: on flash every PG is touched many times a second, so there are no idle PGs to save on, and the PG log budget per PG becomes tiny.\n\nh3. Where I am going with this\n\nKeep the goal: every pool, however small, spread over the full number of PGs per OSD. Change the means: instead of giving each pool its own PGs, let pools that have the same CRUSH rule and redundancy *share one set of PGs*, so that a pool is a name plus policy (auth, quota, application, options) and no longer owns placement. RADOS namespaces already place objects that way, and caps already understand them; what a namespace lacks to be a pool is usage accounting and quota, deletion, and a pool-like entry in the OSDMap. I plan to prototype that as a new kind of pool and will write it up separately.\n\nComments welcome, in particular from anyone who has thought about per-namespace accounting before.\n\nAssisted-by: Claude-Code-v2.1.330:claude-fable-5-2\n",
+   "private_notes": false,
+   "updated_on": "2026-11-22T01:51:38Z",
+   "user": {
+    "id": 864,
+    "name": "Dan van der Ster"
+   }
+  },
+  {
+   "created_on": "2026-11-24T17:44:04Z",
+   "details": [],
+   "id": 387679,
+   "notes": "The write-up I promised: a prototype of pools that share one set of PGs. I call them *virtual pools*. Short version: it works well enough to run rados and RBD workloads in 300 pools on one 256-PG pool with exact usage, quota and deletion, and it shows where the real costs are.\n\nh3. Design\n\n* A virtual pool has a name and an id from the pool id space, and an entry in the OSDMap that points at a *base pool*. It has no PGs. @ceph osd pool create-virtual <pool> <base>@, @ceph osd pool rm-virtual <pool>@.\n* Its objects live in the base pool, in namespaces that start with @vpool.<id>/@. The client does the translation where it already redirects for cache tiers (@Objecter::_calc_target@), so librados, the rados tool and librbd run unchanged on top. Caps confine a client with @namespace=vpool.<id>/*@.\n* Placement, redundancy, pg_num, upmap, scrub and recovery belong to the base pool. A virtual pool is spread over all of its PGs, however small it is.\n* Usage: each PG counts objects and bytes per virtual pool in its PG stats, the mgr sums them, and @ceph df@ shows a row per virtual pool.\n* Quota: @osd pool set-quota@ / @get-quota@ work on a virtual pool. The monitor marks it full from the summed counts; clients pause writes as for a full pool, and the OSD refuses growth in its namespace with EDQUOT, so a client that writes to the base pool directly does not get around it.\n* Deletion: @rm-virtual@ takes the pool away from clients at once and frees its name; the primary of each PG of the base pool then deletes its objects in the background and reports when it is done.\n\nThe whole thing is about 900 lines on top of main, in six commits: OSDMap, mon commands, Objecter, librados, PG stats, mgr digest, and a background purge in the OSD. The branch is at https://github.com/dvanders/ceph/tree/wip-virtual-pools (prototype quality).\n\nh3. What was tested\n\nvstart on one host, main from November 2026, RelWithDebInfo, 6 BlueStore OSDs on files, 3x base pool. Timings are indicative only.\n\n* *Usage is exact.* @ceph df@ equals a listing, in objects and bytes, after plain writes, overwrite, append and delete, a fully written RBD image, 72,738 objects from rados bench, writes while an OSD was down and its recovery, a split from 64 to 128 PGs, a merge back, and kill -9 of all OSDs. On a split the parent PG keeps its counts and the child starts at zero; only the sum over PGs is meaningful.\n* *Quota.* A 100-object quota was enforced 13 s after the 100th object. Reads, same-size overwrites, other virtual pools and the base pool's own namespace were unaffected; a blocked writer resumed 2 s after objects were deleted. Like pool quotas it is enforced late: with a 1 MiB quota a sequential writer got about 4 MiB in before the map reached it.\n* *Deletion.* A virtual pool of 50,352 objects was gone 38 s after @rm-virtual@; one of 5 objects after 9 s. Objects with snapshots are removed too. Other virtual pools kept every object, and a pool created again under the same name was not touched.\n* *RBD.* create, bench, snapshot, clone within and between virtual pools and to and from a normal pool, flatten, @rbd children@, unprotect. All objects stay inside the namespaces of their virtual pools.\n* *300 virtual pools on one 256-PG pool.* Created in 19 s, filled with 60,000 objects; the cluster still has 2 pools and 257 PGs. The OSDMap grew by 26 bytes per virtual pool (4.4 KB to 12.2 KB). Monitor and mgr memory hardly moved (67 to 71 MiB, 154 to 177 MiB). @ceph df@ with 303 rows took 0.5 s.\n\nh3. What it costs, and what is wrong with it\n\n* *PG stats grow with virtual pools x PGs.* With 300 virtual pools each PG stat carried 164 entries on average, about 3.8 KiB more per PG, and the OSDs' idle traffic went from 143 to 351 KiB/s, because every PG stat is re-sent every period. This is the same \"re-send everything\" cost as in my previous update, made worse. It needs PG stats that report only what changed.\n* *Every write to a virtual pool writes the full PG info.* The counts are in @pg_stat_t@ and not in the fast info, so the OSD falls back from the small fastinfo key to the full @pg_info_t@ on each write (confirmed with the @osd_pg_fastinfo@ counter). In an interleaved 4K write benchmark that was 3-4% fewer IOPS, which is inside the noise of this setup, so I cannot size it yet. The fix I would try is one small key per virtual pool next to the PG info, written only when that pool is touched.\n* *There is no listing by namespace prefix.* Objects are ordered by hash before namespace, so the purge lists every object of a PG to find those of one virtual pool (147,484 objects listed to delete 50,352), and listing all namespaces of a virtual pool lists the whole base pool. PGs that hold nothing of a removed pool skip the scan, which is what makes small pools cheap to remove. Removing 100 virtual pools in ten batches rescanned the PGs for each batch (7.1 million objects listed to delete 20,000).\n* *Scrub does not rebuild the counts.* A count that goes wrong stays wrong.\n* *Clients.* There is no feature bit. Only clients built with the change know virtual pools; the kernel client does not. Listing cursors and PG-targeted ops are not handled.\n* *Not a full pool.* No per-pool options (compression, checksums), no pool snapshots, no @osd pool stats@ I/O rates, and @osd pool ls@ does not list them (@osd dump@, @ceph df@ and @rados lspools@ do).\n* *By design:* sharing is only possible between pools of the same CRUSH rule and redundancy, and a lost or inactive PG touches every virtual pool on it. That is the third row of the table in my previous update: as rare as today, but all pools are hit a little.\n\nh3. What I think this shows\n\nThe part I expected to be hard, exact per-pool usage that survives split, merge and recovery, was not: it is a small map in the PG stats. The costs are in things Ceph should improve anyway: PG stats that re-send unchanged data, and the lack of an index by namespace in the object store. With those two, a pool that is a name plus policy looks practical, and pg_num could be chosen from the OSDs alone.\n\nThis is a prototype to learn from, not a proposal to merge. I am interested in whether this direction is worth a design discussion (CDM), in particular from the RBD and CephFS side, where namespaces are already used, and from anyone who sees a reason why pools must own their PGs.\n\nAssisted-by: Claude-Code-v2.1.330:claude-fable-5-2",
+   "private_notes": false,
+   "updated_on": "2026-11-24T17:44:04Z",
+   "user": {
+    "id": 864,
+    "name": "Dan van der Ster"
+   }
+  },
+  {
+   "created_on": "2026-12-02T16:44:35Z",
+   "details": [],
+   "id": 389683,
+   "notes": "The virtual pools prototype is now a draft pull request, opened for comments on the design: https://github.com/ceph/ceph/pull/74756\n\nAssisted-by: Claude-Code-v2.1.330:claude-fable-5-2",
+   "private_notes": false,
+   "updated_on": "2026-12-02T16:44:35Z",
+   "user": {
+    "id": 864,
+    "name": "Dan van der Ster"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "Give each pool its own ~100 PGs per OSD, instead of one PG budget shared by all pools",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 2,
+  "name": "Feature"
+ },
+ "updated_on": "2026-12-02T16:44:35Z"
+}

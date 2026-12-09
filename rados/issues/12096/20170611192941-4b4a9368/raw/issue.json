@@ -1,0 +1,150 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 1347,
+  "name": "Guang Yang"
+ },
+ "category": {
+  "id": 114,
+  "name": "Scrub/Repair"
+ },
+ "closed_on": null,
+ "created_on": "2015-06-19T17:03:52Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "other"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "OSD"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": null
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "We saw a large number of timeouts (with 5 seconds timeout at client side) when enabling deep scrubbing, investigation shows the timeout happens because the op thread fail to acquire the pg lock, which is being hold by disk thread doing scrubbing, the most time consuming part on the disk thread is to build the scrub map. By default configuration, it reads up to 25 objects to build the local scrub map, and that could take up to several seconds.\r\n\r\nDo we need to hold the PG lock during the entire life-cycle of each round of scrubbing? As I understand it, the purpose is to make sure the object range being scrubbed is not updated during the time, and we have already have something like write_block_by_scrub for such purpose.\r\n\r\nPlease correct me if I am wrong here...\r\n\r\n------\r\nCeph version: v0.87",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 12096,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2017-06-11T19:29:41Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "category_id",
+     "new_value": "114",
+     "old_value": null,
+     "property": "attr"
+    },
+    {
+     "name": "19",
+     "new_value": "OSD",
+     "old_value": null,
+     "property": "cf"
+    }
+   ],
+   "id": 92559,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2017-06-11T19:29:41Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": "2015-06-19",
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "Tail latency during deep scrubbing",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2017-06-11T19:29:41Z"
+}

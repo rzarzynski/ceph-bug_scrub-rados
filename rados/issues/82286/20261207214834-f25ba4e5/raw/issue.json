@@ -1,0 +1,186 @@
+{
+ "assigned_to": {
+  "id": 14639,
+  "name": "Jamie Pryde"
+ },
+ "attachments": [],
+ "author": {
+  "id": 14637,
+  "name": "Alex Ainscow"
+ },
+ "closed_on": null,
+ "created_on": "2026-10-29T11:39:56Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": "72783"
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": "scrubbed-2026-12-07"
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": ""
+  }
+ ],
+ "description": "<pre>\r\nFound testing https://github.com/ceph/ceph/pull/69112 (pool migration, not yet merged).\r\n\r\nA second 'ceph osd pool migrate' of a pool, prepared in the same pending OSDMap update as the first,\r\nlooks the pool up in the committed map. It renames the pool a second time (.migrate-2), finds the\r\nfirst migration's target pending under the pool's name and answers \"pool already exists\". Leaving,\r\nit erases the pool's pending rename, so the update commits the source still under the pool's name\r\nplus the new target with the same name.\r\n\r\nReproduce: two migrates of one pool 1 s apart with paxos_propose_interval 5\r\n(TEST_pool_migrate_twice_in_one_update in qa/standalone/mon/osd-pool-create.sh).\r\n\r\nFix: a migrate of a pool whose rename is pending, or of a name that a pending pool has, waits for the\r\nupdate and runs again. https://github.com/ceph/ceph/pull/73154\r\n</pre>\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 82286,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2026-11-23T14:05:12Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "13",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "assigned_to_id",
+     "new_value": "14639",
+     "old_value": "14637",
+     "property": "attr"
+    },
+    {
+     "name": "21",
+     "new_value": "73154",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 387268,
+   "notes": "Fix: https://github.com/ceph/ceph/pull/73154 (draft). Raised by Claude Code (https://claude.com/claude-code).",
+   "private_notes": false,
+   "updated_on": "2026-11-23T14:05:12Z",
+   "user": {
+    "id": 14637,
+    "name": "Alex Ainscow"
+   }
+  },
+  {
+   "created_on": "2026-11-28T14:02:04Z",
+   "details": [
+    {
+     "name": "21",
+     "new_value": "72783",
+     "old_value": "73154",
+     "property": "cf"
+    }
+   ],
+   "id": 388580,
+   "notes": "Fix now in https://github.com/ceph/ceph/pull/72783 (Jamie's pool migration fix pack), which took the commits of https://github.com/ceph/ceph/pull/73154 on 2026-11-26; that PR is closed. Pull request ID updated.\n\nRaised by Claude Code (https://claude.com/claude-code).",
+   "private_notes": false,
+   "updated_on": "2026-11-28T14:02:04Z",
+   "user": {
+    "id": 14637,
+    "name": "Alex Ainscow"
+   }
+  },
+  {
+   "created_on": "2026-12-07T21:48:34Z",
+   "details": [
+    {
+     "name": "31",
+     "new_value": "scrubbed-2026-12-07",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 390769,
+   "notes": "Bug scrub: The description of PR 72783 does not link to this issue; it is a bug with a fix, but its Backport field is empty: it should name the releases that need the fix, or say none do. Who should fix it: Jamie Pryde, as it is assigned to them",
+   "private_notes": false,
+   "updated_on": "2026-12-07T21:48:34Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 13,
+  "is_closed": false,
+  "name": "Fix Under Review"
+ },
+ "subject": "pool migration: two migrates of a pool in one OSDMap update create two pools with the same name",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2026-12-07T21:48:34Z"
+}

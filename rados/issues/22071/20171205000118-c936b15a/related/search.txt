@@ -1,0 +1,13 @@
+signature: function: Mutex::Lock
+signature: function: OSD::handle_osd_ping
+signature: function: OSD::heartbeat_dispatch
+signature: function: DispatchQueue::fast_dispatch
+signature: function: Pipe::reader
+signature: function: Pipe::Reader::entry
+query: Mutex::Lock OSD::handle_osd_ping
+found: 18042: Bug #18042 (Resolved): SimpleMessenger debug delay injection deadlock
+excerpt: 18042: <pre> Thread 86 (Thread 0x7fbad7b56700 (LWP 21174)): #0 0x00007fbb03e22f4d in __lll_lock_wait () from /lib64/libpthread.so.0 #1 0x00007fbb03e1ed02 in _L_lock_791 () from /lib64/libpthread.so.0 #2 0x00007fbb03e1ec08 in pthread_mutex_lock () from /lib64/libpthread.so.0 #3 0x00007fbb060b47d8 in Mutex::
+found: 17411: Bug #17411 (Resolved): Wierd deadlock in OSD
+excerpt: 17411: <pre> 2016-09-27 10:00 GMT+08:00 huang jun <hjwsm1989@gmail.com>: > hi, you can create an issue on website: > http://tracker.ceph.com/projects/ceph/issues > we have notice some osd_tp timeout suicide situation, maybe have the > same reason with your post. > > 2016-09-27 9:47 GMT+08:00 Jeegn Chen <je
+found: 9898: Bug #9898 (Resolved): osd: fast dispatch deadlock in mark_down (giant)
+excerpt: 9898: this is basically a dup of the issue we saw with fast dispach in the objecter, but with the osd. <pre> Thread 12 (Thread 0x7f6c90fc5700 (LWP 31158)): #0 __lll_lock_wait () at ../nptl/sysdeps/unix/sysv/linux/x86_64/lowlevellock.S:135 #1 0x00007f6c976c2657 in _L_lock_909 () from /lib/x86_64-linux-gnu/

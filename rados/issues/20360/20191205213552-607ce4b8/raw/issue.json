@@ -1,0 +1,290 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 3,
+  "name": "Sage Weil"
+ },
+ "closed_on": null,
+ "created_on": "2017-06-20T20:32:33Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "<pre>\r\n2017-06-20T18:16:03.097 INFO:tasks.ceph.osd.0:Started\r\n...\r\n2017-06-20T18:16:42.924 INFO:tasks.ceph.osd.0.smithi202.stderr:daemon-helper: command crashed with signal 9\r\n</pre>\r\nno core\r\n\r\nosd log show successful mkfs finishing at \r\n<pre>\r\n2017-06-20 18:15:26.222581 7fb0ad506c40 -1 created object store /var/lib/ceph/osd/ceph-0 for osd.0 fsid 6d5f37ab-680e-4909-877f-f53d1f982003\r\n2017-06-20 18:15:26.222629 7fb0ad506c40 -1 auth: error reading file: /var/lib/ceph/osd/ceph-0/keyring: can't open /var/lib/ceph/osd/ceph-0/keyring: (2) No such file or directory\r\n2017-06-20 18:15:26.222812 7fb0ad506c40 -1 created new key in keyring /var/lib/ceph/osd/ceph-0/keyring\r\n</pre>\r\n\r\nand nothing after that.\r\n\r\nalways xenial?  these 3 cases so far are:\r\n\r\n/a/sage-2017-06-20_06:19:52-rados-wip-sage-testing-distro-basic-smithi/1304118\r\n/a/sage-2017-06-20_16:21:45-rados-wip-sage-testing2-distro-basic-smithi/1305550\r\n/a/sage-2017-06-20_16:21:45-rados-wip-sage-testing2-distro-basic-smithi/1305676",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 20360,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2017-06-20T21:07:15Z",
+   "details": [],
+   "id": 93473,
+   "notes": "related?  also started seeing these:\r\n<pre>\r\n2017-06-20T20:50:06.635 INFO:tasks.ceph.osd.3.smithi202.stderr:--22062:0: aspacem <<< SHOW_SEGMENTS: out_of_memory (88 segments)\r\n2017-06-20T20:50:06.635 INFO:tasks.ceph.osd.3.smithi202.stderr:--22062:0: aspacem 3 segment names in 3 slots\r\n2017-06-20T20:50:06.635 INFO:tasks.ceph.osd.3.smithi202.stderr:--22062:0: aspacem freelist is empty\r\n2017-06-20T20:50:06.635 INFO:tasks.ceph.osd.3.smithi202.stderr:--22062:0: aspacem (0,4,3) /usr/lib/valgrind/memcheck-amd64-linux\r\n2017-06-20T20:50:06.636 INFO:tasks.ceph.osd.3.smithi202.stderr:--22062:0: aspacem (1,47,3) /usr/bin/ceph-osd\r\n2017-06-20T20:50:06.636 INFO:tasks.ceph.osd.3.smithi202.stderr:--22062:0: aspacem (2,69,3) /lib/x86_64-linux-gnu/ld-2.23.so\r\n2017-06-20T20:50:06.636 INFO:tasks.ceph.osd.3.smithi202.stderr:--22062:0: aspacem   0: RSVN 0000000000-0000107fff 1081344 ----- SmFixed\r\n2017-06-20T20:50:06.636 INFO:tasks.ceph.osd.3.smithi202.stderr:--22062:0: aspacem   1: file 0000108000-0001292fff     17m r-x-- d=0x801 i=2113798 o=0       (1,47)\r\n2017-06-20T20:50:06.636 INFO:tasks.ceph.osd.3.smithi202.stderr:--22062:0: aspacem   2: RSVN 0001293000-0001491fff 2093056 ----- SmFixed\r\n2017-06-20T20:50:06.637 INFO:tasks.ceph.osd.3.smithi202.stderr:--22062:0: aspacem   3: file 0001492000-00014cafff  233472 rw--- d=0x801 i=2113798 o=18391040 (1,47)\r\n2017-06-20T20:50:06.637 INFO:tasks.ceph.osd.3.smithi202.stderr:--22062:0: aspacem   4: anon 00014cb000-00096f5fff    130m rw---\r\n2017-06-20T20:50:06.637 INFO:tasks.ceph.osd.3.smithi202.stderr:--22062:0: aspacem   5: file 00096f6000-000971bfff  155648 r-x-- d=0x801 i=54526117 o=0       (2,69)\r\n2017-06-20T20:50:06.637 INFO:tasks.ceph.osd.3.smithi202.stderr:--22062:0: aspacem   6:      000971c000-000991afff 2093056\r\n2017-06-20T20:50:06.638 INFO:tasks.ceph.osd.3.smithi202.stderr:--22062:0: aspacem   7: file 000991b000-000991cfff    8192 rw--- d=0x801 i=54526117 o=151552  (2,69)\r\n2017-06-20T20:50:06.638 INFO:tasks.ceph.osd.3.smithi202.stderr:--22062:0: aspacem   8: anon 000991d000-000991dfff    4096 rw---\r\n2017-06-20T20:50:06.638 INFO:tasks.ceph.osd.3.smithi202.stderr:--22062:0: aspacem   9: anon 000991e000-000991efff    4096 rwx--\r\n2017-06-20T20:50:06.638 INFO:tasks.ceph.osd.3.smithi202.stderr:--22062:0: aspacem  10: RSVN 000991f000-000a11dfff 8384512 ----- SmLower\r\n2017-06-20T20:50:06.638 INFO:tasks.ceph.osd.3.smithi202.stderr:--22062:0: aspacem  11:      000a11e000-0037ffffff    734m\r\n2017-06-20T20:50:06.638 INFO:tasks.ceph.osd.3.smithi202.stderr:--22062:0: aspacem  12: FILE 0038000000-003822dfff 2285568 r-x-- d=0x801 i=2231828 o=0       (0,4)\r\n2017-06-20T20:50:06.638 INFO:tasks.ceph.osd.3.smithi202.stderr:--22062:0: aspacem  13:      003822e000-003842cfff 2093056\r\n2017-06-20T20:50:06.638 INFO:tasks.ceph.osd.3.smithi202.stderr:--22062:0: aspacem  14: FILE 003842d000-0038432fff   24576 rw--- d=0x801 i=2231828 o=2281472 (0,4)\r\n2017-06-20T20:50:06.639 INFO:tasks.ceph.osd.3.smithi202.stderr:--22062:0: aspacem  15: ANON 0038433000-0039600fff     17m rw---\r\n2017-06-20T20:50:06.639 INFO:tasks.ceph.osd.3.smithi202.stderr:--22062:0: aspacem  16:      0039601000-0801ffffff  31881m\r\n2017-06-20T20:50:06.639 INFO:tasks.ceph.osd.3.smithi202.stderr:--22062:0: aspacem  17: RSVN 0802000000-0802000fff    4096 ----- SmFixed\r\n2017-06-20T20:50:06.639 INFO:tasks.ceph.osd.3.smithi202.stderr:--22062:0: aspacem  18: ANON 0802001000-0803b73fff     27m rwx--\r\n2017-06-20T20:50:06.639 INFO:tasks.ceph.osd.3.smithi202.stderr:--22062:0: aspacem  19:      0803b74000-0803c32fff  782336\r\n2017-06-20T20:50:06.639 INFO:tasks.ceph.osd.3.smithi202.stderr:--22062:0: aspacem  20: ANON 0803c33000-0804133fff 5246976 rwx--\r\n2017-06-20T20:50:06.639 INFO:tasks.ceph.osd.3.smithi202.stderr:--22062:0: aspacem  21:      0804134000-0804233fff 1048576\r\n2017-06-20T20:50:06.639 INFO:tasks.ceph.osd.3.smithi202.stderr:--22062:0: aspacem  22: ANON 0804234000-0804551fff 3268608 rwx--\r\n2017-06-20T20:50:06.640 INFO:tasks.ceph.osd.3.smithi202.stderr:--22062:0: aspacem  23:      0804552000-0804560fff   61440\r\n2017-06-20T20:50:06.640 INFO:tasks.ceph.osd.3.smithi202.stderr:--22062:0: aspacem  24: ANON 0804561000-0804d12fff 8069120 rwx--\r\n2017-06-20T20:50:06.640 INFO:tasks.ceph.osd.3.smithi202.stderr:--22062:0: aspacem  25:      0804d13000-0804d21fff   61440\r\n2017-06-20T20:50:06.640 INFO:tasks.ceph.osd.3.smithi202.stderr:--22062:0: aspacem  26: ANON 0804d22000-08054d3fff 8069120 rwx--\r\n2017-06-20T20:50:06.640 INFO:tasks.ceph.osd.3.smithi202.stderr:--22062:0: aspacem  27:      08054d4000-08054e2fff   61440\r\n2017-06-20T20:50:06.640 INFO:tasks.ceph.osd.3.smithi202.stderr:--22062:0: aspacem  28: ANON 08054e3000-0805c94fff 8069120 rwx--\r\n2017-06-20T20:50:06.640 INFO:tasks.ceph.osd.3.smithi202.stderr:--22062:0: aspacem  29:      0805c95000-0805ca3fff   61440\r\n2017-06-20T20:50:06.640 INFO:tasks.ceph.osd.3.smithi202.stderr:--22062:0: aspacem  30: ANON 0805ca4000-08069f3fff     13m rwx--\r\n2017-06-20T20:50:06.641 INFO:tasks.ceph.osd.3.smithi202.stderr:--22062:0: aspacem  31:      08069f4000-0806a02fff   61440\r\n2017-06-20T20:50:06.641 INFO:tasks.ceph.osd.3.smithi202.stderr:--22062:0: aspacem  32: ANON 0806a03000-08072befff 9158656 rwx--\r\n2017-06-20T20:50:06.641 INFO:tasks.ceph.osd.3.smithi202.stderr:--22062:0: aspacem  33:      08072bf000-0807336fff  491520\r\n2017-06-20T20:50:06.641 INFO:tasks.ceph.osd.3.smithi202.stderr:--22062:0: aspacem  34: ANON 0807337000-0811e52fff    171m rwx--\r\n2017-06-20T20:50:06.641 INFO:tasks.ceph.osd.3.smithi202.stderr:--22062:0: aspacem  35:      0811e53000-0811f1dfff  831488\r\n2017-06-20T20:50:06.641 INFO:tasks.ceph.osd.3.smithi202.stderr:--22062:0: aspacem  36: ANON 0811f1e000-08140d1fff     33m rwx--\r\n2017-06-20T20:50:06.642 INFO:tasks.ceph.osd.3.smithi202.stderr:--22062:0: aspacem  37:      08140d2000-08141d1fff 1048576\r\n2017-06-20T20:50:06.642 INFO:tasks.ceph.osd.3.smithi202.stderr:--22062:0: aspacem  38: ANON 08141d2000-08142dbfff 1089536 rwx--\r\n2017-06-20T20:50:06.642 INFO:tasks.ceph.osd.3.smithi202.stderr:--22062:0: aspacem  39:      08142dc000-08142f4fff  102400\r\n2017-06-20T20:50:06.642 INFO:tasks.ceph.osd.3.smithi202.stderr:--22062:0: aspacem  40: ANON 08142f5000-0814cbafff      9m rwx--\r\n2017-06-20T20:50:06.642 INFO:tasks.ceph.osd.3.smithi202.stderr:--22062:0: aspacem  41:      0814cbb000-0814d37fff  512000\r\n2017-06-20T20:50:06.642 INFO:tasks.ceph.osd.3.smithi202.stderr:--22062:0: aspacem  42: ANON 0814d38000-0849ef3fff    849m rwx--\r\n2017-06-20T20:50:06.642 INFO:tasks.ceph.osd.3.smithi202.stderr:--22062:0: aspacem  43:      0849ef4000-084a29cfff 3837952\r\n2017-06-20T20:50:06.642 INFO:tasks.ceph.osd.3.smithi202.stderr:--22062:0: aspacem  44: ANON 084a29d000-084c664fff     35m rwx--\r\n2017-06-20T20:50:06.642 INFO:tasks.ceph.osd.3.smithi202.stderr:--22062:0: aspacem  45:      084c665000-084c730fff  835584\r\n2017-06-20T20:50:06.643 INFO:tasks.ceph.osd.3.smithi202.stderr:--22062:0: aspacem  46: ANON 084c731000-08a1470fff   1357m rwx--\r\n2017-06-20T20:50:06.643 INFO:tasks.ceph.osd.3.smithi202.stderr:--22062:0: aspacem  47:      08a1471000-08a147ffff   61440\r\n2017-06-20T20:50:06.643 INFO:tasks.ceph.osd.3.smithi202.stderr:--22062:0: aspacem  48: ANON 08a1480000-08a21cffff     13m rwx--\r\n2017-06-20T20:50:06.643 INFO:tasks.ceph.osd.3.smithi202.stderr:--22062:0: aspacem  49:      08a21d0000-08a21defff   61440\r\n2017-06-20T20:50:06.643 INFO:tasks.ceph.osd.3.smithi202.stderr:--22062:0: aspacem  50: ANON 08a21df000-08a2f2efff     13m rwx--\r\n2017-06-20T20:50:06.643 INFO:tasks.ceph.osd.3.smithi202.stderr:--22062:0: aspacem  51:      08a2f2f000-08a2f3dfff   61440\r\n2017-06-20T20:50:06.643 INFO:tasks.ceph.osd.3.smithi202.stderr:--22062:0: aspacem  52: ANON 08a2f3e000-08a3903fff      9m rwx--\r\n2017-06-20T20:50:06.644 INFO:tasks.ceph.osd.3.smithi202.stderr:--22062:0: aspacem  53:      08a3904000-08a3923fff  131072\r\n2017-06-20T20:50:06.644 INFO:tasks.ceph.osd.3.smithi202.stderr:--22062:0: aspacem  54: ANON 08a3924000-08eef3ffff   1206m rwx--\r\n</pre>\r\nsmithi202 is also xenial.",
+   "private_notes": false,
+   "updated_on": "2017-06-20T21:07:15Z",
+   "user": {
+    "id": 3,
+    "name": "Sage Weil"
+   }
+  },
+  {
+   "created_on": "2017-06-20T21:15:54Z",
+   "details": [],
+   "id": 93474,
+   "notes": "https://github.com/ceph/ceph/pull/15791\r\n",
+   "private_notes": false,
+   "updated_on": "2017-06-20T21:15:54Z",
+   "user": {
+    "id": 3,
+    "name": "Sage Weil"
+   }
+  },
+  {
+   "created_on": "2017-06-21T02:49:50Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "7",
+     "old_value": "12",
+     "property": "attr"
+    }
+   ],
+   "id": 93498,
+   "notes": null,
+   "private_notes": false,
+   "updated_on": "2017-06-21T02:49:50Z",
+   "user": {
+    "id": 3,
+    "name": "Sage Weil"
+   }
+  },
+  {
+   "created_on": "2017-06-21T15:55:39Z",
+   "details": [
+    {
+     "name": "subject",
+     "new_value": "rados/verify valgrind tests: osds fail to start (xenial valgrind)",
+     "old_value": "rados/verify valgrind tests: osds fail to start",
+     "property": "attr"
+    },
+    {
+     "name": "status_id",
+     "new_value": "12",
+     "old_value": "7",
+     "property": "attr"
+    },
+    {
+     "name": "priority_id",
+     "new_value": "5",
+     "old_value": "7",
+     "property": "attr"
+    }
+   ],
+   "id": 93543,
+   "notes": "ok, valgrind is now restricted to centos again.",
+   "private_notes": false,
+   "updated_on": "2017-06-21T15:55:39Z",
+   "user": {
+    "id": 3,
+    "name": "Sage Weil"
+   }
+  },
+  {
+   "created_on": "2017-06-26T22:45:00Z",
+   "details": [],
+   "id": 93770,
+   "notes": "1:3.12.0-1.1ubuntu1\r\nxenial on smithi107\r\n/a/sage-2017-06-26_14:37:54-rados-wip-sage-testing2-distro-basic-smithi/1327163",
+   "private_notes": false,
+   "updated_on": "2017-06-26T22:45:00Z",
+   "user": {
+    "id": 3,
+    "name": "Sage Weil"
+   }
+  },
+  {
+   "created_on": "2017-06-28T16:06:16Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "15",
+     "old_value": "12",
+     "property": "attr"
+    },
+    {
+     "name": "priority_id",
+     "new_value": "4",
+     "old_value": "5",
+     "property": "attr"
+    }
+   ],
+   "id": 93959,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2017-06-28T16:06:16Z",
+   "user": {
+    "id": 58,
+    "name": "Josh Durgin"
+   }
+  },
+  {
+   "created_on": "2017-06-30T13:31:06Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "18126",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 94106,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2017-06-30T13:31:06Z",
+   "user": {
+    "id": 3,
+    "name": "Sage Weil"
+   }
+  },
+  {
+   "created_on": "2017-06-30T15:30:28Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "12",
+     "old_value": "15",
+     "property": "attr"
+    }
+   ],
+   "id": 94121,
+   "notes": null,
+   "private_notes": false,
+   "updated_on": "2017-06-30T15:30:28Z",
+   "user": {
+    "id": 3,
+    "name": "Sage Weil"
+   }
+  },
+  {
+   "created_on": "2019-12-05T21:35:52Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "1",
+     "old_value": "12",
+     "property": "attr"
+    }
+   ],
+   "id": 153327,
+   "notes": null,
+   "private_notes": false,
+   "updated_on": "2019-12-05T21:35:52Z",
+   "user": {
+    "id": 3452,
+    "name": "Patrick Donnelly"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "relations": [
+  {
+   "delay": null,
+   "id": 3633,
+   "issue_id": 20360,
+   "issue_to_id": 18126,
+   "relation_type": "relates"
+  }
+ ],
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "rados/verify valgrind tests: osds fail to start (xenial valgrind)",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2019-12-05T21:35:52Z"
+}

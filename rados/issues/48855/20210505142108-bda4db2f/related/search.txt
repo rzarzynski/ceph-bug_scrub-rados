@@ -1,0 +1,22 @@
+signature: function: OSD::init
+query: OSD::init
+found: 84143: Bug #84143 (In Progress): common/admin_socket: OSD can deadlock on startup if an admin socket config command arrives during BlueStore mount
+excerpt: 84143: AdminSocket::unregister_commands() waits until no admin socket command is running, whichever hook that command belongs to. If the running command is blocked on a lock held by the thread doing the unregister, the two threads deadlock. This can happen during OSD startup: OSD::init() takes osd_lock and
+found: 83692: Bug #83692 (New): OSD marked down during purged_snaps scrub stays down until the scrub ends
+excerpt: 83692: h3. Summary If an OSD is marked down by the MON while it is running the purged_snaps scrub, it does not come back up until the scrub completes. In our environment, recovery took several hours in some cases. The problem occurs as follows: # The OSD is running the purged_snaps scrub. This runs synchro
+found: 82909: Bug #82909 (New): BlueStore: changes to the cache age bin options are never applied at runtime
+excerpt: 82909: *Affects:* Quincy v17.1.0 and every later release, default config, every BlueStore OSD. Introduced by @56351838337@ "common/PriorityCache: Implement Cache Age Binning" (2020-10-13, first in v17.1.0); the tracked-key list was rewritten by @79d74bf5449@ "bluestore: replace obsolete get_tracked_conf_ke
+found: 79743: Bug #79743 (New): rados/thrash-erasure-code: FAILED ceph_assert(miter == missing.get_items().end() || (miter->second.need == i->version && miter->second.have == eversion_t()))
+excerpt: 79743: /a/yuriw-2026-08-19_23:14:34-rados-wip-yuri3-testing-20260819.151734-tentacle-distro-default-trial/495072 <pre> 2026-08-20T09:44:22.516 INFO:teuthology.orchestra.run.trial143.stdout:op_tracker tracking is not enabled now, so no ops are tracked currently, even those get stuck. Please enable "osd_enab
+found: 79450: Bug #79450 (Resolved): osd/PrimaryLogPG.cc: FAILED ceph_assert(latest->is_update() || latest->is_delete())
+excerpt: 79450: Seen in an upgrade test: https://pulpito-ng.ceph.com/runs/yuriw-2026-08-08_21:03:31-upgrade-umbrella-release-distro-default-trial/jobs/448661 for Tentacle RC Description: upgrade/tentacle-x/stress-split/{0-distro/rocky_10 0-roles 1-start 2-first-half-tasks/rbd-import-export 3-stress-tasks/{radosbenc
+found: 77127: Bug #77127 (Fix Under Review): Cannot create dedicated db device on raw partition via ceph-volume lvm prepare/activate
+excerpt: 77127: ceph-volume lvm prepare/activate no longer creates the DB lv. For example on a hybrid HDD/NVME OSD, with raw NVME partition as the DB: <pre><code class="shell"> [root@stg1-test-ceph3 ~]# ceph-volume lvm prepare --bluestore --block.db /dev/nvme2n1p1 --data /dev/sdb --osd-id 0 Running command: /usr/bi
+found: 75612: Bug #75612 (New): Due to an unexpected power outage,the OSD cannot be started.osd init failed: (5) Input/output error
+excerpt: 75612: Due to an unexpected power outage, the OSD cannot be started. The Ceph version is 17.2.5. 2026-02-09T12:14:10.971+0800 7f7dcca7b500 2 rocksdb: [db/column_family.cc:548] Failed to register data paths of column family (id: 11, name: P) 2026-02-09T12:14:10.971+0800 7f7dcca7b500 4 rocksdb: [db/column_fa
+found: 71800: Bug #71800 (Resolved): Leak_PossiblyLost in ceph::buffer::v15_2_0::create_aligned_in_mempool(...) during OSD init
+excerpt: 71800: Checked the teuthology log first and found that the OSDs had experienced valgrind leaks: <pre> [lflores@folio02 8338263]$ cat teuthology.log | grep "Exit " 2025-06-20T09:40:56.560 INFO:tasks.ceph.osd.1.smithi113.stderr:==00:00:00:23.813 24082== Exit program on first error (--exit-on-first-error=yes)
+found: 71762: Bug #71762 (Duplicate): LeakPossiblyLost valgrind leak in Objecter::start_tick()
+excerpt: 71762: /a/skanta-2025-06-12_09:21:16-rados-wip-bharath2-testing-2025-06-10-0545-distro-default-smithi/8324673/remote/smithi076/log/valgrind/osd.6.log.gz <pre> <?xml version="1.0"?> <valgrindoutput> <protocolversion>4</protocolversion> <protocoltool>memcheck</protocoltool> <preamble> <line>Memcheck, a memor
+found: 70619: Bug #70619 (Resolved): ERROR: AddressSanitizer: alloc-dealloc-mismatch (operator new [] vs free) on 0x611000570d40
+excerpt: 70619: https://pulpito.ceph.com/mchangir-2025-03-22_04:08:06-fs:functional-wip-mchangir-use-libc-for-segfault-main-debug-distro-default-smithi/ following excerpt about Erasure Code is from teuthology.log please see if it is relevant and a valid concern <pre> 2025-03-22T04:27:58.210 INFO:tasks.ceph.osd.3.sm

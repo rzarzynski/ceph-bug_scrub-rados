@@ -1,0 +1,230 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 6060,
+  "name": "Prashant D"
+ },
+ "category": {
+  "id": 111,
+  "name": "Administration/Usability"
+ },
+ "closed_on": null,
+ "created_on": "2023-01-12T20:43:25Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": "49730"
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "The cluster log now reporting log level in integer value compared to human readable log level e.g DBG, INF etc\r\n1673554794.7540936 mon.a (mon.0) 143 : audit 0 from='client.? 10.74.128.232:0/96232040' entity='client.admin' cmd=[{\"prefix\": \"status\"}]: dispatch\r\n1673554796.6712537 mgr.x (mgr.4110) 25 : cluster 0 pgmap v44: 3 pgs: 3 active+clean; 579 KiB data, 3.0 GiB used, 300 GiB / 303 GiB avail\r\n1673554798.6722813 mgr.x (mgr.4110) 26 : cluster 0 pgmap v45: 3 pgs: 3 active+clean; 579 KiB data, 3.0 GiB used, 300 GiB / 303 GiB avail",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 58436,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2023-01-12T20:48:42Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "13",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "21",
+     "new_value": "49730",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 230099,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2023-01-12T20:48:42Z",
+   "user": {
+    "id": 6060,
+    "name": "Prashant D"
+   }
+  },
+  {
+   "created_on": "2023-06-01T16:58:18Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "61547",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 240086,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2023-06-01T16:58:18Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  },
+  {
+   "created_on": "2024-02-07T20:36:36Z",
+   "details": [],
+   "id": 254215,
+   "notes": "We are encountering this issue in teuthology runs :\r\nhttps://pulpito.ceph.com/yuriw-2024-01-10_19:18:18-rados-wip-pdhange-testing-distro-default-smithi/7512554/\r\n\r\n<pre>\r\n2024-02-07T18:51:42.108862+0000 mon.a (mon.0) 903 : cluster 1 Health check cleared: OSDMAP_FLAGS (was: nodeep-scrub flag(s) set)\r\n2024-02-07T18:51:42.116129+0000 mon.a (mon.0) 905 : cluster 0 osdmap e148: 8 total, 4 up, 6 in\r\n2024-02-07T18:51:42.108862+0000 mon.a (mon.0) 903 : cluster 1 Health check cleared: OSDMAP_FLAGS (was: nodeep-scrub flag(s) set)\r\n2024-02-07T18:51:42.116129+0000 mon.a (mon.0) 905 : cluster 0 osdmap e148: 8 total, 4 up, 6 in\r\n</pre>\r\n\r\nIt should log loglevel in human readable format :\r\n<pre>\r\n2024-02-07T18:51:42.108862+0000 mon.a (mon.0) 903 : cluster [INF] Health check cleared: OSDMAP_FLAGS (was: nodeep-scrub flag(s) set)\r\n2024-02-07T18:51:42.116129+0000 mon.a (mon.0) 905 : cluster [DBG] osdmap e148: 8 total, 4 up, 6 in\r\n2024-02-07T18:51:42.108862+0000 mon.a (mon.0) 903 : cluster [INF] Health check cleared: OSDMAP_FLAGS (was: nodeep-scrub flag(s) set)\r\n2024-02-07T18:51:42.116129+0000 mon.a (mon.0) 905 : cluster [DBG] osdmap e148: 8 total, 4 up, 6 in\r\n</pre>\r\n",
+   "private_notes": false,
+   "updated_on": "2024-02-07T20:36:36Z",
+   "user": {
+    "id": 6060,
+    "name": "Prashant D"
+   }
+  },
+  {
+   "created_on": "2024-02-12T19:29:51Z",
+   "details": [],
+   "id": 254573,
+   "notes": "Waits on QA. Bump up.",
+   "private_notes": false,
+   "updated_on": "2024-02-12T19:29:51Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2024-03-12T18:21:44Z",
+   "details": [],
+   "id": 256758,
+   "notes": "https://github.com/ceph/ceph/pull/49730 merged",
+   "private_notes": false,
+   "updated_on": "2024-03-12T18:21:44Z",
+   "user": {
+    "id": 1332,
+    "name": "Yuri Weinstein"
+   }
+  },
+  {
+   "created_on": "2024-03-18T18:44:28Z",
+   "details": [],
+   "id": 257334,
+   "notes": "Do we need to backport?",
+   "private_notes": false,
+   "updated_on": "2024-03-18T18:44:28Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2024-03-26T11:56:55Z",
+   "details": [],
+   "id": 258196,
+   "notes": "Radoslaw Zarzynski wrote:\r\n> Do we need to backport?\r\n\r\nYes, this along with https://tracker.ceph.com/issues/64314 needs to be backported to squid.",
+   "private_notes": false,
+   "updated_on": "2024-03-26T11:56:55Z",
+   "user": {
+    "id": 10181,
+    "name": "Sridhar Seshasayee"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "relations": [
+  {
+   "delay": null,
+   "id": 16706,
+   "issue_id": 61547,
+   "issue_to_id": 58436,
+   "relation_type": "relates"
+  }
+ ],
+ "start_date": null,
+ "status": {
+  "id": 13,
+  "is_closed": false,
+  "name": "Fix Under Review"
+ },
+ "subject": "ceph cluster log reporting log level in numeric format for the clog messages",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2024-03-26T11:56:55Z"
+}

@@ -1,0 +1,226 @@
+{
+ "assigned_to": {
+  "id": 10217,
+  "name": "Kamoltat (Junior) Sirivadhna"
+ },
+ "attachments": [],
+ "author": {
+  "id": 15030,
+  "name": "Vipin M S"
+ },
+ "closed_on": null,
+ "created_on": "2025-07-10T12:50:51Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Q/A"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "2 - major"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "684"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "OSD"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": "core tentacle"
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": ""
+  }
+ ],
+ "description": "Description of problem:\r\n\r\nPGs (Placement Groups) enter an inactive state for a significant duration when stretch mode is re-enabled after having been disabled, they eventually recover to active+clean.\r\nAttached mon logs with debug_mon and primary OSD logs with debug_osd set to 30. Test start time stamp:- Thu Jul 10 05:28:33 UTC 2025 \r\n\r\nMon logs:- http://magna002.ceph.redhat.com/cephci-jenkins/vipin-runs/depressa004.log\r\nOSD logs:- http://magna002.ceph.redhat.com/cephci-jenkins/vipin-runs/ceph-osd.12.log.gz \r\n\r\nSteps to Reproduce:\r\n1. Enable stretch mode in ceph cluster with 3 hosts in each DC + tiebreaker mon \r\n    ceph mon enable_stretch_mode depressa002 stretch_rule datacenter\r\n2. Write IO to the cluster\r\n3. Revert stretch mode using below command and wait till all PGs reach active+clean state\r\n    ceph mon disable_stretch_mode --yes-i-really-mean-it\r\n4. Re-enable stretch mode \r\n    ceph mon enable_stretch_mode depressa002 stretch_rule datacenter\r\n5. PGs enter inactive state for long duration and then reach active+clean state. \r\n\r\n[root@depressa010 ~]# ceph -s\r\n  cluster:\r\n    id:     b141fe32-4bee-11f0-8f36-ac1f6b5628fe\r\n    health: HEALTH_OK\r\n\r\n  services:\r\n    mon: 5 daemons, quorum depressa002,depressa007,depressa006,depressa003,depressa004 (age 18m) [leader: depressa004]\r\n    mgr: depressa002.huycpa(active, since 22h), standbys: depressa007.egapbe, depressa006.kjjjkj, depressa003.xbzgxo, depressa004.vvghyy\r\n    mds: 1/1 daemons up, 1 standby\r\n    osd: 60 osds: 60 up (since 21h), 60 in (since 21h)\r\n    rgw: 2 daemons active (2 hosts, 1 zones)\r\n\r\n  data:\r\n    volumes: 1/1 healthy\r\n    pools:   11 pools, 1873 pgs\r\n    objects: 396.59k objects, 1.5 TiB\r\n    usage:   6.0 TiB used, 56 TiB / 61 TiB avail\r\n    pgs:     1873 active+clean\r\n\r\n  io:\r\n    client:   170 B/s rd, 0 op/s rd, 0 op/s wr\r\n\r\nThu Jul 10 05:04:24 UTC 2025\r\n\r\n[root@depressa010 ~]# ceph osd tree\r\nID   CLASS  WEIGHT    TYPE NAME                 STATUS  REWEIGHT  PRI-AFF\r\n -1         61.46393  root default\r\n -3         30.73196      datacenter DC1\r\n -2         10.24399          host depressa003\r\n  1    ssd   1.02440              osd.1             up   1.00000  1.00000\r\n  4    ssd   1.02440              osd.4             up   1.00000  1.00000\r\n  7    ssd   1.02440              osd.7             up   1.00000  1.00000\r\n 10    ssd   1.02440              osd.10            up   1.00000  1.00000\r\n 13    ssd   1.02440              osd.13            up   1.00000  1.00000\r\n 16    ssd   1.02440              osd.16            up   1.00000  1.00000\r\n 20    ssd   1.02440              osd.20            up   1.00000  1.00000\r\n 23    ssd   1.02440              osd.23            up   1.00000  1.00000\r\n 26    ssd   1.02440              osd.26            up   1.00000  1.00000\r\n 29    ssd   1.02440              osd.29            up   1.00000  1.00000\r\n-11         10.24399          host depressa004\r\n  2    ssd   1.02440              osd.2             up   1.00000  1.00000\r\n  5    ssd   1.02440              osd.5             up   1.00000  1.00000\r\n  8    ssd   1.02440              osd.8             up   1.00000  1.00000\r\n 11    ssd   1.02440              osd.11            up   1.00000  1.00000\r\n 14    ssd   1.02440              osd.14            up   1.00000  1.00000\r\n 18    ssd   1.02440              osd.18            up   1.00000  1.00000\r\n 21    ssd   1.02440              osd.21            up   1.00000  1.00000\r\n 24    ssd   1.02440              osd.24            up   1.00000  1.00000\r\n 27    ssd   1.02440              osd.27            up   1.00000  1.00000\r\n 30    ssd   1.02440              osd.30            up   1.00000  1.00000\r\n -5         10.24399          host depressa005\r\n  0    ssd   1.02440              osd.0             up   1.00000  1.00000\r\n  3    ssd   1.02440              osd.3             up   1.00000  1.00000\r\n  6    ssd   1.02440              osd.6             up   1.00000  1.00000\r\n  9    ssd   1.02440              osd.9             up   1.00000  1.00000\r\n 12    ssd   1.02440              osd.12            up   1.00000  1.00000\r\n 15    ssd   1.02440              osd.15            up   1.00000  1.00000\r\n 19    ssd   1.02440              osd.19            up   1.00000  1.00000\r\n 22    ssd   1.02440              osd.22            up   1.00000  1.00000\r\n 25    ssd   1.02440              osd.25            up   1.00000  1.00000\r\n 28    ssd   1.02440              osd.28            up   1.00000  1.00000\r\n -7         30.73196      datacenter DC2\r\n -6         10.24399          host depressa006\r\n 17    ssd   1.02440              osd.17            up   1.00000  1.00000\r\n 31    ssd   1.02440              osd.31            up   1.00000  1.00000\r\n 32    ssd   1.02440              osd.32            up   1.00000  1.00000\r\n 33    ssd   1.02440              osd.33            up   1.00000  1.00000\r\n 34    ssd   1.02440              osd.34            up   1.00000  1.00000\r\n 35    ssd   1.02440              osd.35            up   1.00000  1.00000\r\n 36    ssd   1.02440              osd.36            up   1.00000  1.00000\r\n 37    ssd   1.02440              osd.37            up   1.00000  1.00000\r\n 38    ssd   1.02440              osd.38            up   1.00000  1.00000\r\n 39    ssd   1.02440              osd.39            up   1.00000  1.00000\r\n -8         10.24399          host depressa007\r\n 50    ssd   1.02440              osd.50            up   1.00000  1.00000\r\n 51    ssd   1.02440              osd.51            up   1.00000  1.00000\r\n 52    ssd   1.02440              osd.52            up   1.00000  1.00000\r\n 53    ssd   1.02440              osd.53            up   1.00000  1.00000\r\n 54    ssd   1.02440              osd.54            up   1.00000  1.00000\r\n 55    ssd   1.02440              osd.55            up   1.00000  1.00000\r\n 56    ssd   1.02440              osd.56            up   1.00000  1.00000\r\n 57    ssd   1.02440              osd.57            up   1.00000  1.00000\r\n 58    ssd   1.02440              osd.58            up   1.00000  1.00000\r\n 59    ssd   1.02440              osd.59            up   1.00000  1.00000\r\n -9         10.24399          host depressa009\r\n 40    ssd   1.02440              osd.40            up   1.00000  1.00000\r\n 41    ssd   1.02440              osd.41            up   1.00000  1.00000\r\n 42    ssd   1.02440              osd.42            up   1.00000  1.00000\r\n 43    ssd   1.02440              osd.43            up   1.00000  1.00000\r\n 44    ssd   1.02440              osd.44            up   1.00000  1.00000\r\n 45    ssd   1.02440              osd.45            up   1.00000  1.00000\r\n 46    ssd   1.02440              osd.46            up   1.00000  1.00000\r\n 47    ssd   1.02440              osd.47            up   1.00000  1.00000\r\n 48    ssd   1.02440              osd.48            up   1.00000  1.00000\r\n 49    ssd   1.02440              osd.49            up   1.00000  1.00000\r\nThu Jul 10 05:04:30 UTC 2025\r\n\r\n\r\n\r\n[root@depressa010 ~]# ceph mon dump\r\nepoch 50\r\nfsid b141fe32-4bee-11f0-8f36-ac1f6b5628fe\r\nlast_changed 2025-07-10T04:46:07.907909+0000\r\ncreated 2025-06-18T02:48:56.795089+0000\r\nmin_mon_release 20 (tentacle)\r\nelection_strategy: 3\r\n0: [v2:10.1.172.202:3300/0,v1:10.1.172.202:6789/0] mon.depressa002; crush_location {datacenter=tiebreaker}\r\n1: [v2:10.1.172.207:3300/0,v1:10.1.172.207:6789/0] mon.depressa007; crush_location {datacenter=DC2}\r\n2: [v2:10.1.172.206:3300/0,v1:10.1.172.206:6789/0] mon.depressa006; crush_location {datacenter=DC2}\r\n3: [v2:10.1.172.203:3300/0,v1:10.1.172.203:6789/0] mon.depressa003; crush_location {datacenter=DC1}\r\n4: [v2:10.1.172.204:3300/0,v1:10.1.172.204:6789/0] mon.depressa004; crush_location {datacenter=DC1}\r\ndumped monmap epoch 50\r\nThu Jul 10 05:17:01 UTC 2025\r\n\r\n\r\n[root@depressa010 ~]# ceph df\r\n--- RAW STORAGE ---\r\nCLASS    SIZE   AVAIL     USED  RAW USED  %RAW USED\r\nssd    61 TiB  56 TiB  6.0 TiB   6.0 TiB       9.69\r\nTOTAL  61 TiB  56 TiB  6.0 TiB   6.0 TiB       9.69\r\n\r\n--- POOLS ---\r\nPOOL                         ID   PGS   STORED  OBJECTS     USED  %USED  MAX AVAIL\r\n.mgr                          1     1   31 MiB        5   94 MiB      0     17 TiB\r\n.rgw.root                     6    32   62 KiB       13  348 KiB      0     17 TiB\r\ntest_zone.rgw.log             7    32  141 KiB      339  2.4 MiB      0     17 TiB\r\ntest_zone.rgw.control         8    32   86 KiB        8  259 KiB      0     17 TiB\r\ntest_zone.rgw.meta            9    32  251 KiB        9  849 KiB      0     17 TiB\r\ntest_zone.rgw.buckets.index  10    32  1.4 MiB       33  4.1 MiB      0     17 TiB\r\ntest_zone.rgw.buckets.data   11   512  188 GiB   48.32k  564 GiB   1.08     17 TiB\r\ncephfs.cephfs_nfs.meta       12    16  185 MiB       60  554 MiB      0     17 TiB\r\ncephfs.cephfs_nfs.data       13  1024  552 GiB  145.38k  1.6 TiB   3.10     17 TiB\r\n.nfs                         14   128  790 GiB  202.22k  2.3 TiB   4.37     17 TiB\r\nrevert_scenario_1_pool       16    32  891 MiB      200  2.6 GiB      0     17 TiB\r\nThu Jul 10 05:23:43 UTC 2025\r\n\r\n\r\n\r\n[root@depressa010 ~]# ceph osd pool ls detail\r\npool 1 '.mgr' replicated size 3 min_size 2 crush_rule 2 object_hash rjenkins pg_num 1 pgp_num 1 autoscale_mode on last_change 25260 lfor 15316/15316/15316 flags hashpspool stripe_width 0 pg_num_max 32 pg_num_min 1 application mgr read_balance_score 60.00\r\npool 6 '.rgw.root' replicated size 3 min_size 2 crush_rule 2 object_hash rjenkins pg_num 32 pgp_num 32 autoscale_mode on last_change 25260 lfor 15316/15316/15316 flags hashpspool stripe_width 0 application rgw read_balance_score 5.63\r\npool 7 'test_zone.rgw.log' replicated size 3 min_size 2 crush_rule 2 object_hash rjenkins pg_num 32 pgp_num 32 autoscale_mode on last_change 25260 lfor 15316/15316/15316 flags hashpspool stripe_width 0 application rgw read_balance_score 5.65\r\npool 8 'test_zone.rgw.control' replicated size 3 min_size 2 crush_rule 2 object_hash rjenkins pg_num 32 pgp_num 32 autoscale_mode on last_change 25260 lfor 15316/15316/15316 flags hashpspool stripe_width 0 application rgw read_balance_score 5.60\r\npool 9 'test_zone.rgw.meta' replicated size 3 min_size 2 crush_rule 2 object_hash rjenkins pg_num 32 pgp_num 32 autoscale_mode on last_change 25260 lfor 15316/15316/15316 flags hashpspool stripe_width 0 pg_autoscale_bias 4 application rgw read_balance_score 5.62\r\npool 10 'test_zone.rgw.buckets.index' replicated size 3 min_size 2 crush_rule 2 object_hash rjenkins pg_num 32 pgp_num 32 autoscale_mode on last_change 25260 lfor 15316/15316/15316 flags hashpspool stripe_width 0 pg_autoscale_bias 4 application rgw read_balance_score 3.75\r\npool 11 'test_zone.rgw.buckets.data' replicated size 3 min_size 2 crush_rule 2 object_hash rjenkins pg_num 512 pgp_num 512 autoscale_mode on last_change 25260 lfor 15316/15316/15316 flags hashpspool,bulk stripe_width 0 application rgw read_balance_score 1.76\r\npool 12 'cephfs.cephfs_nfs.meta' replicated size 3 min_size 2 crush_rule 2 object_hash rjenkins pg_num 16 pgp_num 16 autoscale_mode on last_change 25260 lfor 15316/15316/15316 flags hashpspool stripe_width 0 pg_autoscale_bias 4 pg_num_min 16 recovery_priority 5 application cephfs read_balance_score 7.55\r\npool 13 'cephfs.cephfs_nfs.data' replicated size 3 min_size 2 crush_rule 2 object_hash rjenkins pg_num 1024 pgp_num 1024 autoscale_mode on last_change 25260 lfor 15316/15316/15316 flags hashpspool,bulk stripe_width 0 application cephfs read_balance_score 1.52\r\npool 14 '.nfs' replicated size 3 min_size 2 crush_rule 2 object_hash rjenkins pg_num 128 pgp_num 128 autoscale_mode on last_change 25260 lfor 15316/15316/18978 flags hashpspool stripe_width 0 application nfs read_balance_score 3.28\r\npool 16 'revert_scenario_1_pool' replicated size 3 min_size 2 crush_rule 2 object_hash rjenkins pg_num 32 pgp_num 32 autoscale_mode on last_change 25260 lfor 0/0/20624 flags hashpspool stripe_width 0 application rados read_balance_score 5.65\r\n\r\nThu Jul 10 05:23:57 UTC 2025\r\n\r\n\r\n[root@depressa010 ~]# ceph osd crush rule dump test_rule\r\n{\r\n    \"rule_id\": 2,\r\n    \"rule_name\": \"test_rule\",\r\n    \"type\": 1,\r\n    \"steps\": [\r\n        {\r\n            \"op\": \"take\",\r\n            \"item\": -1,\r\n            \"item_name\": \"default\"\r\n        },\r\n        {\r\n            \"op\": \"chooseleaf_firstn\",\r\n            \"num\": 0,\r\n            \"type\": \"host\"\r\n        },\r\n        {\r\n            \"op\": \"emit\"\r\n        }\r\n    ]\r\n}\r\nThu Jul 10 05:24:11 UTC 2025\r\n\r\n\r\n[root@depressa010 ~]# ceph osd crush rule dump stretch_rule\r\n{\r\n    \"rule_id\": 1,\r\n    \"rule_name\": \"stretch_rule\",\r\n    \"type\": 1,\r\n    \"steps\": [\r\n        {\r\n            \"op\": \"take\",\r\n            \"item\": -1,\r\n            \"item_name\": \"default\"\r\n        },\r\n        {\r\n            \"op\": \"choose_firstn\",\r\n            \"num\": 0,\r\n            \"type\": \"datacenter\"\r\n        },\r\n        {\r\n            \"op\": \"chooseleaf_firstn\",\r\n            \"num\": 2,\r\n            \"type\": \"host\"\r\n        },\r\n        {\r\n            \"op\": \"emit\"\r\n        }\r\n    ]\r\n}\r\n\r\n[root@depressa010 ~]# ceph mon enable_stretch_mode depressa002 stretch_rule datacenter\r\nThu Jul 10 05:28:33 UTC 2025\r\n\r\n\r\n[root@depressa010 ~]# ceph -s\r\n  cluster:\r\n    id:     b141fe32-4bee-11f0-8f36-ac1f6b5628fe\r\n    stretch_mode: ENABLED\r\n    health: HEALTH_WARN\r\n            Reduced data availability: 59 pgs inactive\r\n            Degraded data redundancy: 525467/1586364 objects degraded (33.124%), 1615 pgs degraded, 1616 pgs undersized\r\n\r\n  services:\r\n    mon: 5 daemons, quorum depressa002,depressa007,depressa006,depressa003,depressa004 (age 99s) [leader: depressa004]\r\n    mgr: depressa002.huycpa(active, since 23h), standbys: depressa007.egapbe, depressa006.kjjjkj, depressa003.xbzgxo, depressa004.vvghyy\r\n    mds: 1/1 daemons up, 1 standby\r\n    osd: 60 osds: 60 up (since 22h), 60 in (since 22h); 1611 remapped pgs\r\n    rgw: 2 daemons active (2 hosts, 1 zones)\r\n\r\n  data:\r\n    volumes: 1/1 healthy\r\n    pools:   11 pools, 1873 pgs\r\n    objects: 396.59k objects, 1.5 TiB\r\n    usage:   6.1 TiB used, 55 TiB / 61 TiB avail\r\n    pgs:     3.150% pgs not active\r\n             525467/1586364 objects degraded (33.124%)\r\n             226160/1586364 objects misplaced (14.257%)\r\n             916 active+recovery_wait+undersized+degraded+remapped\r\n             631 active+undersized+degraded+remapped+backfill_wait\r\n             254 active+clean\r\n             59  undersized+degraded+remapped+backfill_wait+peered\r\n             6   active+recovering+undersized+degraded+remapped\r\n             3   active+recovery_wait+degraded\r\n             3   active+recovery_wait+undersized+remapped\r\n             1   active+undersized+remapped\r\n\r\n  io:\r\n    client:   510 B/s rd, 0 op/s rd, 0 op/s wr\r\n    recovery: 786 MiB/s, 202 objects/s\r\n\r\nThu Jul 10 05:30:18 UTC 2025\r\n\r\n[root@depressa010 ~]# ceph config set osd osd_max_backfills 16\r\nThu Jul 10 05:36:21 UTC 2025\r\n\r\n[root@depressa010 ~]# ceph config set osd osd_recovery_max_active 16\r\nThu Jul 10 05:36:29 UTC 2025\r\n\r\n[root@depressa010 ~]# ceph -s\r\n  cluster:\r\n    id:     b141fe32-4bee-11f0-8f36-ac1f6b5628fe\r\n    stretch_mode: ENABLED\r\n    health: HEALTH_WARN\r\n            Reduced data availability: 5 pgs inactive\r\n            Degraded data redundancy: 15907/1586364 objects degraded (1.003%), 32 pgs degraded, 32 pgs undersized\r\n\r\n  services:\r\n    mon: 5 daemons, quorum depressa002,depressa007,depressa006,depressa003,depressa004 (age 22m) [leader: depressa004]\r\n    mgr: depressa002.huycpa(active, since 23h), standbys: depressa007.egapbe, depressa006.kjjjkj, depressa003.xbzgxo, depressa004.vvghyy\r\n    mds: 1/1 daemons up, 1 standby\r\n    osd: 60 osds: 60 up (since 22h), 60 in (since 22h); 31 remapped pgs\r\n    rgw: 2 daemons active (2 hosts, 1 zones)\r\n\r\n  data:\r\n    volumes: 1/1 healthy\r\n    pools:   11 pools, 1873 pgs\r\n    objects: 396.59k objects, 1.5 TiB\r\n    usage:   7.6 TiB used, 54 TiB / 61 TiB avail\r\n    pgs:     0.320% pgs not active\r\n             15907/1586364 objects degraded (1.003%)\r\n             11860/1586364 objects misplaced (0.748%)\r\n             1840 active+clean\r\n             27   active+undersized+degraded+remapped+backfilling\r\n             5    undersized+degraded+remapped+backfilling+peered\r\n             1    peering\r\n\r\n  io:\r\n    client:   170 B/s rd, 0 op/s rd, 0 op/s wr\r\n    recovery: 958 MiB/s, 239 objects/s\r\n\r\nThu Jul 10 05:51:18 UTC 2025\r\n\r\nAll PGs eventually reached active+clean after an hour or so by overriding osd_max_backfills and osd_recovery_max_active to 16.\r\n\r\n\r\nVersion-Release number of selected component (if applicable):\r\n[root@depressa010 ~]# ceph versions\r\n{\r\n    \"mon\": {\r\n        \"ceph version 20.0.0-2453-ga40ac658 (a40ac658095eb3b38c62b24ff07efe1fb790b5c3) tentacle (dev - RelWithDebInfo)\": 5\r\n    },\r\n    \"mgr\": {\r\n        \"ceph version 20.0.0-2453-ga40ac658 (a40ac658095eb3b38c62b24ff07efe1fb790b5c3) tentacle (dev - RelWithDebInfo)\": 5\r\n    },\r\n    \"osd\": {\r\n        \"ceph version 20.0.0-2453-ga40ac658 (a40ac658095eb3b38c62b24ff07efe1fb790b5c3) tentacle (dev - RelWithDebInfo)\": 60\r\n    },\r\n    \"mds\": {\r\n        \"ceph version 20.0.0-2453-ga40ac658 (a40ac658095eb3b38c62b24ff07efe1fb790b5c3) tentacle (dev - RelWithDebInfo)\": 2\r\n    },\r\n    \"rgw\": {\r\n        \"ceph version 20.0.0-2453-ga40ac658 (a40ac658095eb3b38c62b24ff07efe1fb790b5c3) tentacle (dev - RelWithDebInfo)\": 2\r\n    },\r\n    \"overall\": {\r\n        \"ceph version 20.0.0-2453-ga40ac658 (a40ac658095eb3b38c62b24ff07efe1fb790b5c3) tentacle (dev - RelWithDebInfo)\": 74\r\n    }\r\n}\r\n\r\nAdditional info:\r\n\r\n-> PG acting set did contain 2 OSDs which is equal min_size of the pool and the OSDs were part of acting set when PG was in active+clean\r\nstate. PG still entered inactive state when stretch mode was enabled.\r\n\r\nDetails of PG 11.1fb \r\nbefore enabling stretch mode:\r\nActing set [12,1,5]\r\nUp set [12,1,5]\r\n\r\nAfter enabling stretch mode:\r\nActing set [12,1]  \r\nUp set [12,1,51,33]\r\n\r\nAfter PG reached active+clean state:\r\nActing set [12,1,51,33]\r\nUp set [12,1,51,33]\r\n\r\n-> We have observed similar behavior when we reverted to default CRUSH rule and non-default CRUSH rule.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 72069,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2025-07-14T18:11:01Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": "10217",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 307792,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2025-07-14T18:11:01Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2025-07-21T18:17:54Z",
+   "details": [],
+   "id": 313363,
+   "notes": "Bump up.",
+   "private_notes": false,
+   "updated_on": "2025-07-21T18:17:54Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2025-07-23T13:21:52Z",
+   "details": [
+    {
+     "name": "31",
+     "new_value": "core tentacle",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 313639,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2025-07-23T13:21:52Z",
+   "user": {
+    "id": 15030,
+    "name": "Vipin M S"
+   }
+  },
+  {
+   "created_on": "2025-07-23T14:13:14Z",
+   "details": [
+    {
+     "name": "tag_list",
+     "new_value": "core, tentacle",
+     "old_value": "",
+     "property": "attr"
+    }
+   ],
+   "id": 313647,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2025-07-23T14:13:14Z",
+   "user": {
+    "id": 10897,
+    "name": "Srinivasa Bharath Kanta"
+   }
+  },
+  {
+   "created_on": "2025-07-29T20:39:37Z",
+   "details": [],
+   "id": 314400,
+   "notes": "Bump up.",
+   "private_notes": false,
+   "updated_on": "2025-07-29T20:39:37Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2025-08-04T19:07:56Z",
+   "details": [],
+   "id": 316073,
+   "notes": "Bump up",
+   "private_notes": false,
+   "updated_on": "2025-08-04T19:07:56Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2025-08-18T18:40:11Z",
+   "details": [],
+   "id": 317427,
+   "notes": "@ksirivad: is there any progress on this?",
+   "private_notes": false,
+   "updated_on": "2025-08-18T18:40:11Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "[ Revert stretch mode ] PGs Inactive on Re-enabling Stretch Mode Post Revert, PGs eventually reaches active+clean",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2025-08-18T18:40:11Z"
+}

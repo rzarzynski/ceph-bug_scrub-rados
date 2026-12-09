@@ -1,0 +1,343 @@
+{
+ "attachments": [
+  {
+   "author": {
+    "id": 13628,
+    "name": "Krunal  Chheda"
+   },
+   "content_type": "image/png",
+   "content_url": "https://tracker.ceph.com/attachments/download/7513/clipboard-202504090948-o7i4y.png",
+   "created_on": "2025-04-09T13:48:24Z",
+   "description": "",
+   "filename": "clipboard-202504090948-o7i4y.png",
+   "filesize": 444650,
+   "id": 7513,
+   "thumbnail_url": "https://tracker.ceph.com/attachments/thumbnail/7513"
+  }
+ ],
+ "author": {
+  "id": 13628,
+  "name": "Krunal  Chheda"
+ },
+ "closed_on": null,
+ "created_on": "2025-04-09T14:02:13Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "642",
+    "667",
+    "669",
+    "668",
+    "674",
+    "670",
+    "675",
+    "678",
+    "681",
+    "686",
+    "688",
+    "683",
+    "687",
+    "689",
+    "690"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "In our testing of reef and squid GA builds, we see the rados cluster throughput drops ~80% with a slow ops on single PG/OSD.\r\nwe have a cluster with close to 4400 OSDs and ~130 PGs per OSD, We use EC profile 4:2 for data and all other pools are 4 way replicated.\r\nBut as soon as we a slow ops on a cluster we see a nosedive in the cluster throughput and IOPs as seen below.\r\n\r\n!clipboard-202504090948-o7i4y.png!\r\n\r\n\r\nWe can reproduce this by artificially injecting a slowness in the network on one of the OSD. below are steps use to reproduce.\r\n\r\nSteps to repro the issue\r\n* Run a \"rados bench\":https://docs.redhat.com/en/documentation/red_hat_ceph_storage/1.3/html/administration_guide/benchmarking_performance#storage_cluster on of the test pool (either replicated or EC) for few minutes\r\n* let the benchmark run for sometime till the throughput and IOPs get stable on the cluster\r\n* Inject the latency on one of the host ( we drained all the OSDs from the host, keeping only single OSD, to mimic the real world behavior of single slow osd) using the command\r\n<pre><code class=\"shell\">\r\ntc qdisc add dev eth0 root netem delay 200ms 20ms\r\n</code></pre>\r\n* You can see within 30 seconds of injecting the delay the throughput and IOPs crashes.\r\n\r\n\r\nThis is our \"OSD config\":https://gist.github.com/kchheda3/8ab24dbfac98851b9aa894f375c3503d, we are using on our cluster.\r\n\r\nCan someone confirm if there is an issue with our config settings or this is an existing behavior for a slow ops\r\n\r\n\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 70849,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2025-04-09T14:23:04Z",
+   "details": [
+    {
+     "name": "9",
+     "new_value": "642",
+     "old_value": null,
+     "property": "cf"
+    },
+    {
+     "name": "9",
+     "new_value": "667",
+     "old_value": null,
+     "property": "cf"
+    },
+    {
+     "name": "9",
+     "new_value": "669",
+     "old_value": null,
+     "property": "cf"
+    },
+    {
+     "name": "9",
+     "new_value": "668",
+     "old_value": null,
+     "property": "cf"
+    },
+    {
+     "name": "9",
+     "new_value": "674",
+     "old_value": null,
+     "property": "cf"
+    },
+    {
+     "name": "9",
+     "new_value": "670",
+     "old_value": null,
+     "property": "cf"
+    },
+    {
+     "name": "9",
+     "new_value": "675",
+     "old_value": null,
+     "property": "cf"
+    },
+    {
+     "name": "9",
+     "new_value": "678",
+     "old_value": null,
+     "property": "cf"
+    },
+    {
+     "name": "9",
+     "new_value": "681",
+     "old_value": null,
+     "property": "cf"
+    },
+    {
+     "name": "9",
+     "new_value": "686",
+     "old_value": null,
+     "property": "cf"
+    },
+    {
+     "name": "9",
+     "new_value": "688",
+     "old_value": null,
+     "property": "cf"
+    },
+    {
+     "name": "9",
+     "new_value": "683",
+     "old_value": null,
+     "property": "cf"
+    },
+    {
+     "name": "9",
+     "new_value": "687",
+     "old_value": null,
+     "property": "cf"
+    },
+    {
+     "name": "9",
+     "new_value": "689",
+     "old_value": null,
+     "property": "cf"
+    },
+    {
+     "name": "9",
+     "new_value": "690",
+     "old_value": null,
+     "property": "cf"
+    }
+   ],
+   "id": 292626,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2025-04-09T14:23:04Z",
+   "user": {
+    "id": 13628,
+    "name": "Krunal  Chheda"
+   }
+  },
+  {
+   "created_on": "2025-04-14T19:22:08Z",
+   "details": [],
+   "id": 293036,
+   "notes": "You can dump the slow ups through admin socket. Perhaps they are waiting on finishing writes on replicas.",
+   "private_notes": false,
+   "updated_on": "2025-04-14T19:22:08Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2025-04-14T19:41:09Z",
+   "details": [],
+   "id": 293046,
+   "notes": "Radoslaw Zarzynski wrote in #note-2:\r\n> You can dump the slow ups through admin socket. Perhaps they are waiting on finishing writes on replicas.\r\n\r\n\r\n\r\nRadoslaw Zarzynski wrote in #note-2:\r\n> You can dump the slow ups through admin socket. Perhaps they are waiting on finishing writes on replicas.\r\n\r\nYeah we do have the op_dumps during the slowness and we do see some op's, where the primary is waiting on writes to finish on replicas and similarly we do see wait on reading as well ( coz we are using ErasueCode 4:3)\r\nhowever given our size of cluster with 4400 OSDs & ~130 PGs per osd, a single/few slow ops causing the 80% drop in throughput and IOPs\r\ndefinitely some set of OPs that go to slow osd will take a hit, but all the other op's should go through ? ",
+   "private_notes": false,
+   "updated_on": "2025-04-14T19:41:09Z",
+   "user": {
+    "id": 13628,
+    "name": "Krunal  Chheda"
+   }
+  },
+  {
+   "created_on": "2025-04-21T21:53:12Z",
+   "details": [],
+   "id": 293595,
+   "notes": "Bump up",
+   "private_notes": false,
+   "updated_on": "2025-04-21T21:53:12Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2025-05-06T17:28:29Z",
+   "details": [],
+   "id": 294824,
+   "notes": "> a single/few slow ops causing the 80% drop in throughput and IOPs\r\n\r\nThe only answer I have for now is: it depends.\r\nCould you please elaborate on the traffic itself?\r\nIs it just the one from @rados bench@?\r\nIs it concentrated on a single RADOS object or a PG?\r\n\r\nTo show one extreme: if everything is focused on a single RADOS object, then ~100% would be expected.",
+   "private_notes": false,
+   "updated_on": "2025-05-06T17:28:29Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2025-05-13T14:43:15Z",
+   "details": [],
+   "id": 295250,
+   "notes": "Radoslaw Zarzynski wrote in #note-5:\r\n> > a single/few slow ops causing the 80% drop in throughput and IOPs\r\n> \r\n> The only answer I have for now is: it depends.\r\n> Could you please elaborate on the traffic itself?\r\n> Is it just the one from @rados bench@?\r\n> Is it concentrated on a single RADOS object or a PG?\r\n> \r\n> To show one extreme: if everything is focused on a single RADOS object, then ~100% would be expected.\r\n\r\n\r\nit was generic rados bench traffic and we ran single rados bench.\r\nwe created a test pool that was 4:3 erasure coded pool and then we did write & sequential read on the test pool using the rados bench command\r\n<pre>\r\n rados bench -p testbench 300 write --no-cleanup\r\n</pre>\r\n<pre>\r\n rados bench -p testbench 300 seq\r\n\r\n</pre>",
+   "private_notes": false,
+   "updated_on": "2025-05-13T14:43:15Z",
+   "user": {
+    "id": 13628,
+    "name": "Krunal  Chheda"
+   }
+  },
+  {
+   "created_on": "2025-05-13T18:47:33Z",
+   "details": [],
+   "id": 295264,
+   "notes": "Would you mind experimenting with random reads?\r\nI wonder sequential reading, depending on defaults (particularly IO depth and object size / read chunk), can make a given object hot.",
+   "private_notes": false,
+   "updated_on": "2025-05-13T18:47:33Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2025-05-28T14:17:45Z",
+   "details": [],
+   "id": 296038,
+   "notes": "Radoslaw Zarzynski wrote in #note-7:\r\n> Would you mind experimenting with random reads?\r\n> I wonder sequential reading, depending on defaults (particularly IO depth and object size / read chunk), can make a given object hot.\r\n\r\n@Radoslaw Zarzynski, we see this issue on our RGW cluster which will definitely not have sequential read/write.\r\nthe radosbenchmark was mentioned in the ticket just for the reproducer, so you still want me to explicitly check with random reads",
+   "private_notes": false,
+   "updated_on": "2025-05-28T14:17:45Z",
+   "user": {
+    "id": 13628,
+    "name": "Krunal  Chheda"
+   }
+  },
+  {
+   "created_on": "2025-06-02T18:27:06Z",
+   "details": [],
+   "id": 296337,
+   "notes": "Yes, if that's not a burden -- rados bench (and its traffic) is definitely less complex\r\nthan the RGW's traffic.\r\nHave the current testing been performed in isolation?",
+   "private_notes": false,
+   "updated_on": "2025-06-02T18:27:06Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "Nosedive in cluster Throughput and IOPs with single slow ops on cluster ",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2025-06-02T18:27:06Z"
+}

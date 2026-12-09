@@ -1,0 +1,292 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 1394,
+  "name": "Daniel Poelzleithner"
+ },
+ "closed_on": null,
+ "created_on": "2021-12-03T12:20:09Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Community (user)"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": "44511"
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "We had to run a ceph cluster with a damaged cephfs for a while that got deleted already. We suspect this was the culpit, but we experienced heavy growth on the\r\nceph-mon database. Our small 6 server cluster already has a 45 GB monstore.\r\n\r\n<pre>\r\nceph-monstore-tool /var/lib/ceph/mon/ceph-server6/ dump-keys | awk '{print $1}' | uniq -c                                                                        \r\n    147 auth\r\n      2 config\r\n     11 health\r\n1546347 logm\r\n      2 mkfs\r\n      3 mon_sync\r\n      7 monitor\r\n      1 monitor_store\r\n   2459 paxos\r\n      ...                                                                                                    \r\n</pre>\r\n\r\nThere seems to be no limit in place for the number of logm messages stored, nor seems there be a garbage collection mechanism. Partially, the monstore was growing so fast, that we feared\r\nthat the server runs out of storage just by logm spam.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 53485,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2021-12-13T23:13:50Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "category_id",
+     "new_value": null,
+     "old_value": "3",
+     "property": "attr"
+    }
+   ],
+   "id": 207350,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2021-12-13T23:13:50Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  },
+  {
+   "created_on": "2021-12-14T12:25:21Z",
+   "details": [
+    {
+     "name": "fixed_version_id",
+     "new_value": null,
+     "old_value": "638",
+     "property": "attr"
+    }
+   ],
+   "id": 207396,
+   "notes": null,
+   "private_notes": false,
+   "updated_on": "2021-12-14T12:25:21Z",
+   "user": {
+    "id": 789,
+    "name": "Lo\u00efc Dachary"
+   }
+  },
+  {
+   "created_on": "2021-12-16T15:36:45Z",
+   "details": [],
+   "id": 207528,
+   "notes": "We just grew to wopping 80 gb metadata server. I'm out ideas here and don't know how to stop the growth.\r\nSomebody added some logging and no cleaning. The resync of a mon server takes hours now and I fear the worst.\r\n\r\nThis is our config:\r\n\r\n<pre>\r\n[global]\r\n         auth_client_required = cephx\r\n         auth_cluster_required = cephx\r\n         auth_service_required = cephx\r\n         fsid = d7c5c9c7-a227-4e33-ab43-3f4aa1eb0630\r\n         mon_allow_pool_delete = true\r\n         mon_host = 172.20.77.6 172.20.77.8 172.20.77.9 172.20.77.5 172.20.77.3\r\n         osd_journal_size = 5120\r\n         osd_pool_default_min_size = 2\r\n         osd_pool_default_pg_autoscale_mode = on\r\n         osd_pool_default_size = 3\r\n\r\n[client]\r\n         keyring = /etc/pve/priv/$cluster.$name.keyring\r\n\r\n[mds]\r\n         beacon_grace = 800\r\n         # debug_default = 10/10\r\n         keyring = /var/lib/ceph/mds/ceph-$id/keyring\r\n         mds_beacon_grace = 800\r\n\r\n[mon]\r\n         # debug_default = 10/10\r\n         keyring = /var/lib/ceph/mon/ceph-$id/keyring\r\n         ms_bind_msgr1 = true\r\n         ms_bind_msgr2 = true\r\n         # mon_compact_on_start = true\r\n\r\n[osd]\r\n         osd_max_backfills = 16\r\n         osd_recovery_max_active = 4\r\n\r\n[mds.server5]\r\n         host = server5\r\n         mds_standby_for_name = pve\r\n\r\n[mds.server6]\r\n         host = server6\r\n         mds_standby_for_name = pve\r\n\r\n[mds.server8]\r\n         host = server8\r\n         mds_standby_for_name = pve\r\n\r\n[mon.server3]\r\n         public_addr = 172.20.77.3\r\n\r\n[mon.server6]\r\n         public_addr = 172.20.77.6\r\n\r\n[mon.server8]\r\n         public_addr = 172.20.77.8\r\n\r\n</pre>",
+   "private_notes": false,
+   "updated_on": "2021-12-16T15:36:45Z",
+   "user": {
+    "id": 1394,
+    "name": "Daniel Poelzleithner"
+   }
+  },
+  {
+   "created_on": "2021-12-16T16:51:38Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": "6060",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 207539,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2021-12-16T16:51:38Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  },
+  {
+   "created_on": "2021-12-16T17:55:16Z",
+   "details": [],
+   "id": 207541,
+   "notes": "I changed the paxos debug level to 20 and fond this in mon store log:\r\n\r\n<pre>\r\n2021-12-16T18:35:07.814+0100 7fec66e79700 20 mon.server6@0(leader).paxosservice(logm 56666064..29067286) maybe_trim 56666064~29067236\r\n2021-12-16T18:35:07.814+0100 7fec66e79700 10 mon.server6@0(leader).paxosservice(logm 56666064..29067286) maybe_trim trim_to 29067236 < first_committed 56666064\r\n</pre>\r\n\r\n56666064 is the get_first_committed version of paxos service\r\n29067236 is calculated in LogMonitor.cc as:\r\n\r\n<pre>\r\n  unsigned max = g_conf()->mon_max_log_epochs;\r\n  version_t version = get_last_committed();\r\n  if (version > max)\r\n    return version - max;\r\n</pre>\r\n\r\nThis means that for some reason first_commited is now a lot larger then the last commit version on disc. This is why the old versions are not deleted.\r\n\r\nThis internal state corruption causes the monstore to grow indefinitly.\r\n",
+   "private_notes": false,
+   "updated_on": "2021-12-16T17:55:16Z",
+   "user": {
+    "id": 1394,
+    "name": "Daniel Poelzleithner"
+   }
+  },
+  {
+   "created_on": "2021-12-17T16:28:08Z",
+   "details": [],
+   "id": 207584,
+   "notes": "fix is in progress",
+   "private_notes": false,
+   "updated_on": "2021-12-17T16:28:08Z",
+   "user": {
+    "id": 1394,
+    "name": "Daniel Poelzleithner"
+   }
+  },
+  {
+   "created_on": "2022-05-17T21:17:15Z",
+   "details": [],
+   "id": 216365,
+   "notes": "We observed this several times on a customer side. each out of 3 mon store.db rapidly growing, had tons of logm keys and 1.4TB (!!!). We started restarting 200 osds and on some osd mon suddenly started to trim it's size from 1.4TB to 100MB. Therefore please fix this as soon as possible because we already faced this 4 times.",
+   "private_notes": false,
+   "updated_on": "2022-05-17T21:17:15Z",
+   "user": {
+    "id": 13420,
+    "name": "Peter Razumovsky"
+   }
+  },
+  {
+   "created_on": "2022-05-17T21:17:46Z",
+   "details": [],
+   "id": 216366,
+   "notes": "Sorry, forgot to add - we faced this issue on v15.2.13 and on v14.2.22 as well.",
+   "private_notes": false,
+   "updated_on": "2022-05-17T21:17:46Z",
+   "user": {
+    "id": 13420,
+    "name": "Peter Razumovsky"
+   }
+  },
+  {
+   "created_on": "2022-05-18T13:37:23Z",
+   "details": [],
+   "id": 216405,
+   "notes": "PR https://github.com/ceph/ceph/pull/44511",
+   "private_notes": false,
+   "updated_on": "2022-05-18T13:37:23Z",
+   "user": {
+    "id": 1394,
+    "name": "Daniel Poelzleithner"
+   }
+  },
+  {
+   "created_on": "2022-05-18T17:38:26Z",
+   "details": [
+    {
+     "name": "21",
+     "new_value": "44511",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 216421,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2022-05-18T17:38:26Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2022-05-18T19:37:38Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "13",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "assigned_to_id",
+     "new_value": null,
+     "old_value": "6060",
+     "property": "attr"
+    }
+   ],
+   "id": 216439,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2022-05-18T19:37:38Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 13,
+  "is_closed": false,
+  "name": "Fix Under Review"
+ },
+ "subject": "monstore: logm entries are not garbage collected",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2022-05-18T19:37:38Z"
+}

@@ -1,0 +1,118 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 864,
+  "name": "Dan van der Ster"
+ },
+ "closed_on": null,
+ "created_on": "2021-02-26T13:53:32Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "607"
+   ]
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "In a EC cluster with ~500 hdd osds, we suffered a drop in write performance from 30GiB/s down to 3GiB/s due to one sick drive:\r\n\r\n<pre>\r\n# ceph osd perf | sort -n -k3 | tail\r\n 78                  50                 50\r\n427                  50                 50\r\n 85                  52                 52\r\n227                  52                 52\r\n335                  53                 53\r\n252                  54                 54\r\n 30                  57                 57\r\n455                  59                 59\r\n186                  64                 64\r\n256                2306               2306\r\n</pre>\r\n\r\nMoments after stopping osd.256 the write performance returned to normal, 30GiB/s.\r\n\r\nWhile debugging this, ceph status was reporting plenty of slow requests on 10s-100s of OSDs, but there were no other warnings which might have narrowed in on osd.256 as having a problem. (E.g. the network ping maps were all OK apparently). We thought to check `osd perf` and voila we found the sick drive like that. (And btw, this hdd has a healthy SMART status -- so in this case we suspect that the high latency is due to a poor SATA connection).\r\n\r\nTo make it simpler to find this type of problem, should we raise a health warn when an OSD has commit_latency exceeding N times the mean, e.g. 10x ?",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 49505,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2022-07-20T23:49:03Z",
+   "details": [
+    {
+     "name": "tag_list",
+     "new_value": "low-hanging-fruit",
+     "old_value": "",
+     "property": "attr"
+    }
+   ],
+   "id": 220935,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2022-07-20T23:49:03Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "Warn about extremely anomalous commit_latencies",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 2,
+  "name": "Feature"
+ },
+ "updated_on": "2022-07-20T23:49:03Z"
+}

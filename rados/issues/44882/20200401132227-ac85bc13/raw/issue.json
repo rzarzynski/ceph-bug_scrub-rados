@@ -1,0 +1,112 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 3,
+  "name": "Sage Weil"
+ },
+ "closed_on": null,
+ "created_on": "2020-04-01T13:22:27Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "<pre>\r\n  <kind>Leak_DefinitelyLost</kind>\r\n  <xwhat>\r\n    <text>12,398 (24 direct, 12,374 indirect) bytes in 1 blocks are definitely lost in loss record 42 of 45</text>\r\n    <leakedbytes>12398</leakedbytes>\r\n    <leakedblocks>1</leakedblocks>\r\n  </xwhat>\r\n  <stack>\r\n    <frame>\r\n      <ip>0xA822556</ip>\r\n      <obj>/usr/libexec/valgrind/vgpreload_memcheck-amd64-linux.so</obj>\r\n      <fn>operator new(unsigned long)</fn>\r\n      <dir>/builddir/build/BUILD/valgrind-3.15.0/coregrind/m_replacemalloc</dir>\r\n      <file>vg_replace_malloc.c</file>\r\n      <line>344</line>\r\n    </frame>\r\n    <frame>\r\n      <ip>0xEF04C6</ip>\r\n      <obj>/usr/bin/ceph-osd</obj>\r\n      <fn>ceph::buffer::v15_2_0::ptr_node::cloner::operator()(ceph::buffer::v15_2_0::ptr_node const&amp;)</fn>\r\n      <dir>/usr/src/debug/ceph-16.0.0-274.gf8f057be76.el8.x86_64/src/common</dir>\r\n      <file>buffer.cc</file>\r\n      <line>2143</line>\r\n    </frame>\r\n    <frame>\r\n      <ip>0x105000E</ip>\r\n      <obj>/usr/bin/ceph-osd</obj>\r\n      <fn>clone_from</fn>\r\n      <dir>/usr/src/debug/ceph-16.0.0-274.gf8f057be76.el8.x86_64/src/include</dir>\r\n      <file>buffer.h</file>\r\n      <line>613</line>\r\n    </frame>\r\n    <frame>\r\n      <ip>0x105000E</ip>\r\n      <obj>/usr/bin/ceph-osd</obj>\r\n      <fn>operator=</fn>\r\n      <dir>/usr/src/debug/ceph-16.0.0-274.gf8f057be76.el8.x86_64/src/include</dir>\r\n      <file>buffer.h</file>\r\n      <line>972</line>\r\n    </frame>\r\n    <frame>\r\n      <ip>0x105000E</ip>\r\n      <obj>/usr/bin/ceph-osd</obj>\r\n      <fn>operator=</fn>\r\n      <dir>/usr/src/debug/ceph-16.0.0-274.gf8f057be76.el8.x86_64/src/include</dir>\r\n      <file>buffer.h</file>\r\n      <line>969</line>\r\n    </frame>\r\n    <frame>\r\n      <ip>0x105000E</ip>\r\n      <obj>/usr/bin/ceph-osd</obj>\r\n      <fn>operator=</fn>\r\n      <dir>/usr/src/debug/ceph-16.0.0-274.gf8f057be76.el8.x86_64/src/auth</dir>\r\n      <file>Auth.h</file>\r\n      <line>64</line>\r\n    </frame>\r\n    <frame>\r\n      <ip>0x105000E</ip>\r\n      <obj>/usr/bin/ceph-osd</obj>\r\n      <fn>CephxAuthorizeHandler::verify_authorizer(ceph::common::CephContext*, KeyStore const&amp;, ceph::buffer::v15_2_0::list const&amp;, unsigned long, ceph::buffer::v15_2_0::list*, EntityName*, unsigned long*, AuthCapsInfo*, CryptoKey*, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;*, std::unique_ptr&lt;AuthAuthorizerChallenge, std::default_delete&lt;AuthAuthorizerChallenge&gt; &gt;*)</fn>\r\n      <dir>/usr/src/debug/ceph-16.0.0-274.gf8f057be76.el8.x86_64/src/auth/cephx</dir>\r\n      <file>CephxAuthorizeHandler.cc</file>\r\n      <line>36</line>\r\n    </frame>\r\n    <frame>\r\n      <ip>0xF1D814</ip>\r\n      <obj>/usr/bin/ceph-osd</obj>\r\n      <fn>MonClient::handle_auth_request(Connection*, AuthConnectionMeta*, bool, unsigned int, ceph::buffer::v15_2_0::list const&amp;, ceph::buffer::v15_2_0::list*)</fn>\r\n      <dir>/usr/src/debug/ceph-16.0.0-274.gf8f057be76.el8.x86_64/src/mon</dir>\r\n      <file>MonClient.cc</file>\r\n      <line>1678</line>\r\n    </frame>\r\n    <frame>\r\n      <ip>0x10D0CFA</ip>\r\n      <obj>/usr/bin/ceph-osd</obj>\r\n      <fn>ProtocolV2::_handle_auth_request(ceph::buffer::v15_2_0::list&amp;, bool)</fn>\r\n      <dir>/usr/src/debug/ceph-16.0.0-274.gf8f057be76.el8.x86_64/src/msg/async</dir>\r\n      <file>ProtocolV2.cc</file>\r\n      <line>2217</line>\r\n    </frame>\r\n    <frame>\r\n      <ip>0x10D1945</ip>\r\n      <obj>/usr/bin/ceph-osd</obj>\r\n      <fn>ProtocolV2::handle_auth_request(ceph::buffer::v15_2_0::list&amp;)</fn>\r\n      <dir>/usr/src/debug/ceph-16.0.0-274.gf8f057be76.el8.x86_64/src/msg/async</dir>\r\n      <file>ProtocolV2.cc</file>\r\n</pre>\r\n/a/sage-2020-03-31_23:26:44-rados-wip-sage3-testing-2020-03-31-1656-distro-basic-smithi/4911315",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 44882,
+ "is_private": false,
+ "journals": [],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "osd: leaked buffer (alloc via CephxAuthorizeHandler::verify_authorizer)",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2020-04-01T13:22:27Z"
+}

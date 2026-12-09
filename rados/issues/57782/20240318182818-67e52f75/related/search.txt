@@ -1,0 +1,28 @@
+signature: function: Monitor::handle_command
+signature: function: PaxosService::dispatch
+signature: function: OSDMonitor::prepare_update
+signature: function: OSDMonitor::prepare_command
+signature: function: OSDMonitor::prepare_command_impl
+signature: function: OSDMonitor::prepare_new_pool
+signature: function: CrushTester::test_with_fork
+query: Monitor::handle_command
+found: 82655: Bug #82655 (Duplicate): ceph fs new with multiple options crashes monitor
+excerpt: 82655: I tried to use multiple options during fs creation as described here [0]: > The set option allows to set multiple options supported by fs set atomically with the creation of the file system. So I tried this command: <pre> ceph fs new test-cephfs test-cephfs-meta test-cephfs-data set allow_standby_re
+found: 82279: Bug #82279 (Fix Under Review): mon: a Debug-build monitor aborts formatting an older leader's command descriptions
+excerpt: 82279: <pre> During a rolling upgrade to main, a monitor built as Debug aborts when a client asks it for the command descriptions while the quorum leader still runs an earlier release. A peon formats its leader's command list (leader_mon_commands) and the active manager's. Since 8dfb7b10f9e (https://github
+found: 80550: Bug #80550 (Backporting): using 'set allow_standby_replay true' option withing 'ceph fs new' command caused monitor crash
+excerpt: 80550: Here is a backtrace: <pre> -1> 2026-09-15T19:05:44.162+0300 7f12656006c0 7 mon.a@0(leader).mds e6 prepare_update mon_command({"prefix": "fs new", "fs_name": "cephfs_ad", " metadata": "cephfs_metadata_ad", "data": "cephfs_data_hdd_ec_ad", "set": ["set", "max_mds", "2", "allow_standby_replay", "true"]
+found: 80008: Bug #80008 (New): MgrClient hang when thrashing mgr
+excerpt: 80008: A librados client's mon_command() call can hang forever (no error, no timeout) if the target mgr dies while the command is in flight. Under qa/suites/rados/mgrthrash's long_degraded + msgr-failures/mgr-delay combo (mgr killed every ~70-130s for a sustained 3-hour run), this reliably manifested as a 
+found: 71435: Bug #71435 (Resolved): Revert ceph PR 61624 "mon: Add nvmeof group/gateway name in "ceph -s""
+excerpt: 71435: This PR introduced a regression in "ceph status" command (for a particular case where all gateways of one of the NVMeoF gateway group is down but other groups are up, and the down group's service name string is longer than other working groups). Explanation of the bug: `maxlen` is calculated by loop
+found: 71259: Bug #71259 (Backporting): [MON]: monitor crashes with "assert_condition": "m < ranks.size()" when monitor remove is performed
+excerpt: 71259: h3. Scenario 1: Description of problem: Observing Mon daemon crash upon removal of mon daemon. ceph mon stat before removal : {"epoch":9,"min_mon_release_name":"reef","num_mons":5,"leader":"ceph-weekly-7xz713-mweuoc-node1-installer","quorum":[{"rank":0,"name":"ceph-weekly-7xz713-mweuoc-node1-install
+found: 66662: Bug #66662 (Fix Under Review): ceph-mon will crash when set crush weight to osd added to an empty host bucket
+excerpt: 66662: The ceph-mon crashed when we expand the cephfs cluster, the more infomation is shown below: Ceph version:14.2.22 The related command: <pre><code class="shell"> ceph-volume --cluster ceph lvm create --bluestore --data /dev/${disk_partition} </code></pre> The ceph-mon crashed after run: <pre><code cla
+found: 65883: Bug #65883 (Resolved): reef: mon: failed ceph_assert(m_paxos->is_plugged())
+excerpt: 65883: <pre> -3> 2024-05-09T04:49:33.044+0000 7f2620e00700 10 mon.a@0(leader).mds e1122 preprocess_query mon_command({"prefix": "fs swap", "fs1_name": "cephfs", "fs1_id": 148, "fs2_name": "testcephfs2", "fs2_id": 149, "swap_fscids": "yes", "yes_i_really_mean_it": true} v 0) v1 from client.? 172.21.15.28:0/
+found: 64127: Bug #64127 (Resolved): mds: passing multiple caps to "fs authorize" cmd causes MON to crash
+excerpt: 64127: The command @ceph fs authorize b client.air / rw root_squash /volumes rw@ fails, when it is run for a client that already contains caps for another FS. Adding caps for a FS to a client is fine. Adding caps for 2nd caps is also fine - <pre> $ ./bin/ceph fs volume create b $ ./bin/ceph fs authorize a 
+found: 64103: Bug #64103 (New): mon: ms_dispatch thread taking 100% CPU for ~2 minutes
+excerpt: 64103: h3. Issue During the start-up phase of a minimalistic vstart cluster (v18.2.1, 1 mon, 1 mgr, 3 memstore OSD) inside a container (Fedora 38, Docker CE 24.0.7, build afdd53b), upon receiving the `ceph osd pool create rbd...` ceph-mon's ms_distpach threads start consuming 100% during ~120 seconds. Afte

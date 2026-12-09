@@ -1,0 +1,504 @@
+{
+ "assigned_to": {
+  "id": 13065,
+  "name": "Laura Flores"
+ },
+ "attachments": [
+  {
+   "author": {
+    "id": 14279,
+    "name": "Kevin NGUETCHOUANG"
+   },
+   "content_type": "text/x-log",
+   "content_url": "https://tracker.ceph.com/attachments/download/6479/ceph-volume.log",
+   "created_on": "2023-05-08T20:07:44Z",
+   "description": "",
+   "filename": "ceph-volume.log",
+   "filesize": 58357,
+   "id": 6479
+  },
+  {
+   "author": {
+    "id": 14279,
+    "name": "Kevin NGUETCHOUANG"
+   },
+   "content_type": "text/x-log",
+   "content_url": "https://tracker.ceph.com/attachments/download/6480/ceph-client.ceph-exporter.node0-link-1.log",
+   "created_on": "2023-05-08T20:07:44Z",
+   "description": "",
+   "filename": "ceph-client.ceph-exporter.node0-link-1.log",
+   "filesize": 573375,
+   "id": 6480
+  },
+  {
+   "author": {
+    "id": 14279,
+    "name": "Kevin NGUETCHOUANG"
+   },
+   "content_type": null,
+   "content_url": "https://tracker.ceph.com/attachments/download/6481/om",
+   "created_on": "2023-05-08T20:27:00Z",
+   "description": "",
+   "filename": "om",
+   "filesize": 8288,
+   "id": 6481
+  }
+ ],
+ "author": {
+  "id": 14279,
+  "name": "Kevin NGUETCHOUANG"
+ },
+ "category": {
+  "id": 111,
+  "name": "Administration/Usability"
+ },
+ "closed_on": null,
+ "created_on": "2023-05-05T06:59:24Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Community (dev)"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "659",
+    "660",
+    "642"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "Hello,\r\nI created a ceph cluster using cephadm with ceph version reef 10 nodes, 3 mon nodes and 8 osd nodes. On top of that, I mount a cephfs and everything working well.\r\n\r\nMy problem is now, I tried to manage pg primaries using the pg_upmap_primary. This is where problems appeared. When i delete a file which has pgs subject to some pg_upmap_primary, the ceph filesystem created stucks, doing no other I/O operations.\r\nI sincerely don't know what happen.\r\nceph health detail indicated \"HEALTH_OK\" during the whole process.\r\nNo crash are reported during the whole process, no error log either\r\n\r\nI'm stuck on this for about 7 days and have no idea on how to fix this.\r\n\r\nThank you for reading me.\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "fixed_version": {
+  "id": 642,
+  "name": "v18.0.0"
+ },
+ "id": 59656,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2023-05-08T12:48:18Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "13",
+     "property": "attr"
+    },
+    {
+     "name": "category_id",
+     "new_value": "111",
+     "old_value": "94",
+     "property": "attr"
+    }
+   ],
+   "id": 236174,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2023-05-08T12:48:18Z",
+   "user": {
+    "id": 1441,
+    "name": "Venky Shankar"
+   }
+  },
+  {
+   "created_on": "2023-05-08T17:22:07Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": "13065",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 236210,
+   "notes": "This a fresh Reef's feature added in https://github.com/ceph/ceph/pull/49178.\r\nCCing Laura who was involved here.",
+   "private_notes": false,
+   "updated_on": "2023-05-08T17:22:07Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2023-05-08T18:57:13Z",
+   "details": [],
+   "id": 236229,
+   "notes": "Hello Kevin, thanks for reporting this issue.\r\n\r\nA few questions:\r\n1. What is the version of your cluster?\r\n2. In what way is your filesystem stuck? Can you provide some logs or log messages that point to the problem?\r\n3. If possible, can you attach a copy of your osdmap? You can do so by running `ceph osd getmap -o my_osdmap`.\r\n4. Did you apply the pg-upmap-primary command manually, or did you apply it using the output from the osdmaptool in read balance mode?\r\n\r\nAny more details you can provide about your problem would be helpful, including steps to reproduce.",
+   "private_notes": false,
+   "updated_on": "2023-05-08T18:57:13Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2023-05-08T19:28:54Z",
+   "details": [],
+   "id": 236232,
+   "notes": "Hello Laura thank for answering me.\r\n\r\n1. I'm using the reef version. (v18)\r\n2. this is where the problem begins, I don't have any logs, and after 360s, I got the ceph \"health_warn 1 MDSs report slow requests\",\r\n3. Ok I will do so, my cluster is upgrading for now.\r\n4. I used the output from the osdmaptool in read balance mode.\r\n\r\nI don't have any errors, and some very rare times, I got the error : \"Error EINVAL: osd.* is not acting set for pg <pgid>\".\r\nAnd the whole other time I don't have this, I don't have get any messages errors. The cluster just stuck in any I/O operations to the selected read-pool.\r\n\r\nWhat I tried was to reconstruct the map with the desired pg given by the osdmaptool's output and apply the new map with the new primary osd.",
+   "private_notes": false,
+   "updated_on": "2023-05-08T19:28:54Z",
+   "user": {
+    "id": 14279,
+    "name": "Kevin NGUETCHOUANG"
+   }
+  },
+  {
+   "created_on": "2023-05-08T19:36:00Z",
+   "details": [],
+   "id": 236233,
+   "notes": "Thanks Kevin, \"Error EINVAL: osd.* is not in acting set for pg <pgid\" helps, as it points me to the area of the code where the problem happens. If you have OSD logs from around the time of the failure, can you attach those too?",
+   "private_notes": false,
+   "updated_on": "2023-05-08T19:36:00Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2023-05-08T19:43:58Z",
+   "details": [],
+   "id": 236234,
+   "notes": "How can I get the OSD logs ?",
+   "private_notes": false,
+   "updated_on": "2023-05-08T19:43:58Z",
+   "user": {
+    "id": 14279,
+    "name": "Kevin NGUETCHOUANG"
+   }
+  },
+  {
+   "created_on": "2023-05-08T19:55:54Z",
+   "details": [],
+   "id": 236235,
+   "notes": "Kevin NGUETCHOUANG wrote:\r\n> How can I get the OSD logs ?\r\n\r\nAll ceph logs are available by default under \"/var/log/ceph/<your cluster id>\". If you saw an error message like \"Error EINVAL: osd.0 is not acting set for pg <pgid>\", it would then be helpful to send the log for osd.0.\r\n\r\nIf tracker complains that your log is too big to attach, you can attach a compressed version by:\r\n# Saving a copy (i.e. osd.0.copy)\r\n# gzip osd.0.copy\r\n\r\nThe compressed copy that you can attach would be named \"osd.0.copy.gz\".  ",
+   "private_notes": false,
+   "updated_on": "2023-05-08T19:55:54Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2023-05-08T19:59:39Z",
+   "details": [],
+   "id": 236237,
+   "notes": "Ok, for now I have no errors, I will send it when I will face the \"not acting set\" error again.\r\nCan you please look why I/Os stuck ? whild this behavior is the more recurrent one",
+   "private_notes": false,
+   "updated_on": "2023-05-08T19:59:39Z",
+   "user": {
+    "id": 14279,
+    "name": "Kevin NGUETCHOUANG"
+   }
+  },
+  {
+   "created_on": "2023-05-08T20:02:06Z",
+   "details": [],
+   "id": 236239,
+   "notes": "It's difficult to say without the logs. Even if there are no errors explicitly presenting themselves, something off about the behavior may be observable in the OSD logs.",
+   "private_notes": false,
+   "updated_on": "2023-05-08T20:02:06Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2023-05-08T20:08:12Z",
+   "details": [
+    {
+     "name": "6480",
+     "new_value": "ceph-client.ceph-exporter.node0-link-1.log",
+     "old_value": null,
+     "property": "attachment"
+    },
+    {
+     "name": "6479",
+     "new_value": "ceph-volume.log",
+     "old_value": null,
+     "property": "attachment"
+    }
+   ],
+   "id": 236240,
+   "notes": "This is the only logs I have, I really don't think they contain any valuable information,but may be I'm wrong",
+   "private_notes": false,
+   "updated_on": "2023-05-08T20:08:12Z",
+   "user": {
+    "id": 14279,
+    "name": "Kevin NGUETCHOUANG"
+   }
+  },
+  {
+   "created_on": "2023-05-08T20:19:20Z",
+   "details": [],
+   "id": 236242,
+   "notes": "Thanks Kevin. Your osdmap will also be helpful whenever you get a chance.\r\nI will need some time to evaluate what's happening here, but will update the tracker with updates.\r\n\r\nAlso, please update the tracker if you see any more error messages.",
+   "private_notes": false,
+   "updated_on": "2023-05-08T20:19:20Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2023-05-08T20:27:22Z",
+   "details": [
+    {
+     "name": "6481",
+     "new_value": "om",
+     "old_value": null,
+     "property": "attachment"
+    }
+   ],
+   "id": 236243,
+   "notes": "this is the map on which  I tried to apply the osdmaptool",
+   "private_notes": false,
+   "updated_on": "2023-05-08T20:27:22Z",
+   "user": {
+    "id": 14279,
+    "name": "Kevin NGUETCHOUANG"
+   }
+  },
+  {
+   "created_on": "2023-05-08T21:05:00Z",
+   "details": [],
+   "id": 236244,
+   "notes": "Thank you Kevin! I appreciate it.",
+   "private_notes": false,
+   "updated_on": "2023-05-08T21:05:00Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2023-05-10T20:54:06Z",
+   "details": [],
+   "id": 236387,
+   "notes": "Hi Kevin,\r\n\r\nI am working to reproduce this issue on my end, but I also have some tricks you can try to generate OSD and monitor logs on your end. My guess as to why you don't have OSD or monitor logs is that you don't have debug logging enabled.\r\n\r\nIf enabled indefinitely, debug logging can take up space over time. So, here's how you can enable debug logging temporarily, then revert back to your current settings.\r\n\r\nTo get your current debug_osd settings, you can run this command for each OSD. Record what the settings are for each OSD so you can change the setting back later, if you prefer:\r\n`ceph daemon osd.<osd id> config get debug_osd`\r\n\r\nTo get your current debug_mon settings, you can run this command for each monitor. Record what the settings are for each monitor so you can change the setting back later, if you prefer:\r\n`ceph daemon mon.<mon id> config get debug_mon`\r\n\r\nTo enable logging on each OSD, run:\r\n`ceph tell osd.* config set debug_osd 20`.\r\n\r\nTo enable logging on each monitor, run:\r\n`ceph tell mon.* config set debug_mon 20`\r\n\r\nDo this while you are experiencing symptoms of this bug. You can check that logs are generated by checking under /var/log/ceph/<your cluster id>.\r\n\r\nIf primary upmaps are the problem here, you may also want to try removing the upmaps with:\r\n`ceph osd rm-pg-upmap-primary <pgid>`.\r\n\r\nKeep the logs running and see if this improves your stuck filesystem.\r\n\r\nOnce you are satisfied with the logging, you can set the debug settings back to what they originally were with:\r\n`ceph tell osd.* config set debug_osd <the setting you recorded earlier>`\r\n`ceph tell mon.* config set debug_mon <the setting you recorded earlier>`\r\n\r\nLet me know if this helps, or if you have any questions!\r\n\r\n\r\n",
+   "private_notes": false,
+   "updated_on": "2023-05-10T20:54:06Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2023-05-16T19:10:27Z",
+   "details": [],
+   "id": 238435,
+   "notes": "Hello Flaura (my shortcut for Flores + Laura), I experienced another malfunction (or not ?) of the read balancer.\r\nBased on the source code, the desired repartition of primaries osd can depend on primary affinities of OSDs. So I tried to change the primary affinity of my OSDs, and I always have the same desired repartition independently of primary affinities I affected to my OSDs. The steps i reproduce:\r\n1- affect affinities to my 10 OSDs, with 2 of them having the  least primary affinity value\r\n2- then i run the osdmaptool with the read-pool parameter and then apply the output provided\r\n3- change the affinities in a such a way that OSDs with least primary affinity change\r\nBut when i rerun the osdmaptool, i received the message that there are no further optimisation, I thought the balancer will readapt distribution based on the new primary affinities values ?",
+   "private_notes": false,
+   "updated_on": "2023-05-16T19:10:27Z",
+   "user": {
+    "id": 14279,
+    "name": "Kevin NGUETCHOUANG"
+   }
+  },
+  {
+   "created_on": "2023-05-17T21:26:16Z",
+   "details": [],
+   "id": 238590,
+   "notes": "Hi Kevin,\r\n\r\nYes, the read balancer does take primary affinity into account.\r\n\r\nI will walk through an example on a vstart cluster, following the steps you provided to reproduce, to demonstrate how the read balancer readapts based on the new primary affinity values.\r\n\r\nFirst, I got a copy of my osdmap:\r\n<pre><code class=\"text\">\r\n$ ./bin/ceph osd getmap -o my_osdmap\r\ngot osdmap epoch 64\r\n</code></pre>\r\n\r\nThis is what it looks like:\r\n<pre><code class=\"text\">\r\n$ ./bin/osdmaptool my_osdmap --dump\r\n./bin/osdmaptool: osdmap file 'my_osdmap'\r\nepoch 64\r\nfsid 952981b4-1c33-4547-9394-4ba4908c1221\r\ncreated 2023-05-17T20:43:49.380078+0000\r\nmodified 2023-05-17T20:46:08.200080+0000\r\nflags sortbitwise,recovery_deletes,purged_snapdirs,pglog_hardlimit\r\ncrush_version 7\r\nfull_ratio 0.99\r\nbackfillfull_ratio 0.99\r\nnearfull_ratio 0.99\r\nrequire_min_compat_client luminous\r\nmin_compat_client jewel\r\nrequire_osd_release reef\r\nstretch_mode_enabled false\r\n\r\npool 1 '.mgr' replicated size 3 min_size 1 crush_rule 0 object_hash rjenkins pg_num 1 pgp_num 1 autoscale_mode on last_change 17 flags hashpspool stripe_width 0 pg_num_max 32 pg_num_min 1 application mgr read_balance_score 3.00\r\npool 2 'cephfs.a.meta' replicated size 3 min_size 1 crush_rule 0 object_hash rjenkins pg_num 16 pgp_num 15 pgp_num_target 16 autoscale_mode on last_change 64 lfor 0/0/32 flags hashpspool stripe_width 0 pg_autoscale_bias 4 pg_num_min 16 recovery_priority 5 application cephfs read_balance_score 1.69\r\npool 3 'cephfs.a.data' replicated size 3 min_size 1 crush_rule 0 object_hash rjenkins pg_num 32 pgp_num 32 autoscale_mode on last_change 38 lfor 0/0/32 flags hashpspool stripe_width 0 application cephfs read_balance_score 1.13\r\npool 4 '.rgw.root' replicated size 3 min_size 1 crush_rule 0 object_hash rjenkins pg_num 32 pgp_num 32 autoscale_mode on last_change 38 lfor 0/0/34 flags hashpspool stripe_width 0 application rgw read_balance_score 1.13\r\npool 5 'default.rgw.log' replicated size 3 min_size 1 crush_rule 0 object_hash rjenkins pg_num 32 pgp_num 15 pgp_num_target 32 autoscale_mode on last_change 64 lfor 0/0/34 flags hashpspool stripe_width 0 application rgw read_balance_score 1.31\r\npool 6 'default.rgw.control' replicated size 3 min_size 1 crush_rule 0 object_hash rjenkins pg_num 32 pgp_num 32 autoscale_mode on last_change 38 lfor 0/0/36 flags hashpspool stripe_width 0 application rgw read_balance_score 1.22\r\npool 7 'default.rgw.meta' replicated size 3 min_size 1 crush_rule 0 object_hash rjenkins pg_num 32 pgp_num 32 autoscale_mode on last_change 38 lfor 0/0/36 flags hashpspool stripe_width 0 pg_autoscale_bias 4 application rgw read_balance_score 1.13\r\n\r\nmax_osd 3\r\nosd.0 up   in  weight 1 up_from 6 up_thru 58 down_at 0 last_clean_interval [0,0) [v2:172.21.5.151:6802/1108676481,v1:172.21.5.151:6803/1108676481] [v2:172.21.5.151:6804/1108676481,v1:172.21.5.151:6805/1108676481] exists,up d6ad325d-f532-4e4c-9d73-cef76dc7d700\r\nosd.1 up   in  weight 1 up_from 10 up_thru 62 down_at 0 last_clean_interval [0,0) [v2:172.21.5.151:6810/4078894860,v1:172.21.5.151:6811/4078894860] [v2:172.21.5.151:6812/4078894860,v1:172.21.5.151:6813/4078894860] exists,up 28f84961-9442-455b-8dec-01d619938d72\r\nosd.2 up   in  weight 1 up_from 14 up_thru 62 down_at 0 last_clean_interval [0,0) [v2:172.21.5.151:6818/3858490727,v1:172.21.5.151:6819/3858490727] [v2:172.21.5.151:6820/3858490727,v1:172.21.5.151:6821/3858490727] exists,up 7a4a8af3-30c3-4358-b695-23a707ba4f5c\r\n</code></pre>\r\n\r\nNext, I'll change the primary affinity on osd.0 to 0 so no primaries will be assigned to it:\r\n<pre><code class=\"text\">\r\n$ ./bin/ceph osd primary-affinity osd.0 0\r\nset osd.0 primary-affinity to 0 (802)\r\n\r\n$ ./bin/ceph osd getmap -o my_osdmap\r\ngot osdmap epoch 97\r\n\r\n$ ./bin/osdmaptool my_osdmap --dump\r\n./bin/osdmaptool: osdmap file 'my_osdmap'\r\nepoch 97\r\nfsid 952981b4-1c33-4547-9394-4ba4908c1221\r\ncreated 2023-05-17T20:43:49.380078+0000\r\nmodified 2023-05-17T20:48:33.353125+0000\r\nflags sortbitwise,recovery_deletes,purged_snapdirs,pglog_hardlimit\r\ncrush_version 7\r\nfull_ratio 0.99\r\nbackfillfull_ratio 0.99\r\nnearfull_ratio 0.99\r\nrequire_min_compat_client luminous\r\nmin_compat_client jewel\r\nrequire_osd_release reef\r\nstretch_mode_enabled false\r\n\r\npool 1 '.mgr' replicated size 3 min_size 1 crush_rule 0 object_hash rjenkins pg_num 1 pgp_num 1 autoscale_mode on last_change 17 flags hashpspool stripe_width 0 pg_num_max 32 pg_num_min 1 application mgr read_balance_score 2.00\r\npool 2 'cephfs.a.meta' replicated size 3 min_size 1 crush_rule 0 object_hash rjenkins pg_num 16 pgp_num 16 autoscale_mode on last_change 66 lfor 0/0/32 flags hashpspool stripe_width 0 pg_autoscale_bias 4 pg_num_min 16 recovery_priority 5 application cephfs read_balance_score 1.25\r\npool 3 'cephfs.a.data' replicated size 3 min_size 1 crush_rule 0 object_hash rjenkins pg_num 32 pgp_num 32 autoscale_mode on last_change 38 lfor 0/0/32 flags hashpspool stripe_width 0 application cephfs read_balance_score 1.25\r\npool 4 '.rgw.root' replicated size 3 min_size 1 crush_rule 0 object_hash rjenkins pg_num 32 pgp_num 32 autoscale_mode on last_change 38 lfor 0/0/34 flags hashpspool stripe_width 0 application rgw read_balance_score 1.25\r\npool 5 'default.rgw.log' replicated size 3 min_size 1 crush_rule 0 object_hash rjenkins pg_num 32 pgp_num 32 autoscale_mode on last_change 94 lfor 0/0/34 flags hashpspool stripe_width 0 application rgw read_balance_score 1.00\r\npool 6 'default.rgw.control' replicated size 3 min_size 1 crush_rule 0 object_hash rjenkins pg_num 32 pgp_num 32 autoscale_mode on last_change 38 lfor 0/0/36 flags hashpspool stripe_width 0 application rgw read_balance_score 1.19\r\npool 7 'default.rgw.meta' replicated size 3 min_size 1 crush_rule 0 object_hash rjenkins pg_num 32 pgp_num 32 autoscale_mode on last_change 38 lfor 0/0/36 flags hashpspool stripe_width 0 pg_autoscale_bias 4 application rgw read_balance_score 1.06\r\n\r\nmax_osd 3\r\nosd.0 up   in  weight 1 primary_affinity 0 up_from 6 up_thru 92 down_at 0 last_clean_interval [0,0) [v2:172.21.5.151:6802/1108676481,v1:172.21.5.151:6803/1108676481] [v2:172.21.5.151:6804/1108676481,v1:172.21.5.151:6805/1108676481] exists,up d6ad325d-f532-4e4c-9d73-cef76dc7d700\r\nosd.1 up   in  weight 1 up_from 10 up_thru 96 down_at 0 last_clean_interval [0,0) [v2:172.21.5.151:6810/4078894860,v1:172.21.5.151:6811/4078894860] [v2:172.21.5.151:6812/4078894860,v1:172.21.5.151:6813/4078894860] exists,up 28f84961-9442-455b-8dec-01d619938d72\r\nosd.2 up   in  weight 1 up_from 14 up_thru 96 down_at 0 last_clean_interval [0,0) [v2:172.21.5.151:6818/3858490727,v1:172.21.5.151:6819/3858490727] [v2:172.21.5.151:6820/3858490727,v1:172.21.5.151:6821/3858490727] exists,up 7a4a8af3-30c3-4358-b695-23a707ba4f5c\r\n</code></pre>\r\n\r\nLet's try and improve the read_balance_score of \"cephfs.a.data\" since it has one of the highest scores. (the .mgr pool is high as well, but it only has 1 pg, and we cannot improve it any further).\r\n\r\nFirst I ran the upmap balancer to make sure that we have balanced capacity (this helps set up the read balancer to calculate the optimal distribution):\r\n<pre><code class=\"text\">\r\n$ ./bin/osdmaptool my_osdmap --upmap upmap.out\r\n./bin/osdmaptool: osdmap file 'my_osdmap'\r\nwriting upmap command output to: upmap.out\r\nchecking for upmap cleanups\r\nupmap, max-count 10, max deviation 5\r\npools default.rgw.meta .mgr default.rgw.control cephfs.a.meta .rgw.root cephfs.a.data default.rgw.log \r\nprepared 0/10 changes\r\nUnable to find further optimization, or distribution is already perfect\r\n</code></pre>\r\n\r\nThen, I ran the read balancer on cephfs.a.data:\r\n<pre><code class=\"text\">\r\n$ ./bin/osdmaptool my_osdmap --read read.out --vstart --read-pool cephfs.a.data\r\n./bin/osdmaptool: osdmap file 'my_osdmap'\r\nwriting upmap command output to: read.out\r\n \r\n---------- BEFORE ------------ \r\n osd.1 | primary affinity: 1 | number of prims: 20\r\n osd.2 | primary affinity: 1 | number of prims: 12\r\n \r\nread_balance_score of 'cephfs.a.data': 1.25\r\n\r\n\r\n---------- AFTER ------------ \r\n osd.1 | primary affinity: 1 | number of prims: 16\r\n osd.2 | primary affinity: 1 | number of prims: 16\r\n \r\nread_balance_score of 'cephfs.a.data': 1\r\n\r\n\r\nnum changes: 4\r\n</code></pre>\r\n\r\nApplied the changes:\r\n<pre><code class=\"text\">\r\n$ source read.out\r\nchange primary for pg 3.0 to osd.2\r\nchange primary for pg 3.2 to osd.2\r\nchange primary for pg 3.4 to osd.2\r\nchange primary for pg 3.6 to osd.2\r\n</code></pre>\r\n\r\nNow we'll get a new copy of the osdmap and check how the scores have changed (you can also check the scores with `ceph osd pool ls detail` instead of checking the osdmap every time like I have done):\r\n<pre><code class=\"text\">\r\n$ ./bin/ceph osd getmap -o my_osdmap\r\ngot osdmap epoch 103\r\n\r\n$ ./bin/osdmaptool my_osdmap --dump\r\n./bin/osdmaptool: osdmap file 'my_osdmap'\r\nepoch 103\r\nfsid 952981b4-1c33-4547-9394-4ba4908c1221\r\ncreated 2023-05-17T20:43:49.380078+0000\r\nmodified 2023-05-17T20:57:16.411414+0000\r\nflags sortbitwise,recovery_deletes,purged_snapdirs,pglog_hardlimit\r\ncrush_version 7\r\nfull_ratio 0.99\r\nbackfillfull_ratio 0.99\r\nnearfull_ratio 0.99\r\nrequire_min_compat_client reef\r\nmin_compat_client luminous\r\nrequire_osd_release reef\r\nstretch_mode_enabled false\r\n\r\npool 1 '.mgr' replicated size 3 min_size 1 crush_rule 0 object_hash rjenkins pg_num 1 pgp_num 1 autoscale_mode on last_change 17 flags hashpspool stripe_width 0 pg_num_max 32 pg_num_min 1 application mgr read_balance_score 2.00\r\npool 2 'cephfs.a.meta' replicated size 3 min_size 1 crush_rule 0 object_hash rjenkins pg_num 16 pgp_num 16 autoscale_mode on last_change 66 lfor 0/0/32 flags hashpspool stripe_width 0 pg_autoscale_bias 4 pg_num_min 16 recovery_priority 5 application cephfs read_balance_score 1.25\r\npool 3 'cephfs.a.data' replicated size 3 min_size 1 crush_rule 0 object_hash rjenkins pg_num 32 pgp_num 32 autoscale_mode on last_change 38 lfor 0/0/32 flags hashpspool stripe_width 0 application cephfs read_balance_score 1.00\r\npool 4 '.rgw.root' replicated size 3 min_size 1 crush_rule 0 object_hash rjenkins pg_num 32 pgp_num 32 autoscale_mode on last_change 38 lfor 0/0/34 flags hashpspool stripe_width 0 application rgw read_balance_score 1.25\r\npool 5 'default.rgw.log' replicated size 3 min_size 1 crush_rule 0 object_hash rjenkins pg_num 32 pgp_num 32 autoscale_mode on last_change 94 lfor 0/0/34 flags hashpspool stripe_width 0 application rgw read_balance_score 1.00\r\npool 6 'default.rgw.control' replicated size 3 min_size 1 crush_rule 0 object_hash rjenkins pg_num 32 pgp_num 32 autoscale_mode on last_change 38 lfor 0/0/36 flags hashpspool stripe_width 0 application rgw read_balance_score 1.19\r\npool 7 'default.rgw.meta' replicated size 3 min_size 1 crush_rule 0 object_hash rjenkins pg_num 32 pgp_num 32 autoscale_mode on last_change 38 lfor 0/0/36 flags hashpspool stripe_width 0 pg_autoscale_bias 4 application rgw read_balance_score 1.06\r\n\r\nmax_osd 3\r\nosd.0 up   in  weight 1 primary_affinity 0 up_from 6 up_thru 92 down_at 0 last_clean_interval [0,0) [v2:172.21.5.151:6802/1108676481,v1:172.21.5.151:6803/1108676481] [v2:172.21.5.151:6804/1108676481,v1:172.21.5.151:6805/1108676481] exists,up d6ad325d-f532-4e4c-9d73-cef76dc7d700\r\nosd.1 up   in  weight 1 up_from 10 up_thru 96 down_at 0 last_clean_interval [0,0) [v2:172.21.5.151:6810/4078894860,v1:172.21.5.151:6811/4078894860] [v2:172.21.5.151:6812/4078894860,v1:172.21.5.151:6813/4078894860] exists,up 28f84961-9442-455b-8dec-01d619938d72\r\nosd.2 up   in  weight 1 up_from 14 up_thru 102 down_at 0 last_clean_interval [0,0) [v2:172.21.5.151:6818/3858490727,v1:172.21.5.151:6819/3858490727] [v2:172.21.5.151:6820/3858490727,v1:172.21.5.151:6821/3858490727] exists,up 7a4a8af3-30c3-4358-b695-23a707ba4f5c\r\n\r\npg_upmap_primary 3.0 2\r\npg_upmap_primary 3.2 2\r\npg_upmap_primary 3.4 2\r\npg_upmap_primary 3.6 2\r\n</code></pre>\r\n\r\nNow, I'll change the primary affinity for osd.0 from 0 to 0.5:\r\n<pre><code class=\"text\">\r\n$ ./bin/ceph osd primary-affinity osd.0 0.5\r\nset osd.0 primary-affinity to 0.5 (8327682)\r\n\r\n$ ./bin/ceph osd getmap -o my_osdmap\r\ngot osdmap epoch 105\r\n\r\n$ ./bin/osdmaptool my_osdmap --dump\r\n./bin/osdmaptool: osdmap file 'my_osdmap'\r\nepoch 105\r\nfsid 952981b4-1c33-4547-9394-4ba4908c1221\r\ncreated 2023-05-17T20:43:49.380078+0000\r\nmodified 2023-05-17T21:00:51.851517+0000\r\nflags sortbitwise,recovery_deletes,purged_snapdirs,pglog_hardlimit\r\ncrush_version 7\r\nfull_ratio 0.99\r\nbackfillfull_ratio 0.99\r\nnearfull_ratio 0.99\r\nrequire_min_compat_client reef\r\nmin_compat_client luminous\r\nrequire_osd_release reef\r\nstretch_mode_enabled false\r\n\r\npool 1 '.mgr' replicated size 3 min_size 1 crush_rule 0 object_hash rjenkins pg_num 1 pgp_num 1 autoscale_mode on last_change 17 flags hashpspool stripe_width 0 pg_num_max 32 pg_num_min 1 application mgr read_balance_score 3.00\r\npool 2 'cephfs.a.meta' replicated size 3 min_size 1 crush_rule 0 object_hash rjenkins pg_num 16 pgp_num 16 autoscale_mode on last_change 66 lfor 0/0/32 flags hashpspool stripe_width 0 pg_autoscale_bias 4 pg_num_min 16 recovery_priority 5 application cephfs read_balance_score 1.50\r\npool 3 'cephfs.a.data' replicated size 3 min_size 1 crush_rule 0 object_hash rjenkins pg_num 32 pgp_num 32 autoscale_mode on last_change 38 lfor 0/0/32 flags hashpspool stripe_width 0 application cephfs read_balance_score 1.31\r\npool 4 '.rgw.root' replicated size 3 min_size 1 crush_rule 0 object_hash rjenkins pg_num 32 pgp_num 32 autoscale_mode on last_change 38 lfor 0/0/34 flags hashpspool stripe_width 0 application rgw read_balance_score 1.31\r\npool 5 'default.rgw.log' replicated size 3 min_size 1 crush_rule 0 object_hash rjenkins pg_num 32 pgp_num 32 autoscale_mode on last_change 94 lfor 0/0/34 flags hashpspool stripe_width 0 application rgw read_balance_score 1.41\r\npool 6 'default.rgw.control' replicated size 3 min_size 1 crush_rule 0 object_hash rjenkins pg_num 32 pgp_num 32 autoscale_mode on last_change 38 lfor 0/0/36 flags hashpspool stripe_width 0 application rgw read_balance_score 1.50\r\npool 7 'default.rgw.meta' replicated size 3 min_size 1 crush_rule 0 object_hash rjenkins pg_num 32 pgp_num 32 autoscale_mode on last_change 38 lfor 0/0/36 flags hashpspool stripe_width 0 pg_autoscale_bias 4 application rgw read_balance_score 1.41\r\n\r\nmax_osd 3\r\nosd.0 up   in  weight 1 primary_affinity 0.5 up_from 6 up_thru 104 down_at 0 last_clean_interval [0,0) [v2:172.21.5.151:6802/1108676481,v1:172.21.5.151:6803/1108676481] [v2:172.21.5.151:6804/1108676481,v1:172.21.5.151:6805/1108676481] exists,up d6ad325d-f532-4e4c-9d73-cef76dc7d700\r\nosd.1 up   in  weight 1 up_from 10 up_thru 96 down_at 0 last_clean_interval [0,0) [v2:172.21.5.151:6810/4078894860,v1:172.21.5.151:6811/4078894860] [v2:172.21.5.151:6812/4078894860,v1:172.21.5.151:6813/4078894860] exists,up 28f84961-9442-455b-8dec-01d619938d72\r\nosd.2 up   in  weight 1 up_from 14 up_thru 102 down_at 0 last_clean_interval [0,0) [v2:172.21.5.151:6818/3858490727,v1:172.21.5.151:6819/3858490727] [v2:172.21.5.151:6820/3858490727,v1:172.21.5.151:6821/3858490727] exists,up 7a4a8af3-30c3-4358-b695-23a707ba4f5c\r\n\r\npg_upmap_primary 3.0 2\r\npg_upmap_primary 3.2 2\r\npg_upmap_primary 3.4 2\r\npg_upmap_primary 3.6 2\r\n</code></pre>\r\n\r\nThe score for cephfs.a.data has gone up now that we changed primary affinity, so we'll rerun the read balancer to improve distribution again.\r\n\r\nFirst, I'll balance capacity:\r\n<pre><code class=\"text\">\r\n$ ./bin/osdmaptool my_osdmap --upmap upmap.out\r\n./bin/osdmaptool: osdmap file 'my_osdmap'\r\nwriting upmap command output to: upmap.out\r\nchecking for upmap cleanups\r\nupmap, max-count 10, max deviation 5\r\npools default.rgw.meta default.rgw.control .rgw.root cephfs.a.data cephfs.a.meta default.rgw.log .mgr \r\nprepared 0/10 changes\r\nUnable to find further optimization, or distribution is already perfect\r\n</code></pre>\r\n\r\nCapacity is good, so I'll run the read balancer:\r\n<pre><code class=\"text\">\r\n$ ./bin/osdmaptool my_osdmap --read read.out --vstart --read-pool cephfs.a.data\r\n./bin/osdmaptool: osdmap file 'my_osdmap'\r\nwriting upmap command output to: read.out\r\n Unable to find further optimization, or distribution is already perfect\r\n</code></pre>\r\n\r\nThe read balancer says it's optimized despite the score changing when we tweaked primary affinity. I designed the read balancer so if the read_balance_score doesn't improve after it tries to optimize, it prints a message saying it can't help any further. However, if you want to check further details on why it couldn't optimize, you can run the command with \"debug_osd=10\" (or \"debug_osd=30\" for the most logging):\r\n<pre><code class=\"text\">\r\n$ ./bin/osdmaptool my_osdmap --read read.out --vstart --read-pool cephfs.a.data --debug_osd=10\r\n./bin/osdmaptool: osdmap file 'my_osdmap'\r\nwriting upmap command output to: read.out\r\n2023-05-17T21:18:12.090+0000 7ffbb6c30100 10 calc_read_balance_score pool cephfs.a.data wl_score: 1.31\r\n2023-05-17T21:18:12.090+0000 7ffbb6c30100 10 balance_primaries desired distribution for osd.0 6.4\r\n2023-05-17T21:18:12.090+0000 7ffbb6c30100 10 balance_primaries desired distribution for osd.1 12.8\r\n2023-05-17T21:18:12.090+0000 7ffbb6c30100 10 balance_primaries desired distribution for osd.2 12.8\r\n2023-05-17T21:18:12.091+0000 7ffbb6c30100 10 calc_read_balance_score pool cephfs.a.data wl_score: 1.31\r\n2023-05-17T21:18:12.091+0000 7ffbb6c30100 10 calc_read_balance_score pool cephfs.a.data wl_score: 1.31\r\n2023-05-17T21:18:12.091+0000 7ffbb6c30100 10 balance_primaries num_changes 0\r\n2023-05-17T21:18:12.092+0000 7ffbb6c30100 10 calc_read_balance_score pool cephfs.a.data wl_score: 1.31\r\n</code></pre>\r\nThis tells us that the read balancer tried moving pgs around, but ultimately, the score was not able to improve from 1.31. The read balancer only provides commands to optimize if the read_balance_score improves.\r\n\r\nIf we bump osd.0's primary affinity to 1, we see the read balancer was able to optimize since osd.0 can take more pgs:\r\n<pre><code class=\"text\">\r\n$ ./bin/ceph osd primary-affinity osd.0 1\r\nset osd.0 primary-affinity to 1 (8655362)\r\n\r\n$ ./bin/ceph osd getmap -o my_osdmap\r\ngot osdmap epoch 107\r\n\r\n$ ./bin/osdmaptool my_osdmap --dump\r\n./bin/osdmaptool: osdmap file 'my_osdmap'\r\nepoch 107\r\nfsid 952981b4-1c33-4547-9394-4ba4908c1221\r\ncreated 2023-05-17T20:43:49.380078+0000\r\nmodified 2023-05-17T21:21:12.747977+0000\r\nflags sortbitwise,recovery_deletes,purged_snapdirs,pglog_hardlimit\r\ncrush_version 7\r\nfull_ratio 0.99\r\nbackfillfull_ratio 0.99\r\nnearfull_ratio 0.99\r\nrequire_min_compat_client reef\r\nmin_compat_client luminous\r\nrequire_osd_release reef\r\nstretch_mode_enabled false\r\n\r\npool 1 '.mgr' replicated size 3 min_size 1 crush_rule 0 object_hash rjenkins pg_num 1 pgp_num 1 autoscale_mode on last_change 17 flags hashpspool stripe_width 0 pg_num_max 32 pg_num_min 1 application mgr read_balance_score 3.00\r\npool 2 'cephfs.a.meta' replicated size 3 min_size 1 crush_rule 0 object_hash rjenkins pg_num 16 pgp_num 16 autoscale_mode on last_change 66 lfor 0/0/32 flags hashpspool stripe_width 0 pg_autoscale_bias 4 pg_num_min 16 recovery_priority 5 application cephfs read_balance_score 1.50\r\npool 3 'cephfs.a.data' replicated size 3 min_size 1 crush_rule 0 object_hash rjenkins pg_num 32 pgp_num 32 autoscale_mode on last_change 38 lfor 0/0/32 flags hashpspool stripe_width 0 application cephfs read_balance_score 1.22\r\npool 4 '.rgw.root' replicated size 3 min_size 1 crush_rule 0 object_hash rjenkins pg_num 32 pgp_num 32 autoscale_mode on last_change 38 lfor 0/0/34 flags hashpspool stripe_width 0 application rgw read_balance_score 1.13\r\npool 5 'default.rgw.log' replicated size 3 min_size 1 crush_rule 0 object_hash rjenkins pg_num 32 pgp_num 32 autoscale_mode on last_change 94 lfor 0/0/34 flags hashpspool stripe_width 0 application rgw read_balance_score 1.13\r\npool 6 'default.rgw.control' replicated size 3 min_size 1 crush_rule 0 object_hash rjenkins pg_num 32 pgp_num 32 autoscale_mode on last_change 38 lfor 0/0/36 flags hashpspool stripe_width 0 application rgw read_balance_score 1.22\r\npool 7 'default.rgw.meta' replicated size 3 min_size 1 crush_rule 0 object_hash rjenkins pg_num 32 pgp_num 32 autoscale_mode on last_change 38 lfor 0/0/36 flags hashpspool stripe_width 0 pg_autoscale_bias 4 application rgw read_balance_score 1.13\r\n\r\nmax_osd 3\r\nosd.0 up   in  weight 1 up_from 6 up_thru 106 down_at 0 last_clean_interval [0,0) [v2:172.21.5.151:6802/1108676481,v1:172.21.5.151:6803/1108676481] [v2:172.21.5.151:6804/1108676481,v1:172.21.5.151:6805/1108676481] exists,up d6ad325d-f532-4e4c-9d73-cef76dc7d700\r\nosd.1 up   in  weight 1 up_from 10 up_thru 96 down_at 0 last_clean_interval [0,0) [v2:172.21.5.151:6810/4078894860,v1:172.21.5.151:6811/4078894860] [v2:172.21.5.151:6812/4078894860,v1:172.21.5.151:6813/4078894860] exists,up 28f84961-9442-455b-8dec-01d619938d72\r\nosd.2 up   in  weight 1 up_from 14 up_thru 102 down_at 0 last_clean_interval [0,0) [v2:172.21.5.151:6818/3858490727,v1:172.21.5.151:6819/3858490727] [v2:172.21.5.151:6820/3858490727,v1:172.21.5.151:6821/3858490727] exists,up 7a4a8af3-30c3-4358-b695-23a707ba4f5c\r\n\r\npg_upmap_primary 3.0 2\r\npg_upmap_primary 3.2 2\r\npg_upmap_primary 3.4 2\r\npg_upmap_primary 3.6 2\r\n\r\n$ ./bin/osdmaptool my_osdmap --upmap upmap.out\r\n./bin/osdmaptool: osdmap file 'my_osdmap'\r\nwriting upmap command output to: upmap.out\r\nchecking for upmap cleanups\r\nupmap, max-count 10, max deviation 5\r\npools .rgw.root cephfs.a.meta default.rgw.control .mgr default.rgw.meta default.rgw.log cephfs.a.data \r\nprepared 0/10 changes\r\nUnable to find further optimization, or distribution is already perfect\r\n\r\n$ ./bin/osdmaptool my_osdmap --read read.out --vstart --read-pool cephfs.a.data\r\n./bin/osdmaptool: osdmap file 'my_osdmap'\r\nwriting upmap command output to: read.out\r\n \r\n---------- BEFORE ------------ \r\n osd.0 | primary affinity: 1 | number of prims: 11\r\n osd.1 | primary affinity: 1 | number of prims: 8\r\n osd.2 | primary affinity: 1 | number of prims: 13\r\n \r\nread_balance_score of 'cephfs.a.data': 1.22\r\n\r\n\r\n---------- AFTER ------------ \r\n osd.0 | primary affinity: 1 | number of prims: 11\r\n osd.1 | primary affinity: 1 | number of prims: 10\r\n osd.2 | primary affinity: 1 | number of prims: 11\r\n \r\nread_balance_score of 'cephfs.a.data': 1.03\r\n\r\n\r\nnum changes: 3\r\n</code></pre>\r\n\r\nRunning it with debug_osd=10 shows how the score improves in the logging:\r\n<pre><code class=\"text\">\r\n2023-05-17T21:24:51.661+0000 7fbf81ea2100 10 calc_read_balance_score pool cephfs.a.data wl_score: 1.22\r\n2023-05-17T21:24:51.662+0000 7fbf81ea2100 10 balance_primaries desired distribution for osd.0 10.6667\r\n2023-05-17T21:24:51.662+0000 7fbf81ea2100 10 balance_primaries desired distribution for osd.1 10.6667\r\n2023-05-17T21:24:51.662+0000 7fbf81ea2100 10 balance_primaries desired distribution for osd.2 10.6667\r\n2023-05-17T21:24:51.662+0000 7fbf81ea2100 10 calc_read_balance_score pool cephfs.a.data wl_score: 1.22\r\n2023-05-17T21:24:51.663+0000 7fbf81ea2100 10 calc_read_balance_score pool cephfs.a.data wl_score: 1.03\r\n2023-05-17T21:24:51.663+0000 7fbf81ea2100 10 balance_primaries num_changes 3\r\n2023-05-17T21:24:51.663+0000 7fbf81ea2100 10 calc_read_balance_score pool cephfs.a.data wl_score: 1.03\r\n</code></pre>\r\n\r\nUltimately, my guess is that with the configuration you tried, the read balancer tried to move pgs around, but ultimately couldn't improve the read_balance_score for the pool you chose. Feel free to paste any of your output like I have done so we can analyze your use case specifically.",
+   "private_notes": false,
+   "updated_on": "2023-05-17T21:26:16Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2023-05-17T22:55:19Z",
+   "details": [],
+   "id": 238594,
+   "notes": "Hello Flaura, thanks for your answer.\r\n\r\nIndeed your example explains a lot of things, i will try to understand more my own outputs with the debug mode and next time i will get into you with my output if i don't understand it.",
+   "private_notes": false,
+   "updated_on": "2023-05-17T22:55:19Z",
+   "user": {
+    "id": 14279,
+    "name": "Kevin NGUETCHOUANG"
+   }
+  },
+  {
+   "created_on": "2023-05-25T18:24:23Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "11",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 239561,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2023-05-25T18:24:23Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2023-07-27T13:54:38Z",
+   "details": [],
+   "id": 243092,
+   "notes": "Can i have also have the logs enabled (from dout function) for primarylogpg if i set debug_osd to 10 ?",
+   "private_notes": false,
+   "updated_on": "2023-07-27T13:54:38Z",
+   "user": {
+    "id": 14279,
+    "name": "Kevin NGUETCHOUANG"
+   }
+  },
+  {
+   "created_on": "2023-07-27T14:31:26Z",
+   "details": [],
+   "id": 243094,
+   "notes": "Hi Kevin, you can use debug_osd=10 to see high level information, and debug_osd=20 to see all the nitty-gritty stuff.",
+   "private_notes": false,
+   "updated_on": "2023-07-27T14:31:26Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2023-07-27T14:35:58Z",
+   "details": [],
+   "id": 243095,
+   "notes": "even for the dout ? because it works for ldout functions but with dout i don't see it working",
+   "private_notes": false,
+   "updated_on": "2023-07-27T14:35:58Z",
+   "user": {
+    "id": 14279,
+    "name": "Kevin NGUETCHOUANG"
+   }
+  },
+  {
+   "created_on": "2023-07-27T14:41:38Z",
+   "details": [],
+   "id": 243096,
+   "notes": "Pretty sure only ldout is used in the OSDMap code.",
+   "private_notes": false,
+   "updated_on": "2023-07-27T14:41:38Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2023-07-27T14:43:48Z",
+   "details": [],
+   "id": 243097,
+   "notes": "Yes, ldout is only used in the OSDMap, I was instead talking of others sources file code; like OSd.cc",
+   "private_notes": false,
+   "updated_on": "2023-07-27T14:43:48Z",
+   "user": {
+    "id": 14279,
+    "name": "Kevin NGUETCHOUANG"
+   }
+  },
+  {
+   "created_on": "2023-07-27T15:16:14Z",
+   "details": [],
+   "id": 243101,
+   "notes": "Ah, I see. The majority of the primary balancer is OSDMap code, which is made up of ldout functions. So, all the relevant debug information available is from ldout.",
+   "private_notes": false,
+   "updated_on": "2023-07-27T15:16:14Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 11,
+  "is_closed": false,
+  "name": "Need More Info"
+ },
+ "subject": "pg_upmap_primary timeout",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2023-07-27T15:16:14Z"
+}

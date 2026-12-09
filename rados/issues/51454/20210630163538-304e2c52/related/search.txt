@@ -1,0 +1,60 @@
+signature: function: rocksdb::MergingIterator::Next
+signature: function: rocksdb::DBIter::FindNextUserEntryInternal
+signature: function: rocksdb::DBIter::Seek
+signature: function: rocksdb::Slice
+signature: function: RocksDBStore::RocksDBWholeSpaceIteratorImpl::lower_bound
+signature: function: DBObjectMap::DBObjectMapIteratorImpl::lower_bound
+signature: function: DBObjectMap::scan
+signature: function: DBObjectMap::_Header
+signature: function: DBObjectMap::get_values
+signature: function: FileStore::omap_get_values
+signature: function: ObjectStore::CollectionImpl
+signature: function: PrimaryLogPG::do_osd_ops
+signature: function: PrimaryLogPG::OpContext
+signature: function: ClassHandler::ClassMethod::exec
+signature: function: PrimaryLogPG::prepare_transaction
+signature: function: PrimaryLogPG::execute_ctx
+signature: function: PrimaryLogPG::do_request
+signature: function: ThreadPool::TPHandle
+signature: function: OSD::dequeue_op
+signature: function: PGOpItem::run
+signature: function: OSD::ShardedOpWQ::_process
+signature: function: ShardedThreadPool::shardedthreadpool_worker
+signature: function: ShardedThreadPool::WorkThreadSharded::entry
+signature: function: rocksdb_cache::BinnedLRUCacheShard::Lookup
+signature: function: rocksdb::BlockBasedTable::GetDataBlockFromCache
+signature: function: rocksdb::Cache
+signature: function: rocksdb::BlockBasedTable::Rep
+signature: function: rocksdb::ReadOptions
+signature: function: rocksdb::BlockBasedTable::CachableEntry
+signature: function: rocksdb::Block
+signature: function: rocksdb::UncompressionDict
+signature: function: rocksdb::GetContext
+signature: function: rocksdb::BlockBasedTable::MaybeReadBlockAndLoadToCache
+signature: function: rocksdb::FilePrefetchBuffer
+signature: function: rocksdb::BlockHandle
+signature: function: rocksdb::DataBlockIter
+signature: function: rocksdb::BlockBasedTable::NewDataBlockIterator
+signature: function: rocksdb::Status
+signature: function: rocksdb::BlockBasedTableIterator
+query: rocksdb::MergingIterator::Next
+found: 71619: Bug #71619 (New): OSD Flapping
+excerpt: 71619: flapping osd -6> 2025-06-10T15:42:35.867+0800 7f9fd0c5c700 1 heartbeat_map is_healthy 'OSD::osd_op_tp thread 0x7f9fb430f700' had timed out after 120.000007629s -5> 2025-06-10T15:42:35.867+0800 7f9fd0c5c700 1 heartbeat_map is_healthy 'OSD::osd_op_tp thread 0x7f9fb430f700' had timed out after 120.0000
+found: 63257: Bug #63257 (New): Snapmapper filestore failure in upgrade/quincy-p2p
+excerpt: 63257: Description: upgrade:quincy-p2p/quincy-p2p-stress-split/{0-cluster/{openstack start} 1-ceph-install/quincy 1.1.short_pg_log 2-partial-upgrade/firsthalf 3-thrash/default 4-workload/{fsx radosbench rbd-cls rbd-import-export rbd_api readwrite snaps-few-objects} 5-finish-upgrade 6-final-workload/{rbd-py
+found: 61973: Bug #61973 (Closed): bluestore/bluefs: A large number of unfounded read bandwidth
+excerpt: 61973: Almost no client read or write <pre> # ceph -s cluster: id: bc0a4ee0-dd9f-4fb9-a019-ff4dfd2402f1 health: HEALTH_WARN 1 pools have many more objects per pg than average 1 pool(s) do not have an application enabled services: mon: 3 daemons, quorum d,c,b (age 2d) mgr: a(active, since 32h) mds: vees-roo
+found: 61144: Bug #61144 (New): crash: pread64()
+excerpt: 61144: http://telemetry.front.sepia.ceph.com:4000/d/jByk5HaMz/crash-spec-x-ray?orgId=1&var-sig_v2=4e23a6b2eeff85f26c96608922764ba35ef05c58e25700b1b24c6bf9aff53133 Sanitized backtrace: <pre> pread64() KernelDevice::read(unsigned long, unsigned long, ceph::buffer::list*, IOContext*, bool) BlueFS::_read(BlueF
+found: 61137: Bug #61137 (New): crash: rocksdb::Slice::Slice(char const*, unsigned long)
+excerpt: 61137: http://telemetry.front.sepia.ceph.com:4000/d/jByk5HaMz/crash-spec-x-ray?orgId=1&var-sig_v2=7fc54fa6109bd26c25208bb301dbdb276a55e5c711a54bc88d61efbccd45215a Sanitized backtrace: <pre> rocksdb::Slice::Slice(char const*, unsigned long) rocksdb::ExtractUserKey(rocksdb::Slice const&) rocksdb::InternalKey
+found: 61134: Bug #61134 (New): crash: int64_t BlueFS::_read_random(BlueFS::FileReader*, uint64_t, uint64_t, char*): assert(r == 0)
+excerpt: 61134: http://telemetry.front.sepia.ceph.com:4000/d/jByk5HaMz/crash-spec-x-ray?orgId=1&var-sig_v2=aca178d9daa3aa999ba91c87545da93f40c5b0a34d1a358c4a960be4a3b13b52 Assert condition: r == 0 Assert function: int64_t BlueFS::_read_random(BlueFS::FileReader*, uint64_t, uint64_t, char*) Sanitized backtrace: <pre
+found: 61133: Bug #61133 (New): crash: pread64()
+excerpt: 61133: http://telemetry.front.sepia.ceph.com:4000/d/jByk5HaMz/crash-spec-x-ray?orgId=1&var-sig_v2=bb1e0f509ab037eedbbe07dcb03b6e1da1d202c81ce4bf9febd05e2767d5948d Sanitized backtrace: <pre> pread64() KernelDevice::read(unsigned long, unsigned long, ceph::buffer::list*, IOContext*, bool) BlueFS::_read(BlueF
+found: 61023: Bug #61023 (New): crash: pread64()
+excerpt: 61023: http://telemetry.front.sepia.ceph.com:4000/d/jByk5HaMz/crash-spec-x-ray?orgId=1&var-sig_v2=16b1e8435a7ca23caa967a16d3cfbde671dcea919ea121306b5a89606d1716bf Sanitized backtrace: <pre> pread64() KernelDevice::read(unsigned long, unsigned long, ceph::buffer::list*, IOContext*, bool) BlueFS::_read(BlueF
+found: 61019: Bug #61019 (New): crash: pread64()
+excerpt: 61019: http://telemetry.front.sepia.ceph.com:4000/d/jByk5HaMz/crash-spec-x-ray?orgId=1&var-sig_v2=c9f79aa42d2b9af6d890f48e04fd8e52815cfb8c64b8fe9273e672bf8ce2ed2a Sanitized backtrace: <pre> pread64() KernelDevice::read_random(unsigned long, unsigned long, char*, bool) BlueFS::_read_random(BlueFS::FileReade
+found: 61015: Bug #61015 (New): crash: rocksdb::Slice::compare(rocksdb::Slice const&) const
+excerpt: 61015: http://telemetry.front.sepia.ceph.com:4000/d/jByk5HaMz/crash-spec-x-ray?orgId=1&var-sig_v2=31097bddf330632cf57d9a0d9c7ae1512a4f38284148146adbc0e01a1d32f58b Sanitized backtrace: <pre> rocksdb::Slice::compare(rocksdb::Slice const&) const rocksdb::UserComparatorWrapper::Compare(rocksdb::Slice const&, r

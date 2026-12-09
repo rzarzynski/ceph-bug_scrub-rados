@@ -1,0 +1,599 @@
+{
+ "attachments": [
+  {
+   "author": {
+    "id": 10899,
+    "name": "Frank Schilder"
+   },
+   "content_type": "application/x-compressed-tar",
+   "content_url": "https://tracker.ceph.com/attachments/download/5022/logs02.tgz",
+   "created_on": "2020-08-06T13:50:02Z",
+   "description": "Logs of OSD restarts and manual rebuild of placement information.",
+   "filename": "logs02.tgz",
+   "filesize": 385550,
+   "id": 5022
+  },
+  {
+   "author": {
+    "id": 10899,
+    "name": "Frank Schilder"
+   },
+   "content_type": "text/x-log",
+   "content_url": "https://tracker.ceph.com/attachments/download/5026/sess.log",
+   "created_on": "2020-08-11T12:04:48Z",
+   "description": "Session log with annotations.",
+   "filename": "sess.log",
+   "filesize": 42858,
+   "id": 5026
+  }
+ ],
+ "author": {
+  "id": 10899,
+  "name": "Frank Schilder"
+ },
+ "closed_on": null,
+ "created_on": "2020-08-06T13:59:09Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": ""
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "2 - major"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "581",
+    "616"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "During rebalancing after adding new disks to a cluster, the cluster looses placement information on reboot of an \"old\" OSD. This results in an unnecessary and long-lasting degradation of redundancy. See also: https://lists.ceph.io/hyperkitty/list/ceph-users@ceph.io/thread/C7C4W4APGGQL7VAJP4S3KEGL4RMUN4LZ/\r\n\r\nHow to reproduce:\r\n\r\n- Start with a healthy cluster with crush map A. All OSDs present at this time are referred to as \"old\" OSDs.\r\n- Add new disks to the cluster, which will now have a new crush map B. All OSDs added in this step are referred to as \"new\" OSDs.\r\n- Let the rebalancing run for a while, execute \"ceph osd set norebalance\" and wait for recovery I/O to stop.\r\n- Cluster should now be in health warn showing misplaced objects and the OSD flag. There should be no other warning(s).\r\n- Stop one of the \"old\" OSDs and wait for peering to finish. A lot of PGs will go undersized/degraded.\r\n- Start the OSD again and wait for peering to finish. A lot of PGs will remain undersized/degraded despite the fact that everything is restored and all the missing objects are actually present.\r\n\r\nInterestingly, one can manually recover from this by:\r\n\r\n- Restoring the crush sub-tree of map A by moving all \"new\" OSDs out of the crush tree to a different root.\r\n- Wait for peering to complete. At this point, undersized/degraded PGs should already be gone.\r\n- Restore crush map B by moving the \"new\" OSDs back.\r\n- The cluster status will recover to the status from before shutting down the \"old\" OSD.\r\n\r\nAn archive with logs demonstrating the above observations is attached to this case. The log shows the result of restarting an \"old\" and a \"new\" OSD. The cluster recovers as expected when a \"new\" OSD, but not when an \"old\" OSD is restarted.\r\n\r\nHypothesis:\r\n\r\nDuring a rebalancing operation as described above, computing all possible locations of objects requires more than one crush map as some objects are still placed according to map A while others are already placed according to map B. Ceph either needs to store all crush maps that have active placements, or store all re-mappings based on an old crush map until either (A) the remapped PG has completed rebalancing or (B) an \"old\" OSD that is part of the source PG is permanently purged from the cluster. In all other circumstances, such re-mappings must be preserved. However, it looks like that these re-mappings are currently removed immediately when an OSD goes down and can then not be recovered, because crush map A is no longer available for re-computing the placements.\r\n\r\nAn alternative would be that a booting OSD checks if it holds objects that are on the cluster's \"wanted list\" to restore re-mappings.\r\n\r\nWorkaround:\r\n\r\nIf someone is going to execute a larger rebalancing operation, create a crush map A' based on crush map A with all \"new\" OSDs located under a separate root and save it somewhere. In case redundancy is lost due to a reboot, network outage, etc, use this to perform the redundancy recovery operation as described above in the second part.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 46847,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2020-08-06T17:05:36Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "37439",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 172401,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2020-08-06T17:05:36Z",
+   "user": {
+    "id": 9591,
+    "name": "Jonas Jelten"
+   }
+  },
+  {
+   "created_on": "2020-08-06T17:14:01Z",
+   "details": [],
+   "id": 172403,
+   "notes": "We have had this problem for a long time, one reason was resolved in #37439. But it still persists in some cases, and I did not dig deep for remaining causes yet.\r\n\r\n\r\nCan you provide @ceph pg $id dump@ for the pg that is degraded? It will probably say (at the bottom) that it did query the OSD where we expect the data to be, but did not succeed (the @might_have_unfound@ part in pg dump).\r\n\r\n\r\nWhat also works to recover is revert the change to the placement, wait for peering, and then restore it. Data will be found, and then only be \"misplaced\" again.",
+   "private_notes": false,
+   "updated_on": "2020-08-06T17:14:01Z",
+   "user": {
+    "id": 9591,
+    "name": "Jonas Jelten"
+   }
+  },
+  {
+   "created_on": "2020-08-07T07:33:13Z",
+   "details": [],
+   "id": 172452,
+   "notes": "Thanks a lot for this info. There have been a few more scenarios discussed on the users-list, all involving changes to the crush map (adding OSDs, re-weighting, etc) while OSDs were down or restarting at the same time. In all such cases, objects of EC pools go missing.\r\n\r\nMy description indeed matches scenario 1 in #37439 and I'm wondering why it still shows up when this particular situation was fixed.\r\n\r\n> Can you provide ceph pg $id dump for the pg that is degraded? It will probably say (at the bottom)\r\n> that it did query the OSD where we expect the data to be, but did not succeed (the might_have_unfound part in pg dump).\r\n\r\nI will. Could you please let me know what commands you have in mind here:\r\n\r\n> What also works to recover is revert the change to the placement, wait for peering, and then restore it. Data will be found, and then only be \"misplaced\" again.\r\n\r\nI would like to try this as a recovery method.",
+   "private_notes": false,
+   "updated_on": "2020-08-07T07:33:13Z",
+   "user": {
+    "id": 10899,
+    "name": "Frank Schilder"
+   }
+  },
+  {
+   "created_on": "2020-08-11T12:12:40Z",
+   "details": [
+    {
+     "name": "5026",
+     "new_value": "sess.log",
+     "old_value": null,
+     "property": "attachment"
+    }
+   ],
+   "id": 172581,
+   "notes": "I repeated the experiment and the result is very different from the other case descriptions. Apparently, part of the issue is indeed already fixed. It shows that there is still a problem with discovery of objects of PGs that are in state \"...+remapped+backfilling\" prior to OSD shut down. The compressed info after shutdown and restart of an \"old\" OSD is:\r\n\r\n<pre>\r\n# ceph status\r\n            7954306/1498800854 objects misplaced (0.531%)\r\n            Degraded data redundancy: 208493/1498800854 objects degraded (0.014%), 3 pgs degraded, 3 pgs undersized\r\n\r\n# ceph health detail\r\n    pg 11.a is stuck undersized for 311.488352, current state active+undersized+degraded+remapped+backfilling, last acting [170,156,148,2147483647,234,86,236,232]\r\n\r\n# ceph pg 11.a query | jq \".acting,.up,.recovery_state\"\r\n    \"might_have_unfound\": [\r\n      {\r\n        \"osd\": \"74(3)\",\r\n        \"status\": \"already probed\"\r\n      }\r\n    ],\r\n    \"recovery_progress\": {\r\n      \"backfill_targets\": [\r\n        \"289(3)\",\r\n        \"292(2)\"\r\n      ],\r\n</pre>\r\n\r\nMoving the \"new\" OSDs out and back into the crush sub-tree results in:\r\n\r\n<pre>\r\n# After moving \"new\" OSDs out of tree:\r\n# ceph status\r\n            59942033/1498816658 objects misplaced (3.999%)\r\n            1 slow ops, oldest one blocked for 62 sec, mon.ceph-03 has slow ops\r\n\r\n# No degraded objects any more, but an operation gets stuck in a monitor (requires restart later).\r\n\r\n# ceph pg 11.a query | jq \".acting,.up,.recovery_state\"\r\n    \"might_have_unfound\": [\r\n      {\r\n        \"osd\": \"74(3)\",\r\n        \"status\": \"already probed\"\r\n      },\r\n      {\r\n        \"osd\": \"86(5)\",\r\n        \"status\": \"already probed\"\r\n      },\r\n      {\r\n        \"osd\": \"148(2)\",\r\n        \"status\": \"already probed\"\r\n      },\r\n      {\r\n        \"osd\": \"156(1)\",\r\n        \"status\": \"already probed\"\r\n      },\r\n      {\r\n        \"osd\": \"232(7)\",\r\n        \"status\": \"already probed\"\r\n      },\r\n      {\r\n        \"osd\": \"234(4)\",\r\n        \"status\": \"already probed\"\r\n      },\r\n      {\r\n        \"osd\": \"236(6)\",\r\n        \"status\": \"already probed\"\r\n      },\r\n      {\r\n        \"osd\": \"289(3)\",\r\n        \"status\": \"not queried\"\r\n      },\r\n      {\r\n        \"osd\": \"292(2)\",\r\n        \"status\": \"not queried\"\r\n      }\r\n    ],\r\n    \"recovery_progress\": {\r\n      \"backfill_targets\": [],\r\n\r\n# After moving \"new\" OSDs back into tree:\r\n# ceph status\r\n            8630330/1498837232 objects misplaced (0.576%)\r\n            8 slow ops, oldest one blocked for 212 sec, daemons [osd.169,osd.234,osd.288,osd.63,mon.ceph-03] have slow ops.\r\n\r\n# Slow OPS show up for some reason. This is somewhat strange, I did not see this during the other peering operations.\r\n# A bit later:\r\n\r\n# ceph status\r\n            8630330/1498844491 objects misplaced (0.576%)\r\n            1 slow ops, oldest one blocked for 247 sec, mon.ceph-03 has slow ops\r\n\r\n# ceph pg 11.a query | jq \".acting,.up,.recovery_state\"\r\n    \"might_have_unfound\": [],\r\n    \"recovery_progress\": {\r\n      \"backfill_targets\": [\r\n        \"289(3)\",\r\n        \"292(2)\"\r\n      ],\r\n</pre>\r\n\r\nPlease have a look at the full annotated session log I attached.\r\n\r\nCould it be that ceph is loosing track of objects of PGs that are backfilling, that is, PGs that have some objects in the old and some already in the new location? In the top snippet, PG 11.a remains stuck undersized even though it seems to know that OSD 74 should take the empty space. I don't understand why it doesn't come back up complete at this point.",
+   "private_notes": false,
+   "updated_on": "2020-08-11T12:12:40Z",
+   "user": {
+    "id": 10899,
+    "name": "Frank Schilder"
+   }
+  },
+  {
+   "created_on": "2020-12-03T15:10:41Z",
+   "details": [],
+   "id": 180558,
+   "notes": "Ok, that's the same state I see our PGs in when they become degraded due to remappings (might_have_unfound: already_probed).\r\n\r\nThe command to restore the peering depends on what caused the remap. E.g. if you took an OSD @out@, you'd put it @in@ again, wait for rediscovery, and take it @out@. It seems that the peering/pglog discovery only finds the data if the crush state would place the data exactly where it was before.\r\n\r\nThe @already_probed@ state seems to hint that somehow the PG states did not match, so the originating PG wasn't considered as source (even though it _is_ the (only) suitable shard source). Ceph knew to query the correct OSD (74), so the rediscovery method is not totally broken.\r\n\r\nIn your log this only is a problem since \"new\" OSDs are not the source of the movement, but the \"old\" OSD is (hence the data degrade).\r\n\r\nSo I guess we have to stare at the code and see why the probing doesn't succeed :(",
+   "private_notes": false,
+   "updated_on": "2020-12-03T15:10:41Z",
+   "user": {
+    "id": 9591,
+    "name": "Jonas Jelten"
+   }
+  },
+  {
+   "created_on": "2021-02-10T11:00:52Z",
+   "details": [],
+   "id": 184702,
+   "notes": "Thanks for getting back on this. Your observations are exactly what I see as well. A note about severity of this bug. When looking around for reasons for data loss on ceph, the number one is size=2, min_size=1 replication. The problem reported here is actually number 2! The most recent case I know of is: https://lists.ceph.io/hyperkitty/list/ceph-users@ceph.io/thread/QHFOGEKXK7VDNNSKR74BA6IIMGGIXBXA/#QHFOGEKXK7VDNNSKR74BA6IIMGGIXBXA . However, there are more, users just don't realise that they were bitten by incomplete object discovery.\r\n\r\nThe toxic ingredients are:\r\n\r\n- EC pools (in particular with large replication factors like 8+2, 8+3)\r\n- adding new OSDs/rebalancing\r\n- power outage (or many simultaneous reboots)\r\n\r\nAfter such an incident, some PGs tend to remain incomplete. If OSDs then start erasing unreferenced objects, data loss occurs.\r\n\r\nTo be prepared, when adding OSDs I now use an extended procedure:\r\n\r\n- add new OSDs outside the destination tree\r\n- save the crush map (getcrushmap) to \"map-before\"\r\n- set norebalance, ...\r\n- move all OSDs to destination and wait for peering to finish\r\n- save the crush map (getcrushmap) to \"map-after\"\r\n- unset norebalance, ...\r\n\r\nThis way, I can very quickly switch between the before and after crush map in case something goes wrong.\r\n\r\nI really hope you find the reason.",
+   "private_notes": false,
+   "updated_on": "2021-02-10T11:00:52Z",
+   "user": {
+    "id": 10899,
+    "name": "Frank Schilder"
+   }
+  },
+  {
+   "created_on": "2021-02-10T15:12:52Z",
+   "details": [],
+   "id": 184710,
+   "notes": "Given the \"severity\" I'd be really glad if some of the Ceph core devs could have a look at this :) I'm really not that familiar with the codebase.",
+   "private_notes": false,
+   "updated_on": "2021-02-10T15:12:52Z",
+   "user": {
+    "id": 9591,
+    "name": "Jonas Jelten"
+   }
+  },
+  {
+   "created_on": "2021-04-14T07:35:40Z",
+   "details": [
+    {
+     "name": "fixed_version_id",
+     "new_value": null,
+     "old_value": "597",
+     "property": "attr"
+    },
+    {
+     "name": "9",
+     "new_value": "616",
+     "old_value": null,
+     "property": "cf"
+    }
+   ],
+   "id": 190306,
+   "notes": "I think that this issue is the same as what I observed in https://tracker.ceph.com/issues/49104\r\n\r\nWe reproduce this any time we drain a machine (set crush weight to 0 for a server) and then if any of those draining osds flap, the PGs they host will remain undersized+degraded, until we re-peer the PG (e.g. by `ceph osd down <primary`).",
+   "private_notes": false,
+   "updated_on": "2021-04-14T07:35:40Z",
+   "user": {
+    "id": 864,
+    "name": "Dan van der Ster"
+   }
+  },
+  {
+   "created_on": "2021-04-14T15:16:40Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "priority_id",
+     "new_value": "5",
+     "old_value": "4",
+     "property": "attr"
+    }
+   ],
+   "id": 190374,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2021-04-14T15:16:40Z",
+   "user": {
+    "id": 58,
+    "name": "Josh Durgin"
+   }
+  },
+  {
+   "created_on": "2021-04-14T16:50:02Z",
+   "details": [],
+   "id": 190381,
+   "notes": "I'm working on a test reproducer here: https://github.com/ceph/ceph/pull/40849",
+   "private_notes": false,
+   "updated_on": "2021-04-14T16:50:02Z",
+   "user": {
+    "id": 864,
+    "name": "Dan van der Ster"
+   }
+  },
+  {
+   "created_on": "2021-05-25T16:06:12Z",
+   "details": [],
+   "id": 195924,
+   "notes": "It seems it does find the data when I issue @ceph pg repeer $pgid@. Observed on MON 14.2.21 with all OSDs 14.2.15.",
+   "private_notes": false,
+   "updated_on": "2021-05-25T16:06:12Z",
+   "user": {
+    "id": 9591,
+    "name": "Jonas Jelten"
+   }
+  },
+  {
+   "created_on": "2021-06-03T09:17:07Z",
+   "details": [],
+   "id": 196408,
+   "notes": "I had a look at the reproducer and am not entirely sure if it is equivalent to the problem discussed here. it might be yet another situation where peering doesn't complete. I looked at the code of the function TEST_flap_ec and would like to ask if an additional test with the following modifications can be added to the suite:\r\n\r\n<pre>\r\nfunction TEST_flap_ec() {\r\n    [...]\r\n    # set norebalance so that we don't backfill\r\n    ceph osd set norebalance\r\n    wait_for_clean\r\n\r\n    # add new OSDs\r\n    run_osd $dir 5\r\n    run_osd $dir 6\r\n    wait_for_peered # wait_for_clean??\r\n\r\n    # We now have old osds=0,...,4 and\r\n    # new OSDs 5,6. Flapping an old osd leads to degraded objects.\r\n    # flap osd.0 while rebalancing\r\n    ceph osd unset norebalance\r\n    sleep 10 # let rebalancing progress a bit\r\n    ceph osd down 0\r\n    wait_for_osd up 0\r\n    wait_for_peered\r\n\r\n    # now there should be zero undersized or degraded pgs\r\n    # I don't recall if I saw degraded PGs or only degraded objects.\r\n    ceph pg debug degraded_pgs_exist | grep -q FALSE\r\n}\r\n</pre>\r\n\r\nThis is the situation where I observed non-recoverable object degradation. A similar test could be added for replicated pools.",
+   "private_notes": false,
+   "updated_on": "2021-06-03T09:17:07Z",
+   "user": {
+    "id": 10899,
+    "name": "Frank Schilder"
+   }
+  },
+  {
+   "created_on": "2021-07-05T13:27:01Z",
+   "details": [],
+   "id": 198437,
+   "notes": "Last week we had a power outage affecting all OSD machines in a 14.2.20 cluster. A small percentage of PGs didn't activate after the machines all booted: we had 40 undersized+degraded+remapped+backfilling+peered and 7 undersized+degraded+remapped+backfill_wait+peered.\r\n\r\nAll of those PGs activated after we issued `ceph pg repeer $pgid` on them.",
+   "private_notes": false,
+   "updated_on": "2021-07-05T13:27:01Z",
+   "user": {
+    "id": 864,
+    "name": "Dan van der Ster"
+   }
+  },
+  {
+   "created_on": "2022-01-24T22:35:27Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "11",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 209117,
+   "notes": "Is this issue reproducible in Octopus or later?",
+   "private_notes": false,
+   "updated_on": "2022-01-24T22:35:27Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  },
+  {
+   "created_on": "2022-02-06T23:57:09Z",
+   "details": [],
+   "id": 209919,
+   "notes": "Neha Ojha wrote:\r\n> Is this issue reproducible in Octopus or later?\r\n\r\nYes. I hit it last night. It's minced one of my ec pools quite nicely",
+   "private_notes": false,
+   "updated_on": "2022-02-06T23:57:09Z",
+   "user": {
+    "id": 11104,
+    "name": "Malcolm Haak"
+   }
+  },
+  {
+   "created_on": "2022-02-07T00:17:31Z",
+   "details": [],
+   "id": 209920,
+   "notes": "Sorry I should add some context/data\r\n\r\nceph version 15.2.14 (cd3bb7e87a2f62c1b862ff3fd8b1eec13391a5be) octopus (stable)\r\n\r\n15 OSDs\r\nPool is 4+2 EC\r\n\r\nWas doing a re-balance. During this, OSD's started crashing. Systemd restarted them, but they would just crash again. Got a few different errors. Some were asserts in PG_log others were something about permissions? \r\nAnyway I restarted the whole cluster and it came back up and stopped crashing. \r\n\r\nBut by this point I've got \r\n\r\n<pre>\r\n[WRN] OBJECT_UNFOUND: 2880/9433453 objects unfound (0.031%)\r\n    pg 9.95 has 19 unfound objects\r\n    pg 9.92 has 32 unfound objects\r\n    pg 9.84 has 35 unfound objects\r\n    pg 9.8e has 35 unfound objects\r\n    pg 9.88 has 23 unfound objects\r\n    pg 9.33 has 1 unfound objects\r\n    pg 9.3c has 17 unfound objects\r\n    pg 9.3d has 132 unfound objects\r\n    pg 9.3e has 80 unfound objects\r\n    pg 9.3f has 35 unfound objects\r\n    pg 9.39 has 235 unfound objects\r\n    pg 9.24 has 190 unfound objects\r\n    pg 9.20 has 31 unfound objects\r\n    pg 9.22 has 1 unfound objects\r\n    pg 9.2d has 10 unfound objects\r\n    pg 9.28 has 215 unfound objects\r\n    pg 9.29 has 1 unfound objects\r\n    pg 9.2 has 118 unfound objects\r\n    pg 9.1a has 121 unfound objects\r\n    pg 9.18 has 23 unfound objects\r\n    pg 9.1f has 65 unfound objects\r\n    pg 9.1e has 30 unfound objects\r\n    pg 9.1c has 23 unfound objects\r\n    pg 9.13 has 154 unfound objects\r\n    pg 9.30 has 168 unfound objects\r\n    pg 9.36 has 60 unfound objects\r\n    pg 9.34 has 8 unfound objects\r\n    pg 9.4e has 30 unfound objects\r\n    pg 9.47 has 17 unfound objects\r\n    pg 9.5e has 4 unfound objects\r\n    pg 9.51 has 32 unfound objects\r\n    pg 9.56 has 2 unfound objects\r\n    pg 9.54 has 50 unfound objects\r\n    pg 9.6a has 33 unfound objects\r\n    pg 9.6d has 1 unfound objects\r\n    pg 9.61 has 116 unfound objects\r\n    pg 9.67 has 76 unfound objects\r\n    pg 9.65 has 274 unfound objects\r\n    pg 9.79 has 111 unfound objects\r\n    pg 9.7f has 116 unfound objects\r\n    pg 9.7c has 36 unfound objects\r\n    pg 9.71 has 120 unfound objects\r\n</pre>\r\n\r\nGlad I didn't move the data I cared about into EC. ",
+   "private_notes": false,
+   "updated_on": "2022-02-07T00:17:31Z",
+   "user": {
+    "id": 11104,
+    "name": "Malcolm Haak"
+   }
+  },
+  {
+   "created_on": "2022-02-07T00:35:27Z",
+   "details": [],
+   "id": 209921,
+   "notes": "So in even more fun news, I created the EC pool according to the instructions provided in the documentation. \r\n\r\nIt's set the min_size on a pool with a k=6 to 3. \r\n\r\nSo that's fun default.\r\n\r\nIt's also set the min_size on a pool with a k=10 to 3 as well.\r\n\r\nI'm hoping this behavior has changed. ",
+   "private_notes": false,
+   "updated_on": "2022-02-07T00:35:27Z",
+   "user": {
+    "id": 11104,
+    "name": "Malcolm Haak"
+   }
+  },
+  {
+   "created_on": "2022-02-07T22:14:47Z",
+   "details": [],
+   "id": 209978,
+   "notes": "Can you share your ec profile and the output of \"ceph osd pool ls detail\"?",
+   "private_notes": false,
+   "updated_on": "2022-02-07T22:14:47Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  },
+  {
+   "created_on": "2022-02-14T10:06:34Z",
+   "details": [],
+   "id": 210426,
+   "notes": "Could somebody please set the status back to open and Affected Versions to all?",
+   "private_notes": false,
+   "updated_on": "2022-02-14T10:06:34Z",
+   "user": {
+    "id": 10899,
+    "name": "Frank Schilder"
+   }
+  },
+  {
+   "created_on": "2022-02-16T18:18:38Z",
+   "details": [
+    {
+     "name": "2",
+     "new_value": "quincy,pacific,octopus",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 210647,
+   "notes": "Frank Schilder wrote:\r\n> Could somebody please set the status back to open and Affected Versions to all?\r\n\r\nThe ticket is open and \"Need More Info\" means that we are waiting for data requested in https://tracker.ceph.com/issues/46847#note-18. I have also updated the backport field appropriately.",
+   "private_notes": false,
+   "updated_on": "2022-02-16T18:18:38Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  },
+  {
+   "created_on": "2022-03-14T04:02:24Z",
+   "details": [],
+   "id": 211852,
+   "notes": "Neha Ojha wrote:\r\n> Frank Schilder wrote:\r\n> > Could somebody please set the status back to open and Affected Versions to all?\r\n> \r\n> The ticket is open and \"Need More Info\" means that we are waiting for data requested in https://tracker.ceph.com/issues/46847#note-18. I have also updated the backport field appropriately.\r\n\r\nJust had a power outage. It was doing a rebalance. I've now got recovery_unfound pg's. I understand that it might be unhappy about that but actually losing and being unable to recover from where it was seems problematic\r\n\r\n\r\nceph osd pool ls detail\r\n<pre><code class=\"text\">\r\npool 2 'cephfs_data' replicated size 2 min_size 1 crush_rule 0 object_hash rjenkins pg_num 400 pgp_num 400 autoscale_mode warn last_change 369876 lfor 14606/14606/282614 flags hashpspool,nearfull stripe_width 0 compression_mode aggressive application cephfs\r\npool 3 'cephfs_metadata' replicated size 3 min_size 1 crush_rule 0 object_hash rjenkins pg_num 32 pgp_num 32 autoscale_mode on last_change 369876 lfor 0/350719/350717 flags hashpspool,nearfull stripe_width 0 application cephfs\r\npool 5 'rbd' replicated size 2 min_size 1 crush_rule 0 object_hash rjenkins pg_num 32 pgp_num 32 autoscale_mode on last_change 369876 lfor 14610/362720/362718 flags hashpspool,nearfull,selfmanaged_snaps stripe_width 0 compression_mode aggressive application rbd\r\npool 7 'kube' replicated size 2 min_size 1 crush_rule 0 object_hash rjenkins pg_num 32 pgp_num 32 autoscale_mode on last_change 369876 lfor 0/332913/332911 flags hashpspool,nearfull,selfmanaged_snaps stripe_width 0 compression_mode aggressive application rbd\r\npool 8 'single_fs' replicated size 1 min_size 1 crush_rule 0 object_hash rjenkins pg_num 32 pgp_num 32 autoscale_mode on last_change 369876 lfor 0/280013/280011 flags hashpspool,nearfull stripe_width 0 application cephfs\r\npool 9 'ec_cephfs' erasure profile malsprofile size 8 min_size 6 crush_rule 4 object_hash rjenkins pg_num 150 pgp_num 150 autoscale_mode off last_change 369876 lfor 0/286579/286720 flags hashpspool,ec_overwrites,nearfull stripe_width 24576 application cephfs\r\n</code></pre>\r\n\r\nthis is the ec profile in use\r\n<pre><code class=\"text\">\r\nceph osd erasure-code-profile get malsprofile\r\ncrush-device-class=\r\ncrush-failure-domain=osd\r\ncrush-root=default\r\njerasure-per-chunk-alignment=false\r\nk=6\r\nm=2\r\nplugin=jerasure\r\ntechnique=reed_sol_van\r\nw=8\r\n</code></pre>\r\n\r\n\r\n",
+   "private_notes": false,
+   "updated_on": "2022-03-14T04:02:24Z",
+   "user": {
+    "id": 11104,
+    "name": "Malcolm Haak"
+   }
+  },
+  {
+   "created_on": "2022-03-14T14:10:28Z",
+   "details": [],
+   "id": 211883,
+   "notes": "Oh also ceph pg repeer has not totally worked. I have a single object remaining unfound. \r\n<pre><code class=\"text\">\r\n  data:\r\n    pools:   6 pools, 678 pgs\r\n    objects: 9.43M objects, 32 TiB\r\n    usage:   52 TiB used, 6.0 TiB / 58 TiB avail\r\n    pgs:     7/50639976 objects degraded (0.000%)\r\n             34578/50639976 objects misplaced (0.068%)\r\n             1/9427326 objects unfound (0.000%)\r\n             673 active+clean\r\n             3   active+clean+inconsistent\r\n             1   active+recovery_unfound+degraded\r\n             1   active+remapped+backfilling\r\n \r\n</code></pre>\r\n",
+   "private_notes": false,
+   "updated_on": "2022-03-14T14:10:28Z",
+   "user": {
+    "id": 11104,
+    "name": "Malcolm Haak"
+   }
+  },
+  {
+   "created_on": "2022-03-23T18:00:24Z",
+   "details": [],
+   "id": 213184,
+   "notes": "Please notice the min_size is set k (6), so there is little redundancy guaranteed.\r\nAnyway, are you able to reproduce / do you have any logs from this occurrence?",
+   "private_notes": false,
+   "updated_on": "2022-03-23T18:00:24Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2022-05-20T15:24:40Z",
+   "details": [],
+   "id": 216527,
+   "notes": "we also encounter the similar issue and when ecpool during rebalance; sometime (osd overload or pg peering crash), then after the osd automatically reboot, pg becomes undersize + degrade and orignial pg shard on the osd disappeared during peering.\r\n\r\n2022-05-18 09:38:00.162 7fd4860e2700  1 osd.1011 pg_epoch: 89797 pg[4.bc3s2( v 89660'793269 (88142'790192,89660'793269] local-lis/les=86475/86476 n=73239 ec=56866/872 lis/c 86475/83075 les/c/f 86476/83486/61684 86475/89797/84889) [328,869,518,258,288,559,75,281,858,269,699,74,1018,796,462,206,765,340]/[743,526,2147483647,229,676,514,52,288,934,57,598,440,938,99,522,41,180,430]p743(0) r=-1 lpr=89797 pi=[83075,89797)/1 luod=0'0 crt=89660'793269 active+remapped mbc={}] start_peering_interval up [328,869,518,258,288,559,75,281,858,269,699,74,1018,796,462,206,765,340] -> [328,869,518,258,288,559,75,281,858,269,699,74,1018,796,462,206,765,340], acting [743,526,1011,229,676,514,52,288,934,57,598,440,938,99,522,41,180,430] -> [743,526,2147483647,229,676,514,52,288,934,57,598,440,938,99,522,41,180,430], acting_primary 743(0) -> 743, up_primary 328(0) -> 328, role 2 -> -1, features acting 4611087854035861503 upacting 4611087854035861503\r\n\r\noriginally pg shard on osd.1011, but after osd.1011 suddenlly reboot and repeer the pg, actingset says pg shard on osd.1011 becomes unavailable. This is unreasonable since the pglog must be consective during such a short downtime. and pg must become a recovering on this osd.\r\n\r\nso is that possible when a pg during backfilling, after one osd restarting, this osd cannot enter a recovering state. Instead, it also enters backfilling even if just write one object into this pg during osd downtime.  ",
+   "private_notes": false,
+   "updated_on": "2022-05-20T15:24:40Z",
+   "user": {
+    "id": 2291,
+    "name": "Yao Ning"
+   }
+  },
+  {
+   "created_on": "2022-05-25T18:11:57Z",
+   "details": [],
+   "id": 216697,
+   "notes": "Notes from the bug scrub:\r\n\r\n1. There is a theoretical way to enter backfill instead of recovery in such a scenario.\r\n2. To exclude it, logs from osd.743, for the same period (the transition to the backfill), would very useful.",
+   "private_notes": false,
+   "updated_on": "2022-05-25T18:11:57Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2022-09-07T12:47:23Z",
+   "details": [],
+   "id": 225148,
+   "notes": "The PR https://github.com/ceph/ceph/pull/40849 for adding the test was marked stale. I left a comment and it would be great if someone could have a look at it. I am actually not convinced that it is necessary to wait for a fix of a warning message in order to add this test to the suite. All versions will fail any ways until the real bug is found and fixed. I don't see a good reason for this hold up. In particular, given the severity of this long-standing issue.\r\n\r\nIn addition, my recent testing shows that there is a new related bug #56995 that was introduced with nautilus or octopus. It is present in octopus 15.2.16/17 (and almost certainly all later) versions and creates a similarly dangerous PG degradation that leads to a random loss of placement information and service outage right away for no apparent reason. This problem is not present in mimic 13.2.10.\r\n\r\nI'm also noticing that no bug scrub seems to be going on for quite a while now. I submitted a couple of tracker items and, usually, they would at least become assigned to a project after no more than a week. This hasn't happened for months now and I'm wondering what the reason might be.",
+   "private_notes": false,
+   "updated_on": "2022-09-07T12:47:23Z",
+   "user": {
+    "id": 10899,
+    "name": "Frank Schilder"
+   }
+  },
+  {
+   "created_on": "2024-05-23T17:21:07Z",
+   "details": [
+    {
+     "name": "2",
+     "new_value": "",
+     "old_value": "quincy,pacific,octopus",
+     "property": "cf"
+    }
+   ],
+   "id": 263914,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-05-23T17:21:07Z",
+   "user": {
+    "id": 4673,
+    "name": "Konstantin Shalygin"
+   }
+  },
+  {
+   "created_on": "2024-06-03T17:55:25Z",
+   "details": [],
+   "id": 264669,
+   "notes": "Notes from bug scrub:\r\n* apologizes for missing the ticket and thanks for bumping this up to become visible in the scrub.\r\n* Approved the reproducer.",
+   "private_notes": false,
+   "updated_on": "2024-06-03T17:55:25Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2024-06-10T18:26:53Z",
+   "details": [],
+   "id": 265078,
+   "notes": "Scrub note: make check bot is testing the reproducer.",
+   "private_notes": false,
+   "updated_on": "2024-06-10T18:26:53Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2024-06-17T17:47:42Z",
+   "details": [],
+   "id": 265807,
+   "notes": "Note from bug scrub: Reproducer PR (https://github.com/ceph/ceph/pull/40849) has been merged.",
+   "private_notes": false,
+   "updated_on": "2024-06-17T17:47:42Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2024-07-01T17:59:45Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "66556",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 267436,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-07-01T17:59:45Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  }
+ ],
+ "priority": {
+  "id": 5,
+  "name": "High"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "relations": [
+  {
+   "delay": null,
+   "id": 10585,
+   "issue_id": 46847,
+   "issue_to_id": 37439,
+   "relation_type": "relates"
+  },
+  {
+   "delay": null,
+   "id": 19541,
+   "issue_id": 46847,
+   "issue_to_id": 66556,
+   "relation_type": "relates"
+  }
+ ],
+ "start_date": null,
+ "status": {
+  "id": 11,
+  "is_closed": false,
+  "name": "Need More Info"
+ },
+ "subject": "Loss of placement information on OSD reboot",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2024-06-17T17:47:42Z"
+}

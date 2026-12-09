@@ -1,0 +1,239 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 13065,
+  "name": "Laura Flores"
+ },
+ "closed_on": null,
+ "created_on": "2023-02-15T22:46:43Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "/a/yuriw-2023-02-13_21:53:12-rados-wip-yuri-testing-2023-02-06-1155-quincy-distro-default-smithi/7171896/remote/smithi062/log/valgrind/mon.a.log.gz\r\n<pre><code class=\"text\">\r\n<error>\r\n  <unique>0x5ea9382</unique>\r\n  <tid>1</tid>\r\n  <threadname>ceph-mon</threadname>\r\n  <kind>Leak_IndirectlyLost</kind>\r\n  <xwhat>\r\n    <text>24 bytes in 1 blocks are indirectly lost in loss record 7 of 39</text>\r\n    <leakedbytes>24</leakedbytes>\r\n    <leakedblocks>1</leakedblocks>\r\n  </xwhat>\r\n  <stack>\r\n    <frame>\r\n      <ip>0x4C38B6F</ip>\r\n      <obj>/usr/libexec/valgrind/vgpreload_memcheck-amd64-linux.so</obj>\r\n      <fn>operator new[](unsigned long)</fn>\r\n      <dir>/builddir/build/BUILD/valgrind-3.19.0/coregrind/m_replacemalloc</dir>\r\n      <file>vg_replace_malloc.c</file>\r\n      <line>640</line>\r\n    </frame>\r\n    <frame>\r\n      <ip>0x5416814</ip>\r\n      <obj>/usr/lib64/ceph/libceph-common.so.2</obj>\r\n      <fn>__shared_count&lt;AuthConnectionMeta*&gt;</fn>\r\n      <dir>/opt/rh/gcc-toolset-11/root/usr/include/c++/11/bits</dir>\r\n      <file>shared_ptr_base.h</file>\r\n      <line>596</line>\r\n    </frame>\r\n    <frame>\r\n      <ip>0x5416814</ip>\r\n      <obj>/usr/lib64/ceph/libceph-common.so.2</obj>\r\n      <fn>__shared_count&lt;AuthConnectionMeta*&gt;</fn>\r\n      <dir>/opt/rh/gcc-toolset-11/root/usr/include/c++/11/bits</dir>\r\n      <file>shared_ptr_base.h</file>\r\n      <line>607</line>\r\n    </frame>\r\n    <frame>\r\n      <ip>0x5416814</ip>\r\n      <obj>/usr/lib64/ceph/libceph-common.so.2</obj>\r\n      <fn>__shared_ptr&lt;AuthConnectionMeta&gt;</fn>\r\n      <dir>/opt/rh/gcc-toolset-11/root/usr/include/c++/11/bits</dir>\r\n      <file>shared_ptr_base.h</file>\r\n      <line>1099</line>\r\n    </frame>\r\n    <frame>\r\n      <ip>0x5416814</ip>\r\n      <obj>/usr/lib64/ceph/libceph-common.so.2</obj>\r\n      <fn>reset&lt;AuthConnectionMeta&gt;</fn>\r\n      <dir>/opt/rh/gcc-toolset-11/root/usr/include/c++/11/bits</dir>\r\n      <file>shared_ptr_base.h</file>\r\n      <line>1280</line>\r\n    </frame>\r\n    <frame>\r\n      <ip>0x5416814</ip>\r\n      <obj>/usr/lib64/ceph/libceph-common.so.2</obj>\r\n      <fn>ProtocolV2::reset_security()</fn>\r\n      <dir>/usr/src/debug/ceph-17.2.5-769.g2f82a08b.el8.x86_64/src/msg/async</dir>\r\n      <file>ProtocolV2.cc</file>\r\n      <line>236</line>\r\n    </frame>\r\n    <frame>\r\n      <ip>0x5416B6B</ip>\r\n      <obj>/usr/lib64/ceph/libceph-common.so.2</obj>\r\n      <fn>operator()</fn>\r\n      <dir>/usr/src/debug/ceph-17.2.5-769.g2f82a08b.el8.x86_64/src/msg/async</dir>\r\n      <file>ProtocolV2.cc</file>\r\n      <line>258</line>\r\n    </frame>\r\n    <frame>\r\n      <ip>0x5416B6B</ip>\r\n      <obj>/usr/lib64/ceph/libceph-common.so.2</obj>\r\n      <fn>EventCenter::C_submit_event&lt;ProtocolV2::reset_recv_state()::{lambda()#2}&gt;::do_request(unsigned long)</fn>\r\n      <dir>/usr/src/debug/ceph-17.2.5-769.g2f82a08b.el8.x86_64/src/msg/async</dir>\r\n      <file>Event.h</file>\r\n      <line>228</line>\r\n    </frame>\r\n    <frame>\r\n      <ip>0x543EA03</ip>\r\n      <obj>/usr/lib64/ceph/libceph-common.so.2</obj>\r\n      <fn>EventCenter::process_events(unsigned int, std::chrono::duration&lt;unsigned long, std::ratio&lt;1l, 1000000000l&gt; &gt;*)</fn>\r\n      <dir>/usr/src/debug/ceph-17.2.5-769.g2f82a08b.el8.x86_64/src/msg/async</dir>\r\n      <file>Event.cc</file>\r\n      <line>449</line>\r\n    </frame>\r\n    <frame>\r\n      <ip>0x54462D5</ip>\r\n      <obj>/usr/lib64/ceph/libceph-common.so.2</obj>\r\n      <fn>operator()</fn>\r\n      <dir>/usr/src/debug/ceph-17.2.5-769.g2f82a08b.el8.x86_64/src/msg/async</dir>\r\n      <file>Stack.cc</file>\r\n      <line>50</line>\r\n    </frame>\r\n    <frame>\r\n      <ip>0x54462D5</ip>\r\n      <obj>/usr/lib64/ceph/libceph-common.so.2</obj>\r\n      <fn>__invoke_impl&lt;void, NetworkStack::add_thread(Worker*)::&lt;lambda()&gt;&amp;&gt;</fn>\r\n      <dir>/opt/rh/gcc-toolset-11/root/usr/include/c++/11/bits</dir>\r\n      <file>invoke.h</file>\r\n      <line>61</line>\r\n    </frame>\r\n    <frame>\r\n      <ip>0x54462D5</ip>\r\n      <obj>/usr/lib64/ceph/libceph-common.so.2</obj>\r\n      <fn>__invoke_r&lt;void, NetworkStack::add_thread(Worker*)::&lt;lambda()&gt;&amp;&gt;</fn>\r\n      <dir>/opt/rh/gcc-toolset-11/root/usr/include/c++/11/bits</dir>\r\n      <file>invoke.h</file>\r\n      <line>111</line>\r\n    </frame>\r\n    <frame>\r\n      <ip>0x54462D5</ip>\r\n      <obj>/usr/lib64/ceph/libceph-common.so.2</obj>\r\n      <fn>std::_Function_handler&lt;void (), NetworkStack::add_thread(Worker*)::{lambda()#1}&gt;::_M_invoke(std::_Any_data const&amp;)</fn>\r\n      <dir>/opt/rh/gcc-toolset-11/root/usr/include/c++/11/bits</dir>\r\n      <file>std_function.h</file>\r\n      <line>290</line>\r\n    </frame>\r\n    <frame>\r\n      <ip>0x7F63BA2</ip>\r\n      <obj>/usr/lib64/libstdc++.so.6.0.25</obj>\r\n    </frame>\r\n    <frame>\r\n      <ip>0x75B61C9</ip>\r\n      <obj>/usr/lib64/libpthread-2.28.so</obj>\r\n      <fn>start_thread</fn>\r\n    </frame>\r\n    <frame>\r\n      <ip>0x8809E72</ip>\r\n      <obj>/usr/lib64/libc-2.28.so</obj>\r\n      <fn>clone</fn>\r\n    </frame>\r\n  </stack>\r\n</error>\r\n</code></pre>\r\n\r\nDoesn't seem to be any Ceph code involved.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 58739,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2023-02-15T22:47:50Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "55809",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 231549,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2023-02-15T22:47:50Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2023-02-19T07:00:12Z",
+   "details": [],
+   "id": 231805,
+   "notes": "Since osds 5/6/7 hitting other valgrind leaking errors that related to https://github.com/ceph/ceph/pull/49522 i think we should test it with that fix on.",
+   "private_notes": false,
+   "updated_on": "2023-02-19T07:00:12Z",
+   "user": {
+    "id": 13516,
+    "name": "Nitzan Mordechai"
+   }
+  },
+  {
+   "created_on": "2023-03-02T17:48:34Z",
+   "details": [],
+   "id": 232310,
+   "notes": "https://github.com/ceph/ceph/pull/48641 is already merge. If we don't see new replications over some time (a few months?), this can be closed.",
+   "private_notes": false,
+   "updated_on": "2023-03-02T17:48:34Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2023-03-02T19:40:55Z",
+   "details": [],
+   "id": 232315,
+   "notes": "HIT in /a/yuriw-2023-03-02_00:09:05-rados-wip-yuri11-testing-2023-03-01-1424-distro-default-smithi/7191392/remote/smithi040/log/valgrind/mon.c.log.gz\r\n",
+   "private_notes": false,
+   "updated_on": "2023-03-02T19:40:55Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2023-03-06T18:23:01Z",
+   "details": [],
+   "id": 232442,
+   "notes": "The quincy backport of the auth key rotation (https://github.com/ceph/ceph/pull/48093) got merged on 8 Feb. However, the main PR is in main since September 2022. IIUC Junior found a replication on main.",
+   "private_notes": false,
+   "updated_on": "2023-03-06T18:23:01Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2023-10-05T17:38:23Z",
+   "details": [],
+   "id": 247732,
+   "notes": "/a/yuriw-2023-10-04_16:58:34-rados-wip-yuri8-testing-2023-09-27-0951-quincy-distro-default-smithi/7410685",
+   "private_notes": false,
+   "updated_on": "2023-10-05T17:38:23Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2024-01-04T23:27:28Z",
+   "details": [
+    {
+     "name": "2",
+     "new_value": "quincy",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 252400,
+   "notes": "/a/yuriw-2024-01-03_01:21:07-rados-wip-yuri3-testing-2024-01-02-1236-quincy-distro-default-smithi/7504471",
+   "private_notes": false,
+   "updated_on": "2024-01-04T23:27:28Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2025-02-19T12:23:15Z",
+   "details": [
+    {
+     "name": "2",
+     "new_value": "",
+     "old_value": "quincy",
+     "property": "cf"
+    }
+   ],
+   "id": 287742,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2025-02-19T12:23:15Z",
+   "user": {
+    "id": 4673,
+    "name": "Konstantin Shalygin"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "relations": [
+  {
+   "delay": null,
+   "id": 15861,
+   "issue_id": 58739,
+   "issue_to_id": 55809,
+   "relation_type": "relates"
+  }
+ ],
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "\"Leak_IndirectlyLost\" valgrind report on mon.a",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2025-02-19T12:23:15Z"
+}

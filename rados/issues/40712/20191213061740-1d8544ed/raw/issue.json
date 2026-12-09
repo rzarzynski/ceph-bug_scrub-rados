@@ -1,0 +1,165 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 3317,
+  "name": "Yang Dongsheng"
+ },
+ "closed_on": null,
+ "created_on": "2019-07-10T12:18:32Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "(1)I found a very strange problem in our environment that the ceph-mon crashed with below error in log:\r\n<pre><code class=\"c\">\r\n2019-07-03 11:01:27 +0800 | ceph | 2019-07-03 11:01:27.488607 7f19cb0ca700 -1 /root/rpmbuild/BUILD/ceph-12.2.5-4/src/mon/Monitor.cc: In function 'bool Monitor::_scrub(ScrubResult*, std::pair<std::basic_string<char>, std::basic_string<char> >*, int*)' thread 7f19cb0ca700 time 2019-07-03 11:01:27.481338\r\n2019-07-03 11:01:27 +0800 | ceph | /root/rpmbuild/BUILD/ceph-12.2.5-4/src/mon/Monitor.cc: 5370: FAILED assert(err == 0)\r\n2019-07-03 11:01:27 +0800 | ceph |  ceph version 12.2.5-4 (af918d94d1cbc02a20d22a946b5cfb2e8d43f809) luminous (stable)\r\n2019-07-03 11:01:27 +0800 | ceph |  1: (ceph::__ceph_assert_fail(char const*, char const*, int, char const*)+0x110) [0x56070668d9e0]\r\n2019-07-03 11:01:27 +0800 | ceph |  2: (Monitor::_scrub(ScrubResult*, std::pair<std::string, std::string>*, int*)+0xc11) [0x560706434691]\r\n2019-07-03 11:01:27 +0800 | ceph |  3: (Monitor::handle_scrub(boost::intrusive_ptr<MonOpRequest>)+0x22f) [0x56070644186f]\r\n2019-07-03 11:01:27 +0800 | ceph |  4: (Monitor::dispatch_op(boost::intrusive_ptr<MonOpRequest>)+0xc08) [0x56070645d688]\r\n2019-07-03 11:01:27 +0800 | ceph |  5: (Monitor::_ms_dispatch(Message*)+0x7eb) [0x56070645e61b]\r\n2019-07-03 11:01:27 +0800 | ceph |  6: (Monitor::ms_dispatch(Message*)+0x23) [0x56070648a783]\r\n2019-07-03 11:01:27 +0800 | ceph |  7: (DispatchQueue::entry()+0x792) [0x56070693b3e2]\r\n2019-07-03 11:01:27 +0800 | ceph |  8: (DispatchQueue::DispatchThread::entry()+0xd) [0x56070673494d]\r\n2019-07-03 11:01:27 +0800 | ceph |  9: (()+0x7e25) [0x7f19d3eaee25]\r\n2019-07-03 11:01:27 +0800 | ceph |  10: (clone()+0x6d) [0x7f19d144934d]\r\n2019-07-03 11:01:27 +0800 | ceph |  NOTE: a copy of the executable, or `objdump -rdS <executable>` is needed to interpret this.\r\n2019-07-03 11:01:27 +0800 | ceph | --- begin dump of recent events ---\r\n</code></pre>\r\n\r\n(2) that means we meet the problem in rocksdb, then I tried to debug the store.db with ceph-kvstore-tool as below:\r\n[root@atest-guest ceph0705]# ceph-kvstore-tool rocksdb node-2/ceph/ceph/mon/mon/ceph-node-2/store.db/ list|grep auth|grep 10851\r\nauth    10851\r\n[root@atest-guest ceph0705]# ceph-kvstore-tool rocksdb node-2/ceph/ceph/mon/mon/ceph-node-2/store.db/ get auth 10851\r\n(auth, 10851) does not exist\r\n\r\nI found there are some keys we can list by ceph-kvstore-tool, but if I want to get it, that error out with not exist. I found the\r\nall releted keys as below:\r\n<pre><code class=\"c\">\r\nauth    10851\r\nauth    10852\r\nauth    10853\r\nauth    10854\r\nauth    10855\r\nauth    10856\r\nauth    10857\r\nauth    10858\r\n</code></pre>\r\n\r\n(3) next step, I wrote a simple test code with rocksdb to get this value, \r\nThe same result, I can list it with iterator, but rocksdb return NotFound in db->Get():\r\n<pre><code class=\"cpp\">\r\n#include <cstdio>\r\n#include <string>\r\n#include <iostream>\r\n\r\n#include \"rocksdb/db.h\"\r\n#include \"rocksdb/slice.h\"\r\n#include \"rocksdb/options.h\"\r\n\r\nusing namespace rocksdb;\r\n\r\nstd::string kDBPath = \"/data/ceph0705/node-2/ceph/ceph/mon/mon/ceph-node-2/store.db/\";\r\n\r\nint main() {\r\n  DB* db;\r\n  Options options;\r\n  // Optimize RocksDB. This is the easiest way to get RocksDB to perform well\r\n  options.IncreaseParallelism();\r\n\r\n  // open DB\r\n  Status s = DB::Open(options, kDBPath, &db);\r\n  assert(s.ok());\r\n\r\n  std::string value;\r\n  std::string prefix(\"auth\");\r\n  std::string key(\"10851\");\r\n  std::string combined_key = prefix;\r\n  combined_key.push_back(0);\r\n  combined_key.append(key);\r\n  Status st = db->Get(rocksdb::ReadOptions(), db->DefaultColumnFamily(), rocksdb::Slice(combined_key), &value);\r\n  fprintf(stdout, \"Result of Get() with key(auth10851) is: %d\\n\", st.code());\r\n\r\n  rocksdb::Iterator* it = db->NewIterator(rocksdb::ReadOptions());\r\n  for (it->SeekToFirst(); it->Valid(); it->Next()) {\r\n    if (combined_key ==  it->key().ToString())\r\n        std::cout << \"But we can find this key in iterator: \" << it->key().ToString() << std::endl;\r\n  }\r\n  assert(it->status().ok()); // Check for any errors found during the scan\r\n  delete it;\r\n\r\n  delete db;\r\n  return 0;\r\n}\r\n</code></pre>\r\n\r\nresult: \r\n[root@atest-guest examples]# ./simple_example \r\nResult of Get() with key(auth10851) is: 1\r\nBut we can find this key in iterator: auth10851\r\n[root@atest-guest examples]# \r\n\r\n\r\nI believe this is rocksdb problem, but I want to report an issue here to see is anyone meet similar problem in ceph-mon.\r\n\r\nThanx a lot\r\n\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 40712,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2019-07-10T15:11:17Z",
+   "details": [],
+   "id": 140319,
+   "notes": "I also opened an issue in rocksdb: https://github.com/facebook/rocksdb/issues/5558, and I attached the db file in this Issue. ",
+   "private_notes": false,
+   "updated_on": "2019-07-10T15:11:17Z",
+   "user": {
+    "id": 3317,
+    "name": "Yang Dongsheng"
+   }
+  },
+  {
+   "created_on": "2019-12-13T06:17:40Z",
+   "details": [],
+   "id": 154327,
+   "notes": "we meet this problem recently.\r\nwe decline this related more to rocksdb but not ceph",
+   "private_notes": false,
+   "updated_on": "2019-12-13T06:17:40Z",
+   "user": {
+    "id": 1239,
+    "name": "huang jun"
+   }
+  },
+  {
+   "created_on": "2020-10-22T15:51:48Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "40777",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 177722,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2020-10-22T15:51:48Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "relations": [
+  {
+   "delay": null,
+   "id": 11081,
+   "issue_id": 40777,
+   "issue_to_id": 40712,
+   "relation_type": "relates"
+  }
+ ],
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "ceph-mon crash with assert(err == 0) after rocksdb->get",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2019-12-13T06:17:40Z"
+}

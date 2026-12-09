@@ -1,0 +1,286 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 1052,
+  "name": "Alfredo Deza"
+ },
+ "category": {
+  "id": 111,
+  "name": "Administration/Usability"
+ },
+ "children": [
+  {
+   "id": 1894,
+   "subject": "mon: implement internal heartbeating",
+   "tracker": {
+    "id": 2,
+    "name": "Feature"
+   }
+  }
+ ],
+ "closed_on": null,
+ "created_on": "2013-09-16T08:12:40Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Community (dev)"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "Monitor"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "If `mon_status` is called when having network connection issues it will not state anything that can alert a user/system about the problem\r\nin the output of `mon_status`.\r\n\r\nAt the most, the monitor will be in 'probing' state which doesn't really hint at the problem.\r\n\r\nOnly after getting the log levels up there was *some* information about the connectivity problem in the monitor logs:\r\n\r\n<pre>\r\n2013-09-16 14:30:42.750312 7f484b44a700  2 -- 192.168.111.101:6789/0 >> 0.0.0.0:0/1 pipe(0x33e0280 sd=15 :0 s=1 pgs=0 cs=0 l=0 c=0x3331080).fault 111: Connection refused\r\n</pre>\r\n\r\nAnd also:\r\n\r\n<pre>\r\n2013-09-16 14:28:04.289943 7f966c96f700  2 -- 192.168.111.100:6789/0 >> 192.168.111.101:6789/0 pipe(0x1dcf780 sd=22 :0 s=1 pgs=0 cs=0 l=0 c=0x1db9420).connect error 192.168.111.101:6789/0, 113: No route to host\r\n</pre>\r\n\r\nThe rationale here is that if the logs can have output of 'No route to host' and/or 'Connection refused', the expectation would be to have the same\r\ninformation in mon_status.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "fixed_version": {
+  "id": 541,
+  "name": "v13.0.0"
+ },
+ "id": 6325,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2013-09-16T08:20:37Z",
+   "details": [
+    {
+     "name": "subject",
+     "new_value": "mon: mon_status should make it clear when the mon has connection issues",
+     "old_value": "mon_status should make it clear when the mon has connection issues",
+     "property": "attr"
+    },
+    {
+     "name": "assigned_to_id",
+     "new_value": "461",
+     "old_value": null,
+     "property": "attr"
+    },
+    {
+     "name": "1",
+     "new_value": "Community (dev)",
+     "old_value": "other",
+     "property": "cf"
+    }
+   ],
+   "id": 27614,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2013-09-16T08:20:37Z",
+   "user": {
+    "id": 461,
+    "name": "Joao Eduardo Luis"
+   }
+  },
+  {
+   "created_on": "2013-09-17T02:04:01Z",
+   "details": [
+    {
+     "name": "tracker_id",
+     "new_value": "2",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 27640,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2013-09-17T02:04:01Z",
+   "user": {
+    "id": 461,
+    "name": "Joao Eduardo Luis"
+   }
+  },
+  {
+   "created_on": "2013-09-17T02:12:42Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "4",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 27642,
+   "notes": "possible approach:\r\n\r\nConsidering the class Monitor is a dispatcher of the messenger, add a new courtesy function to the messenger 'ms_handle_error()'.  Class Monitor will implement this function and add each error to a list.  From time to time, the monitor may check if the elements on the list are still valid by attempting to reproduce them, although this feels a bit more under the responsibility of the messenger itself.\r\n\r\nShowing these errors on mon_status is just a matter of going through the list.\r\n\r\nGiven a TTL per error. the monitor will periodically pop the head of the list.\r\n\r\nThen again, while this is a simple way to get the errors to the monitor, it feels a lot like this is something that should be handled by the messenger itself: Having a list populated with the errors of the messenger, then periodically attempt to check if they are still a thing while making sure we do not attempt to reproduce an error more than a couple of times,\r\n\r\nJust a thought,",
+   "private_notes": false,
+   "updated_on": "2013-09-17T02:12:42Z",
+   "user": {
+    "id": 461,
+    "name": "Joao Eduardo Luis"
+   }
+  },
+  {
+   "created_on": "2013-09-17T12:19:34Z",
+   "details": [],
+   "id": 27660,
+   "notes": "Hmmm. The issue with doing this in the Messenger is that all those errors are expected to occur at some point \u2014 failures happen! And most of the time the failures we're seeing are the fault of the other guy and the cluster will route around them appropriately (but of course the daemon can't know that in the moment, period). We can add some sort of error reporting interface as you suggest, but we'll need to be careful in designing it \u2014 we'd probably want to associate the error with a Connection, but we need to be sure the Connection stays valid long enough. (I forget if we've got them properly ref-counted now or not.)\r\nThen the daemon can use its greater knowledge to decide if the error is a problem or not. I don't think a list of errors that we spit out is the right answer, though \u2014 there are good odds of it just filling up with garbage from disappearing clients that we don't care about. Instead we'd design the interface well, and then the Monitor can look at incoming failures and keep track of failed connections to other monitors to do analysis on \u2014 eg, \"lost connection to mon.x\" or \"getting connect errors for every monitor!\"",
+   "private_notes": false,
+   "updated_on": "2013-09-17T12:19:34Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  },
+  {
+   "created_on": "2017-07-11T13:54:23Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "category_id",
+     "new_value": "111",
+     "old_value": "3",
+     "property": "attr"
+    },
+    {
+     "name": "status_id",
+     "new_value": "1",
+     "old_value": "4",
+     "property": "attr"
+    }
+   ],
+   "id": 94861,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2017-07-11T13:54:23Z",
+   "user": {
+    "id": 461,
+    "name": "Joao Eduardo Luis"
+   }
+  },
+  {
+   "created_on": "2017-07-11T13:55:41Z",
+   "details": [
+    {
+     "name": "19",
+     "new_value": "Monitor",
+     "old_value": null,
+     "property": "cf"
+    }
+   ],
+   "id": 94863,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2017-07-11T13:55:41Z",
+   "user": {
+    "id": 461,
+    "name": "Joao Eduardo Luis"
+   }
+  },
+  {
+   "created_on": "2017-07-11T14:03:21Z",
+   "details": [
+    {
+     "name": "fixed_version_id",
+     "new_value": "541",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 94868,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2017-07-11T14:03:21Z",
+   "user": {
+    "id": 461,
+    "name": "Joao Eduardo Luis"
+   }
+  },
+  {
+   "created_on": "2020-07-31T11:38:24Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": null,
+     "old_value": "461",
+     "property": "attr"
+    }
+   ],
+   "id": 172104,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2020-07-31T11:38:24Z",
+   "user": {
+    "id": 461,
+    "name": "Joao Eduardo Luis"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "mon: mon_status should make it clear when the mon has connection issues",
+ "total_estimated_hours": 0.0,
+ "tracker": {
+  "id": 2,
+  "name": "Feature"
+ },
+ "updated_on": "2020-07-31T11:38:24Z"
+}

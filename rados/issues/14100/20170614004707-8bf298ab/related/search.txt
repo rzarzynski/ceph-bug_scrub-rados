@@ -1,0 +1,18 @@
+signature: function: ReplicatedPG::do_osd_ops
+query: ReplicatedPG::do_osd_ops
+found: 46381: Bug #46381 (New): pg down error and osd failed by :Objecter::_op_submit_with_budget
+excerpt: 46381: ENV: LSB Version: :core-4.1-amd64:core-4.1-noarch Distributor ID: CentOS Description: CentOS Linux release 7.2.1511 (Core) Release: 7.2.1511 Codename: Core ceph version 10.2.2 (45107e21c568dd033c2f0a3107dec8f0b0e58374) ssd cache tier + data logs: 2020-07-06 18:40:14.446452 7f83acac5700 1 -- 172.26.2
+found: 36372: Bug #36372 (Duplicate): OSD:Segmentation fault thread_name:tp_osd_tp--10.2.10
+excerpt: 36372: I have a radosgw cluster,using SSD as index pool. this is the second time that three ssd osd down with error: Caught signal (Segmentation fault) ** in thread 7f40a31ed700 thread_name:tp_osd_tp based on the log,it seems these osds are doing gc and leveldb compact. the omap of all osd all below 1G. <p
+found: 23701: Bug #23701 (Fix Under Review): oi(object_info_t) size mismatch with real object size during old write arrives after truncate
+excerpt: 23701: currently, in our test environment (jewel : cephfs + cache tier + ec pool), we found several osd coredump in the following stack: <pre> #0 0x00007f1de1a3123b in raise () from /lib64/libpthread.so.0 #1 0x0000000001e1b823 in reraise_fatal (signum=6) at /var/ws/yunfeithrottle-mh82-ceph/src/global/signa
+found: 23198: Bug #23198 (Triaged): osd coredump ClassHandler::ClassMethod::exec
+excerpt: 23198: ceph version 10.2.10 (5dc1e4c05cb68dbf62ae6fce3f0700e4654fdbbe) 1: (()+0x92b18a) [0x7fe6696f018a] 2: (()+0xf370) [0x7fe66774e370] 3: (std::string::assign(std::string const&)+0x2c) [0x7fe666671fdc] 4: (()+0xb0e4d) [0x7fe62fd40e4d] 5: (ClassHandler::ClassMethod::exec(void*, ceph::buffer::list&, ceph::
+found: 17745: Bug #17745 (Resolved): osd crashes when "radosgw-admin bi list --max-entries=1" command runing
+excerpt: 17745: osd log: 2016-10-29 15:00:39.220298 7f696f8d4800 -1 osd.0 86 log_to_monitors {default=true} 2016-10-29 15:00:39.220700 7f6967400700 0 -- 0.0.0.0:6800/18344 >> - conn(0x7f697c9b2c00 :6800 s=STATE_ACCEPTING_WAIT_BANNER_ADDR pgs=0 cs=0 l=0).fault with nothing to send and in the half accept state just c
+found: 14185: Bug #14185 (Won't Fix): ReplicatedPG: result code not handled during omap operation.
+excerpt: 14185: See ReplicatedPG::do_osd_ops: case CEPH_OSD_OP_OMAPGETVALSBYKEYS: if (pool.info.supports_omap()) { osd->store->omap_get_values(coll, ghobject_t(soid), keys_to_get, &out); } // else return empty omap entries The result code of omap_get_values method is not processed, which is a mistake. Same as case 
+found: 14151: Bug #14151 (Resolved): ReplicatedPG: wrong result code checking logic during sparse_read
+excerpt: 14151: See ReplicatedPG::do_osd_ops: // verify trailing hole? if (cct->_conf->osd_verify_sparse_read_holes) Shall check result code of non-hole reading before verifying trailing hole.
+found: 13566: Bug #13566 (Resolved): ReplicatedPG: result code not correctly set in some cases.
+excerpt: 13566: In ReplicatedPG::do_osd_ops(), when op.op is set to CEPH_OSD_OP_TMAPGET or CEPH_OSD_OP_TMAPPUT, the result code is not correctly set and may mislead caller.

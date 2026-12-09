@@ -1,0 +1,157 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 1052,
+  "name": "Alfredo Deza"
+ },
+ "closed_on": null,
+ "created_on": "2017-12-04T19:15:07Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": null
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "This is caused because the exception class inherits from parent classes that do not define any keyword arguments\r\n\r\n<pre>\r\n$ ceph osd --help\r\n...\r\nserver name not found: 192.168.111. (Name or service not known)\r\nunable to parse addrs in '192.168.111.'\r\nInvalidArgumentError does not take keyword arguments\r\n</pre>\r\n\r\nBut the error handling in `rados.pyx` uses `errno_to_exception` that will pass the message and the errno:\r\n\r\n<pre>\r\n        return errno_to_exception[ret](msg, errno=ret)\r\n</pre>",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 22317,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2017-12-04T19:17:59Z",
+   "details": [
+    {
+     "name": "description",
+     "new_value": "This is caused because the exception class inherits from parent classes that do not define any keyword arguments\r\n\r\n<pre>\r\n$ ceph osd --help\r\n...\r\nserver name not found: 192.168.111. (Name or service not known)\r\nunable to parse addrs in '192.168.111.'\r\nInvalidArgumentError does not take keyword arguments\r\n</pre>\r\n\r\nBut the error handling in `rados.pyx` uses `errno_to_exception` that will pass the message and the errno:\r\n\r\n<pre>\r\n        return errno_to_exception[ret](msg, errno=ret)\r\n</pre>",
+     "old_value": "This is caused because the exception class inherits from parent classes that do not define any keyword arguments\r\n\r\n<pre>\r\n$ ceph osd --help\r\n...\r\nserver name not found: 192.168.111. (Name or service not known)\r\nunable to parse addrs in '192.168.111.'\r\nInvalidArgumentError does not take keyword arguments\r\n</pre>",
+     "property": "attr"
+    }
+   ],
+   "id": 103188,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2017-12-04T19:17:59Z",
+   "user": {
+    "id": 1052,
+    "name": "Alfredo Deza"
+   }
+  },
+  {
+   "created_on": "2017-12-06T15:38:39Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "category_id",
+     "new_value": null,
+     "old_value": "57",
+     "property": "attr"
+    }
+   ],
+   "id": 103294,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2017-12-06T15:38:39Z",
+   "user": {
+    "id": 58,
+    "name": "Josh Durgin"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": "2017-12-04",
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "pybind: InvalidArgumentError does not take keyword arguments",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2017-12-06T15:38:39Z"
+}

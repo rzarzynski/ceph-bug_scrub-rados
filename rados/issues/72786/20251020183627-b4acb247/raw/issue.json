@@ -1,0 +1,192 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 12136,
+  "name": "Aishwarya Mathuria"
+ },
+ "closed_on": null,
+ "created_on": "2025-08-29T11:02:04Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": ""
+  }
+ ],
+ "description": "While POOL_APP_NOT_ENABLED is in the log-ignorelist, the test is still failing as ceph_manager task waits for cluster to be healthy.\r\n/a/skanta-2025-08-21_23:24:45-rados-wip-bharath7-testing-2025-08-19-0959-distro-default-smithi/8457137\r\n\r\n<pre>\r\n2025-08-22T00:08:56.323 INFO:teuthology.orchestra.run.smithi074.stdout:{\"status\":\"HEALTH_WARN\",\"checks\":{\"POOL_APP_NOT_ENABLED\":{\"severity\":\"HEALTH_WARN\",\"summary\":{\"message\":\"1 pool(s) do not have an application enabled\",\"count\":1},\"muted\":false}},\"mutes\":[]}\r\n2025-08-22T00:08:56.975 INFO:journalctl@ceph.mon.a.smithi074.stdout:Aug 22 00:08:56 smithi074 ceph-mon[32284]: osdmap e173: 12 total, 12 up, 12 in\r\n2025-08-22T00:08:56.975 INFO:journalctl@ceph.mon.a.smithi074.stdout:Aug 22 00:08:56 smithi074 ceph-mon[32284]: from='client.? 172.21.15.74:0/4276406223' entity='client.admin' cmd={\"prefix\": \"health\", \"format\": \"json\"} : dispatch\r\n2025-08-22T00:08:57.117 INFO:tasks.cephadm:Teardown begin\r\n2025-08-22T00:08:57.118 ERROR:teuthology.contextutil:Saw exception from nested tasks\r\nTraceback (most recent call last):\r\n  File \"/home/teuthworker/src/git.ceph.com_teuthology_c9986ad400a1e25fcd55bdfe499ed247e51ac465/teuthology/contextutil.py\", line 32, in nested\r\n    yield vars\r\n  File \"/home/teuthworker/src/github.com_ceph_ceph-c_c381f32cc5e522d66c67ee02643818a215fcc136/qa/tasks/cephadm.py\", line 2417, in task\r\n    healthy(ctx=ctx, config=config)\r\n  File \"/home/teuthworker/src/github.com_ceph_ceph-c_c381f32cc5e522d66c67ee02643818a215fcc136/qa/tasks/ceph.py\", line 1558, in healthy\r\n    manager.wait_until_healthy(timeout=300)\r\n  File \"/home/teuthworker/src/github.com_ceph_ceph-c_c381f32cc5e522d66c67ee02643818a215fcc136/qa/tasks/ceph_manager.py\", line 3382, in wait_until_healthy\r\n    assert time.time() - start < timeout, \\\r\nAssertionError: timeout expired in wait_until_healthy\r\n</pre>\r\n\r\nHEALTH_WARN from monitor: \r\n<pre>\r\n2025-08-22T00:08:56.598+0000 7faee9312640 20 mon.a@0(leader).mgrstat health checks:\r\n{\r\n    \"POOL_APP_NOT_ENABLED\": {\r\n        \"severity\": \"HEALTH_WARN\",\r\n        \"summary\": {\r\n            \"message\": \"1 pool(s) do not have an application enabled\",\r\n            \"count\": 1\r\n        },\r\n        \"detail\": [\r\n            {\r\n                \"message\": \"application not enabled on pool '.mgr'\"\r\n            },\r\n            {\r\n                \"message\": \"use 'ceph osd pool application enable <pool-name> <app-name>', where <app-name> is 'cephfs', 'rbd', 'rgw', or freeform for custom applications.\"\r\n            }\r\n        ]\r\n    }\r\n</pre>\r\n\r\n\r\ndescription: rados/thrash-old-clients/{0-distro$/{centos_9.stream} 0-size-min-size-overrides/3-size-2-min-size\r\n    1-install/squid backoff/normal ceph clusters/{three-plus-one} d-balancer/on mon_election/classic\r\n    msgr-failures/osd-delay rados thrashers/default thrashosds-health workloads/radosbench}\r\n\r\nNoticed a similar failure here - https://pulpito.ceph.com/teuthology-2025-08-17_20:00:46-rados-main-distro-default-smithi/8446509/\r\n\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 72786,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2025-09-08T18:30:24Z",
+   "details": [],
+   "id": 319353,
+   "notes": "We need to investigate why the application wasn't automatically added to the .mgr pool (the devicehealth module creates the .mgr pool).",
+   "private_notes": false,
+   "updated_on": "2025-09-08T18:30:24Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2025-09-08T18:37:40Z",
+   "details": [],
+   "id": 319355,
+   "notes": "Hypothesis to verify: what if the time-window between 1) creating a pool and 2) adding the application marking gets prolonged?\r\n",
+   "private_notes": false,
+   "updated_on": "2025-09-08T18:37:40Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2025-09-15T19:04:58Z",
+   "details": [],
+   "id": 320100,
+   "notes": "Pasting a link to my analysis from talking with Aishwarya: https://docs.google.com/document/d/13G3E01MAijZjELGmAY3kpZ93myPMhP9dZvjHP-3hCLI/edit?usp=sharing",
+   "private_notes": false,
+   "updated_on": "2025-09-15T19:04:58Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2025-09-22T18:19:24Z",
+   "details": [],
+   "id": 321121,
+   "notes": "Let's observe.",
+   "private_notes": false,
+   "updated_on": "2025-09-22T18:19:24Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2025-09-29T19:41:44Z",
+   "details": [],
+   "id": 322004,
+   "notes": "No new occurrences, but bumping up one more time. ",
+   "private_notes": false,
+   "updated_on": "2025-09-29T19:41:44Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2025-10-20T18:36:27Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "11",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 323563,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2025-10-20T18:36:27Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 11,
+  "is_closed": false,
+  "name": "Need More Info"
+ },
+ "subject": "application not enabled on pool '.mgr'",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2025-10-20T18:36:27Z"
+}

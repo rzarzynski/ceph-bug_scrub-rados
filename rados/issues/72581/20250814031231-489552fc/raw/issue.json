@@ -1,0 +1,110 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 11434,
+  "name": "Alexander Patrakov"
+ },
+ "category": {
+  "id": 111,
+  "name": "Administration/Usability"
+ },
+ "closed_on": null,
+ "created_on": "2025-08-14T03:12:31Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Community (user)"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "694"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "Manager (RADOS bits)"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": ""
+  }
+ ],
+ "description": "This is a slight variation of https://tracker.ceph.com/issues/66641\r\n\r\nWe have seen the following situation more than once:\r\n\r\n* A user uses a CRUSH rule with OSD-level (not host-level) redundancy for an erasure-coded HDD pool (e.g., EC 8+3) where they want space savings not possible with host-based redundancy but accept the downtime during host reboots\r\n* The user complains that their cluster is slow\r\n* An external consultant tells the user that the slowness is due to the lack of NVMe-backed DB devices, not noticing the CRUSH rule with OSD-level failure domain, i.e., that the setup would be invalid\r\n* The user runs \"ceph-volume lvm migrate\" or something equivalent to move the DB to NVMe\r\n\r\nResult: OSDs are now sharing their DB device as LVM volumes on the NVMe, but nothing guarantees that the erasure-coded chunks do not end up on the same NVMe. I.e., the loss of a single NVMe would result in unrecoverable data loss, as too many EC chunks would be lost at once.\r\n\r\nWhile the perfect solution would be the insertion of a new CRUSH bucket type (\"shareddb\" or something) between \"host\" and \"osd\", this is impossible.\r\n\r\nTherefore, let's settle for the next best solution: if a pool exists where the CRUSH failure domain is OSD and shared DB devices exist, make it a health warning.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 72581,
+ "is_private": false,
+ "journals": [],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "RFE: HEALTH_WARN when mixing shared DB devices with OSD CRUSH failure domain",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 7,
+  "name": "Enhancement"
+ },
+ "updated_on": "2025-08-14T03:12:31Z"
+}

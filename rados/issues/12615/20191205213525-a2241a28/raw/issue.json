@@ -1,0 +1,301 @@
+{
+ "assigned_to": {
+  "id": 716,
+  "name": "David Zafman"
+ },
+ "attachments": [],
+ "author": {
+  "id": 716,
+  "name": "David Zafman"
+ },
+ "category": {
+  "id": 116,
+  "name": "EC Pools"
+ },
+ "closed_on": null,
+ "created_on": "2015-08-04T23:25:41Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "OSD"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "\r\nAfter an erasure coded pool 2 + 1 with 2 chunks of a single object corrupted, doing a repair which can't succeed causes pg to lose clean state.  The result of a unclean pg is that operations hang\r\nand trying to repair again just causes scrub to requeue continuously.  The EIO from rados get requires wip-12000-12200 branch changes.\r\n\r\n<pre>\r\n$ rados -p ecpool get foo dz.out3\r\nerror getting ecpool/foo: (5) Input/output error\r\n$ ./ceph pg dump pgs | grep ^3.6\r\ndumped pgs in format plain\r\n3.6     1       0       0       0       0       1048576 1       1       active+clean    2015-08-04 16:14:41.607821      16'1    16:8    [0,1,2] 0       [0,1,2] 0       0'0     2015-08-04 16:14:40.526211      0'0     2015-08-04 16:14:40.526211\r\n$ ceph pg repair 3.6\r\ninstructing pg 3.6 on osd.0 to repair\r\n$ ceph pg dump pgs | grep ^3.6\r\ndumped pgs in format plain\r\n3.6     1       1       4       0       1       1048576 1       1       active  2015-08-04 16:15:39.659583      16'1    16:10   [0,1,2] 0       [0,1,2] 0       16'1    2015-08-04 16:15:39.659434      16'1    2015-08-04 16:15:39.659434\r\n[~/ceph/src] (wip-12000-12200-new)\r\n$ ./rados -p ecpool get foo dz.out3\r\n^C\r\n</pre>\r\n\r\nTo get to active+clean, I removed the broken object from the filestore and restarted the osd.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 12615,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2015-08-04T23:26:21Z",
+   "details": [
+    {
+     "name": "description",
+     "new_value": "\r\nAfter an erasure coded pull 2 + 1 with 2 chunks of a single object corrupted, doing a repair which can't succeed causes pg to lose clean state.  The result of a unclean pg is that operations hang\r\nand trying to repair again just causes scrub to requeue continuously.  The EIO from rados get requires wip-12000-12200 branch changes.\r\n\r\n<pre>\r\n$ rados -p ecpool get foo dz.out3\r\nerror getting ecpool/foo: (5) Input/output error\r\n$ ./ceph pg dump pgs | grep ^3.6\r\ndumped pgs in format plain\r\n3.6     1       0       0       0       0       1048576 1       1       active+clean    2015-08-04 16:14:41.607821      16'1    16:8    [0,1,2] 0       [0,1,2] 0       0'0     2015-08-04 16:14:40.526211      0'0     2015-08-04 16:14:40.526211\r\n$ ceph pg repair 3.6\r\ninstructing pg 3.6 on osd.0 to repair\r\n$ ceph pg dump pgs | grep ^3.6\r\ndumped pgs in format plain\r\n3.6     1       1       4       0       1       1048576 1       1       active  2015-08-04 16:15:39.659583      16'1    16:10   [0,1,2] 0       [0,1,2] 0       16'1    2015-08-04 16:15:39.659434      16'1    2015-08-04 16:15:39.659434\r\n[~/ceph/src] (wip-12000-12200-new)\r\n$ ./rados -p ecpool get foo dz.out3\r\n^C\r\n</pre>\r\n\r\nTo get to active+clean, I removed the broken object from the filestore and restarted the osd.",
+     "old_value": "\r\nAfter an erasure coded pull 2 + 1 with 2 portions of a single object corrupted, doing a repair which can't succeed causes pg to lose clean state.  The result of a unclean pg is that operations hang\r\nand trying to repair again just causes scrub to requeue continuously.  The EIO from rados get requires wip-12000-12200 branch changes.\r\n\r\n<pre>\r\n$ rados -p ecpool get foo dz.out3\r\nerror getting ecpool/foo: (5) Input/output error\r\n$ ./ceph pg dump pgs | grep ^3.6\r\ndumped pgs in format plain\r\n3.6     1       0       0       0       0       1048576 1       1       active+clean    2015-08-04 16:14:41.607821      16'1    16:8    [0,1,2] 0       [0,1,2] 0       0'0     2015-08-04 16:14:40.526211      0'0     2015-08-04 16:14:40.526211\r\n$ ceph pg repair 3.6\r\ninstructing pg 3.6 on osd.0 to repair\r\n$ ceph pg dump pgs | grep ^3.6\r\ndumped pgs in format plain\r\n3.6     1       1       4       0       1       1048576 1       1       active  2015-08-04 16:15:39.659583      16'1    16:10   [0,1,2] 0       [0,1,2] 0       16'1    2015-08-04 16:15:39.659434      16'1    2015-08-04 16:15:39.659434\r\n[~/ceph/src] (wip-12000-12200-new)\r\n$ ./rados -p ecpool get foo dz.out3\r\n^C\r\n</pre>\r\n\r\nTo get to active+clean, I removed the broken object from the filestore and restarted the osd.",
+     "property": "attr"
+    }
+   ],
+   "id": 56204,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2015-08-04T23:26:21Z",
+   "user": {
+    "id": 716,
+    "name": "David Zafman"
+   }
+  },
+  {
+   "created_on": "2015-08-04T23:27:15Z",
+   "details": [
+    {
+     "name": "description",
+     "new_value": "\r\nAfter an erasure coded pool 2 + 1 with 2 chunks of a single object corrupted, doing a repair which can't succeed causes pg to lose clean state.  The result of a unclean pg is that operations hang\r\nand trying to repair again just causes scrub to requeue continuously.  The EIO from rados get requires wip-12000-12200 branch changes.\r\n\r\n<pre>\r\n$ rados -p ecpool get foo dz.out3\r\nerror getting ecpool/foo: (5) Input/output error\r\n$ ./ceph pg dump pgs | grep ^3.6\r\ndumped pgs in format plain\r\n3.6     1       0       0       0       0       1048576 1       1       active+clean    2015-08-04 16:14:41.607821      16'1    16:8    [0,1,2] 0       [0,1,2] 0       0'0     2015-08-04 16:14:40.526211      0'0     2015-08-04 16:14:40.526211\r\n$ ceph pg repair 3.6\r\ninstructing pg 3.6 on osd.0 to repair\r\n$ ceph pg dump pgs | grep ^3.6\r\ndumped pgs in format plain\r\n3.6     1       1       4       0       1       1048576 1       1       active  2015-08-04 16:15:39.659583      16'1    16:10   [0,1,2] 0       [0,1,2] 0       16'1    2015-08-04 16:15:39.659434      16'1    2015-08-04 16:15:39.659434\r\n[~/ceph/src] (wip-12000-12200-new)\r\n$ ./rados -p ecpool get foo dz.out3\r\n^C\r\n</pre>\r\n\r\nTo get to active+clean, I removed the broken object from the filestore and restarted the osd.",
+     "old_value": "\r\nAfter an erasure coded pull 2 + 1 with 2 chunks of a single object corrupted, doing a repair which can't succeed causes pg to lose clean state.  The result of a unclean pg is that operations hang\r\nand trying to repair again just causes scrub to requeue continuously.  The EIO from rados get requires wip-12000-12200 branch changes.\r\n\r\n<pre>\r\n$ rados -p ecpool get foo dz.out3\r\nerror getting ecpool/foo: (5) Input/output error\r\n$ ./ceph pg dump pgs | grep ^3.6\r\ndumped pgs in format plain\r\n3.6     1       0       0       0       0       1048576 1       1       active+clean    2015-08-04 16:14:41.607821      16'1    16:8    [0,1,2] 0       [0,1,2] 0       0'0     2015-08-04 16:14:40.526211      0'0     2015-08-04 16:14:40.526211\r\n$ ceph pg repair 3.6\r\ninstructing pg 3.6 on osd.0 to repair\r\n$ ceph pg dump pgs | grep ^3.6\r\ndumped pgs in format plain\r\n3.6     1       1       4       0       1       1048576 1       1       active  2015-08-04 16:15:39.659583      16'1    16:10   [0,1,2] 0       [0,1,2] 0       16'1    2015-08-04 16:15:39.659434      16'1    2015-08-04 16:15:39.659434\r\n[~/ceph/src] (wip-12000-12200-new)\r\n$ ./rados -p ecpool get foo dz.out3\r\n^C\r\n</pre>\r\n\r\nTo get to active+clean, I removed the broken object from the filestore and restarted the osd.",
+     "property": "attr"
+    }
+   ],
+   "id": 56205,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2015-08-04T23:27:15Z",
+   "user": {
+    "id": 716,
+    "name": "David Zafman"
+   }
+  },
+  {
+   "created_on": "2015-09-08T15:00:45Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": "716",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 58086,
+   "notes": null,
+   "private_notes": false,
+   "updated_on": "2015-09-08T15:00:45Z",
+   "user": {
+    "id": 3,
+    "name": "Sage Weil"
+   }
+  },
+  {
+   "created_on": "2015-10-24T01:16:48Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "12",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 60617,
+   "notes": "\r\nThe cause of this is as follows:\r\n\r\nPG::scrub_process_inconsistent() clears PG_STATE_CLEAN in repair because a later DoRecovery will be initiated to fix the bad replicas/shards.  This code works perfectly for replicated pools because we only consider objects that have an authoritative copy.  With erasure coded pools we need to have enough shards to repair.  Another issue is that we consider these objects as \"fixed\" even though we won't know later if the repair worked.  I don't like this just in case an OSD goes down and the repair can't proceed.\r\n\r\nscrub_finish() outputs a message like \"1.6 repair 2 errors, 2 fixed\" even though nothing has been fixed yet.  It initiates a DoRecovery() state change for the PG.\r\n\r\nNormally the PG will be marked CLEAN at the end of the recovery process when normally all the repairs happen.\r\n",
+   "private_notes": false,
+   "updated_on": "2015-10-24T01:16:48Z",
+   "user": {
+    "id": 716,
+    "name": "David Zafman"
+   }
+  },
+  {
+   "created_on": "2017-06-13T21:48:21Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "category_id",
+     "new_value": "116",
+     "old_value": null,
+     "property": "attr"
+    },
+    {
+     "name": "19",
+     "new_value": "OSD",
+     "old_value": null,
+     "property": "cf"
+    }
+   ],
+   "id": 92716,
+   "notes": "David, is this still an issue?",
+   "private_notes": false,
+   "updated_on": "2017-06-13T21:48:21Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  },
+  {
+   "created_on": "2017-06-29T19:33:49Z",
+   "details": [],
+   "id": 94073,
+   "notes": "This will be fixed when we move repair out of the OSD.  We shouldn't be using recovery to do repair anyway.",
+   "private_notes": false,
+   "updated_on": "2017-06-29T19:33:49Z",
+   "user": {
+    "id": 716,
+    "name": "David Zafman"
+   }
+  },
+  {
+   "created_on": "2018-08-10T04:51:58Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "25084",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 118783,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2018-08-10T04:51:58Z",
+   "user": {
+    "id": 716,
+    "name": "David Zafman"
+   }
+  },
+  {
+   "created_on": "2018-08-10T04:54:00Z",
+   "details": [],
+   "id": 118785,
+   "notes": "In a replicated case which in which all copies are bad, a rep_repair_primary_object() can cause loss of clean and instead be in recovery_unfound.",
+   "private_notes": false,
+   "updated_on": "2018-08-10T04:54:00Z",
+   "user": {
+    "id": 716,
+    "name": "David Zafman"
+   }
+  },
+  {
+   "created_on": "2019-12-05T21:35:25Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "1",
+     "old_value": "12",
+     "property": "attr"
+    }
+   ],
+   "id": 153281,
+   "notes": null,
+   "private_notes": false,
+   "updated_on": "2019-12-05T21:35:25Z",
+   "user": {
+    "id": 3452,
+    "name": "Patrick Donnelly"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "relations": [
+  {
+   "delay": null,
+   "id": 5567,
+   "issue_id": 12615,
+   "issue_to_id": 25084,
+   "relation_type": "relates"
+  }
+ ],
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "Repair of Erasure Coded pool with an unrepairable object causes pg state to lose clean state",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2019-12-05T21:35:25Z"
+}

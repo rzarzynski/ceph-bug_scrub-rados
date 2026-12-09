@@ -1,0 +1,112 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 2027,
+  "name": "Jason Dillaman"
+ },
+ "closed_on": null,
+ "created_on": "2020-03-12T20:59:56Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "The rbd-mirror test cases conclude the test by deleting the pools just to ensure the daemons survive. It appears that there is a potential race in Objecter where if an OSD map update indicates that the pool DNE, it might trigger a '_send_op_map_check' and then race with a future OSD map update where '_finish_op' throws an assertion failure because there is still an in-flight map request.\r\n\r\nhttp://qa-proxy.ceph.com/teuthology/jdillaman-2020-03-12_14:35:00-rbd-wip-jd-testing-distro-basic-smithi/4850399/teuthology.log\r\n\r\n<pre>\r\n(gdb) bt\r\n#0  raise (sig=sig@entry=6) at ../sysdeps/unix/sysv/linux/raise50\r\n#1  0x000055a51fd99553 in reraise_fatal (signum=6) at /usr/src/debug/ceph-15.1.0-2080.g7bd890c.el8.x86_64/src/global/signal_handler.cc:326\r\n#2  handle_fatal_signal (signum=6) at /usr/src/debug/ceph-15.1.0-2080.g7bd890c.el8.x86_64/src/global/signal_handler.cc:326\r\n#3  <signal handler called>\r\n#4  __GI_raise (sig=sig@entry=6) at ../sysdeps/unix/sysv/linux/raise.c:50\r\n#5  0x00007f5edf89ccf5 in __GI_abort () at abort.c:79\r\n#6  0x00007f5ee1fcaa91 in ceph::__ceph_assert_fail (assertion=<optimized out>, file=<optimized out>, line=<optimized out>, \r\n    func=0x7f5eeb0e1de0 <Objecter::_finish_op(Objecter::Op*, int)::__PRETTY_FUNCTION__> \"void Objecter::_finish_op(Objecter::Op*, int)\")\r\n    at /usr/src/debug/ceph-15.1.0-2080.g7bd890c.el8.x86_64/src/common/assert.cc:73\r\n#7  0x00007f5ee1fcac5a in ceph::__ceph_assert_fail (ctx=...) at /usr/src/debug/ceph-15.1.0-2080.g7bd890c.el8.x86_64/src/common/assert.cc:78\r\n#8  0x00007f5eeb0991a9 in Objecter::_finish_op (this=0x55a521e26600, op=0x55a52541cf00, r=0) at /usr/src/debug/ceph-15.1.0-2080.g7bd890c.el8.x86_64/src/log/Entry.h:35\r\n#9  0x00007f5eeb09928e in Objecter::_check_op_pool_dne (this=0x55a521e26600, op=0x55a52541cf00, sl=0x7f5ed20661d0) at /usr/src/debug/ceph-15.1.0-2080.g7bd890c.el8.x86_64/src/osdc/Objecter.cc:1572\r\n#10 0x00007f5eeb09a0b0 in Objecter::_scan_requests (this=0x55a521e26600, s=0x55a5211826e0, skipped_map=false, cluster_full=<optimized out>, pool_full_map=0x7f5ed2066330, need_resend=std::map with 0 elements, \r\n    need_resend_linger=empty std::__cxx11::list, need_resend_command=std::map with 0 elements, sul=...) at /usr/src/debug/ceph-15.1.0-2080.g7bd890c.el8.x86_64/src/osdc/Objecter.cc:1106\r\n#11 0x00007f5eeb09e818 in Objecter::handle_osd_map (this=0x55a521e26600, m=0x55a5211a2fc0) at /usr/src/debug/ceph-15.1.0-2080.g7bd890c.el8.x86_64/src/osdc/Objecter.cc:1241\r\n#12 0x00007f5eeb0a21d3 in Objecter::ms_dispatch (this=0x55a521e26600, m=0x55a5211a2fc0) at /usr/src/debug/ceph-15.1.0-2080.g7bd890c.el8.x86_64/src/osdc/Objecter.cc:1025\r\n#13 0x00007f5eeb07576a in Dispatcher::ms_dispatch2 (this=0x55a521e26608, m=...) at /usr/src/debug/ceph-15.1.0-2080.g7bd890c.el8.x86_64/src/msg/Dispatcher.h:124\r\n#14 0x00007f5ee21e2bda in Messenger::ms_deliver_dispatch (m=..., this=0x55a521209800) at /usr/src/debug/ceph-15.1.0-2080.g7bd890c.el8.x86_64/src/msg/DispatchQueue.cc:200\r\n#15 DispatchQueue::entry (this=0x55a521209b28) at /usr/src/debug/ceph-15.1.0-2080.g7bd890c.el8.x86_64/src/msg/DispatchQueue.cc:199\r\n#16 0x00007f5ee2284f51 in DispatchQueue::DispatchThread::entry (this=<optimized out>) at /usr/src/debug/ceph-15.1.0-2080.g7bd890c.el8.x86_64/src/msg/DispatchQueue.h:101\r\n#17 0x00007f5ee14082de in start_thread (arg=<optimized out>) at pthread_create.c:486\r\n#18 0x00007f5edf977133 in clone () at ../sysdeps/unix/sysv/linux/x86_64/clone.S:95\r\n</pre>",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 44586,
+ "is_private": false,
+ "journals": [],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "Deleting a pool w/ in-flight ops might crash client osdc",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2020-03-12T20:59:56Z"
+}

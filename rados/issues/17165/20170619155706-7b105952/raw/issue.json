@@ -1,0 +1,122 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 1296,
+  "name": "Ilya Dryomov"
+ },
+ "closed_on": null,
+ "created_on": "2016-08-29T13:06:06Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "other"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": null
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "<pre>\r\nOn Fri, Aug 26, 2016 at 4:19 PM, Ilya Dryomov <idryomov@gmail.com> wrote:\r\n> You've got the following buckets in your crushmap:\r\n>\r\n> ...\r\n>\r\n> host g6 {\r\n>         id -5           # do not change unnecessarily\r\n>         # weight 4.930\r\n>         alg straw\r\n>         hash 0  # rjenkins1\r\n>         item osd.18 weight 0.600\r\n>         item osd.19 weight 0.250\r\n>         item osd.20 weight 1.100\r\n>         item osd.21 weight 0.500\r\n>         item osd.22 weight 0.080\r\n>         item osd.23 weight 0.500\r\n>         item osd.24 weight 0.400\r\n>         item osd.25 weight 0.400\r\n>         item osd.26 weight 0.400\r\n>         item osd.27 weight 0.150\r\n>         item osd.28 weight 0.400\r\n>         item osd.29 weight 0.150\r\n> }\r\n> room kitchen {\r\n>         id -100         # do not change unnecessarily\r\n>         # weight 4.930\r\n>         alg straw\r\n>         hash 0  # rjenkins1\r\n>         item g6 weight 4.930\r\n> }\r\n> room bedroom {\r\n>         id -200         # do not change unnecessarily\r\n>         # weight 6.920\r\n>         alg straw\r\n>         hash 0  # rjenkins1\r\n>         item asus weight 2.500\r\n>         item urs weight 2.500\r\n>         item think weight 1.920\r\n> }\r\n> datacenter home {\r\n>         id -1000                # do not change unnecessarily   <---\r\n>         # weight 11.850\r\n>         alg straw\r\n>         hash 0  # rjenkins1\r\n>         item kitchen weight 4.930\r\n>         item bedroom weight 6.920\r\n> }\r\n> root sonnenbergweg {\r\n>         id -1000000             # do not change unnecessarily   <---\r\n>         # weight 11.850\r\n>         alg straw\r\n>         hash 0  # rjenkins1\r\n>         item home weight 11.850\r\n> }\r\n>\r\n> The id of the bucket isn't just an arbitrary number - it indexes the\r\n> buckets array.  By having a 1000000 in there, you are creating a ~4M\r\n> crushmap (~8M for the in-memory pointers-to-buckets array), which the\r\n> kernel fails to allocate memory for.  The failure mode could have been\r\n> slightly better, but this is a borderline crushmap - we should probably\r\n> add checks to \"crushtool -c\" for this.\r\n</pre>\r\n\r\nceph-users thread: https://www.mail-archive.com/ceph-users@lists.ceph.com/msg31960.html\r\n\r\nWhile this was reported in the context of the kernel client and an 8M allocation usually isn't a problem in userspace, this is clearly a shoot yourself in the foot crushmap.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 17165,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2017-06-19T15:57:06Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "category_id",
+     "new_value": null,
+     "old_value": "10",
+     "property": "attr"
+    }
+   ],
+   "id": 93245,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2017-06-19T15:57:06Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": "2016-08-29",
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "CrushCompiler: emit a warning for huge non-consecutive bucket ids",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 2,
+  "name": "Feature"
+ },
+ "updated_on": "2017-06-19T15:57:06Z"
+}

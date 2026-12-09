@@ -1,0 +1,22 @@
+signature: assert: head.version == 0 || e.version.version > head.version
+signature: function: PGLog::IndexedLog::add
+signature: function: PeeringState::add_log_entry
+signature: function: PeeringState::append_log
+signature: function: ECBackend::handle_sub_write
+signature: function: PGLog::proc_replica_log
+signature: function: PeeringState::update_peer_info
+query: head.version e.version.version head.version
+found: 81754: Bug #81754 (Backporting): Fast EC: writes queued behind a cache invalidation read the old object, and growth holes are lost early
+excerpt: 81754: <pre> On pools with allow_ec_optimizations, the EC extent cache (ECExtentCache) can give a read-modify-write the wrong data, or crash the primary with FAILED ceph_assert(reads_sent) in ECCommon::ReadPipeline::do_read_op. There are two defects. 1. Reads replayed after a cache invalidation overtake th
+found: 81283: Bug #81283 (Backporting): osd: optimized EC nonprimary shard keeps a rolled-back write via stale pwlc and asserts in IndexedLog::add
+excerpt: 81283: With EC optimizations, a sub-stripe write only goes to the shards it touches. For each shard it skips, the PG records a "partial writes last complete" (pwlc) range, and nonprimary shards apply that range to move their last_update and log head forward. A pwlc range must never cover a write that peeri
+found: 81183: Bug #81183 (Fix Under Review): FastEC: peering resets an acting shard to empty without backfilling it; PG goes clean and the first write asserts in should_send_op
+excerpt: 81183: h3. Summary With @allow_ec_optimizations@, peering can keep a shard that is behind the log tail in the acting set, or choose it as an async recovery target, without making it a backfill target. @activate()@ then resets that shard to empty (@last_backfill@ MIN), but no backfill runs because the shard
+found: 59773: Bug #59773 (New): crash: void PGLog::IndexedLog::add(const pg_log_entry_t&, bool): assert(head.version == 0 || e.version.version > head.version)
+excerpt: 59773: http://telemetry.front.sepia.ceph.com:4000/d/jByk5HaMz/crash-spec-x-ray?orgId=1&var-sig_v2=0a56bf26ebe764a45622918001e7a8fda32afec7780825f3f3ac20f847fe7a8a Assert condition: head.version == 0 || e.version.version > head.version Assert function: void PGLog::IndexedLog::add(const pg_log_entry_t&, bool
+found: 56188: Bug #56188 (New): crash: void PGLog::IndexedLog::add(const pg_log_entry_t&, bool): assert(head.version == 0 || e.version.version > head.version)
+excerpt: 56188: http://telemetry.front.sepia.ceph.com:4000/d/jByk5HaMz/crash-spec-x-ray?orgId=1&var-sig_v2=1ced48493cc0b5d62eb75f1e0809ae9344da5011c95cc936f42deb485a59e489 Assert condition: head.version == 0 || e.version.version > head.version Assert function: void PGLog::IndexedLog::add(const pg_log_entry_t&, bool
+found: 44532: Bug #44532 (Resolved): nautilus: FAILED ceph_assert(head.version == 0 || e.version.version > head.version) in PGLog::IndexedLog::add()
+excerpt: 44532: Run: http://pulpito.ceph.com/yuriw-2020-03-07_18:26:25-rados-wip-yuri8-testing-2020-03-06-2005-nautilus-distro-basic-smithi/ Job: 4835427 Logs: http://qa-proxy.ceph.com/teuthology/yuriw-2020-03-07_18:26:25-rados-wip-yuri8-testing-2020-03-06-2005-nautilus-distro-basic-smithi/4835427/teuthology.log <p
+found: 21262: Bug #21262 (Need More Info): cephfs ec data pool, many osds marked down
+excerpt: 21262: cephfs ec data pool, many osds marked down slow request and get flow blocked, deal op blocked and etc.

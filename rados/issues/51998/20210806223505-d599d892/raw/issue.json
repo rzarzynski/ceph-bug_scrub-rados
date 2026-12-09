@@ -1,0 +1,172 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 13222,
+  "name": "Benjamin Mare"
+ },
+ "closed_on": null,
+ "created_on": "2021-08-02T12:18:21Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "4 - irritation"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "572",
+    "573",
+    "593",
+    "598",
+    "600",
+    "602",
+    "603",
+    "605",
+    "606",
+    "610",
+    "615",
+    "616",
+    "574",
+    "620",
+    "623",
+    "631",
+    "633",
+    "577",
+    "578",
+    "579",
+    "580",
+    "584",
+    "586",
+    "587",
+    "637",
+    "589",
+    "614",
+    "617",
+    "622",
+    "630",
+    "632",
+    "592",
+    "595",
+    "596",
+    "599",
+    "601",
+    "604",
+    "607",
+    "609"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "Dear maintainer,\r\n\r\nThe PG autoscaler is wrong when trying to calculate the RATE for a pool in Erasure Coding using technique=reed_sol_r6_op. It gives a rate of 0.0, and because of this the RATIO is 0, and the final NEW PG_NUM is the minimum.\r\n\r\n<pre><code class=\"text\">\r\nceph osd pool autoscale-status\r\nPOOL                     SIZE  TARGET SIZE               RATE  RAW CAPACITY   RATIO  TARGET RATIO  EFFECTIVE RATIO  BIAS  PG_NUM  NEW PG_NUM  AUTOSCALE  \r\nMY_POOL                104.5T                             0.0         2348T  0.0000                                  1.0     512          32  off\r\n</code></pre>\r\n\r\nWhen trying to calculate the RATE, you're trying to get the \"m\" and the \"k\" of the reasure coding profile. But when using \"technique=reed_sol_r6_op\" the \"m\" isn't visible and is implied.\r\n\r\n<pre><code class=\"text\">\r\n$ ceph osd erasure-code-profile get huitetdeux\r\ncrush-device-class=hdd\r\ncrush-failure-domain=host\r\ncrush-root=default\r\nk=8\r\nplugin=jerasure\r\ntechnique=reed_sol_r6_op\r\nw=8\r\n</code></pre>\r\n\r\nThe \"k\" is clearly visible, but not the \"m\". I think the C code in \"src/osd/OSDMap.cc\" is facing this issue. In the Octopus Branch, in the function \"OSDMap::pool_raw_used_rate\" (line 6158) I think the code ecp.find(\"m\") return ecp.end(), and the function return \"0.0\" because of this.\r\n\r\nAnd, knowing RATE is 0, RATIO = SIZE * RATE / RAW = 0.\r\n\r\nThere is an extra step when using an Erasure Code Profile with \"technique=reed_sol_r6_op\", because it's now impossible to disable the autoscaler module. You need to to an extra \"ceph osd pool set $YOUR_POOL pg_autoscale_mode off\".\r\n\r\nI think return of erasure code profile with technique=reed_sol_r6_op should be improved, or I should be able to disable the autoscaler module in Octopus like it was possible in nautilus.\r\n\r\n\r\nThanks\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 51998,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2021-08-06T22:35:05Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 200723,
+   "notes": "I think we should improve the code and seems like you have already figured out the problem. The reason you cannot disable it in octopus is because it is an always_on module. We have an RFE to allow disabling the module globally https://tracker.ceph.com/issues/51213.",
+   "private_notes": false,
+   "updated_on": "2021-08-06T22:35:05Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "PG autoscaler is wrong when pool is EC with technique=reed_sol_r6_op",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2021-08-06T22:35:05Z"
+}

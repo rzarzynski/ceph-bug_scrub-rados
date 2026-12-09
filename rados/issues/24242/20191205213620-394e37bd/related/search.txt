@@ -1,0 +1,30 @@
+signature: function: tcmalloc::ThreadCache::ReleaseToCentralCache
+signature: function: tcmalloc::ThreadCache::FreeList
+signature: function: tcmalloc::ThreadCache::ListTooLong
+signature: function: PG::sched_scrub
+signature: function: OSD::sched_scrub
+signature: function: OSD::tick_without_osd_lock
+signature: function: Context::complete
+signature: function: SafeTimer::timer_thread
+signature: function: SafeTimerThread::entry
+query: tcmalloc::ThreadCache::ReleaseToCentralCache
+found: 82975: Bug #82975 (Backporting): mon: segfault in jerasure_finish() destructor (gf_free/tcmalloc) at process exit
+excerpt: 82975: /a/vallariag-2026-11-10_02:48:48-rados-wip-vallari-testing-20261105.122008-main-distro-default-trial/738212/teuthology.log During mon shutdown we are hitting: <pre> 2026-11-10T03:00:12.257 INFO:tasks.ceph.mon.c.trial180.stderr:*** Caught signal (Segmentation fault) ** 2026-11-10T03:00:12.257 INFO:ta
+found: 82281: Bug #82281 (New): cluster_lane: Race condition causing SIGSEGV
+excerpt: 82281: * Seen in https://pulpito.ceph.com/knrt-2026-10-29_02:54:34-crimson-rados-wip-matan-kautilya-crimson-funnel-distro-debug-trial/689188 * osd.2: <pre><code class="shell"> INFO 2026-10-29 03:22:03,499 [shard 3:main] ms - [0x55e4a2a26460 osd.2(cluster_lane) v2:10.20.193.154:6816/4154298031@57075 >> osd.
+found: 78420: Bug #78420 (Duplicate): RGW daemon crashes during multi-object deletes
+excerpt: 78420: ## Summary An RGW daemon running Ceph 20.2.1 crashed four times within approximately 102 minutes. The crashes have three signatures, but all involve the concurrent S3 multi-object-delete path. Two crashes are the same `XMLFormatter::close_section()` assertion reported in Ceph tracker #72033. Another
+found: 76924: Bug #76924 (Closed): rgw: Segfault in tcmalloc during multi-object delete during unwind
+excerpt: 76924: this was seen on a downstream branch but could exist on the 'main' branch as well. 1. run s5cmd --numworkers 128 command to execute RGWDeleteMultiObj 2. during the execution, issue a SIGKILL on the s5cmd command (gdb) bt #0 0x00007f95a02db02c in __pthread_kill_implementation () from /lib64/libc.so.6
+found: 76725: Bug #76725 (Resolved): RGW crash in LC delete path under OLH/versioning stress (tcmalloc; RGWDeleteMultiObj/RadosObject);
+excerpt: 76725: this tracker issue is for WIP on the crash reported below: <pre> [root@ceph21 ~]# ceph crash info 2026-01-20T10:28:56.789284Z_a072e855-5df7-47c5-9ff1-a98a939e6a1f { "backtrace": [ "/lib64/libc.so.6(+0x3fc30) [0x7efdd8c8ec30]", "(tcmalloc::ThreadCache::ReleaseToCentralCache(tcmalloc::ThreadCache::Fre
+found: 76041: Bug #76041 (Can't reproduce): ceph-mds crash found during fs:volumes testing
+excerpt: 76041: During the testing of fs:volumes [1], test/basic failed with a message: "Found coredumps on ubuntu@trial098.front.sepia.ceph.com" [1] https://pulpito.ceph.com/jcollin-2026-04-13_16:22:47-fs:volumes-main-distro-default-trial/148929/ The backtrace is: <pre> (gdb) bt #0 0x00007feb43229763 in tcmalloc::
+found: 75343: Bug #75343 (Resolved): mds/MetricsHandler modifies `subvolume_metrics_map` without lock safety
+excerpt: 75343: This seems to be resulting in the following crash <pre> ceph version 20.1.0-68.el9cp (d8c5ade9acf9ac9bd77021a763833f330ef84f8b) tentacle (rc - RelWithDebInfo) 1: /lib64/libc.so.6(+0x3ebf0) [0x7f374e412bf0] 2: (tcmalloc::ThreadCache::ReleaseToCentralCache(tcmalloc::ThreadCache::FreeList*, unsigned in
+found: 69953: Bug #69953 (Resolved): mds: segmentation faults in recent QA
+excerpt: 69953: <pre> /a/teuthology-2025-02-01_20:24:16-fs-main-distro-default-smithi$ $ grep Segmentation */teu* 8108365/teuthology.log:2025-02-05T21:58:35.495 INFO:journalctl@ceph.mds.f.smithi196.stdout:Feb 05 21:58:35 smithi196 ceph-7dc4dc16-e409-11ef-bb7f-bd4984dce30f-mds-f[68126]: *** Caught signal (Segmentati
+found: 66457: Bug #66457 (New): Deletion of large objects with many parts (e.g., > 1000) takes too long to complete
+excerpt: 66457: NOTE-1: The discussion was originally started in Slack: https://ceph-storage.slack.com/archives/C05LPHSKVPG/p1718200005278759. NOTE-2: The issue has been observed in a Reef version. h2. Description We noticed this issue when uploading a 750GB object timed out in our production environment. 128MB chu
+found: 64571: Bug #64571 (Resolved): lifecycle transition crashes since reloading bucket attrs for notification
+excerpt: 64571: regression from https://github.com/ceph/ceph/pull/52114, whose test results included these failures https://pulpito.ceph.com/yuvalif-2024-01-30_08:46:48-rgw-wip-end2end-tracing-distro-default-smithi/ example rgw/lifecycle job from http://qa-proxy.ceph.com/teuthology/yuriw-2024-02-23_19:55:04-rgw-mai

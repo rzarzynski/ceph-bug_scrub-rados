@@ -1,0 +1,27 @@
+signature: function: OSD::advance_pg
+signature: function: ThreadPool::TPHandle
+signature: function: OSD::dequeue_peering_evt
+signature: function: OSD::ShardedOpWQ::_process
+signature: function: ShardedThreadPool::shardedthreadpool_worker
+signature: function: ShardedThreadPool::WorkThreadSharded::entry
+query: OSD::advance_pg
+found: 81851: Bug #81851 (Fix Under Review): osd: newly-created PG floods its replica with zero-interval MOSDPGLease messages and stays permanently laggy
+excerpt: 81851: Seen in rados/thrash run rfriedma-2026-10-17_09:31:27-rados-wip-rf-snapby1-distro-default-trial, job 650292 (ceph version 21.3.0-4338.g6bd4d7fc, centos 9.stream, bluestore, async-v1only, thrashers/careful, workloads/dedup-io-mixed, msgr-failures/osd-delay, 2-size-2-min-size). The job failed with: fa
+found: 78779: Bug #78779 (Duplicate): Dead: rados/thrash-erasure-code-isa : Dead Teuthology job due to repeated OSError: Socket is closed errors
+excerpt: 78779: /a/jayaprakash-2026-07-24_10:03:54-rados-wip-jaya-bs-testing-tentacle-23-07-2026-distro-default-trial/396052 <pre> description: rados/thrash-erasure-code-isa/{arch/x86_64 ceph clusters/{fixed-4} ec_optimizations/ec_optimizations_on mon_election/connectivity msgr-failures/osd-dispatch-delay objectsto
+found: 75403: Bug #75403 (Resolved): osd: op out of order assert in PrimaryLogPG::do_op due to waitlist inversion between waiting_for_unreadable and waiting_for_readable (laggy queue)
+excerpt: 75403: *Environment:* * Branch: ec_direct_reads * Tests: teuthology (osd-dispatch-delay) * Component: OSD / PrimaryLogPG *Issue:* The OSD crashes with an op out of order assertion. This occurs when an older write operation is processed after a newer write operation for the same object. *Description:* The i
+found: 73249: Bug #73249 (Fix Under Review): osd/MissingLoc.h: FAILED ceph_assert(0 == "unexpected need for missing item")
+excerpt: 73249: description: rados/thrash-erasure-code/{ceph clusters/{fixed-4} ec_optimizations/ec_optimizations_on fast/fast mon_election/classic msgr-failures/osd-dispatch-delay objectstore/{bluestore/{alloc$/{avl} base mem$/{normal-1} onode-segment$/{none} write$/{random/{compr$/{yes$/{snappy}} random}}}} rados
+found: 65559: Bug #65559 (Closed): src/osd/PG.cc: FAILED ceph_assert(!bad || !cct->_conf->osd_debug_verify_cached_snaps)
+excerpt: 65559: /a/yuriw-2024-04-11_17:03:54-rados-wip-yuri6-testing-2024-04-02-1310-distro-default-smithi/7652491 <pre> 2024-04-12T01:38:22.133 INFO:tasks.ceph.osd.7.smithi169.stderr:2024-04-12T01:38:22.046+0000 7f9919022640 -1 ./src/osd/PG.cc: In function 'virtual void PG::on_active_advmap(const OSDMapRef&)' thre
+found: 64637: Bug #64637 (New): LeakPossiblyLost in BlueStore::_do_write_small() in osd
+excerpt: 64637: /a/yuriw-2024-02-22_21:33:08-rados-wip-yuri8-testing-2024-02-22-0734-reef-distro-default-smithi/7571350 <pre><code class="text"> <fatal_signal> <tid>72</tid> <threadname>tp_osd_tp</threadname> <signo>6</signo> <signame>SIGABRT</signame> <sicode>-6</sicode> <stack> <frame> <ip>0x54EC54C</ip> <obj>/us
+found: 64347: Bug #64347 (Resolved): src/osd/PG.cc: FAILED ceph_assert(!bad || !cct->_conf->osd_debug_verify_cached_snaps)
+excerpt: 64347: /a/lflores-2024-02-06_20:55:47-rados-wip-yuri4-testing-2024-02-05-0849-distro-default-smithi/7548965 <pre><code class="text"> 2024-02-06T22:42:10.739 INFO:tasks.ceph.ceph_manager.ceph:no progress seen, keeping timeout for now 2024-02-06T22:42:10.739 DEBUG:teuthology.orchestra.run.smithi079:> sudo ad
+found: 63609: Bug #63609 (Fix Under Review): osd acquire map_cache_lock high latency
+excerpt: 63609: <pre> 1 osd, 128 pgs 5 shard-queue/thread, 128/5 = 26 pgs MOSDMap receive 40 epochs osdmap once, store to bluestore, and consume_map for every pg 2023-11-22T13:02:46.218+0800 7ff03b597700 1 -- v2:127.0.0.1:6821/912494 <== mon.0 v2:127.0.0.1:40545/0 7 ==== osd_map(2571..2610 src has 252..2687) v4 ===
+found: 62992: Bug #62992 (Resolved): Heartbeat crash in reset_timeout and clear_timeout
+excerpt: 62992: /a/lflores-2023-09-08_18:08:19-rados-wip-lflores-testing-2023-09-08-1504-reef-distro-default-smithi/7391228 <pre><code class="text"> { "crash_id": "2023-09-08T19:46:54.998286Z_6b0fe488-8ceb-4ba3-bae3-92b5ba65667c", "timestamp": "2023-09-08T19:46:54.998286Z", "process_name": "memcheck-amd64-", "entit
+found: 60695: Bug #60695 (New): crash: PrimaryLogPG::cancel_log_updates()
+excerpt: 60695: http://telemetry.front.sepia.ceph.com:4000/d/jByk5HaMz/crash-spec-x-ray?orgId=1&var-sig_v2=157ec0dd40bd3ea98c367d777a2dd1c43bc330d0c436e614eb038103b6448db8 Sanitized backtrace: <pre> PrimaryLogPG::cancel_log_updates() PrimaryLogPG::on_change(ceph::os::Transaction&) PeeringState::start_peering_interv

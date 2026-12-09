@@ -1,0 +1,31 @@
+signature: function: rocksdb::Iterator
+signature: function: rocksdb::DBImplReadOnly::NewIterator
+signature: function: rocksdb::ReadOptions
+signature: function: rocksdb::ColumnFamilyHandle
+signature: function: ShardMergeIteratorImpl::ShardMergeIteratorImpl
+signature: function: KeyValueDB::IteratorBounds
+signature: function: RocksDBStore::get_iterator
+signature: function: BlueStore::_open_db
+signature: function: BlueStore::_open_db_and_around
+signature: function: BlueStore::alloc_recovery_policy_t
+signature: function: BlueStore::_fsck
+signature: function: BlueStore::FSCKDepth
+query: rocksdb::Iterator
+found: 75834: Bug #75834 (Backporting): ceph-mon shutdown order causing abort
+excerpt: 75834: During ceph-mon shutdown, the mon store is closed before the Monitor object is destroyed. However, Monitor::~Monitor() destroys SyncProvider instances that may still hold active WholeSpaceIterator (rocksdb iterator) objects. Iterator destruction enters RocksDB cleanup paths (CleanupSuperVersionHandl
+found: 63257: Bug #63257 (New): Snapmapper filestore failure in upgrade/quincy-p2p
+excerpt: 63257: Description: upgrade:quincy-p2p/quincy-p2p-stress-split/{0-cluster/{openstack start} 1-ceph-install/quincy 1.1.short_pg_log 2-partial-upgrade/firsthalf 3-thrash/default 4-workload/{fsx radosbench rbd-cls rbd-import-export rbd_api readwrite snaps-few-objects} 5-finish-upgrade 6-final-workload/{rbd-py
+found: 61144: Bug #61144 (New): crash: pread64()
+excerpt: 61144: http://telemetry.front.sepia.ceph.com:4000/d/jByk5HaMz/crash-spec-x-ray?orgId=1&var-sig_v2=4e23a6b2eeff85f26c96608922764ba35ef05c58e25700b1b24c6bf9aff53133 Sanitized backtrace: <pre> pread64() KernelDevice::read(unsigned long, unsigned long, ceph::buffer::list*, IOContext*, bool) BlueFS::_read(BlueF
+found: 61137: Bug #61137 (New): crash: rocksdb::Slice::Slice(char const*, unsigned long)
+excerpt: 61137: http://telemetry.front.sepia.ceph.com:4000/d/jByk5HaMz/crash-spec-x-ray?orgId=1&var-sig_v2=7fc54fa6109bd26c25208bb301dbdb276a55e5c711a54bc88d61efbccd45215a Sanitized backtrace: <pre> rocksdb::Slice::Slice(char const*, unsigned long) rocksdb::ExtractUserKey(rocksdb::Slice const&) rocksdb::InternalKey
+found: 61133: Bug #61133 (New): crash: pread64()
+excerpt: 61133: http://telemetry.front.sepia.ceph.com:4000/d/jByk5HaMz/crash-spec-x-ray?orgId=1&var-sig_v2=bb1e0f509ab037eedbbe07dcb03b6e1da1d202c81ce4bf9febd05e2767d5948d Sanitized backtrace: <pre> pread64() KernelDevice::read(unsigned long, unsigned long, ceph::buffer::list*, IOContext*, bool) BlueFS::_read(BlueF
+found: 61132: Bug #61132 (New): crash: rocksdb::IteratorWrapperBase<rocksdb::Slice>::PrepareValue()
+excerpt: 61132: http://telemetry.front.sepia.ceph.com:4000/d/jByk5HaMz/crash-spec-x-ray?orgId=1&var-sig_v2=10dd9a6108bc31504a9a6ed8ed65ca7c09033d261bbb1abbb6a016c76c3b6eaf Sanitized backtrace: <pre> rocksdb::IteratorWrapperBase<rocksdb::Slice>::PrepareValue() rocksdb::DBIter::FindNextUserEntryInternal(bool, rocksdb
+found: 61015: Bug #61015 (New): crash: rocksdb::Slice::compare(rocksdb::Slice const&) const
+excerpt: 61015: http://telemetry.front.sepia.ceph.com:4000/d/jByk5HaMz/crash-spec-x-ray?orgId=1&var-sig_v2=31097bddf330632cf57d9a0d9c7ae1512a4f38284148146adbc0e01a1d32f58b Sanitized backtrace: <pre> rocksdb::Slice::compare(rocksdb::Slice const&) const rocksdb::UserComparatorWrapper::Compare(rocksdb::Slice const&, r
+found: 60998: Bug #60998 (New): crash: pread64()
+excerpt: 60998: http://telemetry.front.sepia.ceph.com:4000/d/jByk5HaMz/crash-spec-x-ray?orgId=1&var-sig_v2=56432f36fd39edf3548526752b8bcd3f9aa72a9ca9eb155f555ea38c6a76b369 Sanitized backtrace: <pre> pread64() KernelDevice::read(unsigned long, unsigned long, ceph::buffer::list*, IOContext*, bool) BlueFS::_read(BlueF
+found: 60987: Bug #60987 (New): crash: pread64()
+excerpt: 60987: http://telemetry.front.sepia.ceph.com:4000/d/jByk5HaMz/crash-spec-x-ray?orgId=1&var-sig_v2=2b3aab535f51775f6d65a49701b5492259bc279a06912e26765ce4b01f8dc633 Sanitized backtrace: <pre> pread64() KernelDevice::read(unsigned long, unsigned long, ceph::buffer::list*, IOContext*, bool) BlueFS::_read(BlueF

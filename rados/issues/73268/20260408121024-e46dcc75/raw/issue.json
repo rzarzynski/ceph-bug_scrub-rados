@@ -1,0 +1,374 @@
+{
+ "assigned_to": {
+  "id": 14603,
+  "name": "Bill Scales"
+ },
+ "attachments": [
+  {
+   "author": {
+    "id": 14108,
+    "name": "Alexandre Skrzyniarz"
+   },
+   "content_type": null,
+   "content_url": "https://tracker.ceph.com/attachments/download/7692/health_details",
+   "created_on": "2025-09-25T15:37:58Z",
+   "description": "",
+   "filename": "health_details",
+   "filesize": 2576,
+   "id": 7692
+  },
+  {
+   "author": {
+    "id": 14108,
+    "name": "Alexandre Skrzyniarz"
+   },
+   "content_type": null,
+   "content_url": "https://tracker.ceph.com/attachments/download/7693/crush_map",
+   "created_on": "2025-09-25T15:37:58Z",
+   "description": "",
+   "filename": "crush_map",
+   "filesize": 33009,
+   "id": 7693
+  },
+  {
+   "author": {
+    "id": 14108,
+    "name": "Alexandre Skrzyniarz"
+   },
+   "content_type": null,
+   "content_url": "https://tracker.ceph.com/attachments/download/7694/osd_tree",
+   "created_on": "2025-09-25T15:37:58Z",
+   "description": "",
+   "filename": "osd_tree",
+   "filesize": 5099,
+   "id": 7694
+  },
+  {
+   "author": {
+    "id": 14108,
+    "name": "Alexandre Skrzyniarz"
+   },
+   "content_type": "application/x-bzip2",
+   "content_url": "https://tracker.ceph.com/attachments/download/7695/osd20.logs.bz2",
+   "created_on": "2025-09-25T15:37:58Z",
+   "description": "",
+   "filename": "osd20.logs.bz2",
+   "filesize": 32245,
+   "id": 7695
+  },
+  {
+   "author": {
+    "id": 14108,
+    "name": "Alexandre Skrzyniarz"
+   },
+   "content_type": null,
+   "content_url": "https://tracker.ceph.com/attachments/download/7696/pg_3.12",
+   "created_on": "2025-09-25T15:37:58Z",
+   "description": "",
+   "filename": "pg_3.12",
+   "filesize": 8465,
+   "id": 7696
+  },
+  {
+   "author": {
+    "id": 14108,
+    "name": "Alexandre Skrzyniarz"
+   },
+   "content_type": null,
+   "content_url": "https://tracker.ceph.com/attachments/download/7697/pg_5.76",
+   "created_on": "2025-09-25T15:37:58Z",
+   "description": "",
+   "filename": "pg_5.76",
+   "filesize": 8423,
+   "id": 7697
+  }
+ ],
+ "author": {
+  "id": 14108,
+  "name": "Alexandre Skrzyniarz"
+ },
+ "category": {
+  "id": 116,
+  "name": "EC Pools"
+ },
+ "closed_on": null,
+ "created_on": "2025-09-25T15:39:01Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": "tentacle,squid"
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "2 - major"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "679",
+    "676",
+    "694"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "OSD"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": ""
+  }
+ ],
+ "description": "Hello. I'm testing ceph cluster robustness to various shutdown / power failures conditions (my usecase is to use small ceph clusters for autonomous edge systems with periodic maintenance. Therefore, I expect the cluster to have decent robustness regarding shutdown/startup and self-healing as there will be no human operator most of the time).\r\n\r\nMy use case is as follow:\r\n\r\n- 3 chassis, containing 2 servers, with 9 osd per server\r\n- erasure coding k=4, m=2, with a chunk per server\r\n- min_size set to 4\r\n- a cephfs uses a few erasure coding 4+2 pools for data storage (and a replicated pool for meta-data).\r\n- the cluster is in state HEALTH_OK before all shutdowns.\r\n\r\n\r\nDuring a test, at boot, I had one osd down (osd.20). The osd had two slow ops related to the meta-data replicated pool. According to logs, the osd has been marked out because it was down for more than 600 seconds (note: the osd process was still running. I guess it was irresponsive. See osd20.logs.bz2 if further informations are needed).\r\n\r\nDue to this osd being down, the cluster reports 75 pgs down / inactive (all those pgs are related to EC pools).\r\n\r\nAll those pgs are related to EC pools, and had osd.20 in their acting set. According to my erasure code profile definition and the min_size set to 4, I wasn't expecting the pg to be down.\r\n\r\nI was expecting something along the lines of:\r\n\r\n- active+undersized,\r\n- then electing a new osd to replace osd.20,\r\n- then a bit of active+peering,\r\n- then going back to active+clean.\r\n\r\nThis is what I can observe on the down pgs (ceph pg query):\r\n\r\n(see pg_5.76: all concerned pgs have similar failure)\r\n\r\n- the acting set has been updated, and osd.20 is replaced.\r\n- osd.20 is listed in recovery_state.past_intervals, as expected.\r\n- the recovery state has this comment: \"not enough up instances of this PG to go active\". According to EC 4+2 and min_size set to 4, I don't understand why I have this message with a new acting set of 6 up and acting osds.\r\n- the pg is declared \"blocked\" due to \"peering is blocked due to down osds\". The \"down_osds_we_would_probe\" contains osd.20. probing_osds list is (0,7,9,15,17,45). With EC 4+2 and only one part missing, we should be able to reconstruct the missing part without querying osd 20.\r\n- a comment suggests that starting or marking as lost the osd may let the cluster proceed.\r\n\r\nWhen restarting osd.20, down pgs switch back immediately to active+clean. I may miss something, but from my point of view, this manual operation should not have been necessary for the pg to stay active and go back to active+clean state. The cluster should be able to maintain operations with osd.20 down.\r\n\r\nFrom what I can see with my test, this issue is systematic when an osd is down at start up. If I kill an osd during operations (after boot), I don't observe the issue.\r\n\r\nnote: this issue seems related to #65008, except in my case, setting osd_async_recovery_min_cost to a high value as suggested in #62338 doesn't solve the issue.\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 73268,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2025-09-29T19:33:52Z",
+   "details": [],
+   "id": 321997,
+   "notes": "@matan do you think this issue could be related to https://tracker.ceph.com/issues/65008?\r\n\r\nWriting from bug scrub.",
+   "private_notes": false,
+   "updated_on": "2025-09-29T19:33:52Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2025-10-13T13:55:42Z",
+   "details": [
+    {
+     "name": "9",
+     "new_value": "694",
+     "old_value": null,
+     "property": "cf"
+    }
+   ],
+   "id": 323098,
+   "notes": "Edit: I can reproduce the issue with ceph 18.2.7 too.",
+   "private_notes": false,
+   "updated_on": "2025-10-13T13:55:42Z",
+   "user": {
+    "id": 14108,
+    "name": "Alexandre Skrzyniarz"
+   }
+  },
+  {
+   "created_on": "2025-10-20T17:45:31Z",
+   "details": [
+    {
+     "name": "2",
+     "new_value": "tentacle,squid,reef",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 323545,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2025-10-20T17:45:31Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2025-10-20T17:52:09Z",
+   "details": [],
+   "id": 323546,
+   "notes": "@bscales: would you mind taking a look?",
+   "private_notes": false,
+   "updated_on": "2025-10-20T17:52:09Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2025-10-21T15:19:09Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": "14603",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 323634,
+   "notes": "Alexandre,\r\n\r\nWe will probably need a bit more detail about the test you are performing and in particular about how you shutdown and restart the cluster. You provided details about two PG's - lets focus on PG 5.76:\r\n\r\nPG 5.76 is reporting as down even though you only have one OSD (OSD 20) down and you have a 4+2 erasure code profile and min_size set to 4. You are correct to expect that you should be able to survive 2 failures with this set up. However in the details of the PG you can see:\r\n\r\n<pre>\r\n                    \"intervals\": [\r\n                        {\r\n                            \"first\": \"2944\",\r\n                            \"last\": \"2947\",\r\n                            \"acting\": \"16(3),20(2),32(4),41(0)\"\r\n                        },\r\n                        {\r\n                            \"first\": \"2950\",\r\n                            \"last\": \"2962\",\r\n                            \"acting\": \"1(1),20(2),30(5),32(4)\"\r\n                        },\r\n                        {\r\n                            \"first\": \"2963\",\r\n                            \"last\": \"2977\",\r\n                            \"acting\": \"1(1),16(3),20(2),30(5),32(4)\"\r\n                        },\r\n                        {\r\n                            \"first\": \"2985\",\r\n                            \"last\": \"2989\",\r\n                            \"acting\": \"1(1),16(3),30(5),32(4),41(0)\"\r\n                        }\r\n</pre>\r\n\r\nThis is a record of the prior history of the PG since the last time it was active+clean, the first entry is the oldest. These are called the past intervals (https://docs.ceph.com/en/latest/dev/osd_internals/past_intervals/). We can see that there have been several changes in which OSDs are up since the last time recovery completed. For the PG to become active in your set up we require a minimum of 4 OSDs in each of the past intervals to be up.\r\n\r\nThe PG is failing this test because the first interval has OSDs 16, 32, 20 and 41 and current OSD 20 is down so there are only 3 OSDs available for this past interval. The PG has kept this past interval because it thinks there are still objects that need to be recovered from this set of OSDs. With just 3 OSDs up and a 4+2 EC profile there is no way of recovering the data for the other 3 shards.\r\n\r\nLooking at the past intervals it seems that different OSDs are being stopped and started. I can summarize the information above like this:\r\n\r\n<pre>\r\n                  OSD 41   OSD 1    OSD 20   OSD 16   OSD 32   OSD 30\r\nepoch 2944-2947:  up       down     up       up       up       down\r\nepoch 2950-2962:  down     up       up       down     up       up\r\nepoch 2963-2977:  down     up       up       up       up       up\r\nepoch 2985-2989:  up       up       down     up       up       up\r\n</pre>\r\n\r\nSo at different times there have been different OSDs down. What I don't have from the information provided is any idea of what time span these changes occurred over. My guess is that your stopping and restarting of the cluster is not as clean as you might of hoped for and that actually what is happening is that different OSDs are joining and leaving the cluster - perhaps OSD 20 is not the only OSD that is having problems starting?",
+   "private_notes": false,
+   "updated_on": "2025-10-21T15:19:09Z",
+   "user": {
+    "id": 14603,
+    "name": "Bill Scales"
+   }
+  },
+  {
+   "created_on": "2025-10-24T07:11:24Z",
+   "details": [
+    {
+     "name": "9",
+     "new_value": null,
+     "old_value": "676",
+     "property": "cf"
+    },
+    {
+     "name": "9",
+     "new_value": null,
+     "old_value": "694",
+     "property": "cf"
+    },
+    {
+     "name": "9",
+     "new_value": "679",
+     "old_value": null,
+     "property": "cf"
+    }
+   ],
+   "id": 323861,
+   "notes": "Thank you Bill for your in depth explanations. I think I have a better grasp on our issue now.\r\n\r\nIn each of our shutdown tests, we make sure the cluster is in HEALTH_OK before shutting down. We shut down any ceph clients before shutting down the cluster. Therefore, any entries in the past interval should occur either during shutdown, or at next boot.\r\n\r\nwe have two shutdown scenarii:\r\n\r\n1. Simply shutdown the servers without any kind of ceph procedure. This shutdown scenario aims at evaluating ceph robustness in case of a power failure (without beaking too much unrelated things). \r\n\r\n2. For normal shutdown, we apply the following procedure:\r\n   - set the cephfs down\r\n   - after a delay, if the mds haven't shut down, set the filesystem to fail (I underdstand this should evict the last clients).\r\n   - after a delay, set osd flags in this order: noout, nobackfill, norecover, norebalance, nodown, pause.\r\n   - then, ask for serveurs shut down. systemd will define the order of services shutdown.\r\n\r\nWe have observed the issue with both procedures. As in our tests cephfs clients are halted before cluster shutdown, the steps related to cephfs should be non relevant. We can assume there are no client induced writes during shutdown and startup.\r\n\r\nIn the case presented in this issue, scenario 1 (simple shutdown) is used.\r\n\r\nI think I see an issue with our automated start procedure, which is as follow:\r\n\r\n  - wait for monitor quorum (a simple ceph -s with a timeout)\r\n  - unset osd flags, in the following order: pause, nodown, norebalance, norecover, nobackfill, noout.\r\n  - set cephfs joinable true\r\n  - set cephfs down false\r\n\r\nThe issue I see is waiting for monitor quorum is not enough. We have one monitor per chassis, so we may start to unset osd flags when one chassis is still not up yet.\r\n\r\nIn this specific case, as we are recovering from an unclean simple shutdown, we know the flags are not set so recovery starts as soon as there are enough daemons up.\r\n\r\nIf we look at osd map, both osd 41 and 16 for PG 5.76, (or osd 17 and 45 for PG 3.12), are on chassis-1. We see them up, down, then up.\r\n\r\nsimilarly we see osd from chassis-3 down, then up.\r\n\r\nI think the first interval is during shutdown (with chassis-3 shutting up first), and other intervals are next boot (with chassis-1 comming up last).\r\n\r\n\r\n\r\nMy understanding of ceph internals is superficial, so my following statements may be wrong. Any correction would be appreciated;\r\n\r\n\r\nhistory.last_epoch_started is set to 2045.\r\n\r\nCan you help me interpret the meaning of history.last_epoch_started? As I understand it, from an osd point of view, it is the upper epoch bound where a write *could have* happened. As we had no running clients, it is unlikely a write from cephfs clients did occur at 2045 (I don't know if some ceph internal operations I'm not aware of may have triggered a write at this time). \r\n\r\nNow, at epoch 2044, we see that osd 1 and 30 are down (both from chassis-3, the first to shut down).\r\n\r\nTherefore, only OSD 1, 20, 16 and 32 should be aware of last_epoch_started to be set to 2045. During next startup, as OSD 20 is irresponsive/down, only OSD 1, 16 and 32 should be considered up to date (so we have 3 out of 4 osd needed to activate the PG)?\r\n\r\nPG 3.12 show a similar behaviour (osd 0 and 7 from chassis-3 are down in first interval starting at 2945, and history.last_epoch_started is set to 2946), then, at next start up, OSD 17 and 45 from chassis-1 have not started yet).\r\n\r\n\r\n\r\nUnless my understanding is wrong, I may be in a case where objects are coherent, but last_epoch_started prevents the PG to activate. Is there a way to instruct ceph to re-evaluate a PG status from available objects data?\r\n\r\n\r\nAlso, to help me understand such failure case, I would like to inspect a PG in depth (view objects status/version in each shards). Is there a way to get those informations?\r\n\r\n\r\nnotes:\r\n\r\n- Reproducing the issue was easy with ceph 16\r\n- We observed the issue with ceph 17 and 18, but it is very hard to reproduce. \r\n",
+   "private_notes": false,
+   "updated_on": "2025-10-24T07:11:24Z",
+   "user": {
+    "id": 14108,
+    "name": "Alexandre Skrzyniarz"
+   }
+  },
+  {
+   "created_on": "2025-10-24T07:12:17Z",
+   "details": [
+    {
+     "name": "9",
+     "new_value": "676",
+     "old_value": null,
+     "property": "cf"
+    },
+    {
+     "name": "9",
+     "new_value": "694",
+     "old_value": null,
+     "property": "cf"
+    }
+   ],
+   "id": 323862,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2025-10-24T07:12:17Z",
+   "user": {
+    "id": 14108,
+    "name": "Alexandre Skrzyniarz"
+   }
+  },
+  {
+   "created_on": "2025-11-04T18:26:32Z",
+   "details": [],
+   "id": 326090,
+   "notes": "The `history.last_epoch_clean` is pretty well documented:\r\n\r\n> info.history.last_epoch_started records a *lower* bound on the most recent interval in which the PG as a whole went active and accepted writes. On a particular OSD it is also an upper bound on the activation epoch of intervals in which writes in the local PG log occurred: we update it before accepting writes. Because all committed writes are committed by all acting set OSDs, any non-divergent writes ensure that history.last_epoch_started was recorded by all acting set members in the interval. Once peering has queried one OSD from each interval back to some seen history.last_epoch_started, it follows that no interval after the max history.last_epoch_started can have reported writes as committed (since we record it before recording client writes in an interval). Thus, the minimum last_update across all infos with info.last_epoch_started >= MAX(history.last_epoch_started) must be an upper bound on writes reported as committed to the client.\r\n> https://docs.ceph.com/en/latest/dev/osd_internals/last_epoch_started/",
+   "private_notes": false,
+   "updated_on": "2025-11-04T18:26:32Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2026-04-08T12:10:24Z",
+   "details": [
+    {
+     "name": "2",
+     "new_value": "tentacle,squid",
+     "old_value": "tentacle,squid,reef",
+     "property": "cf"
+    }
+   ],
+   "id": 339718,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-04-08T12:10:24Z",
+   "user": {
+    "id": 4673,
+    "name": "Konstantin Shalygin"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "EC pool - PG down when an osd is down at start up even if min_size is satisfied",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2026-04-08T12:10:24Z"
+}

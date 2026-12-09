@@ -1,0 +1,35 @@
+signature: function: PeeringState::Crashed::Crashed
+signature: function: PeeringState::Crashed
+signature: function: PeeringState::PeeringMachine
+signature: function: PeeringState::Initial
+signature: function: PeeringState::ReplicaActive
+signature: function: PeeringState::Started
+signature: function: PeeringState::RepNotRecovering
+signature: function: PeeringState::RepRecovering
+signature: function: PG::do_peering_event
+signature: function: OSD::dequeue_peering_evt
+signature: function: ThreadPool::TPHandle
+signature: function: OSD::ShardedOpWQ::_process
+signature: function: ShardedThreadPool::shardedthreadpool_worker
+signature: function: ShardedThreadPool::WorkThreadSharded::entry
+query: PeeringState::Crashed::Crashed
+found: 83878: Bug #83878 (Fix Under Review): OSD aborts with "bad state machine event" when RequestScrub,SetForceRecovery,SetForceBackfill reaches a PG still in Reset after OSD restart
+excerpt: 83878: Description of problem: Primary OSD aborts when a mgr-originated RequestScrub(shallow) is delivered to a PG whose PeeringState is still in Reset after the OSD process was killed and restarted while nodown/noup were set (so the PG remains mapped to that OSD). This failure mode was first identified vi
+found: 77753: Bug #77753 (New): Crimson: DeleteInterupted received during WaitDeleteReserved
+excerpt: 77753: https://pulpito.ceph.com/xuxuehan-2026-06-24_09:32:11-crimson-rados-wip-77549-distro-debug-trial/313462/ <pre> INFO 2026-06-24 10:34:48,674 [shard 2:main] osd - pg_epoch 94 pg[3.40( v 21'6 (0'0,21'6] local-lis/les=91/92 n=0 ec=91/18 lis/c=91/91 les/c/f=92/92/0 sis=93 pruub=14.122898102s) [2,3,0] r=-
+found: 76751: Bug #76751 (Backporting): osd aborts on BackfillTooFull in RepNotRecovering
+excerpt: 76751: OSD crash with the following stacktrace <pre> Program terminated with signal SIGABRT, Aborted. ... * * BEGIN ACTIVE THREAD WALKBACK: /usr/bin/ceph-osd #0 raise (sig=6) at ../sysdeps/unix/sysv/linux/raise.c:50 #1 0x0000557926a2fb1b in reraise_fatal (signum=6) at /usr/src/debug/ceph-19.2.1-24.bb.squid
+found: 73314: Bug #73314 (Resolved): PeeringState::PeeringMachine abort(we got a bad state machine event)
+excerpt: 73314: Found in https://pulpito.ceph.com/jjperez-2025-09-29_11:43:50-crimson-rados-wip-perezjos-crimson-only-29-09-2025-PR65707-distro-crimson-debug-smithi/8524850/ <pre><code class="shell"> # zgrep -A 3 -B 3 -e Aborting /a/jjperez-2025-09-29_11:43:50-crimson-rados-wip-perezjos-crimson-only-29-09-2025-PR65
+found: 67380: Bug #67380 (Resolved): OSDs crashes due to duplicated "AllReplicasRecovered" peering events
+excerpt: 67380: <pre> DEBUG 2024-08-06 04:32:10,350 [shard 0:main] osd - 0x0 pg_epoch 978 pg[2.1( v 975'14783 (277'4764,975'14783] local-lis/les=977/978 n=2319 ec=14/14 lis/c=977/974 les/c/f=978/975/0 sis=977) [1,3,2] r=0 lpr=977 pi=[974,977)/1 crt=975'14783 lcod 975'14781 mlcod 0'0 active+recovering+degraded : Bac
+found: 66767: Bug #66767 (Duplicate): PeeringState::Crashed::Crashed we got a bad state machine event
+excerpt: 66767: https://pulpito.ceph.com/matan-2024-06-30_09:33:44-crimson-rados-main-distro-crimson-smithi/7779843 OSD.1 <pre> INFO 2024-06-30 10:24:32,591 [shard 0:main] osd - Exiting state: Started/Primary, entered at 1719743070.898882, 0 spent on 0 events INFO 2024-06-30 10:24:32,591 [shard 0:main] osd - pg_epo
+found: 60970: Bug #60970 (New): crash: PeeringState::Crashed::Crashed(boost::statechart::state<PeeringState::Crashed, PeeringState::PeeringMachine>::my_context): abort
+excerpt: 60970: http://telemetry.front.sepia.ceph.com:4000/d/jByk5HaMz/crash-spec-x-ray?orgId=1&var-sig_v2=b65f8df71b306ffc0e25c4c4efb493357d04399295a345ad75a9a2682698c0f6 Assert condition: abort Assert function: PeeringState::Crashed::Crashed(boost::statechart::state<PeeringState::Crashed, PeeringState::PeeringMac
+found: 59883: Bug #59883 (New): crash: PeeringState::Crashed::Crashed(boost::statechart::state<PeeringState::Crashed, PeeringState::PeeringMachine>::my_context): abort
+excerpt: 59883: http://telemetry.front.sepia.ceph.com:4000/d/jByk5HaMz/crash-spec-x-ray?orgId=1&var-sig_v2=15dd6d31679d011d664b1ce8208ca60d279228007c0f0f6bcc2d3b0321cb2348 Assert condition: abort Assert function: PeeringState::Crashed::Crashed(boost::statechart::state<PeeringState::Crashed, PeeringState::PeeringMac
+found: 59770: Bug #59770 (New): crash: PeeringState::Crashed::Crashed(boost::statechart::state<PeeringState::Crashed, PeeringState::PeeringMachine>::my_context): abort
+excerpt: 59770: http://telemetry.front.sepia.ceph.com:4000/d/jByk5HaMz/crash-spec-x-ray?orgId=1&var-sig_v2=14ad299b91f8cff54084e86c36902090d310c00db53d561f0f647b7a4ddf3cdb Assert condition: abort Assert function: PeeringState::Crashed::Crashed(boost::statechart::state<PeeringState::Crashed, PeeringState::PeeringMac
+found: 58370: Bug #58370 (Need More Info): OSD crash
+excerpt: 58370: <pre> # ceph crash info 2022-12-29T08:36:17.297189Z_28d36dd7-fd87-4bbe-b03d-208b802f693d { "assert_condition": "abort", "assert_file": "/home/jenkins-build/build/workspace/ceph-build/ARCH/x86_64/AVAILABLE_ARCH/x86_64/AVAILABLE_DIST/centos8/DIST/centos8/MACHINE_SIZE/gigantic/release/15.2.7/rpm/el8/BU

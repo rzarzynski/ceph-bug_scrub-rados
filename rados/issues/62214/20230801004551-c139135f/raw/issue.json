@@ -1,0 +1,219 @@
+{
+ "assigned_to": {
+  "id": 57,
+  "name": "Samuel Just"
+ },
+ "attachments": [],
+ "author": {
+  "id": 57,
+  "name": "Samuel Just"
+ },
+ "closed_on": null,
+ "created_on": "2023-07-28T04:17:59Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "Debatably, this isn't a bug, but it does appear to be at least a counterintuitive behavior.\r\n\r\nIn the case of a crush rule like\r\n\r\n<pre>\r\nrule replicated_rule_1 {\r\n    ...\r\n    step take default class hdd\r\n    step chooseleaf firstn 3 type host\r\n    step emit\r\n}\r\n</pre>\r\n\r\nWe expect that if all of the osds on a particular host are marked out, mappings including those OSDs would end up on another host (provided that there are enough hosts).  Indeed, that's how it works.\r\n\r\nConsider instead a rule with two choose steps like\r\n\r\n<pre>\r\nrule replicated_rule_1 {\r\n    ...\r\n    step take default class hdd\r\n    step choose firstn 3 type host\r\n    step choose firstn 1 type osd\r\n    step emit\r\n}\r\n</pre>\r\n\r\nIf we mark a single OSD down, PGs including that OSD would remap to another OSD on the same host.  However, if all of the OSDs on a host are marked down, PGs mapped to that host will not be remapped and will be stuck degraded until the host is actually removed from the hierarchy or reweighted to 0.\r\n\r\nThe motivating example is actually wide EC codes on small clusters:\r\n\r\n<pre>\r\nrule ecpool-86 {\r\n    id 86\r\n    type erasure\r\n    step set_chooseleaf_tries 5\r\n    step set_choose_tries 100\r\n    step take default class hdd\r\n    step choose indep 4 type host\r\n    step chooseleaf indep 4 type osd\r\n    step emit\r\n}\r\n</pre>\r\n\r\nIn the above case, once a PG has shards on a host, those positions won't remap to another host unless the host is removed or reweighted to 0.  See https://github.com/athanatos/ceph/tree/sjust/wip-ec-86-test-62213-62214 for some unit test examples.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 62214,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2023-07-28T04:18:45Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": "57",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 243112,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2023-07-28T04:18:45Z",
+   "user": {
+    "id": 57,
+    "name": "Samuel Just"
+   }
+  },
+  {
+   "created_on": "2023-07-28T04:44:01Z",
+   "details": [
+    {
+     "name": "description",
+     "new_value": "Debatably, this isn't a bug, but it does appear to be at least a counterintuitive behavior.\r\n\r\nIn the case of a crush rule like\r\n\r\n<pre>\r\nrule replicated_rule_1 {\r\n    ...\r\n    step take default class hdd\r\n    step chooseleaf firstn 3 type host\r\n    step emit\r\n}\r\n</pre>\r\n\r\nWe expect that if all of the osds on a particular host are marked out, mappings including those OSDs would end up on another host (provided that there are enough hosts).  Indeed, that's how it works.\r\n\r\nConsider instead a rule with two choose steps like\r\n\r\n<pre>\r\nrule replicated_rule_1 {\r\n    ...\r\n    step take default class hdd\r\n    step choose firstn 3 type host\r\n    step choose firstn 1 type osd\r\n    step emit\r\n}\r\n</pre>\r\n\r\nIf we mark a single OSD down, PGs including that OSD would remap to another OSD on the same host.  However, if all of the OSDs on a host are marked down, PGs mapped to that host will not be remapped and will be stuck degraded until the host is actually removed from the hierarchy or reweighted to 0.\r\n\r\nThe motivating example is actually wide EC codes on small clusters:\r\n\r\n<pre>\r\nrule ecpool-86 {\r\n    id 86\r\n    type erasure\r\n    step set_chooseleaf_tries 5\r\n    step set_choose_tries 100\r\n    step take default class hdd\r\n    step choose indep 4 type host\r\n    step chooseleaf indep 4 type osd\r\n    step emit\r\n}\r\n</pre>\r\n\r\nIn the above case, once a PG has shards on a host, those positions won't remap to another host unless the host is removed or reweighted to 0.  See https://github.com/athanatos/ceph/tree/sjust/wip-ec-86-test-62213-62214 for some unit test examples.",
+     "old_value": "Debatably, this isn't a bug, but it does appear to be at least a counterintuitive behavior.\r\n\r\nIn the case of a crush rule like\r\n\r\n<pre>\r\nrule replicated_rule_1 {\r\n    ...\r\n    step take default class hdd\r\n    step chooseleaf firstn 3 type host\r\n    step emit\r\n}\r\n</pre>\r\n\r\nWe expect that if all of the osds on a particular host are marked out, mappings including those OSDs would end up on another host (provided that there are enough hosts).  Indeed, that's how it works.\r\n\r\nConsider instead a rule with two choose steps like\r\n\r\n<pre>\r\nrule replicated_rule_1 {\r\n    ...\r\n    step take default class hdd\r\n    step choose firstn 3 type host\r\n    step choose firstn 1 type osd\r\n    step emit\r\n}\r\n</pre>\r\n\r\nIf we mark a single OSD down, PGs including that OSD would remap to another OSD on the same host.  However, if all of the OSDs on a host are marked down, PGs mapped to that host will not be remapped and will be stuck degraded until the host is actually removed from the hierarchy or reweighted to 0.\r\n\r\nThe motivating example is actually wide EC codes on small clusters:\r\n\r\n<pre>\r\nrule ecpool-86 {\r\n    id 86\r\n    type erasure\r\n    step set_chooseleaf_tries 5\r\n    step set_choose_tries 100\r\n    step take default class hdd\r\n    step choose indep 4 type host\r\n    step chooseleaf indep 4 type osd\r\n    step emit\r\n}\r\n</pre>\r\n\r\nIn the above case, once a PG has shards on a host, those positions won't remap to another host unless the host is removed or reweighted to 0.  See <branchname> for some unit test examples.",
+     "property": "attr"
+    }
+   ],
+   "id": 243115,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2023-07-28T04:44:01Z",
+   "user": {
+    "id": 57,
+    "name": "Samuel Just"
+   }
+  },
+  {
+   "created_on": "2023-07-31T18:11:53Z",
+   "details": [],
+   "id": 243314,
+   "notes": "This tracker got added to the agenda of 8/8/2023 RADOS Team Meeting.",
+   "private_notes": false,
+   "updated_on": "2023-07-31T18:11:53Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2023-08-01T00:22:09Z",
+   "details": [],
+   "id": 243348,
+   "notes": "Yes, this assessment looks correct to me. It's a big part of why chooseleaf exists \u2014\u00a0the CRUSH state machine just doesn't have a way to back out of bad choices that aren't detected as bad until a later step. (Or that's my understanding \u2014\u00a0I've really never played around with internal crush code at all.)\r\n\r\nI believe we do have mechanisms that update host weights, but they take some time to get triggered? Or is there some issue where reducing weights can change the mapping of items in other buckets? \u2014 I think the whole point of straw is to prevent that, so reducing a weight should never cause data to get migrated in (or between two other buckets). But maybe I'm missing something.",
+   "private_notes": false,
+   "updated_on": "2023-08-01T00:22:09Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  },
+  {
+   "created_on": "2023-08-01T00:45:51Z",
+   "details": [],
+   "id": 243349,
+   "notes": "I haven't been able to find anything in OSDMonitor that would reweight the bucket as the OSDs are marked out -- it wouldn't be necessary for single chooseleaf rules anyway.  I might well be missing something though.",
+   "private_notes": false,
+   "updated_on": "2023-08-01T00:45:51Z",
+   "user": {
+    "id": 57,
+    "name": "Samuel Just"
+   }
+  },
+  {
+   "created_on": "2023-09-14T18:34:49Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "62213",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 246319,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2023-09-14T18:34:49Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "relations": [
+  {
+   "delay": null,
+   "id": 17376,
+   "issue_id": 62213,
+   "issue_to_id": 62214,
+   "relation_type": "relates"
+  }
+ ],
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "crush: a crush rule with multiple choose steps will not retry an earlier step if it chose a bucket with no in OSDs",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2023-08-01T00:45:51Z"
+}

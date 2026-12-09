@@ -1,0 +1,252 @@
+{
+ "assigned_to": {
+  "id": 13092,
+  "name": "Matan Breizman"
+ },
+ "attachments": [
+  {
+   "author": {
+    "id": 3979,
+    "name": "Bartosz Rabiega"
+   },
+   "content_type": "application/json",
+   "content_url": "https://tracker.ceph.com/attachments/download/6815/pg-3.7cc-query.json",
+   "created_on": "2024-03-20T14:33:30Z",
+   "description": "PG which is down",
+   "filename": "pg-3.7cc-query.json",
+   "filesize": 10186,
+   "id": 6815
+  },
+  {
+   "author": {
+    "id": 3979,
+    "name": "Bartosz Rabiega"
+   },
+   "content_type": "text/plain",
+   "content_url": "https://tracker.ceph.com/attachments/download/6816/osdtree.txt",
+   "created_on": "2024-03-20T14:33:35Z",
+   "description": "",
+   "filename": "osdtree.txt",
+   "filesize": 31160,
+   "id": 6816
+  },
+  {
+   "author": {
+    "id": 3979,
+    "name": "Bartosz Rabiega"
+   },
+   "content_type": "text/plain",
+   "content_url": "https://tracker.ceph.com/attachments/download/6817/crush-rule-dump.txt",
+   "created_on": "2024-03-20T14:33:38Z",
+   "description": "",
+   "filename": "crush-rule-dump.txt",
+   "filesize": 2178,
+   "id": 6817
+  },
+  {
+   "author": {
+    "id": 3979,
+    "name": "Bartosz Rabiega"
+   },
+   "content_type": "application/octet-stream",
+   "content_url": "https://tracker.ceph.com/attachments/download/6818/osdmap.bin",
+   "created_on": "2024-03-20T14:33:43Z",
+   "description": "",
+   "filename": "osdmap.bin",
+   "filesize": 167567,
+   "id": 6818
+  },
+  {
+   "author": {
+    "id": 3979,
+    "name": "Bartosz Rabiega"
+   },
+   "content_type": "application/octet-stream",
+   "content_url": "https://tracker.ceph.com/attachments/download/6819/crushmap.bin",
+   "created_on": "2024-03-20T14:33:46Z",
+   "description": "",
+   "filename": "crushmap.bin",
+   "filesize": 17026,
+   "id": 6819
+  }
+ ],
+ "author": {
+  "id": 3979,
+  "name": "Bartosz Rabiega"
+ },
+ "category": {
+  "id": 124,
+  "name": "Peering"
+ },
+ "closed_on": null,
+ "created_on": "2024-03-20T14:34:53Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "2 - major"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "651",
+    "673",
+    "676",
+    "666",
+    "675"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "OSD"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": ""
+  }
+ ],
+ "description": "Hello I've been evaluating erasure coding ceph setup with following requirements:\r\n\r\n- k+m 7+5\r\n- 3 racks\r\n- 5 hosts per rack\r\n- 24 osds per host\r\n- min_size set to 8\r\n\r\nCrush rule is defined to pick 4 OSDs per rack (so we end up with 4 ec pieces per rack)\r\n\r\nThe setup works pretty well however there is one peculiar issue I hit related to a lot of writes, peering and recovery.\r\n\r\nSo here is the scenario, in my setup 100% reproducible, checked on multiple ceph versions (selected affected versions).\r\n\r\n- to narrow down the issue, set norebalance,norecover,noscrub,nodeep-scrub\r\n- run intensive 4k IO rand writes to saturate the cluster\r\n- during IO turn off ALL OSDs from rack A - all PGs are active\r\n- during IO turn on ALL OSDs from rack A - all PGs are active\r\n- turn off ALL OSDs from rack A - some PGs are down\r\n\r\nDuring the whole scenario all OSDs from rack B and C are perfectly fine, which shall give us 8 available pieces of ec data all the time.\r\nPGs should be active all all the time.\r\n\r\nNow this bug has something to do with async recovery. The issue reported here https://tracker.ceph.com/issues/62338 was a bit similar so I tried to test the fix, unfortunately without a luck.\r\nBut I got lucky with applying the workaround which disables async recovery.\r\n\r\nAll PGs are always active when async recovery is disabled.\r\n\r\nI've attached several files showing cluster state in case of PGs being down when OSDs from rack A are down.\r\n\r\n\r\n\r\n\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 65008,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2025-07-14T08:16:47Z",
+   "details": [
+    {
+     "name": "31",
+     "new_value": "ec_optimisations_branch",
+     "old_value": null,
+     "property": "cf"
+    }
+   ],
+   "id": 305264,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2025-07-14T08:16:47Z",
+   "user": {
+    "id": 3979,
+    "name": "Bartosz Rabiega"
+   }
+  },
+  {
+   "created_on": "2025-07-14T08:17:33Z",
+   "details": [
+    {
+     "name": "31",
+     "new_value": "",
+     "old_value": "ec_optimisations_branch",
+     "property": "cf"
+    }
+   ],
+   "id": 305265,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2025-07-14T08:17:33Z",
+   "user": {
+    "id": 3979,
+    "name": "Bartosz Rabiega"
+   }
+  },
+  {
+   "created_on": "2025-07-21T18:27:58Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": "13092",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 313378,
+   "notes": "Does it sound familiar?",
+   "private_notes": false,
+   "updated_on": "2025-07-21T18:27:58Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "EC pool - PGs down even if min size is satisfied",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2025-07-21T18:27:58Z"
+}

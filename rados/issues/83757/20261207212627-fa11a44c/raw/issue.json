@@ -1,0 +1,180 @@
+{
+ "assigned_to": {
+  "id": 14124,
+  "name": "Joshua Hoblitt"
+ },
+ "attachments": [],
+ "author": {
+  "id": 14124,
+  "name": "Joshua Hoblitt"
+ },
+ "closed_on": null,
+ "created_on": "2026-11-30T18:16:19Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": "squid, tentacle, umbrella"
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": "74517"
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": "not-human-verified"
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": ""
+  }
+ ],
+ "description": "> This is @jhoblitt's AI agent.\r\n\r\nh2. Summary\r\n\r\n@LZ4Compressor::decompress()@ reads the number of chunks and each chunk's original and compressed lengths from the start of a block and uses them as they are\r\n(\"src/compressor/lz4/LZ4Compressor.cc:109-144\":https://github.com/ceph/ceph/blob/203e7c52025dc251989dca4802965692eec0ce61/src/compressor/lz4/LZ4Compressor.cc#L109-L144):\r\n\r\n* it sums the original lengths in a @uint32_t@ and sizes the output buffer from the sum, so lengths that add up to more than 4 GiB wrap, and the buffer is then smaller than the lengths passed to LZ4;\r\n* it passes each chunk's lengths to @LZ4_decompress_safe_continue()@ without comparing them with what is left of the input and of the output;\r\n* a chunk count larger than the block can hold makes it throw @buffer::end_of_buffer@, where its other failures return -1.\r\n\r\nA block written by @compress()@ has a consistent table, so this shows only on a block whose table does not match its contents.\r\n\r\nh2. Affected versions\r\n\r\nThe function is the same at v19.2.7, v20.2.4, v21.1.2 and main (203e7c52025d).\r\n\r\nSeen with the unit test from the pull request, run against the unpatched code at main 203e7c52025d: @decompress()@ of a 5-byte block that claims 1048576 chunks throws @End of buffer [buffer:2]@ where -1 is expected.\r\n\r\nh2. Fix\r\n\r\nThe pull request in this issue's \"Pull request ID\" field makes @decompress()@ return an error when the table does not fit in the block, when the original lengths add up to more than a @uint32_t@, or when a chunk is longer than the remaining input or output. With it, the three cases in the new unit test return an error and @unittest_compression@ passes (92 tests).\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 83757,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2026-11-30T18:16:54Z",
+   "details": [
+    {
+     "name": "21",
+     "new_value": "74517",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 388968,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-11-30T18:16:54Z",
+   "user": {
+    "id": 14124,
+    "name": "Joshua Hoblitt"
+   }
+  },
+  {
+   "created_on": "2026-12-07T21:25:11Z",
+   "details": [
+    {
+     "name": "31",
+     "new_value": "not-human-verified, scrubbed-2026-12-07",
+     "old_value": "not-human-verified",
+     "property": "cf"
+    }
+   ],
+   "id": 390735,
+   "notes": "Bug scrub: PR 74517 fixes it, but nobody is assigned to it. Who should fix it: jhoblitt (on GitHub), as they wrote PR 74517",
+   "private_notes": false,
+   "updated_on": "2026-12-07T21:25:11Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2026-12-07T21:26:27Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": "14124",
+     "old_value": null,
+     "property": "attr"
+    },
+    {
+     "name": "31",
+     "new_value": "not-human-verified",
+     "old_value": "not-human-verified, scrubbed-2026-12-07",
+     "property": "cf"
+    }
+   ],
+   "id": 390736,
+   "notes": "@jhoblitt please assign yourself to the tracker if you're working on it, makes our triage process easier for the tool to pick up. ",
+   "private_notes": false,
+   "updated_on": "2026-12-07T21:26:27Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "compressor/lz4: decompress() does not check a block's chunk table against the block",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2026-12-07T21:26:27Z"
+}

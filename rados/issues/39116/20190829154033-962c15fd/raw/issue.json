@@ -1,0 +1,311 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 9883,
+  "name": "Iain Buclaw"
+ },
+ "closed_on": null,
+ "created_on": "2019-04-04T15:24:26Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "2 - major"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "568"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": [
+    "rados"
+   ]
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "<pre>\r\n2019-04-04 10:40:22.600 7f44cb2a9700 -1 log_channel(cluster) log [ERR] : Health check failed: Possible data damage: 1 pg inconsistent (PG_DAMAGED)\r\n2019-04-04 10:42:27.859 7f44cb2a9700 -1 log_channel(cluster) log [ERR] : Health check update: Possible data damage: 2 pgs inconsistent (PG_DAMAGED)\r\n2019-04-04 10:59:59.998 7f44cb2a9700 -1 log_channel(cluster) log [ERR] : overall HEALTH_ERR 34 scrub errors; Possible data damage: 2 pgs inconsistent\r\n2019-04-04 11:30:56.586 7f44cb2a9700 -1 log_channel(cluster) log [ERR] : Health check update: Possible data damage: 1 pg inconsistent (PG_DAMAGED)\r\n2019-04-04 11:33:06.445 7f44cb2a9700  0 log_channel(cluster) log [INF] : Health check cleared: PG_DAMAGED (was: Possible data damage: 1 pg inconsistent)\r\n2019-04-04 11:40:01.996 7f44cb2a9700 -1 log_channel(cluster) log [ERR] : Health check failed: Possible data damage: 1 pg inconsistent (PG_DAMAGED)\r\n2019-04-04 11:59:59.994 7f44cb2a9700 -1 log_channel(cluster) log [ERR] : overall HEALTH_ERR 5 scrub errors; Possible data damage: 1 pg inconsistent\r\n2019-04-04 12:59:59.999 7f44cb2a9700 -1 log_channel(cluster) log [ERR] : overall HEALTH_ERR 8 scrub errors; Possible data damage: 1 pg inconsistent\r\n2019-04-04 13:12:05.033 7f44cb2a9700 -1 log_channel(cluster) log [ERR] : Health check update: Possible data damage: 2 pgs inconsistent (PG_DAMAGED)\r\n2019-04-04 13:14:32.941 7f44cb2a9700 -1 log_channel(cluster) log [ERR] : Health check update: Possible data damage: 3 pgs inconsistent (PG_DAMAGED)\r\n2019-04-04 13:25:08.437 7f44cb2a9700 -1 log_channel(cluster) log [ERR] : Health check update: Possible data damage: 2 pgs inconsistent (PG_DAMAGED)\r\n2019-04-04 13:59:59.995 7f44cb2a9700 -1 log_channel(cluster) log [ERR] : overall HEALTH_ERR 10 scrub errors; Possible data damage: 2 pgs inconsistent\r\n2019-04-04 14:18:04.007 7f44cb2a9700 -1 log_channel(cluster) log [ERR] : Health check update: Possible data damage: 1 pg inconsistent (PG_DAMAGED)\r\n2019-04-04 14:19:26.517 7f44cb2a9700  0 log_channel(cluster) log [INF] : Health check cleared: PG_DAMAGED (was: Possible data damage: 1 pg inconsistent)\r\n2019-04-04 14:29:22.432 7f44cb2a9700 -1 log_channel(cluster) log [ERR] : Health check failed: Possible data damage: 1 pg inconsistent (PG_DAMAGED)\r\n2019-04-04 14:53:59.230 7f44cb2a9700  0 log_channel(cluster) log [INF] : Health check cleared: PG_DAMAGED (was: Possible data damage: 1 pg inconsistent)\r\n2019-04-04 14:56:22.430 7f44cb2a9700 -1 log_channel(cluster) log [ERR] : Health check failed: Possible data damage: 1 pg inconsistent (PG_DAMAGED)\r\n2019-04-04 14:59:59.995 7f44cb2a9700 -1 log_channel(cluster) log [ERR] : overall HEALTH_ERR noout flag(s) set; 19 scrub errors; Possible data damage: 1 pg inconsistent\r\n2019-04-04 15:09:24.482 7f44cb2a9700  0 log_channel(cluster) log [INF] : Health check cleared: PG_DAMAGED (was: Possible data damage: 1 pg inconsistent)\r\n</pre>\r\n\r\nEach scrub on the new bluestore osd finds a new missing object.  As per #39115, ceph pg repair is not enough to fix this.  The newly added osd needs to be constantly restarted.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "fixed_version": {
+  "id": 568,
+  "name": "v13.2.5"
+ },
+ "id": 39116,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2019-04-04T16:52:25Z",
+   "details": [],
+   "id": 133596,
+   "notes": "Please find a stack trace in the osd log.  Is there an assert that would look like this?  \r\n\r\n/build/ceph-13.2.5-g######/src/.../.....: ##: FAILED ceph_assert(.....\r\n\r\nOr a segmentation fault / abort?",
+   "private_notes": false,
+   "updated_on": "2019-04-04T16:52:25Z",
+   "user": {
+    "id": 716,
+    "name": "David Zafman"
+   }
+  },
+  {
+   "created_on": "2019-04-04T17:17:43Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "1",
+     "old_value": "10",
+     "property": "attr"
+    }
+   ],
+   "id": 133597,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2019-04-04T17:17:43Z",
+   "user": {
+    "id": 2735,
+    "name": "Casey Bodley"
+   }
+  },
+  {
+   "created_on": "2019-04-05T06:48:52Z",
+   "details": [],
+   "id": 133641,
+   "notes": "David Zafman wrote:\r\n> Please find a stack trace in the osd log.  Is there an assert that would look like this?  \r\n> \r\n> /build/ceph-13.2.5-g######/src/.../.....: ##: FAILED ceph_assert(.....\r\n> \r\n> Or a segmentation fault / abort?\r\n\r\nI found the following that correlates with the logged health check at 13:25:08.\r\n\r\n<pre>\r\n2019-04-04 13:25:05.579 7fbbeedfb700 -1 log_channel(cluster) log [ERR] : 51.fc repair : stat mismatch, got 20334/20333 objects, 0/0 clones, 20334/20333 dirty, 0/0 omap, 0/0 pinned, 0/0 hit_set_archive, 0/0 whiteouts, 228850639/228845532 bytes, 0/0 manifest objects, 0/0 hit_set_archive bytes.\r\n2019-04-04 13:25:05.579 7fbbeedfb700 -1 log_channel(cluster) log [ERR] : 51.fc repair 1 missing, 0 inconsistent objects\r\n2019-04-04 13:25:05.579 7fbbeedfb700 -1 log_channel(cluster) log [ERR] : 51.fc repair 3 errors, 2 fixed\r\n2019-04-04 13:25:05.591 7fbbeadf3700 -1 /build/ceph-13.2.5/src/osd/ReplicatedBackend.cc: In function 'void ReplicatedBackend::prepare_pull(eversion_t, const hobject_t&, ObjectContextRef, ReplicatedBackend::RPGHandle*)' thread 7fbbeadf3700 time 2019-04-04 13:25:05.584424\r\n/build/ceph-13.2.5/src/osd/ReplicatedBackend.cc: 1308: FAILED assert(peer_missing.count(fromshard))\r\n\r\n ceph version 13.2.5 (cbff874f9007f1869bfd3821b7e33b2a6ffd4988) mimic (stable)\r\n 1: (ceph::__ceph_assert_fail(char const*, char const*, int, char const*)+0x102) [0x7fbc157485c2]\r\n 2: (()+0x2f9787) [0x7fbc15748787]\r\n 3: (ReplicatedBackend::prepare_pull(eversion_t, hobject_t const&, std::shared_ptr<ObjectContext>, ReplicatedBackend::RPGHandle*)+0x12d4) [0xa2c364]\r\n 4: (ReplicatedBackend::recover_object(hobject_t const&, eversion_t, std::shared_ptr<ObjectContext>, std::shared_ptr<ObjectContext>, PGBackend::RecoveryHandle*)+0xdc) [0xa2ef4c]\r\n 5: (PrimaryLogPG::recover_missing(hobject_t const&, eversion_t, int, PGBackend::RecoveryHandle*)+0x1d9) [0x8b6b39]\r\n 6: (PrimaryLogPG::recover_primary(unsigned long, ThreadPool::TPHandle&)+0x9c9) [0x8f1979]\r\n 7: (PrimaryLogPG::start_recovery_ops(unsigned long, ThreadPool::TPHandle&, unsigned long*)+0x210) [0x8f7c70]\r\n 8: (OSD::do_recovery(PG*, unsigned int, unsigned long, ThreadPool::TPHandle&)+0x36a) [0x76793a]\r\n 9: (PGRecovery::run(OSD*, OSDShard*, boost::intrusive_ptr<PG>&, ThreadPool::TPHandle&)+0x19) [0x9c5b69]\r\n 10: (OSD::ShardedOpWQ::_process(unsigned int, ceph::heartbeat_handle_d*)+0x590) [0x769240]\r\n 11: (ShardedThreadPool::shardedthreadpool_worker(unsigned int)+0x476) [0x7fbc1574e6f6]\r\n 12: (ShardedThreadPool::WorkThreadSharded::entry()+0x10) [0x7fbc1574f8b0]\r\n 13: (()+0x76ba) [0x7fbc13dbc6ba]\r\n 14: (clone()+0x6d) [0x7fbc133cb41d]\r\n NOTE: a copy of the executable, or `objdump -rdS <executable>` is needed to interpret this.\r\n</pre>\r\n\r\n\r\nThere are others in the same log, all have the same backtrace.\r\n\r\nOSD version is:\r\n\r\nceph version 13.2.5 (cbff874f9007f1869bfd3821b7e33b2a6ffd4988) mimic (stable)\r\n",
+   "private_notes": false,
+   "updated_on": "2019-04-05T06:48:52Z",
+   "user": {
+    "id": 9883,
+    "name": "Iain Buclaw"
+   }
+  },
+  {
+   "created_on": "2019-04-05T07:40:52Z",
+   "details": [],
+   "id": 133643,
+   "notes": "<pre>\r\n# ceph pg deep-scrub 51.177\r\ninstructing pg 51.177 on osd.9 to deep-scrub\r\n</pre>\r\n\r\nceph -w logs:\r\n<pre>\r\n2019-04-05 07:12:01.200548 osd.9 [ERR] 51.177 shard 0 51:eedfc6f8::4653376157940334334:47:head : missing\r\n2019-04-05 07:12:06.580296 osd.9 [ERR] 51.177 shard 9 51:eedfc6f8::4653376157940334334:47:head : missing\r\n2019-04-05 07:12:38.708078 osd.9 [ERR] 51.177 deep-scrub : stat mismatch, got 19714/19713 objects, 0/0 clones, 19714/19713 dirty, 0/0 omap, 0/0 pinned, 0/0 hit_set_archive, 0/0 whiteouts, 246025587/246016008 bytes, 0/0 manifest objects, 0/0 hit_set_archive bytes.\r\n2019-04-05 07:12:38.708093 osd.9 [ERR] 51.177 deep-scrub 1 missing, 0 inconsistent objects\r\n2019-04-05 07:12:38.708096 osd.9 [ERR] 51.177 deep-scrub 3 errors\r\n</pre>\r\n\r\nOn osd.0:\r\n<pre>\r\n# find 51.177_head/ -name \"*47_4653376157940334334*\"\r\n51.177_head/DIR_7/DIR_7/DIR_B/DIR_F/47_4653376157940334334_head_1F63FB77__33\r\n</pre>\r\n\r\n\r\nrados list-inconsistent-obj\r\n<pre>\r\n{\r\n    \"epoch\": 53141,\r\n    \"inconsistents\": [\r\n        {\r\n            \"object\": {\r\n                \"name\": \"47\",\r\n                \"nspace\": \"\",\r\n                \"locator\": \"4653376157940334334\",\r\n                \"snap\": \"head\",\r\n                \"version\": 4526675\r\n            },\r\n            \"errors\": [],\r\n            \"union_shard_errors\": [\r\n                \"missing\"\r\n            ],\r\n            \"selected_object_info\": {\r\n                \"oid\": {\r\n                    \"oid\": \"47\",\r\n                    \"key\": \"4653376157940334334\",\r\n                    \"snapid\": -2,\r\n                    \"hash\": 526646135,\r\n                    \"max\": 0,\r\n                    \"pool\": 51,\r\n                    \"namespace\": \"\"\r\n                },\r\n                \"version\": \"52284'454181\",\r\n                \"prior_version\": \"52249'377382\",\r\n                \"last_reqid\": \"client.36576007.0:15677702\",\r\n                \"user_version\": 4526675,\r\n                \"size\": 9579,\r\n                \"mtime\": \"2019-02-07 10:58:34.211435\",\r\n                \"local_mtime\": \"2019-02-07 10:58:34.218297\",\r\n                \"lost\": 0,\r\n                \"flags\": [\r\n                    \"dirty\",\r\n                    \"data_digest\",\r\n                    \"omap_digest\"\r\n                ],\r\n                \"truncate_seq\": 0,\r\n                \"truncate_size\": 0,\r\n                \"data_digest\": \"0x39906511\",\r\n                \"omap_digest\": \"0xffffffff\",\r\n                \"expected_object_size\": 0,\r\n                \"expected_write_size\": 0,\r\n                \"alloc_hint_flags\": 0,\r\n                \"manifest\": {\r\n                    \"type\": 0\r\n                },\r\n                \"watchers\": {}\r\n            },\r\n            \"shards\": [\r\n                {\r\n                    \"osd\": 0,\r\n                    \"primary\": false,\r\n                    \"errors\": [],\r\n                    \"size\": 9579,\r\n                    \"omap_digest\": \"0xffffffff\",\r\n                    \"data_digest\": \"0x39906511\"\r\n                },\r\n                {\r\n                    \"osd\": 9,\r\n                    \"primary\": true,\r\n                    \"errors\": [\r\n                        \"missing\"\r\n                    ]\r\n                }\r\n            ]\r\n        }\r\n    ]\r\n}\r\n</pre>\r\n\r\nRepairing:\r\n<pre>\r\n# ceph pg repair 51.177\r\ninstructing pg 51.177 on osd.9 to repair\r\n</pre>\r\n\r\nceph -w logs:\r\n<pre>\r\n2019-04-05 07:31:34.248658 osd.9 [ERR] 51.177 shard 9 51:eee4d2c1::171336252089860175:169:head : missing\r\n2019-04-05 07:31:39.532834 osd.9 [ERR] 51.177 shard 0 51:eee4d2c1::171336252089860175:169:head : missing\r\n2019-04-05 07:31:39.532835 osd.9 [ERR] 51.177 shard 0 51:eeea33e8::383290891110620472:41:head : missing\r\n2019-04-05 07:31:44.802083 osd.9 [ERR] 51.177 shard 9 51:eeea33e8::383290891110620472:41:head : missing\r\n2019-04-05 07:32:06.433237 mon.ap-120 [INF] osd.9 failed (root=default,host=ap-124) (connection refused reported by osd.8)\r\n2019-04-05 07:32:06.485653 mon.ap-120 [WRN] Health check failed: 1 osds down (OSD_DOWN)\r\n2019-04-05 07:32:09.979661 mon.ap-120 [WRN] Health check failed: Reduced data availability: 3 pgs inactive, 41 pgs peering (PG_AVAILABILITY)\r\n2019-04-05 07:32:09.979712 mon.ap-120 [WRN] Health check failed: Degraded data redundancy: 312778/23936452 objects degraded (1.307%), 18 pgs degraded (PG_DEGRADED)\r\n2019-04-05 07:32:11.240626 mon.ap-120 [INF] Health check cleared: OSD_SCRUB_ERRORS (was: 3 scrub errors)\r\n2019-04-05 07:32:11.240652 mon.ap-120 [INF] Health check cleared: PG_DAMAGED (was: Possible data damage: 1 pg inconsistent)\r\n2019-04-05 07:32:13.483748 mon.ap-120 [INF] Health check cleared: PG_AVAILABILITY (was: Reduced data availability: 3 pgs inactive, 41 pgs peering)\r\n2019-04-05 07:32:19.295771 mon.ap-120 [WRN] Health check update: Degraded data redundancy: 2429737/23936452 objects degraded (10.151%), 159 pgs degraded (PG_DEGRADED)\r\n2019-04-05 07:32:25.339488 mon.ap-120 [WRN] Health check update: Degraded data redundancy: 2429737/23936488 objects degraded (10.151%), 159 pgs degraded (PG_DEGRADED)\r\n2019-04-05 07:32:35.207942 mon.ap-120 [INF] Health check cleared: OSD_DOWN (was: 1 osds down)\r\n2019-04-05 07:32:35.580655 mon.ap-120 [INF] osd.9 172.28.19.9:6800/379046 boot\r\n2019-04-05 07:32:37.834878 mon.ap-120 [WRN] Health check update: Degraded data redundancy: 2228323/23936488 objects degraded (9.309%), 147 pgs degraded (PG_DEGRADED)\r\n2019-04-05 07:32:41.458732 mon.ap-120 [INF] Health check cleared: PG_DEGRADED (was: Degraded data redundancy: 1335902/23936488 objects degraded (5.581%), 85 pgs degraded)\r\n2019-04-05 07:32:41.458757 mon.ap-120 [INF] Cluster is now healthy\r\n</pre>\r\n\r\nOSD crash logs\r\n<pre>\r\n2019-04-05 07:32:05.864 7fd837b89700 -1 *** Caught signal (Aborted) **\r\n in thread 7fd837b89700 thread_name:tp_osd_tp\r\n\r\n ceph version 13.2.5 (cbff874f9007f1869bfd3821b7e33b2a6ffd4988) mimic (stable)\r\n 1: /usr/bin/ceph-osd() [0xcaccb0]\r\n 2: (()+0x11390) [0x7fd85afdf390]\r\n 3: (gsignal()+0x38) [0x7fd85a512428]\r\n 4: (abort()+0x16a) [0x7fd85a51402a]\r\n 5: (ceph::__ceph_assert_fail(char const*, char const*, int, char const*)+0x250) [0x7fd85c961710]\r\n 6: (()+0x2f9787) [0x7fd85c961787]\r\n 7: (ReplicatedBackend::prepare_pull(eversion_t, hobject_t const&, std::shared_ptr<ObjectContext>, ReplicatedBackend::RPGHandle*)+0x12d4) [0xa2c364]\r\n 8: (ReplicatedBackend::recover_object(hobject_t const&, eversion_t, std::shared_ptr<ObjectContext>, std::shared_ptr<ObjectContext>, PGBackend::RecoveryHandle*)+0xdc) [0xa2ef4c]\r\n 9: (PrimaryLogPG::recover_missing(hobject_t const&, eversion_t, int, PGBackend::RecoveryHandle*)+0x1d9) [0x8b6b39]\r\n 10: (PrimaryLogPG::recover_primary(unsigned long, ThreadPool::TPHandle&)+0x9c9) [0x8f1979]\r\n 11: (PrimaryLogPG::start_recovery_ops(unsigned long, ThreadPool::TPHandle&, unsigned long*)+0x210) [0x8f7c70]\r\n 12: (OSD::do_recovery(PG*, unsigned int, unsigned long, ThreadPool::TPHandle&)+0x36a) [0x76793a]\r\n 13: (PGRecovery::run(OSD*, OSDShard*, boost::intrusive_ptr<PG>&, ThreadPool::TPHandle&)+0x19) [0x9c5b69]\r\n 14: (OSD::ShardedOpWQ::_process(unsigned int, ceph::heartbeat_handle_d*)+0x590) [0x769240]\r\n 15: (ShardedThreadPool::shardedthreadpool_worker(unsigned int)+0x476) [0x7fd85c9676f6]\r\n 16: (ShardedThreadPool::WorkThreadSharded::entry()+0x10) [0x7fd85c9688b0]\r\n 17: (()+0x76ba) [0x7fd85afd56ba]\r\n 18: (clone()+0x6d) [0x7fd85a5e441d]\r\n NOTE: a copy of the executable, or `objdump -rdS <executable>` is needed to interpret this.\r\n</pre>\r\n\r\nShortly after start-up, another PG reports as inconsistent - but I suspect this is because it is next on the list of scheduled scrubs.\r\n\r\n<pre>\r\n2019-04-05 07:33:03.211561 osd.9 [ERR] 51.137 shard 3 51:ec991f27::372956414560036835:41:head : missing\r\n2019-04-05 07:33:08.422089 osd.9 [ERR] 51.137 shard 9 51:ec991f27::372956414560036835:41:head : missing\r\n2019-04-05 07:34:31.983093 osd.9 [ERR] 51.137 shard 3 51:ecef2e12::237649098503494993:24:head : missing\r\n2019-04-05 07:34:31.983094 osd.9 [ERR] 51.137 shard 3 51:ecef2e12::237649098503494993:25:head : missing\r\n2019-04-05 07:34:31.983095 osd.9 [ERR] 51.137 shard 3 51:ecef2e12::237649098503494993:26:head : missing\r\n2019-04-05 07:34:31.983096 osd.9 [ERR] 51.137 shard 3 51:ecef2e12::237649098503494993:27:head : missing\r\n2019-04-05 07:34:31.983096 osd.9 [ERR] 51.137 shard 3 51:ecef2e12::237649098503494993:33:head : missing\r\n2019-04-05 07:34:31.983097 osd.9 [ERR] 51.137 shard 3 51:ecef2e12::237649098503494993:34:head : missing\r\n2019-04-05 07:34:31.983097 osd.9 [ERR] 51.137 shard 3 51:ecef2e12::237649098503494993:41:head : missing\r\n2019-04-05 07:34:31.983098 osd.9 [ERR] 51.137 shard 3 51:ecef2e12::237649098503494993:42:head : missing\r\n2019-04-05 07:34:37.212930 osd.9 [ERR] 51.137 shard 9 51:ecef2e12::237649098503494993:24:head : missing\r\n2019-04-05 07:34:37.212931 osd.9 [ERR] 51.137 shard 9 51:ecef2e12::237649098503494993:25:head : missing\r\n2019-04-05 07:34:37.212932 osd.9 [ERR] 51.137 shard 9 51:ecef2e12::237649098503494993:26:head : missing\r\n2019-04-05 07:34:37.212933 osd.9 [ERR] 51.137 shard 9 51:ecef2e12::237649098503494993:27:head : missing\r\n2019-04-05 07:34:37.212934 osd.9 [ERR] 51.137 shard 9 51:ecef2e12::237649098503494993:33:head : missing\r\n2019-04-05 07:34:37.212935 osd.9 [ERR] 51.137 shard 9 51:ecef2e12::237649098503494993:34:head : missing\r\n2019-04-05 07:34:37.212935 osd.9 [ERR] 51.137 shard 9 51:ecef2e12::237649098503494993:41:head : missing\r\n2019-04-05 07:34:37.212936 osd.9 [ERR] 51.137 shard 9 51:ecef2e12::237649098503494993:42:head : missing\r\n2019-04-05 07:34:52.624365 osd.9 [ERR] 51.137 scrub : stat mismatch, got 20016/20007 objects, 0/0 clones, 20016/20007 dirty, 0/0 omap, 0/0 pinned, 0/0 hit_set_archive, 0/0 whiteouts, 238983468/238906209 bytes, 0/0 manifest objects, 0/0 hit_set_archive bytes.\r\n2019-04-05 07:34:52.624374 osd.9 [ERR] 51.137 scrub 9 missing, 0 inconsistent objects\r\n2019-04-05 07:34:52.624377 osd.9 [ERR] 51.137 scrub 19 errors\r\n2019-04-05 07:34:57.022091 mon.ap-120 [ERR] Health check failed: 19 scrub errors (OSD_SCRUB_ERRORS)\r\n2019-04-05 07:34:57.022119 mon.ap-120 [ERR] Health check failed: Possible data damage: 1 pg inconsistent (PG_DAMAGED)\r\n</pre>",
+   "private_notes": false,
+   "updated_on": "2019-04-05T07:40:52Z",
+   "user": {
+    "id": 9883,
+    "name": "Iain Buclaw"
+   }
+  },
+  {
+   "created_on": "2019-04-05T08:36:08Z",
+   "details": [],
+   "id": 133648,
+   "notes": "Another PG.\r\n\r\n<pre>\r\n# rados list-inconsistent-obj 51.1fa | jq .inconsistents[].object\r\n{\r\n  \"name\": \"169\",\r\n  \"nspace\": \"\",\r\n  \"locator\": \"193061343227287063\",\r\n  \"snap\": \"head\",\r\n  \"version\": 4309859\r\n}\r\n{\r\n  \"name\": \"169\",\r\n  \"nspace\": \"\",\r\n  \"locator\": \"238938732312934742\",\r\n  \"snap\": \"head\",\r\n  \"version\": 4285966\r\n}\r\n{\r\n  \"name\": \"21\",\r\n  \"nspace\": \"\",\r\n  \"locator\": \"238938732312934742\",\r\n  \"snap\": \"head\",\r\n  \"version\": 4285956\r\n}\r\n{\r\n  \"name\": \"22\",\r\n  \"nspace\": \"\",\r\n  \"locator\": \"238938732312934742\",\r\n  \"snap\": \"head\",\r\n  \"version\": 4285957\r\n}\r\n{\r\n  \"name\": \"23\",\r\n  \"nspace\": \"\",\r\n  \"locator\": \"238938732312934742\",\r\n  \"snap\": \"head\",\r\n  \"version\": 4285958\r\n}\r\n\r\n</pre>\r\n\r\nDid rados get/put on all objects listed above, then...\r\n\r\n<pre>\r\n# ceph pg deep-scrub 51.1fa \r\ninstructing pg 51.1fa on osd.0 to deep-scrub\r\n</pre>\r\n\r\nLogs:\r\n\r\n<pre>\r\n2019-04-05 08:31:24.459809 osd.0 [ERR] 51.1fa shard 9 51:5fd90f47::193061343227287063:169:head : missing\r\n2019-04-05 08:31:29.722528 osd.0 [ERR] 51.1fa shard 0 51:5fd90f47::193061343227287063:169:head : missing\r\n2019-04-05 08:31:40.254726 osd.0 [ERR] 51.1fa shard 9 51:5fe9e70d::238938732312934742:169:head : missing\r\n2019-04-05 08:31:40.254730 osd.0 [ERR] 51.1fa shard 9 51:5fe9e70d::238938732312934742:21:head : missing\r\n2019-04-05 08:31:40.254731 osd.0 [ERR] 51.1fa shard 9 51:5fe9e70d::238938732312934742:22:head : missing\r\n2019-04-05 08:31:40.254732 osd.0 [ERR] 51.1fa shard 9 51:5fe9e70d::238938732312934742:23:head : missing\r\n2019-04-05 08:31:45.529356 osd.0 [ERR] 51.1fa shard 0 51:5fe9e70d::238938732312934742:169:head : missing\r\n2019-04-05 08:31:45.529359 osd.0 [ERR] 51.1fa shard 0 51:5fe9e70d::238938732312934742:21:head : missing\r\n2019-04-05 08:31:45.529360 osd.0 [ERR] 51.1fa shard 0 51:5fe9e70d::238938732312934742:22:head : missing\r\n2019-04-05 08:31:45.529361 osd.0 [ERR] 51.1fa shard 0 51:5fe9e70d::238938732312934742:23:head : missing\r\n2019-04-05 08:32:06.461456 osd.0 [ERR] 51.1fa deep-scrub : stat mismatch, got 19524/19519 objects, 0/0 clones, 19524/19519 dirty, 0/0 omap, 0/0 pinned, 0/0 hit_set_archive, 0/0 whiteouts, 227386438/227371540 bytes, 0/0 manifest objects, 0/0 hit_set_archive bytes.\r\n2019-04-05 08:32:06.461466 osd.0 [ERR] 51.1fa deep-scrub 5 missing, 0 inconsistent objects\r\n2019-04-05 08:32:06.461469 osd.0 [ERR] 51.1fa deep-scrub 11 errors\r\n</pre>\r\n\r\nStill reported as missing objects.\r\n\r\nRunning repair again, and osd.0 crashes with same backtrace.",
+   "private_notes": false,
+   "updated_on": "2019-04-05T08:36:08Z",
+   "user": {
+    "id": 9883,
+    "name": "Iain Buclaw"
+   }
+  },
+  {
+   "created_on": "2019-04-05T11:07:39Z",
+   "details": [],
+   "id": 133668,
+   "notes": "The fix so far is switching the osd back to filestore.",
+   "private_notes": false,
+   "updated_on": "2019-04-05T11:07:39Z",
+   "user": {
+    "id": 9883,
+    "name": "Iain Buclaw"
+   }
+  },
+  {
+   "created_on": "2019-04-15T21:12:24Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "38",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 134627,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2019-04-15T21:12:24Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  },
+  {
+   "created_on": "2019-04-25T14:26:00Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "38",
+     "property": "attr"
+    }
+   ],
+   "id": 135464,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2019-04-25T14:26:00Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  },
+  {
+   "created_on": "2019-08-29T03:26:10Z",
+   "details": [
+    {
+     "name": "duplicated",
+     "new_value": "39115",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 144780,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2019-08-29T03:26:10Z",
+   "user": {
+    "id": 716,
+    "name": "David Zafman"
+   }
+  },
+  {
+   "created_on": "2019-08-29T15:40:33Z",
+   "details": [
+    {
+     "name": "subject",
+     "new_value": "Draining filestore osd, removing, and adding new bluestore osd causes OSDs to crash",
+     "old_value": "Draining filestore osd, removing, and adding new bluestore osd causes many PGs mapped to bluestore to go inconsistent",
+     "property": "attr"
+    }
+   ],
+   "id": 144873,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2019-08-29T15:40:33Z",
+   "user": {
+    "id": 716,
+    "name": "David Zafman"
+   }
+  },
+  {
+   "created_on": "2019-12-20T00:48:58Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "43174",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 154734,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2019-12-20T00:48:58Z",
+   "user": {
+    "id": 716,
+    "name": "David Zafman"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "relations": [
+  {
+   "delay": null,
+   "id": 9043,
+   "issue_id": 43174,
+   "issue_to_id": 39116,
+   "relation_type": "relates"
+  },
+  {
+   "delay": null,
+   "id": 8109,
+   "issue_id": 39115,
+   "issue_to_id": 39116,
+   "relation_type": "duplicates"
+  }
+ ],
+ "start_date": "2019-04-04",
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "Draining filestore osd, removing, and adding new bluestore osd causes OSDs to crash",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2019-08-29T15:40:33Z"
+}

@@ -1,0 +1,276 @@
+{
+ "attachments": [
+  {
+   "author": {
+    "id": 14058,
+    "name": "Rongqi Sun"
+   },
+   "content_type": "image/png",
+   "content_url": "https://tracker.ceph.com/attachments/download/6569/1.png",
+   "created_on": "2023-06-19T11:55:59Z",
+   "description": "",
+   "filename": "1.png",
+   "filesize": 6568,
+   "id": 6569,
+   "thumbnail_url": "https://tracker.ceph.com/attachments/thumbnail/6569"
+  },
+  {
+   "author": {
+    "id": 14058,
+    "name": "Rongqi Sun"
+   },
+   "content_type": "image/png",
+   "content_url": "https://tracker.ceph.com/attachments/download/6570/2.png",
+   "created_on": "2023-06-19T11:56:03Z",
+   "description": "",
+   "filename": "2.png",
+   "filesize": 90919,
+   "id": 6570,
+   "thumbnail_url": "https://tracker.ceph.com/attachments/thumbnail/6570"
+  }
+ ],
+ "author": {
+  "id": 14058,
+  "name": "Rongqi Sun"
+ },
+ "closed_on": null,
+ "created_on": "2023-06-19T11:56:28Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "2 - major"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "When deploy osd in multi-sites cluster, journal shows 'preload extblkdev plugins' (screenshot in attachment)\r\n\r\nAnd after analysis, I found the reason is that 'libcap' versions are different in every node. And 'extblkdev' module is added in https://github.com/ceph/ceph/pull/46037, actually it lacks of a thing like 'version requirement' in spec. Not sure which version should be assigned.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 61725,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2023-06-19T12:05:35Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "9",
+     "property": "attr"
+    },
+    {
+     "name": "subject",
+     "new_value": "Failed preloading extblkdev plugins, libcap depedency isn't specified?",
+     "old_value": "extblkdev: preload extblkdev plugins",
+     "property": "attr"
+    },
+    {
+     "name": "priority_id",
+     "new_value": "5",
+     "old_value": "4",
+     "property": "attr"
+    }
+   ],
+   "id": 240876,
+   "notes": "Rongqi Sun wrote:\r\n> Not sure which version should be assigned.\r\n\r\nDefinitely not RBD, I'm moving this to RADOS as the pictures don't make the source of the error clear but OSDs definitely fail to start.\r\n\r\n",
+   "private_notes": false,
+   "updated_on": "2023-06-19T12:05:35Z",
+   "user": {
+    "id": 1296,
+    "name": "Ilya Dryomov"
+   }
+  },
+  {
+   "created_on": "2023-06-21T09:01:10Z",
+   "details": [],
+   "id": 240993,
+   "notes": "As as workaround maybe you could set @osd_extblkdev_plugins@ to empty.",
+   "private_notes": false,
+   "updated_on": "2023-06-21T09:01:10Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2023-06-21T09:08:40Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "11",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 240994,
+   "notes": "If the @osd_extblkdev_plugins@ tuning helps, please let us know!",
+   "private_notes": false,
+   "updated_on": "2023-06-21T09:08:40Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2023-06-26T18:58:37Z",
+   "details": [],
+   "id": 241288,
+   "notes": "Last resort: https://github.com/ceph/ceph/pull/52195",
+   "private_notes": false,
+   "updated_on": "2023-06-26T18:58:37Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2023-10-12T02:55:42Z",
+   "details": [],
+   "id": 248128,
+   "notes": "Radoslaw Zarzynski wrote:\r\n> If the @osd_extblkdev_plugins@ tuning helps, please let us know!\r\n\r\nI had the same issue. Setting @osd_extblkdev_plugins@ to empty doesn't help. I'm using centos 8 and @libcap@ version is 2.26. After upgrade @libcap@ version to 2.48, the osds started.",
+   "private_notes": false,
+   "updated_on": "2023-10-12T02:55:42Z",
+   "user": {
+    "id": 14523,
+    "name": "Jianyun Cheng"
+   }
+  },
+  {
+   "created_on": "2023-10-23T17:12:53Z",
+   "details": [],
+   "id": 248852,
+   "notes": "Hi Jianyun!\r\n\r\nIt's really weird that emptying the configurable doesn't help.\r\nWould it be possible to have an OSD's log with verbosity bumped\r\nup (@debug_osd=20@)?\r\n\r\nRegards,\r\nRadek",
+   "private_notes": false,
+   "updated_on": "2023-10-23T17:12:53Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2024-01-20T04:28:31Z",
+   "details": [],
+   "id": 253172,
+   "notes": "Radoslaw Zarzynski wrote:\r\n\r\n> Would it be possible to have an OSD's log with verbosity bumped\r\n> up (@debug_osd=20@)?\r\n> \r\n\r\nWe are seeing the same issue.  setting debug_osd=20  does not add much more information. (unless i did it wrong?)\r\nI'm guessing this happens on any Centos 8?\r\n\r\nI'll have to figure out how to upgrade libpcap if that was a workaround\r\n<pre>\r\n2024-01-19T20:19:47.074-0800 7f1b076eb640  0 set uid:gid to 167:167 (ceph:ceph)\r\n2024-01-19T20:19:47.074-0800 7f1b076eb640  0 ceph version 18.2.1 (7fe91d5d5842e04be3b4f514d6dd990c54b29c76) reef (stable), process ceph-osd, pid 2914669\r\n2024-01-19T20:19:47.074-0800 7f1b076eb640  0 pidfile_write: ignore empty --pid-file\r\n2024-01-19T20:19:47.074-0800 7f1b076eb640  5 object store type is bluestore\r\n2024-01-19T20:19:47.075-0800 7f1b076eb640 -1 Failed preloading extblkdev plugins, error code: -22\r\n</pre>",
+   "private_notes": false,
+   "updated_on": "2024-01-20T04:28:31Z",
+   "user": {
+    "id": 2089,
+    "name": "Ben Hines"
+   }
+  },
+  {
+   "created_on": "2024-01-20T04:39:56Z",
+   "details": [],
+   "id": 253173,
+   "notes": "Ben Hines wrote:\r\n> Radoslaw Zarzynski wrote:\r\n> \r\n> > Would it be possible to have an OSD's log with verbosity bumped\r\n> > up (@debug_osd=20@)?\r\n> > \r\n> \r\n> We are seeing the same issue.  setting debug_osd=20  does not add much more information. (unless i did it wrong?)\r\n> I'm guessing this happens on any Centos 8?\r\n> \r\n> I'll have to figure out how to upgrade libpcap if that was a workaround\r\n> [...]\r\n\r\n\r\n\r\nEdit: \"dnf upgrade libcap\" did indeed fix it and allow the OSD to start up.",
+   "private_notes": false,
+   "updated_on": "2024-01-20T04:39:56Z",
+   "user": {
+    "id": 2089,
+    "name": "Ben Hines"
+   }
+  },
+  {
+   "created_on": "2024-01-29T18:52:19Z",
+   "details": [],
+   "id": 253681,
+   "notes": "Long shot: if a library upgrade helps, this might be a problem with a dependency of the plugin. How about debugging running osd with @LD_DEBUG=libs@? (https://bnikolic.co.uk/blog/linux-ld-debug.html)",
+   "private_notes": false,
+   "updated_on": "2024-01-29T18:52:19Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  }
+ ],
+ "priority": {
+  "id": 5,
+  "name": "High"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 11,
+  "is_closed": false,
+  "name": "Need More Info"
+ },
+ "subject": "Failed preloading extblkdev plugins, libcap depedency isn't specified?",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2024-01-29T18:52:19Z"
+}

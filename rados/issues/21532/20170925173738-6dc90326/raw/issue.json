@@ -1,0 +1,197 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 3452,
+  "name": "Patrick Donnelly"
+ },
+ "category": {
+  "id": 113,
+  "name": "Correctness/Safety"
+ },
+ "closed_on": null,
+ "created_on": "2017-09-25T03:47:02Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Q/A"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "545"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": [
+    "kcephfs"
+   ]
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "OSD"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": null
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "<pre>\r\n2017-09-24T02:15:59.401 INFO:tasks.ceph.osd.3.smithi070.stderr:*** Caught signal (Aborted) **\r\n2017-09-24T02:15:59.465 INFO:tasks.ceph.osd.3.smithi070.stderr: in thread 7f2eec83b700 thread_name:tp_osd_tp\r\n2017-09-24T02:15:59.481 INFO:tasks.ceph.osd.3.smithi070.stderr:daemon-helper: command crashed with signal 6\r\n2017-09-24T02:15:59.507 INFO:tasks.ceph.osd.2.smithi070.stderr:2017-09-24 02:01:28.091912 7fe6a6d8e700 -1 osd.2 68 heartbeat_check: no reply from 172.21.15.70:6807 osd.3 since back 2017-09-24 02:01:05.370066 front 2017-09-24 02:01:05.370066 (cutoff 2017-09-24 02:01:08.091886)\r\n2017-09-24T02:15:59.559 INFO:tasks.ceph.osd.2.smithi070.stderr:2017-09-24 02:01:29.092137 7fe6a6d8e700 -1 osd.2 68 heartbeat_check: no reply from 172.21.15.70:6807 osd.3 since back 2017-09-24 02:01:05.370066 front 2017-09-24 02:01:05.370066 (cutoff 2017-09-24 02:01:09.092112)\r\n2017-09-24T02:15:59.571 INFO:tasks.ceph.osd.2.smithi070.stderr:2017-09-24 02:01:30.092504 7fe6a6d8e700 -1 osd.2 68 heartbeat_check: no reply from 172.21.15.70:6807 osd.3 since back 2017-09-24 02:01:05.370066 front 2017-09-24 02:01:05.370066 (cutoff 2017-09-24 02:01:10.092480)\r\n2017-09-24T02:15:59.596 INFO:tasks.ceph.osd.2.smithi070.stderr:2017-09-24 02:01:31.092755 7fe6a6d8e700 -1 osd.2 68 heartbeat_check: no reply from 172.21.15.70:6807 osd.3 since back 2017-09-24 02:01:05.370066 front 2017-09-24 02:01:05.370066 (cutoff 2017-09-24 02:01:11.092713)\r\n</pre>\r\n\r\nFrom: /ceph/teuthology-archive/yuriw-2017-09-23_23:29:32-kcephfs-wip-yuri-testing-2017-09-23-2100-testing-basic-smithi/1663744/teuthology.log\r\n\r\nCore: /ceph/teuthology-archive/yuriw-2017-09-23_23:29:32-kcephfs-wip-yuri-testing-2017-09-23-2100-testing-basic-smithi/1663744/remote/smithi070/coredump/1506218658.15242.core",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 21532,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2017-09-25T17:23:12Z",
+   "details": [],
+   "id": 99819,
+   "notes": "The log ends 14 minutes prior to the signal, which I imagine is related to #21507.\r\n\r\n<pre>(gdb) bt\r\n#0  0x00007f2f0aad2611 in __pthread_kill (threadid=<optimized out>, signo=6) at ../nptl/sysdeps/unix/sysv/linux/pthread_kill.c:61\r\n#1  0x000055eef2f81940 in ceph::HeartbeatMap::_check(ceph::heartbeat_handle_d const*, char const*, long) ()\r\n#2  0x000055eef2f81d82 in ceph::HeartbeatMap::reset_timeout(ceph::heartbeat_handle_d*, long, long) ()\r\n#3  0x000055eef293cfc4 in OSD::ShardedOpWQ::_process(unsigned int, ceph::heartbeat_handle_d*) ()\r\n#4  0x000055eef2e7b85f in ShardedThreadPool::shardedthreadpool_worker(unsigned int) ()\r\n#5  0x000055eef2e7d7b0 in ShardedThreadPool::WorkThreadSharded::entry() ()\r\n#6  0x00007f2f0aacd184 in start_thread (arg=0x7f2eef040700) at pthread_create.c:312\r\n#7  0x00007f2f09bbd37d in eventfd (count=15242, flags=0) at ../sysdeps/unix/sysv/linux/eventfd.c:42\r\n#8  0x0000000000000000 in ?? ()\r\n</pre>",
+   "private_notes": false,
+   "updated_on": "2017-09-25T17:23:12Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  },
+  {
+   "created_on": "2017-09-25T17:25:15Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "11",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 99820,
+   "notes": "[10:22:39]  <@sage>\tit looks like everyone is waiting for log flush.. which is deep in snprintf in the core. can't tell if it has been making progress or not without a log.  :/\r\n[10:23:26]  <gregsfortytwo>\tokay, that makes me think the log rotation is broken somehow, see http://tracker.ceph.com/issues/21507\r\n[10:23:31]  <@sage>\tthis doesn't look like a regression to me... more likely just slow writes to teh fullish log disk?\r\n[10:23:46]  <gregsfortytwo>\tmaybe the disk is filling up but the log rotation is erasing that evidence?\r\n[10:23:50]  <gregsfortytwo>\tbatrick: ^\r\n[10:24:11]  <@sage>\tor the disk is busy doing log rotation (gzipping?), which makes it busy and the log flush slow, which blocked up everything else?\r\n[10:24:21]  <@sage>\tanyway, this should not block 12.2.1 IMO..",
+   "private_notes": false,
+   "updated_on": "2017-09-25T17:25:15Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  },
+  {
+   "created_on": "2017-09-25T17:25:39Z",
+   "details": [
+    {
+     "name": "priority_id",
+     "new_value": "4",
+     "old_value": "6",
+     "property": "attr"
+    }
+   ],
+   "id": 99821,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2017-09-25T17:25:39Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  },
+  {
+   "created_on": "2017-09-25T17:36:46Z",
+   "details": [],
+   "id": 99823,
+   "notes": "It looks like a zilli threads are blocked at\r\n<pre>\r\nThread 4 (Thread 0x7f2f07821700 (LWP 15248)):\r\n#0  pthread_cond_wait@@GLIBC_2.3.2 () at ../nptl/sysdeps/unix/sysv/linux/x86_64/pthread_cond_wait.S:185\r\n#1  0x000055eef2e83b63 in ceph::logging::Log::submit_entry (this=0x55eefe0aa000, e=0x55ef0272f080) at /build/ceph-12.2.0-294-gfa7a3c7/src/log/Log.cc:216\r\n</pre>\r\nwhich is await for the flusher thread, which is doing\r\n<pre>\r\nThread 2 (Thread 0x7f2f08823700 (LWP 15246)):\r\n#0  0x00007f2f09b3e58e in __GI__IO_default_xsputn (f=0x7f2f088213f0, data=<optimized out>, n=1) at genops.c:470\r\n#1  0x00007f2f09b32600 in __GI__IO_padn (fp=fp@entry=0x7f2f088213f0, pad=pad@entry=48, count=count@entry=1) at iopadn.c:67\r\n#2  0x00007f2f09b0d6bc in _IO_vfprintf_internal (s=s@entry=0x7f2f088213f0, format=<optimized out>, format@entry=0x55eef33c49f8 \"%04d-%02d-%02d %02d:%02d:%02d.%06ld\", ap=ap@entry=0x7f2f08821568) at vfprintf.c:1660\r\n#3  0x00007f2f09bcc165 in ___vsnprintf_chk (s=0x7f2f08821670 \"2017-09-24 02:01:\", maxlen=<optimized out>, flags=1, slen=<optimized out>, format=0x55eef33c49f8 \"%04d-%02d-%02d %02d:%02d:%02d.%06ld\", args=args@entry=0x7f2f08821568) at vsnprintf_chk.c:63\r\n#4  0x00007f2f09bcc0c8 in ___snprintf_chk (s=s@entry=0x7f2f08821670 \"2017-09-24 02:01:\", maxlen=maxlen@entry=325, flags=flags@entry=1, slen=slen@entry=18446744073709551615, format=format@entry=0x55eef33c49f8 \"%04d-%02d-%02d %02d:%02d:%02d.%06ld\") at snprintf_chk.c:34\r\n#5  0x000055eef2e83f74 in snprintf (__fmt=0x55eef33c49f8 \"%04d-%02d-%02d %02d:%02d:%02d.%06ld\", __n=325, __s=<optimized out>) at /usr/include/x86_64-linux-gnu/bits/stdio2.h:65\r\n#6  sprintf (outlen=325, out=<optimized out>, this=0x55ef04247380) at /build/ceph-12.2.0-294-gfa7a3c7/src/include/utime.h:312\r\n#7  ceph::logging::Log::_flush (this=this@entry=0x55eefe0aa000, t=t@entry=0x7f2f088218d0, requeue=requeue@entry=0x55eefe0aa110, crash=crash@entry=false) at /build/ceph-12.2.0-294-gfa7a3c7/src/log/Log.cc:314\r\n#8  0x000055eef2e844f9 in ceph::logging::Log::flush (this=this@entry=0x55eefe0aa000) at /build/ceph-12.2.0-294-gfa7a3c7/src/log/Log.cc:274\r\n#9  0x000055eef2e8474e in ceph::logging::Log::entry (this=0x55eefe0aa000) at /build/ceph-12.2.0-294-gfa7a3c7/src/log/Log.cc:448\r\n#10 0x00007f2f0aacd184 in start_thread (arg=0x7f2f08823700) at pthread_create.c:312\r\n#11 0x00007f2f09bbd37d in clone () at ../sysdeps/unix/sysv/linux/x86_64/clone.S:111\r\n</pre>\r\ncan't really tell from that whether that thread is busy or stuck. \r\n\r\nMy guess is busy, but the logging disk is going really slow?",
+   "private_notes": false,
+   "updated_on": "2017-09-25T17:36:46Z",
+   "user": {
+    "id": 3,
+    "name": "Sage Weil"
+   }
+  },
+  {
+   "created_on": "2017-09-25T17:37:38Z",
+   "details": [],
+   "id": 99824,
+   "notes": "...although even a slow disk shouldn't be long enough for the the heartbeat to time out.  :/",
+   "private_notes": false,
+   "updated_on": "2017-09-25T17:37:38Z",
+   "user": {
+    "id": 3,
+    "name": "Sage Weil"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": "2017-09-25",
+ "status": {
+  "id": 11,
+  "is_closed": false,
+  "name": "Need More Info"
+ },
+ "subject": "osd: Abort in thread_name:tp_osd_tp",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2017-09-25T17:37:38Z"
+}

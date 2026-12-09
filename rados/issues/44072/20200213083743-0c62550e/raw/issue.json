@@ -1,0 +1,157 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 7303,
+  "name": "Aleksandr Rudenko"
+ },
+ "category": {
+  "id": 114,
+  "name": "Scrub/Repair"
+ },
+ "closed_on": null,
+ "created_on": "2020-02-11T09:57:39Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Community (user)"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "1"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "1 - critical"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "Hi,\r\n\r\nI sat severity=Critical for attention grabbing because i think is serious problem!\r\n\r\nWe have two different Luminous clusters (12.2.12). All osd pools are replicated with size=3 min_size=2. Clusters used as S3 (RadosGW). \r\nUpgrade to Luminous has completed about 1.5 years ago. All recommended flags were set ('sortbitwise' etc.). \r\nBefore now all OSDs were filestore (journal on SSD) and everything was fine.\r\n\r\nAbout 3 month ago we added first BS OSDs to our small cluster.\r\nAfter some time we got issue 'pgs inconsistent': https://tracker.ceph.com/issues/43174\r\n\r\nAfter facing this issue we try to add first BS OSDs to our second cluster but we set for them primary-affinity=0. We thought this can help.\r\nAfter about a month i have saw that many of PGs on this BS have successfully scrabed without any errors.\r\nBut today we have first 'pgs inconsistent' error on second cluster. One OSD is BS.\r\n\r\nSome info about our clusters settings:\r\n<pre><code class=\"text\">\r\nceph osd dump | head -n 12\r\n\r\nepoch 290315\r\nfsid {truncated}\r\ncreated 2015-07-31 16:05:27.389478\r\nmodified 2020-02-11 10:03:24.517865\r\nflags sortbitwise,recovery_deletes,purged_snapdirs\r\ncrush_version 1946\r\nfull_ratio 0.95\r\nbackfillfull_ratio 0.9\r\nnearfull_ratio 0.85\r\nrequire_min_compat_client jewel\r\nmin_compat_client jewel\r\nrequire_osd_release luminous\r\n</code></pre>\r\n\r\nceph.conf\r\n[osd]\r\n    debug filestore = 0\r\n    debug journal = 0\r\n    debug ms = 0\r\n    debug osd = 0\r\n    filestore fd cache size = 512\r\n    filestore op threads = 6\r\n    # TODO: reduce these timeouts after enable autoresharding\r\n    filestore op thread timeout = 180\r\n    filestore op thread suicide timeout = 240\r\n    osd enable op tracker = false\r\n    osd journal size = 1000\r\n    osd max backfills = 1\r\n    osd recovery max active = 1\r\n    osd recovery sleep hdd = 0.2\r\n    osd scrub begin hour = 0\r\n    osd scrub end hour = 8\r\n    osd scrub sleep = 2\r\n    osd scrub chunk min = 1\r\n    osd scrub chunk max = 2\r\n    osd disk thread ioprio class = idle\r\n    osd disk thread ioprio priority = 7\r\n    osd disk threads = 6\r\n    # formerly known as 'osd op threads'\r\n    osd peering wq threads = 6\r\n    # TODO: reduce this timeout after enable autoresharding\r\n    osd op thread timeout = 120\r\n    throttler perf counter = false\r\n<pre><code class=\"text\">\r\n# filestore OSD\r\n[osd.0]\r\n    osd uuid = {truncated}-89fb-000000000000\r\n    host = xx\r\n    public addr = xx.xx.xx.xx\r\n    osd journal = /dev/ceph1/journal-0\r\n# blustore OSD\r\n[osd.490]\r\n    osd uuid = {truncated}-89fb-000000000490\r\n    host = xxx\r\n    public addr = xx.xx.xx.xx\r\n</code></pre>\r\n\r\nI don't write more details because all usefull information have already written here: https://tracker.ceph.com/issues/43174\r\nIt's issue very important for us because we can't continue migrate to BS. One of our cluster is big (more then 1 PB data) and we can't quickly and easy migrate all FS OSDs to BS. And we can't ignore scrub during migration because scrub is very important for data consistency.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "fixed_version": {
+  "id": 570,
+  "name": "v12.2.12"
+ },
+ "id": 44072,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2020-02-13T00:29:37Z",
+   "details": [],
+   "id": 158518,
+   "notes": "\r\nTwo questions:\r\n\r\nDo all the objects with missing copies have names that included multi-byte characters?\r\n\r\nAre the OSDs with missing copies always filestore or always bluestore?",
+   "private_notes": false,
+   "updated_on": "2020-02-13T00:29:37Z",
+   "user": {
+    "id": 716,
+    "name": "David Zafman"
+   }
+  },
+  {
+   "created_on": "2020-02-13T08:35:41Z",
+   "details": [],
+   "id": 158544,
+   "notes": "Hi, David\r\n\r\n> Do all the objects with missing copies have names that included multi-byte characters?\r\n\r\nyes, most of missing objects have names that included multi-byte characters.\r\nBut there are objects with ASCII-only names, for example:\r\n<pre><code class=\"text\">\r\novBck/SEKRETERYA 13.09.2019/SEVGI belgelerim/FATURA/OXETTE ucret.doc  \r\n</code></pre>\r\nThis name was checked by grep -v -P \"[^\\x00-\\x7F]\"\r\n\r\nOverall statistic is ~90 missing object's names included multi-byte characters and ~3 object's names NOT included multi-byte characters.\r\n\r\n> Are the OSDs with missing copies always filestore or always bluestore?\r\n\r\nNo. For most PGs i can see missing objects on FS OSDs but sometimes i can see missing objects on BS too.\r\n \r\n",
+   "private_notes": false,
+   "updated_on": "2020-02-13T08:35:41Z",
+   "user": {
+    "id": 7303,
+    "name": "Aleksandr Rudenko"
+   }
+  },
+  {
+   "created_on": "2020-02-13T08:37:43Z",
+   "details": [],
+   "id": 158545,
+   "notes": "grep for checking ASCII-only names:\r\n<pre><code class=\"text\">\r\ngrep -v -P \"[^\\x00-\\x7F]\"\r\n</code></pre>\r\n",
+   "private_notes": false,
+   "updated_on": "2020-02-13T08:37:43Z",
+   "user": {
+    "id": 7303,
+    "name": "Aleksandr Rudenko"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "Add new Bluestore OSDs to Filestore cluster leads to scrub errors (union_shard_errors=missing)",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2020-02-13T08:37:43Z"
+}

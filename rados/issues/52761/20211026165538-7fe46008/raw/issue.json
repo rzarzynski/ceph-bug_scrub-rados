@@ -1,0 +1,218 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 13168,
+  "name": "Javier Cacheiro"
+ },
+ "closed_on": null,
+ "created_on": "2021-09-29T09:52:26Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "2 - major"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "634"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "Ceph cluster configured with a public and cluster network:\r\n\r\n>> ceph config dump|grep network\r\nglobal   advanced  cluster_network     10.114.0.0/16      *\r\n  mon    advanced  public_network      10.113.0.0/16       *\r\n\r\nUpgraded from 16.2.4 to 16.2.6 and all nodes rebooted after the upgrade.\r\n\r\nInvestigating an issue with clients not being able to connect I found that the problem is that clients are directed to the cluster_network address for some OSDs.\r\n\r\nLooking at the osd metadata I see in most OSDs the front addresses are correctly configured through the 10.113 public network, like this one:\r\n\r\n== osd.0 ==\r\n    \"back_addr\": \"[v2:10.114.29.10:6813/2947358317,v1:10.114.29.10:6819/2947358317]\",\r\n    \"front_addr\": \"[v2:10.113.29.10:6801/2947358317,v1:10.113.29.10:6807/2947358317]\",\r\n    \"hb_back_addr\": \"[v2:10.114.29.10:6837/2947358317,v1:10.114.29.10:6843/2947358317]\",\r\n    \"hb_front_addr\": \"[v2:10.113.29.10:6825/2947358317,v1:10.113.29.10:6832/2947358317]\",\r\n\r\nBut then, there are also many osds where the configuration is incorrect, but this could happen in different ways.\r\n\r\nFor example in some OSDs the error is just in the front_addr, but the hb_front_addr is fine:\r\n\r\n== osd.26 ==\r\n    \"back_addr\": \"[v2:10.114.29.5:6866/4155549673,v1:10.114.29.5:6867/4155549673]\",\r\n    \"front_addr\": \"[v2:10.114.29.5:6864/4155549673,v1:10.114.29.5:6865/4155549673]\",\r\n    \"hb_back_addr\": \"[v2:10.114.29.5:6870/4155549673,v1:10.114.29.5:6871/4155549673]\",\r\n    \"hb_front_addr\": \"[v2:10.113.29.5:6868/4155549673,v1:10.113.29.5:6869/4155549673]\",\r\n\r\nIn others it is the hb_front_addr:\r\n\r\n== osd.34 ==\r\n    \"back_addr\": \"[v2:10.114.29.6:6802/3934363792,v1:10.114.29.6:6803/3934363792]\",\r\n    \"front_addr\": \"[v2:10.113.29.6:6800/3934363792,v1:10.113.29.6:6801/3934363792]\",\r\n    \"hb_back_addr\": \"[v2:10.114.29.6:6806/3934363792,v1:10.114.29.6:6807/3934363792]\",\r\n    \"hb_front_addr\": \"[v2:10.114.29.6:6804/3934363792,v1:10.114.29.6:6805/3934363792]\",\r\n\r\nAnd in others both are wrong:\r\n\r\n== osd.32 ==\r\n    \"back_addr\": \"[v2:10.114.29.10:6814/2403531529,v1:10.114.29.10:6820/2403531529]\",\r\n    \"front_addr\": \"[v2:10.114.29.10:6802/2403531529,v1:10.114.29.10:6808/2403531529]\",\r\n    \"hb_back_addr\": \"[v2:10.114.29.10:6836/2403531529,v1:10.114.29.10:6841/2403531529]\",\r\n    \"hb_front_addr\": \"[v2:10.114.29.10:6826/2403531529,v1:10.114.29.10:6830/2403531529]\",\r\n\r\nThis happens just for the front_addr assignation, the back_addr in all OSDs is in the cluster network (10.114).\r\n\r\nIn the same node there can be OSDs that have the right configuration and OSDs that are announcing wrong front addresses.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 52761,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2021-09-29T10:00:45Z",
+   "details": [],
+   "id": 203671,
+   "notes": "Just as statistics, there are now:\r\n\r\n- 51 cases where there is an error in the front_addr or hb_front_addr configuration.\r\n- 333 cases where it is correct",
+   "private_notes": false,
+   "updated_on": "2021-09-29T10:00:45Z",
+   "user": {
+    "id": 13168,
+    "name": "Javier Cacheiro"
+   }
+  },
+  {
+   "created_on": "2021-09-29T10:15:29Z",
+   "details": [],
+   "id": 203672,
+   "notes": "Restarting the daemons seems to get the correct configuration but it is unclear why this did not happen when they were all rebooted after the upgrade.",
+   "private_notes": false,
+   "updated_on": "2021-09-29T10:15:29Z",
+   "user": {
+    "id": 13168,
+    "name": "Javier Cacheiro"
+   }
+  },
+  {
+   "created_on": "2021-09-29T12:25:42Z",
+   "details": [],
+   "id": 203679,
+   "notes": "In some cases it requires several daemon restarts until it gets to the right configuration.\r\n\r\nI don't know if the wrong config could be something that could be happening randomly with a lower probability.",
+   "private_notes": false,
+   "updated_on": "2021-09-29T12:25:42Z",
+   "user": {
+    "id": 13168,
+    "name": "Javier Cacheiro"
+   }
+  },
+  {
+   "created_on": "2021-09-30T09:23:17Z",
+   "details": [],
+   "id": 203750,
+   "notes": "Upgraded from v16.2.6 to v16.2.6-20210927 to apply the remoto bug fix.\r\n\r\nAfter the upgrade (no reboot of the nodes but the daemons were restarted by the upgrade) still 6 osds announcing incorrect front_addr and hb_front_addr (in this case all osds announce both front_addr and hb_front_addr in the cluster_network).",
+   "private_notes": false,
+   "updated_on": "2021-09-30T09:23:17Z",
+   "user": {
+    "id": 13168,
+    "name": "Javier Cacheiro"
+   }
+  },
+  {
+   "created_on": "2021-09-30T09:38:17Z",
+   "details": [],
+   "id": 203752,
+   "notes": "I have kept restarting the incorrectly configured osds daemons until they got the right front_addr. In some cases it required several restarts.\r\n\r\nNow all osds are announcing the correct front_addr and hb_front_addr.",
+   "private_notes": false,
+   "updated_on": "2021-09-30T09:38:17Z",
+   "user": {
+    "id": 13168,
+    "name": "Javier Cacheiro"
+   }
+  },
+  {
+   "created_on": "2021-10-12T21:53:52Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 204238,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2021-10-12T21:53:52Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  },
+  {
+   "created_on": "2021-10-25T21:34:03Z",
+   "details": [],
+   "id": 204841,
+   "notes": "The docs suggest setting public_network in the global section, not just for the mons https://docs.ceph.com/en/latest/rados/configuration/network-config-ref/#public-network, can you give this a try and see if it helps? ",
+   "private_notes": false,
+   "updated_on": "2021-10-25T21:34:03Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  },
+  {
+   "created_on": "2021-10-26T16:55:38Z",
+   "details": [],
+   "id": 204878,
+   "notes": "Yes, I tried that, but it does not change the behavior:\r\n\r\n>> ceph config set global public_network 10.113.0.0/16\r\n\r\nand then I run the daemon reconfig.\r\n\r\nSame behavior.\r\n\r\nAs a further comment, the config with the setting only for the mon comes directly from cephadm when I bootstraped the cluster with:\r\n\r\n>> cephadm bootstrap --mon-ip 10.113.26.1 --cluster-network 10.114.0.0/16\r\n\r\nIt run with no issue until the upgrade.",
+   "private_notes": false,
+   "updated_on": "2021-10-26T16:55:38Z",
+   "user": {
+    "id": 13168,
+    "name": "Javier Cacheiro"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "OSDs announcing incorrect front_addr after upgrade to 16.2.6",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2021-10-26T16:55:38Z"
+}

@@ -1,0 +1,251 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 2370,
+  "name": "Vikhyat Umrao"
+ },
+ "category": {
+  "id": 111,
+  "name": "Administration/Usability"
+ },
+ "closed_on": null,
+ "created_on": "2018-05-22T20:47:55Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Community (user)"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "Monitor"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": "23525"
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "Add new command ceph mon status\r\nFor more information please check - https://tracker.ceph.com/issues/24217\r\n\r\nChanged the tracker title and description. For more information check comments.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 24232,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2018-05-24T10:53:58Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "category_id",
+     "new_value": "111",
+     "old_value": null,
+     "property": "attr"
+    },
+    {
+     "name": "19",
+     "new_value": "Monitor",
+     "old_value": null,
+     "property": "cf"
+    }
+   ],
+   "id": 113942,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2018-05-24T10:53:58Z",
+   "user": {
+    "id": 461,
+    "name": "Joao Eduardo Luis"
+   }
+  },
+  {
+   "created_on": "2018-05-24T10:55:18Z",
+   "details": [],
+   "id": 113943,
+   "notes": "copy/pasting from the PR opened to address this issue (https://github.com/ceph/ceph/pull/22202):\r\n\r\n<pre>\r\nI think this is mixing two different concepts. As I see it, status provides information on the, well,\r\nstatus of services; stat ought to provide something similar to stat(2) - which in our case has been\r\nassumed to be status of the maps.\r\nNow, I do think this is a bit confusing. However, I do not think the solution should be changing <svc>\r\nstat to <svc> status.\r\n\r\nTake osd stat and mon stat: the first is basically printing a summary of the osdmap; the second also\r\nprints a summary of the monmap, but additionally provides information on quorum and election epoch.\r\nIn this case, I think mon stat would be providing more information than it should -- quorum and election\r\nepochs refer to the service, and are ephemeral information, not related to the map.\r\n\r\nIn a nutshell, I'd rather have osd status, mon status, rgw status and whatnot, providing the status of\r\nthe current service, with information that is relevant to know about their current status, and have something\r\nelse (probably not named stat to reduce the confusion) to show map infos -- for instance,\r\nceph osd map get --summary or something (don't particularly like this either tbh).\r\n</pre>",
+   "private_notes": false,
+   "updated_on": "2018-05-24T10:55:18Z",
+   "user": {
+    "id": 461,
+    "name": "Joao Eduardo Luis"
+   }
+  },
+  {
+   "created_on": "2018-05-24T13:27:19Z",
+   "details": [],
+   "id": 113949,
+   "notes": "Sorry for the confusion, I did not check that we have ceph osd stat and ceph mon stat has the same purpose. I wanted a command which can give all monitor daemon status. Let me update the tracker. I completely agree with @jecluis. But for now, I think we do not have to rename this command we should get a new command - ceph mon status.\r\n\r\nHence changing the tracker title.",
+   "private_notes": false,
+   "updated_on": "2018-05-24T13:27:19Z",
+   "user": {
+    "id": 2370,
+    "name": "Vikhyat Umrao"
+   }
+  },
+  {
+   "created_on": "2018-05-24T13:28:24Z",
+   "details": [
+    {
+     "name": "subject",
+     "new_value": "Add new command ceph mon status",
+     "old_value": "Rename ceph mon stat to ceph mon status",
+     "property": "attr"
+    },
+    {
+     "name": "description",
+     "new_value": "Add new command ceph mon status\r\nFor more information please check - https://tracker.ceph.com/issues/24217\r\n\r\nChanged the tracker title and description. For more information check comments.",
+     "old_value": "Rename ceph mon stat to ceph mon status\r\n\r\nFor more information please check - https://tracker.ceph.com/issues/24217",
+     "property": "attr"
+    }
+   ],
+   "id": 113950,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2018-05-24T13:28:24Z",
+   "user": {
+    "id": 2370,
+    "name": "Vikhyat Umrao"
+   }
+  },
+  {
+   "created_on": "2018-05-24T15:40:40Z",
+   "details": [],
+   "id": 113963,
+   "notes": "added a card to the backlog: https://trello.com/c/PTgwBpmx",
+   "private_notes": false,
+   "updated_on": "2018-05-24T15:40:40Z",
+   "user": {
+    "id": 461,
+    "name": "Joao Eduardo Luis"
+   }
+  },
+  {
+   "created_on": "2018-08-13T00:59:30Z",
+   "details": [],
+   "id": 118868,
+   "notes": "PR: https://github.com/ceph/ceph/pull/23525",
+   "private_notes": false,
+   "updated_on": "2018-08-13T00:59:30Z",
+   "user": {
+    "id": 8140,
+    "name": "Hsiao-Yin Tseng"
+   }
+  },
+  {
+   "created_on": "2018-08-20T17:53:02Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "13",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 119115,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2018-08-20T17:53:02Z",
+   "user": {
+    "id": 2544,
+    "name": "Nathan Cutler"
+   }
+  },
+  {
+   "created_on": "2024-03-26T08:58:52Z",
+   "details": [
+    {
+     "name": "1",
+     "new_value": "Community (user)",
+     "old_value": "",
+     "property": "cf"
+    },
+    {
+     "name": "21",
+     "new_value": "23525",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 258168,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-03-26T08:58:52Z",
+   "user": {
+    "id": 4673,
+    "name": "Konstantin Shalygin"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 13,
+  "is_closed": false,
+  "name": "Fix Under Review"
+ },
+ "subject": "Add new command ceph mon status",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 2,
+  "name": "Feature"
+ },
+ "updated_on": "2024-03-26T08:58:52Z"
+}

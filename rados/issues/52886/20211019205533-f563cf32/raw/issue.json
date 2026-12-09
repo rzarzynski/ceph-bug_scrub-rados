@@ -1,0 +1,137 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 2290,
+  "name": "Mykola Golub"
+ },
+ "closed_on": null,
+ "created_on": "2021-10-11T08:42:57Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "The problem may be observed with the recently added backfill-toofull test when it runs with bluestore-comp-lz4. When calculating the expected backfillfull ratio the test uses compressed data, i.e. what is actually stored on the disk, while the osd reservation check uses uncompressed data statistics.\r\n\r\nAlthough the test may be updated to pass this scenario, the osd behavior may be not correct in this case. Consider a case when compression is enabled and data has high compression ratio (> 2). In this case we may face a situation when backfill will be \"backfillfull\" rejected while the osd will still have more than a half of the space available.\r\n\r\n[1] https://pulpito.ceph.com/trociny-2021-10-08_15:57:02-rados-master-distro-basic-smithi/",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 52886,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2021-10-11T22:07:21Z",
+   "details": [],
+   "id": 204162,
+   "notes": "I'll create a trello card to track this, I think the initial toofull implementation was intentionally kept simple, but it is time to improve it further.",
+   "private_notes": false,
+   "updated_on": "2021-10-11T22:07:21Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  },
+  {
+   "created_on": "2021-10-19T20:55:33Z",
+   "details": [],
+   "id": 204559,
+   "notes": "Neha Ojha wrote:\r\n> I'll create a trello card to track this, I think the initial toofull implementation was intentionally kept simple, but it is time to improve it further.\r\n\r\nhttps://trello.com/c/mbLAnFLY/767-backfill-reservation-should-take-compression-into-account",
+   "private_notes": false,
+   "updated_on": "2021-10-19T20:55:33Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "osd: backfill reservation does not take compression into account",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2021-10-19T20:55:33Z"
+}

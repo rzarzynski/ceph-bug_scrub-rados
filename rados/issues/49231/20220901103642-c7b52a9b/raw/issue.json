@@ -1,0 +1,263 @@
+{
+ "attachments": [
+  {
+   "author": {
+    "id": 10899,
+    "name": "Frank Schilder"
+   },
+   "content_type": "application/pdf",
+   "content_url": "https://tracker.ceph.com/attachments/download/5377/graphs.pdf",
+   "created_on": "2021-02-10T10:38:00Z",
+   "description": "Packet reports during incident (graphs, ganglia).",
+   "filename": "graphs.pdf",
+   "filesize": 105017,
+   "id": 5377,
+   "thumbnail_url": "https://tracker.ceph.com/attachments/thumbnail/5377"
+  }
+ ],
+ "author": {
+  "id": 10899,
+  "name": "Frank Schilder"
+ },
+ "closed_on": null,
+ "created_on": "2021-02-10T10:40:09Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "1 - critical"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "582"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "Version: 13.2.10 (564bdc4ae87418a232fc901524470e1a0f76d641) mimic (stable)\r\n\r\nI'm repeatedly observing that the MONs become unresponsive over extended periods of time, for example, 70 minutes as reported here. I observed two 70-minutes instances during an 11-hour window recently, but have seen this problem for over a year now. Symptoms:\r\n\r\n- the MONs use 100% CPU\r\n- booting OSDs cannot join the cluster\r\n- MONs don't respond to MGR and OSD beacons while still\r\n  marking them out, leading to storage service down time\r\n- for some reason, the MDS cluster is unaffected\r\n- peering that starts does not complete; this can lead to stuck IO\r\n- changes to the cluster map are not applied (not even detected/handled?)\r\n- IO continues as long as nothing goes down (services running match last active cluster map)\r\n- admin commands (ceph status etc.) are extremely slow\r\n\r\nI'm not able to match this to client IO or reproduce this. The most significant indicator that shows up in our monitoring is an extremely increased network traffic on the MON servers; see packet reports attached.\r\n\r\nAdditional information:\r\n\r\n- the outage starts on all MONs at the same time, but the MONs come back at different times\r\n- the outage duration of each MON is roughly proportional to their number of client connections (open sessions)\r\n- the MONs are in quorum the whole time\r\n- mon_status does not show anything unusual, the states are: leader, peon, peon; all in quorum\r\n- sometimes slow ops are reported for some MONs\r\n- the combined MON cluster outage continues until the last MON gets back to normal, a single MON in this state drags everything down\r\n- the incidents do not follow IO patterns, but seem to be more frequent under heavier load\r\n- our MON DB is on RAID10 arrays of 6 high-performance SSDs, DB size currently 2GB (I just added a lot of OSDs and the cluster is re-balancing), usual size 150-400MB\r\n- network is operating fine, 2x10G LACP bond on the MONs\r\n- RAM usage of MONs is low and does not increase during incident\r\n- we have a large number of snapshots on our RBD pools\r\n\r\nI suspect that a MON-client sync might be the issue. I have observed something similar (but not the same) during synchronization of a freshly deployed MON. Here, the reason was stated to be a large number of snapshots. Setting `mon_sync_max_payload_size=4096` solved the issue.\r\n\r\nI have currently no idea how to reproduce or debug this further. I have not found anything that allows to predict incidents. The logs contain nothing unusual as far as I can tell. As a half-working mitigation I set MGR and OSD beacon timeouts to 24h to avoid these services going down. I'm praying that we don't have a disk fail during these incidents.\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 49231,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2021-02-11T09:16:29Z",
+   "details": [],
+   "id": 184740,
+   "notes": "Update: I start seeing this issue now 2 to 3 times a day, its getting really irritating. Possibly due to the large rebalancing operation going on?\r\n\r\nI had one just now and dared to restart one of the unresponsive MONs. This immediately restores normal operation and the MONs do not get back into unresponsive mode right away.",
+   "private_notes": false,
+   "updated_on": "2021-02-11T09:16:29Z",
+   "user": {
+    "id": 10899,
+    "name": "Frank Schilder"
+   }
+  },
+  {
+   "created_on": "2021-02-19T10:31:34Z",
+   "details": [],
+   "id": 185470,
+   "notes": "I think I found the reason for this behaviour. I managed to pull extended logs during an incident and saw that the MONs were trying to send a huge amount of osd_map updates to all clients. In between it was reporting a lossy channel, but this was self-inflicted. The network was up and operating fine at the time. I searched for osd_map and found very few hits, some pointing me to the parameter osd_map_message_max_bytes. Apparently, the default value can be too large and I reduced it now to\r\n\r\n    global advanced osd_map_message_max_bytes 1048576\r\n\r\nThis seems to fix it, but I need to wait longer before I can confirm that.\r\n\r\nFor future reference, I would like to add that the first time our cluster was affected, we observed that:\r\n\r\n- a large number of OSDs was marked down,\r\n- MGRs were marked down and entered restart-loops and\r\n- the cluster was extremely unresponsive to admin commands\r\n\r\nall for no apparent reason. Only later did we discover that the MON daemons were causing this. The ceph-users thread with additional information showing how it looks to an admin is [Ceph meltdown, need help](https://lists.ceph.io/hyperkitty/list/ceph-users@ceph.io/thread/QVQTAL6ZK6SII2PSFXUNWPSOSHL5C6WO/#AVNBQF7P34XTSWVG4UVM6LE2K7DLA2AO). Our first reaction was to increase beacon timeouts to prevent services being marked out, which is not really fixing anything. I hope the message max bytes option above is the real fix.",
+   "private_notes": false,
+   "updated_on": "2021-02-19T10:31:34Z",
+   "user": {
+    "id": 10899,
+    "name": "Frank Schilder"
+   }
+  },
+  {
+   "created_on": "2021-05-05T14:21:10Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "category_id",
+     "new_value": null,
+     "old_value": "3",
+     "property": "attr"
+    }
+   ],
+   "id": 193998,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2021-05-05T14:21:10Z",
+   "user": {
+    "id": 3,
+    "name": "Sage Weil"
+   }
+  },
+  {
+   "created_on": "2021-05-07T09:06:31Z",
+   "details": [],
+   "id": 194297,
+   "notes": "After running for a few months with the modified setting, it seems that it fixes the issue. I still see CPU load- and network package peaks caused by this problem as well as the occasional slow MON ops warning, but these windows are now down to 2 minutes max. I will soon repeat an OSD deployment that was triggering massive problems last time and would like to reduce this parameter even further. Is there a strict lower bound for this message size? For example, would something very small like 4096 work? It would be really helpful if this parameter was covered in some detail in the documentation.",
+   "private_notes": false,
+   "updated_on": "2021-05-07T09:06:31Z",
+   "user": {
+    "id": 10899,
+    "name": "Frank Schilder"
+   }
+  },
+  {
+   "created_on": "2022-04-05T13:16:47Z",
+   "details": [],
+   "id": 214054,
+   "notes": "Experimenting further, I found the value osd_map_message_max_bytes=16384 to be the best choice. With larger or smaller values I observed longer outage windows. I now also deployed 2 more monitors (in total 5 MONs). Since then I did not observe the problem again.\r\n\r\nI would like to conclude that my observations of network traffic overload seemed to indicate that the MONs were sending packets too fast, leading to errors. In response to the errors it seemed like the MONs would try a re-send immediately instead of waiting for a short amount of time, which lead to a total overload of the interface with a lot of packets dropped. Some throttling in the relevant part should solve this.",
+   "private_notes": false,
+   "updated_on": "2022-04-05T13:16:47Z",
+   "user": {
+    "id": 10899,
+    "name": "Frank Schilder"
+   }
+  },
+  {
+   "created_on": "2022-04-06T18:08:47Z",
+   "details": [],
+   "id": 214162,
+   "notes": "Thanks for update! Could you please say something more about the version on which this you've tested? Is it mimic maybe?",
+   "private_notes": false,
+   "updated_on": "2022-04-06T18:08:47Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2022-04-07T08:55:07Z",
+   "details": [],
+   "id": 214192,
+   "notes": "Yes, I observed this on mimic latest stable.\r\n\r\nI think this issue is still present, but not easy to observe. My guess is that one needs a large number of ceph-fs kernel clients to see this happening. It seems only to occur if sending osd_map updates overruns the network queue, which in turn seems only to occur if a large number of clients is present that updates are sent to more or less simultaneously.\r\n\r\nI found the hint to change osd_map_message_max_bytes in an old ceph blog post. Unfortunately, I can't find it any more. I would like to link it to this case, because it seems to be related to my observations.",
+   "private_notes": false,
+   "updated_on": "2022-04-07T08:55:07Z",
+   "user": {
+    "id": 10899,
+    "name": "Frank Schilder"
+   }
+  },
+  {
+   "created_on": "2022-04-20T18:50:02Z",
+   "details": [],
+   "id": 214950,
+   "notes": "Mimic is EOL :-(. Would you be able to upgrade soon?",
+   "private_notes": false,
+   "updated_on": "2022-04-20T18:50:02Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2022-08-08T12:19:41Z",
+   "details": [],
+   "id": 222372,
+   "notes": "We are planning to upgrade to Octopus. However, I do not believe we can reproduce the issue here. The above config has worked for us.\r\n\r\nHowever, I do not believe it is difficult to find the MON code fragment that uses osd_map_message_max_bytes as a parameter and check\r\n\r\n* if it has even changed since mimic (mimic may be EOL, but the code certainly isn't) and\r\n* if it contains a loop over network IO that incorrectly responds to NIC port overload.\r\n\r\nThere is, in fact, a similar (identical?) problem with MON code being configured with mon_sync_max_payload_size. There seems to be some throttling missing that should kick in when a NIC link is fully utilised and network send packet requests err out. I believe at the moment it just does a resend immediately, overloading the NIC port (memory bandwidth is so much higher than a 10G ETH link).\r\n",
+   "private_notes": false,
+   "updated_on": "2022-08-08T12:19:41Z",
+   "user": {
+    "id": 10899,
+    "name": "Frank Schilder"
+   }
+  },
+  {
+   "created_on": "2022-09-01T10:36:42Z",
+   "details": [],
+   "id": 224623,
+   "notes": "OK, I did some more work and it looks like I can trigger the issue with some certainty by failing an MDS that was up for a longer period of time. What I observed 2 times recently is that when the MDS starts clientreplay, the MONs start their unusually high network activity all at the same time. Things become unresponsive during this period. With our config settings above, such a window lasts 2:30 minutes. I can try to do the same once we are on octopus. I'm afraid in order to see this issue one needs 1000+ ceph fs kclient connections, so I can't make a reproducer for a test cluster.",
+   "private_notes": false,
+   "updated_on": "2022-09-01T10:36:42Z",
+   "user": {
+    "id": 10899,
+    "name": "Frank Schilder"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "MONs unresponsive over extended periods of time",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2022-09-01T10:36:42Z"
+}

@@ -1,0 +1,210 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 57,
+  "name": "Samuel Just"
+ },
+ "closed_on": null,
+ "created_on": "2024-08-13T01:17:42Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "Currently, the above two ops are supported on replicated pools by simply calling ObjectStore::fiemap.  With BlueStore (and, iirc, FileStore on xfs in the past) ObjectStore::fiemap returns *exactly* which bytes have been mutated since the creation of the object.\r\n\r\nWith EC, things are more complex.  Writes smaller than an EC stripe are padded to a full EC stripe via zero padding and/or rmw causing BlueStore (or any other implementation) to see a larger write than actually happened.  Moreover, there are small EC write optimizations proposed in https://github.com/ceph/ceph/pull/58410 which will mean that the primary osd serving the request doesn't necessarily have the information required as its portion of the object won't have mutations for all object-level mutations.\r\n\r\nFirst, I think we want to add a field to the fiemap and sparse_read return structures that let the client determine the granularity guaranteed by the OSD -- 1 byte for BlueStore backed replicated pools, object size for the current EC implementation.\r\n\r\nThen, we probably need to add a per-object configurable bitmap (specified at object creation?) (4k granularity happens to be what luks2 needs?) to the object_info_t to be enabled on pools with rbd-encrypted or fscrypt-encrypted objects.\r\n\r\nI'm not sure we can get away with falling back to BlueStore's (or any other implementation's) internal accounting.  With the current implementation, the EC stripe is simply too large.  With later optimizations, even if we can perform a 4k write only to the correct 4k data object, I don't think we can reconstruct that information during recovery -- there'd be no way to tell which zero ranges of the recovered shard had been mutated (I could well be missing something obvious here).\r\n\r\nHere's some context from @idryomov posted on https://github.com/ceph/ceph/pull/58410:\r\n\r\nWe may need to extend object_info_t with a bitmap to implement sparse reads (CEPH_OSD_OP_SPARSE_READ). The bitmap would need to be updated on each write-like operation that changes the allocation status of the block, with the assumption that ops like CEPH_OSD_OP_TRUNCATE and CEPH_OSD_OP_ZERO deallocate. Not sure if this can be made to work with \"Direct reads\" as proposed in this doc or sparse reads would just be excluded and always need to be sent to the primary OSD.\r\n\r\nContext: Precise allocation information down to 4096 or even 512-byte blocks is needed for built-in LUKS encryption feature in RBD and filesystem-level encryption (fscrypt) support in CephFS to avoid \"decrypting\" a buffer with synthesized zeroes and returning the resulting gibberish to the user. Currently, CEPH_OSD_OP_SPARSE_READ works only on replicated pools -- there is no support in the OSD per se, instead it's based on responses from the object store (ObjectStore::fiemap()). On EC pools, since the object is sharded and the object store on the primary OSD can't respond with anything useful, sparse reads are degraded into regular reads (i.e. those that synthesize zeroes):\r\n\r\n<pre>\r\n if (pool.info.is_erasure()) { \r\n   // translate sparse read to a normal one if not supported \r\n  \r\n   if (length > 0) { \r\n     ctx->pending_async_reads.push_back( \r\n       make_pair( \r\n         boost::make_tuple(offset, length, op.flags), \r\n         make_pair( \r\n    &osd_op.outdata, \r\n    new ToSparseReadResult(&osd_op.rval, &osd_op.outdata, offset, \r\n \t\t   &op.extent.length)))); \r\n     dout(10) << \" async_read (was sparse_read) noted for \" << soid << dendl; \r\n</pre>\r\n\r\nThis means that neither built-in LUKS encryption in RBD nor fscrypt in CephFS can be fully supported on EC pools. I'd love us to change that while the patient is opened up for surgery, so to speak ;)\r\n\r\nTechnically, an OSD is allowed to fall back to a regular read because ObjectStore::fiemap() and CEPH_OSD_OP_SPARSE_READ were initially added as an optimization. In fact, an object store implementation that always lies by responding with \"this extent is fully allocated\" would be deemed compliant:\r\n\r\n<pre>\r\n\r\n   /** \r\n    * fiemap -- get extent std::map of data of an object \r\n    * \r\n    * Returns an encoded std::map of the extents of an object's data portion \r\n    * (std::map<offset,size>). \r\n    * \r\n    * A non-enlightened implementation is free to return the extent (offset, len) \r\n    * as the sole extent. \r\n</pre>\r\n\r\nHowever, with Bluestore on replicated pools this never happens, so over the years we have grown users that use CEPH_OSD_OP_SPARSE_READ for more than just reducing the amount of network traffic needed to transmit synthesized zeroes. Promoting CEPH_OSD_OP_SPARSE_READ from something that is best-effort to something that is guaranteed and precise is highly desired and moving it up into the OSD so that it becomes independent of the object store and works the same way on both replicated and EC pools seems to be the only way to get there.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 67507,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2024-08-13T01:18:52Z",
+   "details": [
+    {
+     "name": "description",
+     "new_value": "Currently, the above two ops are supported on replicated pools by simply calling ObjectStore::fiemap.  With BlueStore (and, iirc, FileStore on xfs in the past) ObjectStore::fiemap returns *exactly* which bytes have been mutated since the creation of the object.\r\n\r\nWith EC, things are more complex.  Write smaller than an EC stripe are padded to a full EC stripe via zero padding and/or rmw causing BlueStore (or any other implementation) to see a larger write than actually happened.  Moreover, there are small EC write optimizations proposed in https://github.com/ceph/ceph/pull/58410 which will mean that the primary osd serving the request doesn't necessarily have the information required as its portion of the object won't have mutations for all object-level mutations.\r\n\r\nFirst, I think we want to add a field to the fiemap and sparse_read return structures that let the client determine the granularity guaranteed by the OSD -- 1 byte for BlueStore backed replicated pools, object size for the current EC implementation.\r\n\r\nThen, we probably need to add a per-object configurable bitmap (specified at object creation?) (4k granularity happens to be what luks2 needs?) to the object_info_t to be enabled on pools with rbd-encrypted or fscrypt-encrytped objects.\r\n\r\nI'm not sure we can get away with falling back to BlueStore's (or any other implementation's) internal accounting.  With the current implementation, the EC stripe is simply too large.  With later optimizations, even if we can perform a 4k write only to the correct 4k data object, I don't think we can reconstruct that information during recovery -- there'd be no way to tell which zero ranges of the recovered shard had been mutated.\r\n\r\nHere's some context from @idryomov posted on https://github.com/ceph/ceph/pull/58410:\r\n\r\nWe may need to extend object_info_t with a bitmap to implement sparse reads (CEPH_OSD_OP_SPARSE_READ). The bitmap would need to be updated on each write-like operation that changes the allocation status of the block, with the assumption that ops like CEPH_OSD_OP_TRUNCATE and CEPH_OSD_OP_ZERO deallocate. Not sure if this can be made to work with \"Direct reads\" as proposed in this doc or sparse reads would just be excluded and always need to be sent to the primary OSD.\r\n\r\nContext: Precise allocation information down to 4096 or even 512-byte blocks is needed for built-in LUKS encryption feature in RBD and filesystem-level encryption (fscrypt) support in CephFS to avoid \"decrypting\" a buffer with synthesized zeroes and returning the resulting gibberish to the user. Currently, CEPH_OSD_OP_SPARSE_READ works only on replicated pools -- there is no support in the OSD per se, instead it's based on responses from the object store (ObjectStore::fiemap()). On EC pools, since the object is sharded and the object store on the primary OSD can't respond with anything useful, sparse reads are degraded into regular reads (i.e. those that synthesize zeroes):\r\n\r\n<pre>\r\n if (pool.info.is_erasure()) { \r\n   // translate sparse read to a normal one if not supported \r\n  \r\n   if (length > 0) { \r\n     ctx->pending_async_reads.push_back( \r\n       make_pair( \r\n         boost::make_tuple(offset, length, op.flags), \r\n         make_pair( \r\n    &osd_op.outdata, \r\n    new ToSparseReadResult(&osd_op.rval, &osd_op.outdata, offset, \r\n \t\t   &op.extent.length)))); \r\n     dout(10) << \" async_read (was sparse_read) noted for \" << soid << dendl; \r\n</pre>\r\n\r\nThis means that neither built-in LUKS encryption in RBD nor fscrypt in CephFS can be fully supported on EC pools. I'd love us to change that while the patient is opened up for surgery, so to speak ;)\r\n\r\nTechnically, an OSD is allowed to fall back to a regular read because ObjectStore::fiemap() and CEPH_OSD_OP_SPARSE_READ were initially added as an optimization. In fact, an object store implementation that always lies by responding with \"this extent is fully allocated\" would be deemed compliant:\r\n\r\n<pre>\r\n\r\n   /** \r\n    * fiemap -- get extent std::map of data of an object \r\n    * \r\n    * Returns an encoded std::map of the extents of an object's data portion \r\n    * (std::map<offset,size>). \r\n    * \r\n    * A non-enlightened implementation is free to return the extent (offset, len) \r\n    * as the sole extent. \r\n</pre>\r\n\r\nHowever, with Bluestore on replicated pools this never happens, so over the years we have grown users that use CEPH_OSD_OP_SPARSE_READ for more than just reducing the amount of network traffic needed to transmit synthesized zeroes. Promoting CEPH_OSD_OP_SPARSE_READ from something that is best-effort to something that is guaranteed and precise is highly desired and moving it up into the OSD so that it becomes independent of the object store and works the same way on both replicated and EC pools seems to be the only way to get there.",
+     "old_value": "Currently, the above two ops are supported on replicated pools by simply calling ObjectStore::fiemap.  With BlueStore (and, iirc, FileStore on xfs in the past) ObjectStore::fiemap returns *exactly* which bytes have been mutated since the creation of the object.\r\n\r\nWith EC, things are more complex.  Write smaller than an EC stripe are padded to a full EC stripe via zero padding and/or rmw causing BlueStore (or any other implementation) to see a larger write than actually happened.  Moreover, there are small EC write optimizations proposed in https://github.com/ceph/ceph/pull/58410 which will mean that the primary osd serving the request doesn't necessarily have the information required as it's portion of the object won't have mutations for all object-level mutations.\r\n\r\nFirst, I think we want to add a field to the fiemap and sparse_read return structures that let the client determine the granularity guaranteed by the OSD -- 1 byte for BlueStore backed replicated pools, object size for the current EC implementation.\r\n\r\nThen, we probably need to add a per-object configurable bitmap (specified at object creation?) (4k granularity happens to be what luks2 needs?) to the object_info_t to be enabled on pools with rbd-encrypted or fscrypt-encrytped objects.\r\n\r\nI'm not sure we can get away with falling back to BlueStore's (or any other implementation's) internal accounting.  With the current implementation, the EC stripe is simply too large.  With later optimizations, even if we can perform a 4k write only to the correct 4k data object, I don't think we can reconstruct that information during recovery -- there'd be no way to tell which zero ranges of the recovered shard had been mutated.\r\n\r\nHere's some context from @idryomov posted on https://github.com/ceph/ceph/pull/58410:\r\n\r\nWe may need to extend object_info_t with a bitmap to implement sparse reads (CEPH_OSD_OP_SPARSE_READ). The bitmap would need to be updated on each write-like operation that changes the allocation status of the block, with the assumption that ops like CEPH_OSD_OP_TRUNCATE and CEPH_OSD_OP_ZERO deallocate. Not sure if this can be made to work with \"Direct reads\" as proposed in this doc or sparse reads would just be excluded and always need to be sent to the primary OSD.\r\n\r\nContext: Precise allocation information down to 4096 or even 512-byte blocks is needed for built-in LUKS encryption feature in RBD and filesystem-level encryption (fscrypt) support in CephFS to avoid \"decrypting\" a buffer with synthesized zeroes and returning the resulting gibberish to the user. Currently, CEPH_OSD_OP_SPARSE_READ works only on replicated pools -- there is no support in the OSD per se, instead it's based on responses from the object store (ObjectStore::fiemap()). On EC pools, since the object is sharded and the object store on the primary OSD can't respond with anything useful, sparse reads are degraded into regular reads (i.e. those that synthesize zeroes):\r\n\r\n<pre>\r\n if (pool.info.is_erasure()) { \r\n   // translate sparse read to a normal one if not supported \r\n  \r\n   if (length > 0) { \r\n     ctx->pending_async_reads.push_back( \r\n       make_pair( \r\n         boost::make_tuple(offset, length, op.flags), \r\n         make_pair( \r\n    &osd_op.outdata, \r\n    new ToSparseReadResult(&osd_op.rval, &osd_op.outdata, offset, \r\n \t\t   &op.extent.length)))); \r\n     dout(10) << \" async_read (was sparse_read) noted for \" << soid << dendl; \r\n</pre>\r\n\r\nThis means that neither built-in LUKS encryption in RBD nor fscrypt in CephFS can be fully supported on EC pools. I'd love us to change that while the patient is opened up for surgery, so to speak ;)\r\n\r\nTechnically, an OSD is allowed to fall back to a regular read because ObjectStore::fiemap() and CEPH_OSD_OP_SPARSE_READ were initially added as an optimization. In fact, an object store implementation that always lies by responding with \"this extent is fully allocated\" would be deemed compliant:\r\n\r\n<pre>\r\n\r\n   /** \r\n    * fiemap -- get extent std::map of data of an object \r\n    * \r\n    * Returns an encoded std::map of the extents of an object's data portion \r\n    * (std::map<offset,size>). \r\n    * \r\n    * A non-enlightened implementation is free to return the extent (offset, len) \r\n    * as the sole extent. \r\n</pre>\r\n\r\nHowever, with Bluestore on replicated pools this never happens, so over the years we have grown users that use CEPH_OSD_OP_SPARSE_READ for more than just reducing the amount of network traffic needed to transmit synthesized zeroes. Promoting CEPH_OSD_OP_SPARSE_READ from something that is best-effort to something that is guaranteed and precise is highly desired and moving it up into the OSD so that it becomes independent of the object store and works the same way on both replicated and EC pools seems to be the only way to get there.",
+     "property": "attr"
+    }
+   ],
+   "id": 273743,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-08-13T01:18:52Z",
+   "user": {
+    "id": 57,
+    "name": "Samuel Just"
+   }
+  },
+  {
+   "created_on": "2024-08-13T01:20:23Z",
+   "details": [
+    {
+     "name": "description",
+     "new_value": "Currently, the above two ops are supported on replicated pools by simply calling ObjectStore::fiemap.  With BlueStore (and, iirc, FileStore on xfs in the past) ObjectStore::fiemap returns *exactly* which bytes have been mutated since the creation of the object.\r\n\r\nWith EC, things are more complex.  Write smaller than an EC stripe are padded to a full EC stripe via zero padding and/or rmw causing BlueStore (or any other implementation) to see a larger write than actually happened.  Moreover, there are small EC write optimizations proposed in https://github.com/ceph/ceph/pull/58410 which will mean that the primary osd serving the request doesn't necessarily have the information required as its portion of the object won't have mutations for all object-level mutations.\r\n\r\nFirst, I think we want to add a field to the fiemap and sparse_read return structures that let the client determine the granularity guaranteed by the OSD -- 1 byte for BlueStore backed replicated pools, object size for the current EC implementation.\r\n\r\nThen, we probably need to add a per-object configurable bitmap (specified at object creation?) (4k granularity happens to be what luks2 needs?) to the object_info_t to be enabled on pools with rbd-encrypted or fscrypt-encrypted objects.\r\n\r\nI'm not sure we can get away with falling back to BlueStore's (or any other implementation's) internal accounting.  With the current implementation, the EC stripe is simply too large.  With later optimizations, even if we can perform a 4k write only to the correct 4k data object, I don't think we can reconstruct that information during recovery -- there'd be no way to tell which zero ranges of the recovered shard had been mutated (I could well be missing something obvious here).\r\n\r\nHere's some context from @idryomov posted on https://github.com/ceph/ceph/pull/58410:\r\n\r\nWe may need to extend object_info_t with a bitmap to implement sparse reads (CEPH_OSD_OP_SPARSE_READ). The bitmap would need to be updated on each write-like operation that changes the allocation status of the block, with the assumption that ops like CEPH_OSD_OP_TRUNCATE and CEPH_OSD_OP_ZERO deallocate. Not sure if this can be made to work with \"Direct reads\" as proposed in this doc or sparse reads would just be excluded and always need to be sent to the primary OSD.\r\n\r\nContext: Precise allocation information down to 4096 or even 512-byte blocks is needed for built-in LUKS encryption feature in RBD and filesystem-level encryption (fscrypt) support in CephFS to avoid \"decrypting\" a buffer with synthesized zeroes and returning the resulting gibberish to the user. Currently, CEPH_OSD_OP_SPARSE_READ works only on replicated pools -- there is no support in the OSD per se, instead it's based on responses from the object store (ObjectStore::fiemap()). On EC pools, since the object is sharded and the object store on the primary OSD can't respond with anything useful, sparse reads are degraded into regular reads (i.e. those that synthesize zeroes):\r\n\r\n<pre>\r\n if (pool.info.is_erasure()) { \r\n   // translate sparse read to a normal one if not supported \r\n  \r\n   if (length > 0) { \r\n     ctx->pending_async_reads.push_back( \r\n       make_pair( \r\n         boost::make_tuple(offset, length, op.flags), \r\n         make_pair( \r\n    &osd_op.outdata, \r\n    new ToSparseReadResult(&osd_op.rval, &osd_op.outdata, offset, \r\n \t\t   &op.extent.length)))); \r\n     dout(10) << \" async_read (was sparse_read) noted for \" << soid << dendl; \r\n</pre>\r\n\r\nThis means that neither built-in LUKS encryption in RBD nor fscrypt in CephFS can be fully supported on EC pools. I'd love us to change that while the patient is opened up for surgery, so to speak ;)\r\n\r\nTechnically, an OSD is allowed to fall back to a regular read because ObjectStore::fiemap() and CEPH_OSD_OP_SPARSE_READ were initially added as an optimization. In fact, an object store implementation that always lies by responding with \"this extent is fully allocated\" would be deemed compliant:\r\n\r\n<pre>\r\n\r\n   /** \r\n    * fiemap -- get extent std::map of data of an object \r\n    * \r\n    * Returns an encoded std::map of the extents of an object's data portion \r\n    * (std::map<offset,size>). \r\n    * \r\n    * A non-enlightened implementation is free to return the extent (offset, len) \r\n    * as the sole extent. \r\n</pre>\r\n\r\nHowever, with Bluestore on replicated pools this never happens, so over the years we have grown users that use CEPH_OSD_OP_SPARSE_READ for more than just reducing the amount of network traffic needed to transmit synthesized zeroes. Promoting CEPH_OSD_OP_SPARSE_READ from something that is best-effort to something that is guaranteed and precise is highly desired and moving it up into the OSD so that it becomes independent of the object store and works the same way on both replicated and EC pools seems to be the only way to get there.",
+     "old_value": "Currently, the above two ops are supported on replicated pools by simply calling ObjectStore::fiemap.  With BlueStore (and, iirc, FileStore on xfs in the past) ObjectStore::fiemap returns *exactly* which bytes have been mutated since the creation of the object.\r\n\r\nWith EC, things are more complex.  Write smaller than an EC stripe are padded to a full EC stripe via zero padding and/or rmw causing BlueStore (or any other implementation) to see a larger write than actually happened.  Moreover, there are small EC write optimizations proposed in https://github.com/ceph/ceph/pull/58410 which will mean that the primary osd serving the request doesn't necessarily have the information required as its portion of the object won't have mutations for all object-level mutations.\r\n\r\nFirst, I think we want to add a field to the fiemap and sparse_read return structures that let the client determine the granularity guaranteed by the OSD -- 1 byte for BlueStore backed replicated pools, object size for the current EC implementation.\r\n\r\nThen, we probably need to add a per-object configurable bitmap (specified at object creation?) (4k granularity happens to be what luks2 needs?) to the object_info_t to be enabled on pools with rbd-encrypted or fscrypt-encrytped objects.\r\n\r\nI'm not sure we can get away with falling back to BlueStore's (or any other implementation's) internal accounting.  With the current implementation, the EC stripe is simply too large.  With later optimizations, even if we can perform a 4k write only to the correct 4k data object, I don't think we can reconstruct that information during recovery -- there'd be no way to tell which zero ranges of the recovered shard had been mutated.\r\n\r\nHere's some context from @idryomov posted on https://github.com/ceph/ceph/pull/58410:\r\n\r\nWe may need to extend object_info_t with a bitmap to implement sparse reads (CEPH_OSD_OP_SPARSE_READ). The bitmap would need to be updated on each write-like operation that changes the allocation status of the block, with the assumption that ops like CEPH_OSD_OP_TRUNCATE and CEPH_OSD_OP_ZERO deallocate. Not sure if this can be made to work with \"Direct reads\" as proposed in this doc or sparse reads would just be excluded and always need to be sent to the primary OSD.\r\n\r\nContext: Precise allocation information down to 4096 or even 512-byte blocks is needed for built-in LUKS encryption feature in RBD and filesystem-level encryption (fscrypt) support in CephFS to avoid \"decrypting\" a buffer with synthesized zeroes and returning the resulting gibberish to the user. Currently, CEPH_OSD_OP_SPARSE_READ works only on replicated pools -- there is no support in the OSD per se, instead it's based on responses from the object store (ObjectStore::fiemap()). On EC pools, since the object is sharded and the object store on the primary OSD can't respond with anything useful, sparse reads are degraded into regular reads (i.e. those that synthesize zeroes):\r\n\r\n<pre>\r\n if (pool.info.is_erasure()) { \r\n   // translate sparse read to a normal one if not supported \r\n  \r\n   if (length > 0) { \r\n     ctx->pending_async_reads.push_back( \r\n       make_pair( \r\n         boost::make_tuple(offset, length, op.flags), \r\n         make_pair( \r\n    &osd_op.outdata, \r\n    new ToSparseReadResult(&osd_op.rval, &osd_op.outdata, offset, \r\n \t\t   &op.extent.length)))); \r\n     dout(10) << \" async_read (was sparse_read) noted for \" << soid << dendl; \r\n</pre>\r\n\r\nThis means that neither built-in LUKS encryption in RBD nor fscrypt in CephFS can be fully supported on EC pools. I'd love us to change that while the patient is opened up for surgery, so to speak ;)\r\n\r\nTechnically, an OSD is allowed to fall back to a regular read because ObjectStore::fiemap() and CEPH_OSD_OP_SPARSE_READ were initially added as an optimization. In fact, an object store implementation that always lies by responding with \"this extent is fully allocated\" would be deemed compliant:\r\n\r\n<pre>\r\n\r\n   /** \r\n    * fiemap -- get extent std::map of data of an object \r\n    * \r\n    * Returns an encoded std::map of the extents of an object's data portion \r\n    * (std::map<offset,size>). \r\n    * \r\n    * A non-enlightened implementation is free to return the extent (offset, len) \r\n    * as the sole extent. \r\n</pre>\r\n\r\nHowever, with Bluestore on replicated pools this never happens, so over the years we have grown users that use CEPH_OSD_OP_SPARSE_READ for more than just reducing the amount of network traffic needed to transmit synthesized zeroes. Promoting CEPH_OSD_OP_SPARSE_READ from something that is best-effort to something that is guaranteed and precise is highly desired and moving it up into the OSD so that it becomes independent of the object store and works the same way on both replicated and EC pools seems to be the only way to get there.",
+     "property": "attr"
+    }
+   ],
+   "id": 273744,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-08-13T01:20:23Z",
+   "user": {
+    "id": 57,
+    "name": "Samuel Just"
+   }
+  },
+  {
+   "created_on": "2024-08-13T01:21:38Z",
+   "details": [
+    {
+     "name": "description",
+     "new_value": "Currently, the above two ops are supported on replicated pools by simply calling ObjectStore::fiemap.  With BlueStore (and, iirc, FileStore on xfs in the past) ObjectStore::fiemap returns *exactly* which bytes have been mutated since the creation of the object.\r\n\r\nWith EC, things are more complex.  Writes smaller than an EC stripe are padded to a full EC stripe via zero padding and/or rmw causing BlueStore (or any other implementation) to see a larger write than actually happened.  Moreover, there are small EC write optimizations proposed in https://github.com/ceph/ceph/pull/58410 which will mean that the primary osd serving the request doesn't necessarily have the information required as its portion of the object won't have mutations for all object-level mutations.\r\n\r\nFirst, I think we want to add a field to the fiemap and sparse_read return structures that let the client determine the granularity guaranteed by the OSD -- 1 byte for BlueStore backed replicated pools, object size for the current EC implementation.\r\n\r\nThen, we probably need to add a per-object configurable bitmap (specified at object creation?) (4k granularity happens to be what luks2 needs?) to the object_info_t to be enabled on pools with rbd-encrypted or fscrypt-encrypted objects.\r\n\r\nI'm not sure we can get away with falling back to BlueStore's (or any other implementation's) internal accounting.  With the current implementation, the EC stripe is simply too large.  With later optimizations, even if we can perform a 4k write only to the correct 4k data object, I don't think we can reconstruct that information during recovery -- there'd be no way to tell which zero ranges of the recovered shard had been mutated (I could well be missing something obvious here).\r\n\r\nHere's some context from @idryomov posted on https://github.com/ceph/ceph/pull/58410:\r\n\r\nWe may need to extend object_info_t with a bitmap to implement sparse reads (CEPH_OSD_OP_SPARSE_READ). The bitmap would need to be updated on each write-like operation that changes the allocation status of the block, with the assumption that ops like CEPH_OSD_OP_TRUNCATE and CEPH_OSD_OP_ZERO deallocate. Not sure if this can be made to work with \"Direct reads\" as proposed in this doc or sparse reads would just be excluded and always need to be sent to the primary OSD.\r\n\r\nContext: Precise allocation information down to 4096 or even 512-byte blocks is needed for built-in LUKS encryption feature in RBD and filesystem-level encryption (fscrypt) support in CephFS to avoid \"decrypting\" a buffer with synthesized zeroes and returning the resulting gibberish to the user. Currently, CEPH_OSD_OP_SPARSE_READ works only on replicated pools -- there is no support in the OSD per se, instead it's based on responses from the object store (ObjectStore::fiemap()). On EC pools, since the object is sharded and the object store on the primary OSD can't respond with anything useful, sparse reads are degraded into regular reads (i.e. those that synthesize zeroes):\r\n\r\n<pre>\r\n if (pool.info.is_erasure()) { \r\n   // translate sparse read to a normal one if not supported \r\n  \r\n   if (length > 0) { \r\n     ctx->pending_async_reads.push_back( \r\n       make_pair( \r\n         boost::make_tuple(offset, length, op.flags), \r\n         make_pair( \r\n    &osd_op.outdata, \r\n    new ToSparseReadResult(&osd_op.rval, &osd_op.outdata, offset, \r\n \t\t   &op.extent.length)))); \r\n     dout(10) << \" async_read (was sparse_read) noted for \" << soid << dendl; \r\n</pre>\r\n\r\nThis means that neither built-in LUKS encryption in RBD nor fscrypt in CephFS can be fully supported on EC pools. I'd love us to change that while the patient is opened up for surgery, so to speak ;)\r\n\r\nTechnically, an OSD is allowed to fall back to a regular read because ObjectStore::fiemap() and CEPH_OSD_OP_SPARSE_READ were initially added as an optimization. In fact, an object store implementation that always lies by responding with \"this extent is fully allocated\" would be deemed compliant:\r\n\r\n<pre>\r\n\r\n   /** \r\n    * fiemap -- get extent std::map of data of an object \r\n    * \r\n    * Returns an encoded std::map of the extents of an object's data portion \r\n    * (std::map<offset,size>). \r\n    * \r\n    * A non-enlightened implementation is free to return the extent (offset, len) \r\n    * as the sole extent. \r\n</pre>\r\n\r\nHowever, with Bluestore on replicated pools this never happens, so over the years we have grown users that use CEPH_OSD_OP_SPARSE_READ for more than just reducing the amount of network traffic needed to transmit synthesized zeroes. Promoting CEPH_OSD_OP_SPARSE_READ from something that is best-effort to something that is guaranteed and precise is highly desired and moving it up into the OSD so that it becomes independent of the object store and works the same way on both replicated and EC pools seems to be the only way to get there.",
+     "old_value": "Currently, the above two ops are supported on replicated pools by simply calling ObjectStore::fiemap.  With BlueStore (and, iirc, FileStore on xfs in the past) ObjectStore::fiemap returns *exactly* which bytes have been mutated since the creation of the object.\r\n\r\nWith EC, things are more complex.  Write smaller than an EC stripe are padded to a full EC stripe via zero padding and/or rmw causing BlueStore (or any other implementation) to see a larger write than actually happened.  Moreover, there are small EC write optimizations proposed in https://github.com/ceph/ceph/pull/58410 which will mean that the primary osd serving the request doesn't necessarily have the information required as its portion of the object won't have mutations for all object-level mutations.\r\n\r\nFirst, I think we want to add a field to the fiemap and sparse_read return structures that let the client determine the granularity guaranteed by the OSD -- 1 byte for BlueStore backed replicated pools, object size for the current EC implementation.\r\n\r\nThen, we probably need to add a per-object configurable bitmap (specified at object creation?) (4k granularity happens to be what luks2 needs?) to the object_info_t to be enabled on pools with rbd-encrypted or fscrypt-encrypted objects.\r\n\r\nI'm not sure we can get away with falling back to BlueStore's (or any other implementation's) internal accounting.  With the current implementation, the EC stripe is simply too large.  With later optimizations, even if we can perform a 4k write only to the correct 4k data object, I don't think we can reconstruct that information during recovery -- there'd be no way to tell which zero ranges of the recovered shard had been mutated (I could well be missing something obvious here).\r\n\r\nHere's some context from @idryomov posted on https://github.com/ceph/ceph/pull/58410:\r\n\r\nWe may need to extend object_info_t with a bitmap to implement sparse reads (CEPH_OSD_OP_SPARSE_READ). The bitmap would need to be updated on each write-like operation that changes the allocation status of the block, with the assumption that ops like CEPH_OSD_OP_TRUNCATE and CEPH_OSD_OP_ZERO deallocate. Not sure if this can be made to work with \"Direct reads\" as proposed in this doc or sparse reads would just be excluded and always need to be sent to the primary OSD.\r\n\r\nContext: Precise allocation information down to 4096 or even 512-byte blocks is needed for built-in LUKS encryption feature in RBD and filesystem-level encryption (fscrypt) support in CephFS to avoid \"decrypting\" a buffer with synthesized zeroes and returning the resulting gibberish to the user. Currently, CEPH_OSD_OP_SPARSE_READ works only on replicated pools -- there is no support in the OSD per se, instead it's based on responses from the object store (ObjectStore::fiemap()). On EC pools, since the object is sharded and the object store on the primary OSD can't respond with anything useful, sparse reads are degraded into regular reads (i.e. those that synthesize zeroes):\r\n\r\n<pre>\r\n if (pool.info.is_erasure()) { \r\n   // translate sparse read to a normal one if not supported \r\n  \r\n   if (length > 0) { \r\n     ctx->pending_async_reads.push_back( \r\n       make_pair( \r\n         boost::make_tuple(offset, length, op.flags), \r\n         make_pair( \r\n    &osd_op.outdata, \r\n    new ToSparseReadResult(&osd_op.rval, &osd_op.outdata, offset, \r\n \t\t   &op.extent.length)))); \r\n     dout(10) << \" async_read (was sparse_read) noted for \" << soid << dendl; \r\n</pre>\r\n\r\nThis means that neither built-in LUKS encryption in RBD nor fscrypt in CephFS can be fully supported on EC pools. I'd love us to change that while the patient is opened up for surgery, so to speak ;)\r\n\r\nTechnically, an OSD is allowed to fall back to a regular read because ObjectStore::fiemap() and CEPH_OSD_OP_SPARSE_READ were initially added as an optimization. In fact, an object store implementation that always lies by responding with \"this extent is fully allocated\" would be deemed compliant:\r\n\r\n<pre>\r\n\r\n   /** \r\n    * fiemap -- get extent std::map of data of an object \r\n    * \r\n    * Returns an encoded std::map of the extents of an object's data portion \r\n    * (std::map<offset,size>). \r\n    * \r\n    * A non-enlightened implementation is free to return the extent (offset, len) \r\n    * as the sole extent. \r\n</pre>\r\n\r\nHowever, with Bluestore on replicated pools this never happens, so over the years we have grown users that use CEPH_OSD_OP_SPARSE_READ for more than just reducing the amount of network traffic needed to transmit synthesized zeroes. Promoting CEPH_OSD_OP_SPARSE_READ from something that is best-effort to something that is guaranteed and precise is highly desired and moving it up into the OSD so that it becomes independent of the object store and works the same way on both replicated and EC pools seems to be the only way to get there.",
+     "property": "attr"
+    }
+   ],
+   "id": 273745,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-08-13T01:21:38Z",
+   "user": {
+    "id": 57,
+    "name": "Samuel Just"
+   }
+  },
+  {
+   "created_on": "2024-08-13T08:38:09Z",
+   "details": [],
+   "id": 273768,
+   "notes": "Samuel Just wrote:\n> Then, we probably need to add a per-object configurable bitmap (specified at object creation?)\n\nNeither RBD nor CephFS create objects explicitly.  Perhaps we could piggy back on CEPH_OSD_OP_SETALLOCHINT by extending it with an additional field?\n\n> (4k granularity happens to be what luks2 needs?)\n\nIn general:\n\n- LUKS1 is bound to 512-byte blocks\n- LUKS2 has a configurable block size between 512 and 4k\n- fscrypt is currently supported only in cases where the filesystem block size matches the page size, so it can be 4k, 16k, etc\n\nFor RBD:\n\nrbd_encryption_format() API in librbd doesn't expose the block size for LUKS2 and instead always sets it to 4k.  However, we also support LUKS1 and separately the user can supply their own LUKS header with a custom block size in some cases, so having the ability to set the granularity of the bitmap on a per-object basis would be nice.  We can probably live without it, but if we are talking about per-object settings and having the granularity returned to the client together with the extent map, hard-coding it to 4k instead of allowing it to be varied seems unnecessarily restrictive.\n\nFor CephFS:\n\nCephFS doesn't really have a concept of a block size but deals with pages all the time, so we naturally chose 4k.\n<pre>\n#define CEPH_FSCRYPT_BLOCK_SHIFT   12\n#define CEPH_FSCRYPT_BLOCK_SIZE    (_AC(1, UL) << CEPH_FSCRYPT_BLOCK_SHIFT)\n#define CEPH_FSCRYPT_BLOCK_MASK    (~(CEPH_FSCRYPT_BLOCK_SIZE-1))\n</pre>",
+   "private_notes": false,
+   "updated_by": {
+    "id": 1296,
+    "name": "Ilya Dryomov"
+   },
+   "updated_on": "2024-08-13T08:44:00Z",
+   "user": {
+    "id": 1296,
+    "name": "Ilya Dryomov"
+   }
+  },
+  {
+   "created_on": "2024-08-13T12:33:24Z",
+   "details": [],
+   "id": 273800,
+   "notes": "The two difficulties for implementing this for EC pools are:\r\n\r\n1) EC currently adds padding to writes to extend them to a multiple of the stripe size. https://github.com/ceph/ceph/pull/58410 has ideas on removing this padding.\r\n\r\n2) In backfill/recovery/other error scenarios where EC reconstructs data using other data and coding parity chunks it does not have any record of sparse allocations within the chunk being reconstructed, so without modifications this would result in the chunk becoming fully allocated\r\n\r\nOne way of solving 2 would be for data chunks to store a bitmap recording their own sparsity and the coding parity chunks store an erasure coding of these bitmaps. Another way of solving it would be to store M+1 replicated copies of the sparsity bitmap on known shards so that even when there are M redundant failures there is still a copy available.\r\n\r\nA concern of storing this type of bitmap is the amount of memory this will consume. With the default 4MB striping in RBD and a 512byte granularity this would be an extra 1K of data to store in the object_info_t if its not erasure coded, which will more than double the size of this structure and hence more than half the effectiveness of caching it.",
+   "private_notes": false,
+   "updated_on": "2024-08-13T12:33:24Z",
+   "user": {
+    "id": 14603,
+    "name": "Bill Scales"
+   }
+  },
+  {
+   "created_on": "2024-08-13T12:57:22Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "53417",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 273803,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-08-13T12:57:22Z",
+   "user": {
+    "id": 1296,
+    "name": "Ilya Dryomov"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "relations": [
+  {
+   "delay": null,
+   "id": 20034,
+   "issue_id": 53417,
+   "issue_to_id": 67507,
+   "relation_type": "relates"
+  }
+ ],
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "rados: support CEPH_OSD_OP_MAPEXT and CEPH_OSD_OP_SPARSE_READ accurately (4k granularity) on EC pools",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 2,
+  "name": "Feature"
+ },
+ "updated_on": "2024-08-13T12:33:24Z"
+}

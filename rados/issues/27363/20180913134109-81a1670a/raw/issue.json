@@ -1,0 +1,151 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 198,
+  "name": "Fyodor Ustinov"
+ },
+ "closed_on": null,
+ "created_on": "2018-08-25T20:42:12Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": null
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "mimic (13.2.1)\r\nlinux kernel: 4.18.3-1.el7.elrepo.x86_64\r\n\r\nceph osd crush rule create-replicated hddreplrule default rack hdd\r\nceph osd crush rule create-replicated ssdreplrule default rack ssd\r\n\r\nceph osd pool create rbd 256 256 replicated hddreplrule\r\nceph osd pool set rbd size 3\r\nceph osd pool set rbd min_size 2\r\nceph osd pool create rbdtier 256 256 replicated ssdreplrule\r\nceph osd pool set rbdtier size 3\r\nceph osd pool set rbdtier min_size 2\r\nceph osd tier add-cache rbd rbdtier 549755813888\r\nceph osd tier cache-mode rbdtier writeback\r\n\r\nrbd create --size 16G  rbdtest\r\nrbd feature disable rbdtest object-map fast-diff deep-flatten\r\nrbd device map rbdtest\r\n\r\ndd if=/dev/zero of=/dev/rbd0 bs=16M oflag=direct\r\ndd if=/dev/zero of=/dev/rbd0 bs=16M\r\n\r\nrbd device unmap rbdtest\r\nrbd rm rbdtest\r\nRemoving image: 100% complete...done.\r\n\r\nrbd trash purge\r\nrbd: nothing to remove\r\n\r\nPOOLS:\r\n    NAME        ID     USED        %USED     MAX AVAIL     OBJECTS\r\n    rbd         11     5.2 GiB      0.01        35 TiB        1328\r\n    rbdtier     12         0 B         0       1.7 TiB        1330\r\n\r\nrados -p rbd ls\r\nrbd_data.15196b8b4567.00000000000009c5\r\nrbd_data.15196b8b4567.00000000000008ed\r\nrbd_data.15196b8b4567.0000000000000dd6\r\nrbd_data.15196b8b4567.0000000000000501\r\n[...]\r\n\r\nrados -p rbdtier ls\r\nrbd_data.15196b8b4567.00000000000009c5\r\nrbd_data.15196b8b4567.00000000000008ed\r\nrbd_data.15196b8b4567.0000000000000dd6\r\nrbd_data.15196b8b4567.0000000000000501\r\n[...]\r\n\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 27363,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2018-09-11T11:51:24Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "9",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 120329,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2018-09-11T11:51:24Z",
+   "user": {
+    "id": 1235,
+    "name": "John Spray"
+   }
+  },
+  {
+   "created_on": "2018-09-13T13:41:09Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "9",
+     "property": "attr"
+    }
+   ],
+   "id": 120659,
+   "notes": "Moving this to the core team. This appears to be an issue w/ the cache tier. In my test, after removing the image, all the data objects were deleted but the main image objects \"remained\" as ghost whiteout objects in the cache tier (note that these objects are guaranteed to not have snapshots unlike the data objects): \r\n\r\n<pre>\r\n$ rados -p rbd ls\r\nrbd_id.rbdtest\r\nrbd_directory\r\nrbd_header.104b452037b0\r\nrbd_object_map.104b452037b0\r\nrbd_info\r\n$ rados -p rbdtier ls\r\nrbd_id.rbdtest\r\nrbd_directory\r\nrbd_header.104b452037b0\r\nrbd_object_map.104b452037b0\r\nrbd_mirroring\r\n$ rados -p rbd rm rbd_id.rbdtest\r\nerror removing rbdtier>rbd_id.rbdtest: (2) No such file or directory\r\n$ rados -p rbdtier rm rbd_id.rbdtest\r\nerror removing rbdtier>rbd_id.rbdtest: (2) No such file or directory\r\n</pre>\r\n\r\nFrom the logs:\r\n<pre>\r\n2018-09-13 09:25:32.494 7fc7146b9700 20 osd.1 pg_epoch: 32 pg[2.4( v 31'2 (0'0,31'2] local-lis/les=28/29 n=2 ec=21/21 lis/c 28/28 les/c/f 29/29/0 21/28/21) [1,0,2] r=0 lpr=28 crt=31'2 lcod 31'1 mlcod 31'1 active+clean] do_op: op osd_op(client.14130.0:4124 2.4 2:30966a08:::rbd_id.rbdtest:head [delete] snapc 0=[] ondisk+write+known_if_redirected+full_try e32) v8\r\n2018-09-13 09:25:32.494 7fc7146b9700 20 osd.1 pg_epoch: 32 pg[2.4( v 31'2 (0'0,31'2] local-lis/les=28/29 n=2 ec=21/21 lis/c 28/28 les/c/f 29/29/0 21/28/21) [1,0,2] r=0 lpr=28 crt=31'2 lcod 31'1 mlcod 31'1 active+clean] op_has_sufficient_caps session=0x55d4fffba2c0 pool=2 (rbdtier ) pool_app_metadata={} need_read_cap=0 need_write_cap=1 classes=[] -> yes\r\n2018-09-13 09:25:32.494 7fc7146b9700 10 osd.1 pg_epoch: 32 pg[2.4( v 31'2 (0'0,31'2] local-lis/les=28/29 n=2 ec=21/21 lis/c 28/28 les/c/f 29/29/0 21/28/21) [1,0,2] r=0 lpr=28 crt=31'2 lcod 31'1 mlcod 31'1 active+clean] do_op osd_op(client.14130.0:4124 2.4 2:30966a08:::rbd_id.rbdtest:head [delete] snapc 0=[] ondisk+write+known_if_redirected+full_try e32) v8 may_write -> write-ordered flags ondisk+write+known_if_redirected+full_try\r\n2018-09-13 09:25:32.494 7fc7146b9700 10 osd.1 pg_epoch: 32 pg[2.4( v 31'2 (0'0,31'2] local-lis/les=28/29 n=2 ec=21/21 lis/c 28/28 les/c/f 29/29/0 21/28/21) [1,0,2] r=0 lpr=28 crt=31'2 lcod 31'1 mlcod 31'1 active+clean] get_object_context: obc NOT found in cache: 2:30966a08:::rbd_id.rbdtest:head\r\n2018-09-13 09:25:32.494 7fc7146b9700 10 osd.1 pg_epoch: 32 pg[2.4( v 31'2 (0'0,31'2] local-lis/les=28/29 n=2 ec=21/21 lis/c 28/28 les/c/f 29/29/0 21/28/21) [1,0,2] r=0 lpr=28 crt=31'2 lcod 31'1 mlcod 31'1 active+clean] populate_obc_watchers 2:30966a08:::rbd_id.rbdtest:head\r\n2018-09-13 09:25:32.494 7fc7146b9700 20 osd.1 pg_epoch: 32 pg[2.4( v 31'2 (0'0,31'2] local-lis/les=28/29 n=2 ec=21/21 lis/c 28/28 les/c/f 29/29/0 21/28/21) [1,0,2] r=0 lpr=28 crt=31'2 lcod 31'1 mlcod 31'1 active+clean] PrimaryLogPG::check_blacklisted_obc_watchers for obc 2:30966a08:::rbd_id.rbdtest:head\r\n2018-09-13 09:25:32.494 7fc7146b9700 10 osd.1 pg_epoch: 32 pg[2.4( v 31'2 (0'0,31'2] local-lis/les=28/29 n=2 ec=21/21 lis/c 28/28 les/c/f 29/29/0 21/28/21) [1,0,2] r=0 lpr=28 crt=31'2 lcod 31'1 mlcod 31'1 active+clean] get_object_context: creating obc from disk: 0x55d5005c1080\r\n2018-09-13 09:25:32.494 7fc7146b9700 10 osd.1 pg_epoch: 32 pg[2.4( v 31'2 (0'0,31'2] local-lis/les=28/29 n=2 ec=21/21 lis/c 28/28 les/c/f 29/29/0 21/28/21) [1,0,2] r=0 lpr=28 crt=31'2 lcod 31'1 mlcod 31'1 active+clean] get_object_context: 0x55d5005c1080 2:30966a08:::rbd_id.rbdtest:head rwstate(none n=0 w=0) oi: 2:30966a08:::rbd_id.rbdtest:head(31'2 osd.1.0:3 data_digest s 15 uv 2 dd 696098b8 alloc_hint [0 0 0]) exists: 1 ssc: 0x55d4ff389080 snapset: 0=[]:{}\r\n2018-09-13 09:25:32.494 7fc7146b9700 10 osd.1 pg_epoch: 32 pg[2.4( v 31'2 (0'0,31'2] local-lis/les=28/29 n=2 ec=21/21 lis/c 28/28 les/c/f 29/29/0 21/28/21) [1,0,2] r=0 lpr=28 crt=31'2 lcod 31'1 mlcod 31'1 active+clean] find_object_context 2:30966a08:::rbd_id.rbdtest:head @head oi=2:30966a08:::rbd_id.rbdtest:head(31'2 osd.1.0:3 data_digest s 15 uv 2 dd 696098b8 alloc_hint [0 0 0])\r\n2018-09-13 09:25:32.494 7fc7146b9700 10 osd.1 pg_epoch: 32 pg[2.4( v 31'2 (0'0,31'2] local-lis/les=28/29 n=2 ec=21/21 lis/c 28/28 les/c/f 29/29/0 21/28/21) [1,0,2] r=0 lpr=28 crt=31'2 lcod 31'1 mlcod 31'1 active+clean] agent_choose_mode flush_mode: idle evict_mode: idle num_objects: 2 num_bytes: 15 num_objects_dirty: 0 num_objects_omap: 1 num_dirty: 0 num_user_objects: 2 num_user_bytes: 615 num_overhead_bytes: 600 pool.info.target_max_bytes: 549755813888 pool.info.target_max_objects: 0\r\n2018-09-13 09:25:32.494 7fc7146b9700 20 osd.1 pg_epoch: 32 pg[2.4( v 31'2 (0'0,31'2] local-lis/les=28/29 n=2 ec=21/21 lis/c 28/28 les/c/f 29/29/0 21/28/21) [1,0,2] r=0 lpr=28 crt=31'2 lcod 31'1 mlcod 31'1 active+clean] agent_choose_mode dirty 0 full 0\r\n2018-09-13 09:25:32.494 7fc7146b9700 20 osd.1 pg_epoch: 32 pg[2.4( v 31'2 (0'0,31'2] local-lis/les=28/29 n=2 ec=21/21 lis/c 28/28 les/c/f 29/29/0 21/28/21) [1,0,2] r=0 lpr=28 crt=31'2 lcod 31'1 mlcod 31'1 active+clean] do_op obc obc(2:30966a08:::rbd_id.rbdtest:head rwstate(write n=1 w=0))\r\n2018-09-13 09:25:32.494 7fc7146b9700 10 osd.1 pg_epoch: 32 pg[2.4( v 31'2 (0'0,31'2] local-lis/les=28/29 n=2 ec=21/21 lis/c 28/28 les/c/f 29/29/0 21/28/21) [1,0,2] r=0 lpr=28 crt=31'2 lcod 31'1 mlcod 31'1 active+clean] execute_ctx 0x55d504423800\r\n2018-09-13 09:25:32.494 7fc7146b9700 10 osd.1 pg_epoch: 32 pg[2.4( v 31'2 (0'0,31'2] local-lis/les=28/29 n=2 ec=21/21 lis/c 28/28 les/c/f 29/29/0 21/28/21) [1,0,2] r=0 lpr=28 crt=31'2 lcod 31'1 mlcod 31'1 active+clean] execute_ctx 2:30966a08:::rbd_id.rbdtest:head [delete] ov 31'2 av 32'3 snapc 0=[] snapset 0=[]:{}\r\n2018-09-13 09:25:32.494 7fc7146b9700 10 osd.1 pg_epoch: 32 pg[2.4( v 31'2 (0'0,31'2] local-lis/les=28/29 n=2 ec=21/21 lis/c 28/28 les/c/f 29/29/0 21/28/21) [1,0,2] r=0 lpr=28 crt=31'2 lcod 31'1 mlcod 31'1 active+clean] do_osd_op 2:30966a08:::rbd_id.rbdtest:head [delete]\r\n2018-09-13 09:25:32.494 7fc7146b9700 10 osd.1 pg_epoch: 32 pg[2.4( v 31'2 (0'0,31'2] local-lis/les=28/29 n=2 ec=21/21 lis/c 28/28 les/c/f 29/29/0 21/28/21) [1,0,2] r=0 lpr=28 crt=31'2 lcod 31'1 mlcod 31'1 active+clean] do_osd_op  delete\r\n2018-09-13 09:25:32.494 7fc7146b9700 20 osd.1 pg_epoch: 32 pg[2.4( v 31'2 (0'0,31'2] local-lis/les=28/29 n=2 ec=21/21 lis/c 28/28 les/c/f 29/29/0 21/28/21) [1,0,2] r=0 lpr=28 crt=31'2 lcod 31'1 mlcod 31'1 active+clean] _delete_oid 2:30966a08:::rbd_id.rbdtest:head whiteout=1 no_whiteout=0 try_no_whiteout=0\r\n2018-09-13 09:25:32.494 7fc7146b9700 20 osd.1 pg_epoch: 32 pg[2.4( v 31'2 (0'0,31'2] local-lis/les=28/29 n=2 ec=21/21 lis/c 28/28 les/c/f 29/29/0 21/28/21) [1,0,2] r=0 lpr=28 crt=31'2 lcod 31'1 mlcod 31'1 active+clean] _delete_oid setting whiteout on 2:30966a08:::rbd_id.rbdtest:head\r\n2018-09-13 09:25:32.494 7fc7146b9700 20 osd.1 pg_epoch: 32 pg[2.4( v 31'2 (0'0,31'2] local-lis/les=28/29 n=2 ec=21/21 lis/c 28/28 les/c/f 29/29/0 21/28/21) [1,0,2] r=0 lpr=28 crt=31'2 lcod 31'1 mlcod 31'1 active+clean] make_writeable 2:30966a08:::rbd_id.rbdtest:head snapset=0=[]:{}  snapc=0=[]\r\n2018-09-13 09:25:32.494 7fc7146b9700 20 osd.1 pg_epoch: 32 pg[2.4( v 31'2 (0'0,31'2] local-lis/les=28/29 n=2 ec=21/21 lis/c 28/28 les/c/f 29/29/0 21/28/21) [1,0,2] r=0 lpr=28 crt=31'2 lcod 31'1 mlcod 31'1 active+clean]  setting DIRTY flag\r\n2018-09-13 09:25:32.494 7fc7146b9700 20 osd.1 pg_epoch: 32 pg[2.4( v 31'2 (0'0,31'2] local-lis/les=28/29 n=2 ec=21/21 lis/c 28/28 les/c/f 29/29/0 21/28/21) [1,0,2] r=0 lpr=28 crt=31'2 lcod 31'1 mlcod 31'1 active+clean] make_writeable 2:30966a08:::rbd_id.rbdtest:head done, snapset=0=[]:{}\r\n2018-09-13 09:25:32.494 7fc7146b9700 20 osd.1 pg_epoch: 32 pg[2.4( v 31'2 (0'0,31'2] local-lis/les=28/29 n=2 ec=21/21 lis/c 28/28 les/c/f 29/29/0 21/28/21) [1,0,2] r=0 lpr=28 crt=31'2 lcod 31'1 mlcod 31'1 active+clean] finish_ctx 2:30966a08:::rbd_id.rbdtest:head 0x55d504423800 op modify\r\n2018-09-13 09:25:32.494 7fc7146b9700 10 osd.1 pg_epoch: 32 pg[2.4( v 31'2 (0'0,31'2] local-lis/les=28/29 n=2 ec=21/21 lis/c 28/28 les/c/f 29/29/0 21/28/21) [1,0,2] r=0 lpr=28 crt=31'2 lcod 31'1 mlcod 31'1 active+clean]  set mtime to 2018-09-13 09:25:32.495211\r\n2018-09-13 09:25:32.495 7fc7146b9700 10 osd.1 pg_epoch: 32 pg[2.4( v 31'2 (0'0,31'2] local-lis/les=28/29 n=2 ec=21/21 lis/c 28/28 les/c/f 29/29/0 21/28/21) [1,0,2] r=0 lpr=28 crt=31'2 lcod 31'1 mlcod 31'1 active+clean]  final snapset 0=[]:{} in 2:30966a08:::rbd_id.rbdtest:head\r\n2018-09-13 09:25:32.495 7fc7146b9700 20 osd.1 pg_epoch: 32 pg[2.4( v 31'2 (0'0,31'2] local-lis/les=28/29 n=2 ec=21/21 lis/c 28/28 les/c/f 29/29/0 21/28/21) [1,0,2] r=0 lpr=28 crt=31'2 lcod 31'1 mlcod 31'1 active+clean]  zeroing write result code 0\r\n2018-09-13 09:25:32.495 7fc7146b9700 10 osd.1 pg_epoch: 32 pg[2.4( v 31'2 (0'0,31'2] local-lis/les=28/29 n=2 ec=21/21 lis/c 28/28 les/c/f 29/29/0 21/28/21) [1,0,2] r=0 lpr=28 crt=31'2 lcod 31'1 mlcod 31'1 active+clean] calc_trim_to limit = 31'2\r\n2018-09-13 09:25:32.495 7fc7146b9700 10 osd.1 pg_epoch: 32 pg[2.4( v 31'2 (0'0,31'2] local-lis/les=28/29 n=2 ec=21/21 lis/c 28/28 les/c/f 29/29/0 21/28/21) [1,0,2] r=0 lpr=28 crt=31'2 lcod 31'1 mlcod 31'1 active+clean] new_repop rep_tid 3772 on osd_op(client.14130.0:4124 2.4 2:30966a08:::rbd_id.rbdtest:head [delete] snapc 0=[] ondisk+write+known_if_redirected+full_try e32) v8\r\n2018-09-13 09:25:32.495 7fc7146b9700 10 osd.1 pg_epoch: 32 pg[2.4( v 31'2 (0'0,31'2] local-lis/les=28/29 n=2 ec=21/21 lis/c 28/28 les/c/f 29/29/0 21/28/21) [1,0,2] r=0 lpr=28 crt=31'2 lcod 31'1 mlcod 31'1 active+clean] new_repop: repgather(0x55d4ff316300 0'0 rep_tid=3772 committed?=0 r=0)\r\n2018-09-13 09:25:32.495 7fc7146b9700  7 osd.1 pg_epoch: 32 pg[2.4( v 31'2 (0'0,31'2] local-lis/les=28/29 n=2 ec=21/21 lis/c 28/28 les/c/f 29/29/0 21/28/21) [1,0,2] r=0 lpr=28 crt=31'2 lcod 31'1 mlcod 31'1 active+clean] issue_repop rep_tid 3772 o 2:30966a08:::rbd_id.rbdtest:head\r\n2018-09-13 09:25:32.495 7fc7146b9700 20 osd.1 32 share_map_peer 0x55d4ff18d100 already has epoch 32\r\n2018-09-13 09:25:32.495 7fc7146b9700 20 osd.1 32 share_map_peer 0x55d4ff18a000 already has epoch 32\r\n2018-09-13 09:25:32.495 7fc7146b9700 10 osd.1 pg_epoch: 32 pg[2.4( v 31'2 (0'0,31'2] local-lis/les=28/29 n=2 ec=21/21 lis/c 28/28 les/c/f 29/29/0 21/28/21) [1,0,2] r=0 lpr=28 crt=31'2 lcod 31'1 mlcod 31'1 active+clean] append_log log((0'0,31'2], crt=31'2) [32'3 (31'2) modify   2:30966a08:::rbd_id.rbdtest:head by client.14130.0:4124 2018-09-13 09:25:32.495211 0]\r\n2018-09-13 09:25:32.495 7fc7146b9700 10 osd.1 pg_epoch: 32 pg[2.4( v 32'3 (0'0,32'3] local-lis/les=28/29 n=2 ec=21/21 lis/c 28/28 les/c/f 29/29/0 21/28/21) [1,0,2] r=0 lpr=28 luod=31'2 lua=31'2 crt=31'2 lcod 31'1 mlcod 31'1 active+clean] add_log_entry 32'3 (31'2) modify   2:30966a08:::rbd_id.rbdtest:head by client.14130.0:4124 2018-09-13 09:25:32.495211 0\r\n2018-09-13 09:25:32.495 7fc7146b9700 20 trim 32'3 (31'2) modify   2:30966a08:::rbd_id.rbdtest:head by client.14130.0:4124 2018-09-13 09:25:32.495211 0\r\n2018-09-13 09:25:32.495 7fc7146b9700 20 earliest_dup_version = 0\r\n2018-09-13 09:25:32.495 7fc7146b9700 20 osd.1 pg_epoch: 32 pg[2.4( v 32'3 (0'0,32'3] local-lis/les=28/29 n=2 ec=21/21 lis/c 28/28 les/c/f 29/29/0 21/28/21) [1,0,2] r=0 lpr=28 luod=31'2 lua=31'2 crt=32'3 lcod 31'1 mlcod 31'1 active+clean] rollforward: entry=32'3 (31'2) modify   2:30966a08:::rbd_id.rbdtest:head by client.14130.0:4124 2018-09-13 09:25:32.495211 0\r\n2018-09-13 09:25:32.495 7fc7146b9700 10 osd.1 pg_epoch: 32 pg[2.4( v 32'3 (0'0,32'3] local-lis/les=28/29 n=2 ec=21/21 lis/c 28/28 les/c/f 29/29/0 21/28/21) [1,0,2] r=0 lpr=28 luod=31'2 lua=31'2 crt=32'3 lcod 31'1 mlcod 31'1 active+clean] append_log approx pg log length =  3\r\n2018-09-13 09:25:32.495 7fc7146b9700 10 osd.1 pg_epoch: 32 pg[2.4( v 32'3 (0'0,32'3] local-lis/les=28/29 n=2 ec=21/21 lis/c 28/28 les/c/f 29/29/0 21/28/21) [1,0,2] r=0 lpr=28 luod=31'2 lua=31'2 crt=32'3 lcod 31'1 mlcod 31'1 active+clean] append_log transaction_applied = 1\r\n2018-09-13 09:25:32.495 7fc7146b9700 10 trim proposed trim_to = 0'0\r\n2018-09-13 09:25:32.495 7fc7146b9700  5 write_log_and_missing with: dirty_to: 0'0, dirty_from: 4294967295'18446744073709551615, writeout_from: 32'3, trimmed: , trimmed_dups: , clear_divergent_priors: 0\r\n2018-09-13 09:25:32.495 7fc7146b9700 10 osd.1 pg_epoch: 32 pg[2.4( v 32'3 (0'0,32'3] local-lis/les=28/29 n=2 ec=21/21 lis/c 28/28 les/c/f 29/29/0 21/28/21) [1,0,2] r=0 lpr=28 luod=31'2 lua=31'2 crt=32'3 lcod 31'1 mlcod 31'1 active+clean] op_applied version 32'3\r\n2018-09-13 09:25:32.495 7fc7146b9700 10 osd.1 pg_epoch: 32 pg[2.4( v 32'3 (0'0,32'3] local-lis/les=28/29 n=2 ec=21/21 lis/c 28/28 les/c/f 29/29/0 21/28/21) [1,0,2] r=0 lpr=28 luod=31'2 crt=32'3 lcod 31'1 mlcod 31'1 active+clean] eval_repop repgather(0x55d4ff316300 32'3 rep_tid=3772 committed?=0 r=0)\r\n2018-09-13 09:25:32.495 7fc7146b9700 10 osd.1 32 dequeue_op 0x55d505355dc0 finish\r\n\r\n...\r\n\r\n2018-09-13 09:40:10.143 7fc7186c1700 20 osd.1 pg_epoch: 32 pg[2.4( v 32'4 (0'0,32'4] local-lis/les=28/29 n=2 ec=21/21 lis/c 28/28 les/c/f 29/29/0 21/28/21) [1,0,2] r=0 lpr=28 crt=32'4 lcod 32'3 mlcod 32'3 active+clean] do_op: op osd_op(client.14142.0:1 2.4 2:30966a08:::rbd_id.rbdtest:head [stat] snapc 0=[] ondisk+read+known_if_redirected e32) v8\r\n2018-09-13 09:40:10.143 7fc7186c1700 20 osd.1 pg_epoch: 32 pg[2.4( v 32'4 (0'0,32'4] local-lis/les=28/29 n=2 ec=21/21 lis/c 28/28 les/c/f 29/29/0 21/28/21) [1,0,2] r=0 lpr=28 crt=32'4 lcod 32'3 mlcod 32'3 active+clean] op_has_sufficient_caps session=0x55d516126dc0 pool=2 (rbdtier ) pool_app_metadata={} need_read_cap=1 need_write_cap=0 classes=[] -> yes\r\n2018-09-13 09:40:10.143 7fc7186c1700 10 osd.1 pg_epoch: 32 pg[2.4( v 32'4 (0'0,32'4] local-lis/les=28/29 n=2 ec=21/21 lis/c 28/28 les/c/f 29/29/0 21/28/21) [1,0,2] r=0 lpr=28 crt=32'4 lcod 32'3 mlcod 32'3 active+clean] do_op osd_op(client.14142.0:1 2.4 2:30966a08:::rbd_id.rbdtest:head [stat] snapc 0=[] ondisk+read+known_if_redirected e32) v8 may_read -> read-ordered flags ondisk+read+known_if_redirected\r\n2018-09-13 09:40:10.144 7fc7186c1700 10 osd.1 pg_epoch: 32 pg[2.4( v 32'4 (0'0,32'4] local-lis/les=28/29 n=2 ec=21/21 lis/c 28/28 les/c/f 29/29/0 21/28/21) [1,0,2] r=0 lpr=28 crt=32'4 lcod 32'3 mlcod 32'3 active+clean] get_object_context: found obc in cache: 0x55d5005c1080\r\n2018-09-13 09:40:10.144 7fc7186c1700 10 osd.1 pg_epoch: 32 pg[2.4( v 32'4 (0'0,32'4] local-lis/les=28/29 n=2 ec=21/21 lis/c 28/28 les/c/f 29/29/0 21/28/21) [1,0,2] r=0 lpr=28 crt=32'4 lcod 32'3 mlcod 32'3 active+clean] get_object_context: 0x55d5005c1080 2:30966a08:::rbd_id.rbdtest:head rwstate(none n=0 w=0) oi: 2:30966a08:::rbd_id.rbdtest:head(32'3 client.14130.0:4124 whiteout|dirty s 0 uv 3 alloc_hint [0 0 0]) exists: 1 ssc: 0x55d4ff389080 snapset: 0=[]:{}\r\n2018-09-13 09:40:10.144 7fc7186c1700 10 osd.1 pg_epoch: 32 pg[2.4( v 32'4 (0'0,32'4] local-lis/les=28/29 n=2 ec=21/21 lis/c 28/28 les/c/f 29/29/0 21/28/21) [1,0,2] r=0 lpr=28 crt=32'4 lcod 32'3 mlcod 32'3 active+clean] find_object_context 2:30966a08:::rbd_id.rbdtest:head @head oi=2:30966a08:::rbd_id.rbdtest:head(32'3 client.14130.0:4124 whiteout|dirty s 0 uv 3 alloc_hint [0 0 0])\r\n2018-09-13 09:40:10.144 7fc7186c1700 10 osd.1 pg_epoch: 32 pg[2.4( v 32'4 (0'0,32'4] local-lis/les=28/29 n=2 ec=21/21 lis/c 28/28 les/c/f 29/29/0 21/28/21) [1,0,2] r=0 lpr=28 crt=32'4 lcod 32'3 mlcod 32'3 active+clean] agent_choose_mode flush_mode: idle evict_mode: idle num_objects: 2 num_bytes: 0 num_objects_dirty: 2 num_objects_omap: 1 num_dirty: 2 num_user_objects: 2 num_user_bytes: 600 num_overhead_bytes: 600 pool.info.target_max_bytes: 549755813888 pool.info.target_max_objects: 0\r\n2018-09-13 09:40:10.144 7fc7186c1700 20 osd.1 pg_epoch: 32 pg[2.4( v 32'4 (0'0,32'4] local-lis/les=28/29 n=2 ec=21/21 lis/c 28/28 les/c/f 29/29/0 21/28/21) [1,0,2] r=0 lpr=28 crt=32'4 lcod 32'3 mlcod 32'3 active+clean] agent_choose_mode dirty 0 full 0\r\n2018-09-13 09:40:10.144 7fc7186c1700 20 osd.1 pg_epoch: 32 pg[2.4( v 32'4 (0'0,32'4] local-lis/les=28/29 n=2 ec=21/21 lis/c 28/28 les/c/f 29/29/0 21/28/21) [1,0,2] r=0 lpr=28 crt=32'4 lcod 32'3 mlcod 32'3 active+clean] do_op obc obc(2:30966a08:::rbd_id.rbdtest:head rwstate(read n=1 w=0))\r\n2018-09-13 09:40:10.144 7fc7186c1700 10 osd.1 32 dequeue_op 0x55d503dd7340 finish\r\n</pre>\r\n\r\n\r\n\r\n",
+   "private_notes": false,
+   "updated_on": "2018-09-13T13:41:09Z",
+   "user": {
+    "id": 2027,
+    "name": "Jason Dillaman"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": "2018-08-25",
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "'rbd rm' does not clean tiered pool completly",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2018-09-13T13:41:09Z"
+}

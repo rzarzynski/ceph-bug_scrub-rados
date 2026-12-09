@@ -1,0 +1,172 @@
+{
+ "assigned_to": {
+  "id": 716,
+  "name": "David Zafman"
+ },
+ "attachments": [],
+ "author": {
+  "id": 716,
+  "name": "David Zafman"
+ },
+ "closed_on": null,
+ "created_on": "2019-03-23T17:41:29Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "\r\nWhen a replicated client read fails at the primary, it will pull the object from another OSD (see rep_repair_primary_object()).  When an erasure coded read fails the client can get a successful read because other available shards would be used (see send_all_remaining_reads()).  Nothing triggers a recovery to repair the broken shards.  Maybe this can be triggered in send_all_remaining_reads().",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 38900,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2019-04-04T20:33:28Z",
+   "details": [],
+   "id": 133609,
+   "notes": "Just to be clear, this means the object remains degraded, but client IO continues to be served?",
+   "private_notes": false,
+   "updated_on": "2019-04-04T20:33:28Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  },
+  {
+   "created_on": "2019-04-04T20:51:36Z",
+   "details": [],
+   "id": 133613,
+   "notes": "Yes, client IO is served.  The PG is degraded, but the PG state won't necessarily reflect that.",
+   "private_notes": false,
+   "updated_on": "2019-04-04T20:51:36Z",
+   "user": {
+    "id": 716,
+    "name": "David Zafman"
+   }
+  },
+  {
+   "created_on": "2019-04-08T22:58:04Z",
+   "details": [
+    {
+     "name": "priority_id",
+     "new_value": "3",
+     "old_value": "4",
+     "property": "attr"
+    }
+   ],
+   "id": 133824,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2019-04-08T22:58:04Z",
+   "user": {
+    "id": 716,
+    "name": "David Zafman"
+   }
+  },
+  {
+   "created_on": "2023-05-31T07:20:06Z",
+   "details": [],
+   "id": 239893,
+   "notes": "I also found this problem in ceph-15.2.8. In the case of ec, a shard was damaged and could be read and returned to the client smoothly, but it did not automatically repair.",
+   "private_notes": false,
+   "updated_on": "2023-05-31T07:20:06Z",
+   "user": {
+    "id": 14255,
+    "name": "linhuai deng"
+   }
+  }
+ ],
+ "priority": {
+  "id": 3,
+  "name": "Low"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "EC pools don't self repair on client read error",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2023-05-31T07:20:06Z"
+}

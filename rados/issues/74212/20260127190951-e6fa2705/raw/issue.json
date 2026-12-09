@@ -1,0 +1,218 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 10217,
+  "name": "Kamoltat (Junior) Sirivadhna"
+ },
+ "closed_on": null,
+ "created_on": "2025-12-15T07:03:01Z",
+ "custom_fields": [
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "675"
+   ]
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": ""
+  }
+ ],
+ "description": "When a node hosting a MON + colocated OSDs is disconnected from both cluster and public networks for several hours and then reconnected, the returning node issues/uses a stale rotating service key (secret_id=4). Peer OSDs reject the authorizer and log could not find secret_id=4. This appears to be a recovery/cleanup issue (auth/session/key-rotation convergence and/or log noise).",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 74212,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2025-12-15T07:06:47Z",
+   "details": [],
+   "id": 329150,
+   "notes": "*Environment*\r\n\r\n3 nodes total\r\n\r\nEach node hosts: MON + colocated OSDs\r\n\r\nchronyd running on all hosts (per reporter)\r\n\r\nSteps to reproduce\r\n\r\nEnsure all hosts are running chronyd.\r\n\r\nBootstrap the cluster:\r\n\r\n<pre> cephadm --image quay.io/ceph/ceph:v16.2.10 bootstrap \\ --dashboard-password-noupdate \\ --mon-ip 10.40.10.200 \\ --cluster-network=10.40.10.0/24 \\ --skip-pull \\ --allow-overwrite \\ --skip-monitoring-stack \\ --allow-mismatched-release </pre>\r\n\r\nAdd hosts:\r\n\r\n<pre> ssh-copy-id -f -i /etc/ceph/ceph.pub root@node2 ceph orch host add node2 10.40.10.202 --labels=_admin ssh-copy-id -f -i /etc/ceph/ceph.pub root@node-1 ceph orch host add node-1 10.40.10.202 --labels=_admin </pre>\r\n\r\nAdd OSDs:\r\n\r\n<pre> ceph orch daemon add osd node1:/dev/sda ceph orch daemon add osd node1:/dev/sdb ceph orch daemon add osd node1:/dev/sdc ceph orch daemon add osd node1:/dev/sdd ceph orch daemon add osd node2:/dev/sda ceph orch daemon add osd node2:/dev/sdb ceph orch daemon add osd node2:/dev/sdc ceph orch daemon add osd node2:/dev/sdd </pre>\r\n\r\nCreate a pool:\r\n\r\n<pre> ceph osd pool create test_pool 512 512 --size=3 </pre>\r\n\r\nDisconnect node1 (MON leader) from both networks:\r\n\r\n<pre> ifdown enp35s0f0 ifdown enp35s0f1 </pre>\r\n\r\nLeave node1 disconnected overnight (more than three hours).\r\n\r\nReconnect node1:\r\n\r\n<pre> ifup enp35s0f0 ifup enp35s0f1 </pre>\r\n\r\n*Actual result*\r\n\r\nThe returning node (node1) requests/uses rotating service tickets with secret_id=4.\r\n\r\nPeer OSDs reject requests and emit warnings similar to:\r\n\r\nauth: could not find secret_id=4\r\n\r\ncephx: verify_authorizer could not get service secret ... secret_id=4\r\n\r\nReporter claims the peer-side error persists for \u201cmore than 40 minutes.\u201d\r\n\r\n*Expected result*\r\n\r\nAfter reconnection, nodes should converge quickly on current rotating keys (no prolonged use/issuance of obsolete secret_id values).\r\n\r\nIf transient mismatch occurs, logs should be clearer and/or rate-limited to avoid misleading \u201cstuck\u201d signals during recovery.\r\n\r\nNotes / Observations\r\n\r\nNode2 shows rotating keys around ids 17\u201319 during the same timeframe where it receives secret_id=4.\r\n\r\nNode1 log includes monclient: _check_auth_rotating possible clock skew, rotating keys expired way too early, which may be related (time sync / ticket validity handling during reconnect).\r\n\r\n*Relevant logs*\r\nnode1 ceph.log (election / quorum)\r\n<pre> 2023-12-21T01:14:05.739585+0800 mon.node1 (mon.0) 1969 : cluster [INF] mon.node1 calling monitor election 2023-12-21T01:14:06.013934+0800 mon.node1 (mon.0) 1971 : cluster [INF] mon.node1 is new leader, mons node1,node2,node-1 in quorum (ranks 0,1,2) 2023-12-21T01:14:06.041158+0800 mon.node1 (mon.0) 1976 : cluster [INF] Health check cleared: MON_DOWN (was: 1/3 mons down, quorum node2,node-1) </pre>\r\nnode1 OSD log (tickets include secret_id=4, plus possible clock skew warning)\r\n<pre> 2023-12-21T01:13:44.680+0800 ... cephx: verify_service_ticket_reply ticket.secret_id=4 2023-12-21T01:13:44.680+0800 ... cephx: verify_service_ticket_reply service mon secret_id 4 ... validity=3600.000000 2023-12-21T01:13:44.680+0800 ... cephx: verify_service_ticket_reply service osd secret_id 4 ... validity=3600.000000 2023-12-21T01:13:44.680+0800 ... monclient: _check_auth_rotating possible clock skew, rotating keys expired way too early (before 2023-12-21T00:13:44.682376+0800) </pre>\r\nnode2 OSD log (current rotating ids 17\u201319, rejects secret_id=4)\r\n<pre> 2023-12-21T01:13:51.255+0800 ... auth: dump_rotating: 2023-12-21T01:13:51.256+0800 ... auth: id 17 ... expires 2023-12-21T00:34:21.152105+0800 2023-12-21T01:13:51.256+0800 ... auth: id 18 ... expires 2023-12-21T01:34:25.794799+0800 2023-12-21T01:13:51.256+0800 ... auth: id 19 ... expires 2023-12-21T02:34:25.794799+0800 2023-12-21T01:13:52.170+0800 ... cephx: verify_authorizer decrypted service osd secret_id=4 2023-12-21T01:13:52.170+0800 ... auth: could not find secret_id=4 2023-12-21T01:13:52.170+0800 ... cephx: verify_authorizer could not get service secret for service osd secret_id=4 </pre>\r\nnode1 MON log (build_service_ticket uses secret_id=4)\r\n<pre> 2023-12-21T01:13:44.424+0800 ... cephx: build_service_ticket service mon secret_id 4 ... 2023-12-21T01:13:44.424+0800 ... cephx: build_service_ticket service osd secret_id 4 ... 2023-12-21T01:13:44.424+0800 ... cephx: build_service_ticket service mgr secret_id 4 ... </pre>\r\nnode2 MON log (leader rotating version around 17)\r\n<pre> 2023-12-21T01:13:13.434+0800 ... cephx keyserver: prepare_rotating_update before: data.rotating_ver=17 2023-12-21T01:13:18.435+0800 ... cephx keyserver: prepare_rotating_update before: data.rotating_ver=17 2023-12-21T01:13:23.436+0800 ... cephx keyserver: prepare_rotating_update before: data.rotating_ver=17 </pre>\r\n\r\n*Impact*\r\n\r\nRecovery-phase auth warnings and potential confusion during prolonged partition/heal events.\r\n\r\nPossible log noise / misleading \u201cstuck\u201d perception.\r\n\r\nReporter mentions long duration (\u201c>40 minutes\u201d) but supporting evidence in provided snippet is limited to a small window; additional logs may be needed to confirm persistence.",
+   "private_notes": false,
+   "updated_on": "2025-12-15T07:06:47Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2025-12-15T18:56:19Z",
+   "details": [],
+   "id": 329206,
+   "notes": "quick note from bug scrub: IIRC the secret invalidation on OSDs / clients depends on system time, so time skew can delay the invalidation a lot and cause the rejections.",
+   "private_notes": false,
+   "updated_on": "2025-12-15T18:56:19Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2026-01-08T21:05:47Z",
+   "details": [],
+   "id": 329855,
+   "notes": "Scrub note: bump up",
+   "private_notes": false,
+   "updated_on": "2026-01-08T21:05:47Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-01-08T21:06:42Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": "10217",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 329857,
+   "notes": "Note from bug scrub: @ksirivad are you working on this?",
+   "private_notes": false,
+   "updated_on": "2026-01-08T21:06:42Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-01-12T04:42:46Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": null,
+     "old_value": "10217",
+     "property": "attr"
+    }
+   ],
+   "id": 329906,
+   "notes": "@lflores short answer is no, I'll keep this bug open and just re-assign it for now as low hanging fruit, I have not seen this happening frequently.",
+   "private_notes": false,
+   "updated_on": "2026-01-12T04:42:46Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2026-01-12T18:37:26Z",
+   "details": [
+    {
+     "name": "tag_list",
+     "new_value": "low-hanging-fruit",
+     "old_value": "",
+     "property": "attr"
+    }
+   ],
+   "id": 329940,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-01-12T18:37:26Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2026-01-13T06:53:39Z",
+   "details": [
+    {
+     "name": "priority_id",
+     "new_value": "3",
+     "old_value": "4",
+     "property": "attr"
+    }
+   ],
+   "id": 329982,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-01-13T06:53:39Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2026-01-27T19:09:51Z",
+   "details": [],
+   "id": 331170,
+   "notes": "Bump up",
+   "private_notes": false,
+   "updated_on": "2026-01-27T19:09:51Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  }
+ ],
+ "priority": {
+  "id": 3,
+  "name": "Low"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "Cleanup: stale rotating service key (secret_id=4) used after extended node isolation and reconnection (auth warnings on peers)",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 4,
+  "name": "Cleanup"
+ },
+ "updated_on": "2026-01-27T19:09:51Z"
+}

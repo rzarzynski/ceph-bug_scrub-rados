@@ -1,0 +1,245 @@
+{
+ "assigned_to": {
+  "id": 10181,
+  "name": "Sridhar Seshasayee"
+ },
+ "attachments": [],
+ "author": {
+  "id": 13267,
+  "name": "jianwei zhang"
+ },
+ "closed_on": null,
+ "created_on": "2024-06-25T09:34:52Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "2 - major"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": "2024-06-25"
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "663"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": [
+    "rados"
+   ]
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "OSD"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "\r\n\r\n\r\nProblem:\r\nrados bench 512KB\r\n1. recovery_bench = 63MBps   res=45MBps  wgt=25  more than reservation  ???\r\n2. client_bench   = 62MBps   res=90MBps  wgt=70  no satisfy reservation ???\r\n3. best_effort    = 9MBps    res=15MBps  wgt=5   no satisfy reservation\r\n\r\n\r\ntest-case\r\n<pre>\r\n# cat shell/test_512KB_bench.sh\r\n#!/bin/sh\r\n\r\nrados --client_is_internal=false --client_sub_type=client --osd_client_op_priority=63 bench 180 write --no-cleanup -p test-pool-0 -t 40 -b 512KB --show-time --no-verify --run-name bw_based_qos_test_20240625162509_10805_20795_test-pool-0_512KB_10_180_client > 512KB_client 2>&1 &\r\nrados --client_is_internal=false --client_sub_type=background_recovery --osd_client_op_priority=23 bench 180 write --no-cleanup -p test-pool-0 -t 40 -b 512KB --show-time --no-verify --run-name bw_based_qos_test_20240625162511_22278_18830_test-pool-0_512KB_10_180_background_recovery > 512KB_recovery 2>&1 &\r\nrados --client_is_internal=false --client_sub_type=background_best_effort --osd_client_op_priority=8 bench 180 write --no-cleanup -p test-pool-0 -t 40 -b 512KB --show-time --no-verify --run-name bw_based_qos_test_20240625162512_3121_3283_test-pool-0_512KB_10_180_background_best_effort > 512KB_best_effort 2>&1 &\r\n\r\nwait\r\n</pre>\r\n\r\n\r\n\r\n<pre>\r\n# ceph daemon osd.0 config show |grep osd_mclock\r\n    \"osd_mclock_backfill_must_be_recovery\": \"true\",\r\n    \"osd_mclock_force_run_benchmark_on_init\": \"false\",\r\n    \"osd_mclock_iops_capacity_threshold_hdd\": \"500.000000\",\r\n    \"osd_mclock_iops_capacity_threshold_ssd\": \"80000.000000\",\r\n    \"osd_mclock_max_capacity_iops_hdd\": \"200.000000\",\r\n    \"osd_mclock_max_capacity_iops_ssd\": \"21500.000000\",\r\n    \"osd_mclock_max_sequential_bandwidth_hdd\": \"157286400\",\r\n    \"osd_mclock_max_sequential_bandwidth_ssd\": \"1258291200\",\r\n    \"osd_mclock_override_recovery_settings\": \"true\",\r\n    \"osd_mclock_profile\": \"custom\",\r\n    \"osd_mclock_scheduler_anticipation_timeout\": \"0.000000\",\r\n    \"osd_mclock_scheduler_background_best_effort_lim\": \"0.100000\",\r\n    \"osd_mclock_scheduler_background_best_effort_res\": \"0.100000\", //150*0.1=15MBps\r\n    \"osd_mclock_scheduler_background_best_effort_wgt\": \"5\",\r\n    \"osd_mclock_scheduler_background_recovery_lim\": \"0.000000\",\r\n    \"osd_mclock_scheduler_background_recovery_res\": \"0.300000\", //150*0.3=45MBps\r\n    \"osd_mclock_scheduler_background_recovery_wgt\": \"25\",\r\n    \"osd_mclock_scheduler_client_lim\": \"0.000000\",\r\n    \"osd_mclock_scheduler_client_res\": \"0.600000\",              //150*0.6=90MBps\r\n    \"osd_mclock_scheduler_client_wgt\": \"70\",\r\n    \"osd_mclock_skip_benchmark\": \"true\",\r\n</pre>\r\n\r\n\r\n\r\n\r\n<pre>\r\n06/25/2024 04:53:53 PM\r\nDevice            r/s     w/s     rMB/s     wMB/s   rrqm/s   wrqm/s  %rrqm  %wrqm r_await w_await aqu-sz rareq-sz wareq-sz  svctm  %util\r\nsdb              0.00   80.00      0.00      0.52     0.00     0.00   0.00   0.00    0.00    0.14   0.01     0.00     6.65   0.14   1.10\r\nsdg              0.00  575.00      0.00    138.75     0.00  1632.00   0.00  73.95    0.00   54.69  30.70     0.00   247.10   1.74 100.00\r\n\r\n06/25/2024 04:53:54 PM\r\nDevice            r/s     w/s     rMB/s     wMB/s   rrqm/s   wrqm/s  %rrqm  %wrqm r_await w_await aqu-sz rareq-sz wareq-sz  svctm  %util\r\nsdb              0.00   84.00      0.00      0.55     0.00     0.00   0.00   0.00    0.00    0.13   0.01     0.00     6.71   0.13   1.10\r\nsdg              0.00  566.00      0.00    136.25     0.00  1602.00   0.00  73.89    0.00   54.39  30.87     0.00   246.50   1.77 100.00\r\n\r\n06/25/2024 04:53:55 PM\r\nDevice            r/s     w/s     rMB/s     wMB/s   rrqm/s   wrqm/s  %rrqm  %wrqm r_await w_await aqu-sz rareq-sz wareq-sz  svctm  %util\r\nsdb              0.00   80.00      0.00      0.51     0.00     0.00   0.00   0.00    0.00    0.09   0.01     0.00     6.50   0.09   0.70\r\nsdg              0.00  575.00      0.00    138.75     0.00  1656.00   0.00  74.23    0.00   55.48  31.52     0.00   247.10   1.74 100.00\r\n</pre>\r\n\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 66682,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2024-06-25T09:58:25Z",
+   "details": [],
+   "id": 266712,
+   "notes": "client_res=150*0.6=90MB\r\ncost_per_io=150/200=0.75MB\r\nbench_io_size=0.5MB\uff08less than 0.75\uff09\r\nIOPS=1/(0.75/90)=120\uff08200*0.6=120)\r\nBW=120*0.5=60MBps \uff08bench bw=63MBps\uff09\r\n",
+   "private_notes": false,
+   "updated_on": "2024-06-25T09:58:25Z",
+   "user": {
+    "id": 13267,
+    "name": "jianwei zhang"
+   }
+  },
+  {
+   "created_on": "2024-06-25T11:12:12Z",
+   "details": [],
+   "id": 266734,
+   "notes": "The following scenario better illustrates the problem: \r\n\r\n<pre>\r\n# cat shell/test_512KB_bench.sh\r\n#!/bin/sh\r\n\r\nrados --client_is_internal=false --client_sub_type=client --osd_client_op_priority=63 bench 180 write --no-cleanup -p test-pool-0 -t 40 -b 512KB --show-time --no-verify --run-name bw_based_qos_test_20240625162509_10805_20795_test-pool-0_512KB_10_180_client > 512KB_client 2>&1 &\r\nrados --client_is_internal=false --client_sub_type=background_store_db --osd_client_op_priority=47 bench 180 write --no-cleanup -p test-pool-0 -t 40 -b 512KB --show-time --no-verify --run-name bw_based_qos_test_20240625162510_903_31930_test-pool-0_512KB_10_180_background_store_db > 512KB_store_db 2>&1 &\r\nrados --client_is_internal=false --client_sub_type=background_recovery --osd_client_op_priority=23 bench 180 write --no-cleanup -p test-pool-0 -t 40 -b 512KB --show-time --no-verify --run-name bw_based_qos_test_20240625162511_22278_18830_test-pool-0_512KB_10_180_background_recovery > 512KB_recovery 2>&1 &\r\nrados --client_is_internal=false --client_sub_type=background_best_effort --osd_client_op_priority=8 bench 180 write --no-cleanup -p test-pool-0 -t 40 -b 512KB --show-time --no-verify --run-name bw_based_qos_test_20240625162512_3121_3283_test-pool-0_512KB_10_180_background_best_effort > 512KB_best_effort 2>&1 &\r\n\r\nwait\r\n</pre>\r\n\r\n<pre>\r\n# ceph daemon osd.0 config show |grep -e osd_mclock -e message_size_cap -e num_shard\r\n    \"osd_background_best_effort_message_size_cap\": \"104857600\",\r\n    \"osd_background_recovery_message_size_cap\": \"419430400\",\r\n    \"osd_background_store_db_message_size_cap\": \"104857600\",\r\n    \"osd_client_message_size_cap\": \"419430400\",\r\n    \"osd_mclock_backfill_must_be_recovery\": \"true\",\r\n    \"osd_mclock_force_run_benchmark_on_init\": \"false\",\r\n\r\n    \"osd_mclock_iops_capacity_threshold_hdd\": \"500.000000\",\r\n    \"osd_mclock_iops_capacity_threshold_ssd\": \"80000.000000\",\r\n    \"osd_mclock_max_capacity_iops_hdd\": \"200.000000\",            //200MB\r\n    \"osd_mclock_max_capacity_iops_ssd\": \"21500.000000\",\r\n    \"osd_mclock_max_sequential_bandwidth_hdd\": \"157286400\",      //cost_per_io = 150/200=0.75MB, 512KB(0.5MB) less than it, so use 200 iops\r\n\r\n    \"osd_mclock_max_sequential_bandwidth_ssd\": \"1258291200\",\r\n    \"osd_mclock_override_recovery_settings\": \"true\",\r\n    \"osd_mclock_profile\": \"custom\",\r\n    \"osd_mclock_scheduler_anticipation_timeout\": \"0.000000\",\r\n\r\n    \"osd_mclock_scheduler_background_best_effort_lim\": \"0.100000\",  \r\n    \"osd_mclock_scheduler_background_best_effort_res\": \"0.050000\",\r\n    \"osd_mclock_scheduler_background_best_effort_wgt\": \"5\",\r\n\r\n    \"osd_mclock_scheduler_background_recovery_lim\": \"0.500000\",\r\n    \"osd_mclock_scheduler_background_recovery_res\": \"0.200000\",\r\n    \"osd_mclock_scheduler_background_recovery_wgt\": \"25\",\r\n\r\n    \"osd_mclock_scheduler_background_store_db_lim\": \"1.000000\",\r\n    \"osd_mclock_scheduler_background_store_db_res\": \"0.200000\",\r\n    \"osd_mclock_scheduler_background_store_db_wgt\": \"20\",\r\n\r\n    \"osd_mclock_scheduler_client_lim\": \"1.000000\",\r\n    \"osd_mclock_scheduler_client_res\": \"0.550000\",\r\n    \"osd_mclock_scheduler_client_wgt\": \"50\",\r\n\r\n    \"osd_mclock_skip_benchmark\": \"true\",\r\n    \"osd_op_num_shards\": \"0\",\r\n    \"osd_op_num_shards_hdd\": \"1\",                              // 1\r\n    \"osd_op_num_shards_ssd\": \"8\",\r\n</pre>\r\n\r\n\r\n<pre>\r\n           [res_iops, lim_iops]       ==> iops         ==> [res_MBps, lim_MBps]       ==> actual-test  ==> bw         ==> actual-test\r\nclient     [0.55*200=110,  1*200=200] ==> [110,200]    ==> [110*0.5=55, 200*0.5=100]       98          ==> [55, 100]  ==> 49\r\nstore_db   [0.20*200=40,   1*200=200] ==> [40,200]     ==> [40*0.5=20,  200*0.5=100]       95          ==> [20, 100]  ==> 47\r\nrecovery   [0.20*200=40, 0.5*200=100] ==> [40,100]     ==> [40*0.5=20,  100*0.5=50]        91          ==> [20, 50]   ==> 45\r\nbest_effort[0.05*200=10, 0.1*200=20 ] ==> [10,20]      ==> [10*0.5=5,    20*0.5=10]        20 iops     ==> [5, 10]    ==> 14 MBps\r\n</pre>\r\n\r\n\r\nactual rados bench result\r\n<pre>\r\n==> 512KB_client <==\r\n2024-06-25T18:55:08.858281+0800 Total time run:         180.345\r\nTotal writes made:      17684\r\nWrite size:             524288\r\nObject size:            524288\r\nBandwidth (MB/sec):     49.0281\r\nStddev Bandwidth:       2.67982\r\nMax bandwidth (MB/sec): 55.5\r\nMin bandwidth (MB/sec): 42\r\nAverage IOPS:           98                            //98\r\nStddev IOPS:            5.35964\r\nMax IOPS:               111\r\nMin IOPS:               84\r\nAverage Latency(s):     0.407617\r\nStddev Latency(s):      0.0390519\r\nMax latency(s):         0.628308\r\nMin latency(s):         0.0726117\r\nLatency P50(s):         0.444639\r\nLatency P90(s):         0.537231\r\nLatency P99(s):         0.558065\r\nLatency P99.9(s):       0.628308\r\nLatency P100(s):        0.628308\r\n\r\n==> 512KB_recovery <==\r\n2024-06-25T18:55:08.858259+0800 Total time run:         180.357\r\nTotal writes made:      16526\r\nWrite size:             524288\r\nObject size:            524288\r\nBandwidth (MB/sec):     45.8147\r\nStddev Bandwidth:       2.57718\r\nMax bandwidth (MB/sec): 51\r\nMin bandwidth (MB/sec): 30.5\r\nAverage IOPS:           91                         //91\r\nStddev IOPS:            5.15436\r\nMax IOPS:               102\r\nMin IOPS:               61\r\nAverage Latency(s):     0.436175\r\nStddev Latency(s):      0.0454652\r\nMax latency(s):         0.79413\r\nMin latency(s):         0.0499534\r\nLatency P50(s):         0.46189\r\nLatency P90(s):         0.542355\r\nLatency P99(s):         0.613914\r\nLatency P99.9(s):       0.79413\r\nLatency P100(s):        0.79413\r\n\r\n==> 512KB_store_db <==\r\n2024-06-25T18:55:08.858259+0800 Total time run:         180.354\r\nTotal writes made:      17250\r\nWrite size:             524288\r\nObject size:            524288\r\nBandwidth (MB/sec):     47.8226\r\nStddev Bandwidth:       2.69926\r\nMax bandwidth (MB/sec): 53.5\r\nMin bandwidth (MB/sec): 38\r\nAverage IOPS:           95                           //95\r\nStddev IOPS:            5.39852\r\nMax IOPS:               107\r\nMin IOPS:               76\r\nAverage Latency(s):     0.417879\r\nStddev Latency(s):      0.0390568\r\nMax latency(s):         0.740236\r\nMin latency(s):         0.0616934\r\nLatency P50(s):         0.454164\r\nLatency P90(s):         0.539906\r\nLatency P99(s):         0.559198\r\nLatency P99.9(s):       0.740236\r\nLatency P100(s):        0.740236\r\n\r\n==> 512KB_best_effort <==\r\n2024-06-25T18:55:09.811760+0800 Total time run:         181.598\r\nTotal writes made:      3632\r\nWrite size:             524288\r\nObject size:            524288\r\nBandwidth (MB/sec):     10.0001\r\nStddev Bandwidth:       0.687184\r\nMax bandwidth (MB/sec): 14\r\nMin bandwidth (MB/sec): 6\r\nAverage IOPS:           20                   //20\r\nStddev IOPS:            1.37437\r\nMax IOPS:               28\r\nMin IOPS:               12\r\nAverage Latency(s):     1.99028\r\nStddev Latency(s):      0.10866\r\nMax latency(s):         2.46037\r\nMin latency(s):         0.113856\r\nLatency P50(s):         2.33236\r\nLatency P90(s):         2.46037\r\nLatency P99(s):         2.46037\r\nLatency P99.9(s):       2.46037\r\nLatency P100(s):        2.46037\r\n\r\n</pre>\r\n\r\n",
+   "private_notes": false,
+   "updated_on": "2024-06-25T11:12:12Z",
+   "user": {
+    "id": 13267,
+    "name": "jianwei zhang"
+   }
+  },
+  {
+   "created_on": "2024-06-25T12:13:44Z",
+   "details": [],
+   "id": 266741,
+   "notes": "test-3:\r\n\r\nThis set of tests is very convincing!\r\n\r\n1. background_store_db/background_recovery/background_best_effort have all met the reservation,\r\n2. However, client_res has not been met,\r\n(1) io_size=512KB, expected res 140 IOPS, BW res70MBps\r\n(2) rados bench actually measured, 97 IOPS, BW 48MBps (not expected)\r\n3. Test results of store_db/recovery/best_effort\r\n(1) store_db, 95 IOPS, BW 47 MBps (not expected) // 20 --> client_res 97+20=117 IOPS\r\n(2) recovery, 91 IOPS, BW 45 MBps (not expected) // 20--> client_res 117+20=137 IOPS\r\n(3) best_effort, 19 IOPS, BW 10 MBps (expected)\r\n\r\n\r\nNote1: background_store_db, I added this myself to make PG deletion faster because we configured NVMe for Bluestore DB, store_db_lim = 0.0 (inf) \r\nNote2\uff1aclient_is_internal, client_sub_type\uff0c  I added this myself to use by rados bench to identify the client type, which is convenient for testing mclock QoS\r\n\r\n\r\n\r\n<pre>\r\n# cat shell/test_512KB_bench.sh\r\n#!/bin/sh\r\n\r\nname1=$(echo $RANDOM)\r\nname2=$(echo $RANDOM)\r\n\r\nrados --client_is_internal=false --client_sub_type=client --osd_client_op_priority=63 bench 180 write --no-cleanup -p test-pool-0 -t 40 -b 512KB --show-time --no-verify --run-name bw_based_qos_test_20240625162509_10805_20795_test-pool-0_512KB_10_180_client_$name1_$name2 > 512KB_client 2>&1 &\r\nrados --client_is_internal=false --client_sub_type=background_store_db --osd_client_op_priority=47 bench 180 write --no-cleanup -p test-pool-0 -t 40 -b 512KB --show-time --no-verify --run-name bw_based_qos_test_20240625162510_903_31930_test-pool-0_512KB_10_180_background_store_db_$name1_$name2 > 512KB_store_db 2>&1 &\r\nrados --client_is_internal=false --client_sub_type=background_recovery --osd_client_op_priority=23 bench 180 write --no-cleanup -p test-pool-0 -t 40 -b 512KB --show-time --no-verify --run-name bw_based_qos_test_20240625162511_22278_18830_test-pool-0_512KB_10_180_background_recovery_$name1_$name2 > 512KB_recovery 2>&1 &\r\nrados --client_is_internal=false --client_sub_type=background_best_effort --osd_client_op_priority=8 bench 180 write --no-cleanup -p test-pool-0 -t 40 -b 512KB --show-time --no-verify --run-name bw_based_qos_test_20240625162512_3121_3283_test-pool-0_512KB_10_180_background_best_effort_$name1_$name2 > 512KB_best_effort 2>&1 &\r\n\r\nwait\r\n</pre>\r\n\r\n<pre>\r\n# ceph daemon osd.0 config show |grep -e osd_mclock -e message_size_cap -e num_shard\r\n    \"osd_background_best_effort_message_size_cap\": \"104857600\",\r\n    \"osd_background_recovery_message_size_cap\": \"419430400\",\r\n    \"osd_background_store_db_message_size_cap\": \"104857600\",\r\n    \"osd_client_message_size_cap\": \"419430400\",\r\n    \"osd_mclock_backfill_must_be_recovery\": \"true\",\r\n    \"osd_mclock_force_run_benchmark_on_init\": \"false\",\r\n    \"osd_mclock_iops_capacity_threshold_hdd\": \"500.000000\",\r\n    \"osd_mclock_iops_capacity_threshold_ssd\": \"80000.000000\",\r\n    \"osd_mclock_max_capacity_iops_hdd\": \"200.000000\",\r\n    \"osd_mclock_max_capacity_iops_ssd\": \"21500.000000\",\r\n    \"osd_mclock_max_sequential_bandwidth_hdd\": \"157286400\",\r\n    \"osd_mclock_max_sequential_bandwidth_ssd\": \"1258291200\",\r\n    \"osd_mclock_override_recovery_settings\": \"true\",\r\n    \"osd_mclock_profile\": \"custom\",\r\n    \"osd_mclock_scheduler_anticipation_timeout\": \"0.000000\",\r\n    \"osd_mclock_scheduler_background_best_effort_lim\": \"0.100000\",\r\n    \"osd_mclock_scheduler_background_best_effort_res\": \"0.100000\",  //0.1\r\n    \"osd_mclock_scheduler_background_best_effort_wgt\": \"5\",\r\n    \"osd_mclock_scheduler_background_recovery_lim\": \"0.500000\",\r\n    \"osd_mclock_scheduler_background_recovery_res\": \"0.100000\",     //0.1\r\n    \"osd_mclock_scheduler_background_recovery_wgt\": \"25\",\r\n    \"osd_mclock_scheduler_background_store_db_lim\": \"1.000000\",\r\n    \"osd_mclock_scheduler_background_store_db_res\": \"0.100000\",     //0.1\r\n    \"osd_mclock_scheduler_background_store_db_wgt\": \"20\",\r\n    \"osd_mclock_scheduler_client_lim\": \"1.000000\",\r\n    \"osd_mclock_scheduler_client_res\": \"0.700000\",                  //0.7\r\n    \"osd_mclock_scheduler_client_wgt\": \"50\",\r\n    \"osd_mclock_skip_benchmark\": \"true\",\r\n    \"osd_op_num_shards\": \"0\",\r\n    \"osd_op_num_shards_hdd\": \"1\",\r\n    \"osd_op_num_shards_ssd\": \"8\",\r\n    \"rgw_data_log_num_shards\": \"128\",\r\n    \"rgw_objexp_hints_num_shards\": \"127\",\r\n</pre>\r\n\r\n\r\n<pre>\r\n           [res_iops, lim_iops]      ==> iops         ==> [res_MBps, lim_MBps]       ==> actual-test  ==> bw         ==> actual-test\r\nclient     [0.7*200=140,  1*200=200] ==> [140,200]    ==> [140*0.5=70, 200*0.5=100]       97          ==> [70, 100]  ==> 48\r\nstore_db   [0.1*200=20,   1*200=200] ==> [20,200]     ==> [20*0.5=10,  200*0.5=100]       95          ==> [10, 100]  ==> 47\r\nrecovery   [0.1*200=20, 0.5*200=100] ==> [20,100]     ==> [20*0.5=10,  100*0.5=50]        91          ==> [10, 50]   ==> 45\r\nbest_effort[0.1*200=20, 0.1*200=20 ] ==> [20,20]      ==> [20*0.5=10,   20*0.5=10]        19 iops     ==> [10, 10]   ==> 10 MBps\r\n</pre>\r\n\r\n<pre>\r\n==> 512KB_client <==\r\n2024-06-25T19:53:15.632104+0800 Total time run:         180.334\r\nTotal writes made:      17658\r\nWrite size:             524288\r\nObject size:            524288\r\nBandwidth (MB/sec):     48.9592\r\nStddev Bandwidth:       2.43901\r\nMax bandwidth (MB/sec): 55\r\nMin bandwidth (MB/sec): 34.5\r\nAverage IOPS:           97\r\nStddev IOPS:            4.87802\r\nMax IOPS:               110\r\nMin IOPS:               69\r\nAverage Latency(s):     0.407867\r\nStddev Latency(s):      0.0367406\r\nMax latency(s):         0.682612\r\nMin latency(s):         0.153404\r\nLatency P50(s):         0.441836\r\nLatency P90(s):         0.536517\r\nLatency P99(s):         0.557821\r\nLatency P99.9(s):       0.559951\r\nLatency P100(s):        0.682612\r\n\r\n==> 512KB_recovery <==\r\n2024-06-25T19:53:15.632083+0800 Total time run:         180.337\r\nTotal writes made:      16504\r\nWrite size:             524288\r\nObject size:            524288\r\nBandwidth (MB/sec):     45.7589\r\nStddev Bandwidth:       2.536\r\nMax bandwidth (MB/sec): 51\r\nMin bandwidth (MB/sec): 23.5\r\nAverage IOPS:           91\r\nStddev IOPS:            5.072\r\nMax IOPS:               102\r\nMin IOPS:               47\r\nAverage Latency(s):     0.436424\r\nStddev Latency(s):      0.0404049\r\nMax latency(s):         0.852178\r\nMin latency(s):         0.154123\r\nLatency P50(s):         0.46237\r\nLatency P90(s):         0.541297\r\nLatency P99(s):         0.559055\r\nLatency P99.9(s):       0.805779\r\nLatency P100(s):        0.852178\r\n\r\n==> 512KB_store_db <==\r\n2024-06-25T19:53:15.633715+0800 Total time run:         180.335\r\nTotal writes made:      17295\r\nWrite size:             524288\r\nObject size:            524288\r\nBandwidth (MB/sec):     47.9524\r\nStddev Bandwidth:       2.34388\r\nMax bandwidth (MB/sec): 54\r\nMin bandwidth (MB/sec): 33.5\r\nAverage IOPS:           95                            \r\nStddev IOPS:            4.68775\r\nMax IOPS:               108\r\nMin IOPS:               67\r\nAverage Latency(s):     0.416451\r\nStddev Latency(s):      0.0316615\r\nMax latency(s):         0.685758\r\nMin latency(s):         0.153611\r\nLatency P50(s):         0.453747\r\nLatency P90(s):         0.538917\r\nLatency P99(s):         0.55808\r\nLatency P99.9(s):       0.559996\r\nLatency P100(s):        0.685758\r\n\r\n==> 512KB_best_effort <==\r\n2024-06-25T19:53:16.632285+0800 Total time run:         181.592\r\nTotal writes made:      3630\r\nWrite size:             524288\r\nObject size:            524288\r\nBandwidth (MB/sec):     9.99491\r\nStddev Bandwidth:       0.598584\r\nMax bandwidth (MB/sec): 14\r\nMin bandwidth (MB/sec): 5.5\r\nAverage IOPS:           19                //19   200*0.1=20\r\nStddev IOPS:            1.19717\r\nMax IOPS:               28\r\nMin IOPS:               11\r\nAverage Latency(s):     1.98999\r\nStddev Latency(s):      0.107563\r\nMax latency(s):         2.33656\r\nMin latency(s):         0.200556\r\nLatency P50(s):         2.33656\r\nLatency P90(s):         2.33656\r\nLatency P99(s):         2.33656\r\nLatency P99.9(s):       2.33656\r\nLatency P100(s):        2.33656\r\n</pre>\r\n",
+   "private_notes": false,
+   "updated_on": "2024-06-25T12:13:44Z",
+   "user": {
+    "id": 13267,
+    "name": "jianwei zhang"
+   }
+  },
+  {
+   "created_on": "2024-06-25T12:55:22Z",
+   "details": [],
+   "id": 266744,
+   "notes": "I seriously doubt that mclock reservation is not working properly!\r\n\r\nhttps://github.com/ceph/dmclock",
+   "private_notes": false,
+   "updated_on": "2024-06-25T12:55:22Z",
+   "user": {
+    "id": 13267,
+    "name": "jianwei zhang"
+   }
+  },
+  {
+   "created_on": "2024-06-25T19:22:56Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": "10181",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 266824,
+   "notes": "scrub note: CC: @sseshasa and @mohit84.",
+   "private_notes": false,
+   "updated_on": "2024-06-25T19:22:56Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2024-06-26T02:45:14Z",
+   "details": [],
+   "id": 266847,
+   "notes": "feat add client_sub_type for test mclock qos by rados bench\r\n\r\nhttps://github.com/ceph/ceph/pull/58269\r\n\r\n",
+   "private_notes": false,
+   "updated_on": "2024-06-26T02:45:14Z",
+   "user": {
+    "id": 13267,
+    "name": "jianwei zhang"
+   }
+  },
+  {
+   "created_on": "2024-06-28T12:02:59Z",
+   "details": [],
+   "id": 267205,
+   "notes": "@jianwei1216@qq.com Can you try running the test with 1 OSD shard but\r\nwith multiple worker threads? You could maintain the same overall\r\nthread count i.e., set osd_op_num_shards_hdd = 1 and\r\nosd_op_num_threads_per_shard_hdd = 5. I suspect a single shard\r\nthread may not be able keep up with multiple classes of services.",
+   "private_notes": false,
+   "updated_on": "2024-06-28T12:02:59Z",
+   "user": {
+    "id": 10181,
+    "name": "Sridhar Seshasayee"
+   }
+  },
+  {
+   "created_on": "2024-07-01T18:28:17Z",
+   "details": [],
+   "id": 267453,
+   "notes": "Note from bug scrub: work in progress.",
+   "private_notes": false,
+   "updated_on": "2024-07-01T18:28:17Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2024-07-08T19:02:53Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "11",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 268073,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-07-08T19:02:53Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 11,
+  "is_closed": false,
+  "name": "Need More Info"
+ },
+ "subject": "osd mclock did not satisfy reservations",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2024-07-08T19:02:53Z"
+}

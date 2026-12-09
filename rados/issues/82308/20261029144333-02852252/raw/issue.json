@@ -1,0 +1,116 @@
+{
+ "assigned_to": {
+  "id": 14637,
+  "name": "Alex Ainscow"
+ },
+ "attachments": [],
+ "author": {
+  "id": 14637,
+  "name": "Alex Ainscow"
+ },
+ "closed_on": null,
+ "created_on": "2026-10-29T14:43:33Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": ""
+  }
+ ],
+ "description": "<pre>\r\nReplacing the stretch mode tiebreaker with a new monitor in the same zone, as\r\nRook does when it fails over the arbiter monitor, succeeds the first time and\r\nfails when the same command runs again:\r\n\r\n  $ ceph mon set_new_tiebreaker f\r\n  Error EINVAL: mon.f has location a, which matches mons a on the zone dividing\r\n  bucket for stretch mode. Pass --yes-i-really-mean-it if you're sure you want\r\n  to do this.(You really don't.)\r\n\r\nThe location check in MonmapMonitor::prepare_command() skips the new monitor\r\nand the current tiebreaker. On the first run the current tiebreaker is the old\r\narbiter a, so there is no conflict and tiebreaker_mon becomes f. On a second\r\nrun the current tiebreaker is f, so a, still in the monmap and in the same\r\nzone, counts as a conflict.\r\n\r\nThe command can run twice without the user repeating it:\r\n- on main, the MonMap change starts an election that loses the command's reply,\r\n  and the command is dispatched again (#81930);\r\n- clients resend commands after a reconnect (#76942);\r\n- teuthology's CEPH_CLI_TEST_DUP_COMMAND sends every successful command a\r\n  second time to check that it is idempotent.\r\n\r\nSeen while replaying Rook's arbiter failover (failoverMon: mon dump,\r\nmon set_new_tiebreaker f, mon remove a) against a local test cluster: the\r\ncommand returned EINVAL, but the next mon dump had tiebreaker_mon f and\r\ndisallowed_leaders f. Rook stopped the failover before removing the old\r\narbiter; its next reconcile recovered. The code is the same on main.\r\n\r\nset_new_tiebreaker should reply success without a change when the named\r\nmonitor is already the tiebreaker.\r\n</pre>\r\nRaised by Claude Code (https://claude.com/claude-code).\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 82308,
+ "is_private": false,
+ "journals": [],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "mon: \"mon set_new_tiebreaker\" returns EINVAL when it runs again after succeeding",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2026-10-29T14:43:33Z"
+}

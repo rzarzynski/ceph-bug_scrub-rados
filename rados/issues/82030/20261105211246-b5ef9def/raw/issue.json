@@ -1,0 +1,158 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 14603,
+  "name": "Bill Scales"
+ },
+ "closed_on": null,
+ "created_on": "2026-10-23T16:12:42Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": ""
+  }
+ ],
+ "description": "OSD code contains several comments indicating code should be removed after Reef/Umbrella which all concern support for weighted priority queue scheduling which has been superseded by mclock scheduling. \r\n\r\nI don't think we've managed to convince the community yet that mclock can be used as a replacement for weighted priority queue in all scenarios, so it feels premature to go and delete support for weighted priority queue.\r\n\r\nEither we should decide that we are getting rid of weighted priority queue and make sure mclock handles all the corner cases, or we should decide to support both and fix the comments in the code so we don't go and delete the code.\r\n\r\nThere are 9 places in the code to fix:\r\n\r\n<pre>\r\nosd_types.cc:\r\nuint64_t PushReplyOp::cost\r\nuint64_t PullOp::cost\r\n\r\nPeeringState.h\r\nint get_recovery_op_priority\r\n\r\nPrimaryLogPG.cc\r\nuint64_t PrimaryLogPG::recover_backfill\r\n# 3 occurrences\r\n\r\nOSD.cc\r\nvoid OSDService::queue_recovery_context\r\nvoid OSDService::queue_for_snap_trim\r\nvoid OSDService::_queue_for_recovery\r\n\r\n</pre>",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 82030,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2026-10-29T19:22:10Z",
+   "details": [],
+   "id": 380959,
+   "notes": "> we should decide to support both and fix the comments in the code so we don't go and delete the code.\r\n\r\nDiscussed in bug scrub; we should do this option until we are convinced of mclock.",
+   "private_notes": false,
+   "updated_on": "2026-10-29T19:22:10Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-10-29T19:22:43Z",
+   "details": [
+    {
+     "name": "tracker_id",
+     "new_value": "7",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "13",
+     "new_value": null,
+     "old_value": "0",
+     "property": "cf"
+    },
+    {
+     "name": "4",
+     "new_value": null,
+     "old_value": "3 - minor",
+     "property": "cf"
+    }
+   ],
+   "id": 380960,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-10-29T19:22:43Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-11-05T21:12:46Z",
+   "details": [],
+   "id": 383376,
+   "notes": "@bscales is this a priority that we should track in the bug scrubs? Or just something to be left in the backlog?",
+   "private_notes": false,
+   "updated_on": "2026-11-05T21:12:46Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "Tidy up code choosing between mclock and weighted priority queue",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 7,
+  "name": "Enhancement"
+ },
+ "updated_on": "2026-11-05T21:12:46Z"
+}

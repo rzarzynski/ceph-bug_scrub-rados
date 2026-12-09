@@ -1,0 +1,166 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 6747,
+  "name": "Brian Woods"
+ },
+ "closed_on": null,
+ "created_on": "2018-03-14T20:41:48Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Community (user)"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "2 - major"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": null
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "To start, this cluster isn't happy.  It is my destructive testing/learning cluster.\r\n\r\nRecently I rebuilt the cluster adding SSDs (having used just HDDs before) and I have been having some issues.  First was with performance, it dropped, by a fair amount (going down to just 2MBps, per stream), then I had pgs suddenly do \"not active\" without any failures. And now it is all sorts of mad.  BUT, for this case, that is just some context.\r\n\r\nWhen I first added the SSDs I had the reweight set VERY low to prevent data from the old pools being migrated (that have now been removed).  Thinking that that could have been causing some of my issues I returned the weight to normal.  This triggered some rebalancing, but the next day the SSDs had all filled (one died in the process, bad hardware).  This puzzled me as the meta data pool is only about 80MBs and the write cache hovers around 3.5GBs.\r\n\r\nSo I started digging, thinking that the data pool may have been migrated the SSDs for some reason.\r\n\r\nLets get our data pool:\r\n<pre>\r\nroot@MediaServer:~# ceph df\r\n...\r\n    NAME                         ID     USED       %USED      MAX AVAIL     OBJECTS \r\n    MigrationPool                17      6308G     100.00             0     2019061 \r\n    MigrationPool-Meta           18     70932k     100.00             0       88098 \r\n    MigrationPool-WriteCache     19      3395M     100.00             0         875 \r\n...\r\n</pre>\r\n\r\n\r\nWe are interested in ID 17, here is that pools profile:\r\n<pre>\r\nroot@MediaServer:~# ceph osd pool get MigrationPool all\r\n...\r\nerasure_code_profile: Erasure-D5F1-HDD\r\n...\r\n</pre>\r\n\r\nThat profiles class:\r\n<pre>\r\nroot@MediaServer:~# ceph osd erasure-code-profile get Erasure-D5F1-HDD\r\ncrush-device-class=hdd\r\n...\r\n</pre>\r\n\r\nLets pick an SSD:\r\n<pre>\r\nroot@MediaServer:~# ceph osd df | sort -n -k1\r\nID CLASS WEIGHT  REWEIGHT SIZE   USE    AVAIL   %USE  VAR  PGS \r\n...\r\n11   ssd 0.09999  1.00000 95392M 88634M   6757M 92.92 1.55  14 \r\n...\r\n</pre>\r\n\r\nAnd finally, lets look for pool ID 17 in that SSD:\r\n>root@MediaServer:~# ceph pg ls-by-osd 11 | grep '17\\.'\r\n>*+17.16+*     31854                  0        0         0       0 106917534705 1557     1557            active+clean+remapped 2018-03-14 04:11:17.392929    2996'82494   3490:274645 [2,1,2147483647,12,11,3]          2 [2,1,6,12, *+11+* ,3]              2    2996'82494 2018-03-14 04:11:17.392736      2996'82494 2018-03-10 23:07:48.358707 \r\n>*+17.35+*     31370                  0        0         0       0 104997447663 1623     1623                     active+clean 2018-03-14 05:31:53.160644    2996'81594   3490:315943          [12,3,1,6,2,11]         12 [12,3,1,6,2, *+11+* ]             12    2996'81594 2018-03-14 05:31:53.160520      2993'81192 2018-03-07 15:01:11.463540 \r\n>*+17.36+*     31787                  0        0         0       0 106702587303 1500     1500                     active+clean 2018-03-14 04:10:48.600589    2996'82305   3490:418755          [12,2,1,3,8,11]         12 [12,2,1,3,8, *+11+* ]             12    2996'82305 2018-03-14 04:10:48.600464      2996'82305 2018-03-12 05:00:40.453809 \r\n>*+17.3e+*     31662                  0        0         0       0 106070903943 1553     1553                     active+clean 2018-03-14 03:49:39.645138    3013'81823   3490:289769          [2,1,3,6,11,12]          2 [2,1,3,6, *+11+* ,12]              2    3013'81823 2018-03-14 03:49:39.645014      3013'81823 2018-03-12 03:38:14.041181 \r\n\r\nThat's not good....  Ideas?",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "fixed_version": {
+  "id": 546,
+  "name": "v12.2.2"
+ },
+ "id": 23365,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2018-04-09T17:38:38Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "category_id",
+     "new_value": null,
+     "old_value": "35",
+     "property": "attr"
+    }
+   ],
+   "id": 110606,
+   "notes": "What version are you running? How are your OSDs configured?\r\n\r\nThere was a bug with BlueStore SSDs being misreported as rotational for some purposes that may have caused this.",
+   "private_notes": false,
+   "updated_on": "2018-04-09T17:38:38Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  },
+  {
+   "created_on": "2018-04-09T18:13:40Z",
+   "details": [],
+   "id": 110611,
+   "notes": "I put 12.2.2, but that is incorrect.  It is version ceph version 12.2.4 (52085d5249a80c5f5121a76d6288429f35e4e77b) luminous (stable).\r\n\r\nOSD Tree:\r\n<pre>\r\nID  CLASS WEIGHT  TYPE NAME            STATUS REWEIGHT PRI-AFF \r\n-10             0 datacenter home                              \r\n -1       9.53093 root default                                 \r\n -2       9.10095     host MediaServer                         \r\n  1   hdd 4.20000         osd.1            up  1.00000 1.00000 \r\n  2   hdd 1.54648         osd.2            up  1.00000 1.00000 \r\n  3   hdd 1.45551         osd.3            up  1.00000 1.00000 \r\n  4   hdd 0.17000         osd.4            up  1.00000 1.00000 \r\n  5   hdd 0.00899         osd.5            up  1.00000 1.00000 \r\n 12   hdd 1.50000         osd.12           up  1.00000 1.00000 \r\n  9   ssd 0.06000         osd.9          down  1.00000 1.00000 \r\n 10   ssd 0.06000         osd.10           up  1.00000 1.00000 \r\n 11   ssd 0.09999         osd.11           up  1.00000 1.00000 \r\n -3       0.42998     host TheMonolith                         \r\n  6   hdd 0.17000         osd.6            up  1.00000 1.00000 \r\n  8   hdd 0.15999         osd.8            up  1.00000 1.00000 \r\n  7   ssd 0.09999         osd.7            up  0.20000 1.00000 \r\n</pre>\r\n\r\n\r\nSide note, the OSD that I thought had died is actually in a crash loop of some sort.\r\n\r\n<pre>\r\nceph version 12.2.4 (52085d5249a80c5f5121a76d6288429f35e4e77b) luminous (stable)\r\n 1: (()+0xa74234) [0x558d65225234]\r\n 2: (()+0x11390) [0x7f66bdbd5390]\r\n 3: (gsignal()+0x38) [0x7f66bcb70428]\r\n 4: (abort()+0x16a) [0x7f66bcb7202a]\r\n 5: (ceph::__ceph_assert_fail(char const*, char const*, int, char const*)+0x28e) [0x558d652689fe]\r\n 6: (pi_compact_rep::add_interval(bool, PastIntervals::pg_interval_t const&)+0x435) [0x558d64eed115]\r\n 7: (PastIntervals::check_new_interval(int, int, std::vector<int, std::allocator<int> > const&, \r\nstd::vector<int, std::allocator<int> > const&, int, int, std::vector<int, std::allocator<int> > const&,\r\nstd::vector<int, std::allocator<int> > const&, unsigned int, unsigned int, std::shared_ptr<OSDMap const>, \r\nstd::shared_ptr<OSDMap const>, pg_t, IsPGRecoverablePredicate*, PastIntervals*, std::ostream*)+0x396) [0x558d64eca8a6]\r\n 8: (OSD::build_past_intervals_parallel()+0xd9d) [0x558d64c7417d]\r\n 9: (OSD::load_pgs()+0x14fb) [0x558d64c76c7b]\r\n 10: (OSD::init()+0x2217) [0x558d64c94d07]\r\n 11: (main()+0x2f07) [0x558d64ba3f17]\r\n 12: (__libc_start_main()+0xf0) [0x7f66bcb5b830]\r\n 13: (_start()+0x29) [0x558d64c2f6b9]\r\n NOTE: a copy of the executable, or `objdump -rdS <executable>` is needed to interpret this.\r\n\r\n--- logging levels ---\r\n   0/ 5 none\r\n   0/ 1 lockdep\r\n   0/ 1 context\r\n   1/ 1 crush\r\n   1/ 5 mds\r\n   1/ 5 mds_balancer\r\n   1/ 5 mds_locker\r\n   1/ 5 mds_log\r\n   1/ 5 mds_log_expire\r\n   1/ 5 mds_migrator\r\n   0/ 1 buffer\r\n   0/ 1 timer\r\n   0/ 1 filer\r\n   0/ 1 striper\r\n   0/ 1 objecter\r\n   0/ 5 rados\r\n   0/ 5 rbd\r\n   0/ 5 rbd_mirror\r\n   0/ 5 rbd_replay\r\n   0/ 5 journaler\r\n   0/ 5 objectcacher\r\n   0/ 5 client\r\n   1/ 5 osd\r\n   0/ 5 optracker\r\n   0/ 5 objclass\r\n   1/ 3 filestore\r\n   1/ 3 journal\r\n   0/ 5 ms\r\n   1/ 5 mon\r\n   0/10 monc\r\n   1/ 5 paxos\r\n   0/ 5 tp\r\n   1/ 5 auth\r\n   1/ 5 crypto\r\n   1/ 1 finisher\r\n   1/ 1 reserver\r\n   1/ 5 heartbeatmap\r\n   1/ 5 perfcounter\r\n   1/ 5 rgw\r\n   1/10 civetweb\r\n   1/ 5 javaclient\r\n   1/ 5 asok\r\n   1/ 1 throttle\r\n   0/ 0 refs\r\n   1/ 5 xio\r\n   1/ 5 compressor\r\n   1/ 5 bluestore\r\n   1/ 5 bluefs\r\n   1/ 3 bdev\r\n   1/ 5 kstore\r\n   4/ 5 rocksdb\r\n   4/ 5 leveldb\r\n   4/ 5 memdb\r\n   1/ 5 kinetic\r\n   1/ 5 fuse\r\n   1/ 5 mgr\r\n   1/ 5 mgrc\r\n   1/ 5 dpdk\r\n   1/ 5 eventtrace\r\n  -2/-2 (syslog threshold)\r\n  -1/-1 (stderr threshold)\r\n  max_recent     10000\r\n  max_new         1000\r\n  log_file /var/log/ceph/ceph-osd.9.log\r\n--- end dump of recent events ---\r\n</pre>",
+   "private_notes": false,
+   "updated_on": "2018-04-09T18:13:40Z",
+   "user": {
+    "id": 6747,
+    "name": "Brian Woods"
+   }
+  },
+  {
+   "created_on": "2018-04-09T18:15:38Z",
+   "details": [],
+   "id": 110612,
+   "notes": "A quote from Greg Farnum on the crash from another ticket:\r\n<pre>\r\nBrian, that's a separate bug; the code address you've picked up on is just part of the generic failure handling code.\r\n</pre>\r\n\r\nReading it again, maybe it is just a hardware failure.",
+   "private_notes": false,
+   "updated_on": "2018-04-09T18:15:38Z",
+   "user": {
+    "id": 6747,
+    "name": "Brian Woods"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": "2018-03-14",
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "CEPH device class not honored for erasure encoding.",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2018-04-09T18:15:38Z"
+}

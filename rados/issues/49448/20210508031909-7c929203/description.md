@@ -1,0 +1,1 @@
+When some OSDs in a cluster are of a specific type, such as hdd_aes, and the type is used in a rule, if the type of such OSD is modified, the cluster will not give a warning, and the cluster display will still be healthy, but the read / write of the pool is stuck.

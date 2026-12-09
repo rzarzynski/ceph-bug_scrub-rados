@@ -1,0 +1,206 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 4725,
+  "name": "Mark Houghton"
+ },
+ "category": {
+  "id": 126,
+  "name": "Backfill/Recovery"
+ },
+ "closed_on": null,
+ "created_on": "2017-04-04T13:31:50Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Community (user)"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "529"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "OSD"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "With 4 OSDs in a replication pool, with the replication count set to 3, I stored an object and found copies on osd0, osd1 and osd3.\r\n\r\nI manually changed the primary copy (on osd0) to simulate corruption.\r\n\r\nosd0 - corrupt copy (primary)\r\nosd1 - good copy\r\nosd2 - \r\nosd3 - good copy\r\n\r\nAfter that, I did \"ceph osd out 3\", taking out one of the good replicas, and waited for Ceph to rebalance. After that, I had copies on osd0, osd1 and osd2 as expected.\r\n\r\nI had hoped that Ceph would have chosen the good copy as the canonical replica. Instead, it chose the corrupted primary copy, and created the new copy from that. So I ended up with:\r\n\r\nosd0 - corrupt copy\r\nosd1 - good copy\r\nosd2 - corrupt copy\r\nosd3 - out\r\n\r\nNow I have two corrupt copies when previously I had only one. If Ceph rebalances again before anyone notices the corruption and repairs it, I could well end up with 3 corrupt copies.\r\n\r\nIf I run a scrub and a repair, Ceph correctly identifies the corrupt copies (as shown by \"data_digest_mismatch\" in the output from \"rados list-inconsistent-obj\") and restores them from the single good copy. Rebalancing should do a similar integrity check of each copy before choosing one as a canonical copy when rebalancing.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "fixed_version": {
+  "id": 532,
+  "name": "v10.2.7"
+ },
+ "id": 19486,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2017-04-19T15:55:08Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "12",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 89840,
+   "notes": "Yes.  The new scrub tools (in progress) will give you more control over which copy is propagated.  And bluestore's checksums will make it clear which one is bad.  Until then, there isn't much to be done here!",
+   "private_notes": false,
+   "updated_on": "2017-04-19T15:55:08Z",
+   "user": {
+    "id": 3,
+    "name": "Sage Weil"
+   }
+  },
+  {
+   "created_on": "2017-04-20T11:38:05Z",
+   "details": [],
+   "id": 89960,
+   "notes": "Thanks. I thought it might be the case that Bluestore would fix or improve this, but I haven't found a way to test that because I'm not sure how to simulate corrupting one copy of an object in Bluestore - I can't just edit the file when there's no filesystem. Can you confirm what Ceph would do if using Bluestore in this situation?\r\n\r\nAre there any tickets I can track for the new scrub tools you mentioned? ",
+   "private_notes": false,
+   "updated_on": "2017-04-20T11:38:05Z",
+   "user": {
+    "id": 4725,
+    "name": "Mark Houghton"
+   }
+  },
+  {
+   "created_on": "2017-06-17T02:34:34Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "category_id",
+     "new_value": "126",
+     "old_value": "2",
+     "property": "attr"
+    },
+    {
+     "name": "19",
+     "new_value": "OSD",
+     "old_value": null,
+     "property": "cf"
+    }
+   ],
+   "id": 93048,
+   "notes": "Hat is an interesting point about BlueStore; it will detect corruption but not manual edits...",
+   "private_notes": false,
+   "updated_on": "2017-06-17T02:34:34Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  },
+  {
+   "created_on": "2019-12-05T21:35:45Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "1",
+     "old_value": "12",
+     "property": "attr"
+    }
+   ],
+   "id": 153315,
+   "notes": null,
+   "private_notes": false,
+   "updated_on": "2019-12-05T21:35:45Z",
+   "user": {
+    "id": 3452,
+    "name": "Patrick Donnelly"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "Rebalancing can propagate corrupt copy of replicated object ",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2019-12-05T21:35:45Z"
+}

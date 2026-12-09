@@ -1,0 +1,392 @@
+{
+ "assigned_to": {
+  "id": 14556,
+  "name": "Suyash Dongre"
+ },
+ "attachments": [
+  {
+   "author": {
+    "id": 14556,
+    "name": "Suyash Dongre"
+   },
+   "content_type": "image/png",
+   "content_url": "https://tracker.ceph.com/attachments/download/6853/Screenshot%20from%202024-04-16%2022-45-19.png",
+   "created_on": "2024-04-16T17:15:38Z",
+   "description": "",
+   "filename": "Screenshot from 2024-04-16 22-45-19.png",
+   "filesize": 195322,
+   "id": 6853,
+   "thumbnail_url": "https://tracker.ceph.com/attachments/thumbnail/6853"
+  },
+  {
+   "author": {
+    "id": 14556,
+    "name": "Suyash Dongre"
+   },
+   "content_type": "image/png",
+   "content_url": "https://tracker.ceph.com/attachments/download/6856/Screenshot%20from%202024-04-17%2017-20-04.png",
+   "created_on": "2024-04-17T19:02:34Z",
+   "description": "",
+   "filename": "Screenshot from 2024-04-17 17-20-04.png",
+   "filesize": 112867,
+   "id": 6856,
+   "thumbnail_url": "https://tracker.ceph.com/attachments/thumbnail/6856"
+  }
+ ],
+ "author": {
+  "id": 864,
+  "name": "Dan van der Ster"
+ },
+ "category": {
+  "id": 111,
+  "name": "Administration/Usability"
+ },
+ "closed_on": null,
+ "created_on": "2023-08-25T17:43:32Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Community (dev)"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": "56971"
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "We came across a customer cluster who uses `ceph config set osd.* ...` thinking it would apply to *all* OSDs. \r\nIn fact this applies to zero osds, because there is no OSD named literally `osd.*`\r\nConfig set should better filter for WHO daemons that can exist, e.g. osd.<int>, mds.<string>\r\n\r\n<pre>\r\n# ceph config set osd.* osd_max_backfills 3\r\n# ceph config dump\r\nWHO        MASK  LEVEL     OPTION                                 VALUE       RO\r\n...\r\n# ceph config dump\r\nWHO        MASK  LEVEL     OPTION                                 VALUE       RO\r\n...\r\n  osd            advanced  osd_max_backfills                      10\r\n  osd            advanced  osd_recovery_sleep_hdd                 0.000000\r\n    osd.*        advanced  osd_max_backfills                      3\r\n  mds            basic     mds_cache_memory_limit                 2147483648\r\n</pre>\r\n\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "fixed_version": {
+  "id": 684,
+  "name": "v20.0.0"
+ },
+ "id": 62588,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2023-08-25T17:43:46Z",
+   "details": [
+    {
+     "name": "category_id",
+     "new_value": "111",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 245138,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2023-08-25T17:43:46Z",
+   "user": {
+    "id": 864,
+    "name": "Dan van der Ster"
+   }
+  },
+  {
+   "created_on": "2023-08-28T17:54:07Z",
+   "details": [],
+   "id": 245259,
+   "notes": "This is an ideal task for a beginner / hackathon.",
+   "private_notes": false,
+   "updated_on": "2023-08-28T17:54:07Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2023-08-28T18:08:14Z",
+   "details": [
+    {
+     "name": "tag_list",
+     "new_value": "low-hanging-fruit",
+     "old_value": "",
+     "property": "attr"
+    }
+   ],
+   "id": 245261,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2023-08-28T18:08:14Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2023-08-28T18:09:19Z",
+   "details": [],
+   "id": 245262,
+   "notes": "Thanks Radek! I'll bring it to the Grace Hopper Open Source Day!",
+   "private_notes": false,
+   "updated_on": "2023-08-28T18:09:19Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2023-08-28T18:42:52Z",
+   "details": [],
+   "id": 245270,
+   "notes": "h3. Steps to reproduce:\r\n\r\n1. Build a vstart cluster on the main branch\r\n2. Run a `config set` command on an osd with an invalid id, for example:\r\n<pre><code class=\"text\">\r\n$ ./bin/ceph config set osd.* osd_max_backfills 3\r\n*** DEVELOPER MODE: setting PATH, PYTHONPATH and LD_LIBRARY_PATH ***\r\n2023-08-28T18:32:38.928+0000 7f57f7391700 -1 WARNING: all dangerous and experimental features are enabled.\r\n\r\n2023-08-28T18:32:38.937+0000 7f57f7391700 -1 WARNING: all dangerous and experimental features are enabled.\r\n</code></pre>\r\n3. Run `./bin/ceph config dump`:\r\n<pre><code class=\"text\">\r\n$ ./bin/ceph config dump\r\n*** DEVELOPER MODE: setting PATH, PYTHONPATH and LD_LIBRARY_PATH ***\r\n2023-08-28T18:32:50.729+0000 7f301d4a4700 -1 WARNING: all dangerous and experimental features are enabled.\r\n\r\n2023-08-28T18:32:50.736+0000 7f301d4a4700 -1 WARNING: all dangerous and experimental features are enabled.\r\n\r\nWHO     MASK  LEVEL     OPTION                            VALUE        RO\r\n...\r\nosd.*         advanced  osd_max_backfills                 3              \r\nosd.0         basic     osd_mclock_max_capacity_iops_ssd  7983.955103    \r\nosd.1         basic     osd_mclock_max_capacity_iops_ssd  8466.901217    \r\nosd.2         basic     osd_mclock_max_capacity_iops_ssd  9146.109883    \r\n...\r\n</code></pre>\r\n\r\nh3. Actual results:\r\n\r\nNotice the entry for `osd.*`, which doesn't exist.\r\n\r\nWould be good to test if the same applies to other symbols, or even numbers of non-existent OSDs (i.e. osd.4)\r\n\r\nh3. Expected results:\r\n\r\nAn appropriate error message should come up when the user issues `ceph config set` to indicate that they used an invalid symbol or a non-existent osd id. Also, the invalid entry should not be added to the `ceph config dump` output.",
+   "private_notes": false,
+   "updated_on": "2023-08-28T18:42:52Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2023-08-28T18:45:29Z",
+   "details": [
+    {
+     "name": "2",
+     "new_value": "reef,quincy",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 245274,
+   "notes": "Verified that this also occurs on reef/quincy.",
+   "private_notes": false,
+   "updated_on": "2023-08-28T18:45:29Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2023-08-28T18:46:36Z",
+   "details": [],
+   "id": 245276,
+   "notes": "@Laura thanks!\r\n\r\nOne comment. We shouldn't prevent creating config options for daemons that do not exist -- e.g. we may want to set a config option before deploying a daemon, so that it gets the config its first time running.\r\n\r\nWhat we should do here IMHO is have a regex of acceptable daemon ids/names. ",
+   "private_notes": false,
+   "updated_on": "2023-08-28T18:46:36Z",
+   "user": {
+    "id": 864,
+    "name": "Dan van der Ster"
+   }
+  },
+  {
+   "created_on": "2023-08-28T18:57:51Z",
+   "details": [],
+   "id": 245278,
+   "notes": "Dan van der Ster wrote:\r\n> @Laura thanks!\r\n> \r\n> One comment. We shouldn't prevent creating config options for daemons that do not exist -- e.g. we may want to set a config option before deploying a daemon, so that it gets the config its first time running.\r\n> \r\n> What we should do here IMHO is have a regex of acceptable daemon ids/names.\r\n\r\nAh, got it. So setting a config option for osd.4 is fine if it doesn't exist yet, but setting a config for osd.$ is never acceptable, and shouldn't be added to `config dump`. In case 2 is the desired result also an error message?",
+   "private_notes": false,
+   "updated_on": "2023-08-28T18:57:51Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2024-04-16T17:22:37Z",
+   "details": [
+    {
+     "name": "6853",
+     "new_value": "Screenshot from 2024-04-16 22-45-19.png",
+     "old_value": null,
+     "property": "attachment"
+    }
+   ],
+   "id": 260182,
+   "notes": "<pre>\nWould be good to test if the same applies to other symbols, or even numbers of non-existent OSDs (i.e. osd.4)\n</pre>\n\nCan confirm, the config set command would work for non-existing osd(s) (osd.4) as well as for other symbols ($, #, ^)\n\nWould try to create a fix for this.\n\n<pre>\nsuyash@suyash-Vivo-Ubuntu:~/ceph/build$ sudo ./bin/ceph config dump\n*** DEVELOPER MODE: setting PATH, PYTHONPATH and LD_LIBRARY_PATH ***\n2024-04-16T22:45:04.989+0530 7b33c2d1c640 -1 WARNING: all dangerous and experimental features are enabled.\n2024-04-16T22:45:05.061+0530 7b33c2d1c640 -1 WARNING: all dangerous and experimental features are enabled.\nWHO     MASK  LEVEL     OPTION                            VALUE        RO\nglobal        advanced  osd_pool_default_min_size         1              \nglobal        advanced  osd_pool_default_size             3              \nmon           advanced  mon_allow_pool_delete             true           \nmon           advanced  mon_allow_pool_size_one           true           \nmon           advanced  mon_data_avail_crit               1              \nmon           advanced  mon_data_avail_warn               2              \nmon           advanced  mon_osd_reporter_subtree_level    osd            \nmgr           advanced  mgr/dashboard/x/ssl_server_port   41247        * \nmgr           advanced  mgr/prometheus/x/server_port      9283           \nmgr           advanced  mgr/restful/x/server_port         42247        * \nosd           advanced  osd_copyfrom_max_chunk            524288         \nosd           dev       osd_debug_misdirected_ops         true           \nosd           dev       osd_debug_op_order                true           \nosd           advanced  osd_scrub_load_threshold          2000.000000    \nosd.#         advanced  osd_max_backfills                 3              \nosd.$         advanced  osd_max_backfills                 3              \nosd.*         advanced  osd_max_backfills                 3              \nosd.0         basic     osd_mclock_max_capacity_iops_ssd  2151.954446    \nosd.1         basic     osd_mclock_max_capacity_iops_ssd  2099.170771    \nosd.2         basic     osd_mclock_max_capacity_iops_ssd  2169.316098    \nosd.4         advanced  osd_max_backfills                 3              \nosd.^         advanced  osd_max_backfills                 3              \nmds           dev       mds_debug_auth_pins               true           \nmds           dev       mds_debug_frag                    true           \nmds           dev       mds_debug_subtrees                true \n</pre>",
+   "private_notes": false,
+   "updated_by": {
+    "id": 14556,
+    "name": "Suyash Dongre"
+   },
+   "updated_on": "2024-04-16T17:23:29Z",
+   "user": {
+    "id": 14556,
+    "name": "Suyash Dongre"
+   }
+  },
+  {
+   "created_on": "2024-04-17T19:03:01Z",
+   "details": [
+    {
+     "name": "6856",
+     "new_value": "Screenshot from 2024-04-17 17-20-04.png",
+     "old_value": null,
+     "property": "attachment"
+    },
+    {
+     "name": "assigned_to_id",
+     "new_value": "14556",
+     "old_value": null,
+     "property": "attr"
+    },
+    {
+     "name": "21",
+     "new_value": "56971",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 260355,
+   "notes": "I created a pull request for this: https://github.com/ceph/ceph/pull/56971\n\nA warning message is now generated if user enters invalid daemon name \n\n\n!Screenshot%20from%202024-04-17%2017-20-04.png!\n",
+   "private_notes": false,
+   "updated_by": {
+    "id": 14556,
+    "name": "Suyash Dongre"
+   },
+   "updated_on": "2024-04-17T19:05:40Z",
+   "user": {
+    "id": 14556,
+    "name": "Suyash Dongre"
+   }
+  },
+  {
+   "created_on": "2025-02-19T12:11:59Z",
+   "details": [
+    {
+     "name": "2",
+     "new_value": "reef",
+     "old_value": "reef,quincy",
+     "property": "cf"
+    }
+   ],
+   "id": 287687,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2025-02-19T12:11:59Z",
+   "user": {
+    "id": 4673,
+    "name": "Konstantin Shalygin"
+   }
+  },
+  {
+   "created_on": "2025-02-19T12:14:13Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "13",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "fixed_version_id",
+     "new_value": "684",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 287698,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2025-02-19T12:14:13Z",
+   "user": {
+    "id": 4673,
+    "name": "Konstantin Shalygin"
+   }
+  },
+  {
+   "created_on": "2026-04-08T12:31:33Z",
+   "details": [
+    {
+     "name": "2",
+     "new_value": "",
+     "old_value": "reef",
+     "property": "cf"
+    }
+   ],
+   "id": 339748,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-04-08T12:31:33Z",
+   "user": {
+    "id": 4673,
+    "name": "Konstantin Shalygin"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 13,
+  "is_closed": false,
+  "name": "Fix Under Review"
+ },
+ "subject": "ceph config set allows WHO to be osd.*, which is misleading",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2026-04-08T12:31:33Z"
+}

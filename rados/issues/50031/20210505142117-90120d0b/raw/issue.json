@@ -1,0 +1,208 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 7305,
+  "name": "dovefi Z"
+ },
+ "closed_on": null,
+ "created_on": "2021-03-29T04:50:09Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "545",
+    "565",
+    "566",
+    "570",
+    "575",
+    "588",
+    "546",
+    "549",
+    "550",
+    "551",
+    "554",
+    "559",
+    "560",
+    "563",
+    "541",
+    "555",
+    "557",
+    "594",
+    "597",
+    "562",
+    "564",
+    "567",
+    "568",
+    "571",
+    "576",
+    "581",
+    "582",
+    "553",
+    "572",
+    "573",
+    "593",
+    "598",
+    "600",
+    "602",
+    "603",
+    "605",
+    "606",
+    "610",
+    "615",
+    "616",
+    "574",
+    "577",
+    "578",
+    "579",
+    "580",
+    "584",
+    "586",
+    "587",
+    "569",
+    "589",
+    "614",
+    "617",
+    "592",
+    "595",
+    "596",
+    "599",
+    "601",
+    "604",
+    "607",
+    "609",
+    "585",
+    "613",
+    "611",
+    "612",
+    "608"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "h2. problem\r\n\r\n1. function calc_op_budget return type is int\uff0cwhen indata.length() is out of int range, it will return a negative number. \r\n\r\n<pre>\r\nint Objecter::calc_op_budget(const bc::small_vector_base<OSDOp>& ops)\r\n{\r\n  int op_budget = 0;\r\n  for (auto i = ops.begin(); i != ops.end(); ++i) {\r\n    if (i->op.op & CEPH_OSD_OP_MODE_WR) {\r\n      op_budget += i->indata.length();\r\n    } else if (ceph_osd_op_mode_read(i->op.op)) {\r\n      if (ceph_osd_op_uses_extent(i->op.op)) {\r\n        if ((int64_t)i->op.extent.length > 0)\r\n          op_budget += (int64_t)i->op.extent.length;\r\n      } else if (ceph_osd_op_type_attr(i->op.op)) {\r\n        op_budget += i->op.xattr.name_len + i->op.xattr.value_len;\r\n      }\r\n    }\r\n  }\r\n  return op_budget;\r\n}\r\n\r\nvoid Objecter::_throttle_op(Op *op,\r\n\t\t\t    shunique_lock<ceph::shared_mutex>& sul,\r\n\t\t\t    int op_budget)\r\n{\r\n  ceph_assert(sul && sul.mutex() == &rwlock);\r\n  bool locked_for_write = sul.owns_lock();\r\n\r\n  if (!op_budget)\r\n    op_budget = calc_op_budget(op->ops);\r\n  if (!op_throttle_bytes.get_or_fail(op_budget)) { //couldn't take right now\r\n    sul.unlock();\r\n    op_throttle_bytes.get(op_budget);\r\n    if (locked_for_write)\r\n      sul.lock();\r\n    else\r\n      sul.lock_shared();\r\n  }\r\n  if (!op_throttle_ops.get_or_fail(1)) { //couldn't take right now\r\n    sul.unlock();\r\n    op_throttle_ops.get(1);\r\n    if (locked_for_write)\r\n      sul.lock();\r\n    else\r\n      sul.lock_shared();\r\n  }\r\n}\r\n</pre>\r\n\r\n2. and negative value will fail at assert\r\n<pre>\r\nbool Throttle::get_or_fail(int64_t c)\r\n{\r\n  if (0 == max) {\r\n    return true;\r\n  }\r\n\r\n  assert (c >= 0); // will fail\r\n  Mutex::Locker l(lock);\r\n  ...\r\n  ...\r\n}\r\n</pre>\r\n\r\nh2. How to reproduce\r\n\r\n1. rados set omap with a 3GB file\r\n<pre>\r\n$ rados -p default.rgw.log setomapval  init.log key < 3GB.zip\r\n</pre>",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "fixed_version": {
+  "id": 610,
+  "name": "v14.2.17"
+ },
+ "id": 50031,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2021-05-05T14:21:17Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "category_id",
+     "new_value": null,
+     "old_value": "41",
+     "property": "attr"
+    }
+   ],
+   "id": 194006,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2021-05-05T14:21:17Z",
+   "user": {
+    "id": 3,
+    "name": "Sage Weil"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "osdc _throttle_op function param type of op_budget int is too small",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2021-05-05T14:21:17Z"
+}

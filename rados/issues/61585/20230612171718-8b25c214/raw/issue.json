@@ -1,0 +1,174 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 1296,
+  "name": "Ilya Dryomov"
+ },
+ "category": {
+  "id": 113,
+  "name": "Correctness/Safety"
+ },
+ "closed_on": null,
+ "created_on": "2023-06-05T08:31:03Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "OSD"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "http://qa-proxy.ceph.com/teuthology/dis-2023-06-04_22:59:23-krbd-main-wip-exclusive-lock-snapc-default-smithi/7295992/teuthology.log\r\nhttp://qa-proxy.ceph.com/teuthology/dis-2023-06-04_22:59:23-krbd-main-wip-exclusive-lock-snapc-default-smithi/7295992/remote/smithi017/coredump/1685924286.30159.core.gz\r\n\r\n<pre>\r\n   -10> 2023-06-05T00:18:05.876+0000 7f6906255700 20 osd.5 op_wq(2) _process empty q, waiting\r\n    -9> 2023-06-05T00:18:05.876+0000 7f6917a78700 20 maybe_unpin 0x55b06c827000 #2:40000000::::head# touched\r\n    -8> 2023-06-05T00:18:05.876+0000 7f6917a78700 20 bluestore(/var/lib/ceph/osd/ceph-5) _kv_finalize_thread sleep\r\n    -7> 2023-06-05T00:18:05.884+0000 7f690a25d700 20 osd.5 op_wq(2) _process empty q, waiting\r\n    -6> 2023-06-05T00:18:05.920+0000 7f691b27f700 20 bluestore.MempoolThread(0x55b06bad1b60) _resize_shards cache_size: 2845415832 kv_alloc: 1207959552 kv_used: 1184 kv_onode_alloc: 234881024 kv_onode_used: 2809536 meta_alloc: 1140850688 meta_used: 1150534 data_alloc: 218103808 data_used: 0\r\n    -5> 2023-06-05T00:18:05.972+0000 7f691b27f700 20 bluestore.MempoolThread(0x55b06bad1b60) _resize_shards cache_size: 2845415832 kv_alloc: 1207959552 kv_used: 1184 kv_onode_alloc: 234881024 kv_onode_used: 2809536 meta_alloc: 1140850688 meta_used: 1150534 data_alloc: 218103808 data_used: 0\r\n    -4> 2023-06-05T00:18:06.020+0000 7f691b27f700 20 bluestore.MempoolThread(0x55b06bad1b60) _resize_shards cache_size: 2845415832 kv_alloc: 1207959552 kv_used: 1184 kv_onode_alloc: 234881024 kv_onode_used: 2809536 meta_alloc: 1140850688 meta_used: 1150534 data_alloc: 218103808 data_used: 0\r\n    -3> 2023-06-05T00:18:06.036+0000 7f6921bf5700 10 osd.5 25 tick\r\n    -2> 2023-06-05T00:18:06.036+0000 7f6921bf5700 10 osd.5 25 maybe_update_heartbeat_peers updating\r\n    -1> 2023-06-05T00:18:06.048+0000 7f6921bf5700 -1 *** Caught signal (Segmentation fault) **\r\n in thread 7f6921bf5700 thread_name:safe_timer\r\n\r\n ceph version 18.0.0-4275-g4d3e9642 (4d3e9642f733c6e311d35e619922bd92ca033fbd) reef (dev)\r\n 1: /lib/x86_64-linux-gnu/libpthread.so.0(+0x14420) [0x7f692da8f420]\r\n 2: (PG::put(char const*)+0x65) [0x55b06843ea15]\r\n 3: (std::vector<boost::intrusive_ptr<PG>, std::allocator<boost::intrusive_ptr<PG> > >::~vector()+0x39) [0x55b0683dd729]\r\n 4: (OSD::maybe_update_heartbeat_peers()+0xe12) [0x55b06838d5a2]\r\n 5: (OSD::tick()+0x616) [0x55b0683b3a86]\r\n 6: (Context::complete(int)+0xd) [0x55b0683c763d]\r\n 7: (CommonSafeTimer<std::mutex>::timer_thread()+0x12c) [0x55b068a2afbc]\r\n 8: (CommonSafeTimerThread<std::mutex>::entry()+0x11) [0x55b068a2c051]\r\n 9: /lib/x86_64-linux-gnu/libpthread.so.0(+0x8609) [0x7f692da83609]\r\n 10: clone()\r\n NOTE: a copy of the executable, or `objdump -rdS <executable>` is needed to interpret this.\r\n\r\n     0> 2023-06-05T00:18:06.072+0000 7f691b27f700 20 bluestore.MempoolThread(0x55b06bad1b60) _resize_shards cache_size: 2845415832 kv_alloc: 1207959552 kv_used: 1184 kv_onode_alloc: 234881024 kv_onode_used: 2809536 meta_alloc: 1140850688 meta_used: 1150534 data_alloc: 218103808 data_used: 0\r\n</pre>\r\n\r\nThis happened on vanilla main with a very recent kernel installed on the nodes but I don't think it's related.\r\n\r\nThe coredump binary collection sub-task is still broken, I'm going to file a separate ticket for that.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 61585,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2023-06-05T08:40:04Z",
+   "details": [],
+   "id": 240224,
+   "notes": "Ilya Dryomov wrote:\r\n> The coredump binary collection sub-task is still broken, I'm going to file a separate ticket for that.\r\n\r\nhttps://tracker.ceph.com/issues/61586",
+   "private_notes": false,
+   "updated_on": "2023-06-05T08:40:04Z",
+   "user": {
+    "id": 1296,
+    "name": "Ilya Dryomov"
+   }
+  },
+  {
+   "created_on": "2023-06-05T17:24:37Z",
+   "details": [],
+   "id": 240247,
+   "notes": "Does it happen on main or solely in the testing branch?",
+   "private_notes": false,
+   "updated_on": "2023-06-05T17:24:37Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2023-06-05T17:33:16Z",
+   "details": [],
+   "id": 240251,
+   "notes": "This was a vanilla main branch as far as Ceph bits are concerned (https://github.com/ceph/ceph/commit/4d3e9642f733c6e311d35e619922bd92ca033fbd), nothing else involved apart from 6.4-rc5 based kernel.  It happened just once so I don't have any further data to share.",
+   "private_notes": false,
+   "updated_on": "2023-06-05T17:33:16Z",
+   "user": {
+    "id": 1296,
+    "name": "Ilya Dryomov"
+   }
+  },
+  {
+   "created_on": "2023-06-12T17:17:18Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "11",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 240536,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2023-06-12T17:17:18Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 11,
+  "is_closed": false,
+  "name": "Need More Info"
+ },
+ "subject": "OSD segfault in PG::put()",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2023-06-12T17:17:18Z"
+}

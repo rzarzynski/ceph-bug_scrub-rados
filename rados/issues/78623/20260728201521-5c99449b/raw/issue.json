@@ -1,0 +1,170 @@
+{
+ "assigned_to": {
+  "id": 16022,
+  "name": "Aarti Dhikale"
+ },
+ "attachments": [],
+ "author": {
+  "id": 16022,
+  "name": "Aarti Dhikale"
+ },
+ "closed_on": null,
+ "created_on": "2026-07-23T18:54:38Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": "70502"
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": ""
+  }
+ ],
+ "description": "When EIO flag is enabled for a pool, the ceph pg # query commands errors out with \"JSONDecodeError(\"Expecting value\", s, err.value) from None\"\r\n\r\nSteps to reproduce:\r\n1. Create a pool with default config\r\n2. Run ceph pg <pgid> query\r\n3. ceph osd pool set testpool eio true\r\nset pool 2 eio to true\r\n4.  Run ceph pg <pgid> query\r\n\r\nActual results:\r\n\r\n<pre><code class=\"c\">\r\n[root@aartivm-0 ~]# ceph pg 2.1c query\r\nCouldn't parse JSON : Expecting value: line 1 column 1 (char 0)\r\nTraceback (most recent call last):\r\n  File \"/usr/bin/ceph\", line 1335, in <module>\r\n    retval = main()\r\n  File \"/usr/bin/ceph\", line 1255, in main\r\n    sigdict = parse_json_funcsigs(outbuf.decode('utf-8'), 'cli')\r\n  File \"/usr/lib/python3.9/site-packages/ceph_argparse.py\", line 1006, in parse_json_funcsigs\r\n    raise e\r\n  File \"/usr/lib/python3.9/site-packages/ceph_argparse.py\", line 1003, in parse_json_funcsigs\r\n    overall = json.loads(s)\r\n  File \"/usr/lib64/python3.9/json/init.py\", line 346, in loads\r\n    return _default_decoder.decode(s)\r\n  File \"/usr/lib64/python3.9/json/decoder.py\", line 337, in decode\r\n    obj, end = self.raw_decode(s, idx=_w(s, 0).end())\r\n  File \"/usr/lib64/python3.9/json/decoder.py\", line 355, in raw_decode\r\n    raise JSONDecodeError(\"Expecting value\", s, err.value) from None\r\njson.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)\r\n</code></pre>\r\n\r\n\r\nExpected results:\r\n\r\nceph pg 9.0 query\r\n<valid pg details>\r\n\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "fixed_version": {
+  "id": 705,
+  "name": "v22.0.0"
+ },
+ "id": 78623,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2026-07-23T19:14:55Z",
+   "details": [],
+   "id": 356666,
+   "notes": "https://github.com/ceph/ceph/pull/70502",
+   "private_notes": false,
+   "updated_on": "2026-07-23T19:14:55Z",
+   "user": {
+    "id": 16022,
+    "name": "Aarti Dhikale"
+   }
+  },
+  {
+   "created_on": "2026-07-24T22:10:49Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "13",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "21",
+     "new_value": "70502",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 356857,
+   "notes": "Needs reviewers.",
+   "private_notes": false,
+   "updated_on": "2026-07-24T22:10:49Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-07-28T20:15:21Z",
+   "details": [],
+   "id": 357824,
+   "notes": "waiting for core review",
+   "private_notes": false,
+   "updated_on": "2026-07-28T20:15:21Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 13,
+  "is_closed": false,
+  "name": "Fix Under Review"
+ },
+ "subject": "ceph pg query returns JSONDecodeError when EIO flag is set",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2026-07-28T20:15:21Z"
+}

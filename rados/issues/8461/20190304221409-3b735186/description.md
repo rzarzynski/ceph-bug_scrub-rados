@@ -1,0 +1,1 @@
+For geographically disperse monitors, or when monitors are asymmetrical in performance characteristics, it may be beneficial to be able to weight monitors such that some clients prefer monitors that can handle more load or are closer in proximity.

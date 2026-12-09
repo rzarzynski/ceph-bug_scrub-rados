@@ -1,0 +1,1 @@
+It will be nice to have ability to add arbitrary comments to any option stored. In Ceph.conf it is possible. I see it just as additional string field to every option. Don't forget to add it to MGR dashboard.

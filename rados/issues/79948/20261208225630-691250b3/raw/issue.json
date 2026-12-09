@@ -1,0 +1,1230 @@
+{
+ "assigned_to": {
+  "id": 13065,
+  "name": "Laura Flores"
+ },
+ "attachments": [],
+ "author": {
+  "id": 13065,
+  "name": "Laura Flores"
+ },
+ "closed_on": null,
+ "created_on": "2026-08-26T19:08:33Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": "tentacle, umbrella"
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": "scrubbed-2026-12-03"
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": ""
+  }
+ ],
+ "description": "/a/lflores-2026-08-22_04:40:49-rados-wip-lflores-testing-3-2026-08-21-2201-distro-default-smithi/504576\r\n<pre>\r\n2026-08-22T08:06:13.591 INFO:journalctl@ceph.mon.a.smithi053.stdout:Aug 22 08:06:13 smithi053 ceph-mon[32161]: purged_snaps scrub ok\r\n2026-08-22T08:06:13.591 INFO:journalctl@ceph.mon.a.smithi053.stdout:Aug 22 08:06:13 smithi053 ceph-mon[32161]: from='client.? 172.21.15.53:0/4215532353' entity='client.admin' cmd={\"prefix\": \"osd set\", \"key\": \"nodeep-scrub\"} : dispatch\r\n2026-08-22T08:06:13.591 INFO:journalctl@ceph.mon.a.smithi053.stdout:Aug 22 08:06:13 smithi053 ceph-mon[32161]: from='client.? 172.21.15.53:0/3749925738' entity='client.admin' cmd={\"prefix\": \"osd ls\"} : dispatch\r\n2026-08-22T08:06:13.600 DEBUG:teuthology.orchestra.run.smithi125:> set -ex\r\n2026-08-22T08:06:13.600 DEBUG:teuthology.orchestra.run.smithi125:> dd if=/etc/ceph/ceph.keyring of=/dev/stdout\r\n2026-08-22T08:06:13.657 INFO:tasks.workunit:current keyring file:\r\n[client.admin]\r\n        key = AgC3Volqs4prAiAAPKAoUYN9x/D/XgMEYap+6HtWQQSsxH785h6Yg5gh4A8=\r\n\r\n2026-08-22T08:06:13.658 DEBUG:teuthology.orchestra.run.smithi125:> sudo ceph-authtool /etc/ceph/ceph.keyring --import-keyring /etc/ceph/ceph.client.2.keyring\r\n2026-08-22T08:06:13.658 INFO:journalctl@ceph.osd.11.smithi125.stdout:Aug 22 08:06:13 smithi125 ceph-40b358fa-9dff-11f1-8a42-d404e6e7d460-osd-11[55509]: 2026-08-22T08:06:13.416+0000 7f1be377b6c0 -1 received  signal: Hangup from /run/podman-init -- /usr/bin/ceph-osd -n osd.11 -f --setuser ceph --setgroup ceph --default-log-to-file=false --default-log-to-journald=true --default-log-to-stderr=false --osd-objectstore=bluestore  (PID: 1) UID: 0\r\n2026-08-22T08:06:13.659 INFO:journalctl@ceph.mon.c.smithi125.stdout:Aug 22 08:06:13 smithi125 ceph-mon[34499]: pgmap v300: 11 pgs: 1 peering, 10 active+clean; 367 KiB data, 276 MiB used, 894 GiB / 894 GiB avail\r\n2026-08-22T08:06:13.659 INFO:journalctl@ceph.mon.c.smithi125.stdout:Aug 22 08:06:13 smithi125 ceph-mon[34499]: purged_snaps scrub starts\r\n2026-08-22T08:06:13.659 INFO:journalctl@ceph.mon.c.smithi125.stdout:Aug 22 08:06:13 smithi125 ceph-mon[34499]: purged_snaps scrub ok\r\n2026-08-22T08:06:13.659 INFO:journalctl@ceph.mon.c.smithi125.stdout:Aug 22 08:06:13 smithi125 ceph-mon[34499]: from='client.? 172.21.15.53:0/4215532353' entity='client.admin' cmd={\"prefix\": \"osd set\", \"key\": \"nodeep-scrub\"} : dispatch \r\n2026-08-22T08:06:13.659 INFO:journalctl@ceph.mon.c.smithi125.stdout:Aug 22 08:06:13 smithi125 ceph-mon[34499]: from='client.? 172.21.15.53:0/3749925738' entity='client.admin' cmd={\"prefix\": \"osd ls\"} : dispatch\r\n2026-08-22T08:06:13.681 DEBUG:teuthology.orchestra.run.smithi125:> sudo podman kill -s 1 ceph-40b358fa-9dff-11f1-8a42-d404e6e7d460-osd-10\r\n2026-08-22T08:06:13.699 INFO:teuthology.orchestra.run.smithi125.stderr:error reading file /etc/ceph/ceph.keyring\r\n2026-08-22T08:06:13.701 DEBUG:teuthology.orchestra.run:got remote process result: 1\r\n2026-08-22T08:06:13.702 INFO:tasks.workunit:Stopping ['cls/test_cls_rbd.sh'] on client.2...\r\n2026-08-22T08:06:13.702 DEBUG:teuthology.orchestra.run.smithi125:> sudo rm -rf -- /home/ubuntu/cephtest/workunits.list.client.2 /home/ubuntu/cephtest/clone.client.2\r\n2026-08-22T08:06:13.746 INFO:teuthology.orchestra.run.smithi125.stdout:ceph-40b358fa-9dff-11f1-8a42-d404e6e7d460-osd-10\r\n2026-08-22T08:06:13.791 INFO:teuthology.orchestra.run.smithi057.stderr:Inferring config /var/lib/ceph/40b358fa-9dff-11f1-8a42-d404e6e7d460/mon.b/config\r\n2026-08-22T08:06:13.831 INFO:journalctl@ceph.osd.7.smithi057.stdout:Aug 22 08:06:13 smithi057 ceph-40b358fa-9dff-11f1-8a42-d404e6e7d460-osd-7[55338]: 2026-08-22T08:06:13.577+0000 7feda75666c0 -1 received  signal: Hangup from /run/podman-init -- /usr/bin/ceph-osd -n osd.7 -f --setuser ceph --setgroup ceph --default-log-to-file=false --default-log-to-journald=true --default-log-to-stderr=false --osd-objectstore=bluestore  (PID: 1) UID: 0\r\n2026-08-22T08:06:13.849 DEBUG:teuthology.orchestra.run.smithi053:> sudo podman kill -s 1 ceph-40b358fa-9dff-11f1-8a42-d404e6e7d460-osd-3\r\n2026-08-22T08:06:13.935 INFO:teuthology.orchestra.run.smithi053.stdout:ceph-40b358fa-9dff-11f1-8a42-d404e6e7d460-osd-3\r\n2026-08-22T08:06:14.020 INFO:journalctl@ceph.osd.10.smithi125.stdout:Aug 22 08:06:13 smithi125 ceph-40b358fa-9dff-11f1-8a42-d404e6e7d460-osd-10[49588]: 2026-08-22T08:06:13.745+0000 7f092208c6c0 -1 received  signal: Hangup from /run/podman-init -- /usr/bin/ceph-osd -n osd.10 -f --setuser ceph --setgroup ceph --default-log-to-file=false --default-log-to-journald=true --default-log-to-stderr=false --osd-objectstore=bluestore  (PID: 1) UID: 0\r\n2026-08-22T08:06:14.022 ERROR:teuthology.run_tasks:Saw exception from tasks.\r\nTraceback (most recent call last):\r\n</pre>",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 79948,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2026-08-26T19:08:56Z",
+   "details": [],
+   "id": 362890,
+   "notes": "@pdonnell is this related to the cephx changes? If so, can you help triage?",
+   "private_notes": false,
+   "updated_on": "2026-08-26T19:08:56Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-09-01T19:41:37Z",
+   "details": [],
+   "id": 367998,
+   "notes": "Possible that this will be resolved if main and umbrella receive the cephx changes.",
+   "private_notes": false,
+   "updated_on": "2026-09-01T19:41:37Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-09-02T07:58:36Z",
+   "details": [],
+   "id": 368064,
+   "notes": "/a/yuriw-2026-09-01_15:07:31-rados-wip-yuri2-testing-20260901.132824-main-distro-default-trial/528507",
+   "private_notes": false,
+   "updated_on": "2026-09-02T07:58:36Z",
+   "user": {
+    "id": 13516,
+    "name": "Nitzan Mordechai"
+   }
+  },
+  {
+   "created_on": "2026-09-02T08:49:23Z",
+   "details": [
+    {
+     "name": "2",
+     "new_value": "tentacle",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 368096,
+   "notes": "/a/yuriw-2026-08-31_17:58:51-rados-wip-yuri9-testing-20260831.150649-tentacle-distro-default-trial/525848",
+   "private_notes": false,
+   "updated_on": "2026-09-02T08:49:23Z",
+   "user": {
+    "id": 13516,
+    "name": "Nitzan Mordechai"
+   }
+  },
+  {
+   "created_on": "2026-09-02T12:12:54Z",
+   "details": [],
+   "id": 368127,
+   "notes": "/a/skanta-2026-08-25_00:08:14-rados-wip-bharath11-testing-20260824.222329-main-distro-default-trial/510754",
+   "private_notes": false,
+   "updated_on": "2026-09-02T12:12:54Z",
+   "user": {
+    "id": 14872,
+    "name": "Jonathan Bailey"
+   }
+  },
+  {
+   "created_on": "2026-09-04T17:10:04Z",
+   "details": [],
+   "id": 368614,
+   "notes": "Another reproduction, different suite/pool (not rados/thrash-old-clients, not smithi) -- same exact symptom, so this doesn't look host- or suite-specific:\n\nSuite: upgrade-clients:client-upgrade-reef-squid (suite-branch reef, suite_sha1 0f9a110bf1d461934e3bc579503a9de9d91d9b0e), ceph sha1 a742f50616ebd97690665a0777e72e004223e119 (squid-release), machine_type trial.\n\nFirst occurrence: job 538265 on trial013:\nhttps://qa-proxy.ceph.com/teuthology/yuriw-2026-09-04_14:38:08-upgrade-clients:client-upgrade-reef-squid-squid-release-distro-default-trial/538265/teuthology.log\n\"error reading file /etc/ceph/ceph.keyring\" from:\nsudo adjust-ulimits ceph-coverage ... ceph-authtool /etc/ceph/ceph.keyring --name=mgr.x --cap mon 'allow profile mgr' --cap osd 'allow *' --cap mds 'allow *'\n\nRerun on a different host (trial004), job 538495, same run rescheduled -- failed identically:\nhttps://qa-proxy.ceph.com/teuthology/yuriw-2026-09-04_14:57:03-upgrade-clients:client-upgrade-reef-squid-squid-release-distro-default-trial/538495/teuthology.log\n\nIn both of our jobs, right before the failing authtool call, tasks.ceph does the usual `dd if=/etc/ceph/ceph.keyring of=/dev/stdout` -> `sudo dd of=/etc/ceph/ceph.keyring` self-copy on the same node (single-node cluster: mon.a/b/c+osd.0-2+client.0+mgr.x all on one host), followed by `sudo tee -a /etc/ceph/ceph.keyring` appending collected node keys, then the read fails. Reproducing on 2 different physical hosts across 2 separate scheduling attempts rules out a one-off hardware flake for us; looks like the same race in the keyring push/collect path in qa/tasks/ceph.py that's hitting rados/thrash-old-clients here.",
+   "private_notes": false,
+   "updated_on": "2026-09-04T17:10:04Z",
+   "user": {
+    "id": 1332,
+    "name": "Yuri Weinstein"
+   }
+  },
+  {
+   "created_on": "2026-09-07T08:19:30Z",
+   "details": [],
+   "id": 368720,
+   "notes": "/a/skanta-2026-09-06_23:02:16-rados-wip-bharath14-testing-20260906.123257-main-distro-default-trial/541466",
+   "private_notes": false,
+   "updated_on": "2026-09-07T08:19:30Z",
+   "user": {
+    "id": 13516,
+    "name": "Nitzan Mordechai"
+   }
+  },
+  {
+   "created_on": "2026-09-08T12:56:52Z",
+   "details": [],
+   "id": 368955,
+   "notes": "/a/skanta-2026-09-03_10:37:47-rados-wip-bharath10-testing-20260903.050751-main-distro-default-trial/534823",
+   "private_notes": false,
+   "updated_on": "2026-09-08T12:56:52Z",
+   "user": {
+    "id": 12136,
+    "name": "Aishwarya Mathuria"
+   }
+  },
+  {
+   "created_on": "2026-09-09T13:30:19Z",
+   "details": [],
+   "id": 369104,
+   "notes": "/a/skanta-2026-09-07_08:16:29-rados-wip-bharath12-testing-20260907.061609-main-distro-default-trial/542071",
+   "private_notes": false,
+   "updated_on": "2026-09-09T13:30:19Z",
+   "user": {
+    "id": 10181,
+    "name": "Sridhar Seshasayee"
+   }
+  },
+  {
+   "created_on": "2026-09-10T16:20:00Z",
+   "details": [],
+   "id": 369320,
+   "notes": "/a/skanta-2026-09-04_22:54:57-rados-wip-bharath15-testing-20260904.011655-umbrella-distro-default-trial/538935\r\n",
+   "private_notes": false,
+   "updated_on": "2026-09-10T16:20:00Z",
+   "user": {
+    "id": 14644,
+    "name": "Connor Fawcett"
+   }
+  },
+  {
+   "created_on": "2026-09-15T06:32:33Z",
+   "details": [],
+   "id": 369919,
+   "notes": "/a/skanta-2026-09-12_14:24:38-rados-wip-bharath12-testing-20260911.231931-main-distro-default-trial/553966",
+   "private_notes": false,
+   "updated_on": "2026-09-15T06:32:33Z",
+   "user": {
+    "id": 13516,
+    "name": "Nitzan Mordechai"
+   }
+  },
+  {
+   "created_on": "2026-09-15T19:30:56Z",
+   "details": [],
+   "id": 370048,
+   "notes": "rados bug scrub ping @pdonnell ",
+   "private_notes": false,
+   "updated_on": "2026-09-15T19:30:56Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2026-09-15T20:08:11Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": null,
+     "old_value": "3452",
+     "property": "attr"
+    }
+   ],
+   "id": 370070,
+   "notes": "I probably won't have time to look at this in the near future. The thrash-old-client suite was particularly troublesome because the way we communicate the desired auth ID (i.e. client.0) to the workunit is completely broken. I made some attempts at fixing it but there is more to do clearly. Most of the workunits we run just ran with client.admin which quietly \"just worked\" but is completely wrong.\r\n\r\nOn a new cluster client.admin is aes256k which older releases (e.g. v19.2.3) won't understand. So I had workunit.py provision an aes key for client.0 but the workunit code ignores it. That is what needs fixed. Note that this is all incredibly brittle with a seemingly innocuous change to fix it will break e.g. rbd. Tread carefully. It probably needs a systematic and comprehensive approach to resolve this starting in the src/common.\r\n\r\nFinal note: the answer to this problem cannot be \"well just make client.admin aes\". ",
+   "private_notes": false,
+   "updated_on": "2026-09-15T20:08:11Z",
+   "user": {
+    "id": 3452,
+    "name": "Patrick Donnelly"
+   }
+  },
+  {
+   "created_on": "2026-09-15T20:11:24Z",
+   "details": [],
+   "id": 370071,
+   "notes": "Patrick Donnelly wrote in #note-13:\r\n> I probably won't have time to look at this in the near future. The thrash-old-client suite was particularly troublesome because the way we communicate the desired auth ID (i.e. client.0) to the workunit is completely broken. I made some attempts at fixing it but there is more to do clearly. Most of the workunits we run just ran with client.admin which quietly \"just worked\" but is completely wrong.\r\n> \r\n> On a new cluster client.admin is aes256k which older releases (e.g. v19.2.3) won't understand. So I had workunit.py provision an aes key for client.0 but the workunit code ignores it. That is what needs fixed. Note that this is all incredibly brittle with a seemingly innocuous change to fix it will break e.g. rbd. Tread carefully. It probably needs a systematic and comprehensive approach to resolve this starting in the src/common.\r\n> \r\n> Final note: the answer to this problem cannot be \"well just make client.admin aes\".\r\n\r\nAlso: this was the motivation for: #78881",
+   "private_notes": false,
+   "updated_on": "2026-09-15T20:11:24Z",
+   "user": {
+    "id": 3452,
+    "name": "Patrick Donnelly"
+   }
+  },
+  {
+   "created_on": "2026-09-15T20:12:04Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "78881",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 370073,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-09-15T20:12:04Z",
+   "user": {
+    "id": 3452,
+    "name": "Patrick Donnelly"
+   }
+  },
+  {
+   "created_on": "2026-09-17T08:42:58Z",
+   "details": [],
+   "id": 370372,
+   "notes": "/a/skanta-2026-08-25_11:49:18-rados-wip-bharath3-testing-20260824.233415-main-distro-default-trial/513116",
+   "private_notes": false,
+   "updated_on": "2026-09-17T08:42:58Z",
+   "user": {
+    "id": 13516,
+    "name": "Nitzan Mordechai"
+   }
+  },
+  {
+   "created_on": "2026-09-17T13:16:30Z",
+   "details": [],
+   "id": 370430,
+   "notes": "/a/skanta-2026-09-16_04:01:33-rados-wip-bharath19-testing-20260915.234926-main-distro-default-trial/558581",
+   "private_notes": false,
+   "updated_on": "2026-09-17T13:16:30Z",
+   "user": {
+    "id": 15786,
+    "name": "Matty Williams"
+   }
+  },
+  {
+   "created_on": "2026-09-17T22:14:24Z",
+   "details": [],
+   "id": 370521,
+   "notes": "/a/skanta-2026-08-22_23:37:38-rados-wip-bharath8-testing-20260822.101926-tentacle-distro-default-trial/506477",
+   "private_notes": false,
+   "updated_on": "2026-09-17T22:14:24Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-09-19T06:57:30Z",
+   "details": [],
+   "id": 370795,
+   "notes": "/a/skanta-2026-09-18_01:01:10-rados-wip-bharath20-testing-20260917.152243-tentacle-distro-default-trial/565439",
+   "private_notes": false,
+   "updated_on": "2026-09-19T06:57:30Z",
+   "user": {
+    "id": 10181,
+    "name": "Sridhar Seshasayee"
+   }
+  },
+  {
+   "created_on": "2026-09-21T13:48:28Z",
+   "details": [],
+   "id": 371014,
+   "notes": "/a/skanta-2026-09-09_16:03:40-rados-wip-bharath14-testing-20260909.090422-main-distro-default-trial/546307",
+   "private_notes": false,
+   "updated_on": "2026-09-21T13:48:28Z",
+   "user": {
+    "id": 10181,
+    "name": "Sridhar Seshasayee"
+   }
+  },
+  {
+   "created_on": "2026-09-21T18:01:16Z",
+   "details": [],
+   "id": 371056,
+   "notes": "/a/jenkins-build-2026-09-17_06:05:09-rados-main-distro-default-trial/563275",
+   "private_notes": false,
+   "updated_on": "2026-09-21T18:01:16Z",
+   "user": {
+    "id": 12136,
+    "name": "Aishwarya Mathuria"
+   }
+  },
+  {
+   "created_on": "2026-09-22T08:30:46Z",
+   "details": [],
+   "id": 371124,
+   "notes": "/a/skanta-2026-09-19_16:29:13-rados-wip-bharath17-testing-20260919.063401-main-distro-default-trial/569756",
+   "private_notes": false,
+   "updated_on": "2026-09-22T08:30:46Z",
+   "user": {
+    "id": 13516,
+    "name": "Nitzan Mordechai"
+   }
+  },
+  {
+   "created_on": "2026-09-22T14:37:34Z",
+   "details": [],
+   "id": 371261,
+   "notes": "/a/skanta-2026-09-11_21:46:15-rados-wip-bharath10-testing-20260910.230227-main-distro-default-trial/552947\r\n",
+   "private_notes": false,
+   "updated_on": "2026-09-22T14:37:34Z",
+   "user": {
+    "id": 14644,
+    "name": "Connor Fawcett"
+   }
+  },
+  {
+   "created_on": "2026-09-23T11:34:23Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": "10217",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 371436,
+   "notes": "From watcher: @ksirivad this is happening pretty frequently - would you have a chance to take a look at it? ",
+   "private_notes": false,
+   "updated_on": "2026-09-23T11:34:23Z",
+   "user": {
+    "id": 12136,
+    "name": "Aishwarya Mathuria"
+   }
+  },
+  {
+   "created_on": "2026-09-23T19:53:51Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "79943",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 371641,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-09-23T19:53:51Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-09-23T19:55:57Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": "13065",
+     "old_value": "10217",
+     "property": "attr"
+    }
+   ],
+   "id": 371642,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-09-23T19:55:57Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-09-24T07:14:45Z",
+   "details": [],
+   "id": 371842,
+   "notes": "/a/skanta-2026-09-23_00:46:01-rados-wip-bharath19-testing-20260922.090258-tentacle-distro-default-trial/575910",
+   "private_notes": false,
+   "updated_on": "2026-09-24T07:14:45Z",
+   "user": {
+    "id": 13516,
+    "name": "Nitzan Mordechai"
+   }
+  },
+  {
+   "created_on": "2026-09-27T05:41:58Z",
+   "details": [],
+   "id": 372207,
+   "notes": "/a/skanta-2026-09-18_02:38:43-rados-wip-bharath24-testing-20260918.001059-main-distro-default-trial/566136",
+   "private_notes": false,
+   "updated_on": "2026-09-27T05:41:58Z",
+   "user": {
+    "id": 13516,
+    "name": "Nitzan Mordechai"
+   }
+  },
+  {
+   "created_on": "2026-09-28T13:18:00Z",
+   "details": [],
+   "id": 372397,
+   "notes": "/a/skanta-2026-09-20_02:51:43-rados-wip-bharath22-testing-20260920.002814-main-distro-default-trial/570334\r\n",
+   "private_notes": false,
+   "updated_on": "2026-09-28T13:18:00Z",
+   "user": {
+    "id": 14644,
+    "name": "Connor Fawcett"
+   }
+  },
+  {
+   "created_on": "2026-09-29T21:16:07Z",
+   "details": [],
+   "id": 373023,
+   "notes": "/a/skanta-2026-09-29_12:20:32-rados-wip-bharath15-testing-20260929.043152-main-distro-default-trial/591040",
+   "private_notes": false,
+   "updated_on": "2026-09-29T21:16:07Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-09-30T16:10:47Z",
+   "details": [],
+   "id": 373336,
+   "notes": "/a/skanta-2026-09-24_04:14:51-rados-wip-bharath20-testing-20260924.011348-main-distro-default-trial/577856",
+   "private_notes": false,
+   "updated_on": "2026-09-30T16:10:47Z",
+   "user": {
+    "id": 14634,
+    "name": "Lee Sanders"
+   }
+  },
+  {
+   "created_on": "2026-09-30T19:40:48Z",
+   "details": [],
+   "id": 373391,
+   "notes": "Bump up (still looking into this one)",
+   "private_notes": false,
+   "updated_on": "2026-09-30T19:40:48Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-10-05T20:57:29Z",
+   "details": [],
+   "id": 374185,
+   "notes": "/a/lflores-2026-09-30_18:40:46-rados-wip-lflores-testing-4-2026-09-29-1635-tentacle-distro-default-gibba/597074",
+   "private_notes": false,
+   "updated_on": "2026-10-05T20:57:29Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-10-06T13:43:19Z",
+   "details": [],
+   "id": 374364,
+   "notes": "/a/skanta-2026-09-24_03:23:39-rados-wip-bharath10-testing-20260924.010810-main-distro-default-trial/577539",
+   "private_notes": false,
+   "updated_on": "2026-10-06T13:43:19Z",
+   "user": {
+    "id": 14872,
+    "name": "Jonathan Bailey"
+   }
+  },
+  {
+   "created_on": "2026-10-06T19:20:42Z",
+   "details": [],
+   "id": 374417,
+   "notes": "Bump up (still in progress)",
+   "private_notes": false,
+   "updated_on": "2026-10-06T19:20:42Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-10-07T10:15:18Z",
+   "details": [],
+   "id": 374560,
+   "notes": "/a/skanta-2026-10-03_22:27:10-rados-wip-bharath5-testing-20261003.131043-main-distro-default-trial/605404",
+   "private_notes": false,
+   "updated_on": "2026-10-07T10:15:18Z",
+   "user": {
+    "id": 14635,
+    "name": "Adam Lyon-Jones"
+   }
+  },
+  {
+   "created_on": "2026-10-07T14:43:35Z",
+   "details": [],
+   "id": 374588,
+   "notes": "/a/skanta-2026-09-30_14:52:16-rados-wip-bharath17-testing-20260930.123254-main-distro-default-trial/596378",
+   "private_notes": false,
+   "updated_on": "2026-10-07T14:43:35Z",
+   "user": {
+    "id": 15114,
+    "name": "Jaya Prakash"
+   }
+  },
+  {
+   "created_on": "2026-10-11T07:13:08Z",
+   "details": [],
+   "id": 375220,
+   "notes": "/a/skanta-2026-10-04_04:00:51-rados-wip-bharath22-testing-20261004.002656-tentacle-distro-default-trial/605848",
+   "private_notes": false,
+   "updated_on": "2026-10-11T07:13:08Z",
+   "user": {
+    "id": 13516,
+    "name": "Nitzan Mordechai"
+   }
+  },
+  {
+   "created_on": "2026-10-11T08:53:53Z",
+   "details": [
+    {
+     "name": "2",
+     "new_value": "tentacle, umbrella",
+     "old_value": "tentacle",
+     "property": "cf"
+    }
+   ],
+   "id": 375247,
+   "notes": "/a/skanta-2026-10-02_06:39:18-rados-wip-bharath3-testing-20261001.121332-umbrella-distro-default-trial/600807",
+   "private_notes": false,
+   "updated_on": "2026-10-11T08:53:53Z",
+   "user": {
+    "id": 13516,
+    "name": "Nitzan Mordechai"
+   }
+  },
+  {
+   "created_on": "2026-10-12T08:45:18Z",
+   "details": [],
+   "id": 375325,
+   "notes": "/a/skanta-2026-10-03_10:12:06-rados-wip-bharath19-testing-20261002.123021-main-distro-default-trial/604390",
+   "private_notes": false,
+   "updated_on": "2026-10-12T08:45:18Z",
+   "user": {
+    "id": 14634,
+    "name": "Lee Sanders"
+   }
+  },
+  {
+   "created_on": "2026-10-12T08:50:24Z",
+   "details": [],
+   "id": 375335,
+   "notes": "/a/skanta-2026-10-03_03:26:16-rados-wip-bharath19-testing-20261002.123021-main-distro-default-trial/603566",
+   "private_notes": false,
+   "updated_on": "2026-10-12T08:50:24Z",
+   "user": {
+    "id": 14634,
+    "name": "Lee Sanders"
+   }
+  },
+  {
+   "created_on": "2026-10-12T10:46:29Z",
+   "details": [],
+   "id": 375371,
+   "notes": "/a/jayaprakash-2026-10-08_14:59:53-rados-wip-bs-reshuffle-nlc-08-10-2026-distro-default-trial/\n2 jobs: ['619969', '619972']",
+   "private_notes": false,
+   "updated_on": "2026-10-12T10:46:29Z",
+   "user": {
+    "id": 15114,
+    "name": "Jaya Prakash"
+   }
+  },
+  {
+   "created_on": "2026-10-13T08:17:51Z",
+   "details": [],
+   "id": 375651,
+   "notes": "/a/skanta-2026-10-11_21:56:20-rados-wip-bharath30-testing-20261011.144835-umbrella-distro-default-trial/626210",
+   "private_notes": false,
+   "updated_on": "2026-10-13T08:17:51Z",
+   "user": {
+    "id": 10181,
+    "name": "Sridhar Seshasayee"
+   }
+  },
+  {
+   "created_on": "2026-10-13T12:40:03Z",
+   "details": [],
+   "id": 375749,
+   "notes": "/a/skanta-2026-09-30_04:36:41-rados-wip-bharath14-testing-20260930.003013-main-distro-default-trial/593801",
+   "private_notes": false,
+   "updated_on": "2026-10-13T12:40:03Z",
+   "user": {
+    "id": 15786,
+    "name": "Matty Williams"
+   }
+  },
+  {
+   "created_on": "2026-10-13T13:20:57Z",
+   "details": [],
+   "id": 375778,
+   "notes": "/a/lflores-2026-10-12_22:55:25-rados-wip-lflores-testing-3-2026-10-12-1144-umbrella-distro-default-smithi/630962",
+   "private_notes": false,
+   "updated_on": "2026-10-13T13:20:57Z",
+   "user": {
+    "id": 10181,
+    "name": "Sridhar Seshasayee"
+   }
+  },
+  {
+   "created_on": "2026-10-14T05:29:53Z",
+   "details": [],
+   "id": 375887,
+   "notes": "/a/skanta-2026-10-06_23:12:02-rados-wip-bharath31-testing-20261006.075505-main-distro-default-trial/\r\n['612772', '612522']",
+   "private_notes": false,
+   "updated_on": "2026-10-14T05:29:53Z",
+   "user": {
+    "id": 12136,
+    "name": "Aishwarya Mathuria"
+   }
+  },
+  {
+   "created_on": "2026-10-14T11:36:53Z",
+   "details": [],
+   "id": 375962,
+   "notes": "/a/lflores-2026-10-13_21:35:20-rados-wip-lflores-testing-5-2026-10-12-1143-distro-default-gibba/634609",
+   "private_notes": false,
+   "updated_on": "2026-10-14T11:36:53Z",
+   "user": {
+    "id": 10181,
+    "name": "Sridhar Seshasayee"
+   }
+  },
+  {
+   "created_on": "2026-10-14T19:26:05Z",
+   "details": [],
+   "id": 376085,
+   "notes": "Bump up",
+   "private_notes": false,
+   "updated_on": "2026-10-14T19:26:05Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-10-15T01:31:34Z",
+   "details": [],
+   "id": 376140,
+   "notes": "/a/skanta-2026-09-30_21:49:09-rados-wip-bharath8-testing-20260930.133801-main-distro-default-trial/597580\r\n",
+   "private_notes": false,
+   "updated_on": "2026-10-15T01:31:34Z",
+   "user": {
+    "id": 14644,
+    "name": "Connor Fawcett"
+   }
+  },
+  {
+   "created_on": "2026-10-16T23:51:20Z",
+   "details": [],
+   "id": 376461,
+   "notes": "Seen again in tentacle v20.2.5 QE validation (reef -> tentacle client upgrade, centos 9.stream).\n\nRun: https://pulpito.ceph.com/yuriw-2026-10-16_22:24:01-upgrade-clients:client-upgrade-reef-tentacle-tentacle-release-distro-default-trial/\nJob: 648055 (upgrade-clients:client-upgrade-reef-tentacle/tentacle-client-x/rbd/{0-cluster/{openstack start} 1-install/tentacle-client-x 2-workload/rbd_notification_tests supported/centos_latest})\nCeph: tentacle-release 9465ad89a4e4139d1c43a86ab98eafb1a4d67554 (20.2.4-626.g9465ad89); reef 18.2.8 (0f9a110b) installed on both nodes\n\nfailure_reason: Command failed on trial028 with status 1: \"sudo adjust-ulimits ceph-coverage /home/ubuntu/cephtest/archive/coverage ceph-authtool /etc/ceph/ceph.keyring --name=mgr.x --cap mon 'allow profile mgr' --cap osd 'allow *' --cap mds 'allow *'\"\n\nteuthology.log (trial028.stderr): error reading file /etc/ceph/ceph.keyring\n\nObservation: the keyring assembled by 'tee -a /etc/ceph/ceph.keyring' contains a differently-typed key for client.1 (read from trial047):\n  client.0 key = AQCupdJq2gsUCxAAzP4OKyzO3iUGtoD9NOR5ow==  (base64-decodes to 01 00 ..., type 1, 16-byte key)\n  client.1 key = AgCupdJqt3TrDSAAl8s3QiL6YVC/u0vv6VcjD4gz1LtB1cvN4RX5M1PECA8=  (base64-decodes to 02 00 ..., type 2, 32-byte key)\nThe reef ceph-authtool on trial028 then fails to parse the keyring. No ENOSPC/OOM/coredump found in the job. The cause of the type-2 client.1 key was not traced.",
+   "private_notes": false,
+   "updated_on": "2026-10-16T23:51:20Z",
+   "user": {
+    "id": 1332,
+    "name": "Yuri Weinstein"
+   }
+  },
+  {
+   "created_on": "2026-10-20T21:10:29Z",
+   "details": [],
+   "id": 376893,
+   "notes": "/a/yuriw-2026-10-16_15:50:03-rados-tentacle-release-distro-default-trial/646847",
+   "private_notes": false,
+   "updated_on": "2026-10-20T21:10:29Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-10-21T19:40:24Z",
+   "details": [],
+   "id": 377146,
+   "notes": "Bump up",
+   "private_notes": false,
+   "updated_on": "2026-10-21T19:40:24Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-10-23T12:40:03Z",
+   "details": [],
+   "id": 377495,
+   "notes": "/a/skanta-2026-10-12_23:32:34-rados-wip-bharath20-testing-20261012.132505-main-distro-default-trial\r\n1 jobs: ['631306']",
+   "private_notes": false,
+   "updated_on": "2026-10-23T12:40:03Z",
+   "user": {
+    "id": 14635,
+    "name": "Adam Lyon-Jones"
+   }
+  },
+  {
+   "created_on": "2026-10-27T15:45:40Z",
+   "details": [],
+   "id": 380128,
+   "notes": "/a/skanta-2026-10-18_03:25:53-rados-wip-bharath31-testing-20261017.231147-umbrella-distro-default-trial/651824\r\n/a/skanta-2026-10-19_06:43:59-rados-wip-bharath31-testing-20261017.231147-umbrella-distro-default-trial/656994",
+   "private_notes": false,
+   "updated_on": "2026-10-27T15:45:40Z",
+   "user": {
+    "id": 15787,
+    "name": "Tom Sollers"
+   }
+  },
+  {
+   "created_on": "2026-10-27T18:31:15Z",
+   "details": [],
+   "id": 380197,
+   "notes": "/a/skanta-2026-10-17_23:23:20-rados-wip-bharath4-testing-20261016.224944-main-distro-default-trial/650840",
+   "private_notes": false,
+   "updated_on": "2026-10-27T18:31:15Z",
+   "user": {
+    "id": 14634,
+    "name": "Lee Sanders"
+   }
+  },
+  {
+   "created_on": "2026-11-01T07:51:19Z",
+   "details": [],
+   "id": 381382,
+   "notes": "/a/skanta-2026-10-27_14:46:17-rados-wip-bharath10-testing-20261027.070130-main-distro-default-trial/683537",
+   "private_notes": false,
+   "updated_on": "2026-11-01T07:51:19Z",
+   "user": {
+    "id": 13516,
+    "name": "Nitzan Mordechai"
+   }
+  },
+  {
+   "created_on": "2026-11-03T14:16:26Z",
+   "details": [],
+   "id": 381895,
+   "notes": "/a/skanta-2026-10-28_03:11:19-rados-wip-bharath14-testing-20261027.071324-main-distro-default-trial/685011",
+   "private_notes": false,
+   "updated_on": "2026-11-03T14:16:26Z",
+   "user": {
+    "id": 15786,
+    "name": "Matty Williams"
+   }
+  },
+  {
+   "created_on": "2026-11-04T12:22:32Z",
+   "details": [],
+   "id": 382839,
+   "notes": "/a/skanta-2026-10-28_01:57:03-rados-wip-bharath7-testing-20261027.080203-main-distro-default-trial/684352",
+   "private_notes": false,
+   "updated_on": "2026-11-04T12:22:32Z",
+   "user": {
+    "id": 15114,
+    "name": "Jaya Prakash"
+   }
+  },
+  {
+   "created_on": "2026-11-04T19:51:20Z",
+   "details": [],
+   "id": 382970,
+   "notes": "/a/skanta-2026-10-12_16:15:49-rados-wip-bharath5-testing-20261012.095720-main-distro-default-trial/628770/",
+   "private_notes": false,
+   "updated_on": "2026-11-04T19:51:20Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2026-11-04T21:06:44Z",
+   "details": [
+    {
+     "name": "priority_id",
+     "new_value": "5",
+     "old_value": "4",
+     "property": "attr"
+    }
+   ],
+   "id": 383013,
+   "notes": "Raising priority due to recurrence in the rados suite. Will look into this soon.",
+   "private_notes": false,
+   "updated_on": "2026-11-04T21:06:44Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-11-05T08:51:35Z",
+   "details": [],
+   "id": 383160,
+   "notes": "/a/yuriw-2026-10-21_19:23:54-rados-wip-yuri14-testing-20261021.151926-tentacle-distro-default-trial/664922",
+   "private_notes": false,
+   "updated_on": "2026-11-05T08:51:35Z",
+   "user": {
+    "id": 10181,
+    "name": "Sridhar Seshasayee"
+   }
+  },
+  {
+   "created_on": "2026-11-05T23:12:33Z",
+   "details": [],
+   "id": 383462,
+   "notes": "/a/yuriw-2026-10-26_21:56:27-rados-wip-yuri10-testing-20261026.172809-main-distro-default-trial/678211",
+   "private_notes": false,
+   "updated_on": "2026-11-05T23:12:33Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-11-09T13:19:19Z",
+   "details": [],
+   "id": 383998,
+   "notes": "/a/skanta-2026-10-28_02:23:40-rados-wip-bharath1-testing-20261027.065658-main-distro-default-trial/684681",
+   "private_notes": false,
+   "updated_on": "2026-11-09T13:19:19Z",
+   "user": {
+    "id": 14635,
+    "name": "Adam Lyon-Jones"
+   }
+  },
+  {
+   "created_on": "2026-11-09T22:38:09Z",
+   "details": [],
+   "id": 384095,
+   "notes": "Seen again in 1 job of yuriw-2026-10-20_19:35:34-rados-wip-yuri13-testing-20261020.164521-umbrella-distro-default-trial:\n* https://pulpito.ceph.com/yuriw-2026-10-20_19:35:34-rados-wip-yuri13-testing-20261020.164521-umbrella-distro-default-trial/663064/",
+   "private_notes": false,
+   "updated_on": "2026-11-09T22:38:09Z",
+   "user": {
+    "id": 14634,
+    "name": "Lee Sanders"
+   }
+  },
+  {
+   "created_on": "2026-11-10T11:01:20Z",
+   "details": [],
+   "id": 384225,
+   "notes": "/a/skanta-2026-10-28_23:26:15-rados-wip-bharath29-testing-20261028.092709-umbrella-distro-default-trial/688840",
+   "private_notes": false,
+   "updated_on": "2026-11-10T11:01:20Z",
+   "user": {
+    "id": 15114,
+    "name": "Jaya Prakash"
+   }
+  },
+  {
+   "created_on": "2026-11-10T16:10:47Z",
+   "details": [],
+   "id": 384422,
+   "notes": "/a/skanta-2026-11-03_03:25:30-rados-wip-bharath25-testing-20261102.043912-tentacle-distro-default-trial/706924",
+   "private_notes": false,
+   "updated_on": "2026-11-10T16:10:47Z",
+   "user": {
+    "id": 15786,
+    "name": "Matty Williams"
+   }
+  },
+  {
+   "created_on": "2026-11-11T00:35:58Z",
+   "details": [],
+   "id": 384566,
+   "notes": "/a/skanta-2026-11-03_06:27:24-rados-wip-bharath11-testing-20261028.083425-main-distro-default-trial/707312",
+   "private_notes": false,
+   "updated_on": "2026-11-11T00:35:58Z",
+   "user": {
+    "id": 14644,
+    "name": "Connor Fawcett"
+   }
+  },
+  {
+   "created_on": "2026-11-11T16:51:54Z",
+   "details": [],
+   "id": 384765,
+   "notes": "/a/yuriw-2026-10-30_15:01:41-rados-wip-yuri16-testing-20261026.172747-main-distro-default-trial/695395",
+   "private_notes": false,
+   "updated_on": "2026-11-11T16:51:54Z",
+   "user": {
+    "id": 14634,
+    "name": "Lee Sanders"
+   }
+  },
+  {
+   "created_on": "2026-11-11T17:00:42Z",
+   "details": [],
+   "id": 384787,
+   "notes": "/a/skanta-2026-11-02_06:28:21-rados-wip-bharath21-testing-20261102.041915-umbrella-distro-default-trial/703646",
+   "private_notes": false,
+   "updated_on": "2026-11-11T17:00:42Z",
+   "user": {
+    "id": 14872,
+    "name": "Jonathan Bailey"
+   }
+  },
+  {
+   "created_on": "2026-11-11T20:05:11Z",
+   "details": [],
+   "id": 384817,
+   "notes": "Bump up",
+   "private_notes": false,
+   "updated_on": "2026-11-11T20:05:11Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-11-13T14:10:13Z",
+   "details": [],
+   "id": 385405,
+   "notes": "/a/skanta-2026-11-03_00:14:49-rados-wip-bharath3-testing-20261102.042017-tentacle-distro-default-trial/705703",
+   "private_notes": false,
+   "updated_on": "2026-11-13T14:10:13Z",
+   "user": {
+    "id": 10181,
+    "name": "Sridhar Seshasayee"
+   }
+  },
+  {
+   "created_on": "2026-11-18T04:57:03Z",
+   "details": [],
+   "id": 386269,
+   "notes": "/a/skanta-2026-10-17_23:46:38-rados-wip-bharath17-testing-20261016.230103-main-distro-default-trial/651170",
+   "private_notes": false,
+   "updated_on": "2026-11-18T04:57:03Z",
+   "user": {
+    "id": 15031,
+    "name": "Naveen Naidu"
+   }
+  },
+  {
+   "created_on": "2026-11-18T20:28:17Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "2",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "21",
+     "new_value": "72743",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 386433,
+   "notes": "There was a possible fix raised by Alex's Claude instance: https://github.com/ceph/ceph/pull/72743\r\n\r\nHowever, he left a comment that says: Since https://github.com/ceph/ceph/pull/69406 (merged 2026-11-06), rados/thrash-old-clients on main no longer installs reef, so main batches from 11-07 on don't hit this. Every reef rbd_cls job on tentacle and umbrella still fails this way: reef's ceph-authtool can't decode the aes256k client.admin key in /etc/ceph/ceph.keyring. PR 72743 is closed and won't be backported.\r\n\r\nSo, this issue no longer happens in main, but we should still look to fix it somehow in Umbrella and below.",
+   "private_notes": false,
+   "updated_on": "2026-11-18T20:28:17Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-11-18T20:28:31Z",
+   "details": [
+    {
+     "name": "21",
+     "new_value": "",
+     "old_value": "72743",
+     "property": "cf"
+    }
+   ],
+   "id": 386434,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-11-18T20:28:31Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-11-24T05:48:51Z",
+   "details": [],
+   "id": 387508,
+   "notes": "/a/yuriw-2026-11-13_00:36:30-rados-wip-yuri6-testing-20261112.195612-umbrella-distro-default-trial/758971",
+   "private_notes": false,
+   "updated_on": "2026-11-24T05:48:51Z",
+   "user": {
+    "id": 12136,
+    "name": "Aishwarya Mathuria"
+   }
+  },
+  {
+   "created_on": "2026-11-24T13:45:34Z",
+   "details": [],
+   "id": 387621,
+   "notes": "/a/skanta-2026-11-21_04:34:59-rados-wip-bharath32-testing-20261121.005100-umbrella-distro-default-trial/776114",
+   "private_notes": false,
+   "updated_on": "2026-11-24T13:45:34Z",
+   "user": {
+    "id": 15786,
+    "name": "Matty Williams"
+   }
+  },
+  {
+   "created_on": "2026-11-25T16:10:12Z",
+   "details": [],
+   "id": 387905,
+   "notes": "Scrub note: bump up",
+   "private_notes": false,
+   "updated_on": "2026-11-25T16:10:12Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-12-01T15:08:16Z",
+   "details": [],
+   "id": 389397,
+   "notes": "/a/skanta-2026-11-12_12:26:56-rados-wip-bharath7-testing-20261109.045335-tentacle-distro-default-trial/754050",
+   "private_notes": false,
+   "updated_on": "2026-12-01T15:08:16Z",
+   "user": {
+    "id": 14872,
+    "name": "Jonathan Bailey"
+   }
+  },
+  {
+   "created_on": "2026-12-02T15:11:16Z",
+   "details": [],
+   "id": 389678,
+   "notes": "/a/skanta-2026-11-12_03:57:47-rados-wip-bharath5-testing-20261109.044959-umbrella-distro-default-trial/750684",
+   "private_notes": false,
+   "updated_on": "2026-12-02T15:11:16Z",
+   "user": {
+    "id": 14644,
+    "name": "Connor Fawcett"
+   }
+  },
+  {
+   "created_on": "2026-12-03T22:02:47Z",
+   "details": [
+    {
+     "name": "priority_id",
+     "new_value": "6",
+     "old_value": "5",
+     "property": "attr"
+    },
+    {
+     "name": "31",
+     "new_value": "scrubbed-2026-12-03",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 389958,
+   "notes": "Bug scrub: Seen in 2 QA runs since the last scrub, on 2026-11-25 (comments link 2 QA runs): its priority may need to go up",
+   "private_notes": false,
+   "updated_on": "2026-12-03T22:02:47Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-12-04T11:36:15Z",
+   "details": [],
+   "id": 390093,
+   "notes": "/a/skanta-2026-11-24_11:14:04-rados-wip-bharath36-testing-20261124.043410-umbrella-distro-default-trial/787577",
+   "private_notes": false,
+   "updated_on": "2026-12-04T11:36:15Z",
+   "user": {
+    "id": 14872,
+    "name": "Jonathan Bailey"
+   }
+  },
+  {
+   "created_on": "2026-12-08T20:37:52Z",
+   "details": [],
+   "id": 391047,
+   "notes": "/a/yuriw-2026-12-04_22:31:11-rados-wip-yuri12-testing-20261204.155955-tentacle-distro-default-trial/820567",
+   "private_notes": false,
+   "updated_on": "2026-12-08T20:37:52Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-12-08T21:58:56Z",
+   "details": [],
+   "id": 391078,
+   "notes": "/a/yuriw-2026-11-30_23:25:55-rados-umbrella-release-distro-default-trial/809493",
+   "private_notes": false,
+   "updated_on": "2026-12-08T21:58:56Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-12-08T22:56:30Z",
+   "details": [],
+   "id": 391122,
+   "notes": "/a/yuriw-2026-12-01_15:43:24-rados-umbrella-release-distro-default-trial/812371",
+   "private_notes": false,
+   "updated_on": "2026-12-08T22:56:30Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  }
+ ],
+ "priority": {
+  "id": 6,
+  "name": "Urgent"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "relations": [
+  {
+   "delay": null,
+   "id": 25865,
+   "issue_id": 78881,
+   "issue_to_id": 79948,
+   "relation_type": "relates"
+  },
+  {
+   "delay": null,
+   "id": 25992,
+   "issue_id": 79943,
+   "issue_to_id": 79948,
+   "relation_type": "relates"
+  }
+ ],
+ "start_date": null,
+ "status": {
+  "id": 2,
+  "is_closed": false,
+  "name": "In Progress"
+ },
+ "subject": "rados/thrash-old-clients: error reading file /etc/ceph/ceph.keyring",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2026-12-08T22:56:30Z"
+}

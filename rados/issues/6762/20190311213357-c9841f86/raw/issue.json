@@ -1,0 +1,224 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 1235,
+  "name": "John Spray"
+ },
+ "closed_on": null,
+ "created_on": "2013-11-13T07:55:46Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Development"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "OSD"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "\r\nAfter creating some new PGs, I notice that the 'numpg' and associated counters don't reflect the newly increased PG counts (although they do increase by a few).\r\n\r\n<pre>\r\nceph osd pool set rbd pg_num 128\r\n\r\n</pre>\r\n<pre>\r\n# ceph pg stat\r\nv9684: 256 pgs: 256 active+clean; 8458 MB data, 12235 MB used, 2778 GB / 2790 GB avail; 54420 kB/s wr, 107 op/s\r\n</pre>\r\n\r\n<pre>\r\npdsh> ceph --admin-daemon /var/run/ceph/ceph-osd* perf dump | grep numpg_primary\r\ngravel3:       \"numpg_primary\": 79,\r\ngravel2:       \"numpg_primary\": 46,\r\ngravel1:       \"numpg_primary\": 68,\r\n</pre>\r\n\r\n(79 + 46 + 68 is 193.  There were 192 PGs before creating new ones, afterwards there should be 256)\r\n\r\nWaited about 5 minutes to see if the values corrected themselves, no joy.\r\n\r\nThe values catch up when I either:\r\n\r\n* Restart the OSDs\r\n* Make some change to the OSD map (I happen to use a pool rename to poke it)\r\n\r\nThe num_pg* counters are getting set in OSD::consume_map(), so I wonder if there is some better place to update them to keep them fresh?",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 6762,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2013-11-13T09:23:07Z",
+   "details": [
+    {
+     "name": "tracker_id",
+     "new_value": "7",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "category_id",
+     "new_value": "3",
+     "old_value": null,
+     "property": "attr"
+    },
+    {
+     "name": "1",
+     "new_value": "Development",
+     "old_value": "other",
+     "property": "cf"
+    }
+   ],
+   "id": 29367,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2013-11-13T09:23:07Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  },
+  {
+   "created_on": "2013-11-13T09:23:52Z",
+   "details": [
+    {
+     "name": "fixed_version_id",
+     "new_value": "245",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 29368,
+   "notes": "Setting this to the next release so we don't forget it.",
+   "private_notes": false,
+   "updated_on": "2013-11-13T09:23:52Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  },
+  {
+   "created_on": "2013-11-13T13:49:32Z",
+   "details": [
+    {
+     "name": "fixed_version_id",
+     "new_value": null,
+     "old_value": "245",
+     "property": "attr"
+    }
+   ],
+   "id": 29390,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2013-11-13T13:49:32Z",
+   "user": {
+    "id": 57,
+    "name": "Samuel Just"
+   }
+  },
+  {
+   "created_on": "2013-11-13T13:50:25Z",
+   "details": [
+    {
+     "name": "category_id",
+     "new_value": "2",
+     "old_value": "3",
+     "property": "attr"
+    }
+   ],
+   "id": 29391,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2013-11-13T13:50:25Z",
+   "user": {
+    "id": 57,
+    "name": "Samuel Just"
+   }
+  },
+  {
+   "created_on": "2019-03-11T21:33:58Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "category_id",
+     "new_value": null,
+     "old_value": "2",
+     "property": "attr"
+    },
+    {
+     "name": "19",
+     "new_value": "OSD",
+     "old_value": null,
+     "property": "cf"
+    }
+   ],
+   "id": 131564,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2019-03-11T21:33:58Z",
+   "user": {
+    "id": 3452,
+    "name": "Patrick Donnelly"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": "2013-11-13",
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "OSD 'numpg_*' performance counter inaccurate after adding PGs, until OSD map next changes",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 7,
+  "name": "Enhancement"
+ },
+ "updated_on": "2019-03-11T21:33:57Z"
+}

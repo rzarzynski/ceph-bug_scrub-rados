@@ -1,0 +1,164 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 5232,
+  "name": "dongdong tao"
+ },
+ "category": {
+  "id": 113,
+  "name": "Correctness/Safety"
+ },
+ "closed_on": null,
+ "created_on": "2017-10-19T03:53:57Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "1 - critical"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "526"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "OSD"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": null
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "our ceph version is 10.2.5\r\nwe have encounter an issue that one of our osd has been marked down and up about 3 times one hour\r\nbut osd is actually alive and i can see the \"wrongly marked me down\" from the log of that osd.\r\ni have enabled debug osd = 20. below it's log which i think would make ceph developers very interesting.\r\nfirstly we can see below abnormal messages:\r\n2017-10-18 08:21:03.545028 7f632f262700  1 heartbeat_map is_healthy 'OSD::osd_op_tp thread 0x7f6323849700' had timed out after 15\r\n2017-10-18 08:21:03.545031 7f632f262700  1 heartbeat_map is_healthy 'OSD::osd_op_tp thread 0x7f632404a700' had timed out after 15\r\n2017-10-18 08:21:03.545046 7f632f262700  1 heartbeat_map is_healthy 'OSD::osd_op_tp thread 0x7f632484b700' had timed out after 15 \r\n2017-10-18 08:21:03.545048 7f632f262700  1 heartbeat_map is_healthy 'OSD::osd_op_tp thread 0x7f632604e700' had timed out after 15 \r\n\r\nthen i followed one of the fourth timed out thread above :0x7f6323849700\r\nhere comes the log message that i can really not understand:\r\n2017-10-18 08:20:47.734210 7f6323849700 10 osd.6 2027233 dequeue_op 0x561cdadd9200 prio 127 cost 4194304 latency 3.776214 osd_op(client.54725091.1:109812 78.29dc6487 10008728c6e.00000046 [write 0~4194304 [1@-1]] snapc 1=[] ondisk+write+known_if_redirected e2027233) v4 pg pg[78.87( v 2027233'11422036 (2021605'11418989,2027233'11422036] local-les=2027228 n=7704 ec=1983768 les/c/f 2027228/2027228/0 2027225/2027225/2027225) [6,9,7] r=0 lpr=2027225 crt=2027233'11422034 lcod 2027233'11422035 mlcod 2027233'11422035 active+clean]\r\n\r\nthis message shows that the osd_tp thread \"7f6323849700\" had taken one OP from the queue. next step it's going to handle that OP request message\r\nbut it's take about 20 seconds that this thread is starting to handle this message. please see next two log below:\r\n\r\n2017-10-18 08:21:07.079717 7f6323849700 10 osd.6 pg_epoch: 2027233 pg[78.87( v 2027233'11422036 (2021605'11418989,2027233'11422036] local-les=2027228 n=7704 ec=1983768 les/c/f 2027228/2027228/0 2027225/2027225/2027225) [6,9,7] r=0 lpr=2027225 crt=2027233'11422034 lcod 2027233'11422035 mlcod 2027233'11422035 active+clean] handle_message: 0x561cdadd9200\r\n\r\n2017-10-18 08:21:07.079845 7f6323849700 20 osd.6 pg_epoch: 2027233 pg[78.87( v 2027233'11422036 (2021605'11418989,2027233'11422036] local-les=2027228 n=7704 ec=1983768 les/c/f 2027228/2027228/0 2027225/2027225/2027225) [6,9,7] r=0 lpr=2027225 crt=2027233'11422034 lcod 2027233'11422035 mlcod 2027233'11422035 active+clean] op_has_sufficient_caps pool=78 (cephfs_data ) owner=0 need_read_cap=0 need_write_cap=1 need_class_read_cap=0 need_class_write_cap=0 -> yes\r\n\r\nI really can not find any code would possibly cause that much time between \"dequeue_op\" and \"handle_message\"\r\nBTW, all the timed out thread have the same issue.  \r\nany input would be much appreciated, and i would be very happy to give you the whole log.\r\n\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 21847,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2017-10-20T14:17:54Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "11",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 101125,
+   "notes": "Is there anything in 'dmesg' output?  Maybe a bad disk?",
+   "private_notes": false,
+   "updated_on": "2017-10-20T14:17:54Z",
+   "user": {
+    "id": 3,
+    "name": "Sage Weil"
+   }
+  },
+  {
+   "created_on": "2017-10-22T05:32:01Z",
+   "details": [],
+   "id": 101203,
+   "notes": "from the dmesg\uff0c i found lots of \"libceph: osd.6 down\"\r\ndisk are all good. if you have never saw such kind weird log, \r\nthen it's should not be an osd issue ?  ",
+   "private_notes": false,
+   "updated_on": "2017-10-22T05:32:01Z",
+   "user": {
+    "id": 5232,
+    "name": "dongdong tao"
+   }
+  },
+  {
+   "created_on": "2017-10-24T06:33:52Z",
+   "details": [],
+   "id": 101267,
+   "notes": "\r\nHi sage , this same issue happened again, is there any any possible reason for this issue ? \r\nhow should i go forward ?",
+   "private_notes": false,
+   "updated_on": "2017-10-24T06:33:52Z",
+   "user": {
+    "id": 5232,
+    "name": "dongdong tao"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": "2017-10-19",
+ "status": {
+  "id": 11,
+  "is_closed": false,
+  "name": "Need More Info"
+ },
+ "subject": " osd frequently been marked down and up",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2017-10-24T06:33:52Z"
+}

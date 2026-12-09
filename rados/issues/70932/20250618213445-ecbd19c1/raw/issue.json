@@ -1,0 +1,283 @@
+{
+ "assigned_to": {
+  "id": 10204,
+  "name": "Ronen Friedman"
+ },
+ "attachments": [],
+ "author": {
+  "id": 3323,
+  "name": "Bryan Stillwell"
+ },
+ "closed_on": null,
+ "created_on": "2025-04-15T15:28:12Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "675"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "We have two separate clusters running reef (18.2.1) and both of them are have PGs stuck during a scrub (not a deep-scrub from what I can tell).\r\n\r\nThe first one on cluster1 is for a PG in the default.rgw.buckets.index pool:\r\n<pre>\r\n# ceph pg 6.446 query | jq .scrubber\r\n{\r\n  \"active\": true,\r\n  \"epoch_start\": \"11242\",\r\n  \"start\": \"6:62200000::::0\",\r\n  \"end\": \"6:62200000::::0\",\r\n  \"max_end\": \"6:62234a02:::.dir.REDACTED:0\",\r\n  \"subset_last_update\": \"63890'1320751\",\r\n  \"deep\": false,\r\n  \"req_scrub\": false,\r\n  \"auto_repair\": false,\r\n  \"check_repair\": false,\r\n  \"deep_scrub_on_error\": false,\r\n  \"priority\": 5,\r\n  \"shallow_errors\": 0,\r\n  \"deep_errors\": 0,\r\n  \"fixed\": 0,\r\n  \"waiting_on_whom\": [\r\n    \"249\"\r\n  ],\r\n  \"schedule\": \"scrubbing\"\r\n}\r\n# ceph pg ls scrubbing | grep \"^6\\.446\"\r\n6.446      1160         0          0        0             0    188968890      528342  1445      3000       active+clean+scrubbing        11w  98271'1860483  98271:508949602                              [225,418,182,318,249]p225                              [225,418,182,318,249]p225  2025-01-22T14:54:43.651651-0500  2025-01-20T01:11:44.025738-0500                    1  scrubbing for 7038536s\r\n</pre>\r\n\r\nThe second one on cluster2 is for a PG in the default.rgw.buckets.data pool:\r\n<pre>\r\n# ceph pg 8.1fd5 query | jq .scrubber\r\n{\r\n  \"active\": true,\r\n  \"epoch_start\": \"10907\",\r\n  \"start\": \"8:abf80000::::0\",\r\n  \"end\": \"8:abf80000::::0\",\r\n  \"max_end\": \"8:abf800bc:::REDACTED:0\",\r\n  \"subset_last_update\": \"0'0\",\r\n  \"deep\": false,\r\n  \"req_scrub\": false,\r\n  \"auto_repair\": false,\r\n  \"check_repair\": false,\r\n  \"deep_scrub_on_error\": false,\r\n  \"priority\": 5,\r\n  \"shallow_errors\": 0,\r\n  \"deep_errors\": 0,\r\n  \"fixed\": 0,\r\n  \"waiting_on_whom\": [\r\n    \"462(4)\"\r\n  ],\r\n  \"schedule\": \"scrubbing\"\r\n}\r\n# ceph pg ls scrubbing | grep \"^8\\.1fd5\"\r\n8.1fd5   414985         0          0        0  289578966692            0           0  1380      3000       active+clean+scrubbing     3M   93896'734780   93896:3966495    [405,178,367,24,462,355,308,326,66,250,123,499]p405    [405,178,367,24,462,355,308,326,66,250,123,499]p405  2025-01-03T01:09:41.958527-0500  2024-12-29T03:27:53.091231-0500                  101  scrubbing for 8736357s\r\n</pre>\r\n\r\nThe logs have long since rolled off, but is there anything I can grab now before doing a 'ceph pg repeer' on those PGs?",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 70932,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2025-04-15T16:41:15Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "assigned_to_id",
+     "new_value": "10204",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 293171,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2025-04-15T16:41:15Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  },
+  {
+   "created_on": "2025-04-16T10:59:52Z",
+   "details": [],
+   "id": 293248,
+   "notes": "Bryan,\r\n\r\nCan you please attach the logs collected so far to this tracker?\r\n\r\nFrom an mClock scheduler perspective, there have been instances where an OSD's\r\nIOPS capacity measured during OSD boot-up is very low leading to slow scrub\r\nprogress. See: https://tracker.ceph.com/issues/67421 for more details.\r\n\r\nmClock determines an OSD's IOPS capacity (@ 4 KiB random write) during boot-up\r\nby running an OSD bench test. This test can sometimes show very low IOPS which\r\nmClock uses to determine the quantum of IOPS dedicated to scrub and other\r\nbackground operations.\r\n\r\nTherefore, for the OSDs that are a part of the PGs where scrubs are progressing\r\nvery slowly, can you please provide the output of the following command for the\r\nbelow mentioned OSDs? I have considered the OSDs that are a part of the PGs\r\nshowing slow scrub rate based on your description above. This should help\r\ndetermine if the above is the likely cause of slow scrubs.\r\n\r\n1. Collect the config dump output\r\n\r\n<pre>\r\n$ ceph config dump | grep osd_mclock\r\n</pre> \r\n\r\n2. Collect individual OSD IOPS capacity info for the following OSDs:\r\n\r\nOSDs: 225,418,182,318,249 on cluster1 (for pg 6.446) and\r\nOSDs: 405,178,367,24,462,355,308,326,66,250,123,499 on cluster2 (for pg 8.1fd5)\r\n\r\nRun the following command of the form:\r\n<pre>\r\n$ ceph config show osd.N | grep osd_mclock_max_capacity_iops_*\r\n</pre>\r\n\r\nIn the command above, replace N with the OSD number mentioned above.\r\n\r\nIf the IOPS capacity is unrealistically too low for any of the OSDs, the value\r\ncan be reset to a default value using the below command of the form:\r\n\r\n<pre>\r\n$ ceph config rm osd.N osd_mclock_max_capacity_iops_[hdd|ssd]\r\n</pre>\r\n\r\nwhere N is the OSD id. For e.g., if osd.405 is of type HDD then use:\r\n\r\n<pre>\r\n$ ceph config rm osd.405 osd_mclock_max_capacity_iops_hdd\r\n</pre>\r\n\r\nThis should help improve the scrub rate. Based on the outcome, we can\r\ntake some additional measures to prevent this from happening again in the\r\nfuture in case the OSD(s) restart in the future. But let's not worry about\r\nit right now.\r\n\r\nHowever, if the above exercise shows that the IOPS capacity is fine, then\r\nfurther investigation is needed.",
+   "private_notes": false,
+   "updated_on": "2025-04-16T10:59:52Z",
+   "user": {
+    "id": 10181,
+    "name": "Sridhar Seshasayee"
+   }
+  },
+  {
+   "created_on": "2025-04-16T11:00:04Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "11",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 293249,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2025-04-16T11:00:04Z",
+   "user": {
+    "id": 10181,
+    "name": "Sridhar Seshasayee"
+   }
+  },
+  {
+   "created_on": "2025-04-16T15:29:56Z",
+   "details": [],
+   "id": 293270,
+   "notes": "Unfortunately I can't provide the logs publicly unless they've been sanitized (all filenames removed).\r\n\r\nI don't believe this is a case of slow scrubs.  There doesn't seem to be any progress being made (based on the values of start, end, and max_end never changing).\r\n\r\nAs for the data you requested.\r\n\r\nBoth clusters only returned values for 'osd_mclock_max_capacity_iops_ssd' when running 'ceph config dump | grep osd_mclock'.\r\n\r\ncluster1 ranged from 18231.383457 to 58978.231626\r\ncluster2 ranged from 42051.245161 to 55856.205720\r\n\r\nAs for the individual OSDs:\r\n\r\ncluster1\r\n<pre>\r\n# for osd in 225 418 182 318 249; do echo -n \"osd.$osd: \"; ceph config show osd.$osd | grep osd_mclock_max_capacity_iops; done\r\nosd.225: osd_mclock_max_capacity_iops_ssd                 47654.032487       mon\r\nosd.418: osd_mclock_max_capacity_iops_ssd                 49300.373470       mon\r\nosd.182: osd_mclock_max_capacity_iops_ssd                 49846.173877       mon\r\nosd.318: osd_mclock_max_capacity_iops_ssd                 49508.746983       mon\r\nosd.249: osd_mclock_max_capacity_iops_ssd                 52402.817665       mon\r\n</pre>\r\n\r\ncluster2\r\n<pre>\r\n# for osd in 405 178 367 24 462 355 308 326 66 250 123 499; do echo -n \"osd.$osd: \"; ceph config show osd.$osd | grep osd_mclock_max_capacity_iops; done\r\nosd.405: osd_mclock_max_capacity_iops_ssd                 51031.014456       mon\r\nosd.178: osd_mclock_max_capacity_iops_ssd                 49536.910794       mon\r\nosd.367: osd_mclock_max_capacity_iops_ssd                 49624.743479       mon\r\nosd.24: osd_mclock_max_capacity_iops_ssd                 47281.428947       mon\r\nosd.462: osd_mclock_max_capacity_iops_ssd                 51033.225488       mon\r\nosd.355: osd_mclock_max_capacity_iops_ssd                 47679.534785       mon\r\nosd.308: osd_mclock_max_capacity_iops_ssd                 48057.045635       mon\r\nosd.326: osd_mclock_max_capacity_iops_ssd                 49264.395541       mon\r\nosd.66: osd_mclock_max_capacity_iops_ssd                 47497.242825       mon\r\nosd.250: osd_mclock_max_capacity_iops_ssd                 50209.232752       mon\r\nosd.123: osd_mclock_max_capacity_iops_ssd                 50137.481989       mon\r\nosd.499: osd_mclock_max_capacity_iops_ssd                 49180.210965       mon\r\n</pre>",
+   "private_notes": false,
+   "updated_on": "2025-04-16T15:29:56Z",
+   "user": {
+    "id": 3323,
+    "name": "Bryan Stillwell"
+   }
+  },
+  {
+   "created_on": "2025-04-16T15:33:46Z",
+   "details": [],
+   "id": 293273,
+   "notes": "I should also mention that the pool on cluster1 (default.rgw.buckets.index) is using 5x replica and the pool on cluster2 (default.rgw.buckets.data) is using 8+4 EC.",
+   "private_notes": false,
+   "updated_on": "2025-04-16T15:33:46Z",
+   "user": {
+    "id": 3323,
+    "name": "Bryan Stillwell"
+   }
+  },
+  {
+   "created_on": "2025-04-21T21:43:22Z",
+   "details": [],
+   "id": 293586,
+   "notes": "Note from bug scrub: monitoring...",
+   "private_notes": false,
+   "updated_on": "2025-04-21T21:43:22Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2025-05-06T17:10:57Z",
+   "details": [],
+   "id": 294810,
+   "notes": "Hi @sseshasa is there any more info needed from here? Writing from bug scrub.",
+   "private_notes": false,
+   "updated_on": "2025-05-06T17:10:57Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2025-05-13T19:17:41Z",
+   "details": [],
+   "id": 295282,
+   "notes": "scrub note: bump up.",
+   "private_notes": false,
+   "updated_on": "2025-05-13T19:17:41Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2025-05-19T14:16:24Z",
+   "details": [],
+   "id": 295556,
+   "notes": "From #note-4 the IOPS capacity of the OSDs are sane. Therefore, scrubs\r\ngetting stalled due to incorrect IOPS capacity setting can be ruled out. \r\n\r\nI believe Ronen is looking into this from scrubs messaging perspective.\r\n@rfriedma can you please elaborate on this?\r\n\r\nThe PG query outputs clearly show that the PG is waiting for a response from a\r\npeer. For e.g., on pg 8.1fd5 with primary osd.405 is waiting for a response\r\nfrom osd.462. In this case one of the messages could be MOSDRepScrub. The\r\nresponse was not received by osd.405 due to which scrubs on this PG is stalled.\r\nNote: Inter-OSD messages are not handled by mClock. \r\n\r\nUnfortunately, the issue occurred quite a while ago and any log captured now\r\nwon't help.",
+   "private_notes": false,
+   "updated_on": "2025-05-19T14:16:24Z",
+   "user": {
+    "id": 10181,
+    "name": "Sridhar Seshasayee"
+   }
+  },
+  {
+   "created_on": "2025-06-03T18:14:40Z",
+   "details": [],
+   "id": 296448,
+   "notes": "Pingned @rfriedma.",
+   "private_notes": false,
+   "updated_on": "2025-06-03T18:14:40Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2025-06-04T13:14:03Z",
+   "details": [],
+   "id": 296535,
+   "notes": "@sseshasa - the scrub inter-OSD messages are usually translated into an intra-OSD message. Can it be that that one was delayed?\r\n\r\nApart from that - nothing new I can learn from the logs.",
+   "private_notes": false,
+   "updated_on": "2025-06-04T13:14:03Z",
+   "user": {
+    "id": 10204,
+    "name": "Ronen Friedman"
+   }
+  },
+  {
+   "created_on": "2025-06-18T21:34:45Z",
+   "details": [],
+   "id": 297603,
+   "notes": "Still @Need More Info@ per the last comment.",
+   "private_notes": false,
+   "updated_on": "2025-06-18T21:34:45Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 11,
+  "is_closed": false,
+  "name": "Need More Info"
+ },
+ "subject": "PGs stuck scrubbing on two separate clusters",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2025-06-18T21:34:45Z"
+}

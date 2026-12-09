@@ -1,0 +1,53 @@
+Description: upgrade:quincy-p2p/quincy-p2p-stress-split/{0-cluster/{openstack start} 1-ceph-install/quincy 1.1.short_pg_log 2-partial-upgrade/firsthalf 3-thrash/default 4-workload/{fsx radosbench rbd-cls rbd-import-export rbd_api readwrite snaps-few-objects} 5-finish-upgrade 6-final-workload/{rbd-python snaps-many-objects} objectstore/filestore-xfs supported-all-distro/ubuntu_latest thrashosds-health} 
+
+/a/yuriw-2023-10-15_01:48:01-upgrade:quincy-p2p-quincy-release-testing-default-smithi/7427978
+<pre><code class="text">
+{
+    "crash_id": "2023-10-15T04:44:19.928918Z_448f914f-aef4-42a6-9943-2aa415926732",
+    "timestamp": "2023-10-15T04:44:19.928918Z",
+    "process_name": "ceph-osd",
+    "entity_name": "osd.0",
+    "ceph_version": "17.2.6-1415-g9d6d32bb",
+    "utsname_hostname": "smithi033",
+    "utsname_sysname": "Linux",
+    "utsname_release": "6.6.0-rc5-g47672119149b",
+    "utsname_version": "#1 SMP PREEMPT_DYNAMIC Tue Oct 10 20:03:56 UTC 2023",
+    "utsname_machine": "x86_64",
+    "os_name": "Ubuntu",
+    "os_id": "ubuntu",
+    "os_version_id": "20.04",
+    "os_version": "20.04.4 LTS (Focal Fossa)",
+    "backtrace": [
+        "/lib/x86_64-linux-gnu/libpthread.so.0(+0x14420) [0x7f7198f81420]",
+        "(rocksdb::Status::Status(rocksdb::Status const&)+0x3f) [0x55cb854bf3ef]",
+        "(rocksdb::BlockIter<rocksdb::Slice>::status() const+0x2e) [0x55cb857bb0ac]",
+        "(rocksdb::BlockBasedTableIterator::status() const+0x132) [0x55cb85970fb8]",
+        "(rocksdb::IteratorWrapperBase<rocksdb::Slice>::status() const+0x72) [0x55cb855b1eac]",
+        "ceph-osd(+0x1b474a6) [0x55cb856684a6]",
+        "(rocksdb::IteratorWrapperBase<rocksdb::Slice>::Next()+0xb4) [0x55cb855b2064]",
+        "(rocksdb::MergingIterator::Next()+0xc2) [0x55cb857f5324]",
+        "(rocksdb::MergingIterator::NextAndGetResult(rocksdb::IterateResult*)+0x2c) [0x55cb857f547c]",
+        "(rocksdb::IteratorWrapperBase<rocksdb::Slice>::Next()+0x75) [0x55cb855b2025]",
+        "(rocksdb::DBIter::FindNextUserEntryInternal(bool, rocksdb::Slice const*)+0x12eb) [0x55cb855a8ef1]",
+        "(rocksdb::DBIter::FindNextUserEntry(bool, rocksdb::Slice const*)+0x83) [0x55cb855a7bbb]",
+        "(rocksdb::DBIter::Seek(rocksdb::Slice const&)+0x3d2) [0x55cb855ad31c]",
+        "(rocksdb::ArenaWrappedDBIter::Seek(rocksdb::Slice const&)+0x2b) [0x55cb858b4139]",
+        "(RocksDBStore::RocksDBWholeSpaceIteratorImpl::lower_bound(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)+0xb7) [0x55cb8545fb27]",
+        "(DBObjectMap::DBObjectMapIteratorImpl::lower_bound(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)+0x6a) [0x55cb84eeb1ba]",
+        "(DBObjectMap::scan(std::shared_ptr<DBObjectMap::_Header>, std::set<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::less<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > >, std::allocator<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > > > const&, std::set<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::less<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > >, std::allocator<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > > >*, std::map<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, ceph::buffer::v15_2_0::list, std::less<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > >, std::allocator<std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const, ceph::buffer::v15_2_0::list> > >*)+0x228) [0x55cb84ee2708]",
+        "(DBObjectMap::get_values(ghobject_t const&, std::set<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::less<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > >, std::allocator<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > > > const&, std::map<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, ceph::buffer::v15_2_0::list, std::less<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > >, std::allocator<std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const, ceph::buffer::v15_2_0::list> > >*)+0xd0) [0x55cb84ee3f60]",
+        "(FileStore::omap_get_values(boost::intrusive_ptr<ObjectStore::CollectionImpl>&, ghobject_t const&, std::set<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::less<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > >, std::allocator<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > > > const&, std::map<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, ceph::buffer::v15_2_0::list, std::less<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > >, std::allocator<std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const, ceph::buffer::v15_2_0::list> > >*)+0x16d) [0x55cb84d2abed]",
+        "(MapCacher::MapCacher<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, ceph::buffer::v15_2_0::list>::get_keys(std::set<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::less<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > >, std::allocator<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > > > const&, std::map<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, ceph::buffer::v15_2_0::list, std::less<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > >, std::allocator<std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const, ceph::buffer::v15_2_0::list> > >*)+0x4a8) [0x55cb84ae4248]",
+        "(SnapMapper::get_snaps_common(hobject_t const&) const+0x145) [0x55cb84ad7d45]",
+        "(SnapMapper::get_snaps(hobject_t const&, SnapMapper::object_snaps*) const+0x38) [0x55cb84ad87b8]",
+        "(SnapMapper::_remove_oid(hobject_t const&, MapCacher::Transaction<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, ceph::buffer::v15_2_0::list>*)+0x169) [0x55cb84adac79]",
+        "(SnapMapper::remove_oid(hobject_t const&, MapCacher::Transaction<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, ceph::buffer::v15_2_0::list>*)+0x59) [0x55cb84adb1b9]",
+        "(PG::do_delete_work(ceph::os::Transaction&, ghobject_t)+0x5cc) [0x55cb8490090c]",
+        "(PeeringState::Deleting::react(PeeringState::DeleteSome const&)+0x18b) [0x55cb84b5f2fb]",
+        "(boost::statechart::simple_state<PeeringState::Deleting, PeeringState::ToDelete, boost::mpl::list<mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na>, (boost::statechart::history_mode)0>::react_impl(boost::statechart::event_base const&, void const*)+0x119) [0x55cb84bcbee9]",
+        "(boost::statechart::state_machine<PeeringState::PeeringMachine, PeeringState::Initial, std::allocator<boost::statechart::none>, boost::statechart::null_exception_translator>::process_event(boost::statechart::event_base const&)+0x74) [0x55cb84907304]",
+        "(PG::do_peering_event(std::shared_ptr<PGPeeringEvent>, PeeringCtx&)+0x1aa) [0x55cb848f30ba]",
+        "(OSD::dequeue_peering_evt(OSDShard*, PG*, std::shared_ptr<PGPeeringEvent>, ThreadPool::TPHandle&)+0x34d) [0x55cb848671ed]",
+        "(OSD::dequeue_delete(OSDShard*, PG*, unsigned int, ThreadPool::TPHandle&)+0xc9) [0x55cb84867519]"
+    ]
+</code></pre>

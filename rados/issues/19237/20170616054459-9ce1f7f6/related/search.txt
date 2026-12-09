@@ -1,0 +1,21 @@
+signature: function: PG::add_log_entry
+signature: function: PG::append_log
+signature: function: ObjectStore::Transaction
+signature: function: PrimaryLogPG::log_operation
+signature: function: ReplicatedBackend::sub_op_modify
+signature: function: ReplicatedBackend::handle_message
+signature: function: PrimaryLogPG::do_request
+signature: function: ThreadPool::TPHandle
+signature: function: OSD::dequeue_op
+signature: function: PGQueueable::RunVis::operator
+signature: function: OSD::ShardedOpWQ::_process
+signature: function: ShardedThreadPool::shardedthreadpool_worker
+signature: function: ShardedThreadPool::WorkThreadSharded::entry
+query: PG::add_log_entry
+found: 18930: Bug #18930 (New): received Segmentation fault in PGLog::IndexedLog::add
+excerpt: 18930: 2017-02-15 00:12:04.566736 7fee7b9ec700 -1 *** Caught signal (Segmentation fault) ** in thread 7fee7b9ec700 thread_name:tp_osd_tp ceph version 11.1.0-6191-gb446846 (b446846bba51e5e5753749b33d4cfe8134544c32) 1: (()+0x8fd932) [0x55e697035932] 2: (()+0x10330) [0x7feec1825330] 3: (std::_Hashtable<osd_re
+found: 17916: Bug #17916 (Resolved): osd/PGLog.cc: 1047: FAILED assert(oi.version == i->first)
+found: 8887: Bug #8887 (Duplicate): osd crashes at assert(e.version > info.last_update): PG:add_log_entry
+excerpt: 8887: I have ceph cluster with 3 monitors, 3 osd nodes (3 osds in each node) While Io was going on, rebooted a osd node which includes osds osd.6, osd.7, osd.8. osd.0 and osd.2 crashed with assert(e.version > info.last_update): PG:add_log_entry 2014-07-17 17:54:14.893962 7f91f3660700 -1 osd/PG.cc: In func
+found: 743: Bug #743 (Resolved): osd: broken ordering when pg ops are requeued
+excerpt: 743: Incoming messages race with requeued ops and get out of order. This is problematic for osd_sub_op's in partricular. <pre> osd/PG.cc: In function 'void PG::add_log_entry(PG::Log::Entry&, ceph::bufferlist&)': osd/PG.cc:2349: FAILED assert(e.version > info.last_update) ceph version 0.24.2 (commit:9fdaa

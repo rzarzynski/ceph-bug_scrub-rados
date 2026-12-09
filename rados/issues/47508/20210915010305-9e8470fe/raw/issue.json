@@ -1,0 +1,232 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 716,
+  "name": "David Zafman"
+ },
+ "closed_on": null,
+ "created_on": "2020-09-16T18:12:51Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Development"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": "37205"
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "\r\nAfter looking at https://github.com/ceph/ceph/pull/36989 I realized that after the first read error all the other get saved by block_for_clean().  If backfill and recovery is already going, I assume that adding the information into the pg log will get it handled before leaving backfill or recovery.\r\n\r\nThis should be tested.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 47508,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2020-09-16T18:15:01Z",
+   "details": [],
+   "id": 175244,
+   "notes": "<pre>\r\n--- a/src/osd/PrimaryLogPG.cc\r\n+++ b/src/osd/PrimaryLogPG.cc\r\n@@ -15092,8 +15092,8 @@ int PrimaryLogPG::rep_repair_primary_object(const hobject_t& soid, OpContext *ct\r\n   dout(10) << __func__ << \" \" << soid\r\n           << \" peers osd.{\" << get_acting_recovery_backfill() << \"}\" << dendl;\r\n\r\n-  if (!is_clean()) {\r\n-    block_for_clean(soid, op);\r\n+  if (!is_clean() && !is_backfilling() && !is_recovering()) {\r\n+    block_for_clean(soid, op);  // XXX: Fix function name?\r\n     return -EAGAIN;\r\n   }\r\n\r\n@@ -15115,9 +15115,7 @@ int PrimaryLogPG::rep_repair_primary_object(const hobject_t& soid, OpContext *ct\r\n   waiting_for_unreadable_object[soid].push_back(op);\r\n   op->mark_delayed(\"waiting for missing object\");\r\n\r\n-  if (!eio_errors_to_process) {\r\n-    eio_errors_to_process = true;\r\n-    ceph_assert(is_clean());\r\n+  if (is_clean()) {\r\n     state_set(PG_STATE_REPAIR);\r\n     state_clear(PG_STATE_CLEAN);\r\n     queue_peering_event(\r\n@@ -15127,6 +15125,8 @@ int PrimaryLogPG::rep_repair_primary_object(const hobject_t& soid, OpContext *ct\r\n          get_osdmap_epoch(),\r\n          PeeringState::DoRecovery())));\r\n   } else {\r\n+    // Set repair in caes we are the first read error and we happen to be backfilling or recovering\r\n+    state_set(PG_STATE_REPAIR);\r\n     // A prior error must have already cleared clean state and queued recovery\r\n     // or a map change has triggered re-peering.\r\n     // Not inlining the recovery by calling maybe_kick_recovery(soid);---\r\n</pre>",
+   "private_notes": false,
+   "updated_on": "2020-09-16T18:15:01Z",
+   "user": {
+    "id": 716,
+    "name": "David Zafman"
+   }
+  },
+  {
+   "created_on": "2020-09-17T03:59:22Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "2",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 175252,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2020-09-17T03:59:22Z",
+   "user": {
+    "id": 716,
+    "name": "David Zafman"
+   }
+  },
+  {
+   "created_on": "2020-09-18T00:38:24Z",
+   "details": [],
+   "id": 175318,
+   "notes": "WIthout this fix every object is a recovery. Only with added 2 dout()s.\r\n\r\n<pre>\r\n2020-09-16T20:27:59.306-0700 7f285c50d700 20 osd.2 pg_epoch: 34 pg[2.0( v 34'102 lc 24'1 (0'0,34'102] local-lis/les=33/34 n=100 ec=22/22 lis/c=33/33 les/c/f=34/34/0 sis=33) [2,1,0] r=0 lpr=33 crt=34'102 lcod 34'102 mlcod 34'102 active+clean m=1] rep_repair_primary_object First read error starting recovery for 2:ff7b1f36:::obj1:head\r\n2020-09-16T20:27:59.514-0700 7f285c50d700 20 osd.2 pg_epoch: 34 pg[2.0( v 34'102 (0'0,34'102] local-lis/les=33/34 n=100 ec=22/22 lis/c=33/33 les/c/f=34/34/0 sis=33) [2,1,0] r=0 lpr=33 crt=34'102 mlcod 34'102 active+recovering+repair mbc={255={}}] rep_repair_primary_object Blocked by PG state 2:104778fc:::obj2:head\r\n2020-09-16T20:27:59.534-0700 7f285c50d700 20 osd.2 pg_epoch: 34 pg[2.0( v 34'102 lc 27'2 (0'0,34'102] local-lis/les=33/34 n=100 ec=22/22 lis/c=33/33 les/c/f=34/34/0 sis=33) [2,1,0] r=0 lpr=33 crt=34'102 lcod 34'102 mlcod 34'102 active+clean+repair m=1] rep_repair_primary_object First read error starting recovery for 2:104778fc:::obj2:head\r\n2020-09-16T20:27:59.742-0700 7f285c50d700 20 osd.2 pg_epoch: 34 pg[2.0( v 34'102 (0'0,34'102] local-lis/les=33/34 n=100 ec=22/22 lis/c=33/33 les/c/f=34/34/0 sis=33) [2,1,0] r=0 lpr=33 crt=34'102 mlcod 34'102 active+recovering+repair mbc={255={}}] rep_repair_primary_object Blocked by PG state 2:8dd16f86:::obj3:head\r\n2020-09-16T20:27:59.770-0700 7f285c50d700 20 osd.2 pg_epoch: 34 pg[2.0( v 34'102 lc 27'3 (0'0,34'102] local-lis/les=33/34 n=100 ec=22/22 lis/c=33/33 les/c/f=34/34/0 sis=33) [2,1,0] r=0 lpr=33 crt=34'102 lcod 34'102 mlcod 34'102 active+clean+repair m=1] rep_repair_primary_object First read error starting recovery for 2:8dd16f86:::obj3:head\r\n</pre>",
+   "private_notes": false,
+   "updated_on": "2020-09-18T00:38:24Z",
+   "user": {
+    "id": 716,
+    "name": "David Zafman"
+   }
+  },
+  {
+   "created_on": "2020-09-18T00:39:24Z",
+   "details": [
+    {
+     "name": "21",
+     "new_value": "37205",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 175319,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2020-09-18T00:39:24Z",
+   "user": {
+    "id": 716,
+    "name": "David Zafman"
+   }
+  },
+  {
+   "created_on": "2020-09-18T21:34:45Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "13",
+     "old_value": "2",
+     "property": "attr"
+    }
+   ],
+   "id": 175397,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2020-09-18T21:34:45Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  },
+  {
+   "created_on": "2020-10-01T21:18:56Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "2",
+     "old_value": "13",
+     "property": "attr"
+    }
+   ],
+   "id": 176480,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2020-10-01T21:18:56Z",
+   "user": {
+    "id": 716,
+    "name": "David Zafman"
+   }
+  },
+  {
+   "created_on": "2021-09-15T01:03:05Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": null,
+     "old_value": "716",
+     "property": "attr"
+    }
+   ],
+   "id": 203030,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2021-09-15T01:03:05Z",
+   "user": {
+    "id": 58,
+    "name": "Josh Durgin"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 2,
+  "is_closed": false,
+  "name": "In Progress"
+ },
+ "subject": "Multiple read errors cause repeated entry/exit recovery for each error",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2021-09-15T01:03:05Z"
+}

@@ -1,0 +1,192 @@
+{
+ "attachments": [
+  {
+   "author": {
+    "id": 5953,
+    "name": "zhiang li"
+   },
+   "content_type": "application/gzip",
+   "content_url": "https://tracker.ceph.com/attachments/download/2957/174_1.log-20170824.gz",
+   "created_on": "2017-08-31T09:23:53Z",
+   "description": "174",
+   "filename": "174_1.log-20170824.gz",
+   "filesize": 7725,
+   "id": 2957
+  },
+  {
+   "author": {
+    "id": 5953,
+    "name": "zhiang li"
+   },
+   "content_type": "application/gzip",
+   "content_url": "https://tracker.ceph.com/attachments/download/2958/175_2.log-20170824.gz",
+   "created_on": "2017-08-31T09:23:53Z",
+   "description": "175",
+   "filename": "175_2.log-20170824.gz",
+   "filesize": 9299,
+   "id": 2958
+  },
+  {
+   "author": {
+    "id": 5953,
+    "name": "zhiang li"
+   },
+   "content_type": "application/gzip",
+   "content_url": "https://tracker.ceph.com/attachments/download/2959/176_1.log-20170824.gz",
+   "created_on": "2017-08-31T09:23:54Z",
+   "description": "176",
+   "filename": "176_1.log-20170824.gz",
+   "filesize": 819,
+   "id": 2959
+  }
+ ],
+ "author": {
+  "id": 5953,
+  "name": "zhiang li"
+ },
+ "category": {
+  "id": 111,
+  "name": "Administration/Usability"
+ },
+ "closed_on": null,
+ "created_on": "2017-08-31T09:27:42Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "other"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "526"
+   ]
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "Monitor"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": null
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "the network between monitors(the minimum rank and the maximum rank) disconnect, the node of the maximum rank always keep electing and the mon can't work,fox example the command of \"ceph -s\" can't work.\r\nthe network topology as below:\r\n\r\n       1(175)\r\n      / \\\r\n(176)2   0(174)\r\n\r\nthe log of the 176 node as below, the other logs in the attachment\r\n\r\n2017-08-22 18:07:27.800813 7fcdae7b4700  5 mon.node176@2(electing).elector(11791) election timer expired\r\n2017-08-22 18:07:27.800841 7fcdae7b4700  5 mon.node176@2(electing).elector(11791) start -- can i be leader?\r\n2017-08-22 18:07:27.800922 7fcdae7b4700  1 mon.node176@2(electing).elector(11791) init, last seen epoch 11791\r\n2017-08-22 18:07:27.805078 7fcdadfb3700  5 mon.node176@2(electing).elector(11791) handle_propose from mon.1\r\n2017-08-22 18:07:27.805081 7fcdadfb3700 10 mon.node176@2(electing).elector(11791) handle_propose required features 9025616074506240, peer features 576460752032874495\r\n2017-08-22 18:07:27.805083 7fcdadfb3700 10 mon.node176@2(electing).elector(11791) bump_epoch 11791 to 11793\r\n2017-08-22 18:07:27.806013 7fcdadfb3700 10 mon.node176@2(electing) e5 join_election\r\n2017-08-22 18:07:27.806028 7fcdadfb3700 10 mon.node176@2(electing) e5 _reset\r\n2017-08-22 18:07:27.806034 7fcdadfb3700 10 mon.node176@2(electing) e5 cancel_probe_timeout (none scheduled)\r\n2017-08-22 18:07:27.806038 7fcdadfb3700 10 mon.node176@2(electing) e5 timecheck_finish\r\n2017-08-22 18:07:27.806041 7fcdadfb3700 10 mon.node176@2(electing) e5 scrub_event_cancel\r\n2017-08-22 18:07:27.806044 7fcdadfb3700 10 mon.node176@2(electing) e5 scrub_reset\r\n2017-08-22 18:07:27.806053 7fcdadfb3700  5 mon.node176@2(electing).elector(11793) defer to 1\r\n2017-08-22 18:07:33.806178 7fcdae7b4700  5 mon.node176@2(electing).elector(11793) election timer expired\r\n2017-08-22 18:07:33.806202 7fcdae7b4700  5 mon.node176@2(electing).elector(11793) start -- can i be leader?\r\n2017-08-22 18:07:33.806247 7fcdae7b4700  1 mon.node176@2(electing).elector(11793) init, last seen epoch 11793\r\n2017-08-22 18:07:33.810660 7fcdadfb3700  5 mon.node176@2(electing).elector(11793) handle_propose from mon.1\r\n2017-08-22 18:07:33.810662 7fcdadfb3700 10 mon.node176@2(electing).elector(11793) handle_propose required features 9025616074506240, peer features 576460752032874495\r\n2017-08-22 18:07:33.810665 7fcdadfb3700 10 mon.node176@2(electing).elector(11793) bump_epoch 11793 to 11795\r\n2017-08-22 18:07:33.811652 7fcdadfb3700 10 mon.node176@2(electing) e5 join_election\r\n2017-08-22 18:07:33.811666 7fcdadfb3700 10 mon.node176@2(electing) e5 _reset\r\n2017-08-22 18:07:33.811668 7fcdadfb3700 10 mon.node176@2(electing) e5 cancel_probe_timeout (none scheduled)\r\n2017-08-22 18:07:33.811670 7fcdadfb3700 10 mon.node176@2(electing) e5 timecheck_finish\r\n2017-08-22 18:07:33.811673 7fcdadfb3700 10 mon.node176@2(electing) e5 scrub_event_cancel\r\n2017-08-22 18:07:33.811674 7fcdadfb3700 10 mon.node176@2(electing) e5 scrub_reset\r\n2017-08-22 18:07:33.811681 7fcdadfb3700  5 mon.node176@2(electing).elector(11795) defer to 1\r\n2017-08-22 18:07:39.811807 7fcdae7b4700  5 mon.node176@2(electing).elector(11795) election timer expired\r\n2017-08-22 18:07:39.811841 7fcdae7b4700  5 mon.node176@2(electing).elector(11795) start -- can i be leader?\r\n2017-08-22 18:07:39.811925 7fcdae7b4700  1 mon.node176@2(electing).elector(11795) init, last seen epoch 11795\r\n2017-08-22 18:07:39.816982 7fcdadfb3700  5 mon.node176@2(electing).elector(11795) handle_propose from mon.1",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "fixed_version": {
+  "id": 543,
+  "name": "v10.2.10"
+ },
+ "id": 21198,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2017-09-06T05:56:24Z",
+   "details": [],
+   "id": 98363,
+   "notes": "the same case:\r\nhttps://marc.info/?l=ceph-devel&w=2&r=1&s=ceph-mon+leader+election+problem&q=b\r\n",
+   "private_notes": false,
+   "updated_on": "2017-09-06T05:56:24Z",
+   "user": {
+    "id": 5953,
+    "name": "zhiang li"
+   }
+  },
+  {
+   "created_on": "2017-11-29T17:18:14Z",
+   "details": [
+    {
+     "name": "tracker_id",
+     "new_value": "2",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "subject",
+     "new_value": "Monitors don't handle incomplete network splits",
+     "old_value": "the network between monitors(the minimum rank and the maximum rank) disconnect, the node of the maximum rank always keep electing and the mon can't work  ",
+     "property": "attr"
+    },
+    {
+     "name": "category_id",
+     "new_value": "111",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 102964,
+   "notes": "Yep. If you have a network partition that can be crossed by some monitors but not others, we're screwed.\r\n\r\nResolving it would be a big project to try and detect these situations and work around them by declaring some monitors dead.",
+   "private_notes": false,
+   "updated_on": "2017-11-29T17:18:14Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": "2017-08-31",
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "Monitors don't handle incomplete network splits",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 2,
+  "name": "Feature"
+ },
+ "updated_on": "2017-11-29T17:18:14Z"
+}

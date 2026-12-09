@@ -1,0 +1,924 @@
+{
+ "assigned_to": {
+  "id": 13065,
+  "name": "Laura Flores"
+ },
+ "attachments": [
+  {
+   "author": {
+    "id": 2755,
+    "name": "Andras Pataki"
+   },
+   "content_type": "application/gzip",
+   "content_url": "https://tracker.ceph.com/attachments/download/5621/osdmap.bin.gz",
+   "created_on": "2021-07-23T22:09:47Z",
+   "description": "binary OSD map",
+   "filename": "osdmap.bin.gz",
+   "filesize": 288182,
+   "id": 5621
+  },
+  {
+   "author": {
+    "id": 10739,
+    "name": "Chris Durham"
+   },
+   "content_type": "application/octet-stream",
+   "content_url": "https://tracker.ceph.com/attachments/download/6228/osdmap.bad.bin",
+   "created_on": "2022-10-25T23:09:22Z",
+   "description": "bad osdmap preventing upmap insertion",
+   "filename": "osdmap.bad.bin",
+   "filesize": 14413,
+   "id": 6228
+  },
+  {
+   "author": {
+    "id": 10739,
+    "name": "Chris Durham"
+   },
+   "content_type": "application/octet-stream",
+   "content_url": "https://tracker.ceph.com/attachments/download/6229/osdmap.good.bin",
+   "created_on": "2022-10-25T23:09:39Z",
+   "description": "good osdmap with upmap inserted",
+   "filename": "osdmap.good.bin",
+   "filesize": 14430,
+   "id": 6229
+  },
+  {
+   "author": {
+    "id": 3579,
+    "name": "Stefan Kooman"
+   },
+   "content_type": "application/gzip",
+   "content_url": "https://tracker.ceph.com/attachments/download/6975/ceph-collect_20240625_101010_incorrect_upmaps.tar.gz",
+   "created_on": "2024-06-25T10:32:45Z",
+   "description": "upmaps that violate CRUSH have been applied",
+   "filename": "ceph-collect_20240625_101010_incorrect_upmaps.tar.gz",
+   "filesize": 52960,
+   "id": 6975
+  },
+  {
+   "author": {
+    "id": 3579,
+    "name": "Stefan Kooman"
+   },
+   "content_type": "application/gzip",
+   "content_url": "https://tracker.ceph.com/attachments/download/6976/ceph-collect_20240625_090930_no_upmaps.tar.gz",
+   "created_on": "2024-06-25T10:32:45Z",
+   "description": "No upmaps have been applied yet",
+   "filename": "ceph-collect_20240625_090930_no_upmaps.tar.gz",
+   "filesize": 53012,
+   "id": 6976
+  }
+ ],
+ "author": {
+  "id": 2755,
+  "name": "Andras Pataki"
+ },
+ "closed_on": null,
+ "created_on": "2021-07-19T17:12:52Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Community (user)"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "698",
+    "706",
+    "707"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "CRUSH"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": "69151"
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": ""
+  }
+ ],
+ "description": "We have a 6+3 EC crush rule that looks like this:\r\n\r\n<pre>\r\nrule cephfs_ec63 {\r\n        id 2\r\n        type erasure\r\n        min_size 3\r\n        max_size 9\r\n        step set_chooseleaf_tries 5\r\n        step set_choose_tries 100\r\n        step take root-disk\r\n        step choose indep 3 type pod\r\n        step choose indep 3 type rack\r\n        step chooseleaf indep 1 type osd\r\n        step emit\r\n}\r\n\r\n</pre>\r\nWhen I try to add any upmap for PGs that use this crush rule, I get a verification error from ceph-mon:\r\n\r\n<pre>\r\nJul 19 12:37:21 cephmon00 ceph-mon[16894]: 2021-07-19 12:37:21.856 7fffe1e96700 -1 verify_upmap number of buckets 9 exceeds desired 3\r\n</pre>\r\n\r\nI've verified that the upmap is correct.  An example PG:\r\n\r\n9.7ef4    13774                  0        0     13740       0 336168034922           0          0 3091     3091 active+remapped+backfill_wait 2021-07-19 12:30:36.136523   1884465'416385   1884831:2962474    [64,2354,1364,3718,252,1265,2505,1093,2759]         64    [64,2354,1364,3718,252,1265,2505,1122,2759]             64   1883485'416346 2021-07-17 22:49:20.660394   1883485'416346 2021-07-17 22:49:20.660394             0 \r\n\r\nwith upmap:\r\n\r\nceph osd pg-upmap-items 9.7ef4 1093 1122\r\n\r\nwhich is correct since osd.1093 and osd.1122 live on the same host (i.e. it doesn't violate crush rules to do this upmap).\r\n\r\nThe cluster is on 14.2.20.",
+ "done_ratio": 70,
+ "due_date": null,
+ "estimated_hours": null,
+ "fixed_version": {
+  "id": 695,
+  "name": "v21.0.0"
+ },
+ "id": 51729,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2021-07-23T21:38:25Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "11",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 199614,
+   "notes": "Can you share copy of your binary osdmap?",
+   "private_notes": false,
+   "updated_on": "2021-07-23T21:38:25Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  },
+  {
+   "created_on": "2021-07-23T22:10:15Z",
+   "details": [
+    {
+     "name": "5621",
+     "new_value": "osdmap.bin.gz",
+     "old_value": null,
+     "property": "attachment"
+    }
+   ],
+   "id": 199625,
+   "notes": "Binary osd map attached.",
+   "private_notes": false,
+   "updated_on": "2021-07-23T22:10:15Z",
+   "user": {
+    "id": 2755,
+    "name": "Andras Pataki"
+   }
+  },
+  {
+   "created_on": "2022-10-14T18:47:29Z",
+   "details": [],
+   "id": 227456,
+   "notes": "I am now seeing this issue on pacific, 16.2.10 on rocky8 linux.\r\n\r\nIf I have a >2 level rule on an ec pool (6+2), such as:\r\n\r\nrule mypoolname {\r\n    id -5\r\n   type erasure\r\n   step take myroot\r\n   step choose indep 4 type rack\r\n   step choose indep 2 type chassis\r\n   step chooseleaf indep 1 type host\r\n   step emit\r\n\r\nmyroot members are just a list of the rack buckets.\r\n\r\nosdmaptool --upmap-cleanup gives:\r\n\r\ncheck_pg_upmaps verify upmap of pool.pgid returning -22\r\nverify_upmap number of buckets 8 exceeds desired 2\r\n\r\nFor each of my existing upmaps (I am changing my crushmap to this)\r\n\r\nIf, however, I use:\r\n\r\nrule mypoolname {\r\n   id -5\r\n   type erasure\r\n   step take myroot\r\n   step choose indep 4 type rack\r\n   step chooseleaf indep 2 type chassis\r\n   step emit\r\n\r\nosdmaptool --upmap-cleanup gives:\r\n\r\nverify_upmap multiple osds N,M come from the same failure domain -382\r\ncheck_pg_upmap verify upmap of pg poolid.pgid returning -22.\r\n\r\nFor about 1/8 of my upmaps. And it wants to remove these and and add about 100 more.\r\nI actually expect this given that I am changing my rule from something else. But this rule\r\nis only 2 levels, where as the first one is 3 levels, which seems to cause the problem.\r\n\r\nBut the first rule should NOT give the expected 2 got 8. I want 8 on a 6+2 EC pool. Thus, I think this problem still exists for a multi-level (>2) level\r\ncrush rule on ec pools.\r\n\r\nThis is a result of the following discussion, where Dan van der Ster tells me to report this here, as this appears to *still* be a bug.\r\n\r\nhttps://lists.ceph.io/hyperkitty/list/ceph-users@ceph.io/thread/AZHAIGY3BIM4SGBUBKX5ZGYTXQWAJ7OO/\r\n\r\nPlease advise.",
+   "private_notes": false,
+   "updated_on": "2022-10-14T18:47:29Z",
+   "user": {
+    "id": 10739,
+    "name": "Chris Durham"
+   }
+  },
+  {
+   "created_on": "2022-10-14T20:48:45Z",
+   "details": [],
+   "id": 227460,
+   "notes": "Just to clarify - the error \"verify_upmap number of buckets X exceeds desired Y\" comes from the C++ code in ceph-mon that tries to validate a newly inserted upmap.  It is in CrushWrapper::verify_upmap(...):\r\n\r\n<pre>\r\n    case CRUSH_RULE_CHOOSE_INDEP:\r\n...\r\n        if ((int)parents_of_type.size() > numrep) {\r\n          lderr(cct) << __func__ << \" number of buckets \"\r\n                     << parents_of_type.size() << \" exceeds desired \" << numrep\r\n                     << dendl;\r\n          return -EINVAL;\r\n        }\r\n...\r\n</pre>\r\nwhich seems to really only consider a single level in the crush rule.\r\nSo the ceph-mon process rejects perfectly correct upmaps (all upmaps in our EC pool in fact), whether they come from a manual command, the balancer or Dan's upmap-remapped script.  In our cluster as a consequence we can't use any kind of upmaps for balancing.",
+   "private_notes": false,
+   "updated_on": "2022-10-14T20:48:45Z",
+   "user": {
+    "id": 2755,
+    "name": "Andras Pataki"
+   }
+  },
+  {
+   "created_on": "2022-10-14T21:13:41Z",
+   "details": [],
+   "id": 227461,
+   "notes": "Andras,\r\n\r\nThanks for the extra info. This needs to be addressed. Anyone?\r\n",
+   "private_notes": false,
+   "updated_on": "2022-10-14T21:13:41Z",
+   "user": {
+    "id": 10739,
+    "name": "Chris Durham"
+   }
+  },
+  {
+   "created_on": "2022-10-17T17:43:08Z",
+   "details": [],
+   "id": 227498,
+   "notes": "A note from bug scrub: this is going to be assigned tomorrow.",
+   "private_notes": false,
+   "updated_on": "2022-10-17T17:43:08Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2022-10-17T18:26:28Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "57796",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 227511,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2022-10-17T18:26:28Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2022-10-18T16:31:00Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": "13065",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 227551,
+   "notes": "Chris, can you please provide your osdmap binary?",
+   "private_notes": false,
+   "updated_on": "2022-10-18T16:31:00Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  },
+  {
+   "created_on": "2022-10-25T23:14:35Z",
+   "details": [
+    {
+     "name": "6228",
+     "new_value": "osdmap.bad.bin",
+     "old_value": null,
+     "property": "attachment"
+    },
+    {
+     "name": "6229",
+     "new_value": "osdmap.good.bin",
+     "old_value": null,
+     "property": "attachment"
+    }
+   ],
+   "id": 227754,
+   "notes": "I put together the following contrived example to\r\nillustrate the problem. Again, this is pacific 16.2.9 on rocky8 linux.\r\n\r\n\r\n3 racks (as part of the default_test root bucket)\r\n1 chassis in each rack\r\n1 host in each chassis (total of 3 hosts)\r\n8 osds per host.\r\n\r\nFirst host has osds 0-7\r\nSecond host has osds 8-15\r\nThird host has osds 16-23\r\n\r\nI created a 2+1 ecpool, with the following crush rule:\r\n\r\nrule ectest {\r\n        id 2\r\n        type erasure\r\n        min_size 3\r\n        max_size 3\r\n        step set_chooseleaf_tries 5\r\n        step set_choose_tries 100\r\n        step take default_test\r\n        step choose indep 3 type rack\r\n        step choose indep 1 type chassis\r\n        step chooseleaf indep 1 type host\r\n        step emit\r\n}\r\n\r\nThe pool has 32 pgs, One pg is:\r\n\r\n2.1f: [20,9,4]\r\n\r\nThis is a valid mapping.\r\n\r\nI then maually run:\r\n\r\n# ceph osd pg-upmap-items 2.1f 20 19\r\n\r\nosd 19 is on the same host as osd 20.\r\n\r\nThe command exits with 0, which seems to indicate that the upmap succeeds.\r\nHowever, the mon log shows this almost immediately:\r\n\r\n2022-10-25T22:11:18.289+0000 7f12e3762700 -1 verify_upmap number of buckets 3 exceeds desired 1\r\n2022-10-25T22:11:18.289+0000 7f12e3762700  0 check_pg_upmaps verify_upmap of pg 2.1f returning -22\r\n\r\nAnd the upmap is NOT created, as shown by\r\n\r\n# ceph osd dump --format json-pretty\r\n\r\nBut I do want 3 buckets.\r\n\r\nIf I use the following rule:\r\n\r\nrule ectest {\r\n        id 2\r\n        type erasure\r\n        min_size 3\r\n        max_size 3\r\n        step set_chooseleaf_tries 5\r\n        step set_choose_tries 100\r\n        step take default_test\r\n        step choose indep 3 type rack\r\n        step chooseleaf indep 1 type chassis\r\n        step emit\r\n}\r\n\r\nThen, the pg in question is still the same:\r\n\r\n2.1f: [20,9,4]\r\n\r\nThen, manually doing an upmap:\r\n\r\n# ceph osd pg-upmap-items 2.1f 20 19\r\n\r\nBut this time, the upmap 'takes', and the pg is mapped:\r\n\r\n2.1f: [19,9,4]\r\n\r\nFurther, with the 'good' rule now in place, I changed the rule for the ec pool\r\nback to the first 'bad' rule above. The mon log now shows:\r\n\r\n2022-10-25T22:29:10.104+0000 7f12e3762700 -1 verify_upmap number of buckets 3 exceeds desired 1\r\n2022-10-25T22:29:10.104+0000 7f12e3762700  0 check_pg_upmaps verify_upmap of pg 2.1f returning -22\r\n\r\nI am not sure when, but this upmap was removed shortly after, perhaps at the same time.\r\n\r\nWhile my first rule is somewhat contrived, as you can do chooseleaf and reduce the number of entries,\r\nI think it does show the problem where there are 3+ levels in a rule for an ec pool.\r\n\r\nThus, it appears that with a 3+ level rule for an ec pool, verify_upmap has a problem that will either:\r\n\r\n1. prevent upmaps from being inserted, with verify_upmap entries in the monitor log\r\n2. Throw a verify_upmap error and remove it if a previously valid upmap existed before a rule change to a 3+ level rule.\r\n\r\nThe removal may be a valid thing to do in #2, so I am not sure about this part.\r\nBut this all confirms my and Andras Pataki's situations above.\r\n\r\nAttached:\r\n\r\nosdmap.bad.bin: osdmap with the first 'bad' rule that then prevents an upmap from being added.\r\nosdmap.good.bin:  osdmap with the second 'good' rule with the valid upmap inserted.\r\n\r\nThanks for looking into this,\r\n",
+   "private_notes": false,
+   "updated_on": "2022-10-25T23:14:35Z",
+   "user": {
+    "id": 10739,
+    "name": "Chris Durham"
+   }
+  },
+  {
+   "created_on": "2022-11-07T18:36:18Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "1",
+     "old_value": "11",
+     "property": "attr"
+    }
+   ],
+   "id": 228051,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2022-11-07T18:36:18Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2022-11-07T18:36:50Z",
+   "details": [],
+   "id": 228052,
+   "notes": "Thanks for the info! Laura, would you mind retaking a look?",
+   "private_notes": false,
+   "updated_on": "2022-11-07T18:36:50Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2022-11-07T19:18:32Z",
+   "details": [],
+   "id": 228055,
+   "notes": "Thanks Chris! @Radek I have been taking some time to analyze this scenario, and will post updates soon.",
+   "private_notes": false,
+   "updated_on": "2022-11-07T19:18:32Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2022-11-08T19:23:19Z",
+   "details": [],
+   "id": 228082,
+   "notes": "I believe I've reproduced the issue using the osdmaps that Chris provided.\r\n\r\nFirst, I used the osdmaptool to run the upmap balancer on `osdmap.bad.bin`. I wanted it to create the same mapping Chris described: 2.1f 20 19.\r\n\r\nI had to run the command multiple times to achieve this mapping, so I wrote a small script to do so. I set --upmap-deviation to 1 so the balancer would would actually try mappings, since this osdmap was already considered \"balanced\" with the default deviation of 5:\r\n<pre><code class=\"text\">\r\n#!/bin/bash\r\n\r\nwhile :\r\ndo\r\n    ./bin/osdmaptool ~/osdmap.bad.bin --upmap out.txt --upmap-pool ectest --upmap-deviation 1\r\n    if cat out.txt | grep \"2.1f\"\r\n    then\r\n        break\r\n    fi\r\ndone\r\n</code></pre>\r\n\r\nWith this test script, the osdmaptool eventually suggested the \"2.1f 20 19\" mapping:\r\n<pre><code class=\"text\">\r\n[lflores@folio01 build]$ ~/bad_map.sh\r\n./bin/osdmaptool: osdmap file '/home/lflores/osdmap.bad.bin'\r\nwriting upmap command output to: out.txt\r\nchecking for upmap cleanups\r\nupmap, max-count 10, max deviation 1\r\n limiting to pools ectest ([2])\r\npools ectest \r\nprepared 10/10 changes\r\n./bin/osdmaptool: osdmap file '/home/lflores/osdmap.bad.bin'\r\nwriting upmap command output to: out.txt\r\nchecking for upmap cleanups\r\nupmap, max-count 10, max deviation 1\r\n limiting to pools ectest ([2])\r\npools ectest \r\nprepared 10/10 changes\r\nceph osd pg-upmap-items 2.1f 20 19\r\n</code></pre>\r\n\r\nAnd here are the exact mappings it suggested:\r\n<pre><code class=\"text\">\r\nceph osd pg-upmap-items 2.2 18 22\r\nceph osd pg-upmap-items 2.4 21 16\r\nceph osd pg-upmap-items 2.7 8 13\r\nceph osd pg-upmap-items 2.8 0 3\r\nceph osd pg-upmap-items 2.a 11 9\r\nceph osd pg-upmap-items 2.19 11 14 21 16\r\nceph osd pg-upmap-items 2.1e 5 4 21 17\r\nceph osd pg-upmap-items 2.1f 20 19\r\n</code></pre>\r\n\r\nAs we can see, the osdmaptool decides that \"2.1f 20 19\" is a valid mapping. But at this point, we have not run the mapping through \"verify_upmap\".\r\n\r\nNow, I'll save the results so we can use the `--upmap-cleanup` option, which will trigger \"verify_upmap\". This is the function where we see the error message \"verify_upmap number of buckets 9 exceeds desired 3\".\r\n\r\nFirst, I copy \"osdmap.bad.bin\" into a new file, \"osdmap.bad-save.bin\".\r\n<pre><code class=\"text\">\r\ncp ~/osdmap.bad.bin ~/osdmap.bad-save.bin\r\n</code></pre>\r\n\r\nNext, I modify the script a bit so we're actually saving the results this time:\r\n<pre><code class=\"text\">\r\n#!/bin/bash\r\n\r\nwhile :\r\ndo\r\n    ./bin/osdmaptool ~/osdmap.bad-save.bin --upmap out.txt --upmap-pool ectest --upmap-deviation 1 --save\r\n    if cat out.txt | grep \"2.1f\"\r\n    then\r\n        break\r\n    fi\r\ndone\r\n</code></pre>\r\n\r\nWe hit the desired mapping:\r\n<pre><code class=\"text\">\r\n[lflores@folio01 build]$ ~/bad_map_save.sh\r\n./bin/osdmaptool: osdmap file '/home/lflores/osdmap.bad-save.bin'\r\nwriting upmap command output to: out.txt\r\nchecking for upmap cleanups\r\nupmap, max-count 10, max deviation 1\r\n limiting to pools ectest ([2])\r\npools ectest \r\nprepared 10/10 changes\r\n./bin/osdmaptool: writing epoch 397 to /home/lflores/osdmap.bad-save.bin\r\nceph osd pg-upmap-items 2.1f 20 19\r\n</code></pre>\r\n\r\nIf I print out `osdmap.bad-save.bin`, it will have saved the mapping. I've removed some details here in case they might be sensitive (although the map is attached to the tracker):\r\n<pre><code class=\"text\">\r\n[lflores@folio01 build]$ ./bin/osdmaptool ~/osdmap.bad-save.bin --print\r\n./bin/osdmaptool: osdmap file '/home/lflores/osdmap.bad-save.bin'\r\n\r\n.....osdmap details....\r\n\r\npg_upmap_items 2.4 [11,14]\r\npg_upmap_items 2.7 [8,14]\r\npg_upmap_items 2.8 [0,3]\r\npg_upmap_items 2.c [21,16]\r\npg_upmap_items 2.d [5,4]\r\npg_upmap_items 2.e [8,13]\r\npg_upmap_items 2.17 [21,17]\r\npg_upmap_items 2.19 [11,9,21,16]\r\npg_upmap_items 2.1f [20,19] -------------------> here the mapping is saved\r\npg_temp 1.0 [8,3,7]\r\n\r\n.... more osdmap details ...\r\n</code></pre>\r\n\r\nNow, I'll run `--upmap-cleanup` to trigger the verify_upmap error message:\r\n<pre><code class=\"text\">\r\n[lflores@folio01 build]$ ./bin/osdmaptool ~/osdmap.bad-save.bin --upmap-cleanup out.txt\r\n./bin/osdmaptool: osdmap file '/home/lflores/osdmap.bad-save.bin'\r\nwriting upmap command output to: out.txt\r\nchecking for upmap cleanups\r\n2022-11-08T19:16:33.797+0000 7fb80681a100 -1 verify_upmap number of buckets 3 exceeds desired 1\r\n2022-11-08T19:16:33.797+0000 7fb80681a100  0 check_pg_upmaps verify_upmap of pg 2.4 returning -22\r\n2022-11-08T19:16:33.797+0000 7fb80681a100 -1 verify_upmap number of buckets 3 exceeds desired 1\r\n2022-11-08T19:16:33.797+0000 7fb80681a100  0 check_pg_upmaps verify_upmap of pg 2.7 returning -22\r\n2022-11-08T19:16:33.797+0000 7fb80681a100 -1 verify_upmap number of buckets 3 exceeds desired 1\r\n2022-11-08T19:16:33.797+0000 7fb80681a100  0 check_pg_upmaps verify_upmap of pg 2.8 returning -22\r\n2022-11-08T19:16:33.797+0000 7fb80681a100 -1 verify_upmap number of buckets 3 exceeds desired 1\r\n2022-11-08T19:16:33.797+0000 7fb80681a100  0 check_pg_upmaps verify_upmap of pg 2.c returning -22\r\n2022-11-08T19:16:33.797+0000 7fb80681a100 -1 verify_upmap number of buckets 3 exceeds desired 1\r\n2022-11-08T19:16:33.797+0000 7fb80681a100  0 check_pg_upmaps verify_upmap of pg 2.d returning -22\r\n2022-11-08T19:16:33.797+0000 7fb80681a100 -1 verify_upmap number of buckets 3 exceeds desired 1\r\n2022-11-08T19:16:33.797+0000 7fb80681a100  0 check_pg_upmaps verify_upmap of pg 2.e returning -22\r\n2022-11-08T19:16:33.797+0000 7fb80681a100 -1 verify_upmap number of buckets 3 exceeds desired 1\r\n2022-11-08T19:16:33.797+0000 7fb80681a100  0 check_pg_upmaps verify_upmap of pg 2.17 returning -22\r\n2022-11-08T19:16:33.797+0000 7fb80681a100 -1 verify_upmap number of buckets 3 exceeds desired 1\r\n2022-11-08T19:16:33.797+0000 7fb80681a100  0 check_pg_upmaps verify_upmap of pg 2.19 returning -22\r\n2022-11-08T19:16:33.797+0000 7fb80681a100 -1 verify_upmap number of buckets 3 exceeds desired 1\r\n2022-11-08T19:16:33.797+0000 7fb80681a100  0 check_pg_upmaps verify_upmap of pg 2.1f returning -22\r\n</code></pre>\r\n\r\nAnd here, it gave us commands to remove mappings that it has deemed \"invalid\":\r\n<pre><code class=\"text\">\r\nceph osd rm-pg-upmap-items 2.4\r\nceph osd rm-pg-upmap-items 2.7\r\nceph osd rm-pg-upmap-items 2.8\r\nceph osd rm-pg-upmap-items 2.c\r\nceph osd rm-pg-upmap-items 2.d\r\nceph osd rm-pg-upmap-items 2.e\r\nceph osd rm-pg-upmap-items 2.17\r\nceph osd rm-pg-upmap-items 2.19\r\nceph osd rm-pg-upmap-items 2.1f\r\n</code></pre>\r\n\r\n---------------------------------------------------------------------------------------------------\r\n\r\nNow, I'm going to try this with \"osdmap.good.bin\".\r\n\r\nIf we dump \"osdmap.good.bin\", we can see that the desired mapping is already there, so there's no need for me to create a \"saved\" version:\r\n<pre><code class=\"text\">\r\n[lflores@folio01 build]$ ./bin/osdmaptool ~/osdmap.good.bin --dump\r\n./bin/osdmaptool: osdmap file '/home/lflores/osdmap.good.bin'\r\nepoch 398\r\n\r\n.... osdmap details ....\r\n\r\npg_upmap_items 2.1f [20,19] ---> here is the mapping\r\npg_temp 1.0 [8,3,7]\r\n\r\n.... more osdmap details ....\r\n</code></pre>\r\n\r\nNow, I'll try running \"--upmap-cleanup\" on this map to see if the same \"verify_upmap\" error message appears. It does not:\r\n<pre><code class=\"text\">\r\n[lflores@folio01 build]$ ./bin/osdmaptool ~/osdmap.good.bin --upmap-cleanup out.txt\r\n./bin/osdmaptool: osdmap file '/home/lflores/osdmap.good.bin'\r\nwriting upmap command output to: out.txt\r\nchecking for upmap cleanups\r\n</code></pre>\r\n\r\nAnd the \"out.txt\" file is completely empty since \"verify_upmaps\" did not see any problems with the mapping. If it did, it would have suggested we remove the mapping with \"ceph osd rm-pg-upmap-items 2.1f\" as it did with the bad map.\r\n\r\nI know some of this was redundant, but reproducing the issue means one step closer to me understanding if there's something wrong in verify_upmaps.",
+   "private_notes": false,
+   "updated_on": "2022-11-08T19:23:19Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2022-11-09T16:34:39Z",
+   "details": [],
+   "id": 228112,
+   "notes": "Thanks again for looking at this.\r\n\r\nI haven't looked further, but I suspect the issue will come down to the variable 'numrep' in CrushWrapper:verify_upmap(...) that was posted above. (below for reference)\r\n'numrep' is somehow not being set properly soemwhere else for a 3+ level ec rule.\r\n\r\n<pre>\r\n   case CRUSH_RULE_CHOOSE_INDEP:\r\n...\r\n        if ((int)parents_of_type.size() > numrep) {\r\n          lderr(cct) << __func__ << \" number of buckets \" \r\n                     << parents_of_type.size() << \" exceeds desired \" << numrep\r\n                     << dendl;\r\n          return -EINVAL;\r\n        }\r\n...\r\n</pre>\r\n",
+   "private_notes": false,
+   "updated_on": "2022-11-09T16:34:39Z",
+   "user": {
+    "id": 10739,
+    "name": "Chris Durham"
+   }
+  },
+  {
+   "created_on": "2022-11-16T19:06:29Z",
+   "details": [],
+   "id": 228269,
+   "notes": "Thanks for formulating the hypothesis!\r\n\r\nJust updating to keep this ticket in the front of the tracker.",
+   "private_notes": false,
+   "updated_on": "2022-11-16T19:06:29Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2022-12-13T15:59:10Z",
+   "details": [],
+   "id": 229319,
+   "notes": "Update on this Tracker: I am discussing this scenario with Josh Salomon, someone who is very knowledgeable about balancing. He and I recently did some work on the verify_upmaps() function, so I want to go over some things with him to reason where an issue might be in that function.",
+   "private_notes": false,
+   "updated_on": "2022-12-13T15:59:10Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2022-12-21T18:44:19Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "2",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 229669,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2022-12-21T18:44:19Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2023-02-21T22:30:39Z",
+   "details": [],
+   "id": 231939,
+   "notes": "Is there any news on this? Thanks.",
+   "private_notes": false,
+   "updated_on": "2023-02-21T22:30:39Z",
+   "user": {
+    "id": 10739,
+    "name": "Chris Durham"
+   }
+  },
+  {
+   "created_on": "2023-02-23T20:44:56Z",
+   "details": [],
+   "id": 232014,
+   "notes": "Hi Chris, yes, I will post another update soon with my findings.",
+   "private_notes": false,
+   "updated_on": "2023-02-23T20:44:56Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2023-04-21T16:06:50Z",
+   "details": [],
+   "id": 235274,
+   "notes": "Laura Flores wrote:\r\n> Hi Chris, yes, I will post another update soon with my findings.\r\n\r\nPinging for updates....",
+   "private_notes": false,
+   "updated_on": "2023-04-21T16:06:50Z",
+   "user": {
+    "id": 10739,
+    "name": "Chris Durham"
+   }
+  },
+  {
+   "created_on": "2023-04-21T16:11:45Z",
+   "details": [],
+   "id": 235281,
+   "notes": "Hi Chris, this issue was actually discussed at Cephalocon. Looking at the verify_upmap code, it seems that we may need to add another case to handle 3+ level crush rules. \r\n\r\nI am in progress working on a solution. When I have something, I will update the tracker with the PR so you and others involved can take a look. ",
+   "private_notes": false,
+   "updated_on": "2023-04-21T16:11:45Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2023-04-28T21:20:36Z",
+   "details": [],
+   "id": 235747,
+   "notes": "I've landed on a potential fix for this problem. After evaluating the examples everyone provided and checking the verify_upmap logic, it looks like we need to multiply the \"numrep\" variable by the parent bucket value.\r\n\r\nIf we look at this example crush rule, the current logic causes valid upmaps to fail with \"verify_upmap number of buckets 3 exceeds desired 1\". However, this implies that we choose 3 racks, then 1 chassis from those 3 racks.\r\n<pre><code class=\"text\">\r\nrule ectest {\r\nid 2\r\ntype erasure\r\nmin_size 3\r\nmax_size 3\r\nstep set_chooseleaf_tries 5\r\nstep set_choose_tries 100\r\nstep take default_test\r\nstep choose indep 3 type rack\r\nstep choose indep 1 type chassis\r\nstep chooseleaf indep 1 type host\r\nstep emit\r\n}\r\n</code></pre>\r\nWhat we really want is to choose 3 racks, then 1 chassis from *each* rack, meaning 3 chassis in total.\r\n\r\nThis is roughly what the fix will look like:\r\n<pre><code class=\"diff\">\r\ndiff --git a/src/crush/CrushWrapper.cc b/src/crush/CrushWrapper.cc\r\nindex 530c2413933..dc75f00ba16 100644\r\n--- a/src/crush/CrushWrapper.cc\r\n+++ b/src/crush/CrushWrapper.cc\r\n@@ -908,6 +908,7 @@ int CrushWrapper::verify_upmap(CephContext *cct,\r\n   }\r\n   int root_bucket = 0;\r\n   int cursor = 0;\r\n+  int curr_choose_numrep = 1;\r\n   std::map<int, int> type_stack;\r\n   for (unsigned step = 0; step < rule->len; ++step) {\r\n \tauto curstep = &rule->steps[step];\r\n@@ -953,7 +954,8 @@ int CrushWrapper::verify_upmap(CephContext *cct,\r\n \tcase CRUSH_RULE_CHOOSE_FIRSTN:\r\n \tcase CRUSH_RULE_CHOOSE_INDEP:\r\n   \t{\r\n-    \tint numrep = curstep->arg1;\r\n+    \tint numrep = curr_choose_numrep * curstep->arg1;\r\n+    \tcurr_choose_numrep = numrep;\r\n     \tint type = curstep->arg2;\r\n     \tif (numrep <= 0)\r\n       \tnumrep += pool_size;\r\n</code></pre>\r\n\r\nAlso to note, this may be a small change, but it will need to be well tested. I am in progress designing a unit test around this.",
+   "private_notes": false,
+   "updated_on": "2023-04-28T21:20:36Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2023-05-17T21:43:41Z",
+   "details": [],
+   "id": 238592,
+   "notes": "Hi Chris,\r\n\r\nIf possible, can you try this change with your crush rule?\r\nhttps://github.com/ceph/ceph/compare/main...ljflores:ceph:wip-tracker-51729?expand=1\r\n\r\nIt would help to get some early feedback on the fix as I refine the unit test.",
+   "private_notes": false,
+   "updated_on": "2023-05-17T21:43:41Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2024-01-17T16:16:04Z",
+   "details": [],
+   "id": 252980,
+   "notes": "Hi Laura,\r\n\r\nI'm returning to this issue since not being able to use upmaps in our cluster has been causing some headaches.  I've experimented with the patch above and needed to modify it.  Mainly due to the map type_stack which seems to want to have the per level (not cumulative) numrep's in it (they get multiplied up later in that function).  My current patch is:\r\n\r\n<pre>\r\ndiff -up ./src/crush/CrushWrapper.cc.ORIG ./src/crush/CrushWrapper.cc\r\n--- ./src/crush/CrushWrapper.cc.ORIG\t2022-08-09 13:07:01.000000000 -0400\r\n+++ ./src/crush/CrushWrapper.cc\t2024-01-17 11:03:54.139061612 -0500\r\n@@ -933,6 +933,7 @@ int CrushWrapper::verify_upmap(CephConte\r\n   }\r\n   int root_bucket = 0;\r\n   int cursor = 0;\r\n+  int total_numrep = 1;\r\n   std::map<int, int> type_stack;\r\n   for (unsigned step = 0; step < rule->len; ++step) {\r\n     auto curstep = &rule->steps[step];\r\n@@ -950,6 +951,7 @@ int CrushWrapper::verify_upmap(CephConte\r\n         int type = curstep->arg2;\r\n         if (numrep <= 0)\r\n           numrep += pool_size;\r\n+        total_numrep *= numrep;\r\n         type_stack.emplace(type, numrep);\r\n         if (type == 0) // osd\r\n           break;\r\n@@ -982,6 +984,7 @@ int CrushWrapper::verify_upmap(CephConte\r\n         int type = curstep->arg2;\r\n         if (numrep <= 0)\r\n           numrep += pool_size;\r\n+        total_numrep *= numrep;\r\n         type_stack.emplace(type, numrep);\r\n         if (type == 0) // osd\r\n           break;\r\n@@ -996,9 +999,10 @@ int CrushWrapper::verify_upmap(CephConte\r\n                           << dendl;\r\n           }\r\n         }\r\n-        if ((int)parents_of_type.size() > numrep) {\r\n+        if ((int)parents_of_type.size() > total_numrep) {\r\n           lderr(cct) << __func__ << \" number of buckets \"\r\n                      << parents_of_type.size() << \" exceeds desired \" << numrep\r\n+\t\t     << \" in step \" << step\r\n                      << dendl;\r\n           return -EINVAL;\r\n         }\r\n\r\n</pre>\r\nThis works for my crush rule case:\r\n\r\n<pre>\r\nrule disk-ec63-rule {\r\n        id 2\r\n        type erasure\r\n        min_size 3\r\n        max_size 9\r\n        step set_chooseleaf_tries 5\r\n        step set_choose_tries 100\r\n        step take root-disk\r\n        step choose indep 3 type pod\r\n        step choose indep 3 type rack\r\n        step chooseleaf indep 1 type osd\r\n        step emit\r\n}\r\n</pre>\r\n\r\nCan you have a look and give me any comments?\r\n\r\nThanks,\r\n\r\nAndras\r\n",
+   "private_notes": false,
+   "updated_on": "2024-01-17T16:16:04Z",
+   "user": {
+    "id": 2755,
+    "name": "Andras Pataki"
+   }
+  },
+  {
+   "created_on": "2024-01-17T18:37:29Z",
+   "details": [],
+   "id": 252985,
+   "notes": "Hi Andras,\r\n\r\nThanks for testing the patch with your test scenario. I will take a look at your additions to the patch.",
+   "private_notes": false,
+   "updated_on": "2024-01-17T18:37:29Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2024-04-19T23:20:18Z",
+   "details": [],
+   "id": 260589,
+   "notes": "Update on this bug:\r\n\r\nWe are pretty close to getting the fix out for this. Thanks all for waiting so long. In addition to multi-choose crush rules listed here, the changes to verify_upmap will also need to be validated against the new CRUSH_MSR changes that were merged in Reef as well as crush rules used in stretch clusters.\r\n\r\nThe work for the unit test is on this branch: https://github.com/ceph/ceph/compare/main...ljflores:ceph:wip-tracker-51729?expand=1",
+   "private_notes": false,
+   "updated_on": "2024-04-19T23:20:18Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2024-04-19T23:20:41Z",
+   "details": [
+    {
+     "name": "done_ratio",
+     "new_value": "70",
+     "old_value": "0",
+     "property": "attr"
+    }
+   ],
+   "id": 260590,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-04-19T23:20:41Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2024-06-25T10:33:27Z",
+   "details": [
+    {
+     "name": "6975",
+     "new_value": "ceph-collect_20240625_101010_incorrect_upmaps.tar.gz",
+     "old_value": null,
+     "property": "attachment"
+    },
+    {
+     "name": "6976",
+     "new_value": "ceph-collect_20240625_090930_no_upmaps.tar.gz",
+     "old_value": null,
+     "property": "attachment"
+    }
+   ],
+   "id": 266727,
+   "notes": "As discussed in user+dev meeting 2024-06-20, Here an example of a CRUSH rule used in a \"stretch mode\" setup on which it is possible to create upmaps that violate the CRUSH policy:\r\n\r\nrule stretch_replicated_rule {\r\n\tid 3\r\n\ttype replicated\r\n\tstep take default\r\n\tstep choose firstn 0 type datacenter\r\n\tstep choose firstn 0 type host\r\n\tstep chooseleaf firstn 2 type osd\r\n\tstep emit\r\n}\r\n\r\nNote: This rule deviates from the (workaround) CRUSH rule for \"stretch mode\" because this setup uses _two_ OSD nodes instead of four.\r\n\r\nIn this case two data centers are used, and a tie breaker:\r\n\r\n<pre><code class=\"shell\">\r\n\r\nceph osd tree\r\nID   CLASS  WEIGHT   TYPE NAME              STATUS  REWEIGHT  PRI-AFF\r\n -1         0.78381  root default                                    \r\n-10         0.39191      datacenter BIT-2A                           \r\n-16         0.39191          host pve1                               \r\n  0    hdd  0.09798              osd.0          up   1.00000  1.00000\r\n  1    hdd  0.09798              osd.1          up   1.00000  1.00000\r\n  4    ssd  0.09798              osd.4          up   1.00000  1.00000\r\n  5    ssd  0.09798              osd.5          up   1.00000  1.00000\r\n-11         0.39191      datacenter BIT-2D                           \r\n-19         0.39191          host pve2                               \r\n  2    hdd  0.09798              osd.2          up   1.00000  1.00000\r\n  3    hdd  0.09798              osd.3          up   1.00000  1.00000\r\n  6    ssd  0.09798              osd.6          up   1.00000  1.00000\r\n  7    ssd  0.09798              osd.7          up   1.00000  1.00000\r\n\r\n</code></pre>\r\n\r\nThen based on suggestions by a balancer the following upmaps are set:\r\n\r\n<pre><code class=\"shell\">\r\n\r\nroot@pve1:~/ceph-balancer# ceph osd pg-upmap-items 3.38 0 2\r\nset 3.38 pg_upmap_items mapping to [0->2]\r\nroot@pve1:~/ceph-balancer# ceph osd pg-upmap-items 3.6a 0 2\r\nset 3.6a pg_upmap_items mapping to [0->2]\r\nroot@pve1:~/ceph-balancer# ceph osd pg-upmap-items 3.2 3 1\r\nset 3.2 pg_upmap_items mapping to [3->1]\r\nroot@pve1:~/ceph-balancer# ceph osd pg-upmap-items 3.48 3 1\r\nset 3.48 pg_upmap_items mapping to [3->1]\r\n\r\n</code></pre>\r\n\r\nThese upmaps violate the CRUSH policy as there should be two copies in each data center, however the upmaps get applied nonetheless:\r\n\r\n<pre><code class=\"shell\">\r\n\r\n\r\nroot@pve1:~/ceph-balancer# ceph pg ls | grep ^3.38\r\n3.38       17         0          0        0  67375104            0           0   9306         0  active+clean    65s   1296'9306  2205:30666  [3,6,5,2]p3  [3,6,5,2]p3  2024-06-24T15:18:13.181957+0200  2024-06-21T20:34:05.323571+0200                    3  periodic scrub scheduled @ 2024-06-26T01:52:09.449049+0200     \r\nroot@pve1:~/ceph-balancer# ceph pg ls | grep ^3.6a\r\n3.6a       16         0          0        0  65269760            0           0   7689         0  active+clean    78s   1294'7689  2205:30684  [1,2,6,3]p1  [1,2,6,3]p1  2024-06-25T01:39:27.767635+0200  2024-06-22T15:57:34.644315+0200\r\nroot@pve1:~/ceph-balancer# ceph pg ls | grep ^3.2\r\n3.2        20         0          0        0  82808832            0           0   7691         0  active+clean    50s   1294'7691  2205:31611  [1,2,4,5]p1  [1,2,4,5]p1  2024-06-24T15:18:26.185801+0200  2024-06-23T10:07:37.183031+0200                    1  periodic scrub scheduled @ 2024-06-25T23:15:43.527970+0200 \r\nroot@pve1:~/ceph-balancer# ceph pg ls | grep ^3.48\r\n3.48       16         0          0        0  63111168            0           0   6459         0  active+clean    72s   1296'9327  2206:36593  [5,4,1,2]p5  [5,4,1,2]p5  2024-06-24T12:27:15.624717+0200  2024-06-23T03:35:16.859402+0200                    3  periodic scrub scheduled @ 2024-06-25T14:01:56.349026+0200\r\n\r\n</code></pre>\r\n\r\nI have attached two ceph-collect (https://github.com/42on/ceph-collect) files that should have all the relevant Ceph information / cluster state that is needed to reproduce this issue:\r\n\r\nA file without the upmaps applied: ceph-collect_20240625_090930_no_upmaps.tar.gz\r\n\r\nA file with the upmaps applied: ceph-collect_20240625_101010_incorrect_upmaps.tar.gz\r\n\r\nMy request here is to verify that verify_upmap correctly detects this violation and prevents them from being applied.",
+   "private_notes": false,
+   "updated_on": "2024-06-25T10:33:27Z",
+   "user": {
+    "id": 3579,
+    "name": "Stefan Kooman"
+   }
+  },
+  {
+   "created_on": "2024-07-01T18:57:43Z",
+   "details": [],
+   "id": 267477,
+   "notes": "Thanks Stefan! I'll take a look and incorporate this into the fix.",
+   "private_notes": false,
+   "updated_on": "2024-07-01T18:57:43Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2024-07-08T18:43:49Z",
+   "details": [],
+   "id": 268061,
+   "notes": "scrub note: bump up.",
+   "private_notes": false,
+   "updated_on": "2024-07-08T18:43:49Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2024-07-15T18:09:07Z",
+   "details": [],
+   "id": 268812,
+   "notes": "scrub note: @lflores: any progress?",
+   "private_notes": false,
+   "updated_on": "2024-07-15T18:09:07Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2024-07-22T18:20:09Z",
+   "details": [],
+   "id": 269758,
+   "notes": "Hi @rzarzynski, this is still in my queue. Bumping up",
+   "private_notes": false,
+   "updated_on": "2024-07-22T18:20:09Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2024-07-29T17:58:50Z",
+   "details": [],
+   "id": 270559,
+   "notes": "Bump up",
+   "private_notes": false,
+   "updated_on": "2024-07-29T17:58:50Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2024-08-05T19:47:57Z",
+   "details": [],
+   "id": 271403,
+   "notes": "Bump up",
+   "private_notes": false,
+   "updated_on": "2024-08-05T19:47:57Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2024-08-12T19:19:28Z",
+   "details": [],
+   "id": 273707,
+   "notes": "bump up",
+   "private_notes": false,
+   "updated_on": "2024-08-12T19:19:28Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2024-08-13T04:10:05Z",
+   "details": [
+    {
+     "name": "fixed_version_id",
+     "new_value": "684",
+     "old_value": null,
+     "property": "attr"
+    },
+    {
+     "name": "1",
+     "new_value": "Community (user)",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 273751,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-08-13T04:10:05Z",
+   "user": {
+    "id": 4673,
+    "name": "Konstantin Shalygin"
+   }
+  },
+  {
+   "created_on": "2025-08-06T20:30:34Z",
+   "details": [],
+   "id": 316286,
+   "notes": "Need to revisit.",
+   "private_notes": false,
+   "updated_on": "2025-08-06T20:30:34Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2025-08-08T09:17:45Z",
+   "details": [],
+   "id": 316418,
+   "notes": "I have a patch that I've tested on our use cases and have been running on our production systems for about a year now (on Pacific and Quincy).  I can create PR out of it.",
+   "private_notes": false,
+   "updated_on": "2025-08-08T09:17:45Z",
+   "user": {
+    "id": 2755,
+    "name": "Andras Pataki"
+   }
+  },
+  {
+   "created_on": "2025-08-08T09:23:04Z",
+   "details": [
+    {
+     "name": "fixed_version_id",
+     "new_value": "695",
+     "old_value": "684",
+     "property": "attr"
+    },
+    {
+     "name": "2",
+     "new_value": "reef squid tentacle",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 316419,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2025-08-08T09:23:04Z",
+   "user": {
+    "id": 4673,
+    "name": "Konstantin Shalygin"
+   }
+  },
+  {
+   "created_on": "2025-08-18T18:20:10Z",
+   "details": [],
+   "id": 317413,
+   "notes": "Andras Pataki wrote in #note-38:\r\n> I have a patch that I've tested on our use cases and have been running on our production systems for about a year now (on Pacific and Quincy).  I can create PR out of it.\r\n\r\nSure, if you would like to create a PR, go for it. I can help review it. We need to make sure that it has unit test coverage, as it is a sensitive area of the code.",
+   "private_notes": false,
+   "updated_on": "2025-08-18T18:20:10Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2025-08-25T18:08:02Z",
+   "details": [],
+   "id": 317991,
+   "notes": "Bump up",
+   "private_notes": false,
+   "updated_on": "2025-08-25T18:08:02Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2025-09-08T18:48:14Z",
+   "details": [],
+   "id": 319372,
+   "notes": "Bump up.",
+   "private_notes": false,
+   "updated_on": "2025-09-08T18:48:14Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2025-09-15T19:09:47Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "11",
+     "old_value": "2",
+     "property": "attr"
+    }
+   ],
+   "id": 320105,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2025-09-15T19:09:47Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-04-08T12:34:57Z",
+   "details": [
+    {
+     "name": "2",
+     "new_value": "",
+     "old_value": "reef squid tentacle",
+     "property": "cf"
+    }
+   ],
+   "id": 339766,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-04-08T12:34:57Z",
+   "user": {
+    "id": 4673,
+    "name": "Konstantin Shalygin"
+   }
+  },
+  {
+   "created_on": "2026-05-28T23:11:02Z",
+   "details": [],
+   "id": 347202,
+   "notes": "Hi @ljflores @apataki \u2014 I hit this on a multi-level EC pool we internally arrived at a similar fix as your WIP patches. I opened a PR and realized this thread. The fix has been running internally at Roblox for sometime. If it helps could you check the PR? https://github.com/ceph/ceph/pull/69151",
+   "private_notes": false,
+   "updated_on": "2026-05-28T23:11:02Z",
+   "user": {
+    "id": 14525,
+    "name": "Leon Gao"
+   }
+  },
+  {
+   "created_on": "2026-06-01T19:04:39Z",
+   "details": [],
+   "id": 347554,
+   "notes": "Leon Gao wrote in #note-45:\r\n> Hi @ljflores @apataki \u2014 I hit this on a multi-level EC pool we internally arrived at a similar fix as your WIP patches. I opened a PR and realized this thread. The fix has been running internally at Roblox for sometime. If it helps could you check the PR? https://github.com/ceph/ceph/pull/69151\r\n\r\n@leongg thank you, I will help review this!",
+   "private_notes": false,
+   "updated_on": "2026-06-01T19:04:39Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-06-02T17:57:01Z",
+   "details": [],
+   "id": 347812,
+   "notes": "Thank you!",
+   "private_notes": false,
+   "updated_on": "2026-06-02T17:57:01Z",
+   "user": {
+    "id": 14525,
+    "name": "Leon Gao"
+   }
+  },
+  {
+   "created_on": "2026-06-03T05:37:43Z",
+   "details": [
+    {
+     "name": "9",
+     "new_value": null,
+     "old_value": "620",
+     "property": "cf"
+    },
+    {
+     "name": "9",
+     "new_value": "698",
+     "old_value": null,
+     "property": "cf"
+    },
+    {
+     "name": "9",
+     "new_value": "706",
+     "old_value": null,
+     "property": "cf"
+    },
+    {
+     "name": "9",
+     "new_value": "707",
+     "old_value": null,
+     "property": "cf"
+    },
+    {
+     "name": "21",
+     "new_value": "69151",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 347877,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-06-03T05:37:43Z",
+   "user": {
+    "id": 4673,
+    "name": "Konstantin Shalygin"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "relations": [
+  {
+   "delay": null,
+   "id": 15492,
+   "issue_id": 57796,
+   "issue_to_id": 51729,
+   "relation_type": "relates"
+  }
+ ],
+ "start_date": null,
+ "status": {
+  "id": 11,
+  "is_closed": false,
+  "name": "Need More Info"
+ },
+ "subject": "Upmap verification fails for multi-level crush rule",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2026-06-03T05:37:43Z"
+}

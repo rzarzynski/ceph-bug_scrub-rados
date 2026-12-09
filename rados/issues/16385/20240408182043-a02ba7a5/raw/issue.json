@@ -1,0 +1,187 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 2,
+  "name": "Anonymous"
+ },
+ "category": {
+  "id": 113,
+  "name": "Correctness/Safety"
+ },
+ "closed_on": null,
+ "created_on": "2016-06-18T11:45:57Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "other"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "rados tool"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": "12203"
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "rados bench write correctly creates objects whose object_size is a multiple of op_size, but radios bench seq and rand cannot read them, failing with:\r\n\r\nbenchmark_data_alpha1-p200_7856_object0 is not correct!\r\n\r\nThere are a number of issues concerning this bug, discovered one at a time (I will create a pull request shortly).\r\n\r\nRoutine aio_read() in rados.cc is hard-coded to read an object at offset zero, no matter what offset it is passed.\r\n\r\nRoutine seq_read_bench() in obj_bencher.cc stops reading after \"num_objects\" I/Os, when it should issue \"num_objects * writes_per_object\" reads (but see below), so the test run times are unexpectedly short.\r\n\r\nIn routine rand_read_bench(), the first \"concurrentios\" I/Os are actually sequential reads of the first few objects, not random.   Also, the routine only generates random offsets modulo \"num_objects\", not \"num_objects * writes_per_object\", so the I/O distribution ignores most of the higher-numbered objects (but see next).\r\n\r\nIf a rados bench write test finishes based on time, not number of objects, then the last object written is usually shorter than the rest.  Fixing the above issues causes the seq and rand tests to issue I/Os beyond the end of that final shorter object.\r\n\r\nThe solution is to record the number of writes issued by rados bench write as an additional parameter in the \"bench_metadata\" file (num_writes).  The seq test then issues \"num_writes\" reads and doesn't run off the end of the last object.  The rand test generates a random number modulo \"num_writes\", then converts that to an object and offset pair, also avoiding any reads beyond the end of the last object, and the I/O distribution across the entire set of objects and across offsets within objects is balanced.\r\n\r\nA separate issue is that the rados -o option is doubly-defined.  I haven't addressed this, as I don't know which is the intended usage.  It looks like -o no longer works as a synonym for --output.   It seems like the --object_size usage is the wrong one?\r\n\r\n    } else if (ceph_argparse_witharg(args, i, &val, \"--object-size\", (char*)NULL)) {\r\n      opts[\"object-size\"] = val;\r\n    ...\r\n    } else if (ceph_argparse_witharg(args, i, &val, \"-o\", (char*)NULL)) {\r\n      opts[\"object-size\"] = val;\r\n    ...\r\n    } else if (ceph_argparse_witharg(args, i, &val, \"-o\", \"--output\", (char*)NULL)) {\r\n      opts[\"output\"] = val;\r\n ",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 16385,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2016-06-18T15:56:55Z",
+   "details": [],
+   "id": 73015,
+   "notes": "See pull request wip-krehm-16385 for code fix.",
+   "private_notes": false,
+   "updated_on": "2016-06-18T15:56:55Z",
+   "user": {
+    "id": 2,
+    "name": "Anonymous"
+   }
+  },
+  {
+   "created_on": "2017-06-14T03:02:14Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "category_id",
+     "new_value": "113",
+     "old_value": null,
+     "property": "attr"
+    },
+    {
+     "name": "status_id",
+     "new_value": "13",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "19",
+     "new_value": "rados tool",
+     "old_value": null,
+     "property": "cf"
+    }
+   ],
+   "id": 92751,
+   "notes": "One of the stuck PRs:\r\nhttps://github.com/ceph/ceph/pull/12203",
+   "private_notes": false,
+   "updated_on": "2017-06-14T03:02:14Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  },
+  {
+   "created_on": "2024-04-08T18:20:43Z",
+   "details": [
+    {
+     "name": "21",
+     "new_value": "12203",
+     "old_value": null,
+     "property": "cf"
+    }
+   ],
+   "id": 259523,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-04-08T18:20:43Z",
+   "user": {
+    "id": 4673,
+    "name": "Konstantin Shalygin"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 13,
+  "is_closed": false,
+  "name": "Fix Under Review"
+ },
+ "subject": "rados bench seq and rand tests do not work if op_size != object_size",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2024-04-08T18:20:43Z"
+}

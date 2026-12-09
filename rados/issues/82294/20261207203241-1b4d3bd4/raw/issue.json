@@ -1,0 +1,235 @@
+{
+ "assigned_to": {
+  "id": 14639,
+  "name": "Jamie Pryde"
+ },
+ "attachments": [],
+ "author": {
+  "id": 14637,
+  "name": "Alex Ainscow"
+ },
+ "closed_on": null,
+ "created_on": "2026-10-29T11:40:08Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": "72783"
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": "scrubbed-2026-12-07"
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": ""
+  }
+ ],
+ "description": "<pre>\r\nFound by fault-injection testing of https://github.com/ceph/ceph/pull/69112 (pool migration, not yet\r\nmerged), with https://github.com/ceph/ceph/pull/72643 also applied.\r\n\r\nAn EC pool was migrated to a copy of itself three times (a chain of three source pools and the target)\r\nwhile clients created and removed pool snapshots and OSDs, zones and placement were disrupted. 90 s\r\nafter the third migration started, two OSDs aborted in the snap trimmer, one in a PG of the target and\r\none in a PG of the newest source:\r\n  include/interval_set.h: 568: FAILED ceph_assert(false)\r\n  interval_set<snapid_t>::insert(snapid_t)\r\n  PeeringState::adjust_purged_snaps()\r\n  PrimaryLogPG::AwaitAsyncWork::react(DoSnapWork const&)\r\nThe snap being finished was already in purged_snaps. Just before, on_active_advmap had queued new\r\nremoved_snaps for trimming. Seen once; not reproduced; cause not analysed.\r\n</pre>\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 82294,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2026-10-29T11:51:43Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": "14639",
+     "old_value": "14637",
+     "property": "attr"
+    }
+   ],
+   "id": 380805,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-10-29T11:51:43Z",
+   "user": {
+    "id": 14637,
+    "name": "Alex Ainscow"
+   }
+  },
+  {
+   "created_on": "2026-10-29T14:41:15Z",
+   "details": [],
+   "id": 380891,
+   "notes": "<pre>\nCause, from the OSD logs of the run: both aborts were in PGs of the newest source pool (osd.2 PG 5.es0 on snap\n0x639, osd.3 PG 5.9s0), not one in the target as the description says.\n\nSelf-managed snap removals of a pool being migrated go to the migration's root pool, and the monitor records each\none against the migration target of the time (and the source it is migrating from). After the third migration\nstarted, the update of epoch 1159 queued snaps 639, 6b0 and 789 as newly removed for the new target and for the\nnewest source, although they had been removed while the newest source was itself the target, and that pool's PGs\nhad already purged 639. OSDMonitor::_is_removed_snap() looked for an earlier removal only in the root pool and the\ncurrent target, so a repeated removal (most likely a client resending its requests; zones were failing over, so\nthe monitors held elections) was accepted. On the source, trimming the snap again inserted it into purged_snaps a\nsecond time.\n\nReproducer: TEST_snap_removed_again_after_migration (qa/standalone/osd/osd-pool-migration-snap-remove.sh) migrates\na pool, removes a self-managed snap and waits until it is purged, migrates again and removes the snap again.\nWithout the fix the snap is queued for trimming again for the first target.\n</pre>\n",
+   "private_notes": false,
+   "updated_on": "2026-10-29T14:41:15Z",
+   "user": {
+    "id": 14637,
+    "name": "Alex Ainscow"
+   }
+  },
+  {
+   "created_on": "2026-10-29T14:41:21Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "13",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "21",
+     "new_value": "73254",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 380897,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-10-29T14:41:21Z",
+   "user": {
+    "id": 14637,
+    "name": "Alex Ainscow"
+   }
+  },
+  {
+   "created_on": "2026-11-05T21:09:21Z",
+   "details": [],
+   "id": 383368,
+   "notes": "PR is in draft mode.",
+   "private_notes": false,
+   "updated_on": "2026-11-05T21:09:21Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-11-12T21:54:38Z",
+   "details": [],
+   "id": 385168,
+   "notes": "Bump up",
+   "private_notes": false,
+   "updated_on": "2026-11-12T21:54:38Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-11-28T14:02:12Z",
+   "details": [
+    {
+     "name": "21",
+     "new_value": "72783",
+     "old_value": "73254",
+     "property": "cf"
+    }
+   ],
+   "id": 388584,
+   "notes": "Fix now in https://github.com/ceph/ceph/pull/72783 (Jamie's pool migration fix pack), which took the commits of https://github.com/ceph/ceph/pull/73254 on 2026-11-26; that PR is closed. Pull request ID updated.\n\nRaised by Claude Code (https://claude.com/claude-code).",
+   "private_notes": false,
+   "updated_on": "2026-11-28T14:02:12Z",
+   "user": {
+    "id": 14637,
+    "name": "Alex Ainscow"
+   }
+  },
+  {
+   "created_on": "2026-12-07T20:32:41Z",
+   "details": [
+    {
+     "name": "31",
+     "new_value": "scrubbed-2026-12-07",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 390679,
+   "notes": "Bug scrub: It is a bug with a fix, but its Backport field is empty: it should name the releases that need the fix, or say none do. Who should fix it: Jamie Pryde, as it is assigned to them",
+   "private_notes": false,
+   "updated_on": "2026-12-07T20:32:41Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 13,
+  "is_closed": false,
+  "name": "Fix Under Review"
+ },
+ "subject": "pool migration: OSDs abort in the snap trimmer (purged snap inserted twice) after cascaded migrations",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2026-12-07T20:32:41Z"
+}

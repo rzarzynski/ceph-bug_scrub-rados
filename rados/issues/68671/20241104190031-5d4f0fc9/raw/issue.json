@@ -1,0 +1,168 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 13065,
+  "name": "Laura Flores"
+ },
+ "closed_on": null,
+ "created_on": "2024-10-23T08:22:07Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "/a/hyelloji-2024-09-10_17:16:14-rados-wip-hemanth-testing-2024-09-10-0723-distro-default-smithi/7899959\r\n<pre>\r\n2024-09-11T02:20:29.831 INFO:tasks.thrashosds.thrasher:in_osds:  [0, 3, 6, 7, 1] out_osds:  [2, 4, 5] dead_osds:  [7] live_osds:  [0, 1, 2, 4, 5, 6, 3]\r\n2024-09-11T02:20:29.831 INFO:tasks.thrashosds.thrasher:Reviving osd 7\r\n2024-09-11T02:20:29.831 INFO:tasks.ceph.osd.7:Restarting daemon\r\n2024-09-11T02:20:29.832 DEBUG:teuthology.orchestra.run.smithi193:> sudo adjust-ulimits ceph-coverage /home/ubuntu/cephtest/archive/coverage daemon-helper kill ceph-osd -f --cluster ceph -i 7\r\n2024-09-11T02:20:29.834 INFO:tasks.ceph.osd.7:Started\r\n2024-09-11T02:20:29.834 DEBUG:teuthology.orchestra.run.smithi193:> sudo adjust-ulimits ceph-coverage /home/ubuntu/cephtest/archive/coverage timeout 0 ceph --cluster ceph --admin-daemon /var/run/ceph/ceph-osd.7.asok dump_ops_in_flight\r\n2024-09-11T02:20:29.877 INFO:teuthology.orchestra.run.smithi165.stdout:ERROR: (22) Invalid argument\r\n2024-09-11T02:20:29.878 INFO:teuthology.orchestra.run.smithi165.stdout:op_tracker tracking is not enabled now, so no ops are tracked currently, even those get stuck. Please enable \"osd_enable_op_tracker\", and the tracker will start to track new ops received afterwards.\r\n2024-09-11T02:20:29.888 DEBUG:teuthology.orchestra.run.smithi165:> sudo adjust-ulimits ceph-coverage /home/ubuntu/cephtest/archive/coverage timeout 30 ceph --cluster ceph --admin-daemon /var/run/ceph/ceph-osd.1.asok dump_blocked_ops\r\n2024-09-11T02:20:29.918 DEBUG:teuthology.orchestra.run.smithi165:> sudo adjust-ulimits ceph-coverage /home/ubuntu/cephtest/archive/coverage timeout 120 ceph --cluster ceph osd unset nodeep-scrub\r\n2024-09-11T02:20:29.926 INFO:tasks.ceph.osd.4.smithi193.stderr:2024-09-11T02:20:29.924+0000 7feeb9ea6640 -1 received  signal: Hangup from /usr/bin/python3 /bin/daemon-helper kill ceph-osd -f --cluster ceph -i 4  (PID: 33336) UID: 0\r\n2024-09-11T02:20:29.940 INFO:teuthology.orchestra.run.smithi193.stderr:no valid command found; 10 closest matches:\r\n2024-09-11T02:20:29.940 INFO:teuthology.orchestra.run.smithi193.stderr:0\r\n2024-09-11T02:20:29.940 INFO:teuthology.orchestra.run.smithi193.stderr:1\r\n2024-09-11T02:20:29.940 INFO:teuthology.orchestra.run.smithi193.stderr:2\r\n2024-09-11T02:20:29.940 INFO:teuthology.orchestra.run.smithi193.stderr:abort\r\n2024-09-11T02:20:29.940 INFO:teuthology.orchestra.run.smithi193.stderr:assert\r\n2024-09-11T02:20:29.941 INFO:teuthology.orchestra.run.smithi193.stderr:config diff\r\n2024-09-11T02:20:29.941 INFO:teuthology.orchestra.run.smithi193.stderr:config diff get <var>\r\n2024-09-11T02:20:29.941 INFO:teuthology.orchestra.run.smithi193.stderr:config get <var>\r\n2024-09-11T02:20:29.941 INFO:teuthology.orchestra.run.smithi193.stderr:config help [<var>]\r\n2024-09-11T02:20:29.941 INFO:teuthology.orchestra.run.smithi193.stderr:config set <var> <val>...\r\n2024-09-11T02:20:29.941 INFO:teuthology.orchestra.run.smithi193.stderr:admin_socket: invalid command\r\n2024-09-11T02:20:29.943 DEBUG:teuthology.orchestra.run:got remote process result: 22\r\n2024-09-11T02:20:29.943 INFO:tasks.ceph.ceph_manager.ceph:waiting on admin_socket for osd-7, ['dump_ops_in_flight']\r\n2024-09-11T02:20:29.999 INFO:teuthology.orchestra.run.smithi165.stdout:ERROR: (22) Invalid argument\r\n2024-09-11T02:20:29.999 INFO:teuthology.orchestra.run.smithi165.stdout:op_tracker tracking is not enabled now, so no ops are tracked currently, even those get stuck. Please enable \"osd_enable_op_tracker\", and the tracker will start to track new ops received afterwards.\r\n2024-09-11T02:20:30.009 DEBUG:teuthology.orchestra.run.smithi165:> sudo adjust-ulimits ceph-coverage /home/ubuntu/cephtest/archive/coverage timeout 30 ceph --cluster ceph --admin-daemon /var/run/ceph/ceph-osd.1.asok dump_historic_ops\r\n2024-09-11T02:20:30.053 INFO:tasks.ceph.osd.1.smithi165.stderr:2024-09-11T02:20:30.051+0000 7f432babf640 -1 received  signal: Hangup from /usr/bin/python3 /bin/daemon-helper kill ceph-osd -f --cluster ceph -i 1  (PID: 33317) UID: 0\r\n2024-09-11T02:20:30.119 INFO:teuthology.orchestra.run.smithi165.stdout:ERROR: (22) Invalid argument\r\n2024-09-11T02:20:30.119 INFO:teuthology.orchestra.run.smithi165.stdout:op_tracker tracking is not enabled now, so no ops are tracked currently, even those get stuck. Please enable \"osd_enable_op_tracker\", and the tracker will start to track new ops received afterwards.\r\n2024-09-11T02:20:30.129 ERROR:teuthology.run_tasks:Saw exception from tasks.\r\n</pre>",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 68671,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2024-10-29T13:29:07Z",
+   "details": [],
+   "id": 279739,
+   "notes": "looks like:\r\n<pre>\r\n2024-09-11T02:20:08.863 INFO:tasks.workunit.client.0.smithi165.stdout:/home/jenkins-build/build/workspace/ceph-dev-new-build/ARCH/x86_64/AVAILABLE_ARCH/x86_64/AVAILABLE_DIST/centos9/DIST/centos9/MACHINE_SIZE/gigantic/release/19.3.0-4854-g8f219c47/rpm/el9/BUILD/ceph-19.3.0-4854-g8f219c47/src/test/cls_lock/test_\r\ncls_lock.cc:441: Failure\r\n2024-09-11T02:20:08.863 INFO:tasks.workunit.client.0.smithi165.stdout:Expected equality of these values:\r\n2024-09-11T02:20:08.863 INFO:tasks.workunit.client.0.smithi165.stdout:  0\r\n2024-09-11T02:20:08.864 INFO:tasks.workunit.client.0.smithi165.stdout:  l2.lock_exclusive(&ioctx, oid2)\r\n2024-09-11T02:20:08.864 INFO:tasks.workunit.client.0.smithi165.stdout:    Which is: -2\r\n2024-09-11T02:20:08.864 INFO:teuthology.orchestra.run.smithi165.stdout:osd.3: {}\r\n2024-09-11T02:20:08.864 INFO:teuthology.orchestra.run.smithi165.stderr:osd.3: osd_enable_op_tracker = ''\r\n2024-09-11T02:20:08.865 INFO:tasks.workunit.client.0.smithi165.stdout:[  FAILED  ] ClsLock.TestRenew (25033 ms)\r\n\r\n</pre>",
+   "private_notes": false,
+   "updated_on": "2024-10-29T13:29:07Z",
+   "user": {
+    "id": 13516,
+    "name": "Nitzan Mordechai"
+   }
+  },
+  {
+   "created_on": "2024-11-04T05:46:50Z",
+   "details": [],
+   "id": 279989,
+   "notes": "<pre><code class=\"cpp\">\r\nstring oid2 = \"foo2\";\r\n  string lock_name2 = \"mylock2\";\r\n\r\n  ASSERT_EQ(0, ioctx.write(oid2, bl, bl.length(), 0));\r\n\r\n  Lock l2(lock_name2);\r\n  utime_t lock_duration2(5, 0);\r\n  l2.set_duration(lock_duration2);\r\n\r\n  ASSERT_EQ(0, l2.lock_exclusive(&ioctx, oid2));\r\n  l2.set_must_renew(true);\r\n  sleep(2);\r\n  ASSERT_EQ(0, l2.lock_exclusive(&ioctx, oid2));   <-- failed, returned -2\r\n  sleep(7);\r\n  ASSERT_EQ(-ENOENT, l2.lock_exclusive(&ioctx, oid2)) <<\r\n    \"when a cls_lock is set to must_renew, a relock after expiration \"\r\n    \"should fail\";\r\n  ASSERT_EQ(-ENOENT, l2.unlock(&ioctx, oid2));\r\n</code></pre>\r\n\r\nit looks like the lock expired (some delay?) and we have \"must_renew\" flag, when we try to lock exclusive again, we get -2 as the return code.\r\n",
+   "private_notes": false,
+   "updated_on": "2024-11-04T05:46:50Z",
+   "user": {
+    "id": 13516,
+    "name": "Nitzan Mordechai"
+   }
+  },
+  {
+   "created_on": "2024-11-04T17:21:16Z",
+   "details": [
+    {
+     "name": "subject",
+     "new_value": "cls/test_cls_lock.sh: ClsLock.TestRenew test failure",
+     "old_value": "cls/test_cls_lock.sh: invalid admin socket command",
+     "property": "attr"
+    }
+   ],
+   "id": 280051,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-11-04T17:21:16Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2024-11-04T19:00:31Z",
+   "details": [],
+   "id": 280069,
+   "notes": "@nmordech so you think this just a test issue?",
+   "private_notes": false,
+   "updated_on": "2024-11-04T19:00:31Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "cls/test_cls_lock.sh: ClsLock.TestRenew test failure",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2024-11-04T19:00:31Z"
+}

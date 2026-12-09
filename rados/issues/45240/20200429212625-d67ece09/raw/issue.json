@@ -1,0 +1,146 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 11154,
+  "name": "E Shadabi"
+ },
+ "closed_on": null,
+ "created_on": "2020-04-23T21:06:43Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": [
+    "fs"
+   ]
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "I am trying to use the tool ceph-objectstore-tool to extract objects from offline OSD:\r\n\r\nceph-objectstore-tool --data-path  /var/lib/rook/osd5  --file /mnt/exported/pgid_1.1  --op export  --pgid 1.1\r\n\r\nBut get the following error:\r\nead #1:86ee9bce:::500.00000001:head#\r\ngetattr failure object_info -61\r\nexport_files error -61\r\n\r\nBelow is the results of running list:\r\nceph-objectstore-tool --data-path  /mnt/rook/osd5/ --journal /mnt/rook/osd5/journal --op list --pgid 1.1\r\n\r\nError getting attr on : 1.1_head,#1:86ee9bce:::500.00000001:head#, (61) No data available\r\nError getting attr on : 1.1_head,#1:9efb6791:csi::csi.volume.72d523c6-fa6e-11e9-be63-4e8177a5e33c:head#, (61) No data available\r\n[\"1.1\",{\"oid\":\"500.00000001\",\"key\":\"\",\"snapid\":-2,\"hash\":1943631713,\"max\":0,\"pool\":1,\"namespace\":\"\",\"max\":0}]\r\n[\"1.1\",{\"oid\":\"csi.volume.72d523c6-fa6e-11e9-be63-4e8177a5e33c\",\"key\":\"\",\"snapid\":-2,\"hash\":2313609081,\"max\":0,\"pool\":1,\"namespace\":\"csi\",\"max\":0}]\r\n\r\nAre there any way to work around it?\r\n\r\n/Edmund",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 45240,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2020-04-28T19:21:55Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 164397,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2020-04-28T19:21:55Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  },
+  {
+   "created_on": "2020-04-29T21:26:25Z",
+   "details": [],
+   "id": 164568,
+   "notes": "I don't think this is a bug in the ceph-objectstore-tool but more a case of export failing when it encounters corrupted objects. Perhaps, you'll need to get rid of those corrupted objects and then try exporting the PG. The ceph-users list is a good forum to seek ideas on such issues.",
+   "private_notes": false,
+   "updated_on": "2020-04-29T21:26:25Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "Not able to export objects using ceph-objectstore-tool ",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2020-04-29T21:26:25Z"
+}

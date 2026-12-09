@@ -1,0 +1,357 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 10543,
+  "name": "Deepika Upadhyay"
+ },
+ "closed_on": null,
+ "created_on": "2022-10-06T14:08:15Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": "50622"
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "We observed high cpu usage by ms_dispatch and fn_monstore thread (amounting to 100-99% in top) Ceph [ deployment was with rook ]\r\n\r\nWe ran gdb and perf tooling to understand better what might be the origin and found to be :\r\n\r\n<pre>\r\n   100.00%     0.00%  ms_dispatch  ceph-mon             [.] Monitor::handle_command\r\n            |\r\n            ---Monitor::handle_command\r\n               PaxosService::dispatch\r\n               OSDMonitor::prepare_update\r\n               OSDMonitor::prepare_command\r\n               OSDMonitor::prepare_command_impl\r\n               OSDMonitor::prepare_new_pool\r\n               CrushTester::test_with_fork\r\n               |          \r\n                --99.81%--__libc_close (inlined)\r\n                          |          \r\n                          |--33.42%--entry_SYSCALL_64_after_hwframe\r\n                          |          do_syscall_64\r\n                          |          |          \r\n                          |          |--22.22%--syscall_enter_from_user_mode\r\n                          |          |          \r\n                          |          |--6.06%--__x64_sys_close\r\n                          |          |          |          \r\n                          |          |           --4.57%--close_fd\r\n                          |          |                     |          \r\n                          |          |                      --3.56%--pick_file\r\n                          |          |                                |          \r\n                          |          |                                 --2.72%--_raw_spin_lock\r\n                          |          |                                           |          \r\n                          |          |                                            --1.38%--preempt_count_add\r\n                          |          |          \r\n                          |          |--2.48%--syscall_exit_to_user_mode\r\n                          |          |          |          \r\n                          |          |           --2.11%--syscall_exit_to_user_mode_prepare\r\n                          |          |                     |          \r\n                          |          |                      --0.62%--__audit_syscall_exit\r\n                          |          |          \r\n                          |           --1.84%--syscall_trace_enter.constprop.0\r\n                          |                     |          \r\n                          |                      --0.76%--__audit_syscall_entry\r\n                          |          \r\n                          |--1.79%--__pthread_enable_asynccancel\r\n                          |          \r\n                           --1.24%--__pthread_disable_asynccancel\r\n</pre>\r\n\r\nCrushTester leading to libc_close consuming 99% of the cpu insteading of\r\ncreating a fork:\r\n\r\n<pre>\r\n            ---Monitor::handle_command\r\n               PaxosService::dispatch\r\n               OSDMonitor::prepare_update\r\n               OSDMonitor::prepare_command\r\n               OSDMonitor::prepare_command_impl\r\n               OSDMonitor::prepare_new_pool\r\n               CrushTester::test_with_fork\r\n               __libc_close (inlined)\r\n               entry_SYSCALL_64_after_hwframe\r\n               do_syscall_64\r\n               syscall_enter_from_user_mode\r\n</pre>\r\n\r\nfrom mon logs termination can be observed\r\n<pre>\r\n2022-09-15T14:29:06.155+0000 7fe451263700 10 -- [v2:10.6.125.48:3300/0,v1:10.6.125.48:6789/0] >> 10.6.137.218:0/260641845 conn(0x5638020d9400 msgr2=0x5637fa16f600 secure :-1 s=STATE_CONNECTION_ESTABLISHED l=1)._try_send sent bytes 96 remaining bytes 0\r\n2022-09-15T14:29:06.209+0000 7fe458271700 -1 received  signal: Terminated from Kernel ( Could be generated by pthread_kill(), raise(), abort(), alarm() ) UID: 0\r\n2022-09-15T14:29:06.209+0000 7fe458271700 -1 mon.a@0(leader) e1 *** Got Signal Terminated ***\r\n\r\n</pre>\r\n\r\nthere has been no assert failure or anything of sorts, adding it here to see if anyone has any feedback/hit this issue so far.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 57782,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2022-10-10T18:18:25Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "46266",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 227220,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2022-10-10T18:18:25Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2022-10-10T18:23:54Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "11",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 227222,
+   "notes": "It looks we're burning CPU in @close(2)@. The single call site I can spot is in @write_data_set_to_csv@. Let's analyze the path to it from @test_with_fork@.\r\n\r\n\r\n<pre><code class=\"cpp\">\r\nint CrushTester::test_with_fork(int timeout)\r\n{\r\n  ostringstream sink;\r\n  int r = fork_function(timeout, sink, [&]() {\r\n      return test();\r\n    });\r\n  if (r == -ETIMEDOUT) {\r\n    err << \"timed out during smoke test (\" << timeout << \" seconds)\";\r\n  }\r\n  return r;\r\n}\r\n\r\n</code></pre>\r\n\r\n<pre><code class=\"cpp\">\r\nint CrushTester::test()\r\n{\r\n  // ...\r\n  for (int r = min_rule; r < crush.get_max_rules() && r <= max_rule; r++) {\r\n    // ...\r\n    for (int nr = min_rep; nr <= max_rep; nr++) {\r\n      // ...\r\n      if (output_csv)\r\n        write_data_set_to_csv(output_data_file_name+rule_tag,tester_data);\r\n    }\r\n</code></pre>\r\n\r\nWhat those loops' conditions are wrong? Unfortunately, this code entirely lacks debugs, so verifying this hypothesis is problematic. How about putting them to code? \r\n",
+   "private_notes": false,
+   "updated_on": "2022-10-10T18:23:54Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2022-10-12T17:08:42Z",
+   "details": [],
+   "id": 227382,
+   "notes": "Hey Radek,\r\n\r\nmakes sense, I created a debug branch https://github.com/ceph/ceph-ci/pull/new/wip-crush-debug and might have packages tomorrow available, can rerun in either failing env or some teuthology test so that we can understand this better, will update soon.",
+   "private_notes": false,
+   "updated_on": "2022-10-12T17:08:42Z",
+   "user": {
+    "id": 10543,
+    "name": "Deepika Upadhyay"
+   }
+  },
+  {
+   "created_on": "2022-10-17T17:48:53Z",
+   "details": [],
+   "id": 227500,
+   "notes": "NOT A FIX (extra debugs): https://github.com/ceph/ceph/pull/48513",
+   "private_notes": false,
+   "updated_on": "2022-10-17T17:48:53Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2022-10-21T15:41:01Z",
+   "details": [
+    {
+     "name": "21",
+     "new_value": "48513",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 227676,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2022-10-21T15:41:01Z",
+   "user": {
+    "id": 10543,
+    "name": "Deepika Upadhyay"
+   }
+  },
+  {
+   "created_on": "2022-10-21T15:41:20Z",
+   "details": [
+    {
+     "name": "21",
+     "new_value": "",
+     "old_value": "48513",
+     "property": "cf"
+    }
+   ],
+   "id": 227677,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2022-10-21T15:41:20Z",
+   "user": {
+    "id": 10543,
+    "name": "Deepika Upadhyay"
+   }
+  },
+  {
+   "created_on": "2022-12-05T17:12:41Z",
+   "details": [],
+   "id": 228819,
+   "notes": "Radoslaw Zarzynski wrote:\r\n> NOT A FIX (extra debugs): https://github.com/ceph/ceph/pull/48513\r\n\r\nmerged",
+   "private_notes": false,
+   "updated_on": "2022-12-05T17:12:41Z",
+   "user": {
+    "id": 1332,
+    "name": "Yuri Weinstein"
+   }
+  },
+  {
+   "created_on": "2022-12-05T18:16:35Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "58168",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 228825,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2022-12-05T18:16:35Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2023-03-22T15:59:04Z",
+   "details": [],
+   "id": 233464,
+   "notes": "We hit the same issue while creating pools:\r\n\r\n<pre>\r\n#0  0x00007fd77d91b5a0 in close@plt () from /usr/lib64/ceph/libceph-common.so.2\r\n#1  0x00007fd77df6c26b in CrushTester::test_with_fork(int) () from /usr/lib64/ceph/libceph-common.so.2\r\n#2  0x000055beecf7825a in OSDMonitor::prepare_new_pool(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >&, int, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, unsigned int, unsigned int, unsigned int, unsigned int, unsigned long, unsigned long, float, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, unsigned int, unsigned long, OSDMonitor::FastReadType, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, bool, std::ostream*) ()\r\n    at /usr/src/debug/ceph-17.2.5-0.el8.x86_64/src/mon/OSDMonitor.cc:8058\r\n#3  0x000055beecf97315 in OSDMonitor::prepare_command_impl(boost::intrusive_ptr<MonOpRequest>, std::map<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, boost::variant<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, bool, long, double, std::vector<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::allocator<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > > >, std::vector<long, std::allocator<long> >, std::vector<double, std::allocator<double> > >, std::less<void>, std::allocator<std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const, boost::variant<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, bool, long, double, std::vector<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::allocator<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > > >, std::vector<long, std::allocator<long> >, std::vector<double, std::allocator<double> > > > > > const&) () at /usr/src/debug/ceph-17.2.5-0.el8.x86_64/src/mon/OSDMonitor.cc:13100\r\n#4  0x000055beecf9accd in OSDMonitor::prepare_command(boost::intrusive_ptr<MonOpRequest>) () at /opt/rh/gcc-toolset-11/root/usr/include/c++/11/bits/atomic_base.h:377\r\n#5  0x000055beecf9b31b in OSDMonitor::prepare_update(boost::intrusive_ptr<MonOpRequest>) () at /opt/rh/gcc-toolset-11/root/usr/include/c++/11/bits/atomic_base.h:377\r\n#6  0x000055beecf0ac0e in PaxosService::dispatch (this=0x55beef035000, op=...) at /usr/src/debug/ceph-17.2.5-0.el8.x86_64/src/mon/PaxosService.cc:96\r\n</pre>\r\n\r\nThe fd close hangs and takes 100% cpu. We were able to work around it by disabling the crush smoke test: mon_osd_crush_smoke_test = false.\r\n\r\nIn our case, it only occurs while running ceph-mon in a container on top of flatcar and runs fine when running the ceph-mon container on top of an ubuntu host.",
+   "private_notes": false,
+   "updated_on": "2023-03-22T15:59:04Z",
+   "user": {
+    "id": 12406,
+    "name": "Lucian Petrut"
+   }
+  },
+  {
+   "created_on": "2023-03-30T18:48:16Z",
+   "details": [],
+   "id": 233998,
+   "notes": "In the upcoming v17.2.6 we'll have the extra debugs (see https://github.com/ceph/ceph/pull/50406). Would you mind to retaking there? The alternative would to make a custom build.",
+   "private_notes": false,
+   "updated_on": "2023-03-30T18:48:16Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2023-06-13T20:46:19Z",
+   "details": [],
+   "id": 240614,
+   "notes": "Hello,\r\n\r\nReporting same issue with a ceph-16.2.10 cluster deployed on top of kubernetes (rook-1.9.12) when adding a new pool to an existing cluster.\r\nceph-mon subprocess doing 100% cpu.\r\n\r\n\r\n<pre>\r\n(gdb) thread apply all bt\r\n\r\nThread 1 (Thread 0x7fcc3f68f700 (LWP 2216616)):\r\n#0  0x00007fcc4af16a77 in close () from target:/lib64/libpthread.so.0\r\n#1  0x00007fcc4d799da4 in CrushTester::test_with_fork(int) () from target:/usr/lib64/ceph/libceph-common.so.2\r\n#2  0x000055d49cf23dfc in OSDMonitor::prepare_new_pool(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >&, int, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, unsigned int, unsigned int, unsigned int, unsigned int, unsigned long, unsigned long, float, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, unsigned int, unsigned long, OSDMonitor::FastReadType, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, bool, std::ostream*) ()\r\n#3  0x000055d49cf52403 in OSDMonitor::prepare_command_impl(boost::intrusive_ptr<MonOpRequest>, std::map<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, boost::variant<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, bool, long, double, std::vector<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::allocator<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > > >, std::vector<long, std::allocator<long> >, std::vector<double, std::allocator<double> > >, std::less<void>, std::allocator<std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const, boost::variant<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, bool, long, double, std::vector<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::allocator<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > > >, std::vector<long, std::allocator<long> >, std::vector<double, std::allocator<double> > > > > > const&) ()\r\n#4  0x000055d49cf575d4 in OSDMonitor::prepare_command(boost::intrusive_ptr<MonOpRequest>) ()\r\n#5  0x000055d49cf5b8b3 in OSDMonitor::prepare_update(boost::intrusive_ptr<MonOpRequest>) ()\r\n#6  0x000055d49cedbecd in PaxosService::dispatch(boost::intrusive_ptr<MonOpRequest>) ()\r\n#7  0x000055d49cdc1834 in Monitor::handle_command(boost::intrusive_ptr<MonOpRequest>) ()\r\n#8  0x000055d49cdc6300 in Monitor::dispatch_op(boost::intrusive_ptr<MonOpRequest>) ()\r\n#9  0x000055d49cdc7650 in Monitor::_ms_dispatch(Message*) ()\r\n#10 0x000055d49cdf654c in Dispatcher::ms_dispatch2(boost::intrusive_ptr<Message> const&) ()\r\n#11 0x00007fcc4d421baa in DispatchQueue::entry() () from target:/usr/lib64/ceph/libceph-common.so.2\r\n#12 0x00007fcc4d4d3891 in DispatchQueue::DispatchThread::entry() () from target:/usr/lib64/ceph/libceph-common.so.2\r\n#13 0x00007fcc4af0d17a in start_thread () from target:/lib64/libpthread.so.0\r\n#14 0x00007fcc49c3bdc3 in clone () from target:/lib64/libc.so.6\r\n</pre>\r\n\r\nstrace extract:\r\n<pre>\r\nstrace: Process 2216616 attached\r\nclose(661150481)                        = -1 EBADF (Bad file descriptor)\r\nclose(661150482)                        = -1 EBADF (Bad file descriptor)\r\nclose(661150483)                        = -1 EBADF (Bad file descriptor)\r\nclose(661150484)                        = -1 EBADF (Bad file descriptor)\r\nclose(661150485)                        = -1 EBADF (Bad file descriptor)\r\nclose(661150486)                        = -1 EBADF (Bad file descriptor)\r\nclose(661150487)                        = -1 EBADF (Bad file descriptor)\r\nclose(661150488)                        = -1 EBADF (Bad file descriptor)\r\nclose(661150489)                        = -1 EBADF (Bad file descriptor)\r\nclose(661150490)                        = -1 EBADF (Bad file descriptor)\r\nclose(661150491)                        = -1 EBADF (Bad file descriptor)\r\nclose(661150492)                        = -1 EBADF (Bad file descriptor)\r\nclose(661150493)                        = -1 EBADF (Bad file descriptor)\r\nclose(661150494)                        = -1 EBADF (Bad file descriptor)\r\nclose(661150495)                        = -1 EBADF (Bad file descriptor)\r\nclose(661150496)                        = -1 EBADF (Bad file descriptor)\r\nclose(661150497)                        = -1 EBADF (Bad file descriptor)\r\n...\r\n</pre>\r\n\r\nI tried to reproduce smoketest with crushtool -i /tmp/crushmap --test --min_x 0 --min_x 50 --rule 8 --show-mappings without success so far.\r\n\r\nhttps://github.com/ceph/ceph/blob/v16.2.10/src/mon/OSDMonitor.cc#L7986\r\n<pre>\r\n  if (g_conf()->mon_osd_crush_smoke_test) {\r\n    CrushWrapper newcrush;\r\n    _get_pending_crush(newcrush);\r\n    ostringstream err;\r\n    CrushTester tester(newcrush, err);\r\n    tester.set_min_x(0);\r\n    tester.set_max_x(50);\r\n    tester.set_rule(crush_rule);\r\n    auto start = ceph::coarse_mono_clock::now();\r\n    r = tester.test_with_fork(g_conf()->mon_lease);\r\n    ...\r\n</pre>\r\n\r\nI don't understand how \"close\" syscall can be invoked knowing that CrushTester csv_output is disabled by default, and not enabled by smoketest. I would bet somehow on a memory corruption.\r\n\r\n",
+   "private_notes": false,
+   "updated_on": "2023-06-13T20:46:19Z",
+   "user": {
+    "id": 13549,
+    "name": "Peter Goron"
+   }
+  },
+  {
+   "created_on": "2023-06-26T18:07:59Z",
+   "details": [],
+   "id": 241286,
+   "notes": "Would you mind trying with a fresh quincy (has some extra debugs)? Custom pacific build also might be a way.",
+   "private_notes": false,
+   "updated_on": "2023-06-26T18:07:59Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2023-06-27T07:48:43Z",
+   "details": [],
+   "id": 241327,
+   "notes": "Hi Radoslaw,\r\nI will try to reproduce first. We have disabled mon_osd_crush_smoke_test to create our pools.\r\nIf after re-enabling mon_osd_crush_smoke_test, crushmap is still in a state that triggers the problem, then I can try to do a custom build with your logs (for various reason we are stuck on 16.2.10 for now)\r\n\r\nit will take a bit of time because I will have to create a custom build chain (we need to rebuild rpms & integrate non-official rpm sources in our docker images)",
+   "private_notes": false,
+   "updated_on": "2023-06-27T07:48:43Z",
+   "user": {
+    "id": 13549,
+    "name": "Peter Goron"
+   }
+  },
+  {
+   "created_on": "2024-03-13T16:44:05Z",
+   "details": [],
+   "id": 256883,
+   "notes": "Hi,\r\n\r\nThanks to this article https://blog.palark.com/sre-troubleshooting-ceph-systemd-containerd/, I think root cause is clear\r\nIn our case:\r\n* mon is running in a container in kube.\r\n* new containerd version allows a high number of file descriptors\r\n* fork code is trying to close parent file descriptors (inlined, reason why it doesn't appear explictly in the stacktrace)\r\n\r\nAuthor of the article is his proposing a fix:\r\nhttps://github.com/ceph/ceph/pull/50622/files\r\n\r\n\r\n<pre>\r\n[root@kube-worker0033 ceph]# ps aux\r\nUSER         PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND\r\nceph           1  1.9  1.4 1588672 979500 ?      Ssl  Mar12  32:21 ceph-mon --fsid=615c945a-4d04-4e06-95cc-7200ae7589b2 --keyring=/etc/ceph/keyring-store/keyring --log-to\r\nroot       88365  0.2  0.0  14268  3428 pts/0    Ss   16:08   0:00 bash\r\nroot       88387  0.0  0.0  46756  3436 pts/0    R+   16:08   0:00 ps aux\r\n\r\n[root@kube-worker0033 ceph]# cat /proc/1/limits\r\nLimit                     Soft Limit           Hard Limit           Units\r\nMax cpu time              unlimited            unlimited            seconds\r\nMax file size             unlimited            unlimited            bytes\r\nMax data size             unlimited            unlimited            bytes\r\nMax stack size            8388608              unlimited            bytes\r\nMax core file size        unlimited            unlimited            bytes\r\nMax resident set          unlimited            unlimited            bytes\r\nMax processes             unlimited            unlimited            processes\r\nMax open files            1073741816           1073741816           files\r\nMax locked memory         65536                65536                bytes\r\nMax address space         unlimited            unlimited            bytes\r\nMax file locks            unlimited            unlimited            locks\r\nMax pending signals       255812               255812               signals\r\nMax msgqueue size         819200               819200               bytes\r\nMax nice priority         0                    0\r\nMax realtime priority     0                    0\r\nMax realtime timeout      unlimited            unlimited            us\r\n</pre>",
+   "private_notes": false,
+   "updated_on": "2024-03-13T16:44:05Z",
+   "user": {
+    "id": 13549,
+    "name": "Peter Goron"
+   }
+  },
+  {
+   "created_on": "2024-03-18T18:28:18Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "13",
+     "old_value": "11",
+     "property": "attr"
+    },
+    {
+     "name": "21",
+     "new_value": "50622",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 257330,
+   "notes": "The fix awaits QA.",
+   "private_notes": false,
+   "updated_on": "2024-03-18T18:28:18Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "relations": [
+  {
+   "delay": null,
+   "id": 15457,
+   "issue_id": 57782,
+   "issue_to_id": 46266,
+   "relation_type": "relates"
+  },
+  {
+   "delay": null,
+   "id": 15585,
+   "issue_id": 58168,
+   "issue_to_id": 57782,
+   "relation_type": "relates"
+  }
+ ],
+ "start_date": null,
+ "status": {
+  "id": 13,
+  "is_closed": false,
+  "name": "Fix Under Review"
+ },
+ "subject": "[mon] high cpu usage by fn_monstore thread",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2024-03-18T18:28:18Z"
+}

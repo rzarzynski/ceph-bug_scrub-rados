@@ -1,0 +1,165 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 6622,
+  "name": "Andrey Groshev"
+ },
+ "closed_on": null,
+ "created_on": "2023-01-19T11:04:26Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "653"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "I added a new node with OSD to the cluster. Now I'm adding several disks each. After a short balancing time , the following problems popped up:\r\n\r\n<pre>\r\nHEALTH_WARN 1 backfillfull osd(s); Low space hindering backfill (add storage if this doesn't resolve itself): 114 pgs backfill_toofull; 12 pool(s) backfillfull\r\n[WRN] OSD_BACKFILLFULL: 1 backfillfull osd(s)\r\n    osd.410 is backfill full\r\n[WRN] PG_BACKFILL_FULL: Low space hindering backfill (add storage if this doesn't resolve itself): 114 pgs backfill_toofull\r\n    pg 97.8 is active+remapped+backfill_toofull, acting [257,113,212,166,34,384]\r\n    pg 97.e is active+remapped+backfill_toofull, acting [162,84,289,228,379,50]\r\n    pg 97.17 is active+remapped+backfill_toofull, acting [359,287,211,63,140,56]\r\n\r\n....skip...\r\n\r\n[WRN] POOL_BACKFILLFULL: 12 pool(s) backfillfull\r\n    pool 'pool1' is backfillfull\r\n    pool 'pool2' is backfillfull\r\n    pool 'pool3' is backfillfull\r\n... skip ...\r\n\r\n</pre>\r\n\r\nAt the same time, the occupancy of this disk is only 37%\r\n\r\n<pre>\r\n# ceph osd df |awk '{if(NR==1 || /^410/){print}}'\r\nID   CLASS  WEIGHT   REWEIGHT  SIZE     RAW USE  DATA     OMAP      META      AVAIL    %USE   VAR   PGS  STATUS\r\n410    hdd  9.09569   1.00000  9.1 TiB  3.4 TiB  3.4 TiB       0 B   9.2 GiB  5.7 TiB  37.37  0.65   37      up\r\n\r\n</pre>\r\n\r\nBut the total occupied place of PGs is almost 5TB\r\n<pre>\r\n# ceph pg ls-by-osd osd.410|awk '{if($6 ~ /[[:digit:]]+/){s+=$6}}END{printf \"%'\"'\"'d\\n\", s}'\r\n4,990,453,504,665\r\n</pre>\r\n\r\n\r\nOn older disks, the difference is even greater.\r\n<pre>\r\n# ceph osd df |awk '{if(NR==1 || /^  0/){print}}'\r\nID   CLASS  WEIGHT   REWEIGHT  SIZE     RAW USE  DATA     OMAP      META      AVAIL    %USE   VAR   PGS  STATUS\r\n  0    hdd  9.09569   1.00000  9.1 TiB  5.0 TiB  5.0 TiB   2.5 MiB    13 GiB  4.1 TiB  54.71  0.95   34      up\r\n\r\n# ceph pg ls-by-osd osd.0|awk '{if($6 ~ /[[:digit:]]+/){s+=$6}}END{printf \"%'\"'\"'d\\n\", s}'\r\n21,501,114,045,971\r\n</pre>\r\n\r\nIt seems to me that something is calculated incorrectly due to the fact that we use floors with ErasureCodes. (4+2). \r\nIf you divide the sum of bytes in the PC by 4, you will get more or less correct.\r\nA 10TB disk cannot hold 21TB and be 50% used.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 58505,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2023-01-19T13:50:59Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "10",
+     "property": "attr"
+    }
+   ],
+   "id": 230328,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2023-01-19T13:50:59Z",
+   "user": {
+    "id": 2735,
+    "name": "Casey Bodley"
+   }
+  },
+  {
+   "created_on": "2023-01-20T04:46:59Z",
+   "details": [],
+   "id": 230372,
+   "notes": "NOT quite sure, but it looks like it's calculated here (./src/osd/OSD.cc #1070):\r\n\r\n<pre>\r\nfloat OSDService::compute_adjusted_ratio(osd_stat_t new_stat, float *pratio,\r\n                                         uint64_t adjust_used)\r\n{\r\n  *pratio =\r\n   ((float)new_stat.statfs.get_used_raw()) / ((float)new_stat.statfs.total);\r\n\r\n  if (adjust_used) {\r\n    dout(20) << __func__ << \" Before kb_used() \" << new_stat.statfs.kb_used()  << dendl;\r\n    if (new_stat.statfs.available > adjust_used)\r\n      new_stat.statfs.available -= adjust_used;\r\n    else\r\n      new_stat.statfs.available = 0;\r\n    dout(20) << __func__ << \" After kb_used() \" << new_stat.statfs.kb_used() << dendl;\r\n  }\r\n\r\n  // Check all pgs and adjust kb_used to include all pending backfill data\r\n  int backfill_adjusted = 0;\r\n  vector<PGRef> pgs;\r\n  osd->_get_pgs(&pgs);\r\n  for (auto p : pgs) {\r\n    backfill_adjusted += p->pg_stat_adjust(&new_stat);\r\n  }\r\n  if (backfill_adjusted) {\r\n    dout(20) << __func__ << \" backfill adjusted \" << new_stat << dendl;\r\n  }\r\n  return ((float)new_stat.statfs.get_used_raw()) / ((float)new_stat.statfs.total);\r\n}\r\n</pre>",
+   "private_notes": false,
+   "updated_on": "2023-01-20T04:46:59Z",
+   "user": {
+    "id": 6622,
+    "name": "Andrey Groshev"
+   }
+  },
+  {
+   "created_on": "2023-01-30T18:45:18Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "11",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 230797,
+   "notes": "Could you please provide a verbose log (@debug_osd=20@) from one of those affected OSDs?",
+   "private_notes": false,
+   "updated_on": "2023-01-30T18:45:18Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 11,
+  "is_closed": false,
+  "name": "Need More Info"
+ },
+ "subject": "Wrong calculate free space OSD and PG used bytes",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2023-01-30T18:45:18Z"
+}

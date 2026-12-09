@@ -1,0 +1,9 @@
+signature: function: ECBackend::objects_read_sync
+signature: function: ECBackend::handle_sub_read
+query: ECBackend::objects_read_sync
+found: 82471: Bug #82471 (Backporting): osd: EC CALL op that yields reuses a PG log version taken meanwhile (PGLog.h:675, at_version >= projected_last_update)
+excerpt: 82471: <pre> On a pool with allow_ec_optimizations, PrimaryLogPG::do_op() runs an op that contains a CALL in a coroutine. execute_ctx() takes the op's PG log version (projected_last_update + 1) before it runs the ops. A cls read in the CALL (cls_cxx_read) is an EC sync read, and ECBackend::objects_read_syn
+found: 79515: Bug #79515 (Resolved): osd: coroutine lifecycle bugs in PrimaryLogPG/ECBackend
+excerpt: 79515: #74531 introduced coroutine-based synchronous EC reads. PrimaryLogPG::do_op() spawns a boost::coroutines2::push_type (resume_token_t) stored in unique_ptr<resume_token_t> coro_resumer. ECBackend::objects_read_sync() stores a CoroHandles struct which holds references to both the yield_token_t and the
+found: 74531: Feature #74531 (Resolved): Synchronous Reads in EC
+excerpt: 74531: Currently, the ECBackend::objects_read_sync method is only reading from the local shard, which is not a valid way to read an object in an erasure coded pool. Modify ECBackend::objects_read_sync to read from multiple shards and return synchronously. This may involve encapsulating the PrimaryLogPG::do

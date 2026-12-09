@@ -1,0 +1,179 @@
+{
+ "assigned_to": {
+  "id": 13516,
+  "name": "Nitzan Mordechai"
+ },
+ "attachments": [],
+ "author": {
+  "id": 10181,
+  "name": "Sridhar Seshasayee"
+ },
+ "closed_on": null,
+ "created_on": "2024-05-02T12:55:48Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "The following failure was seen on Squid:\r\n\r\n/a/yuriw-2024-04-30_03:21:19-rados-wip-yuri4-testing-2024-04-29-0642-distro-default-smithi/7680137\r\n\r\nLibRadosWatchNotifyECPP.WatchNotify of api_watch_notify_pp suite is started, but there's no indication that it\r\ncompleted.\r\n\r\n<pre>\r\n2024-04-30T05:14:23.569 INFO:tasks.workunit.client.0.smithi163.stdout:      api_watch_notify_pp: Running main() from gmock_main.cc\r\n2024-04-30T05:14:23.569 INFO:tasks.workunit.client.0.smithi163.stdout:      api_watch_notify_pp: [==========] Running 16 tests from 2 test suites.\r\n2024-04-30T05:14:23.570 INFO:tasks.workunit.client.0.smithi163.stdout:      api_watch_notify_pp: [----------] Global test environment set-up.\r\n2024-04-30T05:14:23.570 INFO:tasks.workunit.client.0.smithi163.stdout:      api_watch_notify_pp: [----------] 2 tests from LibRadosWatchNotifyECPP\r\n2024-04-30T05:14:23.570 INFO:tasks.workunit.client.0.smithi163.stdout:      api_watch_notify_pp: [ RUN      ] LibRadosWatchNotifyECPP.WatchNotify\r\n2024-04-30T05:14:23.570 INFO:tasks.workunit.client.0.smithi163.stderr:bash: line 1: 49193 Alarm clock             ceph_test_rados_api_watch_notify_pp --gtest_output=xml:/home/ubuntu/cephtest/archive/unit_test_xml_report/api_watch_notify_pp.xml 2>&1\r\n2024-04-30T05:14:23.571 INFO:tasks.workunit.client.0.smithi163.stderr:     49194 Done                    | tee ceph_test_rados_api_watch_notify_pp.log\r\n2024-04-30T05:14:23.571 INFO:tasks.workunit.client.0.smithi163.stderr:     49195 Done                    | sed \"s/^/      api_watch_notify_pp: /\"\r\n</pre>",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 65765,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2024-05-06T18:44:09Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": "13516",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 261815,
+   "notes": "Hi Nitzan! Would you mind taking a look?",
+   "private_notes": false,
+   "updated_on": "2024-05-06T18:44:09Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2024-05-09T09:10:33Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "2",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 262169,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-05-09T09:10:33Z",
+   "user": {
+    "id": 13516,
+    "name": "Nitzan Mordechai"
+   }
+  },
+  {
+   "created_on": "2024-05-09T09:11:32Z",
+   "details": [],
+   "id": 262170,
+   "notes": "We have more the one alert:\r\n<pre>\r\nnmordech@teuthology:/a/yuriw-2024-04-30_03:21:19-rados-wip-yuri4-testing-2024-04-29-0642-distro-default-smithi/7680137$ grep \"Alarm\" teuthology.log -B 10\r\n2024-04-30T04:29:00.854 INFO:tasks.workunit.client.0.smithi163.stdout:               api_aio_pp: [==========] Running 57 tests from 4 test suites.\r\n2024-04-30T04:29:00.854 INFO:tasks.workunit.client.0.smithi163.stdout:               api_aio_pp: [----------] Global test environment set-up.\r\n2024-04-30T04:29:00.854 INFO:tasks.workunit.client.0.smithi163.stdout:               api_aio_pp: [----------] 32 tests from LibRadosAio\r\n2024-04-30T04:29:00.854 INFO:tasks.workunit.client.0.smithi163.stdout:               api_aio_pp: [ RUN      ] LibRadosAio.TooBigPP\r\n2024-04-30T04:29:00.854 INFO:tasks.workunit.client.0.smithi163.stdout:               api_aio_pp: [       OK ] LibRadosAio.TooBigPP (2668 ms)\r\n2024-04-30T04:29:00.854 INFO:tasks.workunit.client.0.smithi163.stdout:               api_aio_pp: [ RUN      ] LibRadosAio.PoolQuotaPP\r\n2024-04-30T04:29:00.854 INFO:tasks.workunit.client.0.smithi163.stdout:               api_aio_pp: [       OK ] LibRadosAio.PoolQuotaPP (42557 ms)\r\n2024-04-30T04:29:00.854 INFO:tasks.workunit.client.0.smithi163.stdout:               api_aio_pp: [ RUN      ] LibRadosAio.SimpleWritePP\r\n2024-04-30T04:29:00.854 INFO:tasks.workunit.client.0.smithi163.stdout:               api_aio_pp: [       OK ] LibRadosAio.SimpleWritePP (28005 ms)\r\n2024-04-30T04:29:00.854 INFO:tasks.workunit.client.0.smithi163.stdout:               api_aio_pp: [ RUN      ] LibRadosAio.WaitForSafePP\r\n2024-04-30T04:29:00.854 INFO:tasks.workunit.client.0.smithi163.stderr:bash: line 1: 48644 Alarm clock             ceph_test_rados_api_aio_pp --gtest_output=xml:/home/ubuntu/cephtest/archive/unit_test_xml_report/api_aio_pp.xml 2>&1\r\n--\r\n2024-04-30T05:14:23.568 INFO:teuthology.orchestra.run.smithi174.stdout:                ]\r\n2024-04-30T05:14:23.568 INFO:teuthology.orchestra.run.smithi174.stdout:            }\r\n2024-04-30T05:14:23.568 INFO:teuthology.orchestra.run.smithi174.stdout:        }\r\n2024-04-30T05:14:23.568 INFO:teuthology.orchestra.run.smithi174.stdout:    ]\r\n2024-04-30T05:14:23.568 INFO:teuthology.orchestra.run.smithi174.stdout:}\r\n2024-04-30T05:14:23.569 INFO:tasks.workunit.client.0.smithi163.stdout:      api_watch_notify_pp: Running main() from gmock_main.cc\r\n2024-04-30T05:14:23.569 INFO:tasks.workunit.client.0.smithi163.stdout:      api_watch_notify_pp: [==========] Running 16 tests from 2 test suites.\r\n2024-04-30T05:14:23.570 INFO:tasks.workunit.client.0.smithi163.stdout:      api_watch_notify_pp: [----------] Global test environment set-up.\r\n2024-04-30T05:14:23.570 INFO:tasks.workunit.client.0.smithi163.stdout:      api_watch_notify_pp: [----------] 2 tests from LibRadosWatchNotifyECPP\r\n2024-04-30T05:14:23.570 INFO:tasks.workunit.client.0.smithi163.stdout:      api_watch_notify_pp: [ RUN      ] LibRadosWatchNotifyECPP.WatchNotify\r\n2024-04-30T05:14:23.570 INFO:tasks.workunit.client.0.smithi163.stderr:bash: line 1: 49193 Alarm clock             ceph_test_rados_api_watch_notify_pp --gtest_output=xml:/home/ubuntu/cephtest/archive/unit_test_xml_report/api_watch_notify_pp.xml 2>&1\r\n\r\n</pre>",
+   "private_notes": false,
+   "updated_on": "2024-05-09T09:11:32Z",
+   "user": {
+    "id": 13516,
+    "name": "Nitzan Mordechai"
+   }
+  },
+  {
+   "created_on": "2024-05-13T17:42:15Z",
+   "details": [],
+   "id": 262610,
+   "notes": "Note from bug scrub: WIP",
+   "private_notes": false,
+   "updated_on": "2024-05-13T17:42:15Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 2,
+  "is_closed": false,
+  "name": "In Progress"
+ },
+ "subject": "squid: rados/test.sh: LibRadosWatchNotifyECPP.WatchNotify test of api_watch_notify_pp suite didn't complete.",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2024-05-13T17:42:15Z"
+}

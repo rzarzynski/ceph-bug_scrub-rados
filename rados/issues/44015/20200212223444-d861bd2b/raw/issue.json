@@ -1,0 +1,135 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 10591,
+  "name": "Stefan Bischoff"
+ },
+ "category": {
+  "id": 113,
+  "name": "Correctness/Safety"
+ },
+ "closed_on": null,
+ "created_on": "2020-02-06T12:50:56Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Community (dev)"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "rados tool"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "On my machine size_t is unsigned int. This causes an overflow in src/tools/rados/rados.cc:776: max_obj_len = 5ull * 1024ull * 1024ull * 1024ull;\r\nmax_obj_len should be uint64. it was uint64 but has been changed for some reason.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "fixed_version": {
+  "id": 569,
+  "name": "v15.0.0"
+ },
+ "id": 44015,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2020-02-12T22:34:44Z",
+   "details": [],
+   "id": 158505,
+   "notes": "Following is the explanation for why it was done.\r\n\r\n<pre>\r\ncommit 8617ed065fac44dba44b9383b9ce2e3515a5bbda\r\nAuthor: Kefu Chai <kchai@redhat.com>\r\nDate:   Sun Nov 12 08:36:16 2017 +0800\r\n\r\n    rados: use size_t for `max_obj_len`\r\n    \r\n    otherwise, on some platforms where size_t is not uint64_t, MacOS for\r\n    instance, no matched generate_random_number() can be selected.\r\n    \r\n    Signed-off-by: Kefu Chai <kchai@redhat.com>\r\n\r\n</pre>\r\n",
+   "private_notes": false,
+   "updated_on": "2020-02-12T22:34:44Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "Cant compile src/tools/rados/rados.cc on 32 bit systems",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2020-02-12T22:34:44Z"
+}

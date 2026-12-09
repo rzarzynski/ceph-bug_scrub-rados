@@ -1,0 +1,25 @@
+signature: assert: started <= reserved_pushes
+signature: function: OSD::do_recovery
+signature: function: ThreadPool::TPHandle
+signature: function: OSD::ShardedOpWQ::_process
+signature: function: ShardedThreadPool::shardedthreadpool_worker
+signature: function: ShardedThreadPool::WorkThreadSharded::entry
+query: started reserved_pushes
+found: 75488: Bug #75488 (Backporting): qa/standalone/osd/osd-recovery-prio.sh: TEST_recovery_pool_prio: The primary PG for testX didn't become the in progress item [on remote]
+excerpt: 75488: /a/skanta-2026-03-04_23:53:38-rados-wip-bharath1-testing-2026-03-04-1011-distro-default-trial/85649 This issue is similar to https://tracker.ceph.com/issues/74524 except that in this case the recovery type is pg log based. Looking at the logs, the recovery finished before the script could query the 
+found: 74794: Bug #74794 (Backporting): rados/thrash - The WatchDog barked due to Thrasher ceph.osd.9 threw exception wait_for_recovery: failed before timeout expired - Many PGs stuck not active+clean
+excerpt: 74794: /a/skanta-2026-01-29_13:05:02-rados-wip-bharath5-testing-2026-01-28-2018-distro-default-trial/25710 <pre> 2026-01-29T16:55:42.108 INFO:tasks.ceph.ceph_manager.ceph:{'pgid': '3.204', 'version': "467'131", 'reported_seq': 15156, 'reported_epoch': 7021, 'state': 'active+clean+snaptrim_wait', 'last_fres
+found: 71491: Bug #71491 (Resolved): COPY OF: wait_for_clean: failed before timeout expired - PG stuck in backfill_wait - DeferBackfill raced with MOSDPGBackfill::OP_BACKFILL_FINISH
+excerpt: 71491: h3. copy of https://tracker.ceph.com/projects/rados/issues/71010 which is also relevant to crimson. a/lflores-2025-04-16_23:10:39-rados-wip-lflores-testing-4-2025-04-14-1457-distro-default-smithi/8245953 Symptom: Timed out waiting for PGs to become clean <pre> 2025-04-16T23:51:02.894 INFO:tasks.ceph
+found: 71010: Bug #71010 (Resolved): wait_for_clean: failed before timeout expired - PG stuck in backfill_wait - DeferBackfill raced with MOSDPGBackfill::OP_BACKFILL_FINISH
+excerpt: 71010: a/lflores-2025-04-16_23:10:39-rados-wip-lflores-testing-4-2025-04-14-1457-distro-default-smithi/8245953 Symptom: Timed out waiting for PGs to become clean <pre> 2025-04-16T23:51:02.894 INFO:tasks.ceph.ceph_manager.ceph:waiting for clean 2025-04-16T23:51:03.916 INFO:tasks.ceph.ceph_manager.ceph:PG 3.
+found: 61594: Bug #61594 (Resolved): recovery_ops_reserved leak -- pg stuck in state recovering
+excerpt: 61594: Original state: <pre> # ceph -s cluster: id: 0fc51c26-02dd-11ee-82fa-000af7995d6c health: HEALTH_WARN noscrub,nodeep-scrub flag(s) set Degraded data redundancy: 229496390/1146156225 objects degraded (20.023%), 3660 pgs degraded, 3660 pgs undersized services: mon: 3 daemons, quorum f28-h21-000-r630,f
+found: 56201: Bug #56201 (New): crash: void OSD::do_recovery(PG*, epoch_t, uint64_t, ThreadPool::TPHandle&): assert(started <= reserved_pushes)
+excerpt: 56201: http://telemetry.front.sepia.ceph.com:4000/d/jByk5HaMz/crash-spec-x-ray?orgId=1&var-sig_v2=e11765511e1628fcf2a5254818ee21f8b853c2498f1b11bc08d3cc9301f9b24b Assert condition: started <= reserved_pushes Assert function: void OSD::do_recovery(PG*, epoch_t, uint64_t, ThreadPool::TPHandle&) Sanitized bac
+found: 51076: Bug #51076 (Resolved): "wait_for_recovery: failed before timeout expired" during thrashosd test with EC backend.
+excerpt: 51076: /a/sseshasa-2021-06-01_08:27:04-rados-wip-sseshasa-testing-objs-test-2-distro-basic-smithi/6145021 Unfortunately there are no osd logs since the job was marked as dead. Some relevant details are pasted below: +Traceback+ <pre><code class="text"> 2021-06-01T10:03:25.359 INFO:tasks.thrashosds.thrasher
+found: 49427: Bug #49427 (Resolved): FAILED ceph_assert(attrs || !recovery_state.get_pg_log().get_missing().is_missing(soid) || (it_objects != recovery_state.get_pg_log().get_log().objects.end() && it_objects->second->op == pg_log_entry_t::LOST_REVERT))
+excerpt: 49427: /a/bhubbard-2021-02-22_23:51:15-rados-master-distro-basic-smithi/5904732 rados/verify/{centos_latest ceph clusters/{fixed-2 openstack} d-thrash/default/{default thrashosds-health} mon_election/connectivity msgr/async-v2only objectstore/bluestore-bitmap rados tasks/rados_api_tests validater/lockdep} 
+found: 43147: Bug #43147 (Resolved): segv in LruOnodeCacheShard::_pin
+excerpt: 43147: <pre> 2019-12-04T23:38:51.153 INFO:tasks.ceph.osd.1.smithi012.stderr:*** Caught signal (Aborted) ** 2019-12-04T23:38:51.153 INFO:tasks.ceph.osd.1.smithi012.stderr: in thread 7f71fb6e6700 thread_name:tp_osd_tp 2019-12-04T23:38:51.153 INFO:tasks.ceph.osd.1.smithi012.stderr:*** Caught signal (Segmentat

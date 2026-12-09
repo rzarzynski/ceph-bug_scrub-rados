@@ -1,0 +1,184 @@
+{
+ "assigned_to": {
+  "id": 10217,
+  "name": "Kamoltat (Junior) Sirivadhna"
+ },
+ "attachments": [],
+ "author": {
+  "id": 14634,
+  "name": "Lee Sanders"
+ },
+ "closed_on": null,
+ "created_on": "2026-10-27T15:21:36Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": ""
+  }
+ ],
+ "description": "/a/skanta-2026-10-17_23:23:20-rados-wip-bharath4-testing-20261016.224944-main-distro-default-trial/650853\r\n\r\nAlthough the cause of the failure was a Leak_StillReachable CRYPTO_malloc in vgpreload_memcheck-amd64-linux.so \r\n\r\nif you look in teuthology.log and look at the first failure this points at osd.6\r\n\r\n026-10-18T01:08:52.430 INFO:tasks.ceph.osd.6.trial088.stderr:2026-10-18T01:08:52.425+0000 b9276c0 -1 received  signal: Terminated from /usr/bin/python3 /bin/daemon-helper term env OPENSSL_ia32cap=~0x1000000000000000 valgrind --trace-children=no --child-silent-after-fork=yes --soname-synonyms=somalloc=*tcmalloc* --num-callers=50 --suppressions=/home/ubuntu/cephtest/valgrind.supp --gen-suppressions=all --xml=yes --xml-file=/var/log/ceph/valgrind/osd.6.log --time-stamp=yes --vgdb=yes --exit-on-first-error=yes --error-exitcode=42 --tool=memcheck ceph-osd -f --cluster ceph -i 6  (PID: 29325) UID: 0\r\n2026-10-18T01:08:52.430 INFO:tasks.ceph.osd.6.trial088.stderr:2026-10-18T01:08:52.425+0000 b9276c0 -1 osd.6 44 *** Got signal Terminated ***\r\n\r\nLooking at the osd.6 log here:\r\n\r\nremote/trial088/log/valgrind/osd.6.log.gz\r\n\r\nerror>\r\n  <unique>0x89e5</unique>\r\n  <tid>1</tid>\r\n  <kind>InvalidRead</kind>\r\n  <what>Invalid read of size 8</what>\r\n  <stack>\r\n    <frame>\r\n      <ip>0x4FF2751</ip>\r\n      <obj>/usr/bin/ceph-osd-classic</obj>\r\n      <fn>should_gather&lt;30, 1&gt;</fn>\r\n      <dir>/usr/src/debug/ceph-21.3.0-4427.g0f0136d4.el10.x86_64/src/log</dir>\r\n      <file>SubsystemMap.h</file>\r\n      <line>86</line>\r\n    </frame>\r\n    <frame>\r\n      <ip>0x4FF2751</ip>\r\n      <obj>/usr/bin/ceph-osd-classic</obj>\r\n      <fn>operator()&lt;ceph::common::CephContext*, ceph_subsys_id_t, int&gt;</fn>\r\n      <dir>/usr/src/debug/ceph-21.3.0-4427.g0f0136d4.el10.x86_64/src/msg/async</dir>\r\n      <file>AsyncConnection.cc</file>\r\n      <line>741</line>\r\n    </frame>\r\n    <frame>\r\n      <ip>0x4FF2751</ip>\r\n      <obj>/usr/bin/ceph-osd-classic</obj>\r\n      <fn>AsyncConnection::mark_down()</fn>\r\n      <dir>/usr/src/debug/ceph-21.3.0-4427.g0f0136d4.el10.x86_64/src/msg/async</dir>\r\n      <file>AsyncConnection.cc</file>\r\n      <line>741</line>\r\n    </frame>\r\n    <frame>\r\n      <ip>0x4DBC506</ip>\r\n      <obj>/usr/bin/ceph-osd-classic</obj>\r\n      <fn>MonConnection::~MonConnection()</fn>\r\n      <dir>/usr/src/debug/ceph-21.3.0-4427.g0f0136d4.el10.x86_64/src/mon</dir>\r\n      <file>MonClient.cc</file>\r\n      <line>1906</line>\r\n    </frame>\r\n    <frame>\r\n      <ip>0x55202DA</ip>\r\n      <obj>/usr/bin/ceph-osd-classic</obj>\r\n      <fn>~pair</fn>\r\n      <dir>/usr/include/c++/14/bits</dir>\r\n      <file>stl_pair.h</file>\r\n      <line>284</line>\r\n    </frame>\r\n    <frame>\r\n      <ip>0x55202DA</ip>\r\n      <obj>/usr/bin/ceph-osd-classic</obj>\r\n      <fn>destroy_at&lt;std::pair&lt;const entity_addrvec_t, MonConnection&gt; &gt;</fn>\r\n      <dir>/usr/include/c++/14/bits</dir>\r\n      <file>stl_construct.h</file>\r\n      <line>88</line>\r\n    </frame>\r\n    <frame>\r\n      <ip>0x55202DA</ip>\r\n      <obj>/usr/bin/ceph-osd-classic</obj>\r\n      <fn>destroy&lt;std::pair&lt;const entity_addrvec_t, MonConnection&gt; &gt;</fn>\r\n      <dir>/usr/include/c++/14/bits</dir>\r\n      <file>alloc_traits.h</file>\r\n      <line>599</line>\r\n    </frame>\r\n    <frame>\r\n      <ip>0x55202DA</ip>\r\n      <obj>/usr/bin/ceph-osd-classic</obj>\r\n      <fn>_M_destroy_node</fn>\r\n      <dir>/usr/include/c++/14/bits</dir>\r\n      <file>stl_tree.h</file>\r\n      <line>621</line>\r\n    </frame>\r\n    <frame>\r\n      <ip>0x55202DA</ip>\r\n      <obj>/usr/bin/ceph-osd-classic</obj>\r\n      <fn>_M_drop_node</fn>\r\n      <dir>/usr/include/c++/14/bits</dir>\r\n      <file>stl_tree.h</file>\r\n      <line>629</line>\r\n    </frame>\r\n    <frame>\r\n      <ip>0x55202DA</ip>\r\n      <obj>/usr/bin/ceph-osd-classic</obj>\r\n      <fn>std::_Rb_tree&lt;entity_addrvec_t, std::pair&lt;entity_addrvec_t const, MonConnection&gt;, std::_Select1st&lt;std::pair&lt;entity_addrvec_t const, MonConnection&gt; &gt;, std::less&lt;entity_addrvec_t&gt;, std\r\n::allocator&lt;std::pair&lt;entity_addrvec_t const, MonConnection&gt; &gt; &gt;::_M_erase(std::_Rb_tree_node&lt;std::pair&lt;entity_addrvec_t const, MonConnection&gt; &gt;*) [clone .isra.0]</fn>\r\n      <dir>/usr/include/c++/14/bits</dir>\r\n      <file>stl_tree.h</file>\r\n      <line>1934</line>\r\n    </frame>\r\n    <frame>\r\n      <ip>0x4DACA02</ip>\r\n      <obj>/usr/bin/ceph-osd-classic</obj>\r\n      <fn>_M_erase</fn>\r\n      <dir>/usr/include/c++/14/bits</dir>\r\n      <file>stl_tree.h</file>\r\n      <line>1932</line>\r\n    </frame>\r\n  <frame>\r\n      <ip>0x4DACA02</ip>\r\n      <obj>/usr/bin/ceph-osd-classic</obj>\r\n      <fn>~_Rb_tree</fn>\r\n      <dir>/usr/include/c++/14/bits</dir>\r\n      <file>stl_tree.h</file>\r\n      <line>982</line>\r\n    </frame>\r\n    <frame>\r\n      <ip>0x4DACA02</ip>\r\n      <obj>/usr/bin/ceph-osd-classic</obj>\r\n      <fn>~map</fn>\r\n      <dir>/usr/include/c++/14/bits</dir>\r\n      <file>stl_map.h</file>\r\n      <line>314</line>\r\n    </frame>\r\n    <frame>\r\n      <ip>0x4DACA02</ip>\r\n      <obj>/usr/bin/ceph-osd-classic</obj>\r\n      <fn>MonClient::~MonClient()</fn>\r\n      <dir>/usr/src/debug/ceph-21.3.0-4427.g0f0136d4.el10.x86_64/src/mon</dir>\r\n      <file>MonClient.cc</file>\r\n      <line>103</line>\r\n    </frame>\r\n    <frame>\r\n      <ip>0x44F79E7</ip>\r\n      <obj>/usr/bin/ceph-osd-classic</obj>\r\n      <fn>main</fn>\r\n      <dir>/usr/src/debug/ceph-21.3.0-4427.g0f0136d4.el10.x86_64/src</dir>\r\n      <file>ceph_osd.cc</file>\r\n      <line>707</line>\r\n    </frame>\r\n  </stack>\r\n  <auxwhat>Address 0x88c2240 is 192 bytes inside a block of size 2,032 free'd</auxwhat>\r\n  <stack>\r\n    <frame>\r\n      <ip>0x635BE56</ip>\r\n      <obj>/usr/libexec/valgrind/vgpreload_memcheck-amd64-linux.so</obj>\r\n      <fn>operator delete[](void*, unsigned long)</fn>\r\n      <dir>/builddir/build/BUILD/valgrind-3.26.0/coregrind/m_replacemalloc</dir>\r\n      <file>vg_replace_malloc.c</file>\r\n      <line>1447</line>\r\n    </frame>\r\n\r\n\r\n\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 82166,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2026-10-28T20:00:42Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": "10217",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 380672,
+   "notes": "Assigning this to myself.",
+   "private_notes": false,
+   "updated_on": "2026-10-28T20:00:42Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2026-11-05T21:17:18Z",
+   "details": [],
+   "id": 383387,
+   "notes": "still work in progress",
+   "private_notes": false,
+   "updated_on": "2026-11-05T21:17:18Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2026-11-12T22:04:01Z",
+   "details": [],
+   "id": 385185,
+   "notes": "Bump",
+   "private_notes": false,
+   "updated_on": "2026-11-12T22:04:01Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-11-19T21:07:05Z",
+   "details": [],
+   "id": 386681,
+   "notes": "Bump up",
+   "private_notes": false,
+   "updated_on": "2026-11-19T21:07:05Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-11-25T21:28:03Z",
+   "details": [],
+   "id": 388020,
+   "notes": "No recent occurrences. Let's have this drop from the scrub queue and re-address if more occurrences.",
+   "private_notes": false,
+   "updated_on": "2026-11-25T21:28:03Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "valgrind: InvalidRead SubsystemMap.h",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2026-11-25T21:28:03Z"
+}

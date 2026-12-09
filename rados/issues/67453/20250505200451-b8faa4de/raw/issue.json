@@ -1,0 +1,388 @@
+{
+ "assigned_to": {
+  "id": 15310,
+  "name": "Steven Zhang"
+ },
+ "attachments": [],
+ "author": {
+  "id": 14518,
+  "name": "Wei Wang"
+ },
+ "category": {
+  "id": 218,
+  "name": "Monitor"
+ },
+ "closed_on": null,
+ "created_on": "2024-08-09T08:05:08Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Community (user)"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "2 - major"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "585",
+    "613",
+    "611",
+    "612",
+    "618",
+    "619",
+    "653",
+    "656",
+    "661",
+    "664",
+    "673",
+    "676",
+    "621",
+    "627",
+    "628",
+    "629",
+    "634",
+    "639",
+    "641",
+    "649",
+    "608",
+    "643",
+    "650",
+    "652",
+    "654",
+    "655",
+    "657",
+    "659",
+    "660",
+    "666",
+    "679",
+    "642",
+    "667",
+    "669",
+    "668",
+    "674",
+    "670",
+    "675",
+    "678",
+    "681",
+    "686",
+    "688",
+    "683",
+    "687",
+    "684"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "Monitor"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": "62923"
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": "good-first-issue"
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "Mon ConfigMonitor generate 3 *config-history* key on each 'config set' command and never delete them. With cephadm' autotune features which adjust osd_memory_target every 10 minutes, it generate too many keys on a large cluster and cause MON_DISK_BIG.\r\n\r\n<pre><code class=\"shell\">\r\n# ceph config-key ls\r\n\r\n[\r\n\"config-history/100/\",\r\n\"config-history/100/+osd/host:dx-arsenalceph01rack02data-01/osd_memory_target\",\r\n\"config-history/100/-osd/host:dx-arsenalceph01rack02data-01/osd_memory_target\",\r\n...\r\n</pre>\r\n\r\n<pre><code class=\"shell\">\r\n# ceph-monstore-tool mon dump-keys 2>/dev/null | awk '{print $1}' | uniq -c\r\n\r\n     77 auth\r\n      2 config\r\n     12 health\r\n    167 kv\r\n  30593 logm\r\n     49 mds_health\r\n      1 mds_metadata\r\n    696 mdsmap\r\n    614 mgr\r\n      1 mgr_command_descs\r\n      3 mgr_metadata\r\n    121 mgrstat\r\n      1 mkfs\r\n5932643 mon_config_key\r\n      1 mon_sync\r\n      8 monitor\r\n      1 monitor_store\r\n     18 monmap\r\n   4498 osd_metadata\r\n      1 osd_pg_creating\r\n      2 osd_snap\r\n</code></pre>\r\n\r\nCurrently we can manually delete these keys using 'config-key rm' command and change mgr/cephadm/autotune_interval to a very high value, but it should definitely to have a logic to trim the config history.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "fixed_version": {
+  "id": 663,
+  "name": "v19.0.0"
+ },
+ "id": 67453,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2024-10-30T04:13:50Z",
+   "details": [
+    {
+     "name": "31",
+     "new_value": "good-first-issue",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 279800,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-10-30T04:13:50Z",
+   "user": {
+    "id": 864,
+    "name": "Dan van der Ster"
+   }
+  },
+  {
+   "created_on": "2025-04-02T00:49:12Z",
+   "details": [
+    {
+     "name": "priority_id",
+     "new_value": "5",
+     "old_value": "4",
+     "property": "attr"
+    }
+   ],
+   "id": 292035,
+   "notes": "Just saw another large cluster with this issue in the wild. Bumping the priority.",
+   "private_notes": false,
+   "updated_on": "2025-04-02T00:49:12Z",
+   "user": {
+    "id": 864,
+    "name": "Dan van der Ster"
+   }
+  },
+  {
+   "created_on": "2025-04-02T18:30:05Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": "864",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 292116,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2025-04-02T18:30:05Z",
+   "user": {
+    "id": 864,
+    "name": "Dan van der Ster"
+   }
+  },
+  {
+   "created_on": "2025-04-02T22:53:54Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "category_id",
+     "new_value": "218",
+     "old_value": "3",
+     "property": "attr"
+    },
+    {
+     "name": "19",
+     "new_value": "Monitor",
+     "old_value": null,
+     "property": "cf"
+    }
+   ],
+   "id": 292149,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2025-04-02T22:53:54Z",
+   "user": {
+    "id": 864,
+    "name": "Dan van der Ster"
+   }
+  },
+  {
+   "created_on": "2025-04-03T17:46:56Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": "15310",
+     "old_value": "864",
+     "property": "attr"
+    }
+   ],
+   "id": 292232,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2025-04-03T17:46:56Z",
+   "user": {
+    "id": 864,
+    "name": "Dan van der Ster"
+   }
+  },
+  {
+   "created_on": "2025-04-07T17:47:38Z",
+   "details": [],
+   "id": 292407,
+   "notes": "Should we change the ticket status to @In progress@?",
+   "private_notes": false,
+   "updated_by": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   },
+   "updated_on": "2025-04-07T17:47:50Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2025-04-10T16:40:43Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "2",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 292807,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2025-04-10T16:40:43Z",
+   "user": {
+    "id": 14754,
+    "name": "Joshua Blanch"
+   }
+  },
+  {
+   "created_on": "2025-04-14T18:38:46Z",
+   "details": [],
+   "id": 293013,
+   "notes": "scrub note: bumping this up to keep an eye on the ticket during scrubs.",
+   "private_notes": false,
+   "updated_on": "2025-04-14T18:38:46Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2025-04-21T18:31:17Z",
+   "details": [],
+   "id": 293556,
+   "notes": "Writing from rados bug scrub: Hey @yzhan298 are you working on this issue?",
+   "private_notes": false,
+   "updated_on": "2025-04-21T18:31:17Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2025-04-21T21:58:04Z",
+   "details": [],
+   "id": 293602,
+   "notes": "Laura Flores wrote in #note-9:\r\n> Writing from rados bug scrub: Hey @yzhan298 are you working on this issue?\r\n\r\nStarted to work on this issue today. Expecting to release the CR tomorrow.  ",
+   "private_notes": false,
+   "updated_on": "2025-04-21T21:58:04Z",
+   "user": {
+    "id": 15310,
+    "name": "Steven Zhang"
+   }
+  },
+  {
+   "created_on": "2025-04-22T19:34:24Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "13",
+     "old_value": "2",
+     "property": "attr"
+    },
+    {
+     "name": "21",
+     "new_value": "62923",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 293694,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2025-04-22T19:34:24Z",
+   "user": {
+    "id": 15310,
+    "name": "Steven Zhang"
+   }
+  },
+  {
+   "created_on": "2025-05-05T20:04:51Z",
+   "details": [],
+   "id": 294671,
+   "notes": "Note from bug scrub: Radek will take a look.",
+   "private_notes": false,
+   "updated_on": "2025-05-05T20:04:51Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  }
+ ],
+ "priority": {
+  "id": 5,
+  "name": "High"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 13,
+  "is_closed": false,
+  "name": "Fix Under Review"
+ },
+ "subject": "mon: config history causes MON_DISK_BIG",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2025-05-05T20:04:51Z"
+}

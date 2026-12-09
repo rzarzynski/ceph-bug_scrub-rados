@@ -1,0 +1,137 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 6393,
+  "name": "Christian Huebner"
+ },
+ "closed_on": null,
+ "created_on": "2024-08-16T19:30:17Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "While troubleshooting an orchestrator problem (https://tracker.ceph.com/issues/67530) I found an inconsistency with crush map behavior between different Ceph tooling.\r\n\r\nThere appears to be a 'working' crush map that is the one seen by 'ceph osd getcrushmap' and 'ceph osd crush rm', and a 'shadow' crush map that appears to be visible to 'ceph report' and 'ceph osd crush dump'.\r\n\r\nThe 'working' crush map (which is missing the shadow 'deviceX' entries) is apparently used by ceph orch to determine what OSD id and name can be used, but the 'shadow' crushmap is used to actually create the OSD with the ID that is already taken by the 'deviceX' entry and thus can not be completed.\r\n\r\nThe result is, for example, that if one of these shadow device entries exists the ceph orchestrator's attempt to create the OSD fails, resulting in a broken (down, not part of a class or node) OSD.\r\n\r\nAs a summary: \r\n* All Ceph internal tooling should be in accord about the state of the CRUSH map\r\n* Every request to get the crush map (ceph report, ceph osd crush dump, ceph osd getcrushmap etc) should produce the same result\r\n* If a device is in the crush map  (e.g. \"name\": \"device0\") it should be removable by the standard procedure (ceph osd crush rm device0)\r\n\r\nExample:\r\n<pre><code class=\"yaml\">\r\n[root@ceph1 ~]# ceph osd crush dump\r\n{\r\n    \"devices\": [\r\n        {\r\n            \"id\": 0,\r\n            \"name\": \"device0\"\r\n        },\r\n        {\r\n            \"id\": 1,\r\n            \"name\": \"osd.1\",\r\n            \"class\": \"ssd\"\r\n        },\r\n        {\r\n            \"id\": 2,\r\n            \"name\": \"osd.2\",\r\n            \"class\": \"ssd\"\r\n        }\r\n    }\r\n</code></pre>\r\n\r\nNote device0 in this output\r\n\r\nFor comparison the crushmap obtained with ceph osd getcrushmap:\r\n# devices\r\ndevice 1 osd.1 class ssd\r\ndevice 2 osd.2 class ssd\r\n\r\nNote the device 0 with name 'device0' is missing here.\r\n\r\nWhen the device is addressed (e.g. ceph osd rm device0) the 'working' crushmap is addressed, hence the error \r\n[root@ceph1 ~]# ceph osd crush rm device0\r\ndevice 'device0' does not appear in the crush map\r\n\r\nThe expected behavior would be\r\n* The crushmap must look the same regardless of which tool is used to view or extract it\r\n* Commands issued against the crushmap must be able to see the content of this one crushmap \r\n** e.g. even if the 'device0' behavior is intended the error should read something like: \"Can not remove device0 from crush map, because <reason>\", not \"does not appear in the crush map\"\r\n\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 67591,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2024-08-19T17:42:39Z",
+   "details": [],
+   "id": 274367,
+   "notes": "scrub note: I would like to exclude first there was no race condition in the tested scenario. Please note we don't guarantee atomicity between multiple invocations even of the same tool. Having information about epochs would help.",
+   "private_notes": false,
+   "updated_on": "2024-08-19T17:42:39Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2024-08-19T20:59:26Z",
+   "details": [],
+   "id": 274396,
+   "notes": "Radoslaw Zarzynski wrote in #note-1:\r\n> scrub note: I would like to exclude first there was no race condition in the tested scenario. Please note we don't guarantee atomicity between multiple invocations even of the same tool. Having information about epochs would help.\r\n\r\nI took care to ensure I was not experiencing any race conditions (leaving at least an hour between the runs).\r\n\r\nWhat I am most keen on finding out is where these entries 'device0' and 'device6' are coming from, why they are not showing up in a downloaded CRUSH map, and how to get rid of the last remnants of the OSDs in that node.\r\n\r\n",
+   "private_notes": false,
+   "updated_on": "2024-08-19T20:59:26Z",
+   "user": {
+    "id": 6393,
+    "name": "Christian Huebner"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "Inconsistent behavior of crush map with ceph report / ceph crush dump vs getcrushmap",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2024-08-19T20:59:26Z"
+}

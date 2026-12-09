@@ -1,0 +1,439 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 3,
+  "name": "Sage Weil"
+ },
+ "closed_on": null,
+ "created_on": "2017-06-02T15:29:52Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "FileStore"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "<pre>\r\n2017-06-02T12:14:43.073 INFO:teuthology.orchestra.run.smithi130.stderr:2017-06-02 12:14:43.072152 7fa83089f700  0 -- 172.21.15.130:0/4243660710 >> 172.21.15.130:6802/4426 conn(0x7fa814020110 :-1 s=STATE_OPEN pgs=76 cs=1 l=1)._try_send injecting socket failure\r\n2017-06-02T12:14:43.418 INFO:tasks.ceph.osd.0.smithi130.stderr:2017-06-02 12:14:43.417084 7fdd782ef700 -1 filestore(/var/lib/ceph/osd/ceph-0) error creating #0:57e7a330:::benchmark_data_smithi130_24108_object14400:head# (/var/lib/ceph/osd/ceph-0/current/0.2a_head/benchmark\\udata\\usmithi130\\u24108\\uobject14400__head\r\n_0CC5E7EA__0) in index: (28) No space left on device\r\n2017-06-02T12:14:43.418 INFO:tasks.ceph.osd.0.smithi130.stderr:2017-06-02 12:14:43.417099 7fdd782ef700 -1 filestore(/var/lib/ceph/osd/ceph-0)  error (28) No space left on device not handled on operation 0x7fdd93808d84 (60051.1.0, or op 0, counting from 0)\r\n2017-06-02T12:14:43.440 INFO:teuthology.orchestra.run.smithi130.stdout:    5      16     14489     14473   11.3059   10.8945   0.0051336  0.00552149\r\n2017-06-02T12:14:43.596 INFO:tasks.ceph.osd.0.smithi130.stderr:/home/jenkins-build/build/workspace/ceph-dev-new-build/ARCH/x86_64/AVAILABLE_ARCH/x86_64/AVAILABLE_DIST/centos7/DIST/centos7/MACHINE_SIZE/huge/release/12.0.2-1995-g6bf7363/rpm/el7/BUILD/ceph-12.0.2-1995-g6bf7363/src/os/filestore/FileStore.cc: In functio\r\nn 'void FileStore::_do_transaction(ObjectStore::Transaction&, uint64_t, int, ThreadPool::TPHandle*)' thread 7fdd782ef700 time 2017-06-02 12:14:43.594878\r\n2017-06-02T12:14:43.597 INFO:tasks.ceph.osd.0.smithi130.stderr:/home/jenkins-build/build/workspace/ceph-dev-new-build/ARCH/x86_64/AVAILABLE_ARCH/x86_64/AVAILABLE_DIST/centos7/DIST/centos7/MACHINE_SIZE/huge/release/12.0.2-1995-g6bf7363/rpm/el7/BUILD/ceph-12.0.2-1995-g6bf7363/src/os/filestore/FileStore.cc: 3097: FAIL\r\nED assert(0 == \"unexpected error\")\r\n2017-06-02T12:14:43.618 INFO:tasks.ceph.osd.0.smithi130.stderr: ceph version  12.0.2-1995-g6bf7363 (6bf7363b3bddac5202fd115ab323602a20c32ff7) luminous (dev)\r\n2017-06-02T12:14:43.618 INFO:tasks.ceph.osd.0.smithi130.stderr: 1: (ceph::__ceph_assert_fail(char const*, char const*, int, char const*)+0x110) [0x7fdd857421d0]\r\n2017-06-02T12:14:43.618 INFO:tasks.ceph.osd.0.smithi130.stderr: 2: (FileStore::_do_transaction(ObjectStore::Transaction&, unsigned long, int, ThreadPool::TPHandle*)+0x801) [0x7fdd85533e41]\r\n2017-06-02T12:14:43.618 INFO:tasks.ceph.osd.0.smithi130.stderr: 3: (FileStore::_do_transactions(std::vector<ObjectStore::Transaction, std::allocator<ObjectStore::Transaction> >&, unsigned long, ThreadPool::TPHandle*)+0x3b) [0x7fdd8553924b]\r\n</pre>\r\n\r\nthis is centos.\r\n\r\nprobably wontfix, but opening the ticket to document that this is a known failure that happens on smithi.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 20169,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2017-06-03T18:46:36Z",
+   "details": [
+    {
+     "name": "description",
+     "new_value": "<pre>\r\n2017-06-02T12:14:43.073 INFO:teuthology.orchestra.run.smithi130.stderr:2017-06-02 12:14:43.072152 7fa83089f700  0 -- 172.21.15.130:0/4243660710 >> 172.21.15.130:6802/4426 conn(0x7fa814020110 :-1 s=STATE_OPEN pgs=76 cs=1 l=1)._try_send injecting socket failure\r\n2017-06-02T12:14:43.418 INFO:tasks.ceph.osd.0.smithi130.stderr:2017-06-02 12:14:43.417084 7fdd782ef700 -1 filestore(/var/lib/ceph/osd/ceph-0) error creating #0:57e7a330:::benchmark_data_smithi130_24108_object14400:head# (/var/lib/ceph/osd/ceph-0/current/0.2a_head/benchmark\\udata\\usmithi130\\u24108\\uobject14400__head\r\n_0CC5E7EA__0) in index: (28) No space left on device\r\n2017-06-02T12:14:43.418 INFO:tasks.ceph.osd.0.smithi130.stderr:2017-06-02 12:14:43.417099 7fdd782ef700 -1 filestore(/var/lib/ceph/osd/ceph-0)  error (28) No space left on device not handled on operation 0x7fdd93808d84 (60051.1.0, or op 0, counting from 0)\r\n2017-06-02T12:14:43.440 INFO:teuthology.orchestra.run.smithi130.stdout:    5      16     14489     14473   11.3059   10.8945   0.0051336  0.00552149\r\n2017-06-02T12:14:43.596 INFO:tasks.ceph.osd.0.smithi130.stderr:/home/jenkins-build/build/workspace/ceph-dev-new-build/ARCH/x86_64/AVAILABLE_ARCH/x86_64/AVAILABLE_DIST/centos7/DIST/centos7/MACHINE_SIZE/huge/release/12.0.2-1995-g6bf7363/rpm/el7/BUILD/ceph-12.0.2-1995-g6bf7363/src/os/filestore/FileStore.cc: In functio\r\nn 'void FileStore::_do_transaction(ObjectStore::Transaction&, uint64_t, int, ThreadPool::TPHandle*)' thread 7fdd782ef700 time 2017-06-02 12:14:43.594878\r\n2017-06-02T12:14:43.597 INFO:tasks.ceph.osd.0.smithi130.stderr:/home/jenkins-build/build/workspace/ceph-dev-new-build/ARCH/x86_64/AVAILABLE_ARCH/x86_64/AVAILABLE_DIST/centos7/DIST/centos7/MACHINE_SIZE/huge/release/12.0.2-1995-g6bf7363/rpm/el7/BUILD/ceph-12.0.2-1995-g6bf7363/src/os/filestore/FileStore.cc: 3097: FAIL\r\nED assert(0 == \"unexpected error\")\r\n2017-06-02T12:14:43.618 INFO:tasks.ceph.osd.0.smithi130.stderr: ceph version  12.0.2-1995-g6bf7363 (6bf7363b3bddac5202fd115ab323602a20c32ff7) luminous (dev)\r\n2017-06-02T12:14:43.618 INFO:tasks.ceph.osd.0.smithi130.stderr: 1: (ceph::__ceph_assert_fail(char const*, char const*, int, char const*)+0x110) [0x7fdd857421d0]\r\n2017-06-02T12:14:43.618 INFO:tasks.ceph.osd.0.smithi130.stderr: 2: (FileStore::_do_transaction(ObjectStore::Transaction&, unsigned long, int, ThreadPool::TPHandle*)+0x801) [0x7fdd85533e41]\r\n2017-06-02T12:14:43.618 INFO:tasks.ceph.osd.0.smithi130.stderr: 3: (FileStore::_do_transactions(std::vector<ObjectStore::Transaction, std::allocator<ObjectStore::Transaction> >&, unsigned long, ThreadPool::TPHandle*)+0x3b) [0x7fdd8553924b]\r\n</pre>\r\n\r\nthis is centos.\r\n\r\nprobably wontfix, but opening the ticket to document that this is a known failure that happens on smithi.",
+     "old_value": "<pre>\r\n2017-06-02T12:14:43.073 INFO:teuthology.orchestra.run.smithi130.stderr:2017-06-02 12:14:43.072152 7fa83089f700  0 -- 172.21.15.130:0/4243660710 >> 172.21.15.130:6802/4426 conn(0x7fa814020110 :-1 s=STATE_OPEN pgs=76 cs=1 l=1)._try_send injecting socket failure\r\n2017-06-02T12:14:43.418 INFO:tasks.ceph.osd.0.smithi130.stderr:2017-06-02 12:14:43.417084 7fdd782ef700 -1 filestore(/var/lib/ceph/osd/ceph-0) error creating #0:57e7a330:::benchmark_data_smithi130_24108_object14400:head# (/var/lib/ceph/osd/ceph-0/current/0.2a_head/benchmark\\udata\\usmithi130\\u24108\\uobject14400__head\r\n_0CC5E7EA__0) in index: (28) No space left on device\r\n2017-06-02T12:14:43.418 INFO:tasks.ceph.osd.0.smithi130.stderr:2017-06-02 12:14:43.417099 7fdd782ef700 -1 filestore(/var/lib/ceph/osd/ceph-0)  error (28) No space left on device not handled on operation 0x7fdd93808d84 (60051.1.0, or op 0, counting from 0)\r\n2017-06-02T12:14:43.440 INFO:teuthology.orchestra.run.smithi130.stdout:    5      16     14489     14473   11.3059   10.8945   0.0051336  0.00552149\r\n2017-06-02T12:14:43.596 INFO:tasks.ceph.osd.0.smithi130.stderr:/home/jenkins-build/build/workspace/ceph-dev-new-build/ARCH/x86_64/AVAILABLE_ARCH/x86_64/AVAILABLE_DIST/centos7/DIST/centos7/MACHINE_SIZE/huge/release/12.0.2-1995-g6bf7363/rpm/el7/BUILD/ceph-12.0.2-1995-g6bf7363/src/os/filestore/FileStore.cc: In functio\r\nn 'void FileStore::_do_transaction(ObjectStore::Transaction&, uint64_t, int, ThreadPool::TPHandle*)' thread 7fdd782ef700 time 2017-06-02 12:14:43.594878\r\n2017-06-02T12:14:43.597 INFO:tasks.ceph.osd.0.smithi130.stderr:/home/jenkins-build/build/workspace/ceph-dev-new-build/ARCH/x86_64/AVAILABLE_ARCH/x86_64/AVAILABLE_DIST/centos7/DIST/centos7/MACHINE_SIZE/huge/release/12.0.2-1995-g6bf7363/rpm/el7/BUILD/ceph-12.0.2-1995-g6bf7363/src/os/filestore/FileStore.cc: 3097: FAIL\r\nED assert(0 == \"unexpected error\")\r\n2017-06-02T12:14:43.618 INFO:tasks.ceph.osd.0.smithi130.stderr: ceph version  12.0.2-1995-g6bf7363 (6bf7363b3bddac5202fd115ab323602a20c32ff7) luminous (dev)\r\n2017-06-02T12:14:43.618 INFO:tasks.ceph.osd.0.smithi130.stderr: 1: (ceph::__ceph_assert_fail(char const*, char const*, int, char const*)+0x110) [0x7fdd857421d0]\r\n2017-06-02T12:14:43.618 INFO:tasks.ceph.osd.0.smithi130.stderr: 2: (FileStore::_do_transaction(ObjectStore::Transaction&, unsigned long, int, ThreadPool::TPHandle*)+0x801) [0x7fdd85533e41]\r\n2017-06-02T12:14:43.618 INFO:tasks.ceph.osd.0.smithi130.stderr: 3: (FileStore::_do_transactions(std::vector<ObjectStore::Transaction, std::allocator<ObjectStore::Transaction> >&, unsigned long, ThreadPool::TPHandle*)+0x3b) [0x7fdd8553924b]\r\n</prE>\r\nthis is centos.\r\n\r\nprobably wontfix, but opening the ticket to document that this is a known failure that happens on smithi.",
+     "property": "attr"
+    },
+    {
+     "name": "priority_id",
+     "new_value": "4",
+     "old_value": "5",
+     "property": "attr"
+    }
+   ],
+   "id": 92104,
+   "notes": "It's less likely on Centos, but I think we've seen this before and it's usually been a btrfs kernel bug that got resolved prior to or in the next release.",
+   "private_notes": false,
+   "updated_on": "2017-06-03T18:46:36Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  },
+  {
+   "created_on": "2017-06-07T02:02:02Z",
+   "details": [],
+   "id": 92288,
+   "notes": "/a/sage-2017-06-06_21:54:14-rados-wip-sage-testing-distro-basic-smithi/1265435\r\n\r\nrados/thrash/{0-size-min-size-overrides/2-size-1-min-size.yaml 1-pg-log-overrides/normal_pg_log.yaml backoff/peering_and_degraded.yaml ceph.yaml clusters/{fixed-2.yaml openstack.yaml} d-require-luminous/at-end.yaml msgr-failures/fastclose.yaml msgr/random.yaml objectstore/filestore-btrfs.yaml rados.yaml rocksdb.yaml thrashers/morepggrow.yaml workloads/radosbench.yaml}\r\n",
+   "private_notes": false,
+   "updated_on": "2017-06-07T02:02:02Z",
+   "user": {
+    "id": 3,
+    "name": "Sage Weil"
+   }
+  },
+  {
+   "created_on": "2017-06-07T02:02:44Z",
+   "details": [],
+   "id": 92289,
+   "notes": "/a/sage-2017-06-06_21:54:14-rados-wip-sage-testing-distro-basic-smithi/1265467\r\nrados/thrash/{0-size-min-size-overrides/3-size-2-min-size.yaml 1-pg-log-overrides/normal_pg_log.yaml backoff/peering.yaml ceph.yaml clusters/{fixed-2.yaml openstack.yaml} d-require-luminous/at-end.yaml msgr-failures/osd-delay.yaml msgr/async.yaml objectstore/filestore-btrfs.yaml rados.yaml rocksdb.yaml thrashers/morepggrow.yaml workloads/cache-pool-snaps-readproxy.yaml}\r\n",
+   "private_notes": false,
+   "updated_on": "2017-06-07T02:02:44Z",
+   "user": {
+    "id": 3,
+    "name": "Sage Weil"
+   }
+  },
+  {
+   "created_on": "2017-06-08T18:20:20Z",
+   "details": [
+    {
+     "name": "subject",
+     "new_value": "filestore+btrfs occasionally returns ENOSPC on centos",
+     "old_value": "filestore+btrfs occasionally returns ENOSPC",
+     "property": "attr"
+    }
+   ],
+   "id": 92445,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2017-06-08T18:20:20Z",
+   "user": {
+    "id": 3,
+    "name": "Sage Weil"
+   }
+  },
+  {
+   "created_on": "2017-06-09T01:26:48Z",
+   "details": [
+    {
+     "name": "subject",
+     "new_value": "filestore+btrfs occasionally returns ENOSPC",
+     "old_value": "filestore+btrfs occasionally returns ENOSPC on centos",
+     "property": "attr"
+    }
+   ],
+   "id": 92477,
+   "notes": "ugh just saw this on xenial too.  hrm.\r\n\r\n/a/sage-2017-06-08_20:27:41-rados-wip-sage-testing2-distro-basic-smithi/1271606\r\n",
+   "private_notes": false,
+   "updated_on": "2017-06-09T01:26:48Z",
+   "user": {
+    "id": 3,
+    "name": "Sage Weil"
+   }
+  },
+  {
+   "created_on": "2017-06-13T02:33:22Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "12",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "priority_id",
+     "new_value": "6",
+     "old_value": "4",
+     "property": "attr"
+    }
+   ],
+   "id": 92676,
+   "notes": "<pre>\r\n  -394> 2017-06-12 22:32:43.387004 7fe595ccb700 20 filestore(/var/lib/ceph/osd/ceph-0) _omap_setkeys 5.6_head/#5:60000000::::head# = 0\r\n  -393> 2017-06-12 22:32:43.387012 7fe595ccb700 10 journal op_apply_finish 2584 open_ops 1 -> 0, max_applied_seq 2583 -> 2584\r\n  -392> 2017-06-12 22:32:43.387014 7fe595ccb700 10 filestore(/var/lib/ceph/osd/ceph-0) _do_op 0x7fe5b7fc1960 seq 2584 r = 0, finisher 0x7fe5b3e556e0 0x7fe5b8018300\r\n  -391> 2017-06-12 22:32:43.387026 7fe595ccb700 10 filestore(/var/lib/ceph/osd/ceph-0) _finish_op 0x7fe5b7fc1960 seq 2584 osr(5.6 0x7fe5acfce2e0)/0x7fe5acfce2e0 lat 0.063476\r\n  -390> 2017-06-12 22:32:43.387061 7fe58f4be700 10 journal commit_start max_applied_seq 2584, open_ops 0\r\n  -389> 2017-06-12 22:32:43.387070 7fe58f4be700 10 journal commit_start blocked, all open_ops have completed\r\n  -388> 2017-06-12 22:32:43.387071 7fe58f4be700 10 journal commit_start committing 2584, still blocked\r\n  -387> 2017-06-12 22:32:43.387073 7fe58f4be700 10 journal commit_start\r\n  -386> 2017-06-12 22:32:43.387079 7fe58f4be700 15 filestore(/var/lib/ceph/osd/ceph-0) sync_entry committing 2584\r\n  -385> 2017-06-12 22:32:43.387095 7fe58f4be700 10 btrfsfilestorebackend(/var/lib/ceph/osd/ceph-0) create_checkpoint: 'snap_2584'\r\n  -384> 2017-06-12 22:32:43.390597 7fe57c474700  2 rocksdb: [/home/jenkins-build/build/workspace/ceph-dev-new-build/ARCH/x86_64/AVAILABLE_ARCH/x86_64/AVAILABLE_DIST/centos7/DIST/centos7/MACHINE_SIZE/huge/release/12.0.3-1508-g9960ae3/rpm/el7/BUILD/ceph-12.0.3-1508-g9960ae3/src/rocksdb/db/version_set.cc:2439] MANIFES\r\nT write: IO error: No space left on device/var/lib/ceph/osd/ceph-0/current/omap/MANIFEST-000005: No space left on device\r\n\r\n  -383> 2017-06-12 22:32:43.390631 7fe57c474700  2 rocksdb: [/home/jenkins-build/build/workspace/ceph-dev-new-build/ARCH/x86_64/AVAILABLE_ARCH/x86_64/AVAILABLE_DIST/centos7/DIST/centos7/MACHINE_SIZE/huge/release/12.0.3-1508-g9960ae3/rpm/el7/BUILD/ceph-12.0.3-1508-g9960ae3/src/rocksdb/db/version_set.cc:2513] [defaul\r\nt] Error in committing version edit to MANIFEST: \r\nVersionEdit {\r\n  LogNumber: 38\r\n  PrevLogNumber: 0\r\n  NextFileNumber: 40\r\n  LastSeq: 7228\r\n  AddFile: 0 39 12601448 '5F484F424A544F5345515F0062656E63686D61726B2575646174612575736D697468693032322575313132343325756F626A656374302E2E2E686561642E352E3534354234353636' seq:7030, type:0 .. '5F555345525F303030303030303030303030303334365F555345525F0062656E63682D6F6D61702D6B65792D30' seq:7176, type:1\r\n  ColumnFamily: 0\r\n}\r\n\r\n  -382> 2017-06-12 22:32:43.390673 7fe57c474700  2 rocksdb: [/home/jenkins-build/build/workspace/ceph-dev-new-build/ARCH/x86_64/AVAILABLE_ARCH/x86_64/AVAILABLE_DIST/centos7/DIST/centos7/MACHINE_SIZE/huge/release/12.0.3-1508-g9960ae3/rpm/el7/BUILD/ceph-12.0.3-1508-g9960ae3/src/rocksdb/db/db_impl_compaction_flush.cc:\r\n1197] Waiting after background flush error: IO error: No space left on device/var/lib/ceph/osd/ceph-0/current/omap/MANIFEST-000005: No space left on deviceAccumulated background error counts: 1\r\n  -381> 2017-06-12 22:32:43.390679 7fe57c474700  4 rocksdb: (Original Log Time 2017/06/12-22:32:43.390514) [/home/jenkins-build/build/workspace/ceph-dev-new-build/ARCH/x86_64/AVAILABLE_ARCH/x86_64/AVAILABLE_DIST/centos7/DIST/centos7/MACHINE_SIZE/huge/release/12.0.3-1508-g9960ae3/rpm/el7/BUILD/ceph-12.0.3-1508-g9960\r\nae3/src/rocksdb/db/memtable_list.cc:360] [default] Level-0 commit table #39 started\r\n  -380> 2017-06-12 22:32:43.390682 7fe57c474700  4 rocksdb: (Original Log Time 2017/06/12-22:32:43.390641) [/home/jenkins-build/build/workspace/ceph-dev-new-build/ARCH/x86_64/AVAILABLE_ARCH/x86_64/AVAILABLE_DIST/centos7/DIST/centos7/MACHINE_SIZE/huge/release/12.0.3-1508-g9960ae3/rpm/el7/BUILD/ceph-12.0.3-1508-g9960\r\nae3/src/rocksdb/db/memtable_list.cc:394] Level-0 commit table #39: memtable #1 failed\r\n  -379> 2017-06-12 22:32:43.390684 7fe57c474700  4 rocksdb: (Original Log Time 2017/06/12-22:32:43.390656) EVENT_LOG_v1 {\"time_micros\": 1497306763390648, \"job\": 17, \"event\": \"flush_finished\", \"lsm_state\": [3, 3, 1, 0, 0, 0, 0], \"immutable_memtables\": 1}\r\n  -378> 2017-06-12 22:32:43.392797 7fe59c484700  1 -- 172.21.15.22:6805/7301 <== client.4300 172.21.15.22:0/3137743598 16 ==== osd_op(client.4300.0:19 5.7 5.39894217 (undecoded) ondisk+write+known_if_redirected e32) v8 ==== 324+0+8388636 (1126993834 0 2233775840) 0x7fe5ae85b800 con 0x7fe5ad685000\r\n  -377> 2017-06-12 22:32:43.392848 7fe59c484700 15 osd.0 32 enqueue_op 0x7fe5b9387760 prio 63 cost 8388636 latency 0.009557 epoch 32 osd_op(client.4300.0:19 5.7 5.39894217 (undecoded) ondisk+write+known_if_redirected e32) v8\r\n  -376> 2017-06-12 22:32:43.392857 7fe59c484700 20 osd.0 op_wq(2) _enqueue 5.7 PGQueueable(0x7fe5b9387760 prio 63 cost 8388636 e32)\r\n  -375> 2017-06-12 22:32:43.414002 7fe5984d0700 10 osd.0 32 tick\r\n  -374> 2017-06-12 22:32:43.414019 7fe5984d0700 10 osd.0 32 do_waiters -- start\r\n  -373> 2017-06-12 22:32:43.414020 7fe5984d0700 10 osd.0 32 do_waiters -- finish\r\n  -372> 2017-06-12 22:32:43.530112 7fe58fcbf700 20 journal do_write latency 0.148256\r\n  -371> 2017-06-12 22:32:43.530124 7fe58fcbf700 20 journal do_write queueing finishers through seq 2580\r\n  -370> 2017-06-12 22:32:43.530126 7fe58fcbf700 10 journal queue_completions_thru seq 2580 queueing seq 2579 0x7fe5b80097e0 lat 0.208883\r\n  -369> 2017-06-12 22:32:43.530133 7fe58fcbf700 10 journal queue_completions_thru seq 2580 queueing seq 2580 0x7fe5adb93220 lat 0.208746\r\n  -368> 2017-06-12 22:32:43.530137 7fe58fcbf700  5 journal complete_write finished 2 ops and 16781571 bytes\r\n  -367> 2017-06-12 22:32:43.530599 7fe58fcbf700 10 journal room 37679103 max_size 104857600 pos 99733504 header.start 32559104 top 4096\r\n  -366> 2017-06-12 22:32:43.530607 7fe58fcbf700 10 journal check_for_full at 99733504 : 8396800 < 37679103\r\n  -365> 2017-06-12 22:32:43.530608 7fe58fcbf700 15 journal prepare_single_write 1 will write 99733504 : seq 2581 len 8390788 -> 8396800\r\n</pre>\r\ni think this is rocksdb vs btrfs snaps?",
+   "private_notes": false,
+   "updated_on": "2017-06-13T02:33:22Z",
+   "user": {
+    "id": 3,
+    "name": "Sage Weil"
+   }
+  },
+  {
+   "created_on": "2017-06-16T01:49:18Z",
+   "details": [],
+   "id": 92972,
+   "notes": "/a/kchai-2017-06-15_17:39:27-rados-wip-kefu-testing---basic-smithi/1291475 also with rocksdb + btrfs",
+   "private_notes": false,
+   "updated_on": "2017-06-16T01:49:18Z",
+   "user": {
+    "id": 2317,
+    "name": "Kefu Chai"
+   }
+  },
+  {
+   "created_on": "2017-06-16T13:39:42Z",
+   "details": [],
+   "id": 93002,
+   "notes": "/a/sage-2017-06-16_00:46:50-rados-wip-sage-testing-distro-basic-smithi/1292433\r\n\r\nrados/thrash-erasure-code/{ceph.yaml clusters/{fixed-2.yaml openstack.yaml} d-require-luminous/at-mkfs.yaml fast/fast.yaml leveldb.yaml msgr-failures/fastclose.yaml objectstore/filestore-btrfs.yaml rados.yaml thrashers/mapgap.yaml workloads/ec-radosbench.yaml}\r\n",
+   "private_notes": false,
+   "updated_on": "2017-06-16T13:39:42Z",
+   "user": {
+    "id": 3,
+    "name": "Sage Weil"
+   }
+  },
+  {
+   "created_on": "2017-06-17T21:16:12Z",
+   "details": [],
+   "id": 93133,
+   "notes": "Do we have any idea why it hasn't popped up in leveldb? Is the multi-threading stuff less conducive to being snapshotted somehow?",
+   "private_notes": false,
+   "updated_on": "2017-06-17T21:16:12Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  },
+  {
+   "created_on": "2017-06-18T08:37:53Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "19",
+     "new_value": "FileStore",
+     "old_value": null,
+     "property": "cf"
+    }
+   ],
+   "id": 93160,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2017-06-18T08:37:53Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  },
+  {
+   "created_on": "2017-06-19T19:55:14Z",
+   "details": [],
+   "id": 93335,
+   "notes": "http://pulpito.ceph.com/jdillaman-2017-05-25_16:48:38-rbd-wip-jd-testing-distro-basic-smithi/1229611",
+   "private_notes": false,
+   "updated_on": "2017-06-19T19:55:14Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  },
+  {
+   "created_on": "2017-06-20T20:16:53Z",
+   "details": [],
+   "id": 93453,
+   "notes": "/a/sage-2017-06-20_16:21:45-rados-wip-sage-testing2-distro-basic-smithi/1305525\r\nrados/thrash/{0-size-min-size-overrides/2-size-2-min-size.yaml 1-pg-log-overrides/short_pg_log.yaml backoff/peering.yaml ceph.yaml clusters/{fixed-2.yaml openstack.yaml} d-require-luminous/at-end.yaml msgr-failures/few.yaml msgr/random.yaml objectstore/filestore-btrfs.yaml rados.yaml rocksdb.yaml thrashers/morepggrow.yaml workloads/radosbench.yaml}\r\n",
+   "private_notes": false,
+   "updated_on": "2017-06-20T20:16:53Z",
+   "user": {
+    "id": 3,
+    "name": "Sage Weil"
+   }
+  },
+  {
+   "created_on": "2017-06-21T16:07:31Z",
+   "details": [],
+   "id": 93546,
+   "notes": "<pre>\r\n2017-06-20 18:18:22.913720 7fd59ba16700 10 filestore(/var/lib/ceph/osd/ceph-3) error opening file /var/lib/ceph/osd/ceph-3/current/0.5c_head/benchmark\\udata\\usmithi107\\u8090\\uobject14919__head_B9E1125C__0 with flags=66: (28) No space left on device\r\n</pre>\r\nthat's this code:\r\n<pre>\r\n  r = ::open((*path)->path(), flags, 0644);\r\n  if (r < 0) {\r\n    r = -errno;\r\n    dout(10) << \"error opening file \" << (*path)->path() << \" with flags=\"\r\n      << flags << \": \" << cpp_strerror(-r) << dendl;\r\n    goto fail;\r\n  }\r\n</pre>\r\nand about 1 second before this,\r\n<pre>\r\n2017-06-20 18:18:21.871308 7fd5861c3700 20 osd.3 505 update_osd_stat osd_stat(1322 MB used, 94065 MB avail, 95388 MB total, peers [0,1,2,4,5] op hist [])\r\n</pre>\r\nthe mkfs is\r\n<pre>\r\n2017-06-20T18:03:07.093 INFO:tasks.ceph:['mkfs.btrfs', '-m', 'single', '-l', '32768', '-n', '32768', '-f'] on /dev/nvme0n1p1 on ubuntu@smithi085.front.sepia.ceph.com\r\n2017-06-20T18:03:07.093 INFO:teuthology.orchestra.run.smithi085:Running: 'yes | sudo mkfs.btrfs -m single -l 32768 -n 32768 -f /dev/nvme0n1p1'\r\n2017-06-20T18:03:07.164 INFO:teuthology.orchestra.run.smithi085.stderr:WARNING: --leafsize is deprecated, use --nodesize\r\n2017-06-20T18:03:07.595 INFO:teuthology.orchestra.run.smithi085.stdout:btrfs-progs v4.4\r\n2017-06-20T18:03:07.596 INFO:teuthology.orchestra.run.smithi085.stdout:See http://btrfs.wiki.kernel.org for more information.\r\n2017-06-20T18:03:07.596 INFO:teuthology.orchestra.run.smithi085.stdout:\r\n2017-06-20T18:03:07.596 INFO:teuthology.orchestra.run.smithi085.stdout:Performing full device TRIM (93.15GiB) ...\r\n2017-06-20T18:03:07.596 INFO:teuthology.orchestra.run.smithi085.stdout:Label:              (null)\r\n2017-06-20T18:03:07.596 INFO:teuthology.orchestra.run.smithi085.stdout:UUID:               914843f1-ebf3-426d-948a-d89b720f6a8f\r\n2017-06-20T18:03:07.596 INFO:teuthology.orchestra.run.smithi085.stdout:Node size:          32768\r\n2017-06-20T18:03:07.596 INFO:teuthology.orchestra.run.smithi085.stdout:Sector size:        4096\r\n2017-06-20T18:03:07.597 INFO:teuthology.orchestra.run.smithi085.stdout:Filesystem size:    93.15GiB\r\n2017-06-20T18:03:07.597 INFO:teuthology.orchestra.run.smithi085.stdout:Block group profiles:\r\n2017-06-20T18:03:07.597 INFO:teuthology.orchestra.run.smithi085.stdout:  Data:             single            8.00MiB\r\n2017-06-20T18:03:07.597 INFO:teuthology.orchestra.run.smithi085.stdout:  Metadata:         single            8.00MiB\r\n2017-06-20T18:03:07.597 INFO:teuthology.orchestra.run.smithi085.stdout:  System:           single            4.00MiB\r\n2017-06-20T18:03:07.597 INFO:teuthology.orchestra.run.smithi085.stdout:SSD detected:       yes\r\n2017-06-20T18:03:07.597 INFO:teuthology.orchestra.run.smithi085.stdout:Incompat features:  extref, skinny-metadata\r\n2017-06-20T18:03:07.597 INFO:teuthology.orchestra.run.smithi085.stdout:Number of devices:  1\r\n2017-06-20T18:03:07.598 INFO:teuthology.orchestra.run.smithi085.stdout:Devices:\r\n2017-06-20T18:03:07.598 INFO:teuthology.orchestra.run.smithi085.stdout:   ID        SIZE  PATH\r\n2017-06-20T18:03:07.598 INFO:teuthology.orchestra.run.smithi085.stdout:    1    93.15GiB  /dev/nvme0n1p1\r\n</pre>\r\nwth.",
+   "private_notes": false,
+   "updated_on": "2017-06-21T16:07:31Z",
+   "user": {
+    "id": 3,
+    "name": "Sage Weil"
+   }
+  },
+  {
+   "created_on": "2017-06-21T16:09:06Z",
+   "details": [],
+   "id": 93547,
+   "notes": "I've seen xenial and centos failures now, no trusty yet.\r\n",
+   "private_notes": false,
+   "updated_on": "2017-06-21T16:09:06Z",
+   "user": {
+    "id": 3,
+    "name": "Sage Weil"
+   }
+  },
+  {
+   "created_on": "2017-06-21T16:34:20Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "13",
+     "old_value": "12",
+     "property": "attr"
+    }
+   ],
+   "id": 93550,
+   "notes": "https://github.com/ceph/ceph/pull/15814",
+   "private_notes": false,
+   "updated_on": "2017-06-21T16:34:20Z",
+   "user": {
+    "id": 3,
+    "name": "Sage Weil"
+   }
+  },
+  {
+   "created_on": "2017-06-26T12:12:50Z",
+   "details": [],
+   "id": 93745,
+   "notes": "Has this been reproduced with the following kernel fix applied?\r\n\r\ncommit 70e7af244f24c94604ef6eca32ad297632018583\r\nAuthor: Omar Sandoval <osandov@fb.com>\r\nDate:   Fri Jun 2 01:20:01 2017 -0700\r\n\r\n    Btrfs: fix delalloc accounting leak caused by u32 overflow\r\n    \r\n    btrfs_calc_trans_metadata_size() does an unsigned 32-bit multiplication,\r\n    which can overflow if num_items >= 4 GB / (nodesize * BTRFS_MAX_LEVEL * 2).\r\n    For a nodesize of 16kB, this overflow happens at 16k items. Usually,\r\n    num_items is a small constant passed to btrfs_start_transaction(), but\r\n    we also use btrfs_calc_trans_metadata_size() for metadata reservations\r\n    for extent items in btrfs_delalloc_{reserve,release}_metadata().\r\n    \r\n    In drop_outstanding_extents(), num_items is calculated as\r\n    inode->reserved_extents - inode->outstanding_extents. The difference\r\n    between these two counters is usually small, but if many delalloc\r\n    extents are reserved and then the outstanding extents are merged in\r\n    btrfs_merge_extent_hook(), the difference can become large enough to\r\n    overflow in btrfs_calc_trans_metadata_size().\r\n    \r\n    The overflow manifests itself as a leak of a multiple of 4 GB in\r\n    delalloc_block_rsv and the metadata bytes_may_use counter. This in turn\r\n    can cause early ENOSPC errors. Additionally, these WARN_ONs in\r\n    extent-tree.c will be hit when unmounting:\r\n    \r\n        WARN_ON(fs_info->delalloc_block_rsv.size > 0);\r\n        WARN_ON(fs_info->delalloc_block_rsv.reserved > 0);\r\n        WARN_ON(space_info->bytes_pinned > 0 ||\r\n                space_info->bytes_reserved > 0 ||\r\n                space_info->bytes_may_use > 0);\r\n    \r\n    Fix it by casting nodesize to a u64 so that\r\n    btrfs_calc_trans_metadata_size() does a full 64-bit multiplication.\r\n    While we're here, do the same in btrfs_calc_trunc_metadata_size(); this\r\n    can't overflow with any existing uses, but it's better to be safe here\r\n    than have another hard-to-debug problem later on.\r\n    \r\n    Cc: stable@vger.kernel.org\r\n    Signed-off-by: Omar Sandoval <osandov@fb.com>\r\n    Reviewed-by: David Sterba <dsterba@suse.com>\r\n    Signed-off-by: Chris Mason <clm@fb.com>\r\n",
+   "private_notes": false,
+   "updated_on": "2017-06-26T12:12:50Z",
+   "user": {
+    "id": 1082,
+    "name": "David Disseldorp"
+   }
+  },
+  {
+   "created_on": "2017-06-27T19:12:54Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "12",
+     "old_value": "13",
+     "property": "attr"
+    },
+    {
+     "name": "priority_id",
+     "new_value": "4",
+     "old_value": "6",
+     "property": "attr"
+    }
+   ],
+   "id": 93833,
+   "notes": "I didn't do any digging through what patches were in the centos or xenial kernels.  Happy if someone wants to chase this down, but I'm not too worried about the btrfs mode since we recommend against it anyway and are moving to bluestore.\r\n\r\nFor now the teuthology tests restrict btrfs tests to trusty.",
+   "private_notes": false,
+   "updated_on": "2017-06-27T19:12:54Z",
+   "user": {
+    "id": 3,
+    "name": "Sage Weil"
+   }
+  },
+  {
+   "created_on": "2017-06-30T03:17:45Z",
+   "details": [
+    {
+     "name": "duplicated",
+     "new_value": "20422",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 94091,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2017-06-30T03:17:45Z",
+   "user": {
+    "id": 3,
+    "name": "Sage Weil"
+   }
+  },
+  {
+   "created_on": "2019-12-05T21:35:49Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "1",
+     "old_value": "12",
+     "property": "attr"
+    }
+   ],
+   "id": 153323,
+   "notes": null,
+   "private_notes": false,
+   "updated_on": "2019-12-05T21:35:49Z",
+   "user": {
+    "id": 3452,
+    "name": "Patrick Donnelly"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "relations": [
+  {
+   "delay": null,
+   "id": 3632,
+   "issue_id": 20422,
+   "issue_to_id": 20169,
+   "relation_type": "duplicates"
+  }
+ ],
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "filestore+btrfs occasionally returns ENOSPC",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2019-12-05T21:35:49Z"
+}

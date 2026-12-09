@@ -1,0 +1,19 @@
+2021-09-03T17:26:18Z Deepika Upadhyay: project: 36 -> 9
+2021-09-03T17:26:30Z Deepika Upadhyay: Backport: (none) -> pacific, octopus
+2021-09-06T18:34:57Z Ilya Dryomov: commented: On osd0 and osd1: <pre> 2021-09-02T01:47:10.657+0000 7fe68cea5700 20 slow request osd_op(client.10600.0:6900 3.3 3:cd69d880:::rbd_data.2965a7ef300.00000000000000a7:head [write 1867776~4096 [fadvise_ra...
+2021-09-06T18:42:19Z Deepika Upadhyay: project: 9 -> 36
+2021-09-06T18:42:19Z Deepika Upadhyay: commented: Hey Ilya, nope, since the issue was seen in pacific I thought it might be something we backported to recent versions. moved to RBD since the failure was seen in RBD suite, moved back to RADOS, thanks ...
+2021-09-17T22:30:26Z Neha Ojha: commented: Most likely caused by failure injections, might be worth looking at what was going in the osd logs when we started seeing the first instance of slow request.
+2021-11-03T12:23:32Z Deepika Upadhyay: priority: Normal -> High
+2021-11-03T12:23:32Z Deepika Upadhyay: commented: /ceph/teuthology-archive/ideepika-2021-11-02_12:33:30-rbd-wip-ssd-cache-testing-distro-basic-smithi/6477582/teuthology.log
+2021-11-12T18:20:03Z Neha Ojha: commented: Deepika Upadhyay wrote: > /ceph/teuthology-archive/ideepika-2021-11-02_12:33:30-rbd-wip-ssd-cache-testing-distro-basic-smithi/6477582/teuthology.log this also has failure injection - we can ignore the...
+2022-01-24T22:49:37Z Neha Ojha: priority: High -> Normal
+2022-01-24T23:19:14Z Ilya Dryomov: assigned to: (none) -> 3694
+2022-01-24T23:19:14Z Ilya Dryomov: commented: This has been bugging the rbd suite for a while. I don't think messenger failure injection is the problem because the same rbd/cli_generic.sh workunit always passes when small-cache-pool.yaml facet is...
+2022-01-25T00:50:39Z Neha Ojha: subject: cli_generic.sh: slow ops when trying rand write -> cli_generic.sh: slow ops when trying rand write on cache pools
+2022-01-25T00:50:39Z Neha Ojha: Backport: pacific, octopus -> quincy,pacific, octopus
+2022-01-25T00:50:39Z Neha Ojha: commented: Ilya Dryomov wrote: > This has been bugging the rbd suite for a while. I don't think messenger failure injection is the problem because the same rbd/cli_generic.sh workunit always passes when small-ca...
+2022-01-25T17:36:33Z Ilya Dryomov: commented: Here is a representative run (wip-dis-testing is essentially master): https://pulpito.ceph.com/dis-2022-01-25_16:18:06-rbd-wip-dis-testing-distro-default-smithi/ I pinned the objectstore facet, the tw...
+2024-08-12T14:37:17Z Konstantin Shalygin: Backport: quincy,pacific, octopus -> quincy,pacific
+2024-08-12T16:03:08Z Konstantin Shalygin: Backport: quincy,pacific -> quincy
+2025-02-19T12:44:20Z Konstantin Shalygin: Backport: quincy -> (none)

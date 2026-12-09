@@ -1,0 +1,152 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 7652,
+  "name": "Roman Chebotarev"
+ },
+ "category": {
+  "id": 111,
+  "name": "Administration/Usability"
+ },
+ "closed_on": null,
+ "created_on": "2018-05-31T13:22:53Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "551"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "objectstore-tool"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": null
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "Ceph release being used: 12.5.5 (cad919881333ac92274171586c827e01f554a70a) luminous (stable)\r\n\r\n/etc/ceph/ceph.conf contains parameter:\r\n\r\n crush_location_hook = /var/lib/ceph-tools/osd/ceph-osd-crush-location.sh\r\n\r\nThis script takes the @--id #id@ parameter, matches it to a host and outputs a @host=...@ crush map value, returning 0 in case of success. If ID cannot be parsed, the script raises an error and returns 1. \r\nDuring normal ceph-osd daemon startup everythin works as intended.\r\n\r\nWhen we had to use ceph-objectstore-tool (in circumstances similar to #19092) we encountered two issues.\r\n\r\nThe first is a strange error output by ceph-objectstore-tool (the OSD daemon in question was, obviously, stopped at the time): \r\n<pre>\r\n~# ceph-objectstore-tool --data-path /var/lib/ceph/osd/ceph-196/ --journal-path /var/lib/ceph/osd/ceph-196/journal --pgid 11.9 --op list\r\nfailed to init_on_startup : (0) Success\r\n~# echo $?\r\n1\r\n</pre>\r\n\r\nHaving examined the source code of the global_init function at src/global/global_init.cc, we discovered that the issue arises when this call is performed:\r\n\r\n g_ceph_context->crush_location.init_on_startup()\r\n\r\nWhich brings us to the second issue - during configuration analysis the script specified in crush_location_hook was called, but instead of expected arguments including @--id #id@ it recieves:\r\n\r\n --cluster ceph --id admin --type osd\r\n\r\nSince a plain string containing \"admin\" does not in any way resemle an OSD ID, the script specified in crush_location_hook exits with a non-zero exit code, which caues ceph-objectstore-tool itself to fail without any meaningful explanation.\r\n\r\nOur workaround at the moment is simply to comment the crush_location_hook parameter out of the configuration file when working with ceph-objectstore-tool.\r\n\r\nThe desired results are:\r\n# The script specified in crush_location_hook is executed with the correct OSD ID.\r\n# If the script fails, output an error message stating that crush location cannot be determined through the external hook script, including the path to the script and its own output.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 24362,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2018-06-06T21:06:53Z",
+   "details": [
+    {
+     "name": "subject",
+     "new_value": "ceph-objectstore-tool incorrectly invokes crush_location_hook",
+     "old_value": "ceph-objectstore-tool interacts incorrectly with crush_location_hook",
+     "property": "attr"
+    },
+    {
+     "name": "category_id",
+     "new_value": "111",
+     "old_value": "114",
+     "property": "attr"
+    },
+    {
+     "name": "status_id",
+     "new_value": "18",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 114714,
+   "notes": "Seems like the way to fix this is to stop ceph-objectstore-tool from trying to use the crush location hook at all.\r\n\r\nYou should be able to work around it by passing e.g. --name osd.0 --keyring /var/lib/ceph/osd/0/keyring to ceph-objectstore-tool",
+   "private_notes": false,
+   "updated_on": "2018-06-06T21:06:53Z",
+   "user": {
+    "id": 58,
+    "name": "Josh Durgin"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": "2018-05-31",
+ "status": {
+  "id": 18,
+  "is_closed": false,
+  "name": "Triaged"
+ },
+ "subject": "ceph-objectstore-tool incorrectly invokes crush_location_hook",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2018-06-06T21:06:53Z"
+}

@@ -1,0 +1,132 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 3,
+  "name": "Sage Weil"
+ },
+ "closed_on": null,
+ "created_on": "2017-08-25T15:08:49Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "<pre>\r\n2017-08-24T23:58:41.191 INFO:teuthology.orchestra.run.smithi191:Running: 'sudo adjust-ulimits ceph-coverage /home/ubuntu/cephtest/archive/coverage timeout 120 ceph --cluster ceph status --format=json-pretty'\r\n</pre>\r\nbut mon log only shows\r\n<pre>\r\nremote/smithi191/log/ceph-mon.c.log:2017-08-24 23:56:51.860202 7f6088666700  1 -- 172.21.15.191:6790/0 <== client.4823 172.21.15.191:0/3085641752 8 ==== mon_command({\"prefix\": \"status\", \"format\": \"json-pretty\"} v 0) v1 ==== 87+0+0 (3881750295 0 0) 0x56485357b600 con 0x5648536252a0\r\nremote/smithi191/log/ceph-mon.c.log:2017-08-24 23:56:51.860280 7f6088666700  0 mon.c@2(peon) e1 handle_command mon_command({\"prefix\": \"status\", \"format\": \"json-pretty\"} v 0) v1\r\nremote/smithi191/log/ceph-mon.c.log:2017-08-24 23:56:51.860326 7f6088666700  0 log_channel(audit) log [DBG] : from='client.? 172.21.15.191:0/3085641752' entity='client.admin' cmd=[{\"prefix\": \"status\", \"format\": \"json-pretty\"}]: dispatch\r\nremote/smithi191/log/ceph-mon.c.log:2017-08-24 23:56:51.860571 7f6088666700  2 mon.c@2(peon) e1 send_reply 0x564851307680 0x5648519b8300 mon_command_ack([{\"prefix\": \"status\", \"format\": \"json-pretty\"}]=0  v0) v1\r\nremote/smithi191/log/ceph-mon.c.log:2017-08-24 23:56:51.860578 7f6088666700  1 -- 172.21.15.191:6790/0 --> 172.21.15.191:0/3085641752 -- mon_command_ack([{\"prefix\": \"status\", \"format\": \"json-pretty\"}]=0  v0) v1 -- ?+3565 0x5648519b8300 con 0x5648536252a0\r\n</pre>\r\nas the last ceph status command (2 minutes earlier!).\r\n\r\n/a/sage-2017-08-24_16:14:07-rados-wip-sage-testing-20170824a-distro-basic-smithi/1560155\r\n\r\nthis caused a hang in the thrasher, which led to a recovery timeout:\r\n\r\nfailure_reason: failed to recover before timeout expired\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 21129,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2019-12-05T21:36:01Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "1",
+     "old_value": "12",
+     "property": "attr"
+    }
+   ],
+   "id": 153343,
+   "notes": null,
+   "private_notes": false,
+   "updated_on": "2019-12-05T21:36:01Z",
+   "user": {
+    "id": 3452,
+    "name": "Patrick Donnelly"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "'ceph -s' hang",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2019-12-05T21:36:01Z"
+}

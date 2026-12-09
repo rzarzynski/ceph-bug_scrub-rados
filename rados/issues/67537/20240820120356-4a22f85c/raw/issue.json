@@ -1,0 +1,289 @@
+{
+ "assigned_to": {
+  "id": 14204,
+  "name": "MOHIT AGRAWAL"
+ },
+ "attachments": [],
+ "author": {
+  "id": 7305,
+  "name": "dovefi Z"
+ },
+ "category": {
+  "id": 122,
+  "name": "Dev Interfaces"
+ },
+ "closed_on": null,
+ "created_on": "2024-08-14T09:17:40Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Community (user)"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "623"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": [
+    "smoke"
+   ]
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "librados"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "h1. *what is the problem?*\r\n\r\nsrc code file path src/libradosstriper/RadosStriperImpl.cc\r\n<pre><code class=\"cpp\">\r\nint libradosstriper::RadosStriperImpl::aio_write_in_open_object(const std::string& soid,\r\n\t\t\t\t\t\t\t\tlibrados::AioCompletionImpl *c,\r\n\t\t\t\t\t\t\t\tconst ceph_file_layout& layout,\r\n\t\t\t\t\t\t\t\tconst std::string& lockCookie,\r\n\t\t\t\t\t\t\t\tconst bufferlist& bl,\r\n\t\t\t\t\t\t\t\tsize_t len,\r\n\t\t\t\t\t\t\t\tuint64_t off) {\r\n  // create a completion object to be passed to the callbacks of the multicompletion\r\n  // we need 3 references as striper_write_aio_req_complete will release two and\r\n  // striper_write_aio_req_safe will release one\r\n  WriteCompletionData *cdata = new WriteCompletionData(this, soid, lockCookie, c, 3);\r\n  cdata->get(); // local ref\r\n  m_ioCtxImpl->get();\r\n  c->io = m_ioCtxImpl;\r\n  // create a completion object for the unlocking of the striped object at the end of the write\r\n  librados::AioCompletion *unlock_completion =\r\n    librados::Rados::aio_create_completion(cdata, rados_write_aio_unlock_complete, 0);\r\n  cdata->m_unlockCompletion = unlock_completion;\r\n  // create the multicompletion that will handle the write completion\r\n  libradosstriper::MultiAioCompletionImplPtr nc{\r\n    new libradosstriper::MultiAioCompletionImpl, false};\r\n  nc->set_complete_callback(cdata, striper_write_aio_req_complete);\r\n  nc->set_safe_callback(cdata, striper_write_aio_req_safe);\r\n  // internal asynchronous API\r\n  int rc = internal_aio_write(soid, nc, bl, len, off, layout);\r\n  cdata->put();\r\n  return rc;\r\n}\r\n</code></pre>\r\n\r\nEvery time the aio_write_in_open_object() method is called using the same RadosStriper instance, the m_ioCtxImpl->get() code is executed, which increases the reference count of ioctximpl. However, the code does not seem to call m_ioCtxImpl->put() to decrease the reference count. In our use case, this leads to a leak of m_ioCtxImpl\r\n\r\nh1. How to reproduce\r\n\r\nclient code\uff0c the code will upload a file to pool with librados striper aio write api.\r\n<pre><code class=\"cpp\">\r\n#include \"rados/librados.hpp\"\r\n#include \"radosstriper/libradosstriper.hpp\"\r\n#include <iostream>\r\n#include <string>\r\n#include <cstdlib>\r\n\r\n\r\nint main(int argc, char *argv[]) {\r\n    if (argc != 6) {\r\n        std::cout << \"Please put in correct params\\n\" <<\r\n                  \"Stripe Count:\\n\" <<\r\n                  \"Object Size:\\n\" <<\r\n                  \"File Name:\\n\" <<\r\n                  \"Object Name:\\n\"\r\n                  \"Pool Name:\" << std::endl;\r\n        return EXIT_FAILURE;\r\n    }\r\n    uint32_t strip_count = std::stoi(argv[1]);\r\n    uint32_t obj_size = std::stoi(argv[2]);\r\n    std::string fname = argv[3];\r\n    std::string obj_name = argv[4];\r\n    std::string pool_name = argv[5];\r\n    int ret = 0;\r\n    librados::IoCtx io_ctx;\r\n    librados::Rados cluster;\r\n    libradosstriper::RadosStriper *rs = new libradosstriper::RadosStriper;\r\n\r\n    // make sure the keyring file is in /etc/ceph/ and is world readable\r\n    ret = cluster.init2(\"client.admin\", \"ceph\", 0);\r\n    if (ret < 0) {\r\n        std::cerr << \"Couldn't init cluster \" << ret << std::endl;\r\n        return EXIT_FAILURE;\r\n    }\r\n\r\n    // make sure ceph.conf is in /etc/ceph/ and is world readable\r\n    ret = cluster.conf_read_file(\"/etc/ceph/ceph.conf\");\r\n    if (ret < 0) {\r\n        std::cerr << \"Couldn't read conf file \" << ret << std::endl;\r\n        return EXIT_FAILURE;\r\n    }\r\n    ret = cluster.connect();\r\n    if (ret < 0) {\r\n        std::cerr << \"Couldn't connect to cluster \" << ret << std::endl;\r\n        return EXIT_FAILURE;\r\n    } else {\r\n        std::cout << \"Connected to Cluster\" << std::endl;\r\n    }\r\n\r\n    ret = cluster.ioctx_create(pool_name.c_str(), io_ctx);\r\n\r\n    if (ret < 0) {\r\n        std::cerr << \"Couldn't Create IO_CTX\" << ret << std::endl;\r\n        return EXIT_FAILURE;\r\n    }\r\n    ret = libradosstriper::RadosStriper::striper_create(io_ctx, rs);\r\n    if (ret < 0) {\r\n        std::cerr << \"Couldn't Create RadosStriper\" << ret << std::endl;\r\n        delete rs;\r\n        return EXIT_FAILURE;\r\n    }\r\n    uint64_t alignment = 0;\r\n    ret = io_ctx.pool_required_alignment2(&alignment);\r\n    if (ret < 0) {\r\n        std::cerr << \"IO_CTX didn't give alignment \" << ret\r\n                  << \"\\n Is this an erasure coded pool? \" << std::endl;\r\n\r\n        delete rs;\r\n        io_ctx.close();\r\n        cluster.shutdown();\r\n        return EXIT_FAILURE;\r\n    }\r\n    std::cout << \"Pool alignment: \" << alignment << std::endl;\r\n    rs->set_object_layout_stripe_unit(alignment);\r\n    // how many objects are we striping across?\r\n    rs->set_object_layout_stripe_count(strip_count);\r\n    // how big should each object be?\r\n    rs->set_object_layout_object_size(obj_size);\r\n\r\n    std::string err = \"no_err\";\r\n    librados::bufferlist bl;\r\n    bl.read_file(fname.c_str(), &err);\r\n    if (err != \"no_err\") {\r\n        std::cout << \"Error reading file into bufferlist: \" << err << std::endl;\r\n        delete rs;\r\n        io_ctx.close();\r\n        cluster.shutdown();\r\n        return EXIT_FAILURE;\r\n    }\r\n\r\n    std::cout << \"Writing: \" << fname << \"\\nas: \" << obj_name << std::endl;\r\n    librados::AioCompletion *comp = librados::Rados::aio_create_completion();\r\n\r\n    ret = rs->aio_write(obj_name, comp, bl, bl.length(), 0);\r\n    if (ret < 0) {\r\n        std::cerr << \"Couldn't start aio_write! error \" << ret << std::endl;\r\n        return EXIT_FAILURE;\r\n    }\r\n\r\n    comp->wait_for_complete();\r\n    ret = comp->get_return_value();\r\n    if (ret < 0) {\r\n        std::cerr << \"aio_write failed! error \" << ret << std::endl;\r\n        return EXIT_FAILURE;\r\n    }\r\n    std::cout << \"done with: \" << fname << std::endl;\r\n\r\n\tcomp->release();\r\n\r\n    delete rs;\r\n    io_ctx.close();\r\n    cluster.shutdown();\r\n}\r\n</code></pre>\r\n\r\nuse gdb to tracing the `IoCtxImpl pointer`\r\n\r\n<pre><code class=\"shell\">\r\n(gdb) b hello_radosstriper_aio.cc:111\r\nBreakpoint 1 at 0x555555556c8e: file hello_radosstriper_aio.cc, line 111.\r\n(gdb) b hello_radosstriper_aio.cc:112\r\nBreakpoint 2 at 0x2c9d: file hello_radosstriper_aio.cc, line 112\r\n(gdb) run 4 16777216 /home/xxx/5MB.zip 5MB.zip-2 pool.data.01\r\nStarting program: /home/xxx/examples/hello_radosstriper_aio_cpp 4 16777216 /home/xxx/5MB.zip 5MB.zip-2 pool.data.01\r\n[Thread debugging using libthread_db enabled]\r\nUsing host libthread_db library \"/lib/x86_64-linux-gnu/libthread_db.so.1\".\r\n[New Thread 0x7fffeda18700 (LWP 2084898)]\r\n[New Thread 0x7fffed217700 (LWP 2084899)]\r\n[New Thread 0x7fffeca16700 (LWP 2084900)]\r\n[New Thread 0x7fffec215700 (LWP 2084901)]\r\n[New Thread 0x7fffeba14700 (LWP 2084902)]\r\n[New Thread 0x7fffeb213700 (LWP 2084903)]\r\n[New Thread 0x7fffeaa12700 (LWP 2084904)]\r\n[Thread 0x7fffeaa12700 (LWP 2084904) exited]\r\n[Thread 0x7fffeb213700 (LWP 2084903) exited]\r\n[Thread 0x7fffeba14700 (LWP 2084902) exited]\r\n[Thread 0x7fffec215700 (LWP 2084901) exited]\r\n[New Thread 0x7fffec215700 (LWP 2084905)]\r\n[New Thread 0x7fffeba14700 (LWP 2084906)]\r\n[New Thread 0x7fffeb213700 (LWP 2084907)]\r\n[New Thread 0x7fffeaa12700 (LWP 2084908)]\r\n[New Thread 0x7fffea211700 (LWP 2084909)]\r\n[New Thread 0x7fffe9a10700 (LWP 2084910)]\r\n[New Thread 0x7fffe920f700 (LWP 2084911)]\r\n[New Thread 0x7fffe8a0e700 (LWP 2084912)]\r\n[New Thread 0x7fffe820d700 (LWP 2084913)]\r\n[New Thread 0x7fffe7a0c700 (LWP 2084914)]\r\nConnected to Cluster\r\nPool alignment: 0\r\nWriting: /home/xxx/5MB.zip\r\nas: 5MB.zip-2\r\ndone with: /home/xxx/5MB.zip\r\n\r\nThread 1 \"hello_radosstri\" hit Breakpoint 3, main (argc=6, argv=0x7fffffffe178) at hello_radosstriper_aio.cc:111\r\n111\t    io_ctx.close();\r\n(gdb) p io_ctx\r\n$1 = {io_ctx_impl = 0x555555d84680}\r\n(gdb) p io_ctx->io_ctx_impl->ref_cnt\r\n$2 = {<std::__atomic_base<unsigned long>> = {static _S_alignment = 8, _M_i = 4}, static is_always_lock_free = true}\r\n(gdb) c\r\nContinuing.\r\n\r\nThread 1 \"hello_radosstri\" hit Breakpoint 1, main (argc=6, argv=0x7fffffffe178) at hello_radosstriper_aio.cc:112\r\n112\t    cluster.shutdown();\r\n(gdb) p ((librados::IoCtxImpl*) 0x555555d84680)->ref_cnt\r\n$3 = {<std::__atomic_base<unsigned long>> = {static _S_alignment = 8, _M_i = 1}, static is_always_lock_free = true}\r\n(gdb)\r\n</code></pre>\r\n\r\nfrom the debug information in GDB, it can be seen that even after ioctx->close() has been executed, ioctxImpl can still be accessed. Additionally, the reference count is not zero, indicating that ioctxImpl has leaked.\r\n\r\n\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 67537,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2024-08-16T06:22:17Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": "14204",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 274119,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-08-16T06:22:17Z",
+   "user": {
+    "id": 14204,
+    "name": "MOHIT AGRAWAL"
+   }
+  },
+  {
+   "created_on": "2024-08-19T12:12:40Z",
+   "details": [],
+   "id": 274281,
+   "notes": "dovefi Z wrote:\r\n> h1. *what is the problem?*\r\n> \r\n> src code file path src/libradosstriper/RadosStriperImpl.cc\r\n> [...]\r\n> \r\n> Every time the aio_write_in_open_object() method is called using the same RadosStriper instance, the m_ioCtxImpl->get() code is executed, which increases the reference count of ioctximpl. However, the code does not seem to call m_ioCtxImpl->put() to decrease the reference count. In our use case, this leads to a leak of m_ioCtxImpl\r\n> \r\n> h1. How to reproduce\r\n> \r\n> client code\uff0c the code will upload a file to pool with librados striper aio write api.\r\n> [...]\r\n> \r\n> use gdb to tracing the `IoCtxImpl pointer`\r\n> \r\n> [...]\r\n> \r\n> from the debug information in GDB, it can be seen that even after ioctx->close() has been executed, ioctxImpl can still be accessed. Additionally, the reference count is not zero, indicating that ioctxImpl has leaked.\r\n\r\n\r\n\r\ndovefi Z wrote:\r\n> h1. *what is the problem?*\r\n> \r\n> src code file path src/libradosstriper/RadosStriperImpl.cc\r\n> [...]\r\n> \r\n> Every time the aio_write_in_open_object() method is called using the same RadosStriper instance, the m_ioCtxImpl->get() code is executed, which increases the reference count of ioctximpl. However, the code does not seem to call m_ioCtxImpl->put() to decrease the reference count. In our use case, this leads to a leak of m_ioCtxImpl\r\n> \r\n> h1. How to reproduce\r\n> \r\n> client code\uff0c the code will upload a file to pool with librados striper aio write api.\r\n> [...]\r\n> \r\n> use gdb to tracing the `IoCtxImpl pointer`\r\n> \r\n> [...]\r\n> \r\n> from the debug information in GDB, it can be seen that even after ioctx->close() has been executed, ioctxImpl can still be accessed. Additionally, the reference count is not zero, indicating that ioctxImpl has leaked.\r\n\r\n\r\nPR: https://github.com/ceph/ceph/pull/59190\r\n\r\n",
+   "private_notes": false,
+   "updated_on": "2024-08-19T12:12:40Z",
+   "user": {
+    "id": 7305,
+    "name": "dovefi Z"
+   }
+  },
+  {
+   "created_on": "2024-08-19T16:06:07Z",
+   "details": [],
+   "id": 274321,
+   "notes": "Hi,\n\nI am facing blocking kind of situation while running the same test case on main branch.\nI have setup a small cluster via vstart.sh and try to run below command\n(here the test is a program name as mentioned in the issue description)\n./test 8192 33554432 /tmp/testfile my_object_name ec\n\nI am not facing any leak issue but the program is stuck during cleanup of last\nRados local object because it is not able to get a lock(mutex), the mutex is\nalready holding by another thread to cleanup striper object in background and\nit is not getting any notification to clear the lock. \n\n\n<pre> \n\n\nThis GDB supports auto-downloading debuginfo from the following URLs:\n  <https://debuginfod.fedoraproject.org/>\nEnable debuginfod for this session? (y or [n]) n\nDebuginfod has been disabled.\nTo make this setting permanent, add 'set debuginfod enabled off' to .gdbinit.\nMissing separate debuginfo for /lib64/libgcc_s.so.1.\nThe debuginfo package for this file is probably broken.\n[Thread debugging using libthread_db enabled]\nUsing host libthread_db library \"/lib64/libthread_db.so.1\".\n0x00007fe0028ab470 in __lll_lock_wait () from /lib64/libc.so.6\n--Type <RET> for more, q to quit, c to continue without paging--\n(gdb) bt\n#0  0x00007fe0028ab470 in __lll_lock_wait () from /lib64/libc.so.6\n#1  0x00007fe0028b1e61 in pthread_mutex_lock@@GLIBC_2.2.5 () from /lib64/libc.so.6\n#2  0x00007fe002ef67f6 in __gthread_mutex_lock (__mutex=0x130ca40) at /usr/include/c++/13/x86_64-redhat-linux/bits/gthr-default.h:749\n#3  std::mutex::lock (this=0x130ca40) at /usr/include/c++/13/bits/std_mutex.h:113\n#4  std::lock_guard<std::mutex>::lock_guard (__m=..., this=<synthetic pointer>) at /usr/include/c++/13/bits/std_mutex.h:249\n#5  librados::v14_2_0::RadosClient::put (this=0x130bdb0) at /nvme0/ceph/src/librados/RadosClient.cc:677\n#6  0x00007fe002ebf2f1 in librados::v14_2_0::Rados::shutdown (this=0x7ffc74d4d800) at /nvme0/ceph/src/librados/librados_cxx.cc:2423\n#7  0x00007fe002ebf329 in librados::v14_2_0::Rados::~Rados (this=<optimized out>, __in_chrg=<optimized out>) at /nvme0/ceph/src/librados/librados_cxx.cc:2366\n#8  0x0000000000402d17 in main (argc=6, argv=0x7ffc74d4da68) at test.cc:111\n(gdb) f 5\n#5  librados::v14_2_0::RadosClient::put (this=0x130bdb0) at /nvme0/ceph/src/librados/RadosClient.cc:677\n677\t  std::lock_guard l(lock);\n(gdb) p lock\n$1 = {<std::__mutex_base> = {_M_mutex = {__data = {__lock = 2, __count = 0, __owner = 1405209, __nusers = 1, __kind = 0, __spins = 0, __elision = 0, \n        __list = {__prev = 0x0, __next = 0x0}}, __size = \"\\002\\000\\000\\000\\000\\000\\000\\000\\031q\\025\\000\\001\", '\\000' <repeats 26 times>, \n      __align = 2}}, <No data fields>}\n(gdb) p refcnt ==> Refcnt is 0 but client object is still valid. Ideally the client object should be null.The client object is not being null because another thread 7 is stuck to flush callbacks, it is still processing client->shutdown function.\n$2 = 0\n(gdb) info thread\n  Id   Target Id                                             Frame \n* 1    Thread 0x7fe000cece40 (LWP 1405200) \"test\"            0x00007fe0028ab470 in __lll_lock_wait () from /lib64/libc.so.6\n  2    Thread 0x7fdfffe006c0 (LWP 1405201) \"log\"             0x00007fe0028ab219 in __futex_abstimed_wait_common () from /lib64/libc.so.6\n  3    Thread 0x7fdfff4006c0 (LWP 1405202) \"msgr-worker-0\"   0x00007fe002934d72 in epoll_wait () from /lib64/libc.so.6\n  4    Thread 0x7fdffea006c0 (LWP 1405203) \"msgr-worker-1\"   0x00007fe002934d72 in epoll_wait () from /lib64/libc.so.6\n  5    Thread 0x7fdffe0006c0 (LWP 1405204) \"msgr-worker-2\"   0x00007fe002934d72 in epoll_wait () from /lib64/libc.so.6\n  6    Thread 0x7fdffd6006c0 (LWP 1405208) \"service\"         0x00007fe0028ab219 in __futex_abstimed_wait_common () from /lib64/libc.so.6\n  7    Thread 0x7fdffcc006c0 (LWP 1405209) \"io_context_pool\" 0x00007fe0028ab219 in __futex_abstimed_wait_common () from /lib64/libc.so.6\n  8    Thread 0x7fdff7e006c0 (LWP 1405210) \"io_context_pool\" 0x00007fe0028ab219 in __futex_abstimed_wait_common () from /lib64/libc.so.6\n  9    Thread 0x7fe000a006c0 (LWP 1405211) \"admin_socket\"    0x00007fe00292736d in poll () from /lib64/libc.so.6\n  10   Thread 0x7fdff74006c0 (LWP 1405212) \"ceph_timer\"      0x00007fe0028ab219 in __futex_abstimed_wait_common () from /lib64/libc.so.6\n  11   Thread 0x7fdff6a006c0 (LWP 1405213) \"ms_dispatch\"     0x00007fe0028ab219 in __futex_abstimed_wait_common () from /lib64/libc.so.6\n  12   Thread 0x7fdff60006c0 (LWP 1405214) \"ms_local\"        0x00007fe0028ab219 in __futex_abstimed_wait_common () from /lib64/libc.so.6\n  13   Thread 0x7fdff56006c0 (LWP 1405215) \"safe_timer\"      0x00007fe0028ab219 in __futex_abstimed_wait_common () from /lib64/libc.so.6\n  14   Thread 0x7fdff4c006c0 (LWP 1405216) \"safe_timer\"      0x00007fe0028ab219 in __futex_abstimed_wait_common () from /lib64/libc.so.6\n(gdb) thread 7\n[Switching to thread 7 (Thread 0x7fdffcc006c0 (LWP 1405209))]\n#0  0x00007fe0028ab219 in __futex_abstimed_wait_common () from /lib64/libc.so.6\n(gdb) bt\n#0  0x00007fe0028ab219 in __futex_abstimed_wait_common () from /lib64/libc.so.6\n#1  0x00007fe0028adbb9 in pthread_cond_wait@@GLIBC_2.3.2 () from /lib64/libc.so.6\n#2  0x00007fe002adc210 in __gthread_cond_wait (__mutex=<optimized out>, __cond=0x7fdffcbfd248)\n    at /usr/src/debug/gcc-13.2.1-7.fc38.x86_64/obj-x86_64-redhat-linux/x86_64-redhat-linux/libstdc++-v3/include/x86_64-redhat-linux/bits/gthr-default.h:865\n#3  std::__condvar::wait (__m=..., this=0x7fdffcbfd248)\n    at /usr/src/debug/gcc-13.2.1-7.fc38.x86_64/obj-x86_64-redhat-linux/x86_64-redhat-linux/libstdc++-v3/include/bits/std_mutex.h:171\n#4  std::condition_variable::wait (this=this@entry=0x7fdffcbfd248, __lock=...) at ../../../../../libstdc++-v3/src/c++11/condition_variable.cc:41\n#5  0x00007fe002f14fbb in std::condition_variable::wait<ceph::async::detail::blocked_result<void>::get()::{lambda()#1}>(std::unique_lock<std::mutex>&, ceph::async::detail::blocked_result<void>::get()::{lambda()#1}) (__p=..., __lock=..., this=0x7fdffcbfd248) at /usr/include/c++/13/condition_variable:105\n#6  ceph::async::detail::blocked_result<void>::get (this=0x7fdffcbfd200) at /nvme0/ceph/src/common/async/blocked_completion.h:226\n#7  boost::asio::async_initiate<ceph::async::use_blocked_t, void (), boost::asio::async_result<boost::asio::consign_t<ceph::async::use_blocked_t, boost::asio::executor_work_guard<boost::asio::io_context::basic_executor_type<std::allocator<void>, 0ul>, void, void> >, void ()>::init_wrapper<Objecter::linger_callback_flush<ceph::async::use_blocked_t const&>(ceph::async::use_blocked_t const&)::{lambda(auto:1)#1}>, std::tuple<boost::asio::executor_work_guard<boost::asio::io_context::basic_executor_type<std::allocator<void>, 0ul>, void, void> > >(boost::asio::async_result<boost::asio::consign_t<ceph::async::use_blocked_t, boost::asio::executor_work_guard<boost::asio::io_context::basic_executor_type<std::allocator<void>, 0ul>, void, void> >, void ()>::init_wrapper<Objecter::linger_callback_flush<ceph::async::use_blocked_t const&>(ceph::async::use_blocked_t const&)::{lambda(auto:1)#1}>&&, boost::asio::type_identity<ceph::async::use_blocked_t>::type&, std::tuple<boost::asio::executor_work_guard<boost::asio::io_context::basic_executor_type<std::allocator<void>, 0ul>, void, void> >&&) (token=..., \n    initiation=...) at /nvme0/ceph/build/boost/include/boost/asio/async_result.hpp:644\n#8  boost::asio::async_result<boost::asio::consign_t<ceph::async::use_blocked_t, boost::asio::executor_work_guard<boost::asio::io_context::basic_executor_type<std::allocator<void>, 0ul>, void, void> >, void ()>::initiate<Objecter::linger_callback_flush<ceph::async::use_blocked_t const&>(ceph::async::use_blocked_t const&)::{lambda(auto:1)#1}, boost::asio::consign_t<ceph::async::use_blocked_t, boost::asio::executor_work_guard<boost::asio::io_context::basic_executor_type<std::allocator<void>, 0ul>, void, void> >>(ceph::async::use_blocked_t const&, boost::asio::consign_t<ceph::async::use_blocked_t, boost::asio::executor_work_guard<boost::asio::io_context::basic_executor_type<std::allocator<void>, 0ul>, void, void> >&&) (token=..., initiation=...)\n    at /nvme0/ceph/build/boost/include/boost/asio/impl/consign.hpp:104\n#9  boost::asio::async_initiate<boost::asio::consign_t<ceph::async::use_blocked_t, boost::asio::executor_work_guard<boost::asio::io_context::basic_executor_type<std::allocator<void>, 0ul>, void, void> >, void (), Objecter::linger_callback_flush<ceph::async::use_blocked_t const&>(ceph::async::use_blocked_t const&)::{lambda(auto:1)#1}>(Objecter::linger_callback_flush<ceph::async::use_blocked_t const&>(ceph::async::use_blocked_t const&)::{lambda(auto:1)#1}&&, boost::asio::type_identity<boost::asio::consign_t<ceph::async::use_blocked_t, boost::asio::executor_work_guard<boost::asio::io_context::basic_executor_type<std::allocator<void>, 0ul>, void, void> > >::type&) (token=..., initiation=...) at /nvme0/ceph/build/boost/include/boost/asio/async_result.hpp:619\n#10 Objecter::linger_callback_flush<ceph::async::use_blocked_t const&> (this=<optimized out>, ct=...) at /nvme0/ceph/src/osdc/Objecter.h:2631\n#11 0x00007fe002efc6d9 in librados::v14_2_0::RadosClient::watch_flush (this=this@entry=0x130bdb0) at /nvme0/ceph/src/librados/RadosClient.cc:378\n#12 0x00007fe002f0006d in librados::v14_2_0::RadosClient::shutdown (this=0x130bdb0) at /nvme0/ceph/src/librados/RadosClient.cc:355\n#13 0x00007fe002ebf308 in librados::v14_2_0::Rados::shutdown (this=0x144e630) at /nvme0/ceph/src/librados/librados_cxx.cc:2424\n#14 librados::v14_2_0::Rados::shutdown (this=0x144e630) at /nvme0/ceph/src/librados/librados_cxx.cc:2419\n#15 0x00007fe002ebf329 in librados::v14_2_0::Rados::~Rados (this=this@entry=0x144e630, __in_chrg=<optimized out>)\n    at /nvme0/ceph/src/librados/librados_cxx.cc:2366\n#16 0x00007fe00308ba97 in libradosstriper::RadosStriperImpl::~RadosStriperImpl (this=0x144e5d0, __in_chrg=<optimized out>)\n--Type <RET> for more, q to quit, c to continue without paging--\n    at /nvme0/ceph/src/libradosstriper/RadosStriperImpl.h:57\n#17 libradosstriper::RadosStriperImpl::put (this=0x144e5d0) at /nvme0/ceph/src/libradosstriper/RadosStriperImpl.h:129\n#18 libradosstriper::RadosStriperImpl::put (this=0x144e5d0) at /nvme0/ceph/src/libradosstriper/RadosStriperImpl.h:120\n#19 (anonymous namespace)::CompletionData::~CompletionData (this=this@entry=0x1450760, __in_chrg=<optimized out>)\n    at /nvme0/ceph/src/libradosstriper/RadosStriperImpl.cc:167\n#20 0x00007fe00308bfee in (anonymous namespace)::WriteCompletionData::~WriteCompletionData (this=0x1450760, __in_chrg=<optimized out>)\n    at /nvme0/ceph/src/libradosstriper/RadosStriperImpl.cc:288\n#21 (anonymous namespace)::WriteCompletionData::~WriteCompletionData (this=0x1450760, __in_chrg=<optimized out>)\n    at /nvme0/ceph/src/libradosstriper/RadosStriperImpl.cc:288\n#22 0x00007fe00308b492 in ceph::common::intrusive_ptr_release (p=0x1450760) at /nvme0/ceph/src/common/RefCountedObj.h:195\n#23 boost::intrusive_ptr<(anonymous namespace)::WriteCompletionData>::~intrusive_ptr (this=<synthetic pointer>, __in_chrg=<optimized out>)\n    at /nvme0/ceph/build/boost/include/boost/smart_ptr/intrusive_ptr.hpp:100\n#24 rados_write_aio_unlock_complete (c=<optimized out>, arg=0x1450760) at /nvme0/ceph/src/libradosstriper/RadosStriperImpl.cc:1130\n#25 0x00007fe002ef2b35 in librados::CB_AioComplete::operator() (this=<synthetic pointer>) at /nvme0/ceph/src/librados/AioCompletionImpl.h:140\n#26 boost::asio::detail::binder0<librados::CB_AioComplete>::operator() (this=<synthetic pointer>)\n    at /nvme0/ceph/build/boost/include/boost/asio/detail/bind_handler.hpp:56\n#27 boost::asio::detail::executor_op<boost::asio::detail::binder0<librados::CB_AioComplete>, std::allocator<void>, boost::asio::detail::scheduler_operation>::do_complete (owner=0x130b400, base=0x7fdff8011000) at /nvme0/ceph/build/boost/include/boost/asio/detail/executor_op.hpp:70\n#28 0x00007fe002ef3b45 in boost::asio::detail::scheduler_operation::complete (bytes_transferred=0, ec=..., owner=<optimized out>, this=<optimized out>)\n    at /nvme0/ceph/build/boost/include/boost/asio/detail/scheduler_operation.hpp:40\n#29 boost::asio::detail::strand_executor_service::run_ready_handlers (\n    impl=std::shared_ptr<boost::asio::detail::strand_executor_service::strand_impl> (use count 2, weak count 0) = {...})\n    at /nvme0/ceph/build/boost/include/boost/asio/detail/impl/strand_executor_service.ipp:150\n#30 boost::asio::detail::strand_executor_service::invoker<boost::asio::io_context::basic_executor_type<std::allocator<void>, 0ul> const, void>::operator() (\n    this=this@entry=0x7fdffcbfd560) at /nvme0/ceph/build/boost/include/boost/asio/detail/impl/strand_executor_service.hpp:121\n#31 0x00007fe002ef463f in boost::asio::detail::executor_op<boost::asio::detail::strand_executor_service::invoker<boost::asio::io_context::basic_executor_type<std::allocator<void>, 0ul> const, void>, std::allocator<void>, boost::asio::detail::scheduler_operation>::do_complete (owner=0x12b4990, base=<optimized out>)\n    at /nvme0/ceph/build/boost/include/boost/asio/detail/executor_op.hpp:70\n#32 0x00007fe002f08f52 in boost::asio::detail::scheduler_operation::complete (bytes_transferred=<optimized out>, ec=..., owner=0x12b4990, \n    this=0x7fdff8000f70) at /nvme0/ceph/build/boost/include/boost/asio/detail/scheduler_operation.hpp:40\n#33 boost::asio::detail::scheduler::do_run_one (this=this@entry=0x12b4990, lock=..., this_thread=..., ec=...)\n    at /nvme0/ceph/build/boost/include/boost/asio/detail/impl/scheduler.ipp:493\n#34 0x00007fe002ef8031 in boost::asio::detail::scheduler::run (this=0x12b4990, ec=...)\n    at /nvme0/ceph/build/boost/include/boost/asio/detail/impl/scheduler.ipp:210\n#35 0x00007fe002f0d51c in boost::asio::io_context::run (this=<optimized out>) at /nvme0/ceph/build/boost/include/boost/asio/impl/io_context.ipp:64\n#36 ceph::async::io_context_pool::start(short)::{lambda()#1}::operator()() const (__closure=<optimized out>)\n    at /nvme0/ceph/src/common/async/context_pool.h:69\n--Type <RET> for more, q to quit, c to continue without paging--\n#37 std::__invoke_impl<void, ceph::async::io_context_pool::start(short)::{lambda()#1}>(std::__invoke_other, ceph::async::io_context_pool::start(short)::{lambda()#1}&&) (__f=...) at /usr/include/c++/13/bits/invoke.h:61\n#38 std::__invoke<ceph::async::io_context_pool::start(short)::{lambda()#1}>(ceph::async::io_context_pool::start(short)::{lambda()#1}&&) (__fn=...)\n    at /usr/include/c++/13/bits/invoke.h:96\n#39 std::invoke<ceph::async::io_context_pool::start(short)::{lambda()#1}>(ceph::async::io_context_pool::start(short)::{lambda()#1}&&) (__fn=...)\n    at /usr/include/c++/13/functional:113\n#40 make_named_thread<ceph::async::io_context_pool::start(short)::{lambda()#1}>(std::basic_string_view<char, std::char_traits<char> >, ceph::async::io_context_pool::start(short)::{lambda()#1}&&)::{lambda(auto:1&&, (auto:2&&)...)#1}::operator()<ceph::async::io_context_pool::start(short)::{lambda()#1}>(ceph::async::io_context_pool::start(short)::{lambda()#1}&&) const (fun=..., __closure=<optimized out>) at /nvme0/ceph/src/common/Thread.h:79\n#41 std::__invoke_impl<void, make_named_thread<ceph::async::io_context_pool::start(short)::{lambda()#1}>(std::basic_string_view<char, std::char_traits<char> >, ceph::async::io_context_pool::start(short)::{lambda()#1}&&)::{lambda(auto:1&&, (auto:2&&)...)#1}, ceph::async::io_context_pool::start(short)::{lambda()#1}>(std::__invoke_other, make_named_thread<ceph::async::io_context_pool::start(short)::{lambda()#1}>(std::basic_string_view<char, std::char_traits<char> >, ceph::async::io_context_pool::start(short)::{lambda()#1}&&)::{lambda(auto:1&&, (auto:2&&)...)#1}&&, ceph::async::io_context_pool::start(short)::{lambda()#1}&&) (\n    __f=...) at /usr/include/c++/13/bits/invoke.h:61\n#42 std::__invoke<make_named_thread<ceph::async::io_context_pool::start(short)::{lambda()#1}>(std::basic_string_view<char, std::char_traits<char> >, ceph::async::io_context_pool::start(short)::{lambda()#1}&&)::{lambda(auto:1&&, (auto:2&&)...)#1}, ceph::async::io_context_pool::start(short)::{lambda()#1}>(ceph::async::io_context_pool::start(short)::{lambda()#1}&&, ceph::async::io_context_pool::start(short)::{lambda()#1}&&) (__fn=...)\n    at /usr/include/c++/13/bits/invoke.h:96\n#43 std::thread::_Invoker<std::tuple<make_named_thread<ceph::async::io_context_pool::start(short)::{lambda()#1}>(std::basic_string_view<char, std::char_traits<char> >, ceph::async::io_context_pool::start(short)::{lambda()#1}&&)::{lambda(auto:1&&, (auto:2&&)...)#1}, ceph::async::io_context_pool::start(short)::{lambda()#1}> >::_M_invoke<0ul, 1ul>(std::_Index_tuple<0ul, 1ul>) (this=<optimized out>) at /usr/include/c++/13/bits/std_thread.h:292\n#44 std::thread::_Invoker<std::tuple<make_named_thread<ceph::async::io_context_pool::start(short)::{lambda()#1}>(std::basic_string_view<char, std::char_traits<char> >, ceph::async::io_context_pool::start(short)::{lambda()#1}&&)::{lambda(auto:1&&, (auto:2&&)...)#1}, ceph::async::io_context_pool::start(short)::{lambda()#1}> >::operator()() (this=<optimized out>) at /usr/include/c++/13/bits/std_thread.h:299\n#45 std::thread::_State_impl<std::thread::_Invoker<std::tuple<make_named_thread<ceph::async::io_context_pool::start(short)::{lambda()#1}>(std::basic_string_view<char, std::char_traits<char> >, ceph::async::io_context_pool::start(short)::{lambda()#1}&&)::{lambda(auto:1&&, (auto:2&&)...)#1}, ceph::async::io_context_pool::start(short)::{lambda()#1}> > >::_M_run() (this=<optimized out>) at /usr/include/c++/13/bits/std_thread.h:244\n#46 0x00007fe002ae33c3 in std::execute_native_thread_routine (__p=0x131a240) at ../../../../../libstdc++-v3/src/c++11/thread.cc:104\n#47 0x00007fe0028ae947 in start_thread () from /lib64/libc.so.6\n#48 0x00007fe002934970 in clone3 () from /lib64/libc.so.6\n(gdb) quit\n\n\n</pre>\n\nThanks,\nMohit Agrawal",
+   "private_notes": false,
+   "updated_by": {
+    "id": 14204,
+    "name": "MOHIT AGRAWAL"
+   },
+   "updated_on": "2024-08-19T16:07:45Z",
+   "user": {
+    "id": 14204,
+    "name": "MOHIT AGRAWAL"
+   }
+  },
+  {
+   "created_on": "2024-08-19T17:22:36Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "2",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 274360,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-08-19T17:22:36Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2024-08-20T09:57:46Z",
+   "details": [],
+   "id": 274437,
+   "notes": "<pre><code class=\"shell\">\r\n./test 8192 33554432 /tmp/testfile my_object_name ec\r\n</code></pre>\r\nIt looks like the aio request has not yet finished, and the destructor function has not been executed. Have you tried using a smaller _Stripe Count_ parameter value, such as 4?\r\n\r\n\r\n<pre><code class=\"shell\">\r\n./test 4 33554432 /tmp/testfile my_object_name ec\r\n</code></pre>\r\n\r\n",
+   "private_notes": false,
+   "updated_on": "2024-08-20T09:57:46Z",
+   "user": {
+    "id": 7305,
+    "name": "dovefi Z"
+   }
+  },
+  {
+   "created_on": "2024-08-20T10:02:48Z",
+   "details": [],
+   "id": 274439,
+   "notes": "dovefi Z wrote in #note-5:\r\n> [...]\r\n> It looks like the aio request has not yet finished, and the destructor function has not been executed. Have you tried using a smaller _Stripe Count_ parameter value, such as 4?\r\n> \r\n> \r\n> [...]\r\n\r\nSorry, it has indeed entered the resource release phase\uff0ctry use a smller _Stripe Count_ parameter value",
+   "private_notes": false,
+   "updated_on": "2024-08-20T10:02:48Z",
+   "user": {
+    "id": 7305,
+    "name": "dovefi Z"
+   }
+  },
+  {
+   "created_on": "2024-08-20T10:14:53Z",
+   "details": [],
+   "id": 274443,
+   "notes": "The behavior is same for smaller striper count also. \r\n\r\nfor obj in $(rados --pool=ec ls); do rados --pool=ec rm $obj; done;./test 4 33554432 /tmp/testfile my_object_name ec",
+   "private_notes": false,
+   "updated_on": "2024-08-20T10:14:53Z",
+   "user": {
+    "id": 14204,
+    "name": "MOHIT AGRAWAL"
+   }
+  },
+  {
+   "created_on": "2024-08-20T10:20:11Z",
+   "details": [],
+   "id": 274445,
+   "notes": "MOHIT AGRAWAL wrote in #note-7:\r\n> The behavior is same for smaller striper count also. \r\n> \r\n> for obj in $(rados --pool=ec ls); do rados --pool=ec rm $obj; done;./test 4 33554432 /tmp/testfile my_object_name ec\r\n\r\n\r\n\r\nMOHIT AGRAWAL wrote in #note-3:\r\n> Hi,\r\n> \r\n> I am facing blocking kind of situation while running the same test case on main branch.\r\n> I have setup a small cluster via vstart.sh and try to run below command\r\n> (here the test is a program name as mentioned in the issue description)\r\n> ./test 8192 33554432 /tmp/testfile my_object_name ec\r\n> \r\n> I am not facing any leak issue but the program is stuck during cleanup of last\r\n> Rados local object because it is not able to get a lock(mutex), the mutex is\r\n> already holding by another thread to cleanup striper object in background and\r\n> it is not getting any notification to clear the lock. \r\n> \r\n> \r\n> [...]\r\n> \r\n> Thanks,\r\n> Mohit Agrawal\r\n\r\n\r\nI did not see information about _io_ctx_impl_ . Before cluster.shutdown is executed, can _io_ctx_impl_ still be accessed? In my application, _io_ctx_impl_ will always remain in the program's heap because its reference count is not zero, and therefore it cannot be released, causing the heap to grow larger and larger.\r\n",
+   "private_notes": false,
+   "updated_on": "2024-08-20T10:20:11Z",
+   "user": {
+    "id": 7305,
+    "name": "dovefi Z"
+   }
+  },
+  {
+   "created_on": "2024-08-20T10:23:07Z",
+   "details": [],
+   "id": 274448,
+   "notes": "MOHIT AGRAWAL wrote in #note-7:\r\n> The behavior is same for smaller striper count also. \r\n> \r\n> for obj in $(rados --pool=ec ls); do rados --pool=ec rm $obj; done;./test 4 33554432 /tmp/testfile my_object_name ec\r\n\r\nI am going to test on the latest version.",
+   "private_notes": false,
+   "updated_on": "2024-08-20T10:23:07Z",
+   "user": {
+    "id": 7305,
+    "name": "dovefi Z"
+   }
+  },
+  {
+   "created_on": "2024-08-20T10:26:07Z",
+   "details": [],
+   "id": 274449,
+   "notes": "During creating a local object(librados::Rados cluster) we don;t take any refcount on the client because the client object is not instantiated at that moment but during destruct of the same at the end of program we are trying to unref it. We are checking client ptr validation in shutdown but that is not sufficient to avoid the hang issue. \r\nWe have to take extra ref to avoid the same. For specific to memory leak as you can see io_ctx_impl is null.\r\n\r\n<pre>\r\n\r\n(gdb) bt\r\n#0  0x00007fa8a3bca470 in __lll_lock_wait () from /lib64/libc.so.6\r\n#1  0x00007fa8a3bd0e61 in pthread_mutex_lock@@GLIBC_2.2.5 () from /lib64/libc.so.6\r\n#2  0x00007fa8a41d4176 in __gthread_mutex_lock (__mutex=0x1a67350) at /usr/include/c++/13/x86_64-redhat-linux/bits/gthr-default.h:749\r\n#3  std::mutex::lock (this=0x1a67350) at /usr/include/c++/13/bits/std_mutex.h:113\r\n#4  std::lock_guard<std::mutex>::lock_guard (__m=..., this=<synthetic pointer>) at /usr/include/c++/13/bits/std_mutex.h:249\r\n#5  librados::v14_2_0::RadosClient::put (this=0x1a666c0) at /nvme0/ceph/src/librados/RadosClient.cc:677\r\n#6  0x00007fa8a419c2b1 in librados::v14_2_0::Rados::shutdown (this=0x7ffe30bb4ae0) at /nvme0/ceph/src/librados/librados_cxx.cc:2423\r\n#7  0x00007fa8a419c2e9 in librados::v14_2_0::Rados::~Rados (this=<optimized out>, __in_chrg=<optimized out>) at /nvme0/ceph/src/librados/librados_cxx.cc:2366\r\n#8  0x0000000000402d17 in main (argc=6, argv=0x7ffe30bb4d48) at test.cc:111\r\n(gdb) f 8\r\n#8  0x0000000000402d17 in main (argc=6, argv=0x7ffc34c5f978) at test.cc:111\r\n111\t}\r\n(gdb) p io_ctx\r\n$1 = {io_ctx_impl = 0x0}\r\n(gdb) \r\n</pre>\r\n",
+   "private_notes": false,
+   "updated_on": "2024-08-20T10:26:07Z",
+   "user": {
+    "id": 14204,
+    "name": "MOHIT AGRAWAL"
+   }
+  },
+  {
+   "created_on": "2024-08-20T10:53:33Z",
+   "details": [],
+   "id": 274450,
+   "notes": "MOHIT AGRAWAL wrote in #note-10:\r\n> During creating a local object(librados::Rados cluster) we don;t take any refcount on the client because the client object is not instantiated at that moment but during destruct of the same at the end of program we are trying to unref it. We are checking client ptr validation in shutdown but that is not sufficient to avoid the hang issue. \r\n> We have to take extra ref to avoid the same. For specific to memory leak as you can see io_ctx_impl is null.\r\n> \r\n> [...]\r\nindeed the _io_ctx_impl_ is null after _io_ctx.close()_ has been excuted, but the memory _io_ctx_impl_ used to hold still in heap and did not release\r\n\r\n<pre><code class=\"shell\">\r\nThread 1 \"hello_radosstri\" hit Breakpoint 1, main (argc=6, argv=0x7fffffffe198) at hello_radosstriper_aio.cc:111\r\n111\t    io_ctx.close();\r\n(gdb) p io_ctx\r\n$1 = {io_ctx_impl = 0x555555d84820}\r\n(gdb) c\r\nContinuing.\r\n\r\nThread 1 \"hello_radosstri\" hit Breakpoint 2, main (argc=6, argv=0x7fffffffe198) at hello_radosstriper_aio.cc:112\r\n112\t    cluster.shutdown();\r\n(gdb) p io_ctx\r\n$2 = {io_ctx_impl = 0x0}\r\n(gdb) p ((librados::IoCtxImpl*) 0x555555d84820)\r\n$3 = (librados::IoCtxImpl *) 0x555555d84820\r\n(gdb) p ((librados::IoCtxImpl*) 0x555555d84820)->ref_cnt\r\n$4 = {<std::__atomic_base<unsigned long>> = {static _S_alignment = 8, _M_i = 1}, static is_always_lock_free = true}\r\n</code></pre>\r\n ",
+   "private_notes": false,
+   "updated_on": "2024-08-20T10:53:33Z",
+   "user": {
+    "id": 7305,
+    "name": "dovefi Z"
+   }
+  },
+  {
+   "created_on": "2024-08-20T12:03:56Z",
+   "details": [],
+   "id": 274454,
+   "notes": "Thanks for clarifying it, yes you are correct. We have a memory leak for io_ctx.\r\nI think the issue i face a different issue, we need a separate bug to resolve the same.",
+   "private_notes": false,
+   "updated_on": "2024-08-20T12:03:56Z",
+   "user": {
+    "id": 14204,
+    "name": "MOHIT AGRAWAL"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 2,
+  "is_closed": false,
+  "name": "In Progress"
+ },
+ "subject": "libradosstriper aio_write api memory leak",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2024-08-20T12:03:56Z"
+}

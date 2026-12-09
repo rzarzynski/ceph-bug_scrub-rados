@@ -1,0 +1,1 @@
+pg_stats invalidations can occur very frequently in fast ec due to always invalidating when restoring stats from a non-primary shard. It is possible to reduce the number of times we do this by only doing this on shards where the last write was not a partial write.

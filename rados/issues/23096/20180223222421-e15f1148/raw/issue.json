@@ -1,0 +1,128 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 5,
+  "name": "Greg Farnum"
+ },
+ "category": {
+  "id": 111,
+  "name": "Administration/Usability"
+ },
+ "closed_on": null,
+ "created_on": "2018-02-23T01:08:56Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "Monitor",
+    "ceph cli"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": null
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "With current syntax, something like\r\n<pre>ceph auth caps client.cinder mon \"allow rw\"</pre>\r\nwill strip client.cinder of any non-monitor caps it may have.\r\n\r\nWe should instead only modify caps which are named on the command line, unless a flag is passed to preserve the old behavior.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 23096,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2018-02-23T11:37:51Z",
+   "details": [],
+   "id": 107910,
+   "notes": "Bit torn on this one: there is a security downside to changing this behaviour in-place -- any existing scripts that expected to erase pre-existing caps when writing new ones would potentially leave extra caps.  On the other hand, the CLI is not a stable API, so we should be allowed to change things.\r\n\r\nWe could change the existing command to give an error if a user had caps for some daemons, but those daemon's weren't specified in the command, and tell them to explicitly do something like <pre>auth caps client.cinder mon \"allow rw\" osd \"\"</pre> if they really intended to blow away the OSD caps.\r\n\r\nThe long term solution is to have higher level commands that don't require users to know auth cap syntax, like \"ceph fs authorize\" etc.",
+   "private_notes": false,
+   "updated_on": "2018-02-23T11:37:51Z",
+   "user": {
+    "id": 1235,
+    "name": "John Spray"
+   }
+  },
+  {
+   "created_on": "2018-02-23T22:24:21Z",
+   "details": [],
+   "id": 107961,
+   "notes": "We could throw an error instead, yeah. That is probably a wise forcing function. I think we still want the flag though, because it's an easier update for the scripts. And maybe another flag to tell it to update only the specified cap group (because getting caps in and out via the CLI can sometimes be tedious with the escaping).",
+   "private_notes": false,
+   "updated_on": "2018-02-23T22:24:21Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": "2018-02-22",
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "mon: don't remove auth caps without a flag",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 2,
+  "name": "Feature"
+ },
+ "updated_on": "2018-02-23T22:24:21Z"
+}

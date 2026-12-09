@@ -1,0 +1,144 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 2199,
+  "name": "Paul Emmerich"
+ },
+ "closed_on": null,
+ "created_on": "2020-05-04T15:58:05Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "Encountered something weird with cephfs today that shouldn't happen\r\n\r\nSetup:\r\n\r\n* Ceph 14.2.8\r\n* 8 OSD servers, 8 SSDs in each\r\n* Running CephFS with an erasure-coded data pool (default data pool on replicated), erasure coding is 5+3\r\n\r\nThe cluster encountered some serious network issues: random dead links and corrupted data sent to user space due to a bad driver/firmware/NIC (unclear)\r\n\r\nAnyways, corrupted network data passed to userspace shouldn't be a problem for anything important as everything in Ceph is checksummed separately.\r\nThere's one small issue: the initial packets aren't checksummed while the connection is established. Long story short there's an unrelated bug that causes a Ceph client to crash when the authorizer_size field in the connection_reply packet is corrupted; there's an assert on it being < 4096 bytes. \r\n\r\nSo something bad happened on the NIC, userspace got junk data, some OSDs crashed. Sometimes a server went offline because it lost both links.\r\n\r\n\r\nSo far a good stress test for Ceph's self-healing capabilities and everything worked despite crashing OSDs and servers randomly going offline.\r\nThis is great so far, but then something happened that shouldn't:\r\n\r\nrados reported 5 unfound objects in one PG. Checking details on the missing objects showed:\r\n\r\n* affected PG was in the erasure coded cephfs pool\r\n* all objects still had 2 shards (out of 8 shards) available\r\n* the 2 OSDs that still had shards didn't crash (but others from the PG did)\r\n\r\n\r\nso I've checked which files were affected, turns out all of them had been deleted so no data was lost.\r\n\r\nLooks like RADOS somehow got confused about the deletion state of these objects.\r\n\r\n\r\nIt kind of reminds me of https://tracker.ceph.com/issues/44286 but the pre-conditions and environment tirggering this seem very different \r\n\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 45381,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2020-05-06T21:06:06Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "11",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 165104,
+   "notes": "Is cache tiering involved here too? Do you have any osd logs from the same time?",
+   "private_notes": false,
+   "updated_on": "2020-05-06T21:06:06Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  },
+  {
+   "created_on": "2020-06-29T08:50:20Z",
+   "details": [],
+   "id": 169213,
+   "notes": "No, this setup is luckily without any cache tiering. It's a completely standard setup with replicated cephfs_metadata and cephfs_data and an additional cephfs_data_erasure coded pool. Sorry for the confusion.\r\n\r\n\r\nThe network issue was resolved by swapping cables and I've unfortuantely no way to reproduce this...",
+   "private_notes": false,
+   "updated_on": "2020-06-29T08:50:20Z",
+   "user": {
+    "id": 2199,
+    "name": "Paul Emmerich"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 11,
+  "is_closed": false,
+  "name": "Need More Info"
+ },
+ "subject": "unfound objects in erasure-coded CephFS",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2020-06-29T08:50:20Z"
+}

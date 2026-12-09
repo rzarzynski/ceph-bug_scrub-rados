@@ -1,0 +1,156 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 7251,
+  "name": "Eugen Block"
+ },
+ "closed_on": null,
+ "created_on": "2023-06-30T11:21:48Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "I was advised to create a ticket for this since there was no further response on the ML thread [1]. We hope to get some attention from the developers on this, but since the code hasn't been maintained in years it's unclear if the LRC plugin is supposed to work like it currently does or if it's actually a bug. \r\nI'll write up the main points here, there are more details in the mentioned thread (although it has become quite long).\r\n\r\nOn a hardware cluster with 18 HDD nodes across 3 rooms (or DCs), I intend to use 15 nodes to be able to recover if one node fails. Given that I need one additional locality chunk per DC I need a profile with k + m = 12. So I chose k=9, m=3, l=4 which creates 15 chunks in total across those 3 DCs, one chunk per host, I checked the chunk placement and it is correct. This is the profile I created:\r\n<pre>\r\nceph osd erasure-code-profile set lrc1 plugin=lrc k=9 m=3 l=4 crush-failure-domain=host crush-locality=room crush-device-class=hdd\r\n</pre>\r\n\r\nI created a pool with only one PG to make the output more readable. This profile should allow the cluster to sustain the loss of three chunks, the results are interesting. This is what I tested:\r\n\r\n# I stopped all OSDs on one host and the PG was still active with one missing chunk, everything's good.\r\n# Stopping a second host in the same DC resulted in the PG being marked as \"down\". That was unexpected since with m=3 I expected the PG to still be active but degraded. Before test #3 I started all OSDs again to have clean PGs.\r\n# I stopped one host per DC, so in total 3 chunks were missing and the PG was still active.\r\n\r\nApparently, this profile is able to sustain the loss of m chunks, but not an entire DC. I get the impression that LRC with this implementation is either designed to loose only single OSDs which can be recovered quicker with fewer surviving OSDs and saving bandwidth. Or this is a bug because according to the low-level description [2].\r\nSo if a whole DC fails and the chunks from step 3 (from the low-level description) can not be recovered, and maybe step 2 also fails, but eventually step 1 contains the actual k and m chunks which should sustain the loss of an entire DC. My impression is that the algorithm somehow doesn't arrive at step 1 and therefore the PG stays down although there are enough surviving chunks. I'm not sure if my observations and conclusion are correct, I'd love to have a comment from the developers on this topic. \r\n\r\n[1] https://lists.ceph.io/hyperkitty/list/ceph-users@ceph.io/thread/RLTF4NTN5KGRSI4LEO43XUGHHP2GTKKO/\r\n[2] https://docs.ceph.com/en/latest/rados/operations/erasure-code-lrc/#low-level-plugin-configuration",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 61861,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2023-07-26T15:14:34Z",
+   "details": [],
+   "id": 243028,
+   "notes": "Bumping this up for the next bug scrub.",
+   "private_notes": false,
+   "updated_on": "2023-07-26T15:14:34Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2023-07-26T20:21:36Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 243039,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2023-07-26T20:21:36Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  },
+  {
+   "created_on": "2023-07-31T18:18:18Z",
+   "details": [],
+   "id": 243319,
+   "notes": "Pinged Yaarit.",
+   "private_notes": false,
+   "updated_on": "2023-07-31T18:18:18Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "LRC Erasure Coding profile not working as expected",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2023-07-31T18:18:18Z"
+}

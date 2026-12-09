@@ -1,0 +1,303 @@
+{
+ "assigned_to": {
+  "id": 3,
+  "name": "Sage Weil"
+ },
+ "attachments": [],
+ "author": {
+  "id": 3,
+  "name": "Sage Weil"
+ },
+ "category": {
+  "id": 113,
+  "name": "Correctness/Safety"
+ },
+ "closed_on": null,
+ "created_on": "2017-03-31T13:52:56Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "Monitor",
+    "OSD"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "<pre>\r\n2017-03-31 12:03:22.514217 7fac11bb3700 20 osd.1 pg_epoch: 250 pg[0.7( empty local-les=83 n=0 ec=1 les/c/f 83/83/0 82/82/5) [1,5,4] r=0 lpr=191 crt=0'0 mlcod 0'0 peering] handle_activate_map: Not dirtying info: last_persisted is 191 while current is 250\r\n2017-03-31 12:03:22.514223 7fac11bb3700 10 osd.1 pg_epoch: 250 pg[0.7( empty local-les=83 n=0 ec=1 les/c/f 83/83/0 82/82/5) [1,5,4] r=0 lpr=191 crt=0'0 mlcod 0'0 peering] handle_peering_event: epoch_sent: 250 epoch_requested: 250 NullEvt\r\n2017-03-31 12:03:22.514229 7fac11bb3700 10 log is not dirty\r\n...note epoch is 250...\r\n...\r\nwe start removing maps...\r\n2017-03-31 12:03:22.515745 7fac1d45e700  1 -- 172.21.15.181:6804/3478 <== mon.0 172.21.15.111:6789/0 10 ==== osd_map(253..253 src has 253..288) v3 ==== 2900+0+0 (1484330653 0 0) 0x562069a8e000 con 0x56206d3a8000\r\n2017-03-31 12:03:22.515758 7fac1d45e700 20 osd.1 250 OSD::ms_dispatch: osd_map(253..253 src has 253..288) v3\r\n2017-03-31 12:03:22.515762 7fac1d45e700 10 osd.1 250 do_waiters -- start\r\n2017-03-31 12:03:22.515764 7fac1d45e700 10 osd.1 250 do_waiters -- finish\r\n2017-03-31 12:03:22.515766 7fac1d45e700 20 osd.1 250 _dispatch 0x562069a8e000 osd_map(253..253 src has 253..288) v3\r\n2017-03-31 12:03:22.515771 7fac1d45e700  3 osd.1 250 handle_osd_map epochs [253,253], i have 250, src has [253,288]\r\n2017-03-31 12:03:22.515775 7fac1d45e700 10 osd.1 250 handle_osd_map message skips epochs 251..252\r\n2017-03-31 12:03:22.515778 7fac1d45e700 10 osd.1 250 handle_osd_map  got full map for epoch 253\r\n2017-03-31 12:03:22.515905 7fac1d45e700 20 osd.1 250 got_full_map 253, nothing requested\r\n2017-03-31 12:03:22.515914 7fac1d45e700 20 osd.1 250  removing old osdmap epoch 1\r\n2017-03-31 12:03:22.515924 7fac1d45e700 20 osd.1 250  removing old osdmap epoch 2\r\n...\r\nand shortly after, the next event on that pg thread above is:\r\n2017-03-31 12:03:22.566389 7fac11bb3700 20 osd.1 253 get_map 251 - loading and decoding 0x562069d2f440\r\n...\r\n2017-03-31 12:03:22.566431 7fac11bb3700 20 bluestore(/var/lib/ceph/osd/ceph-1).collection(meta 0x562068e72200)  r -2 v.len 0\r\n</pre>\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 19440,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2017-03-31T13:56:04Z",
+   "details": [
+    {
+     "name": "subject",
+     "new_value": "osd: trims maps taht pgs haven't consumed yet",
+     "old_value": "osd: trims maps taht pgs haven't consumed ye",
+     "property": "attr"
+    },
+    {
+     "name": "description",
+     "new_value": "<pre>\r\n2017-03-31 12:03:22.514217 7fac11bb3700 20 osd.1 pg_epoch: 250 pg[0.7( empty local-les=83 n=0 ec=1 les/c/f 83/83/0 82/82/5) [1,5,4] r=0 lpr=191 crt=0'0 mlcod 0'0 peering] handle_activate_map: Not dirtying info: last_persisted is 191 while current is 250\r\n2017-03-31 12:03:22.514223 7fac11bb3700 10 osd.1 pg_epoch: 250 pg[0.7( empty local-les=83 n=0 ec=1 les/c/f 83/83/0 82/82/5) [1,5,4] r=0 lpr=191 crt=0'0 mlcod 0'0 peering] handle_peering_event: epoch_sent: 250 epoch_requested: 250 NullEvt\r\n2017-03-31 12:03:22.514229 7fac11bb3700 10 log is not dirty\r\n...note epoch is 250...\r\n...\r\nwe start removing maps...\r\n2017-03-31 12:03:22.515745 7fac1d45e700  1 -- 172.21.15.181:6804/3478 <== mon.0 172.21.15.111:6789/0 10 ==== osd_map(253..253 src has 253..288) v3 ==== 2900+0+0 (1484330653 0 0) 0x562069a8e000 con 0x56206d3a8000\r\n2017-03-31 12:03:22.515758 7fac1d45e700 20 osd.1 250 OSD::ms_dispatch: osd_map(253..253 src has 253..288) v3\r\n2017-03-31 12:03:22.515762 7fac1d45e700 10 osd.1 250 do_waiters -- start\r\n2017-03-31 12:03:22.515764 7fac1d45e700 10 osd.1 250 do_waiters -- finish\r\n2017-03-31 12:03:22.515766 7fac1d45e700 20 osd.1 250 _dispatch 0x562069a8e000 osd_map(253..253 src has 253..288) v3\r\n2017-03-31 12:03:22.515771 7fac1d45e700  3 osd.1 250 handle_osd_map epochs [253,253], i have 250, src has [253,288]\r\n2017-03-31 12:03:22.515775 7fac1d45e700 10 osd.1 250 handle_osd_map message skips epochs 251..252\r\n2017-03-31 12:03:22.515778 7fac1d45e700 10 osd.1 250 handle_osd_map  got full map for epoch 253\r\n2017-03-31 12:03:22.515905 7fac1d45e700 20 osd.1 250 got_full_map 253, nothing requested\r\n2017-03-31 12:03:22.515914 7fac1d45e700 20 osd.1 250  removing old osdmap epoch 1\r\n2017-03-31 12:03:22.515924 7fac1d45e700 20 osd.1 250  removing old osdmap epoch 2\r\n...\r\nand shortly after, the next event on that pg thread above is:\r\n2017-03-31 12:03:22.566389 7fac11bb3700 20 osd.1 253 get_map 251 - loading and decoding 0x562069d2f440\r\n...\r\n2017-03-31 12:03:22.566431 7fac11bb3700 20 bluestore(/var/lib/ceph/osd/ceph-1).collection(meta 0x562068e72200)  r -2 v.len 0\r\n</pre>\r\n",
+     "old_value": "",
+     "property": "attr"
+    },
+    {
+     "name": "status_id",
+     "new_value": "13",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "assigned_to_id",
+     "new_value": "3",
+     "old_value": null,
+     "property": "attr"
+    },
+    {
+     "name": "priority_id",
+     "new_value": "6",
+     "old_value": "4",
+     "property": "attr"
+    }
+   ],
+   "id": 88277,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2017-03-31T13:56:04Z",
+   "user": {
+    "id": 3,
+    "name": "Sage Weil"
+   }
+  },
+  {
+   "created_on": "2017-03-31T13:56:55Z",
+   "details": [],
+   "id": 88278,
+   "notes": "https://github.com/ceph/ceph/pull/14270",
+   "private_notes": false,
+   "updated_on": "2017-03-31T13:56:55Z",
+   "user": {
+    "id": 3,
+    "name": "Sage Weil"
+   }
+  },
+  {
+   "created_on": "2017-04-04T22:09:54Z",
+   "details": [],
+   "id": 88474,
+   "notes": "/a/sage-2017-03-31_02:07:33-rados:thrash-wip-kill-subop-reordered---basic-smithi/968193",
+   "private_notes": false,
+   "updated_on": "2017-04-04T22:09:54Z",
+   "user": {
+    "id": 3,
+    "name": "Sage Weil"
+   }
+  },
+  {
+   "created_on": "2017-04-04T22:26:28Z",
+   "details": [],
+   "id": 88475,
+   "notes": "Totally misdiagnosed this one; closing the PR.\r\n\r\nThe problem looks like it's related to map skipping.  Here:\r\n\r\n<pre>\r\n2017-03-31 12:03:22.515745 7fac1d45e700  1 -- 172.21.15.181:6804/3478 <== mon.0 172.21.15.111:6789/0 10 ==== osd_map(253..253 src has 253..288) v3 ==== 2900+0+0 (1484330653 0 0) 0x562069a8e000 con 0x56206d3a8000\r\n2017-03-31 12:03:22.515758 7fac1d45e700 20 osd.1 250 OSD::ms_dispatch: osd_map(253..253 src has 253..288) v3\r\n2017-03-31 12:03:22.515762 7fac1d45e700 10 osd.1 250 do_waiters -- start\r\n2017-03-31 12:03:22.515764 7fac1d45e700 10 osd.1 250 do_waiters -- finish\r\n2017-03-31 12:03:22.515766 7fac1d45e700 20 osd.1 250 _dispatch 0x562069a8e000 osd_map(253..253 src has 253..288) v3\r\n2017-03-31 12:03:22.515771 7fac1d45e700  3 osd.1 250 handle_osd_map epochs [253,253], i have 250, src has [253,288]\r\n2017-03-31 12:03:22.515775 7fac1d45e700 10 osd.1 250 handle_osd_map message skips epochs 251..252\r\n2017-03-31 12:03:22.515778 7fac1d45e700 10 osd.1 250 handle_osd_map  got full map for epoch 253\r\n</pre>\r\nwe are on 250, the oldest the mon has is 253, so we are skipping.\r\n\r\nthe pgs get a ton of ENOENTs as they try to consume the maps.",
+   "private_notes": false,
+   "updated_on": "2017-04-04T22:26:28Z",
+   "user": {
+    "id": 3,
+    "name": "Sage Weil"
+   }
+  },
+  {
+   "created_on": "2017-05-01T17:33:07Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "12",
+     "old_value": "13",
+     "property": "attr"
+    }
+   ],
+   "id": 90592,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2017-05-01T17:33:07Z",
+   "user": {
+    "id": 3,
+    "name": "Sage Weil"
+   }
+  },
+  {
+   "created_on": "2017-06-17T02:26:42Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "category_id",
+     "new_value": "113",
+     "old_value": null,
+     "property": "attr"
+    },
+    {
+     "name": "19",
+     "new_value": "Monitor",
+     "old_value": null,
+     "property": "cf"
+    },
+    {
+     "name": "19",
+     "new_value": "OSD",
+     "old_value": null,
+     "property": "cf"
+    }
+   ],
+   "id": 93045,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2017-06-17T02:26:42Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  },
+  {
+   "created_on": "2017-06-28T15:35:15Z",
+   "details": [
+    {
+     "name": "subject",
+     "new_value": "osd: trims maps taht pgs haven't consumed yet when there are gaps",
+     "old_value": "osd: trims maps taht pgs haven't consumed yet",
+     "property": "attr"
+    },
+    {
+     "name": "priority_id",
+     "new_value": "4",
+     "old_value": "6",
+     "property": "attr"
+    }
+   ],
+   "id": 93932,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2017-06-28T15:35:15Z",
+   "user": {
+    "id": 3,
+    "name": "Sage Weil"
+   }
+  },
+  {
+   "created_on": "2019-12-05T21:35:44Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "1",
+     "old_value": "12",
+     "property": "attr"
+    }
+   ],
+   "id": 153314,
+   "notes": null,
+   "private_notes": false,
+   "updated_on": "2019-12-05T21:35:44Z",
+   "user": {
+    "id": 3452,
+    "name": "Patrick Donnelly"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "osd: trims maps taht pgs haven't consumed yet when there are gaps",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2019-12-05T21:35:44Z"
+}

@@ -1,0 +1,128 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 9,
+  "name": "Wido den Hollander"
+ },
+ "closed_on": null,
+ "created_on": "2019-09-18T09:46:18Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "There is a case where you want to change the fsid of a cluster: When you have splitted a cluster into two different cluster with their own MONs.\r\n\r\nThis procedure isn't easy, but it's doable.\r\n\r\nYou then end up with two clusters with the same fsid.\r\n\r\nThe fsid is recorded in multiple places:\r\n\r\n- osdmap\r\n- monmap\r\n- Data store of OSDs\r\n- ceph.conf\r\n\r\nIt would be nice if we can modify the fsid of an existing cluster (without downtime?)",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 41905,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2019-10-02T22:02:51Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 147541,
+   "notes": "This sounds to me like the kind of thing we don't want to support directly. What's the use case for splitting a cluster up like that rather than creating new ones? There's a lot of danger in letting users change or set what's supposed to be a globally-unique identifier; how does this use case eclipse that in importance?",
+   "private_notes": false,
+   "updated_on": "2019-10-02T22:02:51Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  },
+  {
+   "created_on": "2019-10-03T07:13:30Z",
+   "details": [],
+   "id": 147559,
+   "notes": "Splitting the cluster meant no data copy from A to B. Minimal downtime for the RGW application and no downtime for the RBD based VMs.\r\n\r\nYes, a copy would have worked, but that would have meant a lot of downtime.\r\n\r\nWe tried this procedure in a LAB and as it worked we performed it on production as well.",
+   "private_notes": false,
+   "updated_on": "2019-10-03T07:13:30Z",
+   "user": {
+    "id": 9,
+    "name": "Wido den Hollander"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": "2019-09-18",
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "Add ability to change fsid of cluster",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 2,
+  "name": "Feature"
+ },
+ "updated_on": "2019-10-03T07:13:30Z"
+}

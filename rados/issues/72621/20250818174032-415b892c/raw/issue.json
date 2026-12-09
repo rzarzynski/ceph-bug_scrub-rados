@@ -1,0 +1,157 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 14872,
+  "name": "Jonathan Bailey"
+ },
+ "closed_on": null,
+ "created_on": "2025-08-18T12:38:35Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": ""
+  }
+ ],
+ "description": "/a/skanta-2025-08-05_23:48:19-rados-wip-bharath1-testing-2025-08-05-0512-distro-default-smithi/8427225\r\n\r\nIssue was found with ec_optimisations turn on, prior to fix pack 2 being merged. Potentially possible this was fixed as part of that fix pack, but creating tracker just in case.\r\n\r\n<pre>\r\n2025-08-06T00:51:20.452 INFO:tasks.rados.rados.0.smithi038.stdout:update_object_version oid 25 v 1040 (ObjNum 587 snap 206 seq_num 587) dirty exists\r\n2025-08-06T00:51:20.452 INFO:tasks.rados.rados.0.smithi038.stdout:1995:  left oid 25 (ObjNum 587 snap 206 seq_num 587)\r\n2025-08-06T00:51:20.452 INFO:tasks.rados.rados.0.smithi038.stdout:1983:  finishing copy_from to smithi03842959-45\r\n2025-08-06T00:51:20.459 INFO:tasks.rados.rados.0.smithi038.stderr:Error: oid 45 copy_from 34 returned error code -5\r\n2025-08-06T00:51:20.459 INFO:tasks.rados.rados.0.smithi038.stderr:/home/jenkins-build/build/workspace/ceph-dev-new-build/ARCH/x86_64/AVAILABLE_ARCH/x86_64/AVAILABLE_DIST/centos9/DIST/centos9/MACHINE_SIZE/gigantic/release/20.3.0-2073-ge01a69ae/rpm/el9/BUILD/ceph-20.3.0-2073-ge01a69ae/src/test/osd/RadosModel.h: In function 'virtual void CopyFromOp::_finish(TestOp::CallbackInfo*)' thread 7f8317fff640 time 2025-08-06T00:51:20.449726+0000\r\n2025-08-06T00:51:20.459 INFO:tasks.rados.rados.0.smithi038.stderr:/home/jenkins-build/build/workspace/ceph-dev-new-build/ARCH/x86_64/AVAILABLE_ARCH/x86_64/AVAILABLE_DIST/centos9/DIST/centos9/MACHINE_SIZE/gigantic/release/20.3.0-2073-ge01a69ae/rpm/el9/BUILD/ceph-20.3.0-2073-ge01a69ae/src/test/osd/RadosModel.h: 2150: ceph_abort_msg(\"abort() called\")\r\n2025-08-06T00:51:20.460 INFO:tasks.rados.rados.0.smithi038.stderr: ceph version 20.3.0-2073-ge01a69ae (e01a69ae762c04a0cfc1a44bf8a28832b8d8330f) tentacle (dev - RelWithDebInfo)\r\n2025-08-06T00:51:20.460 INFO:tasks.rados.rados.0.smithi038.stderr: 1: /usr/lib64/ceph/libceph-common.so.2(+0x227707) [0x7f8321827707]\r\n2025-08-06T00:51:20.460 INFO:tasks.rados.rados.0.smithi038.stderr: 2: (ceph::__ceph_abort(char const*, int, char const*, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)+0xcc) [0x7f8321798039]\r\n2025-08-06T00:51:20.460 INFO:tasks.rados.rados.0.smithi038.stderr: 3: ceph_test_rados(+0x2baa4) [0x562b37742aa4]\r\n2025-08-06T00:51:20.461 INFO:tasks.rados.rados.0.smithi038.stderr: 4: (write_callback(void*, void*)+0x1e) [0x562b3775184e]\r\n2025-08-06T00:51:20.461 INFO:tasks.rados.rados.0.smithi038.stderr: 5: /lib64/librados.so.2(+0xa9589) [0x7f83221d4589]\r\n2025-08-06T00:51:20.461 INFO:tasks.rados.rados.0.smithi038.stderr: 6: /lib64/librados.so.2(+0xa86ce) [0x7f83221d36ce]\r\n2025-08-06T00:51:20.461 INFO:tasks.rados.rados.0.smithi038.stderr: 7: /lib64/librados.so.2(+0xa8b03) [0x7f83221d3b03]\r\n2025-08-06T00:51:20.461 INFO:tasks.rados.rados.0.smithi038.stderr: 8: /lib64/librados.so.2(+0xd4296) [0x7f83221ff296]\r\n2025-08-06T00:51:20.461 INFO:tasks.rados.rados.0.smithi038.stderr: 9: /lib64/librados.so.2(+0xc7317) [0x7f83221f2317]\r\n2025-08-06T00:51:20.462 INFO:tasks.rados.rados.0.smithi038.stderr: 10: /lib64/libstdc++.so.6(+0xdbae4) [0x7f8320cdbae4]\r\n2025-08-06T00:51:20.462 INFO:tasks.rados.rados.0.smithi038.stderr: 11: /lib64/libc.so.6(+0x8a3b2) [0x7f832088a3b2]\r\n2025-08-06T00:51:20.462 INFO:tasks.rados.rados.0.smithi038.stderr: 12: /lib64/libc.so.6(+0x10f430) [0x7f832090f430]\r\n</pre>",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 72621,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2025-08-18T17:40:32Z",
+   "details": [],
+   "id": 317395,
+   "notes": "Okay, observing for now. I linked a related issue from cache tiering. If this is the same thing, we might consider cleaning up the test since cache tiering isn't supported anymore.",
+   "private_notes": false,
+   "updated_by": {
+    "id": 13065,
+    "name": "Laura Flores"
+   },
+   "updated_on": "2025-08-18T17:43:51Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2025-08-18T17:42:23Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "44595",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 317398,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2025-08-18T17:42:23Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "relations": [
+  {
+   "delay": null,
+   "id": 22187,
+   "issue_id": 44595,
+   "issue_to_id": 72621,
+   "relation_type": "relates"
+  }
+ ],
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "ceph_test_rados assert: oid 45 copy_from 34 returned error code -5 (ec optimisations on, pre fixpack 2)",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2025-08-18T17:40:32Z"
+}

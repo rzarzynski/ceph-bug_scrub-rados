@@ -1,0 +1,150 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 57,
+  "name": "Samuel Just"
+ },
+ "category": {
+  "id": 124,
+  "name": "Peering"
+ },
+ "closed_on": null,
+ "created_on": "2017-03-24T21:49:47Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "OSD"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": null
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "Fundamentally, ReplicatedBackend does destructive updates.  That makes the following sequence possible.  Assume that the primary and the two replicas see an interval change with logs in the following state:\r\n\r\nP : ... 10'10(foo) 10'11(bar) 10'12(foo) 10'13(bar)\r\nR1: ... 10'10(foo) 10'11(bar)\r\nR2: ... 10'10(foo) 10'11(bar)\r\n\r\nAfter peering, we'll end up with\r\n\r\nP : ... 10'10(foo) 10'11(bar) 10'12(foo) 10'13(bar)\r\nR1: ... 10'10(foo) 10'11(bar) 10'12(foo) 10'13(bar) [missing: foo(10'12), bar(10'13)]\r\nR2: ... 10'10(foo) 10'11(bar) 10'12(foo) 10'13(bar) [missing: foo(10'12), bar(10'13)]\r\n\r\nIf the primary fails at this point before doing recovery, we'll end up with\r\n\r\nR1: ... 10'10(foo) 10'11(bar) 10'12(foo) 10'13(bar) [missing: foo(10'12), bar(10'13)]\r\nR2: ... 10'10(foo) 10'11(bar) 10'12(foo) 10'13(bar) [missing: foo(10'12), bar(10'13)]\r\n\r\nwhere (let's say) R1 is now primary.  Since all available replicas are missing foo and bar, those two objects are now unfound even though we've only lost one replica.  Worse, they *really are unfound* because we don't know that the primary didn't serve reads on that object immediately after going active, but before doing recovery.\r\n\r\nOn some level, this is part of the tradeoff of doing destructive updates.  ECBackend doesn't suffer from this problem since we always choose the shortest log during peering and all replicas roll back to that point (no destructive updates, so rollback is always possible).  You'd be tempted to suggest that ReplicatedBackend simply use the shortest log instead of the longest one, but that's actually just as bad since log entries cannot generally be rolled back without reading that copy of the object from another osd.\r\n\r\nHowever, there are a few things that could be done to make it work better without going all the way over to how ECBackend does things:\r\n1) Choose the most common last_update among acting set replicas if there is a repeat (above, choose 10'11 as last_update and recover the primary instead of choosing 10'13 and recovering both replicas)\r\n2) Reduce the set of cases where this can happen by allowing replicas to finish consuming write from the previous interval before peering in the new one if the primary didn't change. This would be a peering protocol change and would require some thought.\r\n3) Explicitly remember the oldest log we *must* honor.  We can then choose to delay reads on objects whose most recent update is past that point until all log entries older than the newest entry on that object have at least min_size copies.  This would be a pretty drastic change and would require a lot of thought as to how that local must-honor version is maintained.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 19380,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2017-06-17T02:19:24Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "category_id",
+     "new_value": "124",
+     "old_value": null,
+     "property": "attr"
+    },
+    {
+     "name": "19",
+     "new_value": "OSD",
+     "old_value": null,
+     "property": "cf"
+    }
+   ],
+   "id": 93040,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2017-06-17T02:19:24Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": "2017-03-24",
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "only sort of a bug: it's possible to get an unfound object without losing min_size objects due to destructive updates",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2017-06-17T02:19:24Z"
+}

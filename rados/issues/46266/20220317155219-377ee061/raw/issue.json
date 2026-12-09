@@ -1,0 +1,406 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 10724,
+  "name": "Seena Fallah"
+ },
+ "closed_on": null,
+ "created_on": "2020-06-29T21:22:00Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "2 - major"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "589",
+    "630",
+    "596",
+    "599",
+    "601",
+    "604",
+    "607",
+    "609",
+    "638"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "Hi. I was creating a new pool and one of my monitors crashed.\r\n<pre><code class=\"text\">\r\nJun 30 01:10:29 afra-mon2 ceph-mon[231520]: /build/ceph-14.2.9/src/common/fork_function.h: In function 'int fork_function(int, std::ostream&, std::function<signed char()>)' thread 7fb044366700 time 2020-06-30 01\r\nJun 30 01:10:29 afra-mon2 ceph-mon[231520]: /build/ceph-14.2.9/src/common/fork_function.h: 34: FAILED ceph_assert((*__errno_location ()) == 4)\r\nJun 30 01:10:29 afra-mon2 ceph-mon[231520]:  ceph version 14.2.9 (581f22da52345dba46ee232b73b990f06029a2a0) nautilus (stable)\r\nJun 30 01:10:29 afra-mon2 ceph-mon[231520]:  1: (ceph::__ceph_assert_fail(char const*, char const*, int, char const*)+0x152) [0x7fb052913e22]\r\nJun 30 01:10:29 afra-mon2 ceph-mon[231520]:  2: (ceph::__ceph_assertf_fail(char const*, char const*, int, char const*, char const*, ...)+0) [0x7fb052913ffd]\r\nJun 30 01:10:29 afra-mon2 ceph-mon[231520]:  3: (CrushTester::test_with_fork(int)+0x81d) [0x7fb052e8e3dd]\r\nJun 30 01:10:29 afra-mon2 ceph-mon[231520]:  4: (OSDMonitor::prepare_new_pool(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >&, int, std::__cxx11::basic_string<char, std::char_tra\r\nJun 30 01:10:29 afra-mon2 ceph-mon[231520]:  5: (OSDMonitor::prepare_command_impl(boost::intrusive_ptr<MonOpRequest>, std::map<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, boo\r\nJun 30 01:10:29 afra-mon2 ceph-mon[231520]:  6: (OSDMonitor::prepare_command(boost::intrusive_ptr<MonOpRequest>)+0x122) [0x55c389edccb2]\r\nJun 30 01:10:29 afra-mon2 ceph-mon[231520]:  7: (OSDMonitor::prepare_update(boost::intrusive_ptr<MonOpRequest>)+0x193) [0x55c389ee0fc3]\r\nJun 30 01:10:29 afra-mon2 ceph-mon[231520]:  8: (PaxosService::dispatch(boost::intrusive_ptr<MonOpRequest>)+0x9be) [0x55c389e63d3e]\r\nJun 30 01:10:29 afra-mon2 ceph-mon[231520]:  9: (PaxosService::C_RetryMessage::_finish(int)+0x64) [0x55c389dd79c4]\r\nJun 30 01:10:29 afra-mon2 ceph-mon[231520]:  10: (C_MonOp::finish(int)+0x45) [0x55c389d7d0d5]\r\nJun 30 01:10:29 afra-mon2 ceph-mon[231520]:  11: (Context::complete(int)+0x9) [0x55c389d7a449]\r\nJun 30 01:10:29 afra-mon2 ceph-mon[231520]:  12: (void finish_contexts<std::__cxx11::list<Context*, std::allocator<Context*> > >(CephContext*, std::__cxx11::list<Context*, std::allocator<Context*> >&, int)+0xa8)\r\nJun 30 01:10:29 afra-mon2 ceph-mon[231520]:  13: (Paxos::finish_round()+0x9b) [0x55c389e5b38b]\r\nJun 30 01:10:29 afra-mon2 ceph-mon[231520]:  14: (Paxos::handle_last(boost::intrusive_ptr<MonOpRequest>)+0xbff) [0x55c389e5c56f]\r\nJun 30 01:10:29 afra-mon2 ceph-mon[231520]:  15: (Paxos::dispatch(boost::intrusive_ptr<MonOpRequest>)+0x24b) [0x55c389e5cffb]\r\nJun 30 01:10:29 afra-mon2 ceph-mon[231520]:  16: (Monitor::dispatch_op(boost::intrusive_ptr<MonOpRequest>)+0x15c5) [0x55c389d743c5]\r\nJun 30 01:10:29 afra-mon2 ceph-mon[231520]:  17: (Monitor::_ms_dispatch(Message*)+0x4ca) [0x55c389d74a0a]\r\nJun 30 01:10:29 afra-mon2 ceph-mon[231520]:  18: (Monitor::ms_dispatch(Message*)+0x26) [0x55c389da4bd6]\r\nJun 30 01:10:29 afra-mon2 ceph-mon[231520]:  19: (Dispatcher::ms_dispatch2(boost::intrusive_ptr<Message> const&)+0x26) [0x55c389da0bb6]\r\nJun 30 01:10:29 afra-mon2 ceph-mon[231520]:  20: (DispatchQueue::entry()+0x1219) [0x7fb052b3e539]\r\nJun 30 01:10:29 afra-mon2 ceph-mon[231520]:  21: (DispatchQueue::DispatchThread::entry()+0xd) [0x7fb052bee93d]\r\nJun 30 01:10:29 afra-mon2 ceph-mon[231520]:  22: (()+0x76db) [0x7fb05178b6db]\r\nJun 30 01:10:29 afra-mon2 ceph-mon[231520]:  23: (clone()+0x3f) [0x7fb05097188f]\r\n</code></pre>\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 46266,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2020-08-24T11:01:31Z",
+   "details": [],
+   "id": 173552,
+   "notes": "This happens again :(",
+   "private_notes": false,
+   "updated_on": "2020-08-24T11:01:31Z",
+   "user": {
+    "id": 10724,
+    "name": "Seena Fallah"
+   }
+  },
+  {
+   "created_on": "2021-05-09T06:05:19Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "category_id",
+     "new_value": null,
+     "old_value": "3",
+     "property": "attr"
+    }
+   ],
+   "id": 194504,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2021-05-09T06:05:19Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  },
+  {
+   "created_on": "2021-07-30T22:50:15Z",
+   "details": [
+    {
+     "name": "duplicated",
+     "new_value": "51877",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 200254,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2021-07-30T22:50:15Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  },
+  {
+   "created_on": "2021-07-30T22:50:38Z",
+   "details": [
+    {
+     "name": "subject",
+     "new_value": "Mnitor crashed in creating pool in CrushTester::test_with_fork()",
+     "old_value": "Mnitor crashed in creating pool",
+     "property": "attr"
+    }
+   ],
+   "id": 200255,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2021-07-30T22:50:38Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  },
+  {
+   "created_on": "2021-07-30T22:51:38Z",
+   "details": [],
+   "id": 200256,
+   "notes": "Can you share you crushmap? The crash is in CrushTester::test_with_fork() which could mean there is an issue with the crushmap.",
+   "private_notes": false,
+   "updated_on": "2021-07-30T22:51:38Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  },
+  {
+   "created_on": "2021-07-30T22:51:47Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "11",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 200257,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2021-07-30T22:51:47Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  },
+  {
+   "created_on": "2021-07-30T22:59:12Z",
+   "details": [
+    {
+     "name": "subject",
+     "new_value": "Monitor crashed in creating pool in CrushTester::test_with_fork()",
+     "old_value": "Mnitor crashed in creating pool in CrushTester::test_with_fork()",
+     "property": "attr"
+    }
+   ],
+   "id": 200258,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2021-07-30T22:59:12Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  },
+  {
+   "created_on": "2021-08-11T15:51:42Z",
+   "details": [
+    {
+     "name": "9",
+     "new_value": "589",
+     "old_value": null,
+     "property": "cf"
+    },
+    {
+     "name": "9",
+     "new_value": "630",
+     "old_value": null,
+     "property": "cf"
+    },
+    {
+     "name": "9",
+     "new_value": "596",
+     "old_value": null,
+     "property": "cf"
+    },
+    {
+     "name": "9",
+     "new_value": "599",
+     "old_value": null,
+     "property": "cf"
+    },
+    {
+     "name": "9",
+     "new_value": "601",
+     "old_value": null,
+     "property": "cf"
+    },
+    {
+     "name": "9",
+     "new_value": "604",
+     "old_value": null,
+     "property": "cf"
+    },
+    {
+     "name": "9",
+     "new_value": "607",
+     "old_value": null,
+     "property": "cf"
+    },
+    {
+     "name": "9",
+     "new_value": "609",
+     "old_value": null,
+     "property": "cf"
+    },
+    {
+     "name": "24",
+     "new_value": "275307d556e4147d2ad5a7a74064a399e0012d97a865818d4bc17099de946b81\n28a321ddf7d0469a896f796efb595606803be806190be11dc931244282ea557f\n3a900e112239b9f0ee9a5c0f2accebd4132ce2613d139114c86865629f7b5817\n53ae5a7747df303d95f8f28697a631851e080413cebe024867883f015f182b06\n59a9b122a0a1e02a2dce55c98c55e70a35d400e2dbc3b0e31d579ca6ae0b1566\n5d341195e849d1b8fc568366d6076c61e65a91823896ea2fd1e408ed36f3f529\n7a8bd7fbc442ee0139b78523e37d7d9450b5af67da77b679cfccf88299426d41\nf23756652603548a024c95c1877e753effe7bdd1473676104f3207deaac74488\nfb70f56d305d105eaab078b0d53042c75054e5d4ac05cbf436ded29e7b18efea",
+     "old_value": "",
+     "property": "cf"
+    },
+    {
+     "name": "25",
+     "new_value": "d6b6f43e0c31315c6493798edbb349f4cfb759ecb7984e8bf203ce12d7d3e312",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 200990,
+   "notes": "\nhttp://telemetry.front.sepia.ceph.com:4000/d/jByk5HaMz/crash-spec-x-ray?orgId=1&var-sig_v2=d6b6f43e0c31315c6493798edbb349f4cfb759ecb7984e8bf203ce12d7d3e312\n\nAssert condition: (*__errno_location ()) == 4\nAssert function: int fork_function(int, std::ostream&, std::function<signed char()>)\n\nSanitized backtrace:\n<pre>    CrushTester::test_with_fork(int)\n    OSDMonitor::prepare_new_pool(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >&, int, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, unsigned int, unsigned int, unsigned int, unsigned long, unsigned long, float, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, unsigned int, unsigned long, OSDMonitor::FastReadType, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::ostream*)\n    OSDMonitor::prepare_command_impl(boost::intrusive_ptr<MonOpRequest>, std::map<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, boost::variant<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, bool, long, double, std::vector<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::allocator<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > > >, std::vector<long, std::allocator<long> >, std::vector<double, std::allocator<double> > >, std::less<void>, std::allocator<std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const, boost::variant<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, bool, long, double, std::vector<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::allocator<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > > >, std::vector<long, std::allocator<long> >, std::vector<double, std::allocator<double> > > > > > const&)\n    OSDMonitor::prepare_command(boost::intrusive_ptr<MonOpRequest>)\n    OSDMonitor::prepare_update(boost::intrusive_ptr<MonOpRequest>)\n    PaxosService::dispatch(boost::intrusive_ptr<MonOpRequest>)\n    Monitor::handle_command(boost::intrusive_ptr<MonOpRequest>)\n    Monitor::dispatch_op(boost::intrusive_ptr<MonOpRequest>)\n    Monitor::_ms_dispatch(Message*)\n    Dispatcher::ms_dispatch2(boost::intrusive_ptr<Message> const&)\n    DispatchQueue::entry()\n    DispatchQueue::DispatchThread::entry()\n    clone()\n</pre>\nCrash dump sample:\n<pre>{\n    \"assert_condition\": \"(*__errno_location ()) == 4\",\n    \"assert_file\": \"common/fork_function.h\",\n    \"assert_func\": \"int fork_function(int, std::ostream&, std::function<signed char()>)\",\n    \"assert_line\": 36,\n    \"assert_msg\": \"common/fork_function.h: In function 'int fork_function(int, std::ostream&, std::function<signed char()>)' thread 7fcbbdf3d700 time 2021-08-09T17:28:57.198441+0800\\ncommon/fork_function.h: 36: FAILED ceph_assert((*__errno_location ()) == 4)\",\n    \"assert_thread_name\": \"ms_dispatch\",\n    \"backtrace\": [\n        \"(()+0x12dd0) [0x7fcbca3c1dd0]\",\n        \"(gsignal()+0x10f) [0x7fcbc902670f]\",\n        \"(abort()+0x127) [0x7fcbc9010b25]\",\n        \"(ceph::__ceph_assert_fail(char const*, char const*, int, char const*)+0x1a9) [0x7fcbcc8c1d61]\",\n        \"(()+0x27af2a) [0x7fcbcc8c1f2a]\",\n        \"(CrushTester::test_with_fork(int)+0x796) [0x7fcbcce38ea6]\",\n        \"(OSDMonitor::prepare_new_pool(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >&, int, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, unsigned int, unsigned int, unsigned int, unsigned long, unsigned long, float, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, unsigned int, unsigned long, OSDMonitor::FastReadType, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::ostream*)+0x42d) [0x555ef317742d]\",\n        \"(OSDMonitor::prepare_command_impl(boost::intrusive_ptr<MonOpRequest>, std::map<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, boost::variant<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, bool, long, double, std::vector<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::allocator<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > > >, std::vector<long, std::allocator<long> >, std::vector<double, std::allocator<double> > >, std::less<void>, std::allocator<std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const, boost::variant<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, bool, long, double, std::vector<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::allocator<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > > >, std::vector<long, std::allocator<long> >, std::vector<double, std::allocator<double> > > > > > const&)+0x19d10) [0x555ef3199ae0]\",\n        \"(OSDMonitor::prepare_command(boost::intrusive_ptr<MonOpRequest>)+0xf3) [0x555ef31a32d3]\",\n        \"(OSDMonitor::prepare_update(boost::intrusive_ptr<MonOpRequest>)+0x373) [0x555ef31ab6f3]\",\n        \"(PaxosService::dispatch(boost::intrusive_ptr<MonOpRequest>)+0xa6d) [0x555ef3132e0d]\",\n        \"(Monitor::handle_command(boost::intrusive_ptr<MonOpRequest>)+0x4fc5) [0x555ef3032c85]\",\n        \"(Monitor::dispatch_op(boost::intrusive_ptr<MonOpRequest>)+0xb36) [0x555ef3034e66]\",\n        \"(Monitor::_ms_dispatch(Message*)+0x6a6) [0x555ef30361e6]\",\n        \"(Dispatcher::ms_dispatch2(boost::intrusive_ptr<Message> const&)+0x5c) [0x555ef306514c]\",\n        \"(DispatchQueue::entry()+0x126a) [0x7fcbccae273a]\",\n        \"(DispatchQueue::DispatchThread::entry()+0x11) [0x7fcbccb85771]\",\n        \"(()+0x82de) [0x7fcbca3b72de]\",\n        \"(clone()+0x43) [0x7fcbc90eae83]\"\n    ],\n    \"ceph_version\": \"15.2.13\",\n    \"crash_id\": \"2021-08-09T09:28:57.221704Z_072951df-87c2-4d50-b0b6-c36e878a89a4\",\n    \"entity_name\": \"mon.cc2ea5dd4e702b94d398013f71628774f641093f\",\n    \"os_id\": \"centos\",\n    \"os_name\": \"CentOS Linux\",\n    \"os_version\": \"8 (Core)\",\n    \"os_version_id\": \"8\",\n    \"process_name\": \"ceph-mon\",\n    \"stack_sig\": \"7a8bd7fbc442ee0139b78523e37d7d9450b5af67da77b679cfccf88299426d41\",\n    \"timestamp\": \"2021-08-09T09:28:57.221704Z\",\n    \"utsname_machine\": \"x86_64\",\n    \"utsname_release\": \"4.18.0-193.6.3.el8_2.x86_64\",\n    \"utsname_sysname\": \"Linux\",\n    \"utsname_version\": \"#1 SMP Wed Jun 10 11:09:32 UTC 2020\"\n}</pre>",
+   "private_notes": false,
+   "updated_on": "2021-08-11T15:51:42Z",
+   "user": {
+    "id": 13022,
+    "name": "Telemetry Bot"
+   }
+  },
+  {
+   "created_on": "2022-03-17T00:14:24Z",
+   "details": [
+    {
+     "name": "9",
+     "new_value": "638",
+     "old_value": null,
+     "property": "cf"
+    },
+    {
+     "name": "24",
+     "new_value": "275307d556e4147d2ad5a7a74064a399e0012d97a865818d4bc17099de946b81\n28a321ddf7d0469a896f796efb595606803be806190be11dc931244282ea557f\n3a900e112239b9f0ee9a5c0f2accebd4132ce2613d139114c86865629f7b5817\n53ae5a7747df303d95f8f28697a631851e080413cebe024867883f015f182b06\n59a9b122a0a1e02a2dce55c98c55e70a35d400e2dbc3b0e31d579ca6ae0b1566\n5d341195e849d1b8fc568366d6076c61e65a91823896ea2fd1e408ed36f3f529\n7a8bd7fbc442ee0139b78523e37d7d9450b5af67da77b679cfccf88299426d41\nf23756652603548a024c95c1877e753effe7bdd1473676104f3207deaac74488\nfb70f56d305d105eaab078b0d53042c75054e5d4ac05cbf436ded29e7b18efea\n45a2f7bde520435b99e6b83ee775e35de18732b48ed56c14dd86c9d17403afb0",
+     "old_value": "275307d556e4147d2ad5a7a74064a399e0012d97a865818d4bc17099de946b81\n28a321ddf7d0469a896f796efb595606803be806190be11dc931244282ea557f\n3a900e112239b9f0ee9a5c0f2accebd4132ce2613d139114c86865629f7b5817\n53ae5a7747df303d95f8f28697a631851e080413cebe024867883f015f182b06\n59a9b122a0a1e02a2dce55c98c55e70a35d400e2dbc3b0e31d579ca6ae0b1566\n5d341195e849d1b8fc568366d6076c61e65a91823896ea2fd1e408ed36f3f529\n7a8bd7fbc442ee0139b78523e37d7d9450b5af67da77b679cfccf88299426d41\nf23756652603548a024c95c1877e753effe7bdd1473676104f3207deaac74488\nfb70f56d305d105eaab078b0d53042c75054e5d4ac05cbf436ded29e7b18efea",
+     "property": "cf"
+    }
+   ],
+   "id": 212102,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2022-03-17T00:14:24Z",
+   "user": {
+    "id": 13022,
+    "name": "Telemetry Bot"
+   }
+  },
+  {
+   "created_on": "2022-03-17T15:52:19Z",
+   "details": [
+    {
+     "name": "24",
+     "new_value": "275307d556e4147d2ad5a7a74064a399e0012d97a865818d4bc17099de946b81\n28a321ddf7d0469a896f796efb595606803be806190be11dc931244282ea557f\n3a900e112239b9f0ee9a5c0f2accebd4132ce2613d139114c86865629f7b5817\n45a2f7bde520435b99e6b83ee775e35de18732b48ed56c14dd86c9d17403afb0\n53ae5a7747df303d95f8f28697a631851e080413cebe024867883f015f182b06\n59a9b122a0a1e02a2dce55c98c55e70a35d400e2dbc3b0e31d579ca6ae0b1566\n5d341195e849d1b8fc568366d6076c61e65a91823896ea2fd1e408ed36f3f529\n7a8bd7fbc442ee0139b78523e37d7d9450b5af67da77b679cfccf88299426d41\nd6b6f43e0c31315c6493798edbb349f4cfb759ecb7984e8bf203ce12d7d3e312\nf23756652603548a024c95c1877e753effe7bdd1473676104f3207deaac74488\nfb70f56d305d105eaab078b0d53042c75054e5d4ac05cbf436ded29e7b18efea",
+     "old_value": "275307d556e4147d2ad5a7a74064a399e0012d97a865818d4bc17099de946b81\n28a321ddf7d0469a896f796efb595606803be806190be11dc931244282ea557f\n3a900e112239b9f0ee9a5c0f2accebd4132ce2613d139114c86865629f7b5817\n53ae5a7747df303d95f8f28697a631851e080413cebe024867883f015f182b06\n59a9b122a0a1e02a2dce55c98c55e70a35d400e2dbc3b0e31d579ca6ae0b1566\n5d341195e849d1b8fc568366d6076c61e65a91823896ea2fd1e408ed36f3f529\n7a8bd7fbc442ee0139b78523e37d7d9450b5af67da77b679cfccf88299426d41\nf23756652603548a024c95c1877e753effe7bdd1473676104f3207deaac74488\nfb70f56d305d105eaab078b0d53042c75054e5d4ac05cbf436ded29e7b18efea\n45a2f7bde520435b99e6b83ee775e35de18732b48ed56c14dd86c9d17403afb0",
+     "property": "cf"
+    },
+    {
+     "name": "25",
+     "new_value": "\"40586cbb143b5945ba1b2300603abb16c969f3c55fc66905d19ec8a0d7c9e312\":http://telemetry.front.sepia.ceph.com:4000/d/jByk5HaMz/crash-spec-x-ray?orgId=1&var-sig_v2=40586cbb143b5945ba1b2300603abb16c969f3c55fc66905d19ec8a0d7c9e312",
+     "old_value": "d6b6f43e0c31315c6493798edbb349f4cfb759ecb7984e8bf203ce12d7d3e312",
+     "property": "cf"
+    }
+   ],
+   "id": 212269,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2022-03-17T15:52:19Z",
+   "user": {
+    "id": 13022,
+    "name": "Telemetry Bot"
+   }
+  },
+  {
+   "created_on": "2022-10-10T18:18:26Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "57782",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 227221,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2022-10-10T18:18:26Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "relations": [
+  {
+   "delay": null,
+   "id": 15457,
+   "issue_id": 57782,
+   "issue_to_id": 46266,
+   "relation_type": "relates"
+  },
+  {
+   "delay": null,
+   "id": 12983,
+   "issue_id": 51877,
+   "issue_to_id": 46266,
+   "relation_type": "duplicates"
+  }
+ ],
+ "start_date": null,
+ "status": {
+  "id": 11,
+  "is_closed": false,
+  "name": "Need More Info"
+ },
+ "subject": "Monitor crashed in creating pool in CrushTester::test_with_fork()",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2022-03-17T15:52:19Z"
+}

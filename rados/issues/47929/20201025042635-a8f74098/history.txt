@@ -1,0 +1,10 @@
+2020-10-21T17:57:33Z Neha Ojha: project: 1 -> 36
+2020-10-21T17:57:33Z Neha Ojha: commented: Can you please provide the output of "ceph -s" and "ceph pg dump"?
+2020-10-21T18:15:58Z Luis Felipe Domínguez Vega: commented: ceph -s: https://pastebin.ubuntu.com/p/3rjd435Sdh/ ceph pg dump: https://pastebin.ubuntu.com/p/THsSd2J33s/
+2020-10-21T22:41:14Z Luis Felipe Domínguez Vega: commented: Well try with: ceph-objectstore-tool --data-path /var/lib/ceph/osd/ceph-<osd id> --pgid "<stuck_pg get from log>" --force --op remove and now the OSD is running, so there are something wrong with that...
+2020-10-22T03:47:47Z Luis Felipe Domínguez Vega: commented: Changed and used the <pre>--op export-remove</pre> and then <pre>--op import</pre> of ceph-objectstore-tool for the failing PG and now the OSD is running great.
+2020-10-22T13:52:19Z Luis Felipe Domínguez Vega: commented: there are some extrange behavior because now in another failing OSD not work at all and i execute the export-remove and import again. The file is about 17 Gb of data
+2020-10-22T18:10:12Z Luis Felipe Domínguez Vega: commented: Nop, not work the export-import behavior, because on recover, when need to recover that PG then OOM killed
+2020-10-23T20:11:32Z Neha Ojha: commented: Can you export and upload a copy the problematic PG via ceph-post-file?
+2020-10-23T22:08:32Z Luis Felipe Domínguez Vega: commented: Neha Ojha wrote: > Can you export and upload a copy the problematic PG via ceph-post-file? there are differents PGs on differents OSD... i will try with one, but the PGs size is about 17Gb
+2020-10-25T04:26:35Z Luis Felipe Domínguez Vega: commented: Neha Ojha wrote: > Can you export and upload a copy the problematic PG via ceph-post-file? ceph-post-file: 7639cc22-79eb-426d-ac79-e704bc34ef0f

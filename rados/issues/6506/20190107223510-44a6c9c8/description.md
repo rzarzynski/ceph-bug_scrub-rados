@@ -1,0 +1,1 @@
+It would be incredibly handy to be able to see the running ceph version in the output of "ceph osd tree". I spoke with Sam Just and he indicated that it would be relatively easy to implement since the monitors already have that information.

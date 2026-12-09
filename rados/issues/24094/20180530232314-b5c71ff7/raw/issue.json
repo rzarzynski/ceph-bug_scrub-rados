@@ -1,0 +1,174 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 7743,
+  "name": "Lei Xue"
+ },
+ "category": {
+  "id": 119,
+  "name": "Tiering"
+ },
+ "closed_on": null,
+ "created_on": "2018-05-11T04:33:17Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "2 - major"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "546",
+    "549",
+    "550",
+    "551"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": [
+    "ceph-deploy"
+   ]
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": null
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "I have a small cluster to setup, some configs:\r\n* 9 machines\r\n* 9*2 4T SSD as cache tier(size == 1)\r\n* 9*14 8T HDD as data pool(size == 2)\r\n* 9*1 256G PCIe SSD as index pool(size == 2)\r\n\r\nLast day, a cache-tier SSD is failed, the Ceph cluster can not be accessed.\r\n\r\nThe cache-tier is rebalancing since a SSD is lost.  To continue to provide the service, I removed the cache-tier without flush and evict the cache data.\r\nBut I found that some object which created a week ago has problems, I can list it but can not download it.  The cache-tier is set as follow:\r\n* min flush = 600\r\n* min evit = 43600\r\n\r\nAlso, another issue is that I can list some files, get it and write it, but the the index will not be updated.\r\n\r\nxueleis-MacBook-Pro:~ xuelei$ aws s3 --endpoint http://s3.cloud ls s3://B6-2017-12-22-10-25-42/\r\n2018-04-27 13:19:51         66 timecost.txt\r\nxueleis-MacBook-Pro:~ xuelei$ aws s3 --endpoint http://s3.cloud cp Downloads/pg.txt s3://B6-2017-12-22-10-25-42/timecost.txt\r\nupload: Downloads/pg.txt to s3://B6-2017-12-22-10-25-42/timecost.txt\r\nxueleis-MacBook-Pro:~ xuelei$ aws s3 --endpoint http://s3.cloud ls s3://B6-2017-12-22-10-25-42/\r\n2018-04-27 13:19:51         66 timecost.txt\r\n\r\nThanks",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 24094,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2018-05-11T06:54:58Z",
+   "details": [],
+   "id": 113022,
+   "notes": "New findings:\r\n\r\nFor the object: s3://B6-2017-12-22-10-25-42/timecost.txt, which index is .dir.0089274c-7a8b-4e66-83dd-d45e638415d7.1033843.1.118\r\n\r\n[root@ceph5 ~]# rados -p default.rgw.buckets.index listomapkeys .dir.0089274c-7a8b-4e66-83dd-d45e638415d7.1033843.1.118 | grep time\r\nB6-2017-12-22-10-25-42/timecost.txt\r\n\r\n<----> s3cmd rm s3://B6-2017-12-22-10-25-42/timecost.txt\r\n\r\n[root@ceph5 ~]# rados -p default.rgw.buckets.index listomapkeys .dir.0089274c-7a8b-4e66-83dd-d45e638415d7.1033843.1.118 | grep time \r\nB6-2017-12-22-10-25-42/timecost.txt\r\n",
+   "private_notes": false,
+   "updated_on": "2018-05-11T06:54:58Z",
+   "user": {
+    "id": 7743,
+    "name": "Lei Xue"
+   }
+  },
+  {
+   "created_on": "2018-05-17T18:26:25Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "10",
+     "property": "attr"
+    }
+   ],
+   "id": 113475,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2018-05-17T18:26:25Z",
+   "user": {
+    "id": 2436,
+    "name": "Orit Wasserman"
+   }
+  },
+  {
+   "created_on": "2018-05-30T23:23:14Z",
+   "details": [
+    {
+     "name": "category_id",
+     "new_value": "119",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 114351,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2018-05-30T23:23:14Z",
+   "user": {
+    "id": 58,
+    "name": "Josh Durgin"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": "2018-05-11",
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "some objects are lost after one of osd in cache-tier is broken",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2018-05-30T23:23:14Z"
+}

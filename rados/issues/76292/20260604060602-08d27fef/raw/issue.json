@@ -1,0 +1,278 @@
+{
+ "assigned_to": {
+  "id": 2566,
+  "name": "Brad Hubbard"
+ },
+ "attachments": [
+  {
+   "author": {
+    "id": 14872,
+    "name": "Jonathan Bailey"
+   },
+   "content_type": "text/csv",
+   "content_url": "https://tracker.ceph.com/attachments/download/8088/rados_operations_148457.csv",
+   "created_on": "2026-04-28T10:30:02Z",
+   "description": "",
+   "filename": "rados_operations_148457.csv",
+   "filesize": 327618,
+   "id": 8088
+  },
+  {
+   "author": {
+    "id": 14872,
+    "name": "Jonathan Bailey"
+   },
+   "content_type": "text/csv",
+   "content_url": "https://tracker.ceph.com/attachments/download/8089/rados_operations_149567.csv",
+   "created_on": "2026-04-28T10:30:17Z",
+   "description": "",
+   "filename": "rados_operations_149567.csv",
+   "filesize": 584489,
+   "id": 8089
+  }
+ ],
+ "author": {
+  "id": 14872,
+  "name": "Jonathan Bailey"
+ },
+ "closed_on": null,
+ "created_on": "2026-04-28T10:31:03Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": ""
+  }
+ ],
+ "description": "/a/skanta-2026-04-13_14:09:46-rados-wip-bharath11-testing-2026-04-13-1517-distro-default-trial/148457\r\n/a/skanta-2026-04-13_22:41:15-rados-wip-bharath11-testing-2026-04-13-1517-distro-default-trial/149567\r\n\r\nRados is called with 4000 ops, however it may not manage to finish all these ops during the time for the test resulting in a test failure.\r\nSome ops within this test appeared to be taking over 50 minutes to complete, or longer for ops that were running at the time of test failure.\r\n\r\n<pre>\r\n2026-04-13T19:35:59.978 INFO:tasks.rados.rados.0.trial192.stdout:2617: copy_from oid 42 from oid 47 current snap is 308\r\n2026-04-13T19:36:24.004 INFO:tasks.rados.rados.0.trial192.stdout:2617:  finishing copy_from racing read to trial19228407-42\r\n...\r\n2026-04-13T20:28:01.343 INFO:tasks.rados.rados.0.trial192.stdout:2617:  finishing copy_from to trial19228407-42\r\n2026-04-13T20:28:01.343 INFO:tasks.rados.rados.0.trial192.stdout:2617: done (2 left)\r\n</pre>\r\n\r\n<pre>\r\n2026-04-13T14:53:08.024 DEBUG:teuthology.orchestra.run.trial192:> CEPH_CLIENT_ID=0 adjust-ulimits ceph-coverage /home/ubuntu/cephtest/archive/coverage daemon-helper kill ceph_test_rados --pool-snaps --max-ops 4000 --objects 50 --max-in-flight 16 --size 4000000 --min-stride-size 400000 --max-stride-size 800000 --max-seconds 0 --op read 100 --op write 50 --op delete 50 --op snap_create 50 --op snap_remove 50 --op rollback 50 --op copy_from 50 --op write_excl 50 --pool unique_pool_0\r\n2026-04-13T14:53:08.064 INFO:tasks.rados.rados.0.trial192.stdout:adding op weight read -> 100\r\n2026-04-13T14:53:08.064 INFO:tasks.rados.rados.0.trial192.stdout:adding op weight write -> 50\r\n2026-04-13T14:53:08.064 INFO:tasks.rados.rados.0.trial192.stdout:adding op weight delete -> 50\r\n2026-04-13T14:53:08.064 INFO:tasks.rados.rados.0.trial192.stdout:adding op weight snap_create -> 50\r\n2026-04-13T14:53:08.064 INFO:tasks.rados.rados.0.trial192.stdout:adding op weight snap_remove -> 50\r\n2026-04-13T14:53:08.065 INFO:tasks.rados.rados.0.trial192.stdout:adding op weight rollback -> 50\r\n2026-04-13T14:53:08.065 INFO:tasks.rados.rados.0.trial192.stdout:adding op weight copy_from -> 50\r\n2026-04-13T14:53:08.065 INFO:tasks.rados.rados.0.trial192.stdout:adding op weight write_excl -> 50\r\n2026-04-13T14:53:08.065 INFO:tasks.rados.rados.0.trial192.stdout:ceph version 21.0.0-436-gbc4b6428 (bc4b64280cad0d01e4955fb02be0434bd028b214) umbrella (dev - RelWithDebInfo)\r\n2026-04-13T14:53:08.065 INFO:tasks.rados.rados.0.trial192.stdout:Configuration:\r\n2026-04-13T14:53:08.065 INFO:tasks.rados.rados.0.trial192.stdout:\tNumber of operations: 4000\r\n2026-04-13T14:53:08.065 INFO:tasks.rados.rados.0.trial192.stdout:\tNumber of objects: 50\r\n2026-04-13T14:53:08.065 INFO:tasks.rados.rados.0.trial192.stdout:\tMax in flight operations: 16\r\n2026-04-13T14:53:08.065 INFO:tasks.rados.rados.0.trial192.stdout:\tObject size (in bytes): 4000000\r\n2026-04-13T14:53:08.065 INFO:tasks.rados.rados.0.trial192.stdout:\tWrite stride min: 400000\r\n2026-04-13T14:53:08.065 INFO:tasks.rados.rados.0.trial192.stdout:\tWrite stride max: 800000\r\n2026-04-13T14:53:09.012 INFO:tasks.rados.rados.0.trial192.stdout:1: write initial oid 1\r\n2026-04-13T14:53:09.012 INFO:tasks.rados.rados.0.trial192.stdout:1:  seq_num 0 ranges {416807=475249,1542129=474678}\r\n2026-04-13T14:53:09.016 INFO:tasks.rados.rados.0.trial192.stdout:1:  writing trial19228407-1 from 416807 to 892056 tid 1\r\n2026-04-13T14:53:09.021 INFO:tasks.rados.rados.0.trial192.stdout:1:  writing trial19228407-1 from 1542129 to 2016807 tid 2\r\n</pre>\r\n...\r\n<pre>\r\n2026-04-13T20:17:27.351 INFO:tasks.rados.rados.0.trial192.stdout: waiting on 3\r\n2026-04-13T20:28:01.343 INFO:tasks.rados.rados.0.trial192.stdout:2617:  finishing copy_from to trial19228407-42\r\n2026-04-13T20:28:01.343 INFO:tasks.rados.rados.0.trial192.stdout:update_object_version oid 42 v 548 (ObjNum 850 snap 284 seq_num 850) dirty exists\r\n2026-04-13T20:28:01.343 INFO:tasks.rados.rados.0.trial192.stdout:2617: done (2 left)\r\n2026-04-13T20:28:01.343 INFO:tasks.rados.rados.0.trial192.stdout: waiting on 2\r\n</pre>\r\n\r\nPulpito reports: <pre>hit max job timeout</pre>",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 76292,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2026-05-06T19:34:27Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": "2566",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 342995,
+   "notes": "@badone would you mind looking into this one? I'm curious if you think we could improve this test by adding more OSDs to the roles, etc. Maybe we have and insufficient setup for this test. ",
+   "private_notes": false,
+   "updated_on": "2026-05-06T19:34:27Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-05-06T22:22:09Z",
+   "details": [],
+   "id": 343026,
+   "notes": "Taking a look.",
+   "private_notes": false,
+   "updated_on": "2026-05-06T22:22:09Z",
+   "user": {
+    "id": 2566,
+    "name": "Brad Hubbard"
+   }
+  },
+  {
+   "created_on": "2026-05-07T05:36:34Z",
+   "details": [],
+   "id": 343043,
+   "notes": "There are a lot of slow ops being reported and unfortunately we don't have the osd logs to see exactly what is happening.\r\n<pre>\r\n$ ag -c \"slow ops\" /a/skanta-2026-04-13_14:09:46-rados-wip-bharath11-testing-2026-04-13-1517-distro-default-trial/148457/te\r\nuthology.log /a/skanta-2026-04-13_22:41:15-rados-wip-bharath11-testing-2026-04-13-1517-distro-default-trial/149567/teuthology.log                                                                                                           \r\n/a/skanta-2026-04-13_14:09:46-rados-wip-bharath11-testing-2026-04-13-1517-distro-default-trial/148457/teuthology.log:43012                                                                                                                  \r\n/a/skanta-2026-04-13_22:41:15-rados-wip-bharath11-testing-2026-04-13-1517-distro-default-trial/149567/teuthology.log:30625\r\n</pre>\r\nWe are thrashing which is going to make it more difficult for the test to complete in a timely fashion but 6 hours is a long time.\r\nI'm wondering if we could just optimise a few things for this test, but I'll need to try and recreate the issue to see what specifically is going on.\r\nI'll update here with findings.\r\n",
+   "private_notes": false,
+   "updated_on": "2026-05-07T05:36:34Z",
+   "user": {
+    "id": 2566,
+    "name": "Brad Hubbard"
+   }
+  },
+  {
+   "created_on": "2026-05-11T18:31:11Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "2",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 343514,
+   "notes": "bug scrub: bump up",
+   "private_notes": false,
+   "updated_on": "2026-05-11T18:31:11Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2026-05-19T18:55:16Z",
+   "details": [],
+   "id": 346316,
+   "notes": "Bump up",
+   "private_notes": false,
+   "updated_on": "2026-05-19T18:55:16Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-05-26T02:21:55Z",
+   "details": [],
+   "id": 346727,
+   "notes": "I've done some testing with six nodes and twenty total osds and they seem promising for alleviating this issue but I want to do some more testing.",
+   "private_notes": false,
+   "updated_on": "2026-05-26T02:21:55Z",
+   "user": {
+    "id": 2566,
+    "name": "Brad Hubbard"
+   }
+  },
+  {
+   "created_on": "2026-06-01T05:07:49Z",
+   "details": [],
+   "id": 347393,
+   "notes": "I just realised I totally overlooked this which is present for both of the jobs listed.\r\n\r\n<pre>\r\nmsgr/async-v1only\r\n</pre>\r\n\r\nWhy in the name of deity are we restricting messenger to v1 on main? Can we try it with v2 maybe since it doesn't seem to be a legitimate test really, or am I missing something?",
+   "private_notes": false,
+   "updated_on": "2026-06-01T05:07:49Z",
+   "user": {
+    "id": 2566,
+    "name": "Brad Hubbard"
+   }
+  },
+  {
+   "created_on": "2026-06-01T18:57:39Z",
+   "details": [],
+   "id": 347547,
+   "notes": "@Brad Hubbard: I think we test v1 because we still do support it which includes running v1-only.\r\nI know it's discussible and perhaps we should reconsider the v1-only aspect but that's what it currently is.",
+   "private_notes": false,
+   "updated_on": "2026-06-01T18:57:39Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2026-06-02T04:14:01Z",
+   "details": [],
+   "id": 347686,
+   "notes": "Radoslaw Zarzynski wrote in #note-8:\r\n> @Brad Hubbard: I think we test v1 because we still do support it which includes running v1-only.\r\n> I know it's discussible and perhaps we should reconsider the v1-only aspect but that's what it currently is.\r\n\r\nUnderstood, however what I would say is if you throw enough hand brakes at a test you should probably not then turn around and complain it is slow :)\r\n\r\nI'm still looking at this and I have commits to introduce 5 and 6 node clusters if that is where we end up but I'd like to dig a bit deeper into why this combination is so slow and if there is anything else we could do about it. It may come down to just excluding certain combinations in the thrash tests, we shall see.",
+   "private_notes": false,
+   "updated_on": "2026-06-02T04:14:01Z",
+   "user": {
+    "id": 2566,
+    "name": "Brad Hubbard"
+   }
+  },
+  {
+   "created_on": "2026-06-04T06:06:02Z",
+   "details": [],
+   "id": 347981,
+   "notes": "So far it appears that all the jobs exhibiting this behavior seem to have exactly the same signature.\r\n\r\n<pre>\r\n  description: rados/thrash/{0-size-min-size-overrides/3-size-2-min-size 1-pg-log-overrides/short_pg_log\r\n    2-recovery-overrides/{more-async-partial-recovery} 3-scrub-overrides/{max-simultaneous-scrubs-5}\r\n    backoff/normal ceph clusters/{fixed-4} crc-failures/default d-balancer/crush-compat\r\n    mon_election/connectivity msgr-failures/osd-dispatch-delay msgr/async-v1only objectstore/{bluestore/{alloc$/{btree}\r\n    base mem$/{normal-2} onode-segment$/{256K} write$/{v2/{compr$/{yes$/{zlib}} v2}}}}\r\n    rados supported-random-distro/{ubuntu_24.04} thrashers/morepggrow thrashosds-health\r\n    workloads/pool-snaps-few-objects}\r\n</pre>\r\n\r\nThere are other jobs with the workloads/pool-snaps-few-objects that run in a short amount of time so it appears to be restricted to this combination. I'll see what I can do to narrow this down a bit more.",
+   "private_notes": false,
+   "updated_on": "2026-06-04T06:06:02Z",
+   "user": {
+    "id": 2566,
+    "name": "Brad Hubbard"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 2,
+  "is_closed": false,
+  "name": "In Progress"
+ },
+ "subject": "rados/thrash tasks.rados times out after 6 hours",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2026-06-04T06:06:02Z"
+}

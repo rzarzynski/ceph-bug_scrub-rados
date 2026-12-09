@@ -1,0 +1,242 @@
+{
+ "assigned_to": {
+  "id": 15715,
+  "name": "Steven Zuraski"
+ },
+ "attachments": [],
+ "author": {
+  "id": 15715,
+  "name": "Steven Zuraski"
+ },
+ "closed_on": null,
+ "created_on": "2026-04-29T20:52:08Z",
+ "custom_fields": [
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": ""
+  }
+ ],
+ "description": "Found during investigation of cluster startup crashes following a fix for a OpTracker destructor race condition, the Monitor class creates a full Monitor object (with an OpTracker) during cluster startup ceph-mon --mkfs, which doesn't need operation tracking.\r\nFor an example of why this can be problematic, this heavy initialization can cause the OpHistory service thread to be created but not started before the program exits, leading to a segfault if the destructor attempts to join a thread that was never started. See related issues.\r\n\r\n/home/szuraski/ceph/src/common/Thread.cc: 173: ceph_abort_msg(\"join on thread that was never started\")\r\n\r\nCall Stack:\r\n1. ceph-mon --mkfs starts\r\n2. Monitor object created (line 531 in ceph_mon.cc)\r\n   \u2514\u2500> OpTracker created with OpHistory\r\n       \u2514\u2500> OpHistoryServiceThread created (but may not start)\r\n3. mon.mkfs() runs\r\n4. store.close() (line 537)\r\n5. return 0; (line 540) \u2190 PROGRAM EXITS\r\n6. Monitor destructor runs\r\n   \u2514\u2500> OpTracker destructor runs\r\n       \u2514\u2500> history.on_shutdown() called (New addition - See Related Issues)\r\n           \u2514\u2500> Attempts to join thread that never started \u2192 Segfault\r\n\r\nFindings:\r\n\r\nThe Monitor::mkfs() method at src/mon/Monitor.cc:6163 is tightly coupled to the full Monitor runtime infrastructure. The --mkfs operation at src/ceph_mon.cc:531 creates a complete Monitor object just to call one initialization method:\r\n* Monitor mon(g_ceph_context, g_conf()->name.get_id(), &store, 0, 0, &monmap);\r\n* r = mon.mkfs(osdmapbl);\r\n\r\nWhat mkfs() actually needs:\r\n* CephContext\r\n* MonitorDBStore\r\n* MonMap\r\n* Keyring handling\r\n\r\nExtras it gets:\r\n* Full OpTracker with background threads\r\n* Messenger infrastructure (passed as NULL, but still in constructor)\r\n* Paxos state machines (lines 248-260 in Monitor.cc)\r\n* All PaxosService monitors (OSDMonitor, MDSMonitor, etc.)\r\n* Timers, finishers, thread pools\r\n* Admin socket hooks\r\n* Logging infrastructure\r\n\r\nShort term solution included in the related issues, add a defensive thread start check in OpHistory::on_shutdown() to handle early exit scenarios, such as during cluster startup invoking mkfs.\r\n\r\nSome more optimal solution options to look into:\r\n* Create a lightweight MonitorInitializer class for mkfs operations\r\n* Make mkfs() a static method that doesn't require full Monitor construction\r\n* ... something even better\r\n\r\nGoal: Eliminate the creation of unnecessary runtime infrastructure (OpTracker, background threads, Paxos, messengers) during the --mkfs initialization, preventing thread lifecycle issues and reducing startup overhead. This architectural improvement would separate initialization utilities from daemon operations.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 76336,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2026-04-29T20:52:40Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "76261",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 342373,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-04-29T20:52:40Z",
+   "user": {
+    "id": 15715,
+    "name": "Steven Zuraski"
+   }
+  },
+  {
+   "created_on": "2026-04-29T20:53:10Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "76334",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 342375,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-04-29T20:53:10Z",
+   "user": {
+    "id": 15715,
+    "name": "Steven Zuraski"
+   }
+  },
+  {
+   "created_on": "2026-05-21T19:43:13Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 346552,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-05-21T19:43:13Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  },
+  {
+   "created_on": "2026-05-26T18:07:51Z",
+   "details": [
+    {
+     "name": "tag_list",
+     "new_value": "low-hanging-fruit",
+     "old_value": "",
+     "property": "attr"
+    }
+   ],
+   "id": 346857,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-05-26T18:07:51Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2026-06-01T20:06:22Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": "15715",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 347621,
+   "notes": "@stzuraski assigning to you as it seems like you're working on this. (note from bug scrub)",
+   "private_notes": false,
+   "updated_by": {
+    "id": 13065,
+    "name": "Laura Flores"
+   },
+   "updated_on": "2026-06-01T20:06:38Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-06-18T20:43:01Z",
+   "details": [
+    {
+     "name": "tracker_id",
+     "new_value": "4",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "13",
+     "new_value": null,
+     "old_value": "0",
+     "property": "cf"
+    },
+    {
+     "name": "4",
+     "new_value": null,
+     "old_value": "3 - minor",
+     "property": "cf"
+    }
+   ],
+   "id": 349688,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-06-18T20:43:01Z",
+   "user": {
+    "id": 15715,
+    "name": "Steven Zuraski"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "relations": [
+  {
+   "delay": null,
+   "id": 24016,
+   "issue_id": 76261,
+   "issue_to_id": 76336,
+   "relation_type": "relates"
+  },
+  {
+   "delay": null,
+   "id": 24017,
+   "issue_id": 76334,
+   "issue_to_id": 76336,
+   "relation_type": "relates"
+  }
+ ],
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "ceph-mon --mkfs unnecessarily initializes runtime infrastructure",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 4,
+  "name": "Cleanup"
+ },
+ "updated_on": "2026-06-18T20:43:01Z"
+}

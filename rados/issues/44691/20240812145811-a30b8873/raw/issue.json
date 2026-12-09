@@ -1,0 +1,289 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 2317,
+  "name": "Kefu Chai"
+ },
+ "category": {
+  "id": 113,
+  "name": "Correctness/Safety"
+ },
+ "closed_on": null,
+ "created_on": "2020-03-20T07:32:07Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "Monitor"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "<pre>\r\n2020-03-19T23:49:59.548 INFO:tasks.mon_thrash:Sending STOP to mon b\r\n2020-03-19T23:49:59.548 INFO:tasks.ceph.mon.b:Sent signal 19\r\n2020-03-19T23:49:59.549 INFO:tasks.mon_thrash.mon_thrasher:waiting for 20.0 secs to unfreeze mons\r\n...\r\n2020-03-19T23:50:12.564 INFO:tasks.workunit.client.0.smithi029.stderr:+ ceph auth del client.foo\r\n2020-03-19T23:50:13.017 INFO:tasks.workunit.client.0.smithi029.stderr:entity client.foo does not exist\r\n2020-03-19T23:50:13.026 INFO:tasks.workunit.client.0.smithi029.stderr:+ expect 'ceph -k /tmp/cephtest-mon-caps-madness.foo.keyring --user foo quorum_status' 13\r\n...\r\n2020-03-19T23:50:13.027 INFO:tasks.workunit.client.0.smithi029.stdout:ceph -k /tmp/cephtest-mon-caps-madness.foo.keyring --user foo quorum_status\r\n2020-03-19T23:50:19.550 INFO:tasks.mon_thrash:Sending CONT to mon b\r\n2020-03-19T23:50:19.551 INFO:tasks.ceph.mon.b:Sent signal 18\r\n2020-03-19T23:50:19.551 INFO:tasks.mon_thrash.ceph_manager:waiting for quorum size 3\r\n2020-03-19T23:50:19.551 INFO:teuthology.orchestra.run.smithi098:> sudo adjust-ulimits ceph-coverage /home/ubuntu/cephtest/archive/coverage timeout 120 ceph --cluster ceph --log-early quorum_status\r\n...\r\n2020-03-19T23:50:19.883 INFO:tasks.mon_thrash.ceph_manager:quorum is size 3\r\n...\r\n2020-03-19T23:50:19.926 INFO:tasks.workunit.client.0.smithi029.stderr:+ ret=0\r\n2020-03-19T23:50:19.927 INFO:tasks.workunit.client.0.smithi029.stderr:+ [[ 0 -ne 13 ]]\r\n2020-03-19T23:50:19.927 INFO:tasks.workunit.client.0.smithi029.stderr:+ echo 'Error: Expected return 13, got 0'\r\n</pre>\r\n\r\non mon.a side\r\n<pre>\r\n                    \"message\": \"1/3 mons down, quorum a,c\",\r\n                    \"message\": \"mon.b (rank 0) addr [v2:172.21.15.29:3300/0,v1:172.21.15.29:6789/0] is down (out of quorum)\"\r\n...                 \r\n2020-03-19T23:50:12.870+0000 7facd6665700  1 -- [v2:172.21.15.98:3300/0,v1:172.21.15.98:6789/0] <== client.194102 172.21.15.29:0/3380804526 4 ==== mon_command({\"prefix\": \"auth del\", \"entity\": \"client.foo\"} v 0) v1 ==== 88+0+0 (secure 0 0 0) 0x5592699a2d00 con 0x55926b104c00\r\n...\r\n2020-03-19T23:50:12.870+0000 7facd6665700 10 mon.a@1(leader).auth v30 prepare_update mon_command({\"prefix\": \"auth del\", \"entity\": \"client.foo\"} v 0) v1 from client.194102 172.21.15.29:0/3380804526\r\n...\r\n2020-03-19T23:50:12.870+0000 7facd6665700 10 mon.a@1(leader).paxos(paxos updating c 252..934)  now 1,2 have accepted\r\n2020-03-19T23:50:12.870+0000 7facd6665700 10 mon.a@1(leader).paxos(paxos updating c 252..934)  got majority, committing, done with update\r\n2020-03-19T23:50:12.870+0000 7facd6665700 10 mon.a@1(leader).paxos(paxos updating c 252..934) commit_start 935\r\n...\r\n2020-03-19T23:50:12.870+0000 7facd4e62700 10 mon.a@1(leader).auth v31 update_from_paxos version 31 keys ver 30 latest 21\r\n2020-03-19T23:50:12.870+0000 7facd4e62700 10 mon.a@1(leader).auth v31 update_from_paxos key server version 30\r\n2020-03-19T23:50:12.870+0000 7facd4e62700 20 mon.a@1(leader).auth v31 update_from_paxos walking through version 31 len 60\r\n...\r\n2020-03-19T23:50:13.006+0000 7facd6665700 10 mon.a@1(leader).paxosservice(auth 6..31) dispatch 0x5592699a2880 mon_command({\"prefix\": \"auth del\", \"entity\": \"client.foo\"} v 0) v1 from client.194102 172.21.15.29:0/3380804526 con 0x55926b104c00\r\n2020-03-19T23:50:13.006+0000 7facd6665700  5 mon.a@1(leader).paxos(paxos active c 252..935) is_readable = 1 - now=2020-03-19T23:50:13.013126+0000 lease_expire=2020-03-19T23:50:17.880320+0000 has v0 lc 935\r\n2020-03-19T23:50:13.006+0000 7facd6665700 10 mon.a@1(leader).auth v31 preprocess_query mon_command({\"prefix\": \"auth del\", \"entity\": \"client.foo\"} v 0) v1 from client.194102 172.21.15.29:0/3380804526\r\n2020-03-19T23:50:13.006+0000 7facd6665700 10 mon.a@1(leader).auth v31 prepare_update mon_command({\"prefix\": \"auth del\", \"entity\": \"client.foo\"} v 0) v1 from client.194102 172.21.15.29:0/3380804526\r\n2020-03-19T23:50:13.006+0000 7facd6665700  2 mon.a@1(leader) e1 send_reply 0x55926a9b3590 0x55926c7addc0 mon_command_ack([{\"prefix\": \"auth del\", \"entity\": \"client.foo\"}]=0 entity client.foo does not exist v31) v1\r\n</pre>\r\n\r\nso in auth v31, client.foo was not listed in the entity list in KeyServer.\r\n\r\non mon.b side\r\n<pre>\r\n2020-03-19T23:50:19.573+0000 7f12f2f7a700  0 log_channel(cluster) log [INF] : mon.b is new leader, mons b,a,c in quorum (ranks 0,1,2)\r\n...\r\n2020-03-19T23:50:19.573+0000 7f12f2f7a700 10 mon.b@0(leader) e1 reset/close on session client.? 172.21.15.29:0/1214127697\r\n2020-03-19T23:50:19.573+0000 7f12f2f7a700 10 mon.b@0(leader) e1 remove_session 0x5592202b4640 client.? 172.21.15.29:0/1214127697 features 0x3f01cfb8ffadffff\r\n2020-03-19T23:50:19.577+0000 7f12f7783700  1 --2- [v2:172.21.15.29:3300/0,v1:172.21.15.29:6789/0] >> [v2:172.21.15.98:3300/0,v1:172.21.15.98:6789/0] conn(0x55921f173400 0x55921f1a0d00 secure :-1 s=THROTTLE_DONE pgs=14 cs=1 l=0 rx=0x559221a351d0 tx=0x559229259a40).handle_r\r\nead_frame_epilogue_main read frame epilogue bytes=32\r\n2020-03-19T23:50:19.577+0000 7f12f7783700  1 --2- [v2:172.21.15.29:3300/0,v1:172.21.15.29:6789/0] >> [v2:172.21.15.98:3300/0,v1:172.21.15.98:6789/0] conn(0x55921f173400 0x55921f1a0d00 secure :-1 s=THROTTLE_DONE pgs=14 cs=1 l=0 rx=0x559221a351d0 tx=0x559229259a40).handle_r\r\nead_frame_epilogue_main read frame epilogue bytes=32\r\n2020-03-19T23:50:19.577+0000 7f12f2f7a700  1 -- [v2:172.21.15.29:3300/0,v1:172.21.15.29:6789/0] <== mon.1 v2:172.21.15.98:3300/0 185 ==== paxos(last lc 944 fc 252 pn 3701 opn 0) v4 ==== 172314+0+0 (secure 0 0 0) 0x559220c3b600 con 0x55921f173400\r\n2020-03-19T23:50:19.577+0000 7f12f2f7a700 20 mon.b@0(leader) e1 _ms_dispatch existing session 0x559220001840 for mon.1\r\n2020-03-19T23:50:19.577+0000 7f12f2f7a700 20 mon.b@0(leader) e1  entity  caps allow *\r\n2020-03-19T23:50:19.577+0000 7f12f2f7a700 20 is_capable service=mon command= read addr v2:172.21.15.98:3300/0 on cap allow *\r\n2020-03-19T23:50:19.577+0000 7f12f2f7a700 20  allow so far , doing grant allow *\r\n2020-03-19T23:50:19.577+0000 7f12f2f7a700 20  allow all\r\n2020-03-19T23:50:19.577+0000 7f12f2f7a700 20 is_capable service=mon command= exec addr v2:172.21.15.98:3300/0 on cap allow *\r\n2020-03-19T23:50:19.577+0000 7f12f2f7a700 20  allow so far , doing grant allow *\r\n2020-03-19T23:50:19.577+0000 7f12f2f7a700 20  allow all\r\n2020-03-19T23:50:19.577+0000 7f12f2f7a700 10 mon.b@0(leader).paxos(paxos recovering c 252..925) handle_last paxos(last lc 944 fc 252 pn 3701 opn 0) v4\r\n2020-03-19T23:50:19.577+0000 7f12f2f7a700 10 mon.b@0(leader).paxos(paxos recovering c 252..944) store_state [926..944]\r\n2020-03-19T23:50:19.577+0000 7f12f2f7a700 10 mon.b@0(leader).paxos(paxos recovering c 252..944)  forgetting obsolete uncommitted value 926 pn 3600\r\n2020-03-19T23:50:19.577+0000 7f12f6f82700  1 --2- [v2:172.21.15.29:3300/0,v1:172.21.15.29:6789/0] >> [v2:172.21.15.98:3301/0,v1:172.21.15.98:6790/0] conn(0x55921f173800 0x55921f1a1180 secure :-1 s=THROTTLE_DONE pgs=22 cs=0 l=0 rx=0x5592235840c0 tx=0x5592218c0cb0).handle_r\r\nead_frame_epilogue_main read frame epilogue bytes=32\r\n2020-03-19T23:50:19.577+0000 7f12f6f82700  1 --2- [v2:172.21.15.29:3300/0,v1:172.21.15.29:6789/0] >> [v2:172.21.15.98:3301/0,v1:172.21.15.98:6790/0] conn(0x55921f173800 0x55921f1a1180 secure :-1 s=THROTTLE_DONE pgs=22 cs=0 l=0 rx=0x5592235840c0 tx=0x5592218c0cb0).handle_r\r\nead_frame_epilogue_main read frame epilogue bytes=32\r\n2020-03-19T23:50:19.577+0000 7f12f1f78700  1 --2- [v2:172.21.15.29:3300/0,v1:172.21.15.29:6789/0] >>  conn(0x55921f172800 0x55921ffd1600 unknown :-1 s=NONE pgs=0 cs=0 l=0 rx=0 tx=0).accept\r\n2020-03-19T23:50:19.577+0000 7f12f1f78700  1 --2- [v2:172.21.15.29:3300/0,v1:172.21.15.29:6789/0] >>  conn(0x55921f172800 0x55921ffd1600 unknown :-1 s=BANNER_ACCEPTING pgs=0 cs=0 l=0 rx=0 tx=0)._handle_peer_banner_payload supported=0 required=0\r\n2020-03-19T23:50:19.577+0000 7f12f1f78700  1 --1- [v2:172.21.15.29:3300/0,v1:172.21.15.29:6789/0] >>  conn(0x559220bcc800 0x55921ff77000 :6789 s=ACCEPTING pgs=0 cs=0 l=0).send_server_banner sd=18 legacy v1:172.21.15.29:6789/0 socket_addr v1:172.21.15.29:6789/0 target_addr\r\n v1:172.21.15.29:58186/0\r\n2020-03-19T23:50:19.577+0000 7f12f1f78700 10 mon.b@0(leader) e1 handle_auth_request con 0x559220bcc800 (start) method 0 payload 0\r\n2020-03-19T23:50:19.577+0000 7f12f1f78700 10 In get_auth_session_handler for protocol 0\r\n2020-03-19T23:50:19.577+0000 7f12f1f78700 10 mon.b@0(leader) e1 handle_auth_request con 0x55921f172800 (start) method 2 payload 20\r\n2020-03-19T23:50:19.577+0000 7f12f1f78700 10 mon.b@0(leader).auth v28 _assign_global_id 115719 (max 194096)\r\n2020-03-19T23:50:19.577+0000 7f12f1f78700 10 mon.b@0(leader) e1 handle_auth_request  assigned global_id 115719\r\n2020-03-19T23:50:19.577+0000 7f12f1f78700 10 cephx server client.foo: start_session server_challenge 3de21c7717ee23d2\r\n2020-03-19T23:50:19.577+0000 7f12f1f78700 10 mon.b@0(leader) e1 handle_auth_request con 0x55921f172800 (more) method 2 payload 36\r\n2020-03-19T23:50:19.577+0000 7f12f1f78700 10 cephx server client.foo: handle_request get_auth_session_key for client.foo\r\n2020-03-19T23:50:19.577+0000 7f12f1f78700 20 cephx server client.foo:  checking key: req.key=ed327df32b51ef24 expected_key=ed327df32b51ef24\r\n2020-03-19T23:50:19.577+0000 7f12f1f78700 10 cephx server client.foo: handle_request auth ticket global_id 115719\r\n2020-03-19T23:50:19.577+0000 7f12f1f78700 10 cephx: build_service_ticket_reply encoding 1 tickets with secret AQAGBHRepTHpGRAAoGu4GvVP7g2a9NAHROUp4g==\r\n2020-03-19T23:50:19.577+0000 7f12f1f78700 10 cephx: build_service_ticket service auth secret_id 2 ticket_info.ticket.name=client.foo ticket.global_id 115719\r\n2020-03-19T23:50:19.577+0000 7f12f1f78700 10 cephx keyserverdata: get_caps: name=client.foo\r\n2020-03-19T23:50:19.577+0000 7f12f1f78700 10 cephx keyserverdata: get_secret: num of caps=1\r\n2020-03-19T23:50:19.581+0000 7f12f1f78700 10 cephx server client.foo:  adding key for service mon\r\n2020-03-19T23:50:19.581+0000 7f12f1f78700 10 cephx server client.foo:  adding key for service osd\r\n2020-03-19T23:50:19.581+0000 7f12f1f78700 10 cephx keyserverdata: get_caps: name=client.foo\r\n2020-03-19T23:50:19.581+0000 7f12f1f78700 10 cephx keyserverdata: get_secret: num of caps=1\r\n2020-03-19T23:50:19.581+0000 7f12f1f78700 10 cephx server client.foo:  adding key for service mgr\r\n2020-03-19T23:50:19.581+0000 7f12f1f78700 10 cephx keyserverdata: get_caps: name=client.foo\r\n2020-03-19T23:50:19.581+0000 7f12f1f78700 10 cephx keyserverdata: get_secret: num of caps=1\r\n2020-03-19T23:50:19.581+0000 7f12f1f78700 10 cephx server client.foo:  adding key for service auth\r\n2020-03-19T23:50:19.581+0000 7f12f1f78700 10 cephx keyserverdata: get_caps: name=client.foo\r\n2020-03-19T23:50:19.581+0000 7f12f1f78700 10 cephx keyserverdata: get_secret: num of caps=1\r\n...\r\n2020-03-19T23:50:19.581+0000 7f12f2f7a700 10 mon.b@0(leader).paxosservice(auth 11..31) refresh\r\n2020-03-19T23:50:19.581+0000 7f12f2f7a700 10 mon.b@0(leader).auth v31 update_from_paxos\r\n2020-03-19T23:50:19.581+0000 7f12f2f7a700 10 mon.b@0(leader).auth v31 update_from_paxos version 31 keys ver 28 latest 21\r\n2020-03-19T23:50:19.581+0000 7f12f2f7a700 10 mon.b@0(leader).auth v31 update_from_paxos key server version 28\r\n2020-03-19T23:50:19.581+0000 7f12f2f7a700 20 mon.b@0(leader).auth v31 update_from_paxos walking through version 29 len 19\r\n2020-03-19T23:50:19.581+0000 7f12f2f7a700 20 mon.b@0(leader).auth v31 update_from_paxos walking through version 30 len 801\r\n2020-03-19T23:50:19.581+0000 7f12f2f7a700 20 mon.b@0(leader).auth v31 update_from_paxos walking through version 31 len 60\r\n2020-03-19T23:50:19.581+0000 7f12f2f7a700 10 mon.b@0(leader).auth v31 update_from_paxos max_global_id=204096 format_version 3\r\n...\r\n2020-03-19T23:50:19.909+0000 7f12f2f7a700  1 -- [v2:172.21.15.29:3300/0,v1:172.21.15.29:6789/0] <== client.? 172.21.15.29:0/2456649890 7 ==== mon_command({\"prefix\": \"quorum_status\"} v 0) v1 ==== 69+0+0 (secure 0 0 0) 0x55921f130a00 con 0x55921f172800\r\n2020-03-19T23:50:19.909+0000 7f12f2f7a700 20 mon.b@0(leader) e1  entity client.foo caps allow command \"auth ls\", allow command quorum_status\r\n2020-03-19T23:50:19.909+0000 7f12f2f7a700  0 mon.b@0(leader) e1 handle_command mon_command({\"prefix\": \"quorum_status\"} v 0) v1\r\n2020-03-19T23:50:19.909+0000 7f12f2f7a700 20 is_capable service=mon command=quorum_status read addr 172.21.15.29:0/2456649890 on cap allow command \"auth ls\", allow command quorum_status\r\n2020-03-19T23:50:19.909+0000 7f12f2f7a700 20  allow so far , doing grant allow command quorum_status\r\n2020-03-19T23:50:19.909+0000 7f12f2f7a700  0 log_channel(audit) log [DBG] : from='client.? 172.21.15.29:0/2456649890' entity='client.foo' cmd=[{\"prefix\": \"quorum_status\"}]: dispatch\r\n2020-03-19T23:50:19.913+0000 7f12f2f7a700  2 mon.b@0(leader) e1 send_reply 0x559226cbe580 0x559227212340 mon_command_ack([{\"prefix\": \"quorum_status\"}]=0  v0) v1\r\n</pre>\r\n\r\nin short.\r\n\r\n# mon.b was paused upon SIGSTOP\r\n# new quorum formed without mon.b\r\n# mon.b was unpaused upon SIGCONT\r\n# mon.b was elected leader\r\n# client.foo sent \"quorum_status\" to mon.b and expected EACCES. the caps of the established session was set using the stale \"key_server\".\r\n# mon.b was sync'ed with other monitors in the quorum\r\n# mon.b replied client.foo with retcode 0.\r\n\r\n/a/yuriw-2020-03-19_19:01:06-rados-wip-yuri2-testing-2020-03-16-1919-master-distro-basic-smithi/4868795/\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 44691,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2020-03-20T07:34:40Z",
+   "details": [
+    {
+     "name": "description",
+     "new_value": "<pre>\r\n2020-03-19T23:49:59.548 INFO:tasks.mon_thrash:Sending STOP to mon b\r\n2020-03-19T23:49:59.548 INFO:tasks.ceph.mon.b:Sent signal 19\r\n2020-03-19T23:49:59.549 INFO:tasks.mon_thrash.mon_thrasher:waiting for 20.0 secs to unfreeze mons\r\n...\r\n2020-03-19T23:50:12.564 INFO:tasks.workunit.client.0.smithi029.stderr:+ ceph auth del client.foo\r\n2020-03-19T23:50:13.017 INFO:tasks.workunit.client.0.smithi029.stderr:entity client.foo does not exist\r\n2020-03-19T23:50:13.026 INFO:tasks.workunit.client.0.smithi029.stderr:+ expect 'ceph -k /tmp/cephtest-mon-caps-madness.foo.keyring --user foo quorum_status' 13\r\n...\r\n2020-03-19T23:50:13.027 INFO:tasks.workunit.client.0.smithi029.stdout:ceph -k /tmp/cephtest-mon-caps-madness.foo.keyring --user foo quorum_status\r\n2020-03-19T23:50:19.550 INFO:tasks.mon_thrash:Sending CONT to mon b\r\n2020-03-19T23:50:19.551 INFO:tasks.ceph.mon.b:Sent signal 18\r\n2020-03-19T23:50:19.551 INFO:tasks.mon_thrash.ceph_manager:waiting for quorum size 3\r\n2020-03-19T23:50:19.551 INFO:teuthology.orchestra.run.smithi098:> sudo adjust-ulimits ceph-coverage /home/ubuntu/cephtest/archive/coverage timeout 120 ceph --cluster ceph --log-early quorum_status\r\n...\r\n2020-03-19T23:50:19.883 INFO:tasks.mon_thrash.ceph_manager:quorum is size 3\r\n...\r\n2020-03-19T23:50:19.926 INFO:tasks.workunit.client.0.smithi029.stderr:+ ret=0\r\n2020-03-19T23:50:19.927 INFO:tasks.workunit.client.0.smithi029.stderr:+ [[ 0 -ne 13 ]]\r\n2020-03-19T23:50:19.927 INFO:tasks.workunit.client.0.smithi029.stderr:+ echo 'Error: Expected return 13, got 0'\r\n</pre>\r\n\r\non mon.a side\r\n<pre>\r\n                    \"message\": \"1/3 mons down, quorum a,c\",\r\n                    \"message\": \"mon.b (rank 0) addr [v2:172.21.15.29:3300/0,v1:172.21.15.29:6789/0] is down (out of quorum)\"\r\n...                 \r\n2020-03-19T23:50:12.870+0000 7facd6665700  1 -- [v2:172.21.15.98:3300/0,v1:172.21.15.98:6789/0] <== client.194102 172.21.15.29:0/3380804526 4 ==== mon_command({\"prefix\": \"auth del\", \"entity\": \"client.foo\"} v 0) v1 ==== 88+0+0 (secure 0 0 0) 0x5592699a2d00 con 0x55926b104c00\r\n...\r\n2020-03-19T23:50:12.870+0000 7facd6665700 10 mon.a@1(leader).auth v30 prepare_update mon_command({\"prefix\": \"auth del\", \"entity\": \"client.foo\"} v 0) v1 from client.194102 172.21.15.29:0/3380804526\r\n...\r\n2020-03-19T23:50:12.870+0000 7facd6665700 10 mon.a@1(leader).paxos(paxos updating c 252..934)  now 1,2 have accepted\r\n2020-03-19T23:50:12.870+0000 7facd6665700 10 mon.a@1(leader).paxos(paxos updating c 252..934)  got majority, committing, done with update\r\n2020-03-19T23:50:12.870+0000 7facd6665700 10 mon.a@1(leader).paxos(paxos updating c 252..934) commit_start 935\r\n...\r\n2020-03-19T23:50:12.870+0000 7facd4e62700 10 mon.a@1(leader).auth v31 update_from_paxos version 31 keys ver 30 latest 21\r\n2020-03-19T23:50:12.870+0000 7facd4e62700 10 mon.a@1(leader).auth v31 update_from_paxos key server version 30\r\n2020-03-19T23:50:12.870+0000 7facd4e62700 20 mon.a@1(leader).auth v31 update_from_paxos walking through version 31 len 60\r\n...\r\n2020-03-19T23:50:13.006+0000 7facd6665700 10 mon.a@1(leader).paxosservice(auth 6..31) dispatch 0x5592699a2880 mon_command({\"prefix\": \"auth del\", \"entity\": \"client.foo\"} v 0) v1 from client.194102 172.21.15.29:0/3380804526 con 0x55926b104c00\r\n2020-03-19T23:50:13.006+0000 7facd6665700  5 mon.a@1(leader).paxos(paxos active c 252..935) is_readable = 1 - now=2020-03-19T23:50:13.013126+0000 lease_expire=2020-03-19T23:50:17.880320+0000 has v0 lc 935\r\n2020-03-19T23:50:13.006+0000 7facd6665700 10 mon.a@1(leader).auth v31 preprocess_query mon_command({\"prefix\": \"auth del\", \"entity\": \"client.foo\"} v 0) v1 from client.194102 172.21.15.29:0/3380804526\r\n2020-03-19T23:50:13.006+0000 7facd6665700 10 mon.a@1(leader).auth v31 prepare_update mon_command({\"prefix\": \"auth del\", \"entity\": \"client.foo\"} v 0) v1 from client.194102 172.21.15.29:0/3380804526\r\n2020-03-19T23:50:13.006+0000 7facd6665700  2 mon.a@1(leader) e1 send_reply 0x55926a9b3590 0x55926c7addc0 mon_command_ack([{\"prefix\": \"auth del\", \"entity\": \"client.foo\"}]=0 entity client.foo does not exist v31) v1\r\n</pre>\r\n\r\nso in auth v31, client.foo was not listed in the entity list in KeyServer.\r\n\r\non mon.b side\r\n<pre>\r\n2020-03-19T23:50:19.573+0000 7f12f2f7a700  0 log_channel(cluster) log [INF] : mon.b is new leader, mons b,a,c in quorum (ranks 0,1,2)\r\n...\r\n2020-03-19T23:50:19.573+0000 7f12f2f7a700 10 mon.b@0(leader) e1 reset/close on session client.? 172.21.15.29:0/1214127697\r\n2020-03-19T23:50:19.573+0000 7f12f2f7a700 10 mon.b@0(leader) e1 remove_session 0x5592202b4640 client.? 172.21.15.29:0/1214127697 features 0x3f01cfb8ffadffff\r\n2020-03-19T23:50:19.577+0000 7f12f7783700  1 --2- [v2:172.21.15.29:3300/0,v1:172.21.15.29:6789/0] >> [v2:172.21.15.98:3300/0,v1:172.21.15.98:6789/0] conn(0x55921f173400 0x55921f1a0d00 secure :-1 s=THROTTLE_DONE pgs=14 cs=1 l=0 rx=0x559221a351d0 tx=0x559229259a40).handle_r\r\nead_frame_epilogue_main read frame epilogue bytes=32\r\n2020-03-19T23:50:19.577+0000 7f12f7783700  1 --2- [v2:172.21.15.29:3300/0,v1:172.21.15.29:6789/0] >> [v2:172.21.15.98:3300/0,v1:172.21.15.98:6789/0] conn(0x55921f173400 0x55921f1a0d00 secure :-1 s=THROTTLE_DONE pgs=14 cs=1 l=0 rx=0x559221a351d0 tx=0x559229259a40).handle_r\r\nead_frame_epilogue_main read frame epilogue bytes=32\r\n2020-03-19T23:50:19.577+0000 7f12f2f7a700  1 -- [v2:172.21.15.29:3300/0,v1:172.21.15.29:6789/0] <== mon.1 v2:172.21.15.98:3300/0 185 ==== paxos(last lc 944 fc 252 pn 3701 opn 0) v4 ==== 172314+0+0 (secure 0 0 0) 0x559220c3b600 con 0x55921f173400\r\n2020-03-19T23:50:19.577+0000 7f12f2f7a700 20 mon.b@0(leader) e1 _ms_dispatch existing session 0x559220001840 for mon.1\r\n2020-03-19T23:50:19.577+0000 7f12f2f7a700 20 mon.b@0(leader) e1  entity  caps allow *\r\n2020-03-19T23:50:19.577+0000 7f12f2f7a700 20 is_capable service=mon command= read addr v2:172.21.15.98:3300/0 on cap allow *\r\n2020-03-19T23:50:19.577+0000 7f12f2f7a700 20  allow so far , doing grant allow *\r\n2020-03-19T23:50:19.577+0000 7f12f2f7a700 20  allow all\r\n2020-03-19T23:50:19.577+0000 7f12f2f7a700 20 is_capable service=mon command= exec addr v2:172.21.15.98:3300/0 on cap allow *\r\n2020-03-19T23:50:19.577+0000 7f12f2f7a700 20  allow so far , doing grant allow *\r\n2020-03-19T23:50:19.577+0000 7f12f2f7a700 20  allow all\r\n2020-03-19T23:50:19.577+0000 7f12f2f7a700 10 mon.b@0(leader).paxos(paxos recovering c 252..925) handle_last paxos(last lc 944 fc 252 pn 3701 opn 0) v4\r\n2020-03-19T23:50:19.577+0000 7f12f2f7a700 10 mon.b@0(leader).paxos(paxos recovering c 252..944) store_state [926..944]\r\n2020-03-19T23:50:19.577+0000 7f12f2f7a700 10 mon.b@0(leader).paxos(paxos recovering c 252..944)  forgetting obsolete uncommitted value 926 pn 3600\r\n2020-03-19T23:50:19.577+0000 7f12f6f82700  1 --2- [v2:172.21.15.29:3300/0,v1:172.21.15.29:6789/0] >> [v2:172.21.15.98:3301/0,v1:172.21.15.98:6790/0] conn(0x55921f173800 0x55921f1a1180 secure :-1 s=THROTTLE_DONE pgs=22 cs=0 l=0 rx=0x5592235840c0 tx=0x5592218c0cb0).handle_r\r\nead_frame_epilogue_main read frame epilogue bytes=32\r\n2020-03-19T23:50:19.577+0000 7f12f6f82700  1 --2- [v2:172.21.15.29:3300/0,v1:172.21.15.29:6789/0] >> [v2:172.21.15.98:3301/0,v1:172.21.15.98:6790/0] conn(0x55921f173800 0x55921f1a1180 secure :-1 s=THROTTLE_DONE pgs=22 cs=0 l=0 rx=0x5592235840c0 tx=0x5592218c0cb0).handle_r\r\nead_frame_epilogue_main read frame epilogue bytes=32\r\n2020-03-19T23:50:19.577+0000 7f12f1f78700  1 --2- [v2:172.21.15.29:3300/0,v1:172.21.15.29:6789/0] >>  conn(0x55921f172800 0x55921ffd1600 unknown :-1 s=NONE pgs=0 cs=0 l=0 rx=0 tx=0).accept\r\n2020-03-19T23:50:19.577+0000 7f12f1f78700  1 --2- [v2:172.21.15.29:3300/0,v1:172.21.15.29:6789/0] >>  conn(0x55921f172800 0x55921ffd1600 unknown :-1 s=BANNER_ACCEPTING pgs=0 cs=0 l=0 rx=0 tx=0)._handle_peer_banner_payload supported=0 required=0\r\n2020-03-19T23:50:19.577+0000 7f12f1f78700  1 --1- [v2:172.21.15.29:3300/0,v1:172.21.15.29:6789/0] >>  conn(0x559220bcc800 0x55921ff77000 :6789 s=ACCEPTING pgs=0 cs=0 l=0).send_server_banner sd=18 legacy v1:172.21.15.29:6789/0 socket_addr v1:172.21.15.29:6789/0 target_addr\r\n v1:172.21.15.29:58186/0\r\n2020-03-19T23:50:19.577+0000 7f12f1f78700 10 mon.b@0(leader) e1 handle_auth_request con 0x559220bcc800 (start) method 0 payload 0\r\n2020-03-19T23:50:19.577+0000 7f12f1f78700 10 In get_auth_session_handler for protocol 0\r\n2020-03-19T23:50:19.577+0000 7f12f1f78700 10 mon.b@0(leader) e1 handle_auth_request con 0x55921f172800 (start) method 2 payload 20\r\n2020-03-19T23:50:19.577+0000 7f12f1f78700 10 mon.b@0(leader).auth v28 _assign_global_id 115719 (max 194096)\r\n2020-03-19T23:50:19.577+0000 7f12f1f78700 10 mon.b@0(leader) e1 handle_auth_request  assigned global_id 115719\r\n2020-03-19T23:50:19.577+0000 7f12f1f78700 10 cephx server client.foo: start_session server_challenge 3de21c7717ee23d2\r\n2020-03-19T23:50:19.577+0000 7f12f1f78700 10 mon.b@0(leader) e1 handle_auth_request con 0x55921f172800 (more) method 2 payload 36\r\n2020-03-19T23:50:19.577+0000 7f12f1f78700 10 cephx server client.foo: handle_request get_auth_session_key for client.foo\r\n2020-03-19T23:50:19.577+0000 7f12f1f78700 20 cephx server client.foo:  checking key: req.key=ed327df32b51ef24 expected_key=ed327df32b51ef24\r\n2020-03-19T23:50:19.577+0000 7f12f1f78700 10 cephx server client.foo: handle_request auth ticket global_id 115719\r\n2020-03-19T23:50:19.577+0000 7f12f1f78700 10 cephx: build_service_ticket_reply encoding 1 tickets with secret AQAGBHRepTHpGRAAoGu4GvVP7g2a9NAHROUp4g==\r\n2020-03-19T23:50:19.577+0000 7f12f1f78700 10 cephx: build_service_ticket service auth secret_id 2 ticket_info.ticket.name=client.foo ticket.global_id 115719\r\n2020-03-19T23:50:19.577+0000 7f12f1f78700 10 cephx keyserverdata: get_caps: name=client.foo\r\n2020-03-19T23:50:19.577+0000 7f12f1f78700 10 cephx keyserverdata: get_secret: num of caps=1\r\n2020-03-19T23:50:19.581+0000 7f12f1f78700 10 cephx server client.foo:  adding key for service mon\r\n2020-03-19T23:50:19.581+0000 7f12f1f78700 10 cephx server client.foo:  adding key for service osd\r\n2020-03-19T23:50:19.581+0000 7f12f1f78700 10 cephx keyserverdata: get_caps: name=client.foo\r\n2020-03-19T23:50:19.581+0000 7f12f1f78700 10 cephx keyserverdata: get_secret: num of caps=1\r\n2020-03-19T23:50:19.581+0000 7f12f1f78700 10 cephx server client.foo:  adding key for service mgr\r\n2020-03-19T23:50:19.581+0000 7f12f1f78700 10 cephx keyserverdata: get_caps: name=client.foo\r\n2020-03-19T23:50:19.581+0000 7f12f1f78700 10 cephx keyserverdata: get_secret: num of caps=1\r\n2020-03-19T23:50:19.581+0000 7f12f1f78700 10 cephx server client.foo:  adding key for service auth\r\n2020-03-19T23:50:19.581+0000 7f12f1f78700 10 cephx keyserverdata: get_caps: name=client.foo\r\n2020-03-19T23:50:19.581+0000 7f12f1f78700 10 cephx keyserverdata: get_secret: num of caps=1\r\n...\r\n2020-03-19T23:50:19.581+0000 7f12f2f7a700 10 mon.b@0(leader).paxosservice(auth 11..31) refresh\r\n2020-03-19T23:50:19.581+0000 7f12f2f7a700 10 mon.b@0(leader).auth v31 update_from_paxos\r\n2020-03-19T23:50:19.581+0000 7f12f2f7a700 10 mon.b@0(leader).auth v31 update_from_paxos version 31 keys ver 28 latest 21\r\n2020-03-19T23:50:19.581+0000 7f12f2f7a700 10 mon.b@0(leader).auth v31 update_from_paxos key server version 28\r\n2020-03-19T23:50:19.581+0000 7f12f2f7a700 20 mon.b@0(leader).auth v31 update_from_paxos walking through version 29 len 19\r\n2020-03-19T23:50:19.581+0000 7f12f2f7a700 20 mon.b@0(leader).auth v31 update_from_paxos walking through version 30 len 801\r\n2020-03-19T23:50:19.581+0000 7f12f2f7a700 20 mon.b@0(leader).auth v31 update_from_paxos walking through version 31 len 60\r\n2020-03-19T23:50:19.581+0000 7f12f2f7a700 10 mon.b@0(leader).auth v31 update_from_paxos max_global_id=204096 format_version 3\r\n...\r\n2020-03-19T23:50:19.909+0000 7f12f2f7a700  1 -- [v2:172.21.15.29:3300/0,v1:172.21.15.29:6789/0] <== client.? 172.21.15.29:0/2456649890 7 ==== mon_command({\"prefix\": \"quorum_status\"} v 0) v1 ==== 69+0+0 (secure 0 0 0) 0x55921f130a00 con 0x55921f172800\r\n2020-03-19T23:50:19.909+0000 7f12f2f7a700 20 mon.b@0(leader) e1  entity client.foo caps allow command \"auth ls\", allow command quorum_status\r\n2020-03-19T23:50:19.909+0000 7f12f2f7a700  0 mon.b@0(leader) e1 handle_command mon_command({\"prefix\": \"quorum_status\"} v 0) v1\r\n2020-03-19T23:50:19.909+0000 7f12f2f7a700 20 is_capable service=mon command=quorum_status read addr 172.21.15.29:0/2456649890 on cap allow command \"auth ls\", allow command quorum_status\r\n2020-03-19T23:50:19.909+0000 7f12f2f7a700 20  allow so far , doing grant allow command quorum_status\r\n2020-03-19T23:50:19.909+0000 7f12f2f7a700  0 log_channel(audit) log [DBG] : from='client.? 172.21.15.29:0/2456649890' entity='client.foo' cmd=[{\"prefix\": \"quorum_status\"}]: dispatch\r\n2020-03-19T23:50:19.913+0000 7f12f2f7a700  2 mon.b@0(leader) e1 send_reply 0x559226cbe580 0x559227212340 mon_command_ack([{\"prefix\": \"quorum_status\"}]=0  v0) v1\r\n</pre>\r\n\r\nin short.\r\n\r\n# mon.b was paused upon SIGSTOP\r\n# new quorum formed without mon.b\r\n# mon.b was unpaused upon SIGCONT\r\n# mon.b was elected leader\r\n# client.foo sent \"quorum_status\" to mon.b and expected EACCES. the caps of the established session was set using the stale \"key_server\".\r\n# mon.b was sync'ed with other monitors in the quorum\r\n# mon.b replied client.foo with retcode 0.\r\n\r\n/a/yuriw-2020-03-19_19:01:06-rados-wip-yuri2-testing-2020-03-16-1919-master-distro-basic-smithi/4868795/\r\n",
+     "old_value": "<pre>\r\n2020-03-19T23:49:59.548 INFO:tasks.mon_thrash:Sending STOP to mon b\r\n2020-03-19T23:49:59.548 INFO:tasks.ceph.mon.b:Sent signal 19\r\n2020-03-19T23:49:59.549 INFO:tasks.mon_thrash.mon_thrasher:waiting for 20.0 secs to unfreeze mons\r\n...\r\n2020-03-19T23:50:12.564 INFO:tasks.workunit.client.0.smithi029.stderr:+ ceph auth del client.foo\r\n2020-03-19T23:50:13.017 INFO:tasks.workunit.client.0.smithi029.stderr:entity client.foo does not exist\r\n2020-03-19T23:50:13.026 INFO:tasks.workunit.client.0.smithi029.stderr:+ expect 'ceph -k /tmp/cephtest-mon-caps-madness.foo.keyring --user foo quorum_status' 13\r\n...\r\n2020-03-19T23:50:13.027 INFO:tasks.workunit.client.0.smithi029.stdout:ceph -k /tmp/cephtest-mon-caps-madness.foo.keyring --user foo quorum_status\r\n2020-03-19T23:50:19.550 INFO:tasks.mon_thrash:Sending CONT to mon b\r\n2020-03-19T23:50:19.551 INFO:tasks.ceph.mon.b:Sent signal 18\r\n2020-03-19T23:50:19.551 INFO:tasks.mon_thrash.ceph_manager:waiting for quorum size 3\r\n2020-03-19T23:50:19.551 INFO:teuthology.orchestra.run.smithi098:> sudo adjust-ulimits ceph-coverage /home/ubuntu/cephtest/archive/coverage timeout 120 ceph --cluster ceph --log-early quorum_status\r\n...\r\n2020-03-19T23:50:19.883 INFO:tasks.mon_thrash.ceph_manager:quorum is size 3\r\n...\r\n2020-03-19T23:50:19.926 INFO:tasks.workunit.client.0.smithi029.stderr:+ ret=0\r\n2020-03-19T23:50:19.927 INFO:tasks.workunit.client.0.smithi029.stderr:+ [[ 0 -ne 13 ]]\r\n2020-03-19T23:50:19.927 INFO:tasks.workunit.client.0.smithi029.stderr:+ echo 'Error: Expected return 13, got 0'\r\n</pre>\r\n\r\non mon.a side\r\n<pre>\r\n                    \"message\": \"1/3 mons down, quorum a,c\",\r\n                    \"message\": \"mon.b (rank 0) addr [v2:172.21.15.29:3300/0,v1:172.21.15.29:6789/0] is down (out of quorum)\"\r\n...                 \r\n2020-03-19T23:50:12.870+0000 7facd6665700  1 -- [v2:172.21.15.98:3300/0,v1:172.21.15.98:6789/0] <== client.194102 172.21.15.29:0/3380804526 4 ==== mon_command({\"prefix\": \"auth del\", \"entity\": \"client.foo\"} v 0) v1 ==== 88+0+0 (secure 0 0 0) 0x5592699a2d00 con 0x55926b104c00\r\n...\r\n2020-03-19T23:50:12.870+0000 7facd6665700 10 mon.a@1(leader).auth v30 prepare_update mon_command({\"prefix\": \"auth del\", \"entity\": \"client.foo\"} v 0) v1 from client.194102 172.21.15.29:0/3380804526\r\n...\r\n2020-03-19T23:50:12.870+0000 7facd6665700 10 mon.a@1(leader).paxos(paxos updating c 252..934)  now 1,2 have accepted\r\n2020-03-19T23:50:12.870+0000 7facd6665700 10 mon.a@1(leader).paxos(paxos updating c 252..934)  got majority, committing, done with update\r\n2020-03-19T23:50:12.870+0000 7facd6665700 10 mon.a@1(leader).paxos(paxos updating c 252..934) commit_start 935\r\n...\r\n2020-03-19T23:50:12.870+0000 7facd4e62700 10 mon.a@1(leader).auth v31 update_from_paxos version 31 keys ver 30 latest 21\r\n2020-03-19T23:50:12.870+0000 7facd4e62700 10 mon.a@1(leader).auth v31 update_from_paxos key server version 30\r\n2020-03-19T23:50:12.870+0000 7facd4e62700 20 mon.a@1(leader).auth v31 update_from_paxos walking through version 31 len 60\r\n...\r\n2020-03-19T23:50:13.006+0000 7facd6665700 10 mon.a@1(leader).paxosservice(auth 6..31) dispatch 0x5592699a2880 mon_command({\"prefix\": \"auth del\", \"entity\": \"client.foo\"} v 0) v1 from client.194102 172.21.15.29:0/3380804526 con 0x55926b104c00\r\n2020-03-19T23:50:13.006+0000 7facd6665700  5 mon.a@1(leader).paxos(paxos active c 252..935) is_readable = 1 - now=2020-03-19T23:50:13.013126+0000 lease_expire=2020-03-19T23:50:17.880320+0000 has v0 lc 935\r\n2020-03-19T23:50:13.006+0000 7facd6665700 10 mon.a@1(leader).auth v31 preprocess_query mon_command({\"prefix\": \"auth del\", \"entity\": \"client.foo\"} v 0) v1 from client.194102 172.21.15.29:0/3380804526\r\n2020-03-19T23:50:13.006+0000 7facd6665700 10 mon.a@1(leader).auth v31 prepare_update mon_command({\"prefix\": \"auth del\", \"entity\": \"client.foo\"} v 0) v1 from client.194102 172.21.15.29:0/3380804526\r\n2020-03-19T23:50:13.006+0000 7facd6665700  2 mon.a@1(leader) e1 send_reply 0x55926a9b3590 0x55926c7addc0 mon_command_ack([{\"prefix\": \"auth del\", \"entity\": \"client.foo\"}]=0 entity client.foo does not exist v31) v1\r\n</pre>\r\n\r\nso in auth v31, client.foo was not listed in the entity list in KeyServer.\r\n\r\non mon.b side\r\n<pre>\r\n2020-03-19T23:50:19.573+0000 7f12f2f7a700  0 log_channel(cluster) log [INF] : mon.b is new leader, mons b,a,c in quorum (ranks 0,1,2)\r\n...\r\n2020-03-19T23:50:19.573+0000 7f12f2f7a700 10 mon.b@0(leader) e1 reset/close on session client.? 172.21.15.29:0/1214127697\r\n2020-03-19T23:50:19.573+0000 7f12f2f7a700 10 mon.b@0(leader) e1 remove_session 0x5592202b4640 client.? 172.21.15.29:0/1214127697 features 0x3f01cfb8ffadffff\r\n2020-03-19T23:50:19.577+0000 7f12f7783700  1 --2- [v2:172.21.15.29:3300/0,v1:172.21.15.29:6789/0] >> [v2:172.21.15.98:3300/0,v1:172.21.15.98:6789/0] conn(0x55921f173400 0x55921f1a0d00 secure :-1 s=THROTTLE_DONE pgs=14 cs=1 l=0 rx=0x559221a351d0 tx=0x559229259a40).handle_r\r\nead_frame_epilogue_main read frame epilogue bytes=32\r\n2020-03-19T23:50:19.577+0000 7f12f7783700  1 --2- [v2:172.21.15.29:3300/0,v1:172.21.15.29:6789/0] >> [v2:172.21.15.98:3300/0,v1:172.21.15.98:6789/0] conn(0x55921f173400 0x55921f1a0d00 secure :-1 s=THROTTLE_DONE pgs=14 cs=1 l=0 rx=0x559221a351d0 tx=0x559229259a40).handle_r\r\nead_frame_epilogue_main read frame epilogue bytes=32\r\n2020-03-19T23:50:19.577+0000 7f12f2f7a700  1 -- [v2:172.21.15.29:3300/0,v1:172.21.15.29:6789/0] <== mon.1 v2:172.21.15.98:3300/0 185 ==== paxos(last lc 944 fc 252 pn 3701 opn 0) v4 ==== 172314+0+0 (secure 0 0 0) 0x559220c3b600 con 0x55921f173400\r\n2020-03-19T23:50:19.577+0000 7f12f2f7a700 20 mon.b@0(leader) e1 _ms_dispatch existing session 0x559220001840 for mon.1\r\n2020-03-19T23:50:19.577+0000 7f12f2f7a700 20 mon.b@0(leader) e1  entity  caps allow *\r\n2020-03-19T23:50:19.577+0000 7f12f2f7a700 20 is_capable service=mon command= read addr v2:172.21.15.98:3300/0 on cap allow *\r\n2020-03-19T23:50:19.577+0000 7f12f2f7a700 20  allow so far , doing grant allow *\r\n2020-03-19T23:50:19.577+0000 7f12f2f7a700 20  allow all\r\n2020-03-19T23:50:19.577+0000 7f12f2f7a700 20 is_capable service=mon command= exec addr v2:172.21.15.98:3300/0 on cap allow *\r\n2020-03-19T23:50:19.577+0000 7f12f2f7a700 20  allow so far , doing grant allow *\r\n2020-03-19T23:50:19.577+0000 7f12f2f7a700 20  allow all\r\n2020-03-19T23:50:19.577+0000 7f12f2f7a700 10 mon.b@0(leader).paxos(paxos recovering c 252..925) handle_last paxos(last lc 944 fc 252 pn 3701 opn 0) v4\r\n2020-03-19T23:50:19.577+0000 7f12f2f7a700 10 mon.b@0(leader).paxos(paxos recovering c 252..944) store_state [926..944]\r\n2020-03-19T23:50:19.577+0000 7f12f2f7a700 10 mon.b@0(leader).paxos(paxos recovering c 252..944)  forgetting obsolete uncommitted value 926 pn 3600\r\n2020-03-19T23:50:19.577+0000 7f12f6f82700  1 --2- [v2:172.21.15.29:3300/0,v1:172.21.15.29:6789/0] >> [v2:172.21.15.98:3301/0,v1:172.21.15.98:6790/0] conn(0x55921f173800 0x55921f1a1180 secure :-1 s=THROTTLE_DONE pgs=22 cs=0 l=0 rx=0x5592235840c0 tx=0x5592218c0cb0).handle_r\r\nead_frame_epilogue_main read frame epilogue bytes=32\r\n2020-03-19T23:50:19.577+0000 7f12f6f82700  1 --2- [v2:172.21.15.29:3300/0,v1:172.21.15.29:6789/0] >> [v2:172.21.15.98:3301/0,v1:172.21.15.98:6790/0] conn(0x55921f173800 0x55921f1a1180 secure :-1 s=THROTTLE_DONE pgs=22 cs=0 l=0 rx=0x5592235840c0 tx=0x5592218c0cb0).handle_r\r\nead_frame_epilogue_main read frame epilogue bytes=32\r\n2020-03-19T23:50:19.577+0000 7f12f1f78700  1 --2- [v2:172.21.15.29:3300/0,v1:172.21.15.29:6789/0] >>  conn(0x55921f172800 0x55921ffd1600 unknown :-1 s=NONE pgs=0 cs=0 l=0 rx=0 tx=0).accept\r\n2020-03-19T23:50:19.577+0000 7f12f1f78700  1 --2- [v2:172.21.15.29:3300/0,v1:172.21.15.29:6789/0] >>  conn(0x55921f172800 0x55921ffd1600 unknown :-1 s=BANNER_ACCEPTING pgs=0 cs=0 l=0 rx=0 tx=0)._handle_peer_banner_payload supported=0 required=0\r\n2020-03-19T23:50:19.577+0000 7f12f1f78700  1 --1- [v2:172.21.15.29:3300/0,v1:172.21.15.29:6789/0] >>  conn(0x559220bcc800 0x55921ff77000 :6789 s=ACCEPTING pgs=0 cs=0 l=0).send_server_banner sd=18 legacy v1:172.21.15.29:6789/0 socket_addr v1:172.21.15.29:6789/0 target_addr\r\n v1:172.21.15.29:58186/0\r\n2020-03-19T23:50:19.577+0000 7f12f1f78700 10 mon.b@0(leader) e1 handle_auth_request con 0x559220bcc800 (start) method 0 payload 0\r\n2020-03-19T23:50:19.577+0000 7f12f1f78700 10 In get_auth_session_handler for protocol 0\r\n2020-03-19T23:50:19.577+0000 7f12f1f78700 10 mon.b@0(leader) e1 handle_auth_request con 0x55921f172800 (start) method 2 payload 20\r\n2020-03-19T23:50:19.577+0000 7f12f1f78700 10 mon.b@0(leader).auth v28 _assign_global_id 115719 (max 194096)\r\n2020-03-19T23:50:19.577+0000 7f12f1f78700 10 mon.b@0(leader) e1 handle_auth_request  assigned global_id 115719\r\n2020-03-19T23:50:19.577+0000 7f12f1f78700 10 cephx server client.foo: start_session server_challenge 3de21c7717ee23d2\r\n2020-03-19T23:50:19.577+0000 7f12f1f78700 10 mon.b@0(leader) e1 handle_auth_request con 0x55921f172800 (more) method 2 payload 36\r\n2020-03-19T23:50:19.577+0000 7f12f1f78700 10 cephx server client.foo: handle_request get_auth_session_key for client.foo\r\n2020-03-19T23:50:19.577+0000 7f12f1f78700 20 cephx server client.foo:  checking key: req.key=ed327df32b51ef24 expected_key=ed327df32b51ef24\r\n2020-03-19T23:50:19.577+0000 7f12f1f78700 10 cephx server client.foo: handle_request auth ticket global_id 115719\r\n2020-03-19T23:50:19.577+0000 7f12f1f78700 10 cephx: build_service_ticket_reply encoding 1 tickets with secret AQAGBHRepTHpGRAAoGu4GvVP7g2a9NAHROUp4g==\r\n2020-03-19T23:50:19.577+0000 7f12f1f78700 10 cephx: build_service_ticket service auth secret_id 2 ticket_info.ticket.name=client.foo ticket.global_id 115719\r\n2020-03-19T23:50:19.577+0000 7f12f1f78700 10 cephx keyserverdata: get_caps: name=client.foo\r\n2020-03-19T23:50:19.577+0000 7f12f1f78700 10 cephx keyserverdata: get_secret: num of caps=1\r\n2020-03-19T23:50:19.581+0000 7f12f1f78700 10 cephx server client.foo:  adding key for service mon\r\n2020-03-19T23:50:19.581+0000 7f12f1f78700 10 cephx server client.foo:  adding key for service osd\r\n2020-03-19T23:50:19.581+0000 7f12f1f78700 10 cephx keyserverdata: get_caps: name=client.foo\r\n2020-03-19T23:50:19.581+0000 7f12f1f78700 10 cephx keyserverdata: get_secret: num of caps=1\r\n2020-03-19T23:50:19.581+0000 7f12f1f78700 10 cephx server client.foo:  adding key for service mgr\r\n2020-03-19T23:50:19.581+0000 7f12f1f78700 10 cephx keyserverdata: get_caps: name=client.foo\r\n2020-03-19T23:50:19.581+0000 7f12f1f78700 10 cephx keyserverdata: get_secret: num of caps=1\r\n2020-03-19T23:50:19.581+0000 7f12f1f78700 10 cephx server client.foo:  adding key for service auth\r\n2020-03-19T23:50:19.581+0000 7f12f1f78700 10 cephx keyserverdata: get_caps: name=client.foo\r\n2020-03-19T23:50:19.581+0000 7f12f1f78700 10 cephx keyserverdata: get_secret: num of caps=1\r\n...\r\n2020-03-19T23:50:19.581+0000 7f12f2f7a700 10 mon.b@0(leader).paxosservice(auth 11..31) refresh\r\n2020-03-19T23:50:19.581+0000 7f12f2f7a700 10 mon.b@0(leader).auth v31 update_from_paxos\r\n2020-03-19T23:50:19.581+0000 7f12f2f7a700 10 mon.b@0(leader).auth v31 update_from_paxos version 31 keys ver 28 latest 21\r\n2020-03-19T23:50:19.581+0000 7f12f2f7a700 10 mon.b@0(leader).auth v31 update_from_paxos key server version 28\r\n2020-03-19T23:50:19.581+0000 7f12f2f7a700 20 mon.b@0(leader).auth v31 update_from_paxos walking through version 29 len 19\r\n2020-03-19T23:50:19.581+0000 7f12f2f7a700 20 mon.b@0(leader).auth v31 update_from_paxos walking through version 30 len 801\r\n2020-03-19T23:50:19.581+0000 7f12f2f7a700 20 mon.b@0(leader).auth v31 update_from_paxos walking through version 31 len 60\r\n2020-03-19T23:50:19.581+0000 7f12f2f7a700 10 mon.b@0(leader).auth v31 update_from_paxos max_global_id=204096 format_version 3\r\n...\r\n2020-03-19T23:50:19.909+0000 7f12f2f7a700  1 -- [v2:172.21.15.29:3300/0,v1:172.21.15.29:6789/0] <== client.? 172.21.15.29:0/2456649890 7 ==== mon_command({\"prefix\": \"quorum_status\"} v 0) v1 ==== 69+0+0 (secure 0 0 0) 0x55921f130a00 con 0x55921f172800\r\n2020-03-19T23:50:19.909+0000 7f12f2f7a700 20 mon.b@0(leader) e1  entity client.foo caps allow command \"auth ls\", allow command quorum_status\r\n2020-03-19T23:50:19.909+0000 7f12f2f7a700  0 mon.b@0(leader) e1 handle_command mon_command({\"prefix\": \"quorum_status\"} v 0) v1\r\n2020-03-19T23:50:19.909+0000 7f12f2f7a700 20 is_capable service=mon command=quorum_status read addr 172.21.15.29:0/2456649890 on cap allow command \"auth ls\", allow command quorum_status\r\n2020-03-19T23:50:19.909+0000 7f12f2f7a700 20  allow so far , doing grant allow command quorum_status\r\n2020-03-19T23:50:19.909+0000 7f12f2f7a700  0 log_channel(audit) log [DBG] : from='client.? 172.21.15.29:0/2456649890' entity='client.foo' cmd=[{\"prefix\": \"quorum_status\"}]: dispatch\r\n2020-03-19T23:50:19.913+0000 7f12f2f7a700  2 mon.b@0(leader) e1 send_reply 0x559226cbe580 0x559227212340 mon_command_ack([{\"prefix\": \"quorum_status\"}]=0  v0) v1\r\n</pre>\r\n\r\nin short.\r\n\r\n# mon.b was paused upon SIGSTOP\r\n# new quorum formed without mon.b\r\n# mon.b was unpaused upon SIGCONT\r\n# mon.b was elected leader\r\n# client.foo sent \"quorum_status\" to mon.b and expected EACCES. the caps of the established session was set using the stale \"key_server\".\r\n# mon.b was sync'ed with other monitors in the quorum\r\n# mon.b replied client.foo with retcode 0.\r\n\r\n",
+     "property": "attr"
+    }
+   ],
+   "id": 161378,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2020-03-20T07:34:40Z",
+   "user": {
+    "id": 2317,
+    "name": "Kefu Chai"
+   }
+  },
+  {
+   "created_on": "2020-03-20T08:54:45Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "13",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "21",
+     "new_value": "34075",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 161381,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2020-03-20T08:54:45Z",
+   "user": {
+    "id": 2317,
+    "name": "Kefu Chai"
+   }
+  },
+  {
+   "created_on": "2020-03-20T08:54:57Z",
+   "details": [
+    {
+     "name": "2",
+     "new_value": "minic, nautilus, octopus",
+     "old_value": "minic, nautilus",
+     "property": "cf"
+    }
+   ],
+   "id": 161382,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2020-03-20T08:54:57Z",
+   "user": {
+    "id": 2317,
+    "name": "Kefu Chai"
+   }
+  },
+  {
+   "created_on": "2020-03-25T21:26:01Z",
+   "details": [
+    {
+     "name": "2",
+     "new_value": "mimic, nautilus, octopus",
+     "old_value": "minic, nautilus, octopus",
+     "property": "cf"
+    }
+   ],
+   "id": 161636,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2020-03-25T21:26:01Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  },
+  {
+   "created_on": "2020-03-30T11:20:15Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "1",
+     "old_value": "13",
+     "property": "attr"
+    },
+    {
+     "name": "assigned_to_id",
+     "new_value": null,
+     "old_value": "2317",
+     "property": "attr"
+    },
+    {
+     "name": "21",
+     "new_value": "",
+     "old_value": "34075",
+     "property": "cf"
+    }
+   ],
+   "id": 161965,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2020-03-30T11:20:15Z",
+   "user": {
+    "id": 2317,
+    "name": "Kefu Chai"
+   }
+  },
+  {
+   "created_on": "2024-08-12T09:38:10Z",
+   "details": [
+    {
+     "name": "2",
+     "new_value": "nautilus, octopus",
+     "old_value": "mimic, nautilus, octopus",
+     "property": "cf"
+    }
+   ],
+   "id": 272893,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-08-12T09:38:10Z",
+   "user": {
+    "id": 4673,
+    "name": "Konstantin Shalygin"
+   }
+  },
+  {
+   "created_on": "2024-08-12T14:35:15Z",
+   "details": [
+    {
+     "name": "2",
+     "new_value": "nautilus",
+     "old_value": "nautilus, octopus",
+     "property": "cf"
+    }
+   ],
+   "id": 273238,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-08-12T14:35:15Z",
+   "user": {
+    "id": 4673,
+    "name": "Konstantin Shalygin"
+   }
+  },
+  {
+   "created_on": "2024-08-12T14:58:11Z",
+   "details": [
+    {
+     "name": "2",
+     "new_value": "",
+     "old_value": "nautilus",
+     "property": "cf"
+    }
+   ],
+   "id": 273343,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-08-12T14:58:11Z",
+   "user": {
+    "id": 4673,
+    "name": "Konstantin Shalygin"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "mon/caps.sh fails with \"Expected return 13, got 0\"",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2024-08-12T14:58:11Z"
+}

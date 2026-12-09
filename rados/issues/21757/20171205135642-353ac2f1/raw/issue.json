@@ -1,0 +1,142 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 6303,
+  "name": "Xiaojun Liao"
+ },
+ "category": {
+  "id": 119,
+  "name": "Tiering"
+ },
+ "closed_on": null,
+ "created_on": "2017-10-11T07:50:50Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Community (user)"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": null
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "[enviroment]\r\n1, ceph version:Jewel 10.2.6 or firefly 0.80.7\r\n2, kernel: 3.10.0-229.14.1.el7.x86_64\r\n\r\n[procedure to produce problem]\r\n1, create a base pool and overlay a cache pool with write-back mode;\r\n   $ ceph osd pool create basepool 128\r\n   $ ceph osd pool create cachepool 128\r\n   $ ceph osd pool set cachepool size 1\r\n   $ ceph osd pool set cachepool crush_ruleset 1\r\n   $ ceph osd tier add basepool  cachepool\r\n   $ ceph osd tier cache-mode cachepool  writeback\r\n   $ ceph osd tier set-overlay basepool cachepool\r\n   $ ceph osd pool set cachepool hit_set_type bloom\r\n   $ ceph osd pool set cachepool hit_set_count 1\r\n   $ ceph osd pool set cachepool hit_set_period 1800\r\n   $ ceph osd pool set cachepool target_max_bytes 6388535296\r\n   $ ceph osd pool set cachepool target_max_objects 6388535296\r\n   $ ceph osd pool set cachepool cache_target_dirty_ratio 0.4\r\n   $ ceph osd pool set cachepool cache_target_full_ratio 0.8\r\n2, create a 10GB rbd in basepool;\r\n   $ rbd -p basepool create -s 10240 test_10g --image-format 2\r\n3, write the rbd fully firstly;\r\n4, make five disk partition on the rbd;\r\n5, create snapshot \"snap1\" for the rbd;\r\n6, write the five partition furiously by 4K-randomly mode, script like this:\r\n<pre>\r\nfio -filename=/dev/vdb1 -direct=1  -iodepth 1 -thread -rw=randwrite -ioengine=libaio -bs=4k -numjobs=10 -runtime=1000 -group_reporting -name=mytest1 &\r\nfio -filename=/dev/vdb2 -direct=1  -iodepth 1 -thread -rw=randwrite -ioengine=libaio -bs=4k -numjobs=10 -runtime=1000 -group_reporting -name=mytest2 &\r\nfio -filename=/dev/vdb3 -direct=1  -iodepth 1 -thread -rw=randwrite -ioengine=libaio -bs=4k -numjobs=10 -runtime=1000 -group_reporting -name=mytest3 &\r\nfio -filename=/dev/vdb4 -direct=1  -iodepth 1 -thread -rw=randwrite -ioengine=libaio -bs=4k -numjobs=10 -runtime=1000 -group_reporting -name=mytest4 &\r\nfio -filename=/dev/vdb5 -direct=1  -iodepth 1 -thread -rw=randwrite -ioengine=libaio -bs=4k -numjobs=10 -runtime=1000 -group_reporting -name=mytest \r\n</pre> \r\n7, the cachepool may be full because of large rbd objects clones, cachepool osd filesytem usage reached to 96%, if not, make a second snapshot and keep writing;\r\n8, change the cluster to a near full state:\r\n<pre>\r\n$ ceph pg set_full_ratio 0.98\r\n$ ceph daemon osd.X config set osd_failsafe_full_ratio 0.98\r\n</pre>\r\n  then cachepool start to do only a little evict, cachepool osd filesystem usage come to 95%. \r\n   \r\nBecase of large objects clones when furiously writing a snapshotted RBD, cluster may come to a full state, after improving full_ratio, cachepool should evict objects automatically and \r\nthe usage should reduce to a near cache_target_full_ratio level,but it only do a little evict.\r\n\r\nI found that cachepool osd pg bytes do not contain objects clones size, it just only equal to the sum  of head objects. The tier agent will not make a evict effort.\r\n<pre>\r\n[root@obs1 ceph-1]# ceph osd map cachepool rbd_data.30ee74b0dc51.000000000000027e\r\nosdmap e1249 pool 'cachepool' (39) object 'rbd_data.30ee74b0dc51.000000000000027e' -> pg 39.7cd073ff (39.7f) -> up ([1], p1) acting ([1], p1)\r\n[root@obs1 ceph-1]# ceph pg dump |grep -e 39.7f\r\ndumped all in format plain\r\n39.7f\t17\t0\t0\t0\t33599579\t38\t38\tactive+clean\t2017-10-10 17:27:55.056515\t1249'38\t1249:83\t[1]\t1\t[1]\t1\t0'0\t2017-10-10 16:08:07.786197\t0'0\t2017-10-10 16:08:07.786197\r\n[root@obs1 ceph-1]# cd current/39.7f_head/\r\n[root@obs1 39.7f_head]# ls -l\r\ntotal 65576\r\n-rw-r--r-- 1 root root      91 10\u6708 11 11:12 hit\\uset\\u39.7f\\uarchive\\u2017-10-10 17:30:55.579224\\u2017-10-11 11:12:45.547154__head_0000007F_.ceph-internal_27\r\n-rw-r--r-- 1 root root 4194304 10\u6708 10 17:36 rbd\\udata.30ee74b0dc51.00000000000000af__12_189FAAFF__27\r\n-rw-r--r-- 1 root root 4194304 10\u6708 10 17:36 rbd\\udata.30ee74b0dc51.00000000000000af__head_189FAAFF__27\r\n-rw-r--r-- 1 root root 4194304 10\u6708 10 17:32 rbd\\udata.30ee74b0dc51.000000000000024b__12_C36BB5FF__27\r\n-rw-r--r-- 1 root root 4194304 10\u6708 10 17:32 rbd\\udata.30ee74b0dc51.000000000000024b__head_C36BB5FF__27\r\n-rw-r--r-- 1 root root 4194304 10\u6708 10 17:32 rbd\\udata.30ee74b0dc51.000000000000027e__12_7CD073FF__27\r\n-rw-r--r-- 1 root root 4194304 10\u6708 10 17:32 rbd\\udata.30ee74b0dc51.000000000000027e__head_7CD073FF__27\r\n-rw-r--r-- 1 root root 4194304 10\u6708 10 17:31 rbd\\udata.30ee74b0dc51.0000000000000310__12_44278CFF__27\r\n-rw-r--r-- 1 root root 4194304 10\u6708 10 17:31 rbd\\udata.30ee74b0dc51.0000000000000310__head_44278CFF__27\r\n-rw-r--r-- 1 root root 4194304 10\u6708 10 17:31 rbd\\udata.30ee74b0dc51.0000000000000380__12_AE7AC2FF__27\r\n-rw-r--r-- 1 root root 4194304 10\u6708 10 17:31 rbd\\udata.30ee74b0dc51.0000000000000380__head_AE7AC2FF__27\r\n-rw-r--r-- 1 root root 4194304 10\u6708 10 17:31 rbd\\udata.30ee74b0dc51.00000000000003bd__12_95C723FF__27\r\n-rw-r--r-- 1 root root 4194304 10\u6708 10 17:31 rbd\\udata.30ee74b0dc51.00000000000003bd__head_95C723FF__27\r\n-rw-r--r-- 1 root root 4194304 10\u6708 10 17:31 rbd\\udata.30ee74b0dc51.000000000000055d__12_3157327F__27\r\n-rw-r--r-- 1 root root 4194304 10\u6708 10 17:31 rbd\\udata.30ee74b0dc51.000000000000055d__head_3157327F__27\r\n-rw-r--r-- 1 root root 4194304 10\u6708 10 17:36 rbd\\udata.30ee74b0dc51.00000000000005f2__12_C3B0DCFF__27\r\n-rw-r--r-- 1 root root 4194304 10\u6708 10 17:36 rbd\\udata.30ee74b0dc51.00000000000005f2__head_C3B0DCFF__27\r\n[root@obs1 39.7f_head]# ls -l |grep head\r\n-rw-r--r-- 1 root root      91 10\u6708 11 11:12 hit\\uset\\u39.7f\\uarchive\\u2017-10-10 17:30:55.579224\\u2017-10-11 11:12:45.547154__head_0000007F_.ceph-internal_27\r\n-rw-r--r-- 1 root root 4194304 10\u6708 10 17:36 rbd\\udata.30ee74b0dc51.00000000000000af__head_189FAAFF__27\r\n-rw-r--r-- 1 root root 4194304 10\u6708 10 17:32 rbd\\udata.30ee74b0dc51.000000000000024b__head_C36BB5FF__27\r\n-rw-r--r-- 1 root root 4194304 10\u6708 10 17:32 rbd\\udata.30ee74b0dc51.000000000000027e__head_7CD073FF__27\r\n-rw-r--r-- 1 root root 4194304 10\u6708 10 17:31 rbd\\udata.30ee74b0dc51.0000000000000310__head_44278CFF__27\r\n-rw-r--r-- 1 root root 4194304 10\u6708 10 17:31 rbd\\udata.30ee74b0dc51.0000000000000380__head_AE7AC2FF__27\r\n-rw-r--r-- 1 root root 4194304 10\u6708 10 17:31 rbd\\udata.30ee74b0dc51.00000000000003bd__head_95C723FF__27\r\n-rw-r--r-- 1 root root 4194304 10\u6708 10 17:31 rbd\\udata.30ee74b0dc51.000000000000055d__head_3157327F__27\r\n-rw-r--r-- 1 root root 4194304 10\u6708 10 17:36 rbd\\udata.30ee74b0dc51.00000000000005f2__head_C3B0DCFF__27\r\n[root@obs1 39.7f_head]# ls -l |grep -v head\r\ntotal 65576\r\n-rw-r--r-- 1 root root 4194304 10\u6708 10 17:36 rbd\\udata.30ee74b0dc51.00000000000000af__12_189FAAFF__27\r\n-rw-r--r-- 1 root root 4194304 10\u6708 10 17:32 rbd\\udata.30ee74b0dc51.000000000000024b__12_C36BB5FF__27\r\n-rw-r--r-- 1 root root 4194304 10\u6708 10 17:32 rbd\\udata.30ee74b0dc51.000000000000027e__12_7CD073FF__27\r\n-rw-r--r-- 1 root root 4194304 10\u6708 10 17:31 rbd\\udata.30ee74b0dc51.0000000000000310__12_44278CFF__27\r\n-rw-r--r-- 1 root root 4194304 10\u6708 10 17:31 rbd\\udata.30ee74b0dc51.0000000000000380__12_AE7AC2FF__27\r\n-rw-r--r-- 1 root root 4194304 10\u6708 10 17:31 rbd\\udata.30ee74b0dc51.00000000000003bd__12_95C723FF__27\r\n-rw-r--r-- 1 root root 4194304 10\u6708 10 17:31 rbd\\udata.30ee74b0dc51.000000000000055d__12_3157327F__27\r\n-rw-r--r-- 1 root root 4194304 10\u6708 10 17:36 rbd\\udata.30ee74b0dc51.00000000000005f2__12_C3B0DCFF__27\r\n</pre>\r\n\r\nBut when i create a 4MB RBD in basepool, write fully, make a snapshot then write it again, i found  pg bytes is the sum of head and clone.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 21757,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2017-12-05T13:56:42Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "category_id",
+     "new_value": "119",
+     "old_value": "2",
+     "property": "attr"
+    }
+   ],
+   "id": 103255,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2017-12-05T13:56:42Z",
+   "user": {
+    "id": 2027,
+    "name": "Jason Dillaman"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": "2017-10-11",
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "snapshotted RBD objects can't be automatically evicted from a cache tier when cluster in near full state",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2017-12-05T13:56:42Z"
+}

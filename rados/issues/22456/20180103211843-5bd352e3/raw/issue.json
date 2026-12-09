@@ -1,0 +1,134 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 3524,
+  "name": "\u041c\u0430\u0440\u043a \u041a\u043e\u0440\u0435\u043d\u0431\u0435\u0440\u0433"
+ },
+ "category": {
+  "id": 118,
+  "name": "Snapshots"
+ },
+ "closed_on": null,
+ "created_on": "2017-12-15T14:47:02Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "546",
+    "549",
+    "541"
+   ]
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": null
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": " #21305 :\r\n\r\n> Rolling back images is painfully slow. Yes, I know, \"rbd clone\", but this creates another image and automatic-snapshotting-backuppers get failed. Why not to bring image to the state of specified snapshot ?\r\n\r\n> Only possible if you are rolling back to the most recent snapshot. If you are rolling back to an older snapshot, you would need to copy the older data to the HEAD revision instead of just deleting the HEAD revision to expose the most recent snapshot.\r\n\r\n> Yes, ability to do FAST rollback to latest snapshot will be huge improvement, IMHO.\r\n\r\n> I quickly hacked this up and it turns out the OSDs don't actually allow you to do this. The low-level, internal transactions within the OSD will still clone the HEAD object and then \"delete\" it, which results in a zeroed object at HEAD. There is nothing RBD can do -- you can perhaps open a new ticket against RADOS to optimize snap rollback directly.\r\n\r\nSo, I have done that.\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "fixed_version": {
+  "id": 549,
+  "name": "v12.2.3"
+ },
+ "id": 22456,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2018-01-03T21:18:43Z",
+   "details": [
+    {
+     "name": "tracker_id",
+     "new_value": "2",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "subject",
+     "new_value": "efficient snapshot rollback",
+     "old_value": "Discard changed data since snapshot in \"rbd rollback\" command.",
+     "property": "attr"
+    }
+   ],
+   "id": 104208,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2018-01-03T21:18:43Z",
+   "user": {
+    "id": 58,
+    "name": "Josh Durgin"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": "2017-12-15",
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "efficient snapshot rollback",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 2,
+  "name": "Feature"
+ },
+ "updated_on": "2018-01-03T21:18:43Z"
+}

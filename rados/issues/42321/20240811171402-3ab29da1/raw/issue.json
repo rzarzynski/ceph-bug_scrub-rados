@@ -1,0 +1,258 @@
+{
+ "assigned_to": {
+  "id": 10236,
+  "name": "Rixin Luo"
+ },
+ "attachments": [
+  {
+   "author": {
+    "id": 10236,
+    "name": "Rixin Luo"
+   },
+   "content_type": "image/png",
+   "content_url": "https://tracker.ceph.com/attachments/download/4497/ceph_osd_tree.png",
+   "created_on": "2019-10-15T08:21:40Z",
+   "description": "",
+   "filename": "ceph_osd_tree.png",
+   "filesize": 18468,
+   "id": 4497,
+   "thumbnail_url": "https://tracker.ceph.com/attachments/thumbnail/4497"
+  },
+  {
+   "author": {
+    "id": 10236,
+    "name": "Rixin Luo"
+   },
+   "content_type": "image/png",
+   "content_url": "https://tracker.ceph.com/attachments/download/4498/pg_balance_use_upmap_by_primary_osd.png",
+   "created_on": "2019-10-15T08:25:17Z",
+   "description": "",
+   "filename": "pg_balance_use_upmap_by_primary_osd.png",
+   "filesize": 28701,
+   "id": 4498,
+   "thumbnail_url": "https://tracker.ceph.com/attachments/thumbnail/4498"
+  },
+  {
+   "author": {
+    "id": 10236,
+    "name": "Rixin Luo"
+   },
+   "content_type": "image/png",
+   "content_url": "https://tracker.ceph.com/attachments/download/4499/pg_balance_use_upmap.png",
+   "created_on": "2019-10-15T08:25:46Z",
+   "description": "",
+   "filename": "pg_balance_use_upmap.png",
+   "filesize": 29256,
+   "id": 4499,
+   "thumbnail_url": "https://tracker.ceph.com/attachments/thumbnail/4499"
+  },
+  {
+   "author": {
+    "id": 14255,
+    "name": "linhuai deng"
+   },
+   "content_type": "image/png",
+   "content_url": "https://tracker.ceph.com/attachments/download/6469/ceph_osd_df.png",
+   "created_on": "2023-04-28T10:07:34Z",
+   "description": "",
+   "filename": "ceph_osd_df.png",
+   "filesize": 50563,
+   "id": 6469,
+   "thumbnail_url": "https://tracker.ceph.com/attachments/thumbnail/6469"
+  }
+ ],
+ "author": {
+  "id": 10236,
+  "name": "Rixin Luo"
+ },
+ "closed_on": null,
+ "created_on": "2019-10-15T08:54:44Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": "30929"
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "There already have upmap optimizer since Luminous version. The upmap optimizer is help for balancing PGs across OSDs, it can get a \u201cperfect\u201d distribution, each OSD have equal number of PGs. But it is not balanced in primary PGs.\r\nThe upmap-by-primary-osd optimizer balance primary PG and replica PG in turn. The implementation of upmap-by-primary-osd refers to upmap. It\u2019s behavior is just like upmap does to get a balanced distribution both primary PGs and total PGs. The optimizer balance PGs distribution in the same failure domain. As PG\u2019s primary osd handles the read/write operations, the unbalanced OSDs result in unbalanced load. The OSD have more primary PGs will be the performance bottleneck especially for reading operation.We use fio to do 4M read test in rbd pools, it have about 20%-30% bandwidth improvement vs upmap.\r\nWe have a ceph cluster which contain 3 host,4 osds per host.We create a pool with 1024 pgs to do pg balance.\r\nceph osd tree looks like:\r\n!ceph_osd_tree.png!\r\n\r\nThe upmap optimizer to balance pg,result is blow:\r\n!pg_balance_use_upmap.png!\r\n\r\nThe upmap-by-primary-osd optimizer to balance pg,result is blow pic,pg primary osds is not balanced between hosts, host1 has less primary pg and so osd0,osd1,osd2,osd3 has less primary pg nums.\r\n!pg_balance_use_upmap_by_primary_osd.png!\r\n\r\nThe usage is just like upmap:\r\nosdmaptool osdmap.file --upmap-by-primary-osd out.txt [--upmap-pool <pool>] [--upmap-max <max-count>] [--upmap-deviation <max-deviation>]\r\n\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 42321,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2019-10-21T21:04:04Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "category_id",
+     "new_value": null,
+     "old_value": "38",
+     "property": "attr"
+    },
+    {
+     "name": "status_id",
+     "new_value": "13",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 149143,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2019-10-21T21:04:04Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  },
+  {
+   "created_on": "2023-04-28T10:08:44Z",
+   "details": [
+    {
+     "name": "6469",
+     "new_value": "ceph_osd_df.png",
+     "old_value": null,
+     "property": "attachment"
+    }
+   ],
+   "id": 235735,
+   "notes": "!ceph_osd_df.png!\r\nHi,rosinL. I have used the function of \"balance pg layout by primary osds\" submitted by you. In a three-node cluster, osd nodes under different servers can be well balanced, but there may be big differences between different hosts.",
+   "private_notes": false,
+   "updated_on": "2023-04-28T10:08:44Z",
+   "user": {
+    "id": 14255,
+    "name": "linhuai deng"
+   }
+  },
+  {
+   "created_on": "2024-08-11T17:03:42Z",
+   "details": [
+    {
+     "name": "2",
+     "new_value": "mimic,nautilus",
+     "old_value": "luminous,mimic,nautilus",
+     "property": "cf"
+    }
+   ],
+   "id": 272677,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-08-11T17:03:42Z",
+   "user": {
+    "id": 4673,
+    "name": "Konstantin Shalygin"
+   }
+  },
+  {
+   "created_on": "2024-08-11T17:14:02Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": "10236",
+     "old_value": null,
+     "property": "attr"
+    },
+    {
+     "name": "fixed_version_id",
+     "new_value": null,
+     "old_value": "579",
+     "property": "attr"
+    },
+    {
+     "name": "2",
+     "new_value": "",
+     "old_value": "mimic,nautilus",
+     "property": "cf"
+    }
+   ],
+   "id": 272715,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-08-11T17:14:02Z",
+   "user": {
+    "id": 4673,
+    "name": "Konstantin Shalygin"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 13,
+  "is_closed": false,
+  "name": "Fix Under Review"
+ },
+ "subject": "Add a new mode to balance pg layout by primary osds",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 2,
+  "name": "Feature"
+ },
+ "updated_on": "2024-08-11T17:14:02Z"
+}

@@ -1,0 +1,148 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 7739,
+  "name": "Pawel Kaminski"
+ },
+ "closed_on": null,
+ "created_on": "2018-05-10T12:29:38Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "2 - major"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": "2018-05-10"
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "532"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": [
+    "rados"
+   ]
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": null
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "I use spdk_tgt from spdk project:\r\n1. rbd create foo --size 1000\r\n2. python /home/sample/build_pool/agent/repo/test/json_config/../..//scripts/rpc.py -s /var/tmp/spdk.sock construct_rbd_bdev rbd foo 4096\r\nThen, when I call:\r\n3. python /home/sample/build_pool/agent/repo/test/json_config/../..//scripts/rpc.py -s /var/tmp/spdk.sock get_bdevs\r\nI got following error:\r\n==76020==ERROR: AddressSanitizer: new-delete-type-mismatch on 0x611000008740 in thread T0 (reactor_0):\r\n  object passed to delete has wrong type:\r\n  size of the allocated type:   247 bytes;\r\n  size of the deallocated type: 168 bytes.\r\n    #0 0x7fd27255c6d8 in operator delete(void*, unsigned long) (/lib64/libasan.so.4+0xe16d8)\r\n    #1 0x7fd2688f379d  (/lib64/librados.so.2+0x43379d)\r\n    #2 0x7fd2688f38b8  (/lib64/librados.so.2+0x4338b8)\r\n    #3 0x7fd268654fb4  (/lib64/librados.so.2+0x194fb4)\r\n    #4 0x7fd268655232  (/lib64/librados.so.2+0x195232)\r\n    #5 0x7fd268554de1  (/lib64/librados.so.2+0x94de1)\r\n    #6 0x7fd268554f48  (/lib64/librados.so.2+0x94f48)\r\n    #7 0x7fd2685207a8 in rados_shutdown (/lib64/librados.so.2+0x607a8)\r\n    #8 0x526ad8 in bdev_rbd_free_channel /home/sample/build_pool/agent/repo/lib/bdev/rbd/bdev_rbd.c:457\r\n    #9 0x527496 in bdev_rbd_destroy_cb /home/sample/build_pool/agent/repo/lib/bdev/rbd/bdev_rbd.c:528\r\n    #10 0x685037 in _spdk_put_io_channel /home/sample/build_pool/agent/repo/lib/util/io_channel.c:479\r\n    #11 0x66ca36 in _spdk_reactor_msg_passed /home/sample/build_pool/agent/repo/lib/event/reactor.c:216\r\n    #12 0x66c8c6 in _spdk_event_queue_run_batch /home/sample/build_pool/agent/repo/lib/event/reactor.c:203\r\n    #13 0x66f376 in _spdk_reactor_run /home/sample/build_pool/agent/repo/lib/event/reactor.c:465\r\n    #14 0x671431 in spdk_reactors_start /home/sample/build_pool/agent/repo/lib/event/reactor.c:643\r\n    #15 0x669b7f in spdk_app_start /home/sample/build_pool/agent/repo/lib/event/app.c:567\r\n    #16 0x407c15 in main /home/sample/build_pool/agent/repo/app/spdk_tgt/spdk_tgt.c:88\r\n    #17 0x7fd25c9d9889 in __libc_start_main (/lib64/libc.so.6+0x20889)\r\n    #18 0x407859 in _start (/home/sample/build_pool/agent/repo/app/spdk_tgt/spdk_tgt+0x407859)\r\n\r\n0x611000008740 is located 0 bytes inside of 247-byte region [0x611000008740,0x611000008837)\r\nallocated by thread T0 (reactor_0) here:\r\n    #0 0x7fd27255b158 in operator new(unsigned long) (/lib64/libasan.so.4+0xe0158)\r\n    #1 0x7fd2688f41ec  (/lib64/librados.so.2+0x4341ec)\r\n\r\nSUMMARY: AddressSanitizer: new-delete-type-mismatch (/lib64/libasan.so.4+0xe16d8) in operator delete(void*, unsigned long)\r\n==76020==HINT: if you don't care about these errors you may set ASAN_OPTIONS=new_delete_type_mismatch=0\r\n==76020==ABORTING",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 24078,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2018-05-14T14:40:25Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "subject",
+     "new_value": "spdk crash during librados shutdown",
+     "old_value": "Error in librados",
+     "property": "attr"
+    },
+    {
+     "name": "category_id",
+     "new_value": null,
+     "old_value": "4",
+     "property": "attr"
+    }
+   ],
+   "id": 113130,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2018-05-14T14:40:25Z",
+   "user": {
+    "id": 1235,
+    "name": "John Spray"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": "2018-05-10",
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "spdk crash during librados shutdown",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2018-05-14T14:40:25Z"
+}

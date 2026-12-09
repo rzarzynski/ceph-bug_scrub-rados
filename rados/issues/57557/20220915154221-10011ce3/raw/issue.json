@@ -1,0 +1,134 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 4748,
+  "name": "Dmitry Smirnov"
+ },
+ "category": {
+  "id": 220,
+  "name": "Stretch Clusters"
+ },
+ "closed_on": null,
+ "created_on": "2022-09-15T12:47:24Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "649"
+   ]
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "We have enabled a stretch-cluster configuration on a pre-production system with several already existing and used pools.\r\n\r\n# ceph mon dump\r\nepoch 64\r\nfsid 0cd77d50-793e-4579-bad5-461b799d7620\r\nlast_changed 2022-09-15T15:07:47.523551+0300\r\ncreated 2022-07-01T11:29:41.383919+0300\r\nmin_mon_release 16 (pacific)\r\nelection_strategy: 3\r\nstretch_mode_enabled 1\r\ntiebreaker_mon bkus-cnode3\r\ndisallowed_leaders bkus-cnode3\r\n0: [v2:10.67.32.1:3300/0,v1:10.67.32.1:6789/0] mon.bkus-cnode1; crush_location {datacenter=k35}\r\n1: [v2:10.67.32.2:3300/0,v1:10.67.32.2:6789/0] mon.bkus-cnode2; crush_location {datacenter=k25}\r\n2: [v2:10.67.32.3:3300/0,v1:10.67.32.3:6789/0] mon.bkus-cnode3; crush_location {datacenter=k15}\r\ndumped monmap epoch 64\r\n\r\n# ceph osd dump |grep stretch\r\nstretch_mode_enabled true\r\nstretch_bucket_count 2\r\ndegraded_stretch_mode 0\r\nrecovering_stretch_mode 0\r\nstretch_mode_bucket 8\r\n\r\nAfter a series of tests we realized this configuration is not suitable for our case. I can't find a way how to fully roll-back CEPH to its original state.\r\nI can roll-back MON epoch and get rid of stretch-cluster mode, but cannot revert OSDmap epoch due to large amount of changes made and OSD epoch versions expiration.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 57557,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2022-09-15T15:42:21Z",
+   "details": [
+    {
+     "name": "tracker_id",
+     "new_value": "2",
+     "old_value": "3",
+     "property": "attr"
+    },
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "category_id",
+     "new_value": "220",
+     "old_value": "3",
+     "property": "attr"
+    }
+   ],
+   "id": 225736,
+   "notes": "As discussed in https://bugzilla.redhat.com/show_bug.cgi?id=2094016, this hasn't been implemented yet.",
+   "private_notes": false,
+   "updated_on": "2022-09-15T15:42:21Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "Ability to roll-back the enabled stretch-cluster configuration",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 2,
+  "name": "Feature"
+ },
+ "updated_on": "2022-09-15T15:42:21Z"
+}

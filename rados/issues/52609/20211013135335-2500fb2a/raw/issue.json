@@ -1,0 +1,199 @@
+{
+ "assigned_to": {
+  "id": 10204,
+  "name": "Ronen Friedman"
+ },
+ "attachments": [],
+ "author": {
+  "id": 1316,
+  "name": "Michael Kidd"
+ },
+ "category": {
+  "id": 114,
+  "name": "Scrub/Repair"
+ },
+ "closed_on": null,
+ "created_on": "2021-09-14T17:53:33Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Support"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "pgmap"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": "43403"
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "Request to add new PG states to provide feedback to the admin when a PG scrub/repair is scheduled ( via command line, or a triggered deep-scrub after inconsistency identified in scrub ).  At this time, it's difficult (impossible without looking at debug logs) to tell when and which PG scrub/repair is scheduled which can lead to admin confusion if their issued command is being honored by the cluster.\r\n\r\nPossible new states:\r\n  deepscrub_wait\r\n  scrub_wait\r\n  repair_wait\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 52609,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2021-09-25T11:24:44Z",
+   "details": [],
+   "id": 203553,
+   "notes": "Is the following a good enough solution?\r\n\r\nNeha Ojha, Josh Durgin, Sam Just - what do you think?\r\n\r\nI have drafted a modification to the (post- PR#40984 merge) code:\r\nthe '.scrubber' section in the 'pg xx query' command changes\r\nto include scheduling data. Specifically:\r\n\r\n(https://github.com/ronen-fr/ceph/commit/354ae990b489eeb717fccfdfde56bd06a403721d )\r\n\r\nWhen the scrubber is not active:\r\n@  bin/ceph pg 2.4 query | jq '.scrubber'\r\n@ \r\n\r\n<pre>\r\n  {\r\n    \"active\": false,\r\n    \"must_scrub\": false,\r\n    \"must_deep_scrub\": false,\r\n    \"must_repair\": false,\r\n    \"need_auto\": false,\r\n    \"scrub_reg_stamp\": \"2021-09-26T03:24:51.429331+0000\",\r\n    \"schedule\": \"scrub scheduled @ 2021-09-26T03:24:51.429331+0000\"\r\n  }\r\n</pre>\r\n\r\nNote - no 'is-time-for-deep', as this flag is only ever set when scrubbing\r\nstarts.\r\n\r\nAfter a deep-scrub request (but before the 'scrub' command):\r\n\r\n<pre>\r\n{\r\n  \"active\": false,\r\n  \"must_scrub\": false,\r\n  \"must_deep_scrub\": false,\r\n  \"must_repair\": false,\r\n  \"need_auto\": false,\r\n  \"scrub_reg_stamp\": \"2021-09-26T12:41:21.856538+0000\",\r\n  \"schedule\": \"deep scrub scheduled @ 2021-09-26T12:41:21.856538+0000\"\r\n}\r\n</pre>\r\n\r\nWhen ripe for scrubbing (either because of one of the 'must' flags, or\r\nwhen reaching the scheduled time):\r\n\r\n<pre>\r\n{\r\n  \"active\": false,\r\n  \"must_scrub\": false,\r\n  \"must_deep_scrub\": false,\r\n  \"must_repair\": false,\r\n  \"need_auto\": false,\r\n  \"scrub_reg_stamp\": \"2021-09-19T19:51:47.491221+0000\",\r\n  \"schedule\": \"queued for scrub\"\r\n}\r\n</pre>\r\n\r\nor\r\n\r\n<pre>\r\n{\r\n  \"active\": false,\r\n  \"must_scrub\": false,\r\n  \"must_deep_scrub\": false,\r\n  \"must_repair\": false,\r\n  \"need_auto\": false,\r\n  \"scrub_reg_stamp\": \"2021-09-19T12:10:00.013855+0000\",\r\n  \"schedule\": \"queued for deep scrub\"\r\n}\r\n</pre>\r\n\r\nWhen deep-scrubbing:\r\n\r\n<pre>\r\n{\r\n  \"active\": true,\r\n  \"epoch_start\": \"9\",\r\n  \"start\": \"2:a0000000::::0\",\r\n  \"end\": \"2:a0000000::::0\",\r\n  \"m_max_end\": \"MIN\",\r\n  \"subset_last_update\": \"0'0\",\r\n  \"deep\": true,\r\n  \"req_scrub\": false,\r\n  \"auto_repair\": false,\r\n  \"check_repair\": false,\r\n  \"deep_scrub_on_error\": false,\r\n  \"priority\": 5,\r\n  \"shallow_errors\": 0,\r\n  \"deep_errors\": 0,\r\n  \"fixed\": 0,\r\n  \"waiting_on_whom\": []\r\n}\r\n</pre>\r\n\r\n\r\n",
+   "private_notes": false,
+   "updated_on": "2021-09-25T11:24:44Z",
+   "user": {
+    "id": 10204,
+    "name": "Ronen Friedman"
+   }
+  },
+  {
+   "created_on": "2021-09-29T07:11:18Z",
+   "details": [],
+   "id": 203670,
+   "notes": "That schedule element seems like a pretty reasonable human-readable summary.",
+   "private_notes": false,
+   "updated_on": "2021-09-29T07:11:18Z",
+   "user": {
+    "id": 57,
+    "name": "Samuel Just"
+   }
+  },
+  {
+   "created_on": "2021-09-29T18:48:15Z",
+   "details": [],
+   "id": 203719,
+   "notes": "While I agree the format is readable, it's a bit narrow in application.\r\n\r\nWould it be a significant undertaking to:\r\na: Add a new '_wait' or '_scheduled' state to the PG status so it's visible in `ceph -s`?\r\nb: Add a new column to `ceph pg dump` which could provided the scheduled state?\r\n\r\nEither of these will greatly increase the visibility for an admin.  As it stands, the admin would potentially need to 'query' every PG to get a summary for reporting / alerting purposes.\r\n\r\nThanks!\r\n",
+   "private_notes": false,
+   "updated_on": "2021-09-29T18:48:15Z",
+   "user": {
+    "id": 1316,
+    "name": "Michael Kidd"
+   }
+  },
+  {
+   "created_on": "2021-10-04T21:33:45Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "2",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "21",
+     "new_value": "43403",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 203875,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2021-10-04T21:33:45Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  },
+  {
+   "created_on": "2021-10-12T09:23:55Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "13",
+     "old_value": "2",
+     "property": "attr"
+    }
+   ],
+   "id": 204183,
+   "notes": "Please see the updated proposed change (https://github.com/ceph/ceph/pull/43403 - new comment from today).\r\nI hope it answers the request.\r\n\r\nThat PR is ready for review.\r\n",
+   "private_notes": false,
+   "updated_on": "2021-10-12T09:23:55Z",
+   "user": {
+    "id": 10204,
+    "name": "Ronen Friedman"
+   }
+  },
+  {
+   "created_on": "2021-10-13T13:53:35Z",
+   "details": [],
+   "id": 204260,
+   "notes": "Looks good to me!  Thanks Ronen",
+   "private_notes": false,
+   "updated_on": "2021-10-13T13:53:35Z",
+   "user": {
+    "id": 1316,
+    "name": "Michael Kidd"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 13,
+  "is_closed": false,
+  "name": "Fix Under Review"
+ },
+ "subject": "New PG states for pending scrubs / repairs",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 2,
+  "name": "Feature"
+ },
+ "updated_on": "2021-10-13T13:53:35Z"
+}

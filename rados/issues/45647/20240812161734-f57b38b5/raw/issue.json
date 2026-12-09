@@ -1,0 +1,391 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 2317,
+  "name": "Kefu Chai"
+ },
+ "closed_on": null,
+ "created_on": "2020-05-22T03:36:32Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "<pre>\r\nrados/singleton/{all/dump-stuck.yaml msgr-failures/many.yaml msgr/async.yaml objectstore/bluestore-bitmap.yaml rados.yaml supported-random-distro$/{rhel_8.yaml}}\r\n</pre>\r\n\r\nin teuthology.log\r\n<pre>\r\n2020-05-21T11:33:25.479 INFO:teuthology.orchestra.run.smithi158:> sudo adjust-ulimits ceph-coverage /home/ubuntu/cephtest/archive/coverage timeout 120 ceph --cluster ceph --log-early osd last-stat-seq osd.0\r\n2020-05-21T11:33:25.736 INFO:teuthology.orchestra.run.smithi158.stdout:30064771091\r\n2020-05-21T11:33:25.747 INFO:tasks.dump_stuck.ceph_manager:need seq 30064771093 got 30064771091 for osd.0\r\n2020-05-21T11:33:26.748 INFO:teuthology.orchestra.run.smithi158:> sudo adjust-ulimits ceph-coverage /home/ubuntu/cephtest/archive/coverage timeout 120 ceph --cluster ceph --log-early osd last-stat-seq osd.0\r\n2020-05-21T11:35:26.788 DEBUG:teuthology.orchestra.run:got remote process result: 124\r\n2020-05-21T11:35:26.789 ERROR:teuthology.run_tasks:Saw exception from tasks.\r\n</pre>\r\n\r\non monitor side:\r\n\r\n<pre>\r\n2020-05-21T11:33:25.732+0000 7feb1b348700 10 mon.a@0(leader).log v56  logging 2020-05-21T11:33:25.733449+0000 mon.a (mon.0) 93 : audit [DBG] from='client.? 172.21.15.158:0/2030381803' entity='client.admin' cmd=[{\"prefix\": \"osd last-stat-seq\", \"id\": 0}]: dispatch\r\n2020-05-21T11:33:25.732+0000 7feb1b348700 10 mon.a@0(leader).paxosservice(logm 1..56)  proposal_timer already set\r\n2020-05-21T11:33:25.733+0000 7feb1a346700  1 -- [v2:172.21.15.158:3300/0,v1:172.21.15.158:6789/0] >> 172.21.15.158:0/2030381803 conn(0x55ed36e1d000 msgr2=0x55ed36dffb00 secure :-1 s=STATE_CONNECTION_ESTABLISHED l=1).read_bulk peer close file descriptor 42\r\n2020-05-21T11:33:25.733+0000 7feb1a346700  1 -- [v2:172.21.15.158:3300/0,v1:172.21.15.158:6789/0] >> 172.21.15.158:0/2030381803 conn(0x55ed36e1d000 msgr2=0x55ed36dffb00 secure :-1 s=STATE_CONNECTION_ESTABLISHED l=1).read_until read failed\r\n2020-05-21T11:33:25.733+0000 7feb1a346700  1 --2- [v2:172.21.15.158:3300/0,v1:172.21.15.158:6789/0] >> 172.21.15.158:0/2030381803 conn(0x55ed36e1d000 0x55ed36dffb00 secure :-1 s=READY pgs=2 cs=0 l=1 rx=0x55ed36978b10 tx=0x55ed36c819f0).handle_read_frame_preamble_main read frame length and tag failed r=-1 ((1) Operation not permitted)\r\n2020-05-21T11:33:25.733+0000 7feb1a346700  1 --2- [v2:172.21.15.158:3300/0,v1:172.21.15.158:6789/0] >> 172.21.15.158:0/2030381803 conn(0x55ed36e1d000 0x55ed36dffb00 secure :-1 s=READY pgs=2 cs=0 l=1 rx=0x55ed36978b10 tx=0x55ed36c819f0).stop\r\n2020-05-21T11:33:25.733+0000 7feb1a346700  1 -- [v2:172.21.15.158:3300/0,v1:172.21.15.158:6789/0] reap_dead start\r\n</pre>\r\n\r\n/a/kchai-2020-05-21_10:34:02-rados-wip-kefu-testing-2020-05-21-1652-distro-basic-smithi/5076350",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 45647,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2020-05-22T16:24:05Z",
+   "details": [
+    {
+     "name": "priority_id",
+     "new_value": "5",
+     "old_value": "4",
+     "property": "attr"
+    }
+   ],
+   "id": 166492,
+   "notes": "/a/nojha-2020-05-21_19:33:40-rados-wip-32601-distro-basic-smithi/5076944/",
+   "private_notes": false,
+   "updated_on": "2020-05-22T16:24:05Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  },
+  {
+   "created_on": "2020-07-01T21:25:49Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "39039",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 169512,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2020-07-01T21:25:49Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  },
+  {
+   "created_on": "2020-07-08T18:37:07Z",
+   "details": [
+    {
+     "name": "2",
+     "new_value": "octopus",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 169998,
+   "notes": "/a/yuriw-2020-07-06_19:37:47-rados-wip-yuri7-testing-2020-07-06-1754-octopus-distro-basic-smithi/5204335",
+   "private_notes": false,
+   "updated_on": "2020-07-08T18:37:07Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  },
+  {
+   "created_on": "2020-08-28T07:56:41Z",
+   "details": [],
+   "id": 173946,
+   "notes": "\r\n/a/yuriw-2020-08-27_00:49:53-rados-wip-yuri8-testing-2020-08-26-2329-octopus-distro-basic-smithi/5379206/\r\nrados/singleton/{all/thrash-eio msgr-failures/few msgr/async-v2only objectstore/bluestore-comp-lz4 rados supported-random-distro$/{ubuntu_latest}} \r\n<pre>\r\n2020-08-27T04:56:57.176 INFO:teuthology.orchestra.run.smithi086.stdout:47244640258\r\n2020-08-27T04:56:57.187 INFO:tasks.ceph.ceph_manager.ceph:need seq 47244640259 got 47244640258 for osd.0\r\n2020-08-27T04:56:58.188 INFO:teuthology.orchestra.run.smithi086:> sudo adjust-ulimits ceph-coverage /home/ubuntu/cephtest/archive/coverage timeout 120 ceph --cluster ceph --log-early osd last-stat-seq osd.0\r\n</pre>",
+   "private_notes": false,
+   "updated_on": "2020-08-28T07:56:41Z",
+   "user": {
+    "id": 10543,
+    "name": "Deepika Upadhyay"
+   }
+  },
+  {
+   "created_on": "2020-08-28T08:54:25Z",
+   "details": [],
+   "id": 173953,
+   "notes": "/a/shuzhenyi-2020-08-28_05:41:22-rados:thrash-wip-shuzhenyi-testing-2020-08-28-0955-distro-basic-smithi/5381787/\r\nrados:thrash/{0-size-min-size-overrides/3-size-2-min-size 1-pg-log-overrides/short_pg_log 2-recovery-overrides/{more-async-recovery} backoff/peering_and_degraded ceph clusters/{fixed-2 openstack} crc-failures/default d-balancer/on msgr-failures/osd-delay msgr/async objectstore/bluestore-comp-snappy rados supported-random-distro$/{rhel_8} thrashers/pggrow thrashosds-health workloads/dedup_tier}\r\n\r\n<pre>\r\n2020-08-28T06:41:07.433 INFO:teuthology.orchestra.run.smithi198:> sudo adjust-ulimits ceph-coverage /home/ubuntu/cephtest/archive/coverage timeout 120 ceph --cluster ceph --log-early osd last-stat-seq osd.2\r\n2020-08-28T06:43:07.470 DEBUG:teuthology.orchestra.run:got remote process result: 124\r\n2020-08-28T06:43:07.499 ERROR:teuthology.run_tasks:Manager failed: thrashosds\r\n</pre>",
+   "private_notes": false,
+   "updated_on": "2020-08-28T08:54:25Z",
+   "user": {
+    "id": 11323,
+    "name": "Zhenyi Shu"
+   }
+  },
+  {
+   "created_on": "2020-09-29T00:32:28Z",
+   "details": [],
+   "id": 176160,
+   "notes": "rados/singleton/{all/peer mon_election/connectivity msgr-failures/many msgr/async-v2only objectstore/bluestore-bitmap rados supported-random-distro$/{ubuntu_latest}}\r\n\r\n/a/teuthology-2020-09-28_07:01:02-rados-master-distro-basic-smithi/5476986",
+   "private_notes": false,
+   "updated_on": "2020-09-29T00:32:28Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  },
+  {
+   "created_on": "2020-11-09T21:52:33Z",
+   "details": [],
+   "id": 178875,
+   "notes": "rados/singleton/{all/max-pg-per-osd.from-replica mon_election/connectivity msgr-failures/many msgr/async-v2only objectstore/bluestore-comp-zstd rados supported-random-distro$/{centos_8}}\r\n\r\n/a/teuthology-2020-11-09_07:01:01-rados-master-distro-basic-smithi/5605014",
+   "private_notes": false,
+   "updated_on": "2020-11-09T21:52:33Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  },
+  {
+   "created_on": "2021-01-07T18:05:37Z",
+   "details": [],
+   "id": 182122,
+   "notes": "rados/thrash-erasure-code-shec/{ceph clusters/{fixed-4 openstack} mon_election/classic msgr-failures/few objectstore/bluestore-hybrid rados recovery-overrides/{default} supported-random-distro$/{centos_8} thrashers/careful thrashosds-health workloads/ec-rados-plugin=shec-k=4-m=3-c=2}\r\n\r\n/a/nojha-2021-01-07_00:06:49-rados-master-distro-basic-smithi/5760847",
+   "private_notes": false,
+   "updated_on": "2021-01-07T18:05:37Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  },
+  {
+   "created_on": "2021-02-08T09:00:00Z",
+   "details": [],
+   "id": 184564,
+   "notes": "<pre>\r\n2021-02-07T16:57:57.811+0000 7fb612561700  1 -- [v2:172.21.15.37:3300/0,v1:172.21.15.37:6789/0] >> 172.21.15.37:0/253127657 conn(0x5614574f1800 msgr2=0x5614574e7680 secure :-1 s=STATE_CONNECTION_ESTABLISHED l=1).read_until read failed\r\n2021-02-07T16:57:57.811+0000 7fb612561700  1 --2- [v2:172.21.15.37:3300/0,v1:172.21.15.37:6789/0] >> 172.21.15.37:0/253127657 conn(0x5614574f1800 0x5614574e7680 secure :-1 s=READY pgs=1 cs=0 l=1 rx=0x56145706d710 tx=0x5614570534f0).handle_read_frame_preamble_main read frame length and tag failed r=-1 ((1) Operation not permitted)\r\n2021-02-07T16:57:57.811+0000 7fb612561700  1 --2- [v2:172.21.15.37:3300/0,v1:172.21.15.37:6789/0] >> 172.21.15.37:0/253127657 conn(0x5614574f1800 0x5614574e7680 secure :-1 s=READY pgs=1 cs=0 l=1 rx=0x56145706d710 tx=0x5614570534f0).stop\r\n2021-02-07T16:57:57.811+0000 7fb60e559700 10 mon.a@0(leader) e1 ms_handle_reset 0x5614574f1800 172.21.15.37:0/253127657 \r\n2021-02-07T16:57:57.811+0000 7fb60e559700 10 mon.a@0(leader) e1 reset/close on session client.? 172.21.15.37:0/253127657\r\n2021-02-07T16:57:57.811+0000 7fb60d557700  1 -- [v2:172.21.15.37:3300/0,v1:172.21.15.37:6789/0] reap_dead start\r\n</pre>\r\n\r\n/ceph/teuthology-archive/yuriw-2021-02-07_16:27:00-rados-wip-yuri8-testing-2021-01-27-1208-octopus-distro-basic-smithi/5865216/remote/ubuntu@smithi037.front.sepia.ceph.com/log/89a3c39e-6965-11eb-8fde-001a4aab830c/ceph-mon.a.log.gz\r\n\r\n<pre>\r\n  description: rados/cephadm/upgrade/{1-start 2-repo_digest/defaut 3-start-upgrade 4-wait\r\n    distro$/{centos_latest} fixed-2}\r\n</pre>\r\n\r\n<pre>\r\nfailure_reason: reached maximum tries (180) after waiting for 180 seconds\r\n</pre>\r\n\r\n</pre>\r\n/ceph/teuthology-archive/yuriw-2021-02-07_16:27:00-rados-wip-yuri8-testing-2021-01-27-1208-octopus-distro-basic-smithi/5865216/teuthology.log\r\n\r\nanother one in same batch: \r\n/ceph/teuthology-archive/yuriw-2021-02-07_16:27:00-rados-wip-yuri8-testing-2021-01-27-1208-octopus-distro-basic-smithi/5865216/remote/ubuntu@smithi037.front.sepia.ceph.com/\r\nlog/89a3c39e-6965-11eb-8fde-001a4aab830c/ceph-mon.a.log.gz",
+   "private_notes": false,
+   "updated_on": "2021-02-08T09:00:00Z",
+   "user": {
+    "id": 10543,
+    "name": "Deepika Upadhyay"
+   }
+  },
+  {
+   "created_on": "2021-02-08T10:40:58Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "49212",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 184572,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2021-02-08T10:40:58Z",
+   "user": {
+    "id": 10543,
+    "name": "Deepika Upadhyay"
+   }
+  },
+  {
+   "created_on": "2021-02-09T15:02:04Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": null,
+     "old_value": "49212",
+     "property": "relation"
+    }
+   ],
+   "id": 184659,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2021-02-09T15:02:04Z",
+   "user": {
+    "id": 10543,
+    "name": "Deepika Upadhyay"
+   }
+  },
+  {
+   "created_on": "2021-02-19T23:59:02Z",
+   "details": [
+    {
+     "name": "2",
+     "new_value": "octopus, pacific",
+     "old_value": "octopus",
+     "property": "cf"
+    }
+   ],
+   "id": 185580,
+   "notes": "/a/teuthology-2021-02-17_03:31:03-rados-pacific-distro-basic-smithi/5889472",
+   "private_notes": false,
+   "updated_on": "2021-02-19T23:59:02Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  },
+  {
+   "created_on": "2021-12-01T04:21:33Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "53436",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 206822,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2021-12-01T04:21:33Z",
+   "user": {
+    "id": 10490,
+    "name": "Xiubo Li"
+   }
+  },
+  {
+   "created_on": "2022-01-24T22:23:58Z",
+   "details": [
+    {
+     "name": "priority_id",
+     "new_value": "4",
+     "old_value": "5",
+     "property": "attr"
+    }
+   ],
+   "id": 209102,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2022-01-24T22:23:58Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  },
+  {
+   "created_on": "2024-08-12T14:33:22Z",
+   "details": [
+    {
+     "name": "2",
+     "new_value": " pacific",
+     "old_value": "octopus, pacific",
+     "property": "cf"
+    }
+   ],
+   "id": 273219,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-08-12T14:33:22Z",
+   "user": {
+    "id": 4673,
+    "name": "Konstantin Shalygin"
+   }
+  },
+  {
+   "created_on": "2024-08-12T16:17:34Z",
+   "details": [
+    {
+     "name": "2",
+     "new_value": "",
+     "old_value": " pacific",
+     "property": "cf"
+    }
+   ],
+   "id": 273662,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-08-12T16:17:34Z",
+   "user": {
+    "id": 4673,
+    "name": "Konstantin Shalygin"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "relations": [
+  {
+   "delay": null,
+   "id": 10306,
+   "issue_id": 39039,
+   "issue_to_id": 45647,
+   "relation_type": "relates"
+  },
+  {
+   "delay": null,
+   "id": 13615,
+   "issue_id": 53436,
+   "issue_to_id": 45647,
+   "relation_type": "relates"
+  }
+ ],
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "\"ceph --cluster ceph --log-early osd last-stat-seq osd.0\" times out due to msgr-failures/many.yaml",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2024-08-12T16:17:34Z"
+}

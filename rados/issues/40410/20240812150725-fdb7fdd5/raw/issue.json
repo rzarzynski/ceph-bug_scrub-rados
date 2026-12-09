@@ -1,0 +1,561 @@
+{
+ "assigned_to": {
+  "id": 2566,
+  "name": "Brad Hubbard"
+ },
+ "attachments": [
+  {
+   "author": {
+    "id": 10110,
+    "name": "qingbo han"
+   },
+   "content_type": "application/zip",
+   "content_url": "https://tracker.ceph.com/attachments/download/4247/ceph-report.zip",
+   "created_on": "2019-06-24T07:05:28Z",
+   "description": "",
+   "filename": "ceph-report.zip",
+   "filesize": 48439,
+   "id": 4247
+  },
+  {
+   "author": {
+    "id": 10110,
+    "name": "qingbo han"
+   },
+   "content_type": "application/zip",
+   "content_url": "https://tracker.ceph.com/attachments/download/4248/leaky.zip",
+   "created_on": "2019-06-25T07:19:19Z",
+   "description": "valgrind trace result",
+   "filename": "leaky.zip",
+   "filesize": 755749,
+   "id": 4248
+  },
+  {
+   "author": {
+    "id": 10110,
+    "name": "qingbo han"
+   },
+   "content_type": "application/zip",
+   "content_url": "https://tracker.ceph.com/attachments/download/4250/crushmap.zip",
+   "created_on": "2019-06-26T06:40:23Z",
+   "description": "",
+   "filename": "crushmap.zip",
+   "filesize": 4978,
+   "id": 4250
+  }
+ ],
+ "author": {
+  "id": 10110,
+  "name": "qingbo han"
+ },
+ "closed_on": null,
+ "created_on": "2019-06-18T11:47:07Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Community (user)"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "565"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": [
+    "rados"
+   ]
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "I used ceph pg 16.7ff query in  luminous-12.2.10,it always Segmentation fault.\r\nI gdb this command,the stack as follows\uff0cI think it's maybe a bug:\r\n\r\n#0  0x00002b2a6b7d3263 in OSDMap::_pg_to_raw_osds(pg_pool_t const&, pg_t, std::vector<int, std::allocator<int> >*, unsigned int*) const ()\r\n   from /usr/lib64/ceph/libceph-common.so.0\r\n#1  0x00002b2a6b7d50b6 in OSDMap::_pg_to_up_acting_osds(pg_t const&, std::vector<int, std::allocator<int> >*, int*, std::vector<int, std::allocator<int> >*, int*, bool) const () from /usr/lib64/ceph/libceph-common.so.0\r\n#2  0x00002b2a6b0d0bfd in Objecter::_calc_target(Objecter::op_target_t*, Connection*, bool) () from /lib64/librados.so.2\r\n#3  0x00002b2a6b0df953 in Objecter::_calc_command_target(Objecter::CommandOp*, ceph::shunique_lock<boost::shared_mutex>&) () from /lib64/librados.so.2\r\n#4  0x00002b2a6b0f47c9 in Objecter::submit_command(Objecter::CommandOp*, unsigned long*) () from /lib64/librados.so.2\r\n#5  0x00002b2a6b0b0c2e in librados::RadosClient::pg_command(pg_t, std::vector<std::string, std::allocator<std::string> >&, ceph::buffer::list const&, ceph::buffer::list*, std::string*) () from /lib64/librados.so.2\r\n#6  0x00002b2a6b07b0fb in rados_pg_command () from /lib64/librados.so.2\r\n#7  0x00002b2a6ada7bbb in __pyx_pw_5rados_5Rados_57pg_command () from /usr/lib64/python2.7/site-packages/rados.so\r\n#8  0x00002b2a622d720a in PyEval_EvalFrameEx () from /lib64/libpython2.7.so.1.0\r\n#9  0x00002b2a622d903d in PyEval_EvalCodeEx () from /lib64/libpython2.7.so.1.0\r\n#10 0x00002b2a622d653c in PyEval_EvalFrameEx () from /lib64/libpython2.7.so.1.0\r\n#11 0x00002b2a622d66bd in PyEval_EvalFrameEx () from /lib64/libpython2.7.so.1.0\r\n#12 0x00002b2a622d903d in PyEval_EvalCodeEx () from /lib64/libpython2.7.so.1.0\r\n#13 0x00002b2a62262978 in function_call () from /lib64/libpython2.7.so.1.0\r\n#14 0x00002b2a6223da63 in PyObject_Call () from /lib64/libpython2.7.so.1.0\r\n#15 0x00002b2a6224ca55 in instancemethod_call () from /lib64/libpython2.7.so.1.0\r\n#16 0x00002b2a6223da63 in PyObject_Call () from /lib64/libpython2.7.so.1.0\r\n#17 0x00002b2a622cf8f7 in PyEval_CallObjectWithKeywords () from /lib64/libpython2.7.so.1.0\r\n#18 0x00002b2a62307822 in t_bootstrap () from /lib64/libpython2.7.so.1.0\r\n#19 0x00002b2a625c5dd5 in start_thread () from /lib64/libpthread.so.0\r\n#20 0x00002b2a62fe0ead in clone () from /lib64/libc.so.6 ",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 40410,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2019-06-18T23:52:06Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "10",
+     "property": "attr"
+    },
+    {
+     "name": "assigned_to_id",
+     "new_value": "2566",
+     "old_value": null,
+     "property": "attr"
+    },
+    {
+     "name": "1",
+     "new_value": "Community (user)",
+     "old_value": "",
+     "property": "cf"
+    },
+    {
+     "name": "9",
+     "new_value": "565",
+     "old_value": null,
+     "property": "cf"
+    },
+    {
+     "name": "10",
+     "new_value": "rados",
+     "old_value": null,
+     "property": "cf"
+    }
+   ],
+   "id": 139081,
+   "notes": "Could you provide details of your OS and upload a debug log with debug_osd=20 and a coredump? You can use http://docs.ceph.com/docs/master/man/8/ceph-post-file/ if the files are large and post the ID here.",
+   "private_notes": false,
+   "updated_on": "2019-06-18T23:52:06Z",
+   "user": {
+    "id": 2566,
+    "name": "Brad Hubbard"
+   }
+  },
+  {
+   "created_on": "2019-06-20T04:03:20Z",
+   "details": [],
+   "id": 139218,
+   "notes": "Brad Hubbard wrote:\r\n> Could you provide details of your OS and upload a debug log with debug_osd=20 and a coredump? You can use http://docs.ceph.com/docs/master/man/8/ceph-post-file/ if the files are large and post the ID here.\r\n\r\nMy os is centos 7.4.1708\uff0ckernel\uff1a3.10.0-693.el7.x86_64\u3002 Coredump and log had upload\uff0cid is abe76619-c290-4279-88a0-c310bf404ad7",
+   "private_notes": false,
+   "updated_on": "2019-06-20T04:03:20Z",
+   "user": {
+    "id": 10110,
+    "name": "qingbo han"
+   }
+  },
+  {
+   "created_on": "2019-06-20T04:05:00Z",
+   "details": [],
+   "id": 139219,
+   "notes": "qingbo han wrote:\r\n> Brad Hubbard wrote:\r\n> > Could you provide details of your OS and upload a debug log with debug_osd=20 and a coredump? You can use http://docs.ceph.com/docs/master/man/8/ceph-post-file/ if the files are large and post the ID here.\r\n> \r\n> My os is centos 7.4.1708\uff0ckernel\uff1a3.10.0-693.el7.x86_64\u3002 Coredump and log had upload\uff0cid is abe76619-c290-4279-88a0-c310bf404ad7\r\nThe command  Coredump is \uff1a ceph pg  6.7f3 query \r\n",
+   "private_notes": false,
+   "updated_on": "2019-06-20T04:05:00Z",
+   "user": {
+    "id": 10110,
+    "name": "qingbo han"
+   }
+  },
+  {
+   "created_on": "2019-06-24T05:23:01Z",
+   "details": [],
+   "id": 139427,
+   "notes": "Thanks for that. Could you attach the output of \"ceph report\" please?",
+   "private_notes": false,
+   "updated_on": "2019-06-24T05:23:01Z",
+   "user": {
+    "id": 2566,
+    "name": "Brad Hubbard"
+   }
+  },
+  {
+   "created_on": "2019-06-24T07:07:31Z",
+   "details": [
+    {
+     "name": "4247",
+     "new_value": "ceph-report.zip",
+     "old_value": null,
+     "property": "attachment"
+    }
+   ],
+   "id": 139430,
+   "notes": "The output of \"ceph report\" is in the attachment",
+   "private_notes": false,
+   "updated_on": "2019-06-24T07:07:31Z",
+   "user": {
+    "id": 10110,
+    "name": "qingbo han"
+   }
+  },
+  {
+   "created_on": "2019-06-25T05:57:21Z",
+   "details": [],
+   "id": 139559,
+   "notes": "could you please install the ceph-debuginfo and valgrind packages and then run the following command?\r\n\r\n<pre>\r\n# valgrind --trace-children=yes --show-reachable=yes --track-origins=yes --read-var-info=yes --read-inline-info=yes --tool=memcheck --leak-check=full \\\r\n  --num-callers=50 -v --log-file=leaky.log /usr/bin/python2.7 /usr/bin/ceph pg 6.7f3 query\r\n</pre>",
+   "private_notes": false,
+   "updated_on": "2019-06-25T05:57:21Z",
+   "user": {
+    "id": 2566,
+    "name": "Brad Hubbard"
+   }
+  },
+  {
+   "created_on": "2019-06-25T07:19:40Z",
+   "details": [
+    {
+     "name": "4248",
+     "new_value": "leaky.zip",
+     "old_value": null,
+     "property": "attachment"
+    }
+   ],
+   "id": 139560,
+   "notes": "Brad Hubbard wrote:\r\n> could you please install the ceph-debuginfo and valgrind packages and then run the following command?\r\n> \r\n> [...]\r\nleaky.log is in the attachment\r\n",
+   "private_notes": false,
+   "updated_on": "2019-06-25T07:19:40Z",
+   "user": {
+    "id": 10110,
+    "name": "qingbo han"
+   }
+  },
+  {
+   "created_on": "2019-06-26T06:31:44Z",
+   "details": [],
+   "id": 139654,
+   "notes": "Hello Han,\r\n\r\nIt's still not clear to me exactly what is going on here. There is some sort of invalid memory access occurring but the specifics are difficult to pinpoint. Can you confirm whether this is happening on all clients or only one? Could you also dump your crushmap and upload it please?\r\n\r\n<pre>\r\n# ceph osd getcrushmap -o crushmap\r\n</pre>\r\n\r\n",
+   "private_notes": false,
+   "updated_on": "2019-06-26T06:31:44Z",
+   "user": {
+    "id": 2566,
+    "name": "Brad Hubbard"
+   }
+  },
+  {
+   "created_on": "2019-06-26T06:40:34Z",
+   "details": [
+    {
+     "name": "4250",
+     "new_value": "crushmap.zip",
+     "old_value": null,
+     "property": "attachment"
+    }
+   ],
+   "id": 139655,
+   "notes": "Brad Hubbard wrote:\r\n> Hello Han,\r\n> \r\n> It's still not clear to me exactly what is going on here. There is some sort of invalid memory access occurring but the specifics are difficult to pinpoint. Can you confirm whether this is happening on all clients or only one? Could you also dump your crushmap and upload it please?\r\n> \r\n> [...]\r\nIt's always Segmentation fault at mon nodes,but it't ok at osd  nodes.\r\n\r\n\r\n",
+   "private_notes": false,
+   "updated_on": "2019-06-26T06:40:34Z",
+   "user": {
+    "id": 10110,
+    "name": "qingbo han"
+   }
+  },
+  {
+   "created_on": "2019-06-26T22:27:13Z",
+   "details": [],
+   "id": 139729,
+   "notes": "Interesting, thanks Han.\r\n\r\nWould you mind uploading an sosreport from one node where the failure does happen and one node where the failure does not happen so I can compare the two?",
+   "private_notes": false,
+   "updated_on": "2019-06-26T22:27:13Z",
+   "user": {
+    "id": 2566,
+    "name": "Brad Hubbard"
+   }
+  },
+  {
+   "created_on": "2019-06-28T03:45:34Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "11",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 139787,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2019-06-28T03:45:34Z",
+   "user": {
+    "id": 2566,
+    "name": "Brad Hubbard"
+   }
+  },
+  {
+   "created_on": "2019-07-02T09:33:25Z",
+   "details": [],
+   "id": 139940,
+   "notes": "Brad Hubbard wrote:\r\n> Interesting, thanks Han.\r\n> \r\n> Would you mind uploading an sosreport from one node where the failure does happen and one node where the failure does not happen so I can compare the two?\r\n\r\nvery sorry for the late reply\u3002I had used ceph-post-file to put sosreport files ,and the id is 56e38f08-23d9-4671-8652-79e57ab53217.\r\n\r\n",
+   "private_notes": false,
+   "updated_on": "2019-07-02T09:33:25Z",
+   "user": {
+    "id": 10110,
+    "name": "qingbo han"
+   }
+  },
+  {
+   "created_on": "2019-07-09T01:58:16Z",
+   "details": [],
+   "id": 140208,
+   "notes": "Hello Han,\r\n\r\nI don't see any glaring differences in the binaries so far but I did notice this in the dmesg output.\r\n\r\n<pre>\r\n[1231643.832664] ceph[1650]: segfault at 2b0e13823cb8 ip 00002b0e044f1263 sp 00002b0e13823cc0 error 7 in libceph-common.so.0[2b0e04089000+87a000]                                                                                            \r\n[1490963.857776] ceph[28532]: segfault at 2b5c70420cb8 ip 00002b5c610ee263 sp 00002b5c70420cc0 error 7 in libceph-common.so.0[2b5c60c86000+87a000]                                                                                           \r\n[1491956.978979] python[9784]: segfault at 2b5fe87dacb8 ip 00002b5fd9779263 sp 00002b5fe87dacc0 error 7 in libceph-common.so.0[2b5fd9311000+87a000]                                                                                          \r\n[1492434.520028] python[28350]: segfault at 2acda0746cb8 ip 00002acd916da263 sp 00002acda0746cc0 error 7 in libceph-common.so.0[2acd91272000+87a000]                                                                                         \r\n[1492888.343449] python[19340]: segfault at 2b12e1d10cb8 ip 00002b12d2caf263 sp 00002b12e1d10cc0 error 7 in libceph-common.so.0[2b12d2847000+87a000]                                                                                         \r\n[1567005.556286] ceph[21339]: segfault at 2b364b743cb8 ip 00002b363c411263 sp 00002b364b743cc0 error 7 in libceph-common.so.0[2b363bfa9000+87a000]                                                                                           \r\n[1567047.292060] ceph[22418]: segfault at 2b0054fbdcb8 ip 00002b0045c8b263 sp 00002b0054fbdcc0 error 7 in libceph-common.so.0[2b0045823000+87a000]                                                                                           \r\n[1567382.981259] ceph[3258]: segfault at 2ab71115fcb8 ip 00002ab701e2d263 sp 00002ab71115fcc0 error 7 in libceph-common.so.0[2ab7019c5000+87a000]                                                                                            \r\n[1726226.337424] ceph[3608]: segfault at 2b68cf7cdcb8 ip 00002b68c049b263 sp 00002b68cf7cdcc0 error 7 in libceph-common.so.0[2b68c0033000+87a000]\r\n</pre>\r\n\r\nNote that some of the segfaults indicate a segfault in ceph and some in python indicating there is at least some difference in the two crashes. Would you be able to try and gather several coredumps and upload examples of at least the two different crashes? You can use dmesg output to tell whether a segfault is in ceph or python so you can work out when you have gotten one of each. ",
+   "private_notes": false,
+   "updated_on": "2019-07-09T01:58:16Z",
+   "user": {
+    "id": 2566,
+    "name": "Brad Hubbard"
+   }
+  },
+  {
+   "created_on": "2019-07-10T06:11:48Z",
+   "details": [],
+   "id": 140281,
+   "notes": " hi Brad Hubbard \r\n    I failed to reproduce segfault in python several times.I had upload  coredump in ceph, the id is\r\n3c92d277-d7a1-4c1a-a06c-d2d836a8e819.\r\n\r\n  Thanks",
+   "private_notes": false,
+   "updated_on": "2019-07-10T06:11:48Z",
+   "user": {
+    "id": 10110,
+    "name": "qingbo han"
+   }
+  },
+  {
+   "created_on": "2019-07-15T01:29:57Z",
+   "details": [],
+   "id": 140711,
+   "notes": "Still looking into this. The issue in the new core is the same as the original coredump.",
+   "private_notes": false,
+   "updated_on": "2019-07-15T01:29:57Z",
+   "user": {
+    "id": 2566,
+    "name": "Brad Hubbard"
+   }
+  },
+  {
+   "created_on": "2019-07-16T04:28:44Z",
+   "details": [],
+   "id": 140792,
+   "notes": "Hello Han,\r\n\r\nMany thanks to Radoslaw Zarzynski for the fruitful discussion we had regarding this issue last night. It allowed me to make considerable progress. Radek pointed out to me that it looked like there was a large allocation happening on the stack just prior to the segfault. Immediately it was evident what the likely problem was and I'll work through our current theory now.\r\n\r\n<pre>\r\n(gdb) bt\r\n#0  0x00002b1152c18263 in do_rule<std::vector<unsigned int, mempool::pool_allocator<(mempool::pool_index_t)15, unsigned int> > > (choose_args_index=6, weight=std::vector of length 231, capacity 256 = {...}, maxout=3, out=std::vector of length 0, capacity 0, x=-1772799189, rule=3, this=0x2b1164142628) at /usr/src/debug/ceph-12.2.10/src/crush/CrushWrapper.h:1498\r\n#1  OSDMap::_pg_to_raw_osds (this=this@entry=0x2b1164142050, pool=..., pg=..., osds=osds@entry=0x2b116214baf0, ppps=ppps@entry=0x2b116214bae4) at /usr/src/debug/ceph-12.2.10/src/osd/OSDMap.cc:2071\r\n#2  0x00002b1152c1a0b6 in OSDMap::_pg_to_up_acting_osds (this=0x2b1164142050, pg=..., up=up@entry=0x2b116214bca0, up_primary=up_primary@entry=0x2b116214bc44, acting=acting@entry=0x2b116214bcc0, acting_primary=acting_primary@entry=0x2b116214bc48, raw_pg_to_pg=raw_pg_to_pg@entry=true) at /usr/src/debug/ceph-12.2.10/src/osd/OSDMap.cc:2306\r\n#3  0x00002b1152515bfd in pg_to_up_acting_osds (acting_primary=0x2b116214bc48, acting=0x2b116214bcc0, up_primary=0x2b116214bc44, up=0x2b116214bca0, pg=..., this=<optimized out>) at /usr/src/debug/ceph-12.2.10/src/osd/OSDMap.h:1159\r\n#4  Objecter::_calc_target (this=0x2b11641419a0, t=t@entry=0x2b1164154fa8, con=con@entry=0x0, any_change=any_change@entry=true) at /usr/src/debug/ceph-12.2.10/src/osdc/Objecter.cc:2847\r\n#5  0x00002b1152524953 in Objecter::_calc_command_target (this=this@entry=0x2b11641419a0, c=c@entry=0x2b1164154ef0, sul=...) at /usr/src/debug/ceph-12.2.10/src/osdc/Objecter.cc:4859\r\n#6  0x00002b11525397c9 in Objecter::submit_command (this=0x2b11641419a0, c=0x2b1164154ef0, ptid=0x2b116214c1d8) at /usr/src/debug/ceph-12.2.10/src/osdc/Objecter.cc:4814\r\n#7  0x00002b11524f5c2e in pg_command (onfinish=0x2b1164068110, prs=0x2b116214c3a0, poutbl=0x2b116214c440, ptid=0x2b116214c1d8, inbl=..., cmd=std::vector of length 1, capacity 1 = {...}, pgid=..., this=<optimized out>) at /usr/src/debug/ceph-12.2.10/src/osdc/Objecter.h:2226\r\n#8  librados::RadosClient::pg_command (this=this@entry=0x2b1164066700, pgid=..., cmd=std::vector of length 1, capacity 1 = {...}, inbl=..., poutbl=poutbl@entry=0x2b116214c440, prs=prs@entry=0x2b116214c3a0) at /usr/src/debug/ceph-12.2.10/src/librados/RadosClient.cc:921\r\n#9  0x00002b11524c00fb in rados_pg_command (cluster=0x2b1164066700, pgstr=pgstr@entry=0x2b1161d2a474 \"6.7f3\", cmd=cmd@entry=0x2b116414ba20, cmdlen=cmdlen@entry=1, inbuf=inbuf@entry=0x2b114944752c \"\", inbuflen=inbuflen@entry=0, outbuf=outbuf@entry=0x2b116214c540, outbuflen=outbuflen@entry=0x2b116214c548, outs=outs@entry=0x2b116214c550, outslen=outslen@entry=0x2b116214c558) at /usr/src/debug/ceph-12.2.10/src/librados/librados.cc:3530\r\n#10 0x00002b11521ecbbb in __pyx_pf_5rados_5Rados_56pg_command (__pyx_v_timeout=<optimized out>, __pyx_v_inbuf=0x2b1149447508, __pyx_v_cmd=0x2b1161d2d9e0, __pyx_v_pgid=0x2b1161d2a450, __pyx_v_self=0x2b115edf4590) at /usr/src/debug/ceph-12.2.10/build/src/pybind/rados/pyrex/rados.c:14381\r\n#11 __pyx_pw_5rados_5Rados_57pg_command (__pyx_v_self=0x2b115edf4590, __pyx_args=<optimized out>, __pyx_kwds=<optimized out>) at /usr/src/debug/ceph-12.2.10/build/src/pybind/rados/pyrex/rados.c:14172\r\n#12 0x00002b114971c20a in PyEval_EvalFrameEx () from /lib64/libpython2.7.so.1.0\r\n#13 0x00002b114971e03d in dfs () from /lib64/libpython2.7.so.1.0\r\n#14 0x00002b1161d255d8 in ?? ()\r\n#15 0x0000000000000000 in ?? ()\r\n(gdb) x/i $pc\r\n=> 0x2b1152c18263 <OSDMap::_pg_to_raw_osds(pg_pool_t const&, pg_t, std::vector<int, std::allocator<int> >*, unsigned int*) const+259>:  callq  0x2b1152e1b750 <crush_init_workspace>\r\n</pre>\r\n\r\nThe instruction we segfaulted on was a call to the function crush_init_workspace. At first glance this looks odd as there is nothing wrong with the address of the function crush_init_workspace but Radek reminded me it was probably the preamble where we are essentially doing one or more pushes followed by a jmp.\r\n\r\nLooking at the code working up to the call.\r\n\r\n<pre>\r\n1493      void do_rule(int rule, int x, vector<int>& out, int maxout,\r\n1494                   const WeightVector& weight,\r\n1495                   uint64_t choose_args_index) const {\r\n1496        int rawout[maxout];\r\n1497        char work[crush_work_size(crush, maxout)];\r\n1498        crush_init_workspace(crush, work);\r\n</pre>\r\n\r\nImmediately the array allocations on the stack jump out. maxout = 3 so the first allocation shouldn't be a problem but let's take a closer look at the allocation of the \"work\" array and how 'crush_work_size' works.\r\n\r\n<pre>\r\n86      static inline size_t crush_work_size(const struct crush_map *map,\r\n87                                           int result_max) {\r\n88              return map->working_size + result_max * 3 * sizeof(__u32);\r\n89      }\r\n\r\n(gdb) p crush->working_size + maxout * 3 * sizeof(__u32)\r\n$21 = 2100508\r\n</pre>\r\n\r\nThat looks like we are trying to allocate over 2MB on the stack. Let's look at the assembly.\r\n\r\n<pre>\r\n   0x00002b1152c18247 <+231>:   lea    0xf(%rax,%rcx,4),%rax                                                          \r\n   0x00002b1152c1824c <+236>:   mov    %r10,-0x78(%rbp)                                                                                                                                                                                      \r\n   0x00002b1152c18250 <+240>:   and    $0xfffffffffffffff0,%rax                                                       \r\n   0x00002b1152c18254 <+244>:   sub    %rax,%rsp     \r\n   0x00002b1152c18257 <+247>:   lea    0x18(%rsp),%rcx\r\n   0x00002b1152c1825c <+252>:   mov    %rcx,%rsi                                                                                                                                                                                             \r\n   0x00002b1152c1825f <+255>:   mov    %rcx,-0x70(%rbp)\r\n=> 0x00002b1152c18263 <+259>:   callq  0x2b1152e1b750 <crush_init_workspace>\r\n</pre>\r\n\r\nSo it looks like %rax should hold the result of the 'crush_work_size' and that it is then moving the stack pointer by that amount.\r\n\r\n<pre>\r\n(gdb) i r rax rbp rsp\r\nrax            0x200d20 2100512\r\nrbp            0x2b116214baa0   0x2b116214baa0\r\nrsp            0x2b1161f4acc0   0x2b1161f4acc0\r\n\r\n(gdb) p/d 0x2b116214baa0-0x2b1161f4acc0\r\n$22 = 2100704\r\n</pre>\r\n\r\nSo the distance between our stack pointer and our base pointer is the size of our \"work\" array plus a bit (note, it's not clear to me why we are getting figures that are close, but not exact here, some form of rounding maybe?).\r\n\r\nWe can use 'info target' to work out the memory segments containing the addresses held in %rbp and %rsp and then use readelf on the core to see the attributes of the memory.\r\n\r\n<pre>\r\n0x00002b1161f4a000 - 0x00002b1161f4b000 is load300       // %rsp\r\n0x00002b1161f4e000 - 0x00002b116214e000 is load303       // %rbp\r\n\r\n# readelf --program-headers  core.28729|egrep -A1 '(0x00002b1161f4a000|0x00002b1161f4e000)'\r\n  LOAD           0x0000000008c02000 0x00002b1161f4a000 0x0000000000000000\r\n                 0x0000000000001000 0x0000000000001000  R      1000\r\n--\r\n  LOAD           0x0000000008c06000 0x00002b1161f4e000 0x0000000000000000\r\n                 0x0000000000200000 0x0000000000200000  RW     1000\r\n</pre>\r\n\r\nSo it looks to me like the stack pointer (%rsp) has been positioned in a segment of memory that is read only and when we do the push in the preamble to calling the function 'crush_work_size' we are trying to write to this memory. This theory would explain why the error in dmesg output is 7.\r\n \r\n<pre>\r\n$ grep segfault sosreport-qbs-monitor-online001-hbaz2-2019-07-02-xauyzgm/sos_commands/kernel/dmesg|head -5\r\n[1231643.832664] ceph[1650]: segfault at 2b0e13823cb8 ip 00002b0e044f1263 sp 00002b0e13823cc0 error 7 in libceph-common.so.0[2b0e04089000+87a000]\r\n[1490963.857776] ceph[28532]: segfault at 2b5c70420cb8 ip 00002b5c610ee263 sp 00002b5c70420cc0 error 7 in libceph-common.so.0[2b5c60c86000+87a000]\r\n[1491956.978979] python[9784]: segfault at 2b5fe87dacb8 ip 00002b5fd9779263 sp 00002b5fe87dacc0 error 7 in libceph-common.so.0[2b5fd9311000+87a000]\r\n[1492434.520028] python[28350]: segfault at 2acda0746cb8 ip 00002acd916da263 sp 00002acda0746cc0 error 7 in libceph-common.so.0[2acd91272000+87a000]\r\n[1492888.343449] python[19340]: segfault at 2b12e1d10cb8 ip 00002b12d2caf263 sp 00002b12e1d10cc0 error 7 in libceph-common.so.0[2b12d2847000+87a000]\r\n+1 \tprotection fault in a mapped area (eg writing to a read-only mapping)\r\n+2 \twrite (instead of a read)\r\n+4 \tuser mode access (instead of kernel mode access)\r\n</pre>\r\n\r\nThis theory also aligns nicely with the following error I noticed in the valgrind output I asked you to collect earlier (note the value it flags is the value in %rax).\r\n\r\n<pre>\r\n==4194== Warning: client switching stacks?  SP change: 0x1f5eb9e0 --> 0x1f3eacc0                                                                                                                                                             \r\n==4194==          to suppress, use: --max-stackframe=2100512 or greater                                                                                                                                                                      \r\n==4194==\u00b7                                                                                                                                                                                                                                    \r\n==4194== Process terminating with default action of signal 11 (SIGSEGV)                                                                                                                                                                      \r\n==4194==  Bad permissions for mapped region at address 0x1F3EACB8                                                                                                                                                                            \r\n==4194==    at 0xF6D8263: OSDMap::_pg_to_raw_osds(pg_pool_t const&, pg_t, std::vector<int, std::allocator<int> >*, unsigned int*) const (in /usr/lib64/ceph/libceph-common.so.0)                                                             \r\n==4194==\u00b7                                                                                                                                                                                                                                    \r\n==4194== Process terminating with default action of signal 11 (SIGSEGV)                                                                                                                                                                      \r\n==4194==  Bad permissions for mapped region at address 0x1F3EACB0                                                                                                                                                                            \r\n==4194==    at 0x4A24720: _vgnU_freeres (vg_preloaded.c:59)\r\n</pre>\r\n\r\nThis is all just a theory right now but we may be able to prove it to some extent by running the program with a larger stack size and seeing if it still segfaults. I can also work on a version that does the allocation for 'work' on the heap avoiding the stack allocation altogether. Adjusting the stack for the program should be acheivable by using ulimit. You can see the current value with 'ulimit -s' (should be 8192) and you can set a new value with something like 'ulimit -s 16384' and try running the pg query again. Why isn't this seen on your other machines? Possibly due to the way the memory is being laid out the other machines just are able to \"get away with it\". This code remains the same in master as well so it's not clear why others haven't seen this as well. One possibility though is that there is something unusual about your crushmap (specifically the high value of 'max_buckets' which is used in the calculation of 'working_size') and I'm looking into that and should have more for you soon. I'll also look into a patch that does this memory allocation on the heap and build you some test packages if you would be interested in testing with them?\r\n\r\n<pre>\r\n(gdb) p *crush\r\n$1 = {\r\n  buckets = 0x2b1178402010, \r\n  rules = 0x2b117401a120, \r\n  max_buckets = 262144,\r\n  max_rules = 4, \r\n  max_devices = 231, \r\n  choose_local_tries = 0, \r\n  choose_local_fallback_tries = 0, \r\n  choose_total_tries = 50, \r\n  chooseleaf_descend_once = 1, \r\n  chooseleaf_vary_r = 1 '\\001', \r\n  chooseleaf_stable = 1 '\\001', \r\n  working_size = 2100472, \r\n  straw_calc_version = 1 '\\001', \r\n  allowed_bucket_algs = 54, \r\n  choose_tries = 0x0\r\n}\r\n</pre> ",
+   "private_notes": false,
+   "updated_on": "2019-07-16T04:28:44Z",
+   "user": {
+    "id": 2566,
+    "name": "Brad Hubbard"
+   }
+  },
+  {
+   "created_on": "2019-07-16T09:18:26Z",
+   "details": [],
+   "id": 140799,
+   "notes": "hi Brad Hubbard\uff1a\r\n   I think your theory is correct. I run ceph pg query correctly  when I ulimit -s 16384.You said something unusual about our crushmap,\r\n  do you need me to provide info ahout crushmap?",
+   "private_notes": false,
+   "updated_on": "2019-07-16T09:18:26Z",
+   "user": {
+    "id": 10110,
+    "name": "qingbo han"
+   }
+  },
+  {
+   "created_on": "2019-07-17T04:49:33Z",
+   "details": [],
+   "id": 140853,
+   "notes": "qingbo han wrote:\r\n> hi Brad Hubbard\uff1a\r\n>    I think your theory is correct. I run ceph pg query correctly  when I ulimit -s 16384.You said something unusual about our crushmap,\r\n\r\nExcellent news Han, thanks! That's definitely the bug then. I'll get started on a fix and will keep this tracker updated with the solution.\r\n\r\n>   do you need me to provide info ahout crushmap?\r\n\r\nMaybe just some insight into how the bucket IDs ended up the way they are. I've included all your bucket IDs below and noticed quite early on that the range of bucket IDs is quite large. Could you briefly explain how you ended up with such diverse bucket IDs so we can understand the reasoning better? Please note that this bucket ID scheme is not at all prohibited, or even discouraged, but I guess the original author of the code did not anticipate the use of such high values and that is what has led us to this bug.\r\n\r\n<pre>\r\n$ jq '.crushmap|.buckets|.[]|.id' ceph-report                                             \r\n-1    \r\n-2    \r\n-3    \r\n-4     \r\n-5     \r\n-6     \r\n-7     \r\n-8     \r\n-9\r\n-10\r\n-11\r\n-12\r\n-13\r\n-14\r\n-15\r\n-16\r\n-17\r\n-18\r\n-19\r\n-20\r\n-21\r\n-22\r\n-23\r\n-24\r\n-25\r\n-26\r\n-27\r\n-28\r\n-29\r\n-30\r\n-31\r\n-32\r\n-33\r\n-34\r\n-35\r\n-36\r\n-37\r\n-38\r\n-39\r\n-40\r\n-41\r\n-42\r\n-43\r\n-44\r\n-45\r\n-46\r\n-47\r\n-48\r\n-49\r\n-50\r\n-10001\r\n-10002\r\n-10003\r\n-10004\r\n-20001\r\n-20002\r\n-20003\r\n-100001\r\n-100002\r\n-100003\r\n-100004\r\n-200001\r\n-200002\r\n-200003\r\n</pre>",
+   "private_notes": false,
+   "updated_on": "2019-07-17T04:49:33Z",
+   "user": {
+    "id": 2566,
+    "name": "Brad Hubbard"
+   }
+  },
+  {
+   "created_on": "2019-07-17T04:50:07Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "12",
+     "old_value": "11",
+     "property": "attr"
+    },
+    {
+     "name": "2",
+     "new_value": "nautilus, mimic, luminous",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 140854,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2019-07-17T04:50:07Z",
+   "user": {
+    "id": 2566,
+    "name": "Brad Hubbard"
+   }
+  },
+  {
+   "created_on": "2019-07-17T11:05:17Z",
+   "details": [],
+   "id": 140861,
+   "notes": "Hi  Brad Hubbard\r\n   We manually generated some buckets after deployed the cluster.In order to avoid id repetition,we give these buckets very large value",
+   "private_notes": false,
+   "updated_on": "2019-07-17T11:05:17Z",
+   "user": {
+    "id": 10110,
+    "name": "qingbo han"
+   }
+  },
+  {
+   "created_on": "2019-07-18T04:03:57Z",
+   "details": [],
+   "id": 140935,
+   "notes": "I understand, thanks Han.",
+   "private_notes": false,
+   "updated_on": "2019-07-18T04:03:57Z",
+   "user": {
+    "id": 2566,
+    "name": "Brad Hubbard"
+   }
+  },
+  {
+   "created_on": "2019-12-05T21:37:01Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "1",
+     "old_value": "12",
+     "property": "attr"
+    }
+   ],
+   "id": 153444,
+   "notes": null,
+   "private_notes": false,
+   "updated_on": "2019-12-05T21:37:01Z",
+   "user": {
+    "id": 3452,
+    "name": "Patrick Donnelly"
+   }
+  },
+  {
+   "created_on": "2024-08-12T09:17:54Z",
+   "details": [
+    {
+     "name": "2",
+     "new_value": "nautilus, mimic",
+     "old_value": "nautilus, mimic, luminous",
+     "property": "cf"
+    }
+   ],
+   "id": 272826,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-08-12T09:17:54Z",
+   "user": {
+    "id": 4673,
+    "name": "Konstantin Shalygin"
+   }
+  },
+  {
+   "created_on": "2024-08-12T09:40:54Z",
+   "details": [
+    {
+     "name": "2",
+     "new_value": "nautilus",
+     "old_value": "nautilus, mimic",
+     "property": "cf"
+    }
+   ],
+   "id": 272909,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-08-12T09:40:54Z",
+   "user": {
+    "id": 4673,
+    "name": "Konstantin Shalygin"
+   }
+  },
+  {
+   "created_on": "2024-08-12T15:07:25Z",
+   "details": [
+    {
+     "name": "2",
+     "new_value": "",
+     "old_value": "nautilus",
+     "property": "cf"
+    }
+   ],
+   "id": 273386,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-08-12T15:07:25Z",
+   "user": {
+    "id": 4673,
+    "name": "Konstantin Shalygin"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "ceph pg query  Segmentation fault in 12.2.10 ",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2024-08-12T15:07:25Z"
+}

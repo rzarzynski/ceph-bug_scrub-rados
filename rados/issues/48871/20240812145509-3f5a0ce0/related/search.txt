@@ -1,0 +1,20 @@
+signature: function: SimpleMessenger::wait
+query: SimpleMessenger::wait
+found: 13421: Bug #13421 (Won't Fix): ceph-osd Segmentation fault in pthread_join
+excerpt: 13421: OS is CentOS 7, ceph version is giant. <pre> 2015-08-31 14:11:24.017514 7f9ee8dfe900 -1 *** Caught signal (Segmentation fault) ** in thread 7f9ee8dfe900 ceph version 0.87.2 (87a7cec9ab11c677de2ab23a7668a77d2f5b955e) 1: /usr/bin/ceph-osd() [0xaba672] 2: (()+0xf130) [0x7f9ee752a130] 3: (pthread_join()
+found: 10494: Bug #10494 (Resolved): unittest_msgr : segmentation fault
+excerpt: 10494: Steps to reproduce: <pre> $ git describe v0.90-805-gcf432fa $ ./autogen.sh $ ./configure --with-radosgw --disable-static --with-debug CC='ccache gcc' CXX='ccache g++' while ./unittest_msgr ; do : ; done </pre> it will eventually crash with: <pre> [ RUN ] Messenger/MessengerTest.StatefulTest/1 SetUp 
+found: 9840: Bug #9840 (Rejected): Monitor hung when add new osd
+excerpt: 9840: ceph version: 0.80.6 Platform: Redhat RHLS 6.5 we want to test the replace disk case, operator step: 1. ceph osd set noout 2. service ceph stop osd.2 3. rm data/osd-2/* -rf 4. ceph-osd -i 2 --mkfs 5. ceph osd rm 2 6. ceph osd create 7. service ceph start osd.2 then, master monitor hung, and the stac
+found: 9446: Bug #9446 (Resolved): mon deadlock
+excerpt: 9446: <pre> (gdb) thr app all bt Thread 99 (Thread 0x7f2d3a24c700 (LWP 28249)): #0 pthread_cond_wait@@GLIBC_2.3.2 () at ../nptl/sysdeps/unix/sysv/linux/x86_64/pthread_cond_wait.S:162 #1 0x00000000006cf5db in ceph::log::Log::entry() () #2 0x00007f2d3c5e4e9a in start_thread (arg=0x7f2d3a24c700) at pthread_c
+found: 8228: Bug #8228 (Can't reproduce): 0.80~rc1: OSD crash: segfault in libtcmalloc.so.4.1.2
+excerpt: 8228: OSD suddenly crashed on Debian GNU/Linux_3.14.1 x86_64; (~2 of ~12 GiB of RAM allocated). From '/var/log/messages': <pre> Apr 27 04:53:12 ceph-osd[19245]: segfault at 0 ip 00007ffb39292ce3 sp 00007ffb1f0204a0 error 4 in libtcmalloc.so.4.1.2[7ffb3926c000+46000] </pre> Last entry in OSD log: <pre> 201
+found: 8007: Bug #8007 (Can't reproduce): osd: hang on shutdown with valgrind on trusty
+excerpt: 8007: have seen several runs hang on osd shutdown. trusty. valgrind. here is the gdb thread dump: <pre> (gdb) thr app all bt Thread 104 (Thread 7501): #0 pthread_cond_wait@@GLIBC_2.3.2 () at ../nptl/sysdeps/unix/sysv/linux/x86_64/pthread_cond_wait.S:185 #1 0x0000000000b06d58 in Wait (mutex=..., this=0x256
+found: 7980: Bug #7980 (Resolved): 0.78: MDS crash (segmentation fault) on client wake-up from suspend.
+excerpt: 7980: MDS crashes (segmentation fault) when I wake-up machine with CephFS (mounted using kernel client) from suspend: <pre> Program received signal SIGSEGV, Segmentation fault. [Switching to Thread 0x7f2ba171e700 (LWP 31996)] 0x0000000000000000 in ?? () (gdb) thread apply all bt Thread 80 (Thread 0x7f2b9f
+found: 5392: Bug #5392 (Resolved): osd: unfound objects from thrashing
+excerpt: 5392: <pre> ubuntu@plana41:~$ ceph health detail HEALTH_WARN 4 pgs recovering; 4 pgs stuck unclean; recovery 699/25994 degraded (2.689%); 134/12997 unfound (1.031%) pg 0.3b is stuck unclean for 32312.629395, current state active+recovering, last acting [3,5] pg 0.39 is stuck unclean for 32310.951536, curr
+found: 5037: Bug #5037 (Can't reproduce): Ceph-MDS asserts after upgrade 0.56.2 -> 0.56.6
+excerpt: 5037: After upgrading our Ceph setup to 0.56.6 from 0.56.2, the MDS processes assert() on start and will not work. This is the assert() from the log: 2013-05-10 14:43:26.910355 7f97d7eff700 1 mds.0.15 waiting for osdmap 54251 (which blacklists prior instance) 2013-05-10 14:43:26.910402 7f97d7eff700 1 mds.

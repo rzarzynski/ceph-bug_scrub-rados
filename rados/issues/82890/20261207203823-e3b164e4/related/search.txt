@@ -1,0 +1,16 @@
+signature: function: MonClient::handle_auth_done
+signature: function: RadosClient::connect
+signature: function: Client::authenticate
+query: MonClient::handle_auth_done
+found: 81947: Bug #81947 (Fix Under Review): MonClient keeps an active mon session that never became ready; OSD MOSDAlive lost, PGs stuck in WaitUpThru until the dead mon returns
+excerpt: 81947: When two monitors are stopped at almost the same time, a MonClient whose session was on the first one can re-hunt and authenticate with the second one just before it exits. The client then keeps a dead session forever: hunting has finished, every message to the mon is lost, and nothing recovers unti
+found: 71390: Bug #71390 (Resolved): valgrind error: Leak_PossiblyLost operator new[](unsigned long) Objecter::start_tick() Objecter::start(OSDMap const*)
+excerpt: 71390: getting valgrind reports of several memory leaks that indicate rgw isn't shutting down cleanly. only seems to happen in rgw/notifications jobs we get the sigterm and start shutting down, but several background threads continue running until the log ends 2 minutes later (because @rgw_exit_timeout_sec
+found: 60219: Bug #60219 (New): crash: MonClient::_finish_hunting(int)
+excerpt: 60219: http://telemetry.front.sepia.ceph.com:4000/d/jByk5HaMz/crash-spec-x-ray?orgId=1&var-sig_v2=d49e946c2f0e7f12503aa9daf26265e57a009f19e8ecf20d9a25621d08b06ed5 Sanitized backtrace: <pre> MonClient::_finish_hunting(int) MonClient::handle_auth_done(Connection*, AuthConnectionMeta*, unsigned long, unsigned
+found: 52062: Bug #52062 (Resolved): cephfs-mirror: terminating a mirror daemon can cause a crash at times
+excerpt: 52062: Seen in this teuthology run which thrashes the mirror daemon for active/active HA test: https://pulpito.ceph.com/vshankar-2021-08-05_02:19:15-fs-wip-cephfs-mirror-ha-active-active-20210802-054956-distro-basic-smithi/ <pre> 2021-08-05T02:39:35.991+0000 7fddebb3c700 -1 *** Caught signal (Segmentation 
+found: 44062: Bug #44062 (Resolved): LibRadosWatchNotify.WatchNotify failure
+excerpt: 44062: <pre> 2020-02-09T22:40:12.646 INFO:tasks.workunit.client.0.smithi109.stdout: api_watch_notify: [ RUN ] LibRadosWatchNotify.WatchNotify 2020-02-09T22:40:12.646 INFO:tasks.workunit.client.0.smithi109.stdout: api_watch_notify: watch_notify_test_cb 2020-02-09T22:40:12.646 INFO:tasks.workunit.client.0.sm
+found: 43808: Bug #43808 (Resolved): segv in MonClient::handle_auth_done
+excerpt: 43808: <pre> -157> 2020-01-24T10:35:17.317+0000 1200a700 -1 *** Caught signal (Segmentation fault) ** in thread 1200a700 thread_name:msgr-worker-1 ceph version 15.0.0-9704-gb1192ba (b1192ba8ca76fda4688de6ceec97751d65ca697f) octopus (dev) 1: (()+0x12dd0) [0xc253dd0] 2: (MonClient::handle_auth_done(Connectio

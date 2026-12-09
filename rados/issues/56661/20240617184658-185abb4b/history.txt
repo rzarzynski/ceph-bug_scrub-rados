@@ -1,0 +1,15 @@
+2022-07-21T13:34:31Z Chris Kul: commented: BTW the initial version was 17.2.0, we tried to update to 17.2.1 in hope this bug got fixed, sadly without luck.
+2022-07-21T15:05:05Z Nitzan Mordechai: assigned to: (none) -> 13516
+2022-07-24T05:28:33Z Nitzan Mordechai: commented: @Chris Kul, I'm trying to understand the sequence of failing osd's, can you please upload the osds logs that failed? Does it cache tier ?
+2022-07-24T07:36:54Z Chris Kul: commented: Sadly i dont have any more logs anymore, as i had to destroy the ceph - getting it back in working order was top priority and i was unable to contact anyone via IRC or tracker (as it took a while to g...
+2022-07-24T08:09:36Z Nitzan Mordechai: assigned to: 13516 -> 5115
+2022-07-24T08:09:36Z Nitzan Mordechai: commented: Myoungwon Oh, can you please take a look?
+2022-07-29T04:24:23Z Myoungwon Oh: commented: Hm... at first glance, OSD calls stop_block() on a head object, which is already stopped, in kick_object_context_blocked(). I don't have any idea for now with regard to why this assert occurs because ...
+2022-07-29T05:57:54Z Chris Kul: commented: as i said, i dont have any more logs, as i had to bring the cluster back in a working state. As this issue is coming with a complete data loss, do you see any other chance to find a solution for it?
+2022-08-17T18:56:04Z Radoslaw Zarzynski: status: New -> Need More Info
+2022-08-17T18:56:04Z Radoslaw Zarzynski: commented: Moving into _Need More Info_ :-( per Myoungwon Oh's comment.
+2022-08-17T19:00:08Z Josh Durgin: commented: It looks like this must be some inconsistency between the head_obc->blocked state, and its presence in objects_blocked_on_snap_promotion
+2024-06-12T13:51:25Z Matthew Hutchinson: commented: I am also having the same issue with my cluster on the lastest version of Quincy 17.2.7. has anyone found a fix for this? <pre> -1105> 2024-06-12T13:34:58.098+0000 7fa5e38d5700 20 osd.14 op_wq(1) _pro...
+2024-06-17T18:42:31Z Laura Flores: relation duplicated:  -> 60671
+2024-06-17T18:44:55Z Laura Flores: commented: @mhutchinson is this happening with cache tiering?
+2024-06-17T18:46:58Z Matthew Hutchinson: commented: No, but there are dedicated Rocks.db SSD drives fro the HDD OSDs

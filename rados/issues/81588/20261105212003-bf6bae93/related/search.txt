@@ -1,0 +1,20 @@
+signature: function: AsyncMessenger::Worker
+query: AsyncMessenger::Worker
+found: 78642: Bug #78642 (Resolved): mgr: MgrClient generates log output which includes non-ASCII null (0x00) characters
+excerpt: 78642: MgrClient generates log messages like these except with null characters between the three parts of the Perf counter path: <pre> 2026-07-24T08:42:23.629+0100 7f840caac640 20 mgrc operator() declare AsyncMessenger::Worker id 0 .msgr_connection_idle_timeouts 2026-07-24T08:42:23.629+0100 7f840caac640 20
+found: 78408: Bug #78408 (Resolved): DaemonServer::ms_handle_reset() never releases daemon_connections refs for non-OSD peers — unbounded AsyncConnection leak
+excerpt: 78408: ceph-mgr RSS grows linearly and indefinitely until it is OOMKilled (or manually restarted), independent of cluster load or client activity. Heap profiling attributes ~92% of the growth to AsyncConnection objects allocated in AsyncMessenger::add_accept() that are never freed. The growth is driven by 
+found: 76339: Bug #76339 (Resolved): msgr: msgr_active_connections is resettable and can underflow
+excerpt: 76339: msgr_active_connections perf counter can underflow if we do a 'ceph tell osd.0 perf reset all'. Most likely makes sense not to reset this since it is the current active connections the msgr has. <pre> ceph tell osd.0 perf dump "AsyncMessenger::Worker-0": { ... "msgr_active_connections": 184467440737
+found: 75980: Bug #75980 (New): src/mgr/MgrClient.cc (mgrc) generating log output with non-ascii (null) characters
+excerpt: 75980: OSD log files with higher debug levels contain 0x00 characters which causes tools like grep to consider them to be binary files grep -a --color='auto' -P -n "\x00" osd.*.log <pre> osd.5.log:395599:2026-04-10T16:13:46.255+0100 7f34aae846c0 20 mgrc operator() declare AsyncMessenger::Worker^@id^@2^@.ms
+found: 74973: Bug #74973 (Need More Info): CephFS Multi-MDS: MDS RSS/ANON Memory Growth Does Not Reclaim
+excerpt: 74973: Sustained MDS RSS/ANON memory growth in a multi-MDS CephFS deployment that does not reclaim over time, even after workload stabilization and with mds_cache_memory_limit set to 8GB. +*Environment*+ * Multi-MDS filesystem (multiple active ranks) * mds_cache_memory_limit = 8GB * No significant CPU, IO 
+found: 66231: Bug #66231 (Resolved): msg/AsyncMessenger: l_msgr_active_connections numerical anomaly
+excerpt: 66231: This issue occur after cluster startup, no need to reproduce conditions. Occurred in the mon process: <pre> [root@rook-ceph-tools-5994c8d987-mnbhj /]# ceph tell mon.al perf dump | grep msgr_active_connections "msgr_active_connections": 18446744073709489389, "msgr_active_connections": 184467440737077
+found: 57952: Support #57952 (New): Pacific: the buffer_anon_bytes of ceph-mds is too large
+excerpt: 57952: The buffer_anon_bytes will reach 200+GB, then run out of machine memory.It does not seem to be able to effectively free its own memory.I restart the active mds when out of memory, how can I control the memory? ceph version: 16.2.7 mds basic mds_cache_memory_limit 17179869184 ====== RANK STATE MDS AC
+found: 56450: Bug #56450 (New): Rados doesn't release the disk spaces after cephfs releases it
+excerpt: 56450: Before running the Filesystem benchmark test, from OS we can see that the *_/_* directory had *_81GB_*: <pre> [root@lxbceph1 kcephfs]# df -h Filesystem Size Used Avail Use% Mounted on devtmpfs 14G 4.0K 14G 1% /dev tmpfs 14G 84K 14G 1% /dev/shm tmpfs 14G 50M 14G 1% /run tmpfs 14G 0 14G 0% /sys/fs/cgr
+found: 48689: Bug #48689 (Duplicate): Irradict MGR behaviour after new cluster install
+excerpt: 48689: **What happened:** Finished building a new cluster but experiencing the following issue: * MGR constantly and randomly crashes right from the start * When I reboot a single host (with 24 OSDS) as part of a test about 60 OSDs goes offline (24+random others) and gets marked as down. They don't come ba

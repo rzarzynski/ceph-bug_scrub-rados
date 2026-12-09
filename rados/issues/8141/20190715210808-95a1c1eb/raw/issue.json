@@ -1,0 +1,160 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 716,
+  "name": "David Zafman"
+ },
+ "closed_on": null,
+ "created_on": "2014-04-17T15:55:54Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "other"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "\r\nI put a pg into the following state by taking down 2 OSDs at just the right time after peering but before recovery completed.  There are 30 missing objects that are also unfound.  The pg is stuck in recovering even though it isn't actively doing anything.  Maybe it could be marked degraded.\r\n\r\n<pre>\r\n\r\n    cluster 01520da2-e482-45ec-b6c5-3778658674d1\r\n     health HEALTH_WARN 24 pgs degraded; 1 pgs recovering; 25 pgs stuck unclean; recovery 152/770 objects degraded (19.740%); 30/359 unfound (8.357%)\r\n     monmap e1: 3 mons at {a=127.0.0.1:6789/0,b=127.0.0.1:6790/0,c=127.0.0.1:6791/0}, election epoch 36, quorum 0,1,2 a,b,c\r\n     mdsmap e44: 3/3/3 up {0=c=up:active,1=b=up:active,2=a=up:active}\r\n     osdmap e78: 4 osds: 2 up, 2 in\r\n      pgmap v690: 32 pgs, 4 pools, 1220 MB data, 359 objects\r\n            29860 MB used, 8921 MB / 40829 MB avail\r\n            152/770 objects degraded (19.740%); 30/359 unfound (8.357%)\r\n                  24 active+degraded\r\n                   7 active+clean\r\n                   1 active+recovering\r\n\r\n3.5     40      30      100     30      163577868       40      40      active+recovering       2014-04-17 14:49:56.903242      40'40   78:322  [1,0]   1       [1,0]   1       0'0     2014-04-17 14:13:16.740899      0'0     2014-04-17 14:13:16.740899\r\n\r\n2014-04-17 14:50:06.377415 7f8ac5603700 10 osd.1 pg_epoch: 78 pg[3.5( v 40'40 lc 40'10 (0'0,40'40] local-les=78 n=40 ec=37 les/c 78/72 76/76/76) [1,0] r=0 lpr=78 pi=63-75/4 crt=40'40 mlcod 0'0 active+recovering m=30 u=30] start_recovery_ops missing_loc: {}\r\n2014-04-17 14:50:06.377451 7f8ac5603700 10 osd.1 pg_epoch: 78 pg[3.5( v 40'40 lc 40'10 (0'0,40'40] local-les=78 n=40 ec=37 les/c 78/72 76/76/76) [1,0] r=0 lpr=78 pi=63-75/4 crt=40'40 mlcod 0'0 active+recovering m=30 u=30]  still have 30 unfound\r\n2014-04-17 14:50:06.377476 7f8ac5603700 10 osd.1 78 do_recovery started 0/5 on pg[3.5( v 40'40 lc 40'10 (0'0,40'40] local-les=78 n=40 ec=37 les/c 78/72 76/76/76) [1,0] r=0 lpr=78 pi=63-75/4 crt=40'40 mlcod 0'0 active+recovering m=30 u=30]\r\n2014-04-17 14:50:06.377521 7f8ac5603700 10 osd.1 pg_epoch: 78 pg[3.5( v 40'40 lc 40'10 (0'0,40'40] local-les=78 n=40 ec=37 les/c 78/72 76/76/76) [1,0] r=0 lpr=78 pi=63-75/4 crt=40'40 mlcod 0'0 active+recovering m=30 u=30] discover_all_missing 30 missing, 30 unfound\r\n2014-04-17 14:50:06.377559 7f8ac5603700 20 osd.1 pg_epoch: 78 pg[3.5( v 40'40 lc 40'10 (0'0,40'40] local-les=78 n=40 ec=37 les/c 78/72 76/76/76) [1,0] r=0 lpr=78 pi=63-75/4 crt=40'40 mlcod 0'0 active+recovering m=30 u=30] discover_all_missing: osd.0: we already have pg_missing_t\r\n2014-04-17 14:50:06.377584 7f8ac5603700 20 osd.1 pg_epoch: 78 pg[3.5( v 40'40 lc 40'10 (0'0,40'40] local-les=78 n=40 ec=37 les/c 78/72 76/76/76) [1,0] r=0 lpr=78 pi=63-75/4 crt=40'40 mlcod 0'0 active+recovering m=30 u=30] discover_all_missing skipping down osd.2\r\n2014-04-17 14:50:06.377608 7f8ac5603700 20 osd.1 pg_epoch: 78 pg[3.5( v 40'40 lc 40'10 (0'0,40'40] local-les=78 n=40 ec=37 les/c 78/72 76/76/76) [1,0] r=0 lpr=78 pi=63-75/4 crt=40'40 mlcod 0'0 active+recovering m=30 u=30] discover_all_missing skipping down osd.3\r\n2014-04-17 14:50:06.377632 7f8ac5603700 10 osd.1 78 do_recovery  no luck, giving up on this pg for now\r\n2014-04-17 14:50:06.377636 7f8ac5603700 10 log is not dirty\r\n\r\n</pre>\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 8141,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2014-05-20T13:40:47Z",
+   "details": [
+    {
+     "name": "tracker_id",
+     "new_value": "2",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "fixed_version_id",
+     "new_value": "330",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 36359,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2014-05-20T13:40:47Z",
+   "user": {
+    "id": 57,
+    "name": "Samuel Just"
+   }
+  },
+  {
+   "created_on": "2014-05-20T13:41:33Z",
+   "details": [
+    {
+     "name": "fixed_version_id",
+     "new_value": null,
+     "old_value": "330",
+     "property": "attr"
+    }
+   ],
+   "id": 36361,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2014-05-20T13:41:33Z",
+   "user": {
+    "id": 57,
+    "name": "Samuel Just"
+   }
+  },
+  {
+   "created_on": "2019-07-15T21:08:08Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 140774,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2019-07-15T21:08:08Z",
+   "user": {
+    "id": 3452,
+    "name": "Patrick Donnelly"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": "2014-04-17",
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "Nice if we had a state for when a pg can't recover because all missing objects are unfound and we can't make progress",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 2,
+  "name": "Feature"
+ },
+ "updated_on": "2019-07-15T21:08:08Z"
+}

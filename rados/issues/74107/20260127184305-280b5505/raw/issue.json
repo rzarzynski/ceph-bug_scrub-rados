@@ -1,0 +1,228 @@
+{
+ "assigned_to": {
+  "id": 15031,
+  "name": "Naveen Naidu"
+ },
+ "attachments": [],
+ "author": {
+  "id": 13065,
+  "name": "Laura Flores"
+ },
+ "closed_on": null,
+ "created_on": "2025-12-04T22:42:22Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": "66750"
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": ""
+  }
+ ],
+ "description": "After the test sets the \"noup\" flag, it intentionally marks an OSD down so the OSD will be prevented from being marked up:\r\n<pre>\r\n2025-12-02T20:06:29.743 INFO:tasks.workunit.client.0.smithi191.stderr:/home/ubuntu/cephtest/clone.client.0/qa/standalone/mon/health-mute.sh:55: TEST_mute:  ceph osd set noup\r\n...\r\n2025-12-02T20:06:31.875 INFO:tasks.workunit.client.0.smithi191.stderr:/home/ubuntu/cephtest/clone.client.0/qa/standalone/mon/health-mute.sh:58: TEST_mute:  ceph osd down 0\r\n</pre>\r\n\r\nLater, the test unsets the \"noup\" flag, which should allow the down OSD to be marked up again:\r\n<pre>\r\n2025-12-02T20:06:59.287 INFO:tasks.workunit.client.0.smithi191.stderr:/home/ubuntu/cephtest/clone.client.0/qa/standalone/mon/health-mute.sh:81: TEST_mute:  ceph osd unset noup\r\n2025-12-02T20:06:59.961 INFO:tasks.workunit.client.0.smithi191.stderr:noup is unset\r\n</pre>\r\n\r\nThe test sleeps for 5 seconds...\r\n<pre>\r\n2025-12-02T20:06:59.973 INFO:tasks.workunit.client.0.smithi191.stderr:/home/ubuntu/cephtest/clone.client.0/qa/standalone/mon/health-mute.sh:82: TEST_mute:  sleep 5\r\n</pre>\r\n\r\n...then resets the \"noup\" flag to stop OSDs from being marked up.\r\n<pre>\r\n2025-12-02T20:07:06.210 INFO:tasks.workunit.client.0.smithi191.stderr:/home/ubuntu/cephtest/clone.client.0/qa/standalone/mon/health-mute.sh:85: TEST_mute:  ceph osd set noup\r\n</pre>\r\n\r\nThe test then looks for \"HEALTH_OK\" since it expected the OSD_DOWN warning to clear within the 5 second window where OSDs could be marked up. However, the OSD is still down in the health warning, and the test fails:\r\n<pre>\r\n2025-12-02T20:07:06.930 INFO:tasks.workunit.client.0.smithi191.stderr:/home/ubuntu/cephtest/clone.client.0/qa/standalone/mon/health-mute.sh:86: TEST_mute:  ceph -s\r\n2025-12-02T20:07:07.570 INFO:tasks.workunit.client.0.smithi191.stdout:  cluster:\r\n2025-12-02T20:07:07.570 INFO:tasks.workunit.client.0.smithi191.stdout:    id:     cb988f23-a4f0-461c-ab5e-c975bedc25f5\r\n2025-12-02T20:07:07.570 INFO:tasks.workunit.client.0.smithi191.stdout:    health: HEALTH_WARN\r\n2025-12-02T20:07:07.570 INFO:tasks.workunit.client.0.smithi191.stdout:            1 osds down\r\n2025-12-02T20:07:07.570 INFO:tasks.workunit.client.0.smithi191.stdout:            (muted: OSDMAP_FLAGS)\r\n2025-12-02T20:07:07.570 INFO:tasks.workunit.client.0.smithi191.stdout:\r\n2025-12-02T20:07:07.570 INFO:tasks.workunit.client.0.smithi191.stdout:  services:\r\n2025-12-02T20:07:07.570 INFO:tasks.workunit.client.0.smithi191.stdout:    mon: 1 daemons, quorum a (age 2m) [leader: a]\r\n2025-12-02T20:07:07.571 INFO:tasks.workunit.client.0.smithi191.stdout:    mgr: x(active, since 2m)\r\n2025-12-02T20:07:07.571 INFO:tasks.workunit.client.0.smithi191.stdout:    osd: 3 osds: 2 up (since 35s), 3 in (since 81s)\r\n2025-12-02T20:07:07.571 INFO:tasks.workunit.client.0.smithi191.stdout:         flags noup\r\n2025-12-02T20:07:07.571 INFO:tasks.workunit.client.0.smithi191.stdout:\r\n2025-12-02T20:07:07.571 INFO:tasks.workunit.client.0.smithi191.stdout:  data:\r\n2025-12-02T20:07:07.571 INFO:tasks.workunit.client.0.smithi191.stdout:    pools:   1 pools, 8 pgs\r\n2025-12-02T20:07:07.571 INFO:tasks.workunit.client.0.smithi191.stdout:    objects: 0 objects, 0 B\r\n2025-12-02T20:07:07.571 INFO:tasks.workunit.client.0.smithi191.stdout:    usage:   79 MiB used, 300 GiB / 300 GiB avail\r\n2025-12-02T20:07:07.571 INFO:tasks.workunit.client.0.smithi191.stdout:    pgs:     8 active+undersized\r\n2025-12-02T20:07:07.571 INFO:tasks.workunit.client.0.smithi191.stdout:\r\n2025-12-02T20:07:07.582 INFO:tasks.workunit.client.0.smithi191.stderr:/home/ubuntu/cephtest/clone.client.0/qa/standalone/mon/health-mute.sh:87: TEST_mute:  ceph health\r\n2025-12-02T20:07:07.582 INFO:tasks.workunit.client.0.smithi191.stderr:/home/ubuntu/cephtest/clone.client.0/qa/standalone/mon/health-mute.sh:87: TEST_mute:  grep HEALTH_OK\r\n2025-12-02T20:07:08.168 INFO:tasks.workunit.client.0.smithi191.stderr:/home/ubuntu/cephtest/clone.client.0/qa/standalone/mon/health-mute.sh:87: TEST_mute:  return 1\r\n2025-12-02T20:07:08.168 INFO:tasks.workunit.client.0.smithi191.stderr:/home/ubuntu/cephtest/clone.client.0/qa/standalone/mon/health-mute.sh:17: run:  return 1\r\n</pre>\r\n\r\nI think we need to allow more time for the down OSD to be marked up during the 5 second sleep. We could do this by increasing the sleep from 5 seconds to 10 or 15 seconds.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 74107,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2025-12-08T18:53:14Z",
+   "details": [],
+   "id": 328766,
+   "notes": "Bump up",
+   "private_notes": false,
+   "updated_on": "2025-12-08T18:53:14Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2025-12-15T19:43:22Z",
+   "details": [],
+   "id": 329248,
+   "notes": "Bump up.",
+   "private_notes": false,
+   "updated_on": "2025-12-15T19:43:22Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2025-12-19T17:06:40Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": "15031",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 329439,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2025-12-19T17:06:40Z",
+   "user": {
+    "id": 6524,
+    "name": "Yaarit Hatuka"
+   }
+  },
+  {
+   "created_on": "2025-12-29T06:23:28Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "2",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "21",
+     "new_value": "66750",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 329509,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2025-12-29T06:23:28Z",
+   "user": {
+    "id": 15031,
+    "name": "Naveen Naidu"
+   }
+  },
+  {
+   "created_on": "2026-01-08T20:28:05Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "13",
+     "old_value": "2",
+     "property": "attr"
+    }
+   ],
+   "id": 329826,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-01-08T20:28:05Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-01-12T19:22:50Z",
+   "details": [],
+   "id": 329970,
+   "notes": "On my list to review.",
+   "private_notes": false,
+   "updated_on": "2026-01-12T19:22:50Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-01-27T18:43:05Z",
+   "details": [],
+   "id": 331148,
+   "notes": "Bump up",
+   "private_notes": false,
+   "updated_on": "2026-01-27T18:43:05Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 13,
+  "is_closed": false,
+  "name": "Fix Under Review"
+ },
+ "subject": "qa/standalone/mon/health-mute.sh: TEST_mute fails when health warning for down OSD doesn't clear in time",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2026-01-27T18:43:05Z"
+}

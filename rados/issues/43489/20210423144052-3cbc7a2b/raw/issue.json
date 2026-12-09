@@ -1,0 +1,125 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 716,
+  "name": "David Zafman"
+ },
+ "closed_on": null,
+ "created_on": "2020-01-06T22:23:36Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "\r\nUpgrade runs from Jewel to Luminous and Luminous to Mimic\r\n\r\nyuriw-2019-12-23_19:53:50-rados-wip-yuri3-testing-2019-12-23-1538-luminous-distro-basic-smithi/4628818\r\nyuriw-2019-12-05_23:20:37-upgrade:luminous-x-mimic-distro-basic-smithi/4571297\r\n\r\n\r\nNOT RELATED TO https://tracker.ceph.com/issues/24866\r\n\r\n41-gece61ff/src/osd/PG.cc: 953: FAILED assert(0 == \"past_interval start interval mismatch\")\r\n\r\nceph version 12.2.12-841-gece61ff (ece61ff7fd951e05ed05bc710a5fbe60550c780a) luminous (stable)\r\n1: (ceph::__ceph_assert_fail(char const*, char const*, int, char const*)+0x110) [0x5645663c6ad0]\r\n2: (PG::check_past_interval_bounds() const+0xa6e) [0x564565eaa3ce]\r\n3: (PG::RecoveryState::GetInfo::GetInfo(boost::statechart::state<PG::RecoveryState::GetInfo, PG::RecoveryState::Peering, boost::mpl::list<mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na>, (boost::statechart::history_mode)0>::my_context)+0x151) [0x564565ed9511]\r\n4: (boost::statechart::state<PG::RecoveryState::Primary, PG::RecoveryState::Started, PG::RecoveryState::Peering, (boost::statechart::history_mode)0>::deep_construct(boost::intrusive_ptr<PG::RecoveryState::Started> const&, boost::statechart::state_machine<PG::RecoveryState::RecoveryMachine, PG::RecoveryState::Initial, std::allocator<void>, boost::statechart::null_exception_translator>&)+0x10a) [0x564565f331ba]\r\n5: (boost::statechart::detail::safe_reaction_result boost::statechart::simple_state<PG::RecoveryState::Start, PG::RecoveryState::Started, boost::mpl::list<mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na>, (boost::statechart::history_mode)0>::transit_impl<PG::RecoveryState::Primary, PG::RecoveryState::RecoveryMachine, boost::statechart::detail::no_transition_function>(boost::statechart::detail::no_transition_function const&)+0x84) [0x564565f3d2c4]\r\n6: (boost::statechart::simple_state<PG::RecoveryState::Start, PG::RecoveryState::Started, boost::mpl::list<mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na>, (boost::statechart::history_mode)0>::react_impl(boost::statechart::event_base const&, void const*)+0xc2) [0x564565f3eef2]\r\n7: (boost::statechart::state_machine<PG::RecoveryState::RecoveryMachine, PG::RecoveryState::Initial, std::allocator<void>, boost::statechart::null_exception_translator>::send_event(boost::statechart::event_base const&)+0x6b) [0x564565f1a90b]\r\n8: (boost::statechart::state_machine<PG::RecoveryState::RecoveryMachine, PG::RecoveryState::Initial, std::allocator<void>, boost::statechart::null_exception_translator>::process_queued_events()+0x91) [0x564565f1aa61]\r\n9: (PG::handle_create(PG::RecoveryCtx*)+0x125) [0x564565ee0a65]\r\n10: (OSD::handle_pg_peering_evt(spg_t, pg_history_t const&, PastIntervals const&, unsigned int, std::shared_ptr<PG::CephPeeringEvt>)+0xf78) [0x564565e2a658]\r\n11: (OSD::handle_pg_notify(boost::intrusive_ptr<OpRequest>)+0x512) [0x564565e2c862]\r\n12: (OSD::dispatch_op(boost::intrusive_ptr<OpRequest>)+0xc9) [0x564565e2db29]\r\n13: (OSD::_dispatch(Message*)+0x3bc) [0x564565e2e64c]\r\n14: (OSD::ms_dispatch(Message*)+0x87) [0x564565e2e987]\r\n15: (DispatchQueue::entry()+0x792) [0x56456665b1a2]\r\n16: (DispatchQueue::DispatchThread::entry()+0xd) [0x56456645315d]\r\n17: (()+0x7e25) [0x7f13dcd7fe25]\r\n18: (clone()+0x6d) [0x7f13dbe70bad]",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 43489,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2021-04-23T14:40:52Z",
+   "details": [],
+   "id": 193145,
+   "notes": "This has been observed a handful of times at AT&T over the last six months or so. I'm afraid I don't have logs, but there have been enough commonalities among the occurrences that I might be able to give some helpful clues.\r\n\r\nAll of the instances observed at AT&T have been with Nautilus 14.2.9 and may have the same root cause as https://tracker.ceph.com/issues/49689, but the call stack looks more like this one.\r\n\r\nIn every AT&T occurrence this issue has been related to host reboots and problems associated with getting those hosts back up. It has mainly been observed in resiliency testing as hosts are rebooted, but it has not been successfully reproduced in a controlled environment. The sequence is as follows:\r\n\r\n1. The cluster is deployed on a single bootstrap host initially\r\n2. Additional hosts are deployed shortly thereafter\r\n3. The cluster is healthy and populated with some amount of data\r\n4. The initial bootstrap host goes down. Sometimes other hosts go down and come back up first and recovery completes before the initial host goes down. Other times no other hosts go down first.\r\n5. The bootstrap host experiences some issues and stays down for a while\r\n6. The OSDs on the bootstrap host get marked out automatically\r\n7. PGs are remapped, recovery commences and completes\r\n8. The cluster is HEALTH_OK with the bootstrap host still down\r\n9. Sometime later the bootstrap host comes back up\r\n10. OSDs on the bootstrap host start successfully and peers on other hosts start crashing with this past_interval assert\r\n\r\nIn these cases the cluster has been recovered by removing the PGs affected from the OSDs that are asserting. At that point they are able to come up and backfill the PGs successfully. My concern with this workaround is that it may be possible that newer PG replicas are being removed and overwritten with older replicas, but the cluster is able to recover.\r\n\r\nMy theory is that this is related to the remapped state of PGs when the bootstrap host's OSDs are marked out. If the primary is a bootstrap host OSD and any of the original peers is among the remapped peers for a PG when the PG recovers on the remapped peers, then the remapped peers get a new last_clean_epoch that disagrees with the original primary. Then when the original primary comes back up and the PG remaps back to the original peer set, which includes one or more OSDs that were remapped peers while the original primary was down, peering fails due to a mismatch.\r\n\r\nI will provide additional details as they become available.",
+   "private_notes": false,
+   "updated_on": "2021-04-23T14:40:52Z",
+   "user": {
+    "id": 3095,
+    "name": "Steve Taylor"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "PG.cc: 953: FAILED assert(0 == \"past_interval start interval mismatch\")",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2021-04-23T14:40:52Z"
+}

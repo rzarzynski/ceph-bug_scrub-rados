@@ -1,0 +1,175 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 1239,
+  "name": "huang jun"
+ },
+ "closed_on": null,
+ "created_on": "2017-10-11T06:01:14Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "1 - critical"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": null
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "steps to reproduce:\r\n<pre>\r\n../src/vstart.sh -X -n --mon_num 1 --osd_num 4 --mds_num 0\r\n./bin/ceph osd erasure-code-profile set huangjun k=3 m=1\r\n./bin/ceph osd pool create rbd 1 1 erasure huangjun\r\n./bin/ceph osd pool set rbd allow_ec_overwrites true\r\n# comment out \"osd copyfrom max chunk = 524288\" in ceph.conf\r\n./bin/init-ceph restart osd\r\ndd if=/dev/zero of=/tmp/9461760 bs=1K count=947\r\ntruncate -s 9461760 /tmp/9461760\r\n./bin/rados -p rbd put object1 /tmp/9461760\r\n./bin/rados -p rbd cp object1 object2\r\n</pre>\r\n\r\nosd1 crashed with:\r\n<pre>\r\n/usr/src/ceph/src/osd/ECTransaction.h: 179: FAILED assert(plan.to_read.count(i.first) == 0 || (!plan.to_read.at(i.first).empty() && !i.second.has_source()))\r\n\r\n ceph version 13.0.0-66-g2c0fe55 (2c0fe556fdf088f35bc7f7d98cfaced68fe50171) mimic (dev)\r\n 1: (ceph::__ceph_assert_fail(char const*, char const*, int, char const*)+0x110) [0x7f8ff2563ca0]\r\n 2: (ECBackend::start_rmw(ECBackend::Op*, std::unique_ptr<PGTransaction, std::default_delete<PGTransaction> >&&)+0x121d) [0x7f8ff22e986d]\r\n 3: (ECBackend::submit_transaction(hobject_t const&, object_stat_sum_t const&, eversion_t const&, std::unique_ptr<PGTransaction, std::default_delete<PGTransaction> >&&, eversion\r\n_t const&, eversion_t const&, std::vector<pg_log_entry_t, std::allocator<pg_log_entry_t> > const&, boost::optional<pg_hit_set_history_t>&, Context*, Context*, Context*, unsigned\r\n long, osd_reqid_t, boost::intrusive_ptr<OpRequest>)+0x408) [0x7f8ff22ea7b8]\r\n 4: (PrimaryLogPG::issue_repop(PrimaryLogPG::RepGather*, PrimaryLogPG::OpContext*)+0x9f1) [0x7f8ff2150c21]\r\n 5: (PrimaryLogPG::execute_ctx(PrimaryLogPG::OpContext*)+0x13ea) [0x7f8ff219e74a]\r\n 6: (CopyFromCallback::finish(boost::tuples::tuple<int, PrimaryLogPG::CopyResults*, boost::tuples::null_type, boost::tuples::null_type, boost::tuples::null_type, boost::tuples::\r\nnull_type, boost::tuples::null_type, boost::tuples::null_type, boost::tuples::null_type, boost::tuples::null_type>)+0xb0) [0x7f8ff21e76d0]\r\n 7: (PrimaryLogPG::process_copy_chunk(hobject_t, unsigned long, int)+0x76c) [0x7f8ff218873c]\r\n 8: (C_Copyfrom::finish(int)+0xb1) [0x7f8ff21e7401]\r\n 9: (Context::complete(int)+0x9) [0x7f8ff202cd29]\r\n 10: (Finisher::finisher_thread_entry()+0x198) [0x7f8ff25615f8]\r\n 11: (()+0x7dc5) [0x7f8fef144dc5]\r\n 12: (clone()+0x6d) [0x7f8fee23873d]\r\n</pre>\r\n ",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 21756,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2017-10-11T06:13:07Z",
+   "details": [],
+   "id": 100620,
+   "notes": "comment out in ceph.conf\r\n#osd copyfrom max chunk = 524288\r\nif we use this config, it works fine.\r\nbut if we comment it out, osd crashed.",
+   "private_notes": false,
+   "updated_on": "2017-10-11T06:13:07Z",
+   "user": {
+    "id": 1239,
+    "name": "huang jun"
+   }
+  },
+  {
+   "created_on": "2017-10-11T09:37:21Z",
+   "details": [],
+   "id": 100625,
+   "notes": "https://github.com/ceph/ceph/pull/18241",
+   "private_notes": false,
+   "updated_on": "2017-10-11T09:37:21Z",
+   "user": {
+    "id": 1239,
+    "name": "huang jun"
+   }
+  },
+  {
+   "created_on": "2017-11-01T08:17:46Z",
+   "details": [
+    {
+     "name": "description",
+     "new_value": "steps to reproduce:\r\n<pre>\r\n../src/vstart.sh -X -n --mon_num 1 --osd_num 4 --mds_num 0\r\n./bin/ceph osd erasure-code-profile set huangjun k=3 m=1\r\n./bin/ceph osd pool create rbd 1 1 erasure huangjun\r\n./bin/ceph osd pool set rbd allow_ec_overwrites true\r\n# comment out \"osd copyfrom max chunk = 524288\" in ceph.conf\r\n./bin/init-ceph restart osd\r\ndd if=/dev/zero of=/tmp/9461760 bs=1K count=947\r\ntruncate -s 9461760 /tmp/9461760\r\n./bin/rados -p rbd put object1 /tmp/9461760\r\n./bin/rados -p rbd cp object1 object2\r\n</pre>\r\n\r\nosd1 crashed with:\r\n<pre>\r\n/usr/src/ceph/src/osd/ECTransaction.h: 179: FAILED assert(plan.to_read.count(i.first) == 0 || (!plan.to_read.at(i.first).empty() && !i.second.has_source()))\r\n\r\n ceph version 13.0.0-66-g2c0fe55 (2c0fe556fdf088f35bc7f7d98cfaced68fe50171) mimic (dev)\r\n 1: (ceph::__ceph_assert_fail(char const*, char const*, int, char const*)+0x110) [0x7f8ff2563ca0]\r\n 2: (ECBackend::start_rmw(ECBackend::Op*, std::unique_ptr<PGTransaction, std::default_delete<PGTransaction> >&&)+0x121d) [0x7f8ff22e986d]\r\n 3: (ECBackend::submit_transaction(hobject_t const&, object_stat_sum_t const&, eversion_t const&, std::unique_ptr<PGTransaction, std::default_delete<PGTransaction> >&&, eversion\r\n_t const&, eversion_t const&, std::vector<pg_log_entry_t, std::allocator<pg_log_entry_t> > const&, boost::optional<pg_hit_set_history_t>&, Context*, Context*, Context*, unsigned\r\n long, osd_reqid_t, boost::intrusive_ptr<OpRequest>)+0x408) [0x7f8ff22ea7b8]\r\n 4: (PrimaryLogPG::issue_repop(PrimaryLogPG::RepGather*, PrimaryLogPG::OpContext*)+0x9f1) [0x7f8ff2150c21]\r\n 5: (PrimaryLogPG::execute_ctx(PrimaryLogPG::OpContext*)+0x13ea) [0x7f8ff219e74a]\r\n 6: (CopyFromCallback::finish(boost::tuples::tuple<int, PrimaryLogPG::CopyResults*, boost::tuples::null_type, boost::tuples::null_type, boost::tuples::null_type, boost::tuples::\r\nnull_type, boost::tuples::null_type, boost::tuples::null_type, boost::tuples::null_type, boost::tuples::null_type>)+0xb0) [0x7f8ff21e76d0]\r\n 7: (PrimaryLogPG::process_copy_chunk(hobject_t, unsigned long, int)+0x76c) [0x7f8ff218873c]\r\n 8: (C_Copyfrom::finish(int)+0xb1) [0x7f8ff21e7401]\r\n 9: (Context::complete(int)+0x9) [0x7f8ff202cd29]\r\n 10: (Finisher::finisher_thread_entry()+0x198) [0x7f8ff25615f8]\r\n 11: (()+0x7dc5) [0x7f8fef144dc5]\r\n 12: (clone()+0x6d) [0x7f8fee23873d]\r\n</pre>\r\n ",
+     "old_value": "steps to reproduce:\r\n<pre>\r\n../src/vstart.sh -X -n --mon_num 1 --osd_num 4 --mds_num 0\r\n./bin/ceph osd erasure-code-profile set huangjun k=3 m=1\r\n./bin/ceph osd pool create rbd 1 1 erasure huangjun\r\n./bin/ceph osd pool set rbd allow_ec_overwrites true\r\n./bin/init-ceph restart osd\r\ndd if=/dev/zero of=/tmp/9461760 bs=1K count=947\r\ntruncate -s 9461760 /tmp/9461760\r\n./bin/rados -p rbd put object1 /tmp/9461760\r\n./bin/rados -p rbd cp object1 object2\r\n</pre>\r\n\r\nosd1 crashed with:\r\n<pre>\r\n/usr/src/ceph/src/osd/ECTransaction.h: 179: FAILED assert(plan.to_read.count(i.first) == 0 || (!plan.to_read.at(i.first).empty() && !i.second.has_source()))\r\n\r\n ceph version 13.0.0-66-g2c0fe55 (2c0fe556fdf088f35bc7f7d98cfaced68fe50171) mimic (dev)\r\n 1: (ceph::__ceph_assert_fail(char const*, char const*, int, char const*)+0x110) [0x7f8ff2563ca0]\r\n 2: (ECBackend::start_rmw(ECBackend::Op*, std::unique_ptr<PGTransaction, std::default_delete<PGTransaction> >&&)+0x121d) [0x7f8ff22e986d]\r\n 3: (ECBackend::submit_transaction(hobject_t const&, object_stat_sum_t const&, eversion_t const&, std::unique_ptr<PGTransaction, std::default_delete<PGTransaction> >&&, eversion\r\n_t const&, eversion_t const&, std::vector<pg_log_entry_t, std::allocator<pg_log_entry_t> > const&, boost::optional<pg_hit_set_history_t>&, Context*, Context*, Context*, unsigned\r\n long, osd_reqid_t, boost::intrusive_ptr<OpRequest>)+0x408) [0x7f8ff22ea7b8]\r\n 4: (PrimaryLogPG::issue_repop(PrimaryLogPG::RepGather*, PrimaryLogPG::OpContext*)+0x9f1) [0x7f8ff2150c21]\r\n 5: (PrimaryLogPG::execute_ctx(PrimaryLogPG::OpContext*)+0x13ea) [0x7f8ff219e74a]\r\n 6: (CopyFromCallback::finish(boost::tuples::tuple<int, PrimaryLogPG::CopyResults*, boost::tuples::null_type, boost::tuples::null_type, boost::tuples::null_type, boost::tuples::\r\nnull_type, boost::tuples::null_type, boost::tuples::null_type, boost::tuples::null_type, boost::tuples::null_type>)+0xb0) [0x7f8ff21e76d0]\r\n 7: (PrimaryLogPG::process_copy_chunk(hobject_t, unsigned long, int)+0x76c) [0x7f8ff218873c]\r\n 8: (C_Copyfrom::finish(int)+0xb1) [0x7f8ff21e7401]\r\n 9: (Context::complete(int)+0x9) [0x7f8ff202cd29]\r\n 10: (Finisher::finisher_thread_entry()+0x198) [0x7f8ff25615f8]\r\n 11: (()+0x7dc5) [0x7f8fef144dc5]\r\n 12: (clone()+0x6d) [0x7f8fee23873d]\r\n</pre>\r\n ",
+     "property": "attr"
+    }
+   ],
+   "id": 101664,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2017-11-01T08:17:46Z",
+   "user": {
+    "id": 2317,
+    "name": "Kefu Chai"
+   }
+  },
+  {
+   "created_on": "2018-09-18T21:22:14Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 120962,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2018-09-18T21:22:14Z",
+   "user": {
+    "id": 3452,
+    "name": "Patrick Donnelly"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": "2017-10-11",
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "/usr/src/ceph/src/osd/ECTransaction.h: 179: FAILED assert(plan.to_read.count(i.first) == 0 || (!plan.to_read.at(i.first).empty() && !i.second.has_source()))",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2018-09-18T21:22:14Z"
+}

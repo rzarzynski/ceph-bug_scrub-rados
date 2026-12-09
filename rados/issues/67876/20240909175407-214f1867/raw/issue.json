@@ -1,0 +1,229 @@
+{
+ "assigned_to": {
+  "id": 13516,
+  "name": "Nitzan Mordechai"
+ },
+ "attachments": [
+  {
+   "author": {
+    "id": 14972,
+    "name": "vignesh varma"
+   },
+   "content_type": "image/png",
+   "content_url": "https://tracker.ceph.com/attachments/download/7175/Screenshot%202024-09-03%20182644.png",
+   "created_on": "2024-09-03T12:56:59Z",
+   "description": "",
+   "filename": "Screenshot 2024-09-03 182644.png",
+   "filesize": 86573,
+   "id": 7175,
+   "thumbnail_url": "https://tracker.ceph.com/attachments/thumbnail/7175"
+  },
+  {
+   "author": {
+    "id": 14972,
+    "name": "vignesh varma"
+   },
+   "content_type": "image/png",
+   "content_url": "https://tracker.ceph.com/attachments/download/7176/Screenshot%202024-09-03%20182735.png",
+   "created_on": "2024-09-03T12:57:50Z",
+   "description": "",
+   "filename": "Screenshot 2024-09-03 182735.png",
+   "filesize": 42675,
+   "id": 7176,
+   "thumbnail_url": "https://tracker.ceph.com/attachments/thumbnail/7176"
+  }
+ ],
+ "author": {
+  "id": 14972,
+  "name": "vignesh varma"
+ },
+ "closed_on": null,
+ "created_on": "2024-09-03T12:57:55Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "686"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "Hello,\r\n\r\nI created an RGW with erasure coding, and one of my buckets has used around 23 GB. However, the front-end and pool size only show 231 MB used.\r\n\r\n\r\nerasure_code profile\r\n~~~\r\ncrush-device-class=hdd\r\ncrush-failure-domain=host\r\ncrush-root=default\r\njerasure-per-chunk-alignment=false\r\nk=4\r\nm=2\r\nplugin=jerasure\r\ntechnique=reed_sol_van\r\nw=8\r\n~~~\r\n\r\nUsage\r\n~~~\r\n\r\n--- RAW STORAGE ---\r\nCLASS     SIZE    AVAIL     USED  RAW USED  %RAW USED\r\nhdd    655 TiB  655 TiB  9.2 GiB   9.2 GiB          0\r\nssd     42 TiB   42 TiB   14 GiB    14 GiB       0.03\r\nTOTAL  697 TiB  697 TiB   23 GiB    23 GiB          0\r\n\r\n--- POOLS ---\r\nPOOL                           ID  PGS   STORED  OBJECTS     USED  %USED  MAX AVAIL\r\n.mgr                            1    1  100 MiB       25  301 MiB      0     13 TiB\r\n.rgw.root                       2   32   13 KiB       24  276 KiB      0     13 TiB\r\nIND-Mumbai.rgw.log              3   32  282 KiB      354  2.4 MiB      0     13 TiB\r\nIND-Mumbai.rgw.control          4   32      0 B        8      0 B      0     13 TiB\r\nIND-Mumbai.rgw.meta             5   32   28 KiB      155  1.5 MiB      0     13 TiB\r\nIND-Mumbai.rgw.buckets.data     6   32  154 MiB    3.28k  231 MiB      0    415 TiB\r\nIND-Mumbai.rgw.buckets.index    7   32  214 KiB      165  214 KiB      0     13 TiB\r\nIND-Mumbai.rgw.buckets.non-ec   8   32  102 KiB       40  609 KiB      0     13 TiB\r\n\r\nPOOL_NAME                         USED  OBJECTS  CLONES  COPIES  MISSING_ON_PRIMARY  UNFOUND  DEGRADED   RD_OPS       RD   WR_OPS       WR  USED COMPR  UNDER COMPR\r\n.mgr                           301 MiB       25       0      75                   0        0         0    19122   19 MiB    38749  823 MiB         0 B          0 B\r\n.rgw.root                      276 KiB       24       0      72                   0        0         0     7724  8.7 MiB      107   75 KiB         0 B          0 B\r\nIND-Mumbai.rgw.buckets.data    231 MiB     3283       0   19698                   0        0         0     4403   43 MiB    40033  156 MiB         0 B          0 B\r\nIND-Mumbai.rgw.buckets.index   504 KiB      165       0     495                   0        0         0    80743   65 MiB    25343  8.4 MiB         0 B          0 B\r\nIND-Mumbai.rgw.buckets.non-ec  843 KiB       40       0     120                   0        0         0     3194  2.3 MiB      791  626 KiB         0 B          0 B\r\nIND-Mumbai.rgw.control             0 B        8       0      24                   0        0         0        0      0 B        0      0 B         0 B          0 B\r\nIND-Mumbai.rgw.log             2.4 MiB      354       0    1062                   0        0         0  9470656  8.9 GiB  6558649  804 MiB         0 B          0 B\r\nIND-Mumbai.rgw.meta            1.5 MiB      155       0     465                   0        0         0    86871   64 MiB     1771  593 KiB         0 B          0 B\r\n\r\ntotal_objects    4054\r\ntotal_used       23 GiB\r\ntotal_avail      697 TiB\r\ntotal_space      697 TiB\r\n\r\n~~~\r\n\r\nBucket size\r\n~~~\r\n   \"usage\": {\r\n        \"rgw.main\": {\r\n            \"size\": 23714653893,\r\n            \"size_actual\": 23714697216,\r\n            \"size_utilized\": 93178806,\r\n            \"size_kb\": 23158842,\r\n            \"size_kb_actual\": 23158884,\r\n            \"size_kb_utilized\": 90995,\r\n            \"num_objects\": 676\r\n        },\r\n~~~",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 67876,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2024-09-03T12:59:01Z",
+   "details": [
+    {
+     "name": "subject",
+     "new_value": "Discrepancy Between Actual Bucket Usage and Reported Pool Size in RGW with Erasure Coding",
+     "old_value": "Usage does not updated",
+     "property": "attr"
+    },
+    {
+     "name": "description",
+     "new_value": "Hello,\r\n\r\nI created an RGW with erasure coding, and one of my buckets has used around 23 GB. However, the front-end and pool size only show 231 MB used.\r\n\r\n\r\nerasure_code profile\r\n~~~\r\ncrush-device-class=hdd\r\ncrush-failure-domain=host\r\ncrush-root=default\r\njerasure-per-chunk-alignment=false\r\nk=4\r\nm=2\r\nplugin=jerasure\r\ntechnique=reed_sol_van\r\nw=8\r\n~~~\r\n\r\nUsage\r\n~~~\r\n\r\n--- RAW STORAGE ---\r\nCLASS     SIZE    AVAIL     USED  RAW USED  %RAW USED\r\nhdd    655 TiB  655 TiB  9.2 GiB   9.2 GiB          0\r\nssd     42 TiB   42 TiB   14 GiB    14 GiB       0.03\r\nTOTAL  697 TiB  697 TiB   23 GiB    23 GiB          0\r\n\r\n--- POOLS ---\r\nPOOL                           ID  PGS   STORED  OBJECTS     USED  %USED  MAX AVAIL\r\n.mgr                            1    1  100 MiB       25  301 MiB      0     13 TiB\r\n.rgw.root                       2   32   13 KiB       24  276 KiB      0     13 TiB\r\nIND-Mumbai.rgw.log              3   32  282 KiB      354  2.4 MiB      0     13 TiB\r\nIND-Mumbai.rgw.control          4   32      0 B        8      0 B      0     13 TiB\r\nIND-Mumbai.rgw.meta             5   32   28 KiB      155  1.5 MiB      0     13 TiB\r\nIND-Mumbai.rgw.buckets.data     6   32  154 MiB    3.28k  231 MiB      0    415 TiB\r\nIND-Mumbai.rgw.buckets.index    7   32  214 KiB      165  214 KiB      0     13 TiB\r\nIND-Mumbai.rgw.buckets.non-ec   8   32  102 KiB       40  609 KiB      0     13 TiB\r\n\r\nPOOL_NAME                         USED  OBJECTS  CLONES  COPIES  MISSING_ON_PRIMARY  UNFOUND  DEGRADED   RD_OPS       RD   WR_OPS       WR  USED COMPR  UNDER COMPR\r\n.mgr                           301 MiB       25       0      75                   0        0         0    19122   19 MiB    38749  823 MiB         0 B          0 B\r\n.rgw.root                      276 KiB       24       0      72                   0        0         0     7724  8.7 MiB      107   75 KiB         0 B          0 B\r\nIND-Mumbai.rgw.buckets.data    231 MiB     3283       0   19698                   0        0         0     4403   43 MiB    40033  156 MiB         0 B          0 B\r\nIND-Mumbai.rgw.buckets.index   504 KiB      165       0     495                   0        0         0    80743   65 MiB    25343  8.4 MiB         0 B          0 B\r\nIND-Mumbai.rgw.buckets.non-ec  843 KiB       40       0     120                   0        0         0     3194  2.3 MiB      791  626 KiB         0 B          0 B\r\nIND-Mumbai.rgw.control             0 B        8       0      24                   0        0         0        0      0 B        0      0 B         0 B          0 B\r\nIND-Mumbai.rgw.log             2.4 MiB      354       0    1062                   0        0         0  9470656  8.9 GiB  6558649  804 MiB         0 B          0 B\r\nIND-Mumbai.rgw.meta            1.5 MiB      155       0     465                   0        0         0    86871   64 MiB     1771  593 KiB         0 B          0 B\r\n\r\ntotal_objects    4054\r\ntotal_used       23 GiB\r\ntotal_avail      697 TiB\r\ntotal_space      697 TiB\r\n\r\n~~~\r\n\r\nBucket size\r\n~~~\r\n   \"usage\": {\r\n        \"rgw.main\": {\r\n            \"size\": 23714653893,\r\n            \"size_actual\": 23714697216,\r\n            \"size_utilized\": 93178806,\r\n            \"size_kb\": 23158842,\r\n            \"size_kb_actual\": 23158884,\r\n            \"size_kb_utilized\": 90995,\r\n            \"num_objects\": 676\r\n        },\r\n~~~",
+     "old_value": "Hello,\r\n\r\nI have create a RGW with erasure code and one of my bucket used around 23 GB but in the front-end and the pool size shows only 231MB used. \r\n\r\nerasure_code profile\r\n~~~\r\ncrush-device-class=hdd\r\ncrush-failure-domain=host\r\ncrush-root=default\r\njerasure-per-chunk-alignment=false\r\nk=4\r\nm=2\r\nplugin=jerasure\r\ntechnique=reed_sol_van\r\nw=8\r\n~~~\r\n\r\nUsage\r\n~~~\r\n\r\n--- RAW STORAGE ---\r\nCLASS     SIZE    AVAIL     USED  RAW USED  %RAW USED\r\nhdd    655 TiB  655 TiB  9.2 GiB   9.2 GiB          0\r\nssd     42 TiB   42 TiB   14 GiB    14 GiB       0.03\r\nTOTAL  697 TiB  697 TiB   23 GiB    23 GiB          0\r\n\r\n--- POOLS ---\r\nPOOL                           ID  PGS   STORED  OBJECTS     USED  %USED  MAX AVAIL\r\n.mgr                            1    1  100 MiB       25  301 MiB      0     13 TiB\r\n.rgw.root                       2   32   13 KiB       24  276 KiB      0     13 TiB\r\nIND-Mumbai.rgw.log              3   32  282 KiB      354  2.4 MiB      0     13 TiB\r\nIND-Mumbai.rgw.control          4   32      0 B        8      0 B      0     13 TiB\r\nIND-Mumbai.rgw.meta             5   32   28 KiB      155  1.5 MiB      0     13 TiB\r\nIND-Mumbai.rgw.buckets.data     6   32  154 MiB    3.28k  231 MiB      0    415 TiB\r\nIND-Mumbai.rgw.buckets.index    7   32  214 KiB      165  214 KiB      0     13 TiB\r\nIND-Mumbai.rgw.buckets.non-ec   8   32  102 KiB       40  609 KiB      0     13 TiB\r\n\r\nPOOL_NAME                         USED  OBJECTS  CLONES  COPIES  MISSING_ON_PRIMARY  UNFOUND  DEGRADED   RD_OPS       RD   WR_OPS       WR  USED COMPR  UNDER COMPR\r\n.mgr                           301 MiB       25       0      75                   0        0         0    19122   19 MiB    38749  823 MiB         0 B          0 B\r\n.rgw.root                      276 KiB       24       0      72                   0        0         0     7724  8.7 MiB      107   75 KiB         0 B          0 B\r\nIND-Mumbai.rgw.buckets.data    231 MiB     3283       0   19698                   0        0         0     4403   43 MiB    40033  156 MiB         0 B          0 B\r\nIND-Mumbai.rgw.buckets.index   504 KiB      165       0     495                   0        0         0    80743   65 MiB    25343  8.4 MiB         0 B          0 B\r\nIND-Mumbai.rgw.buckets.non-ec  843 KiB       40       0     120                   0        0         0     3194  2.3 MiB      791  626 KiB         0 B          0 B\r\nIND-Mumbai.rgw.control             0 B        8       0      24                   0        0         0        0      0 B        0      0 B         0 B          0 B\r\nIND-Mumbai.rgw.log             2.4 MiB      354       0    1062                   0        0         0  9470656  8.9 GiB  6558649  804 MiB         0 B          0 B\r\nIND-Mumbai.rgw.meta            1.5 MiB      155       0     465                   0        0         0    86871   64 MiB     1771  593 KiB         0 B          0 B\r\n\r\ntotal_objects    4054\r\ntotal_used       23 GiB\r\ntotal_avail      697 TiB\r\ntotal_space      697 TiB\r\n\r\n~~~\r\n\r\nBucket size\r\n~~~\r\n   \"usage\": {\r\n        \"rgw.main\": {\r\n            \"size\": 23714653893,\r\n            \"size_actual\": 23714697216,\r\n            \"size_utilized\": 93178806,\r\n            \"size_kb\": 23158842,\r\n            \"size_kb_actual\": 23158884,\r\n            \"size_kb_utilized\": 90995,\r\n            \"num_objects\": 676\r\n        },\r\n~~~",
+     "property": "attr"
+    }
+   ],
+   "id": 275616,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-09-03T12:59:01Z",
+   "user": {
+    "id": 14972,
+    "name": "vignesh varma"
+   }
+  },
+  {
+   "created_on": "2024-09-05T14:32:07Z",
+   "details": [],
+   "id": 275811,
+   "notes": "The output does show \"total_used 23 GiB\".\r\n\r\nRGW is agnostic to the underlying pool implementation. This might simply be misinterpretation of the output. But we'll re-assign this to rados since they can help with the output of these commands.",
+   "private_notes": false,
+   "updated_on": "2024-09-05T14:32:07Z",
+   "user": {
+    "id": 2737,
+    "name": "J. Eric Ivancich"
+   }
+  },
+  {
+   "created_on": "2024-09-05T14:32:19Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "10",
+     "property": "attr"
+    }
+   ],
+   "id": 275812,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-09-05T14:32:19Z",
+   "user": {
+    "id": 2737,
+    "name": "J. Eric Ivancich"
+   }
+  },
+  {
+   "created_on": "2024-09-09T17:54:07Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": "13516",
+     "old_value": null,
+     "property": "attr"
+    },
+    {
+     "name": "4",
+     "new_value": "3 - minor",
+     "old_value": "1 - critical",
+     "property": "cf"
+    }
+   ],
+   "id": 276044,
+   "notes": "<pre>\r\nIND-Mumbai.rgw.buckets.data 231 MiB 3283 0 19698 0 0 0 4403 43 MiB 40033 156 MiB 0 B 0 B\r\n...\r\ntotal_used 23 GiB\r\n</pre>\r\n\r\nHi Nitzan, would you mind taking  a look?",
+   "private_notes": false,
+   "updated_on": "2024-09-09T17:54:07Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "Discrepancy Between Actual Bucket Usage and Reported Pool Size in RGW with Erasure Coding",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2024-09-09T17:54:07Z"
+}

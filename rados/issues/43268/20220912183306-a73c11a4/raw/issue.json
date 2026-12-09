@@ -1,0 +1,210 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 5,
+  "name": "Greg Farnum"
+ },
+ "category": {
+  "id": 127,
+  "name": "Security"
+ },
+ "closed_on": null,
+ "created_on": "2019-12-11T22:26:14Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "https://bugzilla.redhat.com/show_bug.cgi?id=1780458\r\n\r\nIt sounds like we've given admin socket access to any cephx user who has mon w permissions, which isn't really sufficient. They can for instance now force monitor elections on-demand!",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 43268,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2022-02-21T17:10:06Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": null,
+     "old_value": "5",
+     "property": "attr"
+    }
+   ],
+   "id": 210876,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2022-02-21T17:10:06Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  },
+  {
+   "created_on": "2022-04-13T18:15:42Z",
+   "details": [
+    {
+     "name": "tracker_id",
+     "new_value": "2",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "priority_id",
+     "new_value": "4",
+     "old_value": "5",
+     "property": "attr"
+    }
+   ],
+   "id": 214615,
+   "notes": "A note from a bug scrub:\r\n\r\n1. if somebody already has the access to monitors, he can do a lot.\r\n2. no new comments over 2 years so likely this isn't so missed by users.",
+   "private_notes": false,
+   "updated_on": "2022-04-13T18:15:42Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2022-08-22T15:31:26Z",
+   "details": [
+    {
+     "name": "tracker_id",
+     "new_value": "1",
+     "old_value": "2",
+     "property": "attr"
+    },
+    {
+     "name": "priority_id",
+     "new_value": "5",
+     "old_value": "4",
+     "property": "attr"
+    },
+    {
+     "name": "13",
+     "new_value": "0",
+     "old_value": null,
+     "property": "cf"
+    },
+    {
+     "name": "4",
+     "new_value": "3 - minor",
+     "old_value": null,
+     "property": "cf"
+    }
+   ],
+   "id": 223966,
+   "notes": "Radek, I think this was misunderstood. It's a security issue that resulted from exposing all admin socket commands via the \"tell\" interface.\r\nSo you *don't* need monitor access, except fairly normal user permissions, and can then run commands that when implemented, we assumed required privileged access to the monitor host to run!\r\n\r\n(Sorry for the late update.)",
+   "private_notes": false,
+   "updated_on": "2022-08-22T15:31:26Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  },
+  {
+   "created_on": "2022-09-12T18:33:06Z",
+   "details": [],
+   "id": 225447,
+   "notes": "Tagging as medium-hanging-fruit as, IIUC, we would need to:\r\n\r\n0. (only if necessary): introduce a config variable to preserve old behavior to not surprise an operator after an upgrade.\r\n1. maybe introduce new permission level.\r\n2. audit all our asok cmds.",
+   "private_notes": false,
+   "updated_on": "2022-09-12T18:33:06Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  }
+ ],
+ "priority": {
+  "id": 5,
+  "name": "High"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "Restrict admin socket commands more from the Ceph tool",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2022-09-12T18:33:06Z"
+}

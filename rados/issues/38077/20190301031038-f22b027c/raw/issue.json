@@ -1,0 +1,131 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 2534,
+  "name": "Lenz Grimmer"
+ },
+ "category": {
+  "id": 111,
+  "name": "Administration/Usability"
+ },
+ "closed_on": null,
+ "created_on": "2019-01-29T17:01:30Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "553"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "Just tested this on my local 5 OSD dev environment, but this likely applies to any given cluster: when setting the cluster-wide \"noup\" and \"noin\" flag to true and marking all OSDs in my cluster as \"out\" (not \"down\"), the cluster's health state is still in HEALTH_WARN only (because of the flags, not the OSD status), instead of HEALTH_ERR:\r\n<pre>\r\n# ./bin/ceph -s\r\n  cluster:\r\n    id:     ed940f7b-187e-4ccf-b1ff-83e068acec95\r\n    health: HEALTH_WARN\r\n            noup,noin flag(s) set\r\n \r\n  services:\r\n    mon: 3 daemons, quorum a,b,c (age 2h)\r\n    mgr: x(active, since 59m)\r\n    mds: a:1 {0=b=up:active}, 1 up:standby\r\n    osd: 5 osds: 5 up (since 66m), 0 in (since 2m); 48 remapped pgs\r\n         flags noup,noin\r\n \r\n  data:\r\n    pools:   6 pools, 48 pgs\r\n    objects: 51 objects, 6.0 KiB\r\n    usage:   5.3 GiB used, 45 GiB / 50 GiB avail\r\n    pgs:     255/153 objects misplaced (166.667%)\r\n             48 active+clean+remapped\r\n</pre>\r\n\r\nI wonder if OSDs being \"out\" should be handled similar to OSDs being \"down\" when it comes to the health state?",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 38077,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2019-03-01T03:10:38Z",
+   "details": [],
+   "id": 130334,
+   "notes": "Hi,I don't know whether my opinion is right or not, but I think the status should be HEALTH_WARN when OSDs being marked \"out\", for \"out\" is manually set and once you reset it as \"in\",the cluster return to OK. ",
+   "private_notes": false,
+   "updated_on": "2019-03-01T03:10:38Z",
+   "user": {
+    "id": 9803,
+    "name": "richael zhuang"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": "2019-01-29",
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "Marking all OSDs as \"out\" does not trigger a HEALTH_ERR state",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2019-03-01T03:10:38Z"
+}

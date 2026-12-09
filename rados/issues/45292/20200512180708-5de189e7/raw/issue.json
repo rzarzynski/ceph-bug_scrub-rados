@@ -1,0 +1,165 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 11166,
+  "name": "Brian Wickersham"
+ },
+ "closed_on": null,
+ "created_on": "2020-04-27T18:03:41Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "2 - major"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "586"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "Encountering an issue where placement groups (pgs) go into status *stuck inactive* and hang in that status. This appears to happen when the pg_autoscaler is merging/scaling down placement groups on the main Ceph node while the Jenkins pipeline expansion phase where ceph is being scaled out/deployed to other nodes is occurring. This was manifesting itself for example in the pool default.rgw.buckets.data pool id=13 (below is a portion of that pool's pgs that were stuck inactive):\r\n\r\nkubectl -n ceph exec -it ceph-mon-4pw5s \u2013 ceph health detail\r\nHEALTH_WARN Reduced data availability: 210 pgs inactive\r\nPG_AVAILABILITY Reduced data availability: 210 pgs inactive\r\npg 13.416 is stuck inactive for 1652.311455, current state activating, last acting [131,194,287]\r\npg 13.422 is stuck inactive for 1652.302794, current state activating, last acting [131,194,287]\r\npg 13.432 is stuck inactive for 1652.297366, current state activating, last acting [131,194,287]\r\npg 13.442 is stuck inactive for 1652.286949, current state activating, last acting [131,194,287]\r\npg 13.452 is stuck inactive for 1652.310763, current state activating, last acting [131,194,287]\r\npg 13.462 is stuck inactive for 1652.296110, current state activating, last acting [131,194,287]\r\npg 13.472 is stuck inactive for 1652.294760, current state activating, last acting [131,194,287]\r\npg 13.482 is stuck inactive for 1652.297505, current state activating, last acting [131,194,287]\r\n\r\nAs a temporary workaround on the main ceph node, we had to delete the pool default.rgw.buckets.data and recreate it, delete the osdj pod that was experiencing issues, delete the 1 osd that was marked down and out, and then reweight the newly created osd. \r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 45292,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2020-04-28T19:29:26Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 164405,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2020-04-28T19:29:26Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  },
+  {
+   "created_on": "2020-04-29T21:17:31Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "11",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 164565,
+   "notes": "Can you provide pg query output for one of those PGs? Also, osd logs with debug_osd=20 will be helpful.",
+   "private_notes": false,
+   "updated_on": "2020-04-29T21:17:31Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  },
+  {
+   "created_on": "2020-05-12T18:07:08Z",
+   "details": [],
+   "id": 165731,
+   "notes": "Sorry for the delay. We are working to get a reservation on one of our internal labs so we can recreate the issue and provide more detailed logs and the information requested.",
+   "private_notes": false,
+   "updated_on": "2020-05-12T18:07:08Z",
+   "user": {
+    "id": 11166,
+    "name": "Brian Wickersham"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 11,
+  "is_closed": false,
+  "name": "Need More Info"
+ },
+ "subject": "pg autoscaler merging issue",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2020-05-12T18:07:08Z"
+}

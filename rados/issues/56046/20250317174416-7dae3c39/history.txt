@@ -1,0 +1,29 @@
+2022-06-14T16:33:52Z Wes Dillingham: commented: Steps to reproduce: <pre> [root@p3plocephmon001 ~]# ceph health detail HEALTH_OK [root@p3plocephmon001 ~]# ceph osd tree ID CLASS WEIGHT TYPE NAME STATUS REWEIGHT PRI-AFF -1 84.00000 root default -5 4...
+2022-06-14T19:51:12Z Wes Dillingham: commented: I have disabled the upmap balancer and removed all upmaps from the osdmap and the problem is still reproducible.
+2022-06-15T07:29:14Z Dan van der Ster: commented: I cannot reproduce on a small 16.2.9 cluster -- I changed osd crush weights several times and the PGs never go degraded, only remapped.
+2022-06-15T17:26:46Z Wes Dillingham: commented: I have found that I can only reproduce this on clusters built initially on pacific. Have reproduced on 3 separate pacific clusters built directly on pacific, but not on my cluster which went Nautilus ...
+2022-06-16T18:17:42Z Wes Dillingham: commented: I am attaching the ceph.log and osd log for the osd marked out and the log covers the period during the osd getting a weight change until recovery is complete. ceph.log: https://drive.google.com/file/...
+2022-06-16T22:12:51Z Wes Dillingham: attached osdmap.748.decompiled
+2022-06-16T22:12:51Z Wes Dillingham: attached osdmap.748
+2022-06-16T22:12:51Z Wes Dillingham: attached osdmap.747.decompiled
+2022-06-16T22:12:51Z Wes Dillingham: attached osdmap.747
+2022-06-16T22:12:51Z Wes Dillingham: attached osdmap.746.decompiled
+2022-06-16T22:12:51Z Wes Dillingham: attached osdmap.746
+2022-06-16T22:12:51Z Wes Dillingham: attached osdmap.745.decompiled
+2022-06-16T22:12:51Z Wes Dillingham: attached osdmap.745
+2022-06-16T22:12:51Z Wes Dillingham: commented: I am attaching osdmap epochs 745 to 748 corresponding to the above
+2022-06-16T22:20:27Z Wes Dillingham: commented: I should note the ceph osd tree etc in my initial "Steps to reproduce" was on a different cluster than the cluster I generated the logs from. Both clusters have same issue.
+2025-02-27T21:43:46Z Dan van der Ster: commented: For the first time in 2 years, I'm seeing the same now on a 17.2.6 cluster. Wes: do you still see this behaviour from time to time?
+2025-02-27T21:44:02Z Dan van der Ster: Affected Versions: (none) -> 660
+2025-02-28T19:19:20Z Dan van der Ster: project: 1 -> 36
+2025-02-28T19:19:20Z Dan van der Ster: priority: Normal -> High
+2025-03-03T18:50:39Z Laura Flores: status: New -> Need More Info
+2025-03-03T18:50:39Z Laura Flores: commented: Writing from bug scrub: @dvanders can you elaborate on the behavior you're seeing, i.e. steps to reproduce, expected result, actual result? The original report was older, so it would be good to know w...
+2025-03-07T00:11:24Z Dan van der Ster: status: Need More Info -> In Progress
+2025-03-07T00:11:24Z Dan van der Ster: commented: Laura Flores wrote in #note-11: > Writing from bug scrub: @dvanders can you elaborate on the behavior you're seeing, i.e. steps to reproduce, expected result, actual result? > > The original report wa...
+2025-03-10T18:39:48Z Radoslaw Zarzynski: assigned to: (none) -> 10217
+2025-03-10T18:39:48Z Radoslaw Zarzynski: commented: Hi Junior, would you mind taking a look?
+2025-03-10T19:24:42Z Dan van der Ster: attached pg_5.68c_691210.json
+2025-03-10T19:24:42Z Dan van der Ster: attached pg_5.68c_705883.json
+2025-03-10T19:24:42Z Dan van der Ster: commented: Unfortunately the cluster does not reproduce the problem any more. But I've attached the pg dump output for 5.68c from an older epoch when it was not peering correctly (epoch 691210) and now (epoch 70...
+2025-03-17T17:44:16Z Radoslaw Zarzynski: commented: scrub note: bump up.

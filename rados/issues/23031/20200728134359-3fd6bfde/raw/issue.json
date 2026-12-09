@@ -1,0 +1,331 @@
+{
+ "assigned_to": {
+  "id": 3114,
+  "name": "Zengran Zhang"
+ },
+ "attachments": [
+  {
+   "author": {
+    "id": 716,
+    "name": "David Zafman"
+   },
+   "content_type": "application/x-gzip",
+   "content_url": "https://tracker.ceph.com/attachments/download/3249/osd.0.log.gz",
+   "created_on": "2018-02-21T00:51:55Z",
+   "description": "",
+   "filename": "osd.0.log.gz",
+   "filesize": 600341,
+   "id": 3249
+  },
+  {
+   "author": {
+    "id": 716,
+    "name": "David Zafman"
+   },
+   "content_type": "application/x-gzip",
+   "content_url": "https://tracker.ceph.com/attachments/download/3250/osd.1.log.1.gz",
+   "created_on": "2018-02-21T00:54:42Z",
+   "description": "First part of osd.1.log",
+   "filename": "osd.1.log.1.gz",
+   "filesize": 691648,
+   "id": 3250
+  },
+  {
+   "author": {
+    "id": 716,
+    "name": "David Zafman"
+   },
+   "content_type": "application/x-gzip",
+   "content_url": "https://tracker.ceph.com/attachments/download/3251/osd.1.log.2.gz",
+   "created_on": "2018-02-21T00:54:48Z",
+   "description": "Second part of osd.1.log",
+   "filename": "osd.1.log.2.gz",
+   "filesize": 547241,
+   "id": 3251
+  }
+ ],
+ "author": {
+  "id": 716,
+  "name": "David Zafman"
+ },
+ "closed_on": null,
+ "created_on": "2018-02-17T02:20:54Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": "25219"
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "Using vstart to start 3 OSDs with -o filestore debug inject read err=1\r\n\r\nManually injectdataerr on all replicas of object \"foo.\"  \r\n\r\nPG_STAT OBJECTS MISSING_ON_PRIMARY DEGRADED MISPLACED UNFOUND BYTES    LOG DISK_LOG STATE                                         STATE_STAMP                VERSION REPORTED UP    UP_PRIMARY ACTING ACTING_PRIMARY LAST_SCRUB SCRUB_STAMP                LAST_DEEP_SCRUB DEEP_SCRUB_STAMP           SNAPTRIMQ_LEN\r\n1.0           1                  1        1         0       1 72750205  18       18 active+recovery_unfound+degraded+inconsistent 2018-02-16 18:01:18.212552   12'18   32:289 [1,0]          1  [1,0]              1      12'18 2018-02-16 17:44:18.140880           12'18 2018-02-16 17:44:18.140880             0\r\n\r\nMarked all OSDS out and back in\r\n\r\nPG_STAT OBJECTS MISSING_ON_PRIMARY DEGRADED MISPLACED UNFOUND BYTES    LOG DISK_LOG STATE                                     STATE_STAMP                VERSION REPORTED UP  UP_PRIMARY ACTING ACTING_PRIMARY LAST_SCRUB SCRUB_STAMP                LAST_DEEP_SCRUB DEEP_SCRUB_STAMP           SNAPTRIMQ_LEN\r\n1.0           1                  1        2         0       1 72750205  18       18 active+recovery_unfound+degraded+remapped 2018-02-16 18:03:44.924607   12'18   41:301 [1]          1  [1,2]              1      12'18 2018-02-16 17:44:18.140880           12'18 2018-02-16 17:44:18.140880             0\r\n\r\nKilled all OSDs and then restarted them in order 0, 1 and 2.  osd.0 crashed as below.\r\n\r\n# killall ceph-osd\r\n# for i in $(seq 0 2); do bin/ceph-osd -i $i -c ceph.conf; done\r\n\r\n<pre>\r\n\r\n    -2> 2018-02-16 18:11:49.233 7f2643a9e700 10 osd.0 pg_epoch: 44 pg[1.0( v 12'18 lc 12'17 (0'0,12'18] local-lis/les=43/44 n=1 ec=10/10 lis/c 43/31 les/c/f 44/32/0 43/43/43) [1,0] r=1 lpr=43 pi=[31,43)/3 luod=0'0 crt=12'18 lcod 0'0 active m=1] _handle_message: 0x55644b334bc0\r\n    -1> 2018-02-16 18:11:49.233 7f2643a9e700 10 osd.0 pg_epoch: 44 pg[1.0( v 12'18 lc 12'17 (0'0,12'18] local-lis/les=43/44 n=1 ec=10/10 lis/c 43/31 les/c/f 44/32/0 43/43/43) [1,0] r=1 lpr=43 pi=[31,43)/3 luod=0'0 crt=12'18 lcod 0'0 active m=1] do_repop 1:602f83fe:::foo:head v 44'19 (transaction) 143\r\n     0> 2018-02-16 18:11:49.233 7f2643a9e700 -1 /home/dzafman/ceph/src/osd/ReplicatedBackend.cc: In function 'void ReplicatedBackend::do_repop(OpRequestRef)' thread 7f2643a9e700 time 2018-02-16 18:11:49.235446\r\n/home/dzafman/ceph/src/osd/ReplicatedBackend.cc: 1085: FAILED assert(!parent->get_log().get_missing().is_missing(soid))\r\n\r\n ceph version 13.0.1-2022-gcb1cf5e (cb1cf5ef1b559f2bffe54abdf6b6cae453db6ebf) mimic (dev)\r\n 1: (ceph::__ceph_assert_fail(char const*, char const*, int, char const*)+0xf5) [0x7f26633c3615]\r\n 2: (ReplicatedBackend::do_repop(boost::intrusive_ptr<OpRequest>)+0x11c) [0x5564494375ac]\r\n 3: (ReplicatedBackend::_handle_message(boost::intrusive_ptr<OpRequest>)+0x237) [0x55644943a347]\r\n 4: (PGBackend::handle_message(boost::intrusive_ptr<OpRequest>)+0x97) [0x55644934bee7]\r\n 5: (PrimaryLogPG::do_request(boost::intrusive_ptr<OpRequest>&, ThreadPool::TPHandle&)+0x675) [0x5564492f9605]\r\n 6: (OSD::dequeue_op(boost::intrusive_ptr<PG>, boost::intrusive_ptr<OpRequest>, ThreadPool::TPHandle&)+0x341) [0x556449155d21]\r\n 7: (PGOpItem::run(OSD*, boost::intrusive_ptr<PG>&, ThreadPool::TPHandle&)+0x62) [0x5564493cdb52]\r\n 8: (OSD::ShardedOpWQ::_process(unsigned int, ceph::heartbeat_handle_d*)+0xf24) [0x55644915df94]\r\n 9: (ShardedThreadPool::shardedthreadpool_worker(unsigned int)+0x4f2) [0x7f26633c90e2]\r\n 10: (ShardedThreadPool::WorkThreadSharded::entry()+0x10) [0x7f26633cb440]\r\n 11: (()+0x76ba) [0x7f2661edb6ba]\r\n 12: (clone()+0x6d) [0x7f266116582d]\r\n\r\n</pre>",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 23031,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2018-02-19T15:52:03Z",
+   "details": [
+    {
+     "name": "description",
+     "new_value": "Using vstart to start 3 OSDs with -o filestore debug inject read err=1\r\n\r\nManually injectdataerr on all replicas of object \"foo.\"  \r\n\r\nPG_STAT OBJECTS MISSING_ON_PRIMARY DEGRADED MISPLACED UNFOUND BYTES    LOG DISK_LOG STATE                                         STATE_STAMP                VERSION REPORTED UP    UP_PRIMARY ACTING ACTING_PRIMARY LAST_SCRUB SCRUB_STAMP                LAST_DEEP_SCRUB DEEP_SCRUB_STAMP           SNAPTRIMQ_LEN\r\n1.0           1                  1        1         0       1 72750205  18       18 active+recovery_unfound+degraded+inconsistent 2018-02-16 18:01:18.212552   12'18   32:289 [1,0]          1  [1,0]              1      12'18 2018-02-16 17:44:18.140880           12'18 2018-02-16 17:44:18.140880             0\r\n\r\nMarked all OSDS out and back in\r\n\r\nPG_STAT OBJECTS MISSING_ON_PRIMARY DEGRADED MISPLACED UNFOUND BYTES    LOG DISK_LOG STATE                                     STATE_STAMP                VERSION REPORTED UP  UP_PRIMARY ACTING ACTING_PRIMARY LAST_SCRUB SCRUB_STAMP                LAST_DEEP_SCRUB DEEP_SCRUB_STAMP           SNAPTRIMQ_LEN\r\n1.0           1                  1        2         0       1 72750205  18       18 active+recovery_unfound+degraded+remapped 2018-02-16 18:03:44.924607   12'18   41:301 [1]          1  [1,2]              1      12'18 2018-02-16 17:44:18.140880           12'18 2018-02-16 17:44:18.140880             0\r\n\r\nKilled all OSDs and then restarted them in order 0, 1 and 2.  osd.0 crashed as below.\r\n\r\n# killall ceph-osd\r\n# for i in $(seq 0 2); do bin/ceph-osd -i $i -c ceph.conf; done\r\n\r\n'''\r\n    -2> 2018-02-16 18:11:49.233 7f2643a9e700 10 osd.0 pg_epoch: 44 pg[1.0( v 12'18 lc 12'17 (0'0,12'18] local-lis/les=43/44 n=1 ec=10/10 lis/c 43/31 les/c/f 44/32/0 43/43/43) [1,0] r=1 lpr=43 pi=[31,43)/3 luod=0'0 crt=12'18 lcod 0'0 active m=1] _handle_message: 0x55644b334bc0\r\n    -1> 2018-02-16 18:11:49.233 7f2643a9e700 10 osd.0 pg_epoch: 44 pg[1.0( v 12'18 lc 12'17 (0'0,12'18] local-lis/les=43/44 n=1 ec=10/10 lis/c 43/31 les/c/f 44/32/0 43/43/43) [1,0] r=1 lpr=43 pi=[31,43)/3 luod=0'0 crt=12'18 lcod 0'0 active m=1] do_repop 1:602f83fe:::foo:head v 44'19 (transaction) 143\r\n     0> 2018-02-16 18:11:49.233 7f2643a9e700 -1 /home/dzafman/ceph/src/osd/ReplicatedBackend.cc: In function 'void ReplicatedBackend::do_repop(OpRequestRef)' thread 7f2643a9e700 time 2018-02-16 18:11:49.235446\r\n/home/dzafman/ceph/src/osd/ReplicatedBackend.cc: 1085: FAILED assert(!parent->get_log().get_missing().is_missing(soid))\r\n\r\n ceph version 13.0.1-2022-gcb1cf5e (cb1cf5ef1b559f2bffe54abdf6b6cae453db6ebf) mimic (dev)\r\n 1: (ceph::__ceph_assert_fail(char const*, char const*, int, char const*)+0xf5) [0x7f26633c3615]\r\n 2: (ReplicatedBackend::do_repop(boost::intrusive_ptr<OpRequest>)+0x11c) [0x5564494375ac]\r\n 3: (ReplicatedBackend::_handle_message(boost::intrusive_ptr<OpRequest>)+0x237) [0x55644943a347]\r\n 4: (PGBackend::handle_message(boost::intrusive_ptr<OpRequest>)+0x97) [0x55644934bee7]\r\n 5: (PrimaryLogPG::do_request(boost::intrusive_ptr<OpRequest>&, ThreadPool::TPHandle&)+0x675) [0x5564492f9605]\r\n 6: (OSD::dequeue_op(boost::intrusive_ptr<PG>, boost::intrusive_ptr<OpRequest>, ThreadPool::TPHandle&)+0x341) [0x556449155d21]\r\n 7: (PGOpItem::run(OSD*, boost::intrusive_ptr<PG>&, ThreadPool::TPHandle&)+0x62) [0x5564493cdb52]\r\n 8: (OSD::ShardedOpWQ::_process(unsigned int, ceph::heartbeat_handle_d*)+0xf24) [0x55644915df94]\r\n 9: (ShardedThreadPool::shardedthreadpool_worker(unsigned int)+0x4f2) [0x7f26633c90e2]\r\n 10: (ShardedThreadPool::WorkThreadSharded::entry()+0x10) [0x7f26633cb440]\r\n 11: (()+0x76ba) [0x7f2661edb6ba]\r\n 12: (clone()+0x6d) [0x7f266116582d]\r\n'''",
+     "old_value": "Using vstart to start 3 OSDs with -o filestore debug inject read err=1\r\n\r\nManually injectdataerr on all replicas of object \"foo.\"  \r\n\r\nPG_STAT OBJECTS MISSING_ON_PRIMARY DEGRADED MISPLACED UNFOUND BYTES    LOG DISK_LOG STATE                                         STATE_STAMP                VERSION REPORTED UP    UP_PRIMARY ACTING ACTING_PRIMARY LAST_SCRUB SCRUB_STAMP                LAST_DEEP_SCRUB DEEP_SCRUB_STAMP           SNAPTRIMQ_LEN\r\n1.0           1                  1        1         0       1 72750205  18       18 active+recovery_unfound+degraded+inconsistent 2018-02-16 18:01:18.212552   12'18   32:289 [1,0]          1  [1,0]              1      12'18 2018-02-16 17:44:18.140880           12'18 2018-02-16 17:44:18.140880             0\r\n\r\nMarked all OSDS out and back in\r\n\r\nPG_STAT OBJECTS MISSING_ON_PRIMARY DEGRADED MISPLACED UNFOUND BYTES    LOG DISK_LOG STATE                                     STATE_STAMP                VERSION REPORTED UP  UP_PRIMARY ACTING ACTING_PRIMARY LAST_SCRUB SCRUB_STAMP                LAST_DEEP_SCRUB DEEP_SCRUB_STAMP           SNAPTRIMQ_LEN\r\n1.0           1                  1        2         0       1 72750205  18       18 active+recovery_unfound+degraded+remapped 2018-02-16 18:03:44.924607   12'18   41:301 [1]          1  [1,2]              1      12'18 2018-02-16 17:44:18.140880           12'18 2018-02-16 17:44:18.140880             0\r\n\r\nKilled all OSDs and then restarted them in order 0, 1 and 2.  osd.0 crashed as below.\r\n\r\n# killall ceph-osd\r\n# for i in $(seq 0 2); do bin/ceph-osd -i $i -c ceph.conf; done\r\n\r\n    -2> 2018-02-16 18:11:49.233 7f2643a9e700 10 osd.0 pg_epoch: 44 pg[1.0( v 12'18 lc 12'17 (0'0,12'18] local-lis/les=43/44 n=1 ec=10/10 lis/c 43/31 les/c/f 44/32/0 43/43/43) [1,0] r=1 lpr=43 pi=[31,43)/3 luod=0'0 crt=12'18 lcod 0'0 active m=1] _handle_message: 0x55644b334bc0\r\n    -1> 2018-02-16 18:11:49.233 7f2643a9e700 10 osd.0 pg_epoch: 44 pg[1.0( v 12'18 lc 12'17 (0'0,12'18] local-lis/les=43/44 n=1 ec=10/10 lis/c 43/31 les/c/f 44/32/0 43/43/43) [1,0] r=1 lpr=43 pi=[31,43)/3 luod=0'0 crt=12'18 lcod 0'0 active m=1] do_repop 1:602f83fe:::foo:head v 44'19 (transaction) 143\r\n     0> 2018-02-16 18:11:49.233 7f2643a9e700 -1 /home/dzafman/ceph/src/osd/ReplicatedBackend.cc: In function 'void ReplicatedBackend::do_repop(OpRequestRef)' thread 7f2643a9e700 time 2018-02-16 18:11:49.235446\r\n/home/dzafman/ceph/src/osd/ReplicatedBackend.cc: 1085: FAILED assert(!parent->get_log().get_missing().is_missing(soid))\r\n\r\n ceph version 13.0.1-2022-gcb1cf5e (cb1cf5ef1b559f2bffe54abdf6b6cae453db6ebf) mimic (dev)\r\n 1: (ceph::__ceph_assert_fail(char const*, char const*, int, char const*)+0xf5) [0x7f26633c3615]\r\n 2: (ReplicatedBackend::do_repop(boost::intrusive_ptr<OpRequest>)+0x11c) [0x5564494375ac]\r\n 3: (ReplicatedBackend::_handle_message(boost::intrusive_ptr<OpRequest>)+0x237) [0x55644943a347]\r\n 4: (PGBackend::handle_message(boost::intrusive_ptr<OpRequest>)+0x97) [0x55644934bee7]\r\n 5: (PrimaryLogPG::do_request(boost::intrusive_ptr<OpRequest>&, ThreadPool::TPHandle&)+0x675) [0x5564492f9605]\r\n 6: (OSD::dequeue_op(boost::intrusive_ptr<PG>, boost::intrusive_ptr<OpRequest>, ThreadPool::TPHandle&)+0x341) [0x556449155d21]\r\n 7: (PGOpItem::run(OSD*, boost::intrusive_ptr<PG>&, ThreadPool::TPHandle&)+0x62) [0x5564493cdb52]\r\n 8: (OSD::ShardedOpWQ::_process(unsigned int, ceph::heartbeat_handle_d*)+0xf24) [0x55644915df94]\r\n 9: (ShardedThreadPool::shardedthreadpool_worker(unsigned int)+0x4f2) [0x7f26633c90e2]\r\n 10: (ShardedThreadPool::WorkThreadSharded::entry()+0x10) [0x7f26633cb440]\r\n 11: (()+0x76ba) [0x7f2661edb6ba]\r\n 12: (clone()+0x6d) [0x7f266116582d]",
+     "property": "attr"
+    }
+   ],
+   "id": 107615,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2018-02-19T15:52:03Z",
+   "user": {
+    "id": 716,
+    "name": "David Zafman"
+   }
+  },
+  {
+   "created_on": "2018-02-19T15:52:43Z",
+   "details": [
+    {
+     "name": "description",
+     "new_value": "Using vstart to start 3 OSDs with -o filestore debug inject read err=1\r\n\r\nManually injectdataerr on all replicas of object \"foo.\"  \r\n\r\nPG_STAT OBJECTS MISSING_ON_PRIMARY DEGRADED MISPLACED UNFOUND BYTES    LOG DISK_LOG STATE                                         STATE_STAMP                VERSION REPORTED UP    UP_PRIMARY ACTING ACTING_PRIMARY LAST_SCRUB SCRUB_STAMP                LAST_DEEP_SCRUB DEEP_SCRUB_STAMP           SNAPTRIMQ_LEN\r\n1.0           1                  1        1         0       1 72750205  18       18 active+recovery_unfound+degraded+inconsistent 2018-02-16 18:01:18.212552   12'18   32:289 [1,0]          1  [1,0]              1      12'18 2018-02-16 17:44:18.140880           12'18 2018-02-16 17:44:18.140880             0\r\n\r\nMarked all OSDS out and back in\r\n\r\nPG_STAT OBJECTS MISSING_ON_PRIMARY DEGRADED MISPLACED UNFOUND BYTES    LOG DISK_LOG STATE                                     STATE_STAMP                VERSION REPORTED UP  UP_PRIMARY ACTING ACTING_PRIMARY LAST_SCRUB SCRUB_STAMP                LAST_DEEP_SCRUB DEEP_SCRUB_STAMP           SNAPTRIMQ_LEN\r\n1.0           1                  1        2         0       1 72750205  18       18 active+recovery_unfound+degraded+remapped 2018-02-16 18:03:44.924607   12'18   41:301 [1]          1  [1,2]              1      12'18 2018-02-16 17:44:18.140880           12'18 2018-02-16 17:44:18.140880             0\r\n\r\nKilled all OSDs and then restarted them in order 0, 1 and 2.  osd.0 crashed as below.\r\n\r\n# killall ceph-osd\r\n# for i in $(seq 0 2); do bin/ceph-osd -i $i -c ceph.conf; done\r\n\r\n<pre>\r\n\r\n    -2> 2018-02-16 18:11:49.233 7f2643a9e700 10 osd.0 pg_epoch: 44 pg[1.0( v 12'18 lc 12'17 (0'0,12'18] local-lis/les=43/44 n=1 ec=10/10 lis/c 43/31 les/c/f 44/32/0 43/43/43) [1,0] r=1 lpr=43 pi=[31,43)/3 luod=0'0 crt=12'18 lcod 0'0 active m=1] _handle_message: 0x55644b334bc0\r\n    -1> 2018-02-16 18:11:49.233 7f2643a9e700 10 osd.0 pg_epoch: 44 pg[1.0( v 12'18 lc 12'17 (0'0,12'18] local-lis/les=43/44 n=1 ec=10/10 lis/c 43/31 les/c/f 44/32/0 43/43/43) [1,0] r=1 lpr=43 pi=[31,43)/3 luod=0'0 crt=12'18 lcod 0'0 active m=1] do_repop 1:602f83fe:::foo:head v 44'19 (transaction) 143\r\n     0> 2018-02-16 18:11:49.233 7f2643a9e700 -1 /home/dzafman/ceph/src/osd/ReplicatedBackend.cc: In function 'void ReplicatedBackend::do_repop(OpRequestRef)' thread 7f2643a9e700 time 2018-02-16 18:11:49.235446\r\n/home/dzafman/ceph/src/osd/ReplicatedBackend.cc: 1085: FAILED assert(!parent->get_log().get_missing().is_missing(soid))\r\n\r\n ceph version 13.0.1-2022-gcb1cf5e (cb1cf5ef1b559f2bffe54abdf6b6cae453db6ebf) mimic (dev)\r\n 1: (ceph::__ceph_assert_fail(char const*, char const*, int, char const*)+0xf5) [0x7f26633c3615]\r\n 2: (ReplicatedBackend::do_repop(boost::intrusive_ptr<OpRequest>)+0x11c) [0x5564494375ac]\r\n 3: (ReplicatedBackend::_handle_message(boost::intrusive_ptr<OpRequest>)+0x237) [0x55644943a347]\r\n 4: (PGBackend::handle_message(boost::intrusive_ptr<OpRequest>)+0x97) [0x55644934bee7]\r\n 5: (PrimaryLogPG::do_request(boost::intrusive_ptr<OpRequest>&, ThreadPool::TPHandle&)+0x675) [0x5564492f9605]\r\n 6: (OSD::dequeue_op(boost::intrusive_ptr<PG>, boost::intrusive_ptr<OpRequest>, ThreadPool::TPHandle&)+0x341) [0x556449155d21]\r\n 7: (PGOpItem::run(OSD*, boost::intrusive_ptr<PG>&, ThreadPool::TPHandle&)+0x62) [0x5564493cdb52]\r\n 8: (OSD::ShardedOpWQ::_process(unsigned int, ceph::heartbeat_handle_d*)+0xf24) [0x55644915df94]\r\n 9: (ShardedThreadPool::shardedthreadpool_worker(unsigned int)+0x4f2) [0x7f26633c90e2]\r\n 10: (ShardedThreadPool::WorkThreadSharded::entry()+0x10) [0x7f26633cb440]\r\n 11: (()+0x76ba) [0x7f2661edb6ba]\r\n 12: (clone()+0x6d) [0x7f266116582d]\r\n\r\n</pre>",
+     "old_value": "Using vstart to start 3 OSDs with -o filestore debug inject read err=1\r\n\r\nManually injectdataerr on all replicas of object \"foo.\"  \r\n\r\nPG_STAT OBJECTS MISSING_ON_PRIMARY DEGRADED MISPLACED UNFOUND BYTES    LOG DISK_LOG STATE                                         STATE_STAMP                VERSION REPORTED UP    UP_PRIMARY ACTING ACTING_PRIMARY LAST_SCRUB SCRUB_STAMP                LAST_DEEP_SCRUB DEEP_SCRUB_STAMP           SNAPTRIMQ_LEN\r\n1.0           1                  1        1         0       1 72750205  18       18 active+recovery_unfound+degraded+inconsistent 2018-02-16 18:01:18.212552   12'18   32:289 [1,0]          1  [1,0]              1      12'18 2018-02-16 17:44:18.140880           12'18 2018-02-16 17:44:18.140880             0\r\n\r\nMarked all OSDS out and back in\r\n\r\nPG_STAT OBJECTS MISSING_ON_PRIMARY DEGRADED MISPLACED UNFOUND BYTES    LOG DISK_LOG STATE                                     STATE_STAMP                VERSION REPORTED UP  UP_PRIMARY ACTING ACTING_PRIMARY LAST_SCRUB SCRUB_STAMP                LAST_DEEP_SCRUB DEEP_SCRUB_STAMP           SNAPTRIMQ_LEN\r\n1.0           1                  1        2         0       1 72750205  18       18 active+recovery_unfound+degraded+remapped 2018-02-16 18:03:44.924607   12'18   41:301 [1]          1  [1,2]              1      12'18 2018-02-16 17:44:18.140880           12'18 2018-02-16 17:44:18.140880             0\r\n\r\nKilled all OSDs and then restarted them in order 0, 1 and 2.  osd.0 crashed as below.\r\n\r\n# killall ceph-osd\r\n# for i in $(seq 0 2); do bin/ceph-osd -i $i -c ceph.conf; done\r\n\r\n'''\r\n    -2> 2018-02-16 18:11:49.233 7f2643a9e700 10 osd.0 pg_epoch: 44 pg[1.0( v 12'18 lc 12'17 (0'0,12'18] local-lis/les=43/44 n=1 ec=10/10 lis/c 43/31 les/c/f 44/32/0 43/43/43) [1,0] r=1 lpr=43 pi=[31,43)/3 luod=0'0 crt=12'18 lcod 0'0 active m=1] _handle_message: 0x55644b334bc0\r\n    -1> 2018-02-16 18:11:49.233 7f2643a9e700 10 osd.0 pg_epoch: 44 pg[1.0( v 12'18 lc 12'17 (0'0,12'18] local-lis/les=43/44 n=1 ec=10/10 lis/c 43/31 les/c/f 44/32/0 43/43/43) [1,0] r=1 lpr=43 pi=[31,43)/3 luod=0'0 crt=12'18 lcod 0'0 active m=1] do_repop 1:602f83fe:::foo:head v 44'19 (transaction) 143\r\n     0> 2018-02-16 18:11:49.233 7f2643a9e700 -1 /home/dzafman/ceph/src/osd/ReplicatedBackend.cc: In function 'void ReplicatedBackend::do_repop(OpRequestRef)' thread 7f2643a9e700 time 2018-02-16 18:11:49.235446\r\n/home/dzafman/ceph/src/osd/ReplicatedBackend.cc: 1085: FAILED assert(!parent->get_log().get_missing().is_missing(soid))\r\n\r\n ceph version 13.0.1-2022-gcb1cf5e (cb1cf5ef1b559f2bffe54abdf6b6cae453db6ebf) mimic (dev)\r\n 1: (ceph::__ceph_assert_fail(char const*, char const*, int, char const*)+0xf5) [0x7f26633c3615]\r\n 2: (ReplicatedBackend::do_repop(boost::intrusive_ptr<OpRequest>)+0x11c) [0x5564494375ac]\r\n 3: (ReplicatedBackend::_handle_message(boost::intrusive_ptr<OpRequest>)+0x237) [0x55644943a347]\r\n 4: (PGBackend::handle_message(boost::intrusive_ptr<OpRequest>)+0x97) [0x55644934bee7]\r\n 5: (PrimaryLogPG::do_request(boost::intrusive_ptr<OpRequest>&, ThreadPool::TPHandle&)+0x675) [0x5564492f9605]\r\n 6: (OSD::dequeue_op(boost::intrusive_ptr<PG>, boost::intrusive_ptr<OpRequest>, ThreadPool::TPHandle&)+0x341) [0x556449155d21]\r\n 7: (PGOpItem::run(OSD*, boost::intrusive_ptr<PG>&, ThreadPool::TPHandle&)+0x62) [0x5564493cdb52]\r\n 8: (OSD::ShardedOpWQ::_process(unsigned int, ceph::heartbeat_handle_d*)+0xf24) [0x55644915df94]\r\n 9: (ShardedThreadPool::shardedthreadpool_worker(unsigned int)+0x4f2) [0x7f26633c90e2]\r\n 10: (ShardedThreadPool::WorkThreadSharded::entry()+0x10) [0x7f26633cb440]\r\n 11: (()+0x76ba) [0x7f2661edb6ba]\r\n 12: (clone()+0x6d) [0x7f266116582d]\r\n'''",
+     "property": "attr"
+    }
+   ],
+   "id": 107616,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2018-02-19T15:52:43Z",
+   "user": {
+    "id": 716,
+    "name": "David Zafman"
+   }
+  },
+  {
+   "created_on": "2018-02-21T00:49:47Z",
+   "details": [],
+   "id": 107732,
+   "notes": "\r\nosd.0 was the primary before it crashed came back up and crashed again as original indicated in this bug.  This is the first crash:\r\n\r\n<pre>\r\n2018-02-16 18:03:40.359 7f9c0355e700 10 osd.0 36 do_recovery starting 1 pg[1.0( v 12'18 (0'0,12'18] local-lis/les=35/36 n=1 ec=10/10 lis/c 35/31 les/c/f 36/32/0 34/35/35) []/[0,2] r=0 lpr=35 pi=[31,35)/1 crt=12'18 lcod 0'0 mlcod 0'0 active+recovering+degraded+remapped m=1]\r\n2018-02-16 18:03:40.359 7f9c0355e700 10 osd.0 pg_epoch: 36 pg[1.0( v 12'18 (0'0,12'18] local-lis/les=35/36 n=1 ec=10/10 lis/c 35/31 les/c/f 36/32/0 34/35/35) []/[0,2] r=0 lpr=35 pi=[31,35)/1 crt=12'18 lcod 0'0 mlcod 0'0 active+recovering+degraded+remapped m=1] recover_primary recovering 0 in pg, missing missing(1 may_include_deletes = 1)\r\n2018-02-16 18:03:40.359 7f9c0355e700 25 osd.0 pg_epoch: 36 pg[1.0( v 12'18 (0'0,12'18] local-lis/les=35/36 n=1 ec=10/10 lis/c 35/31 les/c/f 36/32/0 34/35/35) []/[0,2] r=0 lpr=35 pi=[31,35)/1 crt=12'18 lcod 0'0 mlcod 0'0 active+recovering+degraded+remapped m=1] recover_primary {1:602f83fe:::foo:head=12'18 flags = none}\r\n2018-02-16 18:03:40.359 7f9c0355e700 10 osd.0 pg_epoch: 36 pg[1.0( v 12'18 (0'0,12'18] local-lis/les=35/36 n=1 ec=10/10 lis/c 35/31 les/c/f 36/32/0 34/35/35) []/[0,2] r=0 lpr=35 pi=[31,35)/1 crt=12'18 lcod 0'0 mlcod 0'0 active+recovering+degraded+remapped m=1] recover_primary 1:602f83fe:::foo:head 12'18 (missing) (missing head)\r\n2018-02-16 18:03:40.359 7f9c0355e700 10 osd.0 pg_epoch: 36 pg[1.0( v 12'18 (0'0,12'18] local-lis/les=35/36 n=1 ec=10/10 lis/c 35/31 les/c/f 36/32/0 34/35/35) []/[0,2] r=0 lpr=35 pi=[31,35)/1 crt=12'18 lcod 0'0 mlcod 0'0 active+recovering+degraded+remapped m=1] start_recovery_op 1:602f83fe:::foo:head\r\n2018-02-16 18:03:40.359 7f9c0355e700 10 osd.0 36 start_recovery_op pg[1.0( v 12'18 (0'0,12'18] local-lis/les=35/36 n=1 ec=10/10 lis/c 35/31 les/c/f 36/32/0 34/35/35) []/[0,2] r=0 lpr=35 pi=[31,35)/1 rops=1 crt=12'18 lcod 0'0 mlcod 0'0 active+recovering+degraded+remapped m=1] 1:602f83fe:::foo:head (0/3 rops)\r\n2018-02-16 18:03:40.359 7f9c0355e700 10 osd.0 pg_epoch: 36 pg[1.0( v 12'18 (0'0,12'18] local-lis/les=35/36 n=1 ec=10/10 lis/c 35/31 les/c/f 36/32/0 34/35/35) []/[0,2] r=0 lpr=35 pi=[31,35)/1 rops=1 crt=12'18 lcod 0'0 mlcod 0'0 active+recovering+degraded+remapped m=1] recover_object: 1:602f83fe:::foo:head\r\n2018-02-16 18:03:40.359 7f9c0355e700  7 osd.0 pg_epoch: 36 pg[1.0( v 12'18 (0'0,12'18] local-lis/les=35/36 n=1 ec=10/10 lis/c 35/31 les/c/f 36/32/0 34/35/35) []/[0,2] r=0 lpr=35 pi=[31,35)/1 rops=1 crt=12'18 lcod 0'0 mlcod 0'0 active+recovering+degraded+remapped m=1] pull 1:602f83fe:::foo:head v 12'18 on osds 1 from osd.1\r\n2018-02-16 18:03:40.359 7f9c0355e700 10 osd.0 pg_epoch: 36 pg[1.0( v 12'18 (0'0,12'18] local-lis/les=35/36 n=1 ec=10/10 lis/c 35/31 les/c/f 36/32/0 34/35/35) []/[0,2] r=0 lpr=35 pi=[31,35)/1 rops=1 crt=12'18 lcod 0'0 mlcod 0'0 active+recovering+degraded+remapped m=1] pulling soid 1:602f83fe:::foo:head from osd 1 at version 0'0 rather than at version 12'18\r\n2018-02-16 18:03:40.375 7f9c0355e700 -1 /home/dzafman/ceph/src/osd/ReplicatedBackend.cc: In function 'void ReplicatedBackend::prepare_pull(eversion_t, const hobject_t&, ObjectContextRef, ReplicatedBackend::RPGHandle*)' thread 7f9c0355e700 time 2018-02-16 18:03:40.362938\r\n/home/dzafman/ceph/src/osd/ReplicatedBackend.cc: 1411: FAILED assert(get_parent()->get_log().get_log().objects.count(soid) && (get_parent()->get_log().get_log().objects.find(soid)->second->op == pg_log_entry_t::LOST_REVERT) && (get_parent()->get_log().get_log().objects.find( soid)->second->reverting_to == v))\r\n\r\n ceph version 13.0.1-2022-gcb1cf5e (cb1cf5ef1b559f2bffe54abdf6b6cae453db6ebf) mimic (dev)\r\n 1: (ceph::__ceph_assert_fail(char const*, char const*, int, char const*)+0xf5) [0x7f9c22e83615]\r\n 2: (ReplicatedBackend::prepare_pull(eversion_t, hobject_t const&, std::shared_ptr<ObjectContext>, ReplicatedBackend::RPGHandle*)+0xf8f) [0x560014561c1f]\r\n 3: (ReplicatedBackend::recover_object(hobject_t const&, eversion_t, std::shared_ptr<ObjectContext>, std::shared_ptr<ObjectContext>, PGBackend::RecoveryHandle*)+0xed) [0x5600145660ad]\r\n 4: (PrimaryLogPG::recover_missing(hobject_t const&, eversion_t, int, PGBackend::RecoveryHandle*)+0x1e9) [0x5600143ecc99]\r\n 5: (PrimaryLogPG::recover_primary(unsigned long, ThreadPool::TPHandle&)+0x14bd) [0x5600144283ed]\r\n 6: (PrimaryLogPG::start_recovery_ops(unsigned long, ThreadPool::TPHandle&, unsigned long*)+0x246) [0x56001442e866]\r\n 7: (OSD::do_recovery(PG*, unsigned int, unsigned long, ThreadPool::TPHandle&)+0x3bb) [0x56001429d95b]\r\n 8: (PGRecovery::run(OSD*, boost::intrusive_ptr<PG>&, ThreadPool::TPHandle&)+0x1c) [0x5600144fa91c]\r\n 9: (OSD::ShardedOpWQ::_process(unsigned int, ceph::heartbeat_handle_d*)+0xf24) [0x56001428af94]\r\n 10: (ShardedThreadPool::shardedthreadpool_worker(unsigned int)+0x4f2) [0x7f9c22e890e2]\r\n 11: (ShardedThreadPool::WorkThreadSharded::entry()+0x10) [0x7f9c22e8b440]\r\n 12: (()+0x76ba) [0x7f9c2199b6ba]\r\n</pre>",
+   "private_notes": false,
+   "updated_on": "2018-02-21T00:49:47Z",
+   "user": {
+    "id": 716,
+    "name": "David Zafman"
+   }
+  },
+  {
+   "created_on": "2018-02-21T00:52:01Z",
+   "details": [
+    {
+     "name": "3249",
+     "new_value": "osd.0.log.gz",
+     "old_value": null,
+     "property": "attachment"
+    }
+   ],
+   "id": 107733,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2018-02-21T00:52:01Z",
+   "user": {
+    "id": 716,
+    "name": "David Zafman"
+   }
+  },
+  {
+   "created_on": "2018-02-21T00:55:03Z",
+   "details": [
+    {
+     "name": "3250",
+     "new_value": "osd.1.log.1.gz",
+     "old_value": null,
+     "property": "attachment"
+    },
+    {
+     "name": "3251",
+     "new_value": "osd.1.log.2.gz",
+     "old_value": null,
+     "property": "attachment"
+    }
+   ],
+   "id": 107734,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2018-02-21T00:55:03Z",
+   "user": {
+    "id": 716,
+    "name": "David Zafman"
+   }
+  },
+  {
+   "created_on": "2018-05-21T19:15:11Z",
+   "details": [],
+   "id": 113704,
+   "notes": "I hit this issue a couple of times while trying to reproduce #23614\r\n\r\n<pre>\r\n2018-05-18T17:01:29.790 INFO:tasks.ceph.osd.5.smithi093.stderr:/build/ceph-13.1.0-468-gbd982ed/src/osd/ReplicatedBackend.cc: 1315: FAILED assert(get_parent()->get_log().get_log().objects.count(soid) && (get_parent()->get_log().get_log().objects.find(soid)->second->op == pg_log_entry_t::LOST_REVERT) && (get_parent()->get_log().get_log().objects.find( soid)->second->reverting_to == v))\r\n</pre>\r\n\r\n\r\nhttp://pulpito.ceph.com/nojha-2018-05-18_16:20:30-rados-master-distro-basic-smithi/2547989/\r\nhttp://pulpito.ceph.com/nojha-2018-05-21_17:34:19-rados-master-distro-basic-smithi/2562484/",
+   "private_notes": false,
+   "updated_on": "2018-05-21T19:15:11Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  },
+  {
+   "created_on": "2018-12-04T09:48:01Z",
+   "details": [],
+   "id": 125607,
+   "notes": "https://github.com/ceph/ceph/pull/25219",
+   "private_notes": false,
+   "updated_on": "2018-12-04T09:48:01Z",
+   "user": {
+    "id": 3114,
+    "name": "Zengran Zhang"
+   }
+  },
+  {
+   "created_on": "2019-02-07T19:19:17Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": "3694",
+     "old_value": "716",
+     "property": "attr"
+    },
+    {
+     "name": "21",
+     "new_value": "25219",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 128956,
+   "notes": "This should be assigned to http://tracker.ceph.com/users/3114 but doesn't show up on assignee list.",
+   "private_notes": false,
+   "updated_on": "2019-02-07T19:19:17Z",
+   "user": {
+    "id": 716,
+    "name": "David Zafman"
+   }
+  },
+  {
+   "created_on": "2019-02-08T14:48:31Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": "3114",
+     "old_value": "3694",
+     "property": "attr"
+    }
+   ],
+   "id": 129006,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2019-02-08T14:48:31Z",
+   "user": {
+    "id": 2544,
+    "name": "Nathan Cutler"
+   }
+  },
+  {
+   "created_on": "2020-07-28T13:43:59Z",
+   "details": [],
+   "id": 171745,
+   "notes": "hi, guys, what's the status of this problem now, does we resolve the assert in qa tests",
+   "private_notes": false,
+   "updated_on": "2020-07-28T13:43:59Z",
+   "user": {
+    "id": 1239,
+    "name": "huang jun"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "FAILED assert(!parent->get_log().get_missing().is_missing(soid))",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2020-07-28T13:43:59Z"
+}

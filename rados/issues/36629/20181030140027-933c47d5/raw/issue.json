@@ -1,0 +1,120 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 9677,
+  "name": "qinglong li"
+ },
+ "category": {
+  "id": 119,
+  "name": "Tiering"
+ },
+ "closed_on": null,
+ "created_on": "2018-10-30T14:00:27Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "557"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "OSD"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": null
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "ceph version:13.2.1\r\nkernel client 4.17\r\nI created the cache data pool as ceph's instructions:\r\n(1) ceph osd tier add cold-pool hot-pool\r\n(2) ceph osd tier cache-mode hot-pool readonly \r\n(3) ceph osd tier set-overlay cold  hot\r\n(4) config other tier cache param\r\n\r\nstep 1: the vim will be hanged when I save a changed file.(this bug has been reported by me.)\r\nstep 2: for step 1's reason, I ran the command that ceph osd tier cache-mode hot-pool none,but not ran the next three commands: (1)rados -p hot-pool cache-flush-evict-all  (2) ceph osd tier remove-overlay cold-pool (3)ceph osd tier remove cold hot.\r\nproblem 1:\r\nIn this situtation, I just changed the cahce mode to none,but not removed overlay;When I touch a file and sync the data to data pool,I found that the file's object was stored in cache pool and not in data pool. \r\n\r\n\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 36629,
+ "is_private": false,
+ "journals": [],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": "2018-10-30",
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "osd:the new file was stored in cache pool which mode was none",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2018-10-30T14:00:27Z"
+}

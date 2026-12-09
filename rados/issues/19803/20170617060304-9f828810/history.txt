@@ -1,0 +1,10 @@
+2017-04-28T15:42:34Z Nathan Cutler: project: 1 -> 13
+2017-05-02T09:16:27Z Zheng Yan: commented: The crash is strange，it happened when decoding on-wire message from osd. Please add 'debug ms = 1' to mds config and try again.
+2017-05-03T15:58:42Z Andreas Gerstmayr: commented: Thanks for looking into this. Here is the output with debug_mds=20 and debug_ms=1: <pre> 2017-05-03 15:50:50.541604 7ffff1544700 15 mds.0 RecoveryQueue::enqueue RecoveryQueue::enqueue [inode 100067f9c...
+2017-05-04T01:05:50Z Zheng Yan: project: 13 -> 1
+2017-05-04T01:05:50Z Zheng Yan: subject: ceph-mds crashes with unhandled buffer::end_of_buffer exception -> osd_op_reply for stat does not contain data (ceph-mds crashes with unhandled buffer::end_of_buffer exception)
+2017-05-04T01:05:50Z Zheng Yan: commented: osd op replies for 'stat' do not contain data. (140+0+0 in these lines) <pre> 2017-05-03 15:50:51.922850 7ffff3cba700 1 -- 10.250.21.11:6800/579443874 <== osd.11 10.250.21.11:6816/340639 1 ==== osd_op...
+2017-05-07T17:15:02Z Andreas Gerstmayr: commented: Unfortunately my colleague already fixed the MDS (recover_dentries, journal reset) - now the op reply contains data. Please don't close this bug yet, I'll run the rados command and check the osd op re...
+2017-05-19T14:52:15Z Andreas Gerstmayr: commented: After switching to writeback cache mode, this error didn't occur again. So I'm confident the proxy mode of the cache tier was the issue here.
+2017-06-17T06:03:04Z Greg Farnum: project: 1 -> 36
+2017-06-17T06:03:04Z Greg Farnum: category: (none) -> 116

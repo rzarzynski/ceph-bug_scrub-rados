@@ -1,0 +1,169 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 9478,
+  "name": "Stuart Grace"
+ },
+ "closed_on": null,
+ "created_on": "2021-12-02T15:50:31Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Community (user)"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": [
+    "ceph-ansible"
+   ]
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "When you install more OSDs onto a node, the \"osd memory target\" value in ceph.conf is reduced so the total memory usage remains at 70% (using default value for safety factor). But OSD processes that are already running do not re-read ceph.conf and continue to use the old target value. This can lead to out-of-memory errors.\r\n\r\nExample: A node has 7 OSDs so each gets a target of 10% of total memory, leaving 30% free for safety factor.\r\nNow I add 7 more OSDs and the target is reduced to 5%. But the original 7 OSDs continue to use 10% memory each + 7 new ones using 5% = 105% memory in use!\r\n\r\nIs it possible to notify the running OSD processes to re-read ceph.conf when it changes?",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "fixed_version": {
+  "id": 639,
+  "name": "v16.2.7"
+ },
+ "id": 53472,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2024-04-15T16:16:05Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "31",
+     "property": "attr"
+    }
+   ],
+   "id": 260070,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-04-15T16:16:05Z",
+   "user": {
+    "id": 3452,
+    "name": "Patrick Donnelly"
+   }
+  },
+  {
+   "created_on": "2024-04-15T17:45:12Z",
+   "details": [],
+   "id": 260076,
+   "notes": "This tracker is 2 years old. I'm not sure how the situation was back then but, at least now, BlueStore is observing these configurables:\r\n\r\n<pre>\r\nconst char **BlueStore::get_tracked_conf_keys() const\r\n{\r\n  static const char* KEYS[] = {\r\n...\r\n    \"osd_memory_target\",\r\n    \"osd_memory_target_cgroup_limit_ratio\",\r\n</pre>\r\n\r\nAlso, nowadays people tend to use config mon's config DB instead of @ceph.conf@.",
+   "private_notes": false,
+   "updated_on": "2024-04-15T17:45:12Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2024-04-15T17:45:54Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "11",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 260077,
+   "notes": "Pacific is EOL. Does it replicate on newer releases?",
+   "private_notes": false,
+   "updated_on": "2024-04-15T17:45:54Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 11,
+  "is_closed": false,
+  "name": "Need More Info"
+ },
+ "subject": "Active OSD processes do not see reduced memory target when adding more OSDs",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2024-04-15T17:45:54Z"
+}

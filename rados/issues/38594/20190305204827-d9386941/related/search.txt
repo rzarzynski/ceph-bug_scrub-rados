@@ -1,0 +1,24 @@
+signature: function: Mutex::Lock
+signature: function: PG::lock
+signature: function: FunctionContext::finish
+signature: function: Context::complete
+signature: function: Finisher::finisher_thread_entry
+query: Mutex::Lock PG::lock
+found: 20808: Bug #20808 (Resolved): osd deadlock: forced recovery
+excerpt: 20808: <pre> Thread 3 (Thread 0x7fe716733700 (LWP 506178)): #0 0x00007fe73e83d1bd in __lll_lock_wait () from /lib64/libpthread.so.0 #1 0x00007fe73e838d02 in _L_lock_791 () from /lib64/libpthread.so.0 #2 0x00007fe73e838c08 in pthread_mutex_lock () from /lib64/libpthread.so.0 #3 0x00007fe741a772e8 in Mutex::
+found: 19605: Bug #19605 (Resolved): OSD crash: PrimaryLogPG.cc: 8396: FAILED assert(repop_queue.front() == repop)
+excerpt: 19605: Seen in master multimds test run here: http://pulpito.ceph.com/jspray-2017-04-12_23:38:47-multimds-master-testing-basic-smithi/1016932
+found: 18042: Bug #18042 (Resolved): SimpleMessenger debug delay injection deadlock
+excerpt: 18042: <pre> Thread 86 (Thread 0x7fbad7b56700 (LWP 21174)): #0 0x00007fbb03e22f4d in __lll_lock_wait () from /lib64/libpthread.so.0 #1 0x00007fbb03e1ed02 in _L_lock_791 () from /lib64/libpthread.so.0 #2 0x00007fbb03e1ec08 in pthread_mutex_lock () from /lib64/libpthread.so.0 #3 0x00007fbb060b47d8 in Mutex::
+found: 15440: Bug #15440 (Resolved): msg/async: deadlock on delayed delivery?
+excerpt: 15440: <pre> Thread 2 (Thread 0x7fa196ba9700 (LWP 6954)): #0 __lll_lock_wait () at ../nptl/sysdeps/unix/sysv/linux/x86_64/lowlevellock.S:135 #1 0x00007fa19d6f2657 in _L_lock_909 () from /lib/x86_64-linux-gnu/libpthread.so.0 #2 0x00007fa19d6f2480 in __GI___pthread_mutex_lock (mutex=0x7fa1ab41daf0) at ../npt
+found: 15412: Bug #15412 (Won't Fix): msg/simple: deadlock in delayed delivery
+excerpt: 15412: <pre> #0 pthread_cond_wait@@GLIBC_2.3.2 () at ../nptl/sysdeps/unix/sysv/linux/x86_64/pthread_cond_wait.S:185 #1 0x00007f9dc807f50f in Wait (mutex=..., this=0x7f9dd2bc7e18) at ./common/Cond.h:56 #2 Pipe::DelayedDelivery::stop_fast_dispatching (this=0x7f9dd2bc7d40) at msg/simple/Pipe.cc:249 #3 0x00007
+found: 13749: Bug #13749 (Can't reproduce): possible osd messenger deadlock "hit suicide timeout" in rados-infernalis-distro-basic-multi
+excerpt: 13749: Run: http://pulpito.ceph.com/teuthology-2015-11-04_21:00:09-rados-infernalis-distro-basic-multi/ Job: 1138922 Logs: http://qa-proxy.ceph.com/teuthology/teuthology-2015-11-04_21:00:09-rados-infernalis-distro-basic-multi/1138922/teuthology.log <pre> 2015-11-09T01:03:30.989 INFO:tasks.ceph.osd.0.plana4
+found: 10633: Bug #10633 (Resolved): osd: assert in lock in C_CopyFrom
+excerpt: 10633: <pre> -222> 2015-01-23 19:37:39.538797 7f0a32827700 -1 common/Mutex.cc: In function 'void Mutex::Lock(bool)' thread 7f0a32827700 time 2015-01-23 19:37:39.536147 common/Mutex.cc: 95: FAILED assert(r == 0) ceph version 0.91-716-gb782030 (b782030e872254f2175196f966863a26b20f7296) 1: (ceph::__ceph_asser
+found: 9921: Bug #9921 (Resolved): msgr/osd/pg dead lock giant
+excerpt: 9921: commit:2d6980570af2226fdee0edfcfe5a8e7f60fae615 /a/teuthology-2014-10-27_02:32:02-rados-giant-distro-basic-multi/573639 /a/samuelj-2014-10-27_21:32:10-rados-giant-wip-testing-vanilla-fixes-basic-multi/575303
+found: 8691: Bug #8691 (Resolved): osd: PG::_lock, OSD::pg_map_lock lock cycle
+excerpt: 8691: ubuntu@teuthology:/var/lib/teuthworker/archive/sage-2014-06-27_10:04:18-smoke-master-testing-basic-plana/329562<pre> ------------------------------------ existing dependency OSD::pg_map_lock (71) -> PG::_lock (116) at: ceph version 0.81-629-g94e1b77 (94e1b7762477d8216becb650345343da4efb6250) 1: (PG:

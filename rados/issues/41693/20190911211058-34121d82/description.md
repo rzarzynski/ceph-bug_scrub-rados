@@ -1,0 +1,1 @@
+There is a accidental problems with osd detection algorithm in monitor. In a three-cluster environment,HostA/HostB/HostC,storage pool is a three-replicate mode.if HostC network failure and recovery from anomalies, the part of osd will change state from up to down in HostA or HostB.

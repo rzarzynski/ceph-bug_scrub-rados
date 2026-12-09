@@ -1,0 +1,1 @@
+This is the phase two of our solution in tackling the split-brain problem in a 3 az stretch cluster by utilizing maximal clique detection algorithm on a location-level network partition (e.g., dc1 is cutoff from dc2).

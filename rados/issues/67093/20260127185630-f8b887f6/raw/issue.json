@@ -1,0 +1,513 @@
+{
+ "assigned_to": {
+  "id": 10217,
+  "name": "Kamoltat (Junior) Sirivadhna"
+ },
+ "attachments": [],
+ "author": {
+  "id": 12136,
+  "name": "Aishwarya Mathuria"
+ },
+ "closed_on": null,
+ "created_on": "2024-07-23T18:28:28Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": ""
+  }
+ ],
+ "description": "Seen in: /a/yuriw-2024-07-16_01:05:51-rados-wip-yuri6-testing-2024-07-15-1335-distro-default-smithi/7803389\r\nrados/standalone/{supported-random-distro$/{ubuntu_latest} workloads/misc}\r\n\r\nFrom teuthology.log:\r\n<pre>\r\n2024-07-17T01:06:20.396 INFO:tasks.workunit.client.0.smithi176.stderr:/home/ubuntu/cephtest/clone.client.0/qa/standalone/misc/ver-health.sh:147: TEST_check_version_health_2:  ceph health detail\r\n2024-07-17T01:06:20.986 INFO:tasks.workunit.client.0.smithi176.stdout:HEALTH_WARN There are daemons running an older version of ceph\r\n2024-07-17T01:06:20.986 INFO:tasks.workunit.client.0.smithi176.stdout:[WRN] DAEMON_OLD_VERSION: There are daemons running an older version of ceph\r\n2024-07-17T01:06:20.986 INFO:tasks.workunit.client.0.smithi176.stdout:    mon.b mds. are running an older version of ceph: 01.00.00-gversion-test\r\n2024-07-17T01:06:21.002 INFO:tasks.workunit.client.0.smithi176.stderr:/home/ubuntu/cephtest/clone.client.0/qa/standalone/misc/ver-health.sh:149: TEST_check_version_health_2:  ceph health detail\r\n2024-07-17T01:06:21.002 INFO:tasks.workunit.client.0.smithi176.stderr:/home/ubuntu/cephtest/clone.client.0/qa/standalone/misc/ver-health.sh:149: TEST_check_version_health_2:  grep -q 'HEALTH_WARN .*There are daemons running an older version of ceph'\r\n2024-07-17T01:06:21.681 INFO:tasks.workunit.client.0.smithi176.stderr:/home/ubuntu/cephtest/clone.client.0/qa/standalone/misc/ver-health.sh:150: TEST_check_version_health_2:  ceph health detail\r\n2024-07-17T01:06:21.681 INFO:tasks.workunit.client.0.smithi176.stderr:/home/ubuntu/cephtest/clone.client.0/qa/standalone/misc/ver-health.sh:150: TEST_check_version_health_2:  grep -q '^[[]WRN[]] DAEMON_OLD_VERSION: There are daemons running an older version of ceph'\r\n2024-07-17T01:06:22.305 INFO:tasks.workunit.client.0.smithi176.stderr:/home/ubuntu/cephtest/clone.client.0/qa/standalone/misc/ver-health.sh:151: TEST_check_version_health_2:  ceph health detail\r\n2024-07-17T01:06:22.305 INFO:tasks.workunit.client.0.smithi176.stderr:/home/ubuntu/cephtest/clone.client.0/qa/standalone/misc/ver-health.sh:151: TEST_check_version_health_2:  grep -q 'mon.b mds.m are running an older version of ceph: 01.00.00-gversion-test'\r\n2024-07-17T01:06:23.008 INFO:tasks.workunit.client.0.smithi176.stderr:/home/ubuntu/cephtest/clone.client.0/qa/standalone/misc/ver-health.sh:151: TEST_check_version_health_2:  return 1\r\n2024-07-17T01:06:23.009 INFO:tasks.workunit.client.0.smithi176.stderr:/home/ubuntu/cephtest/clone.client.0/qa/standalone/misc/ver-health.sh:34: run:  return 1\r\n2024-07-17T01:06:23.009 INFO:tasks.workunit.client.0.smithi176.stderr:/home/ubuntu/cephtest/clone.client.0/qa/standalone/ceph-helpers.sh:2332: main:  code=1\r\n</pre>\r\n\r\nFrom mon.a:\r\n<pre>\r\n2024-07-17T01:06:22.938+0000 7f89614a5640 20 mon.a@0(leader).health dump:{\r\n    \"quorum_health\": {},\r\n    \"leader_health\": {\r\n        \"DAEMON_OLD_VERSION\": {\r\n            \"severity\": \"HEALTH_WARN\",\r\n            \"summary\": {\r\n                \"message\": \"There are daemons running an older version of ceph\",\r\n                \"count\": 1\r\n            },\r\n            \"detail\": [\r\n                {\r\n                    \"message\": \"mon.b mds. are running an older version of ceph: 01.00.00-gversion-test\"\r\n                }\r\n            ]\r\n        }\r\n    }\r\n}\r\n\r\n</pre>\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 67093,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2024-07-23T18:32:30Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "58166",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 269900,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-07-23T18:32:30Z",
+   "user": {
+    "id": 12136,
+    "name": "Aishwarya Mathuria"
+   }
+  },
+  {
+   "created_on": "2024-07-29T18:22:57Z",
+   "details": [],
+   "id": 270591,
+   "notes": "Note from scrub: It looks like this test is actually trying to ensure \"grep -q 'mon.b mds.m are running an older version of ceph: 01.00.00-gversion-test'\" is present in the health detail, but it couldn't find it.\r\n\r\nPerhaps the message disappeared from the health detail right before it was checked, because it's present earlier on.",
+   "private_notes": false,
+   "updated_on": "2024-07-29T18:22:57Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2024-08-05T20:02:21Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": "10217",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 271416,
+   "notes": "@ksirivad can you take a look?",
+   "private_notes": false,
+   "updated_on": "2024-08-05T20:02:21Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2024-08-06T15:02:20Z",
+   "details": [],
+   "id": 271520,
+   "notes": "sure thing Laura",
+   "private_notes": false,
+   "updated_on": "2024-08-06T15:02:20Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2024-08-12T19:34:48Z",
+   "details": [],
+   "id": 273725,
+   "notes": "bump up.",
+   "private_notes": false,
+   "updated_on": "2024-08-12T19:34:48Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2025-05-28T13:58:42Z",
+   "details": [],
+   "id": 296031,
+   "notes": "/a/yuriw-2025-05-06_17:52:35-rados-wip-yuri2-testing-2025-05-06-0729-tentacle-distro-default-smithi/8273633",
+   "private_notes": false,
+   "updated_on": "2025-05-28T13:58:42Z",
+   "user": {
+    "id": 15031,
+    "name": "Naveen Naidu"
+   }
+  },
+  {
+   "created_on": "2025-06-02T18:29:59Z",
+   "details": [],
+   "id": 296338,
+   "notes": "@ksirivad writing from bug scrub: Anything new on this bug?",
+   "private_notes": false,
+   "updated_on": "2025-06-02T18:29:59Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2025-06-18T03:07:32Z",
+   "details": [],
+   "id": 297452,
+   "notes": "<pre>\r\n2025-05-07T00:52:36.584 INFO:tasks.workunit.client.0.smithi151.stderr:/home/ubuntu/cephtest/clone.client.0/qa/standalone/misc/ver-health.sh:49: wait_for_health_string:  PASSED=true\r\n2025-05-07T00:52:36.584 INFO:tasks.workunit.client.0.smithi151.stderr:/home/ubuntu/cephtest/clone.client.0/qa/standalone/misc/ver-health.sh:50: wait_for_health_string:  break\r\n2025-05-07T00:52:36.584 INFO:tasks.workunit.client.0.smithi151.stderr:/home/ubuntu/cephtest/clone.client.0/qa/standalone/misc/ver-health.sh:54: wait_for_health_string:  set +o pipefail\r\n2025-05-07T00:52:36.585 INFO:tasks.workunit.client.0.smithi151.stderr:/home/ubuntu/cephtest/clone.client.0/qa/standalone/misc/ver-health.sh:57: wait_for_health_string:  '[' true = false ']'\r\n2025-05-07T00:52:36.585 INFO:tasks.workunit.client.0.smithi151.stderr:/home/ubuntu/cephtest/clone.client.0/qa/standalone/misc/ver-health.sh:61: wait_for_health_string:  return 0\r\n2025-05-07T00:52:36.585 INFO:tasks.workunit.client.0.smithi151.stderr:/home/ubuntu/cephtest/clone.client.0/qa/standalone/misc/ver-health.sh:147: TEST_check_version_health_2:  ceph health detail\r\n2025-05-07T00:52:37.411 INFO:tasks.workunit.client.0.smithi151.stdout:HEALTH_WARN There are daemons running an older version of ceph\r\n2025-05-07T00:52:37.411 INFO:tasks.workunit.client.0.smithi151.stdout:[WRN] DAEMON_OLD_VERSION: There are daemons running an older version of ceph\r\n2025-05-07T00:52:37.411 INFO:tasks.workunit.client.0.smithi151.stdout:    mon.b mds. are running an older version of ceph: 01.00.00-gversion-test\r\n2025-05-07T00:52:37.422 INFO:tasks.workunit.client.0.smithi151.stderr:/home/ubuntu/cephtest/clone.client.0/qa/standalone/misc/ver-health.sh:149: TEST_check_version_health_2:  ceph health detail\r\n2025-05-07T00:52:37.423 INFO:tasks.workunit.client.0.smithi151.stderr:/home/ubuntu/cephtest/clone.client.0/qa/standalone/misc/ver-health.sh:149: TEST_check_version_health_2:  grep -q 'HEALTH_WARN .*There are daemons running an older version of ceph'\r\n2025-05-07T00:52:38.012 INFO:tasks.workunit.client.0.smithi151.stderr:/home/ubuntu/cephtest/clone.client.0/qa/standalone/misc/ver-health.sh:150: TEST_check_version_health_2:  ceph health detail\r\n2025-05-07T00:52:38.012 INFO:tasks.workunit.client.0.smithi151.stderr:/home/ubuntu/cephtest/clone.client.0/qa/standalone/misc/ver-health.sh:150: TEST_check_version_health_2:  grep -q '^[[]WRN[]] DAEMON_OLD_VERSION: There are daemons running an older version of ceph'\r\n2025-05-07T00:52:38.643 INFO:tasks.workunit.client.0.smithi151.stderr:/home/ubuntu/cephtest/clone.client.0/qa/standalone/misc/ver-health.sh:151: TEST_check_version_health_2:  ceph health detail\r\n2025-05-07T00:52:38.643 INFO:tasks.workunit.client.0.smithi151.stderr:/home/ubuntu/cephtest/clone.client.0/qa/standalone/misc/ver-health.sh:151: TEST_check_version_health_2:  grep -q 'mon.b mds.m are running an older version of ceph: 01.00.00-gversion-test'\r\n2025-05-07T00:52:39.289 INFO:tasks.workunit.client.0.smithi151.stderr:/home/ubuntu/cephtest/clone.client.0/qa/standalone/misc/ver-health.sh:151: TEST_check_version_health_2:  return 1\r\n2025-05-07T00:52:39.289 INFO:tasks.workunit.client.0.smithi151.stderr:/home/ubuntu/cephtest/clone.client.0/qa/standalone/misc/ver-health.sh:34: run:  return 1\r\n2025-05-07T00:52:39.289 INFO:tasks.workunit.client.0.smithi151.stderr:/home/ubuntu/cephtest/clone.client.0/qa/standalone/ceph-helpers.sh:2403: main:  code=1\r\n2025-05-07T00:52:39.290 INFO:tasks.workunit.client.0.smithi151.stderr:/home/ubuntu/cephtest/clone.client.0/qa/standalone/ceph-helpers.sh:2405: main:  teardown td/ver-health 1\r\n2025-05-07T00:52:39.290 INFO:tasks.workunit.client.0.smithi151.stderr:/home/ubuntu/cephtest/clone.client.0/qa/standalone/ceph-helpers.sh:155: teardown:  local dir=td/ver-health\r\n2025-05-07T00:52:39.290 INFO:tasks.workunit.client.0.smithi151.stderr:/home/ubuntu/cephtest/clone.client.0/qa/standalone/ceph-helpers.sh:156: teardown:  local dumplogs=1\r\n2025-05-07T00:52:39.290 INFO:tasks.workunit.client.0.smithi151.stderr:/home/ubuntu/cephtest/clone.client.0/qa/standalone/ceph-helpers.sh:157: teardown:  kill_daemons td/ver-health KILL\r\n2025-05-07T00:52:39.290 INFO:tasks.workunit.client.0.smithi151.stderr://home/ubuntu/cephtest/clone.client.0/qa/standalone/ceph-helpers.sh:336: kill_daemons:  shopt -q -o xtrace\r\n2025-05-07T00:52:39.290 INFO:tasks.workunit.client.0.smithi151.stderr://home/ubuntu/cephtest/clone.client.0/qa/standalone/ceph-helpers.sh:336: kill_daemons:  echo true\r\n2025-05-07T00:52:39.290 INFO:tasks.workunit.client.0.smithi151.stderr:/home/ubuntu/cephtest/clone.client.0/qa/standalone/ceph-helpers.sh:336: kill_daemons:  local trace=true\r\n2025-05-07T00:52:39.290 INFO:tasks.workunit.client.0.smithi151.stderr:/home/ubuntu/cephtest/clone.client.0/qa/standalone/ceph-helpers.sh:337: kill_daemons:  true\r\n2025-05-07T00:52:39.290 INFO:tasks.workunit.client.0.smithi151.stderr:/home/ubuntu/cephtest/clone.client.0/qa/standalone/ceph-helpers.sh:337: kill_daemons:  shopt -u -o xtrace\r\n2025-05-07T00:52:39.399 INFO:tasks.workunit.client.0.smithi151.stderr:/home/ubuntu/cephtest/clone.client.0/qa/standalone/ceph-helpers.sh:353: kill_daemons:  return 0\r\n</pre>\r\n\r\nHere we got:\r\n\r\n\r\n<pre>\r\n2025-05-07T00:52:37.411 INFO:tasks.workunit.client.0.smithi151.stdout:[WRN] DAEMON_OLD_VERSION: There are daemons running an older version of ceph\r\n2025-05-07T00:52:37.411 INFO:tasks.workunit.client.0.smithi151.stdout:    mon.b mds. are running an older version of ceph: 01.00.00-gversion-test\r\n</pre>\r\n\r\nThe mds rank or id is missing ... so when we grep for a specific mds it fails:\r\n\r\n\r\n<pre>\r\n2025-05-07T00:52:38.643 INFO:tasks.workunit.client.0.smithi151.stderr:/home/ubuntu/cephtest/clone.client.0/qa/standalone/misc/ver-health.sh:151: TEST_check_version_health_2:  ceph health detail\r\n2025-05-07T00:52:38.643 INFO:tasks.workunit.client.0.smithi151.stderr:/home/ubuntu/cephtest/clone.client.0/qa/standalone/misc/ver-health.sh:151: TEST_check_version_health_2:  grep -q 'mon.b mds.m are running an older version of ceph: 01.00.00-gversion-test'\r\n</pre>\r\n",
+   "private_notes": false,
+   "updated_on": "2025-06-18T03:07:32Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2025-06-18T03:32:37Z",
+   "details": [],
+   "id": 297453,
+   "notes": "HealthMonitor is responsible for populating the Health warnings, specifically in:\r\n\r\n`HealthMonitor::check_for_older_version` where we see that we called mon.get_all_versions, passing `all_versions` which is a `std::map<string, list<string> > &versions`\r\n\r\nIt then uses each paxosservice to get their respective daemon versions:\r\n\r\n<pre>\r\nvoid Monitor::get_all_versions(std::map<string, list<string> > &versions)\r\n{\r\n  // mon\r\n  get_versions(versions);\r\n  // osd\r\n  osdmon()->get_versions(versions);\r\n  // mgr\r\n  mgrmon()->get_versions(versions);\r\n  // mds\r\n  mdsmon()->get_versions(versions);\r\n  dout(20) << __func__ << \" all versions=\" << versions << dendl;\r\n}\r\n</pre>\r\n\r\nmdsmon()->get_versions() probably did not populate the daemon id part very well.\r\n\r\n\r\n<pre>\r\nvoid MDSMonitor::get_versions(map<string, list<string> > &versions)\r\n{\r\n  map<mds_gid_t,Metadata> meta;\r\n  load_metadata(meta);\r\n  const auto &fsmap = get_fsmap();\r\n  map<mds_gid_t, mds_info_t> map = fsmap.get_mds_info();\r\n  dout(10) << __func__ << \" mds meta=\" << meta << dendl;\r\n  for (auto& p : meta) {\r\n    auto q = p.second.find(\"ceph_version_short\");\r\n    if (q == p.second.end()) continue;\r\n    versions[q->second].push_back(string(\"mds.\") + map[p.first].name);\r\n  }\r\n}\r\n</pre>\r\n\r\n\r\nversions[q->second].push_back(string(\"mds.\") + map[p.first].name);\r\n\r\nmap[p.first].name probably returned \"\" (empty string)",
+   "private_notes": false,
+   "updated_on": "2025-06-18T03:32:37Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2025-06-18T03:35:32Z",
+   "details": [],
+   "id": 297454,
+   "notes": "next step is to go through the Monitor log to see this log line:\r\n\r\n dout(10) << __func__ << \" mds meta=\" << meta << dendl\r\n\r\nand find out whether we are missing the meta data. If we do then we have to investigate `load_metadata` and see why it is not populating the mds id properly.",
+   "private_notes": false,
+   "updated_on": "2025-06-18T03:35:32Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2025-06-23T18:29:47Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "2",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 298084,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2025-06-23T18:29:47Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2025-06-30T18:08:09Z",
+   "details": [],
+   "id": 299333,
+   "notes": "Bump up.",
+   "private_notes": false,
+   "updated_on": "2025-06-30T18:08:09Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2025-07-07T21:46:24Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "11",
+     "old_value": "2",
+     "property": "attr"
+    }
+   ],
+   "id": 300169,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2025-07-07T21:46:24Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2025-07-14T18:33:23Z",
+   "details": [],
+   "id": 308003,
+   "notes": "Bump up",
+   "private_notes": false,
+   "updated_on": "2025-07-14T18:33:23Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2025-10-29T17:37:25Z",
+   "details": [],
+   "id": 324045,
+   "notes": "/a/yuriw-2025-10-21_19:06:36-rados-wip-yuri2-testing-2025-10-21-0752-squid-distro-default-smithi/8562555",
+   "private_notes": false,
+   "updated_on": "2025-10-29T17:37:25Z",
+   "user": {
+    "id": 14644,
+    "name": "Connor Fawcett"
+   }
+  },
+  {
+   "created_on": "2025-11-04T17:50:50Z",
+   "details": [],
+   "id": 326076,
+   "notes": "Looks like the warning is expected, given that the test is intentionally introducing 1 mon and 1 mds with different versions:\r\n\r\nhttps://github.com/ceph/ceph/blob/main/qa/standalone/misc/ver-health.sh\r\n<pre>\r\n# Test with 1 MON and 1 MDS with an older version, and add 2 OSDs with different versions\r\nfunction TEST_check_version_health_2() {\r\n    local dir=$1\r\n\r\n    # Asssume MON_A is leader?\r\n    CEPH_ARGS=\"$ORIG_CEPH_ARGS --mon-host=$CEPH_MON_A \"\r\n    # setup\r\n    setup $dir || return 1\r\n\r\n    # create a cluster with all daemon types\r\n    run_mon $dir a --public-addr=$CEPH_MON_A --mon_warn_older_version_delay=0 || return 1\r\n    run_mon $dir b --public-addr=$CEPH_MON_B --mon_warn_older_version_delay=0 || return 1\r\n    run_osd $dir 0 || return 1\r\n    run_osd $dir 1 || return 1\r\n    run_osd $dir 2 || return 1\r\n    run_mgr $dir x || return 1\r\n    run_mgr $dir y || return 1\r\n    run_mds $dir m || return 1\r\n    run_mds $dir n || return 1\r\n\r\n    sleep 5\r\n    ceph health detail\r\n    # should not see this yet\r\n    ceph health detail | grep DAEMON_OLD_VERSION && return 1\r\n\r\n    kill_daemons $dir KILL mon.b\r\n    ceph_debug_version_for_testing=01.00.00-gversion-test run_mon $dir b --mon_warn_older_version_delay=0\r\n    # XXX: Manager doesn't seem to use the test specific config for version\r\n    #kill_daemons $dir KILL mgr.x\r\n    #ceph_debug_version_for_testing=02.00.00-gversion-test run_mgr $dir x\r\n    kill_daemons $dir KILL mds.m\r\n    ceph_debug_version_for_testing=01.00.00-gversion-test run_mds $dir m\r\n\r\n    wait_for_health_string \"HEALTH_WARN .*There are daemons running an older version of ceph\" || return 1\r\n\r\n    ceph health detail\r\n    # Should notice that mon.b and mds.m is a different version\r\n    ceph health detail | grep -q \"HEALTH_WARN .*There are daemons running an older version of ceph\" || return 1\r\n    ceph health detail | grep -q \"^[[]WRN[]] DAEMON_OLD_VERSION: There are daemons running an older version of ceph\" || return 1\r\n    ceph health detail | grep -q \"mon.b mds.m are running an older version of ceph: 01.00.00-gversion-test\" || return 1\r\n\r\n    kill_daemons $dir KILL osd.2\r\n    ceph_debug_version_for_testing=01.00.00-gversion-test activate_osd $dir 2\r\n    kill_daemons $dir KILL osd.0\r\n    ceph_debug_version_for_testing=02.00.00-gversion-test activate_osd $dir 0\r\n\r\n    wait_for_health_string \"HEALTH_ERR .*There are daemons running multiple old versions of ceph\" || return 1\r\n\r\n    ceph health detail\r\n    ceph health | grep -q \"HEALTH_ERR .*There are daemons running multiple old versions of ceph\" || return 1\r\n    ceph health detail | grep -q \"HEALTH_ERR .*There are daemons running multiple old versions of ceph\" || return 1\r\n    ceph health detail | grep -q \"^[[]ERR[]] DAEMON_OLD_VERSION: There are daemons running multiple old versions of ceph\" || return 1\r\n    ceph health detail | grep -q \"mon.b osd.2 mds.m are running an older version of ceph: 01.00.00-gversion-test\" || return 1\r\n    ceph health detail | grep -q \"osd.0 is running an older version of ceph: 02.00.00-gversion-test\" || return 1\r\n}\r\n</pre>\r\n\r\nSo, we could likely ignore the warning. However, as @ksirivad pointed out, we have a separate issue where the \"mds\" string is not printing out the full name of the daemon.",
+   "private_notes": false,
+   "updated_on": "2025-11-04T17:50:50Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2025-11-11T20:46:19Z",
+   "details": [],
+   "id": 326661,
+   "notes": "rados bug scrub: bump",
+   "private_notes": false,
+   "updated_on": "2025-11-11T20:46:19Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2025-11-17T19:50:16Z",
+   "details": [],
+   "id": 327136,
+   "notes": "rados bug scrub: bump up",
+   "private_notes": false,
+   "updated_on": "2025-11-17T19:50:16Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2025-11-18T18:56:51Z",
+   "details": [
+    {
+     "name": "tag_list",
+     "new_value": "main-failures, not-always-reproducible",
+     "old_value": "main-failures",
+     "property": "attr"
+    }
+   ],
+   "id": 327280,
+   "notes": "Notice that this issue is non-determistic:\r\n\r\nHere is a recent teuthology nightly snippet that passed while testing this specific code path:\r\n\r\nteuthology-2025-11-16_20:00:21-rados-main-distro-default-smithi/8605283/\r\n\r\n<pre>\r\n2025-11-16T21:26:56.984 INFO:tasks.workunit.client.0.smithi135.stderr:/home/ubuntu/cephtest/clone.client.0/qa/standalone/misc/ver-health.sh:49: wait_for_health_string:  PASSED=true\r\n2025-11-16T21:26:56.984 INFO:tasks.workunit.client.0.smithi135.stderr:/home/ubuntu/cephtest/clone.client.0/qa/standalone/misc/ver-health.sh:50: wait_for_health_string:  break\r\n2025-11-16T21:26:56.984 INFO:tasks.workunit.client.0.smithi135.stderr:/home/ubuntu/cephtest/clone.client.0/qa/standalone/misc/ver-health.sh:54: wait_for_health_string:  set +o pipefail\r\n2025-11-16T21:26:56.984 INFO:tasks.workunit.client.0.smithi135.stderr:/home/ubuntu/cephtest/clone.client.0/qa/standalone/misc/ver-health.sh:57: wait_for_health_string:  '[' true = false ']'\r\n2025-11-16T21:26:56.984 INFO:tasks.workunit.client.0.smithi135.stderr:/home/ubuntu/cephtest/clone.client.0/qa/standalone/misc/ver-health.sh:61: wait_for_health_string:  return 0\r\n2025-11-16T21:26:56.984 INFO:tasks.workunit.client.0.smithi135.stderr:/home/ubuntu/cephtest/clone.client.0/qa/standalone/misc/ver-health.sh:147: TEST_check_version_health_2:  ceph health detail\r\n2025-11-16T21:26:57.640 INFO:tasks.workunit.client.0.smithi135.stdout:HEALTH_WARN There are daemons running an older version of ceph\r\n2025-11-16T21:26:57.640 INFO:tasks.workunit.client.0.smithi135.stdout:[WRN] DAEMON_OLD_VERSION: There are daemons running an older version of ceph\r\n2025-11-16T21:26:57.640 INFO:tasks.workunit.client.0.smithi135.stdout:    mon.b mds.m are running an older version of ceph: 01.00.00-gversion-test\r\n2025-11-16T21:26:57.652 INFO:tasks.workunit.client.0.smithi135.stderr:/home/ubuntu/cephtest/clone.client.0/qa/standalone/misc/ver-health.sh:149: TEST_check_version_health_2:  ceph health detail\r\n2025-11-16T21:26:57.652 INFO:tasks.workunit.client.0.smithi135.stderr:/home/ubuntu/cephtest/clone.client.0/qa/standalone/misc/ver-health.sh:149: TEST_check_version_health_2:  grep -q 'HEALTH_WARN .*There are daemons running an older version of ceph'\r\n2025-11-16T21:26:58.333 INFO:tasks.workunit.client.0.smithi135.stderr:/home/ubuntu/cephtest/clone.client.0/qa/standalone/misc/ver-health.sh:150: TEST_check_version_health_2:  ceph health detail\r\n2025-11-16T21:26:58.333 INFO:tasks.workunit.client.0.smithi135.stderr:/home/ubuntu/cephtest/clone.client.0/qa/standalone/misc/ver-health.sh:150: TEST_check_version_health_2:  grep -q '^[[]WRN[]] DAEMON_OLD_VERSION: There are daemons running an older version of ceph'\r\n2025-11-16T21:26:59.045 INFO:tasks.workunit.client.0.smithi135.stderr:/home/ubuntu/cephtest/clone.client.0/qa/standalone/misc/ver-health.sh:151: TEST_check_version_health_2:  ceph health detail\r\n2025-11-16T21:26:59.045 INFO:tasks.workunit.client.0.smithi135.stderr:/home/ubuntu/cephtest/clone.client.0/qa/standalone/misc/ver-health.sh:151: TEST_check_version_health_2:  grep -q 'mon.b mds.m are running an older version of ceph: 01.00.00-gversion-test'\r\n2025-11-16T21:26:59.763 INFO:tasks.workunit.client.0.smithi135.stderr:/home/ubuntu/cephtest/clone.client.0/qa/standalone/misc/ver-health.sh:153: TEST_check_version_health_2:  kill_daemons td/ver-health KILL osd.2\r\n</pre>",
+   "private_notes": false,
+   "updated_on": "2025-11-18T18:56:51Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2025-11-24T20:48:32Z",
+   "details": [],
+   "id": 327888,
+   "notes": "try to reproduce with 10 jobs:\r\n\r\nksirivad-2025-11-18_19:13:39-rados:standalone-wip-ksirivad-fix-67093-distro-default-smithi/\r\n\r\n3/10 failed with unrelated failures. Will bump up the number of reproducers",
+   "private_notes": false,
+   "updated_on": "2025-11-24T20:48:32Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2025-11-26T21:05:38Z",
+   "details": [],
+   "id": 327998,
+   "notes": "try to reproduce 50 jobs:\n/a/ksirivad-2025-11-25_16:56:48-rados:standalone-wip-ksirivad-fix-67093-distro-default-smithi/\n\n2/48 failed with unrelated failure:\n\nThe unrelated failure is that while ceph-helpers.sh is checking for a particular pg to be in active+clean,\nwe for some reason just hanged ... and then boom ``20803 2025-11-25T20:31:27.520 DEBUG:teuthology.orchestra.run:got remote process result: 124`\nsince we saw that the latest operation that it tried to execute was the function is_pg_clean() in ceph-helpers.sh\n\nfunction is_pg_clean() {\n    local pgid=$1\n    local pg_state\n    pg_state=$(ceph pg $pgid query 2>/dev/null | jq -r \".state \")\n    [[ \"$pg_state\" == \"active+clean\"* ]]\n}\n\nsuspect that it hangs while query for a pg 1.0 in `ceph pg $pgid query`\n\n<pre>\n20800 2025-11-25T18:00:45.552 INFO:tasks.workunit.client.0.smithi126.stderr:/home/ubuntu/cephtest/clone.client.0/qa/standalone/ceph-helpers.sh:1573: is_pg_clean:  local pg_state\n20801 2025-11-25T18:00:45.552 INFO:tasks.workunit.client.0.smithi126.stderr://home/ubuntu/cephtest/clone.client.0/qa/standalone/ceph-helpers.sh:1574: is_pg_clean:  ceph pg 1.0 query\n20802 2025-11-25T18:00:45.552 INFO:tasks.workunit.client.0.smithi126.stderr://home/ubuntu/cephtest/clone.client.0/qa/standalone/ceph-helpers.sh:1574: is_pg_clean:  jq -r '.state '\n20803 2025-11-25T20:31:27.520 DEBUG:teuthology.orchestra.run:got remote process result: 124\n20804 2025-11-25T20:31:27.522 INFO:tasks.workunit.client.0.smithi126.stderr:/home/ubuntu/cephtest/clone.client.0/qa/standalone/ceph-helpers.sh:1574: is_pg_clean:  pg_state=\n</pre>\n\n\nThis happens pretty repeateadly:\n\n\nksirivad-2025-11-25_16:56:48-rados:standalone-wip-ksirivad-fix-67093-distro-default-smithi/8625131/teuthology.log\n<pre>\n025-11-25T18:00:53.017 INFO:tasks.workunit.client.0.smithi153.stderr:/home/ubuntu/cephtest/clone.client.0/qa/standalone/ceph-helpers.sh:1709: wait_for_pg_clean:  echo '#---------- 1.0 loop 12'\n2025-11-25T18:00:53.017 INFO:tasks.workunit.client.0.smithi153.stderr:/home/ubuntu/cephtest/clone.client.0/qa/standalone/ceph-helpers.sh:1710: wait_for_pg_clean:  is_pg_clean 1.0\n2025-11-25T18:00:53.017 INFO:tasks.workunit.client.0.smithi153.stderr:/home/ubuntu/cephtest/clone.client.0/qa/standalone/ceph-helpers.sh:1572: is_pg_clean:  local pgid=1.0\n2025-11-25T18:00:53.018 INFO:tasks.workunit.client.0.smithi153.stderr:/home/ubuntu/cephtest/clone.client.0/qa/standalone/ceph-helpers.sh:1573: is_pg_clean:  local pg_state\n2025-11-25T18:00:53.018 INFO:tasks.workunit.client.0.smithi153.stderr://home/ubuntu/cephtest/clone.client.0/qa/standalone/ceph-helpers.sh:1574: is_pg_clean:  ceph pg 1.0 query\n2025-11-25T18:00:53.018 INFO:tasks.workunit.client.0.smithi153.stderr://home/ubuntu/cephtest/clone.client.0/qa/standalone/ceph-helpers.sh:1574: is_pg_clean:  jq -r '.state '\n2025-11-25T20:31:42.739 DEBUG:teuthology.orchestra.run:got remote process result: 124\n</pre>\n\nksirivad-2025-11-25_16:56:48-rados:standalone-wip-ksirivad-fix-67093-distro-default-smithi/8625113/teuthology.log\n<pre>\n2025-11-25T18:00:45.551 INFO:tasks.workunit.client.0.smithi126.stdout:#---------- 1.0 loop 12\n2025-11-25T18:00:45.551 INFO:tasks.workunit.client.0.smithi126.stderr:/home/ubuntu/cephtest/clone.client.0/qa/standalone/ceph-helpers.sh:1709: wait_for_pg_clean:  echo '#---------- 1.0 loop 12'\n2025-11-25T18:00:45.551 INFO:tasks.workunit.client.0.smithi126.stderr:/home/ubuntu/cephtest/clone.client.0/qa/standalone/ceph-helpers.sh:1710: wait_for_pg_clean:  is_pg_clean 1.0\n2025-11-25T18:00:45.551 INFO:tasks.workunit.client.0.smithi126.stderr:/home/ubuntu/cephtest/clone.client.0/qa/standalone/ceph-helpers.sh:1572: is_pg_clean:  local pgid=1.0\n2025-11-25T18:00:45.552 INFO:tasks.workunit.client.0.smithi126.stderr:/home/ubuntu/cephtest/clone.client.0/qa/standalone/ceph-helpers.sh:1573: is_pg_clean:  local pg_state\n2025-11-25T18:00:45.552 INFO:tasks.workunit.client.0.smithi126.stderr://home/ubuntu/cephtest/clone.client.0/qa/standalone/ceph-helpers.sh:1574: is_pg_clean:  ceph pg 1.0 query\n2025-11-25T18:00:45.552 INFO:tasks.workunit.client.0.smithi126.stderr://home/ubuntu/cephtest/clone.client.0/qa/standalone/ceph-helpers.sh:1574: is_pg_clean:  jq -r '.state '\n2025-11-25T20:31:27.520 DEBUG:teuthology.orchestra.run:got remote process result: 124\n2025-11-25T20:31:27.522 INFO:tasks.workunit.client.0.smithi126.stderr:/home/ubuntu/cephtest/clone.client.0/qa/standalone/ceph-helpers.sh:1574: is_pg_clean:  pg_state=\n</pre>\n\nhttps://pulpito.ceph.com/ksirivad-2025-11-26_21:10:51-rados:standalone-wip-ksirivad-fix-67093-distro-default-smithi/",
+   "private_notes": false,
+   "updated_by": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   },
+   "updated_on": "2025-11-26T21:17:22Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2025-11-26T21:17:06Z",
+   "details": [],
+   "id": 327999,
+   "notes": "Attempting 100 runs to see if we can reproduce the original failures. https://pulpito.ceph.com/ksirivad-2025-11-26_21:10:51-rados:standalone-wip-ksirivad-fix-67093-distro-default-smithi/",
+   "private_notes": false,
+   "updated_on": "2025-11-26T21:17:06Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2025-12-01T17:35:46Z",
+   "details": [],
+   "id": 328155,
+   "notes": "4/100 failed with the timeout issue pointing to timeout in pg query in\r\n\r\nis_pg_clean() {\r\nlocal pgid=$1\r\nlocal pg_state\r\npg_state=$(ceph pg $pgid query 2>/dev/null | jq -r \".state \")\r\n\"$pg_state\" == \"active+clean\"*\r\n}\r\n\r\nI think the main issue regarding daemons running older version is gone. Suggest closing the tracker and opening a new tracker about pg query issue.\r\n\r\n",
+   "private_notes": false,
+   "updated_on": "2025-12-01T17:35:46Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2025-12-01T18:56:05Z",
+   "details": [],
+   "id": 328166,
+   "notes": "Bug scrub: opened https://tracker.ceph.com/issues/74004 to track the pg query hang issue.\r\nWe'll have to tackle 74004 before trying to reproduce 67093 further",
+   "private_notes": false,
+   "updated_on": "2025-12-01T18:56:05Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2025-12-08T19:03:07Z",
+   "details": [],
+   "id": 328770,
+   "notes": "Bump up",
+   "private_notes": false,
+   "updated_on": "2025-12-08T19:03:07Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2025-12-15T19:42:31Z",
+   "details": [],
+   "id": 329246,
+   "notes": "#74004 got blocked till excluding a potential regression.",
+   "private_notes": false,
+   "updated_on": "2025-12-15T19:42:31Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2026-01-08T20:49:36Z",
+   "details": [],
+   "id": 329840,
+   "notes": "Scrub note: Bump up",
+   "private_notes": false,
+   "updated_on": "2026-01-08T20:49:36Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-01-12T19:10:16Z",
+   "details": [],
+   "id": 329958,
+   "notes": "Kamoltat (Junior) Sirivadhna wrote in #note-24:\r\n> Bug scrub: opened https://tracker.ceph.com/issues/74004 to track the pg query hang issue.\r\n> We'll have to tackle 74004 before trying to reproduce 67093 further\r\n\r\n#74004 was merged to main, so this one is now unblocked for testing.",
+   "private_notes": false,
+   "updated_on": "2026-01-12T19:10:16Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-01-27T18:56:30Z",
+   "details": [],
+   "id": 331157,
+   "notes": "Bump up",
+   "private_notes": false,
+   "updated_on": "2026-01-27T18:56:30Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "relations": [
+  {
+   "delay": null,
+   "id": 19726,
+   "issue_id": 58166,
+   "issue_to_id": 67093,
+   "relation_type": "relates"
+  }
+ ],
+ "start_date": null,
+ "status": {
+  "id": 11,
+  "is_closed": false,
+  "name": "Need More Info"
+ },
+ "subject": "mon: HEALTH_WARN There are daemons running an older version of ceph",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2026-01-27T18:56:30Z"
+}

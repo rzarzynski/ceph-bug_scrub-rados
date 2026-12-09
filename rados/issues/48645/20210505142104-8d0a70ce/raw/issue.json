@@ -1,0 +1,168 @@
+{
+ "attachments": [
+  {
+   "author": {
+    "id": 12199,
+    "name": "David Marthy"
+   },
+   "content_type": "image/png",
+   "content_url": "https://tracker.ceph.com/attachments/download/5294/ceph-2020-1215-512G-eaten-up-by-osd.png",
+   "created_on": "2020-12-17T07:10:12Z",
+   "description": "htop-with-512GB-memory-100GBplus-mem-usage-from-osds",
+   "filename": "ceph-2020-1215-512G-eaten-up-by-osd.png",
+   "filesize": 467355,
+   "id": 5294,
+   "thumbnail_url": "https://tracker.ceph.com/attachments/thumbnail/5294"
+  },
+  {
+   "author": {
+    "id": 12199,
+    "name": "David Marthy"
+   },
+   "content_type": "text/plain",
+   "content_url": "https://tracker.ceph.com/attachments/download/5295/osd.13.profile.0099.txt",
+   "created_on": "2020-12-17T07:12:18Z",
+   "description": "",
+   "filename": "osd.13.profile.0099.txt",
+   "filesize": 63696,
+   "id": 5295
+  }
+ ],
+ "author": {
+  "id": 12199,
+  "name": "David Marthy"
+ },
+ "closed_on": null,
+ "created_on": "2020-12-17T07:13:46Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Community (user)"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "2 - major"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "599"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "Hi everyone,\r\n\r\nOur team operates a Ceph Cluster(ceph version 15.2.5 (2c93eff00150f0cc5f106a559557a58d3d7b6f1f) octopus (stable)) upgraded from Nautilus,Mimic with ceph-ansible.\r\nWe are running on CentOS 7 with 3.10.0-957.1.3.el7.x86_64.\r\n\r\nOur cluster has 5 nodes with 8-14 OSDs per node. All of these OSDs are SAMSUNG MZ7LM960 1TB ssds\r\nThe nodes had 64GB of memory, before the issue.\r\n\r\nIssue:\r\nAfter whatever reason our osds started to use much more memory then what we configured in osd_memory_target, they starved the OS and got OOM. When we saw the issue 40 of our OSDs were already down.\r\n\r\nLogs when it started to eat up all available memory:\r\n020-12-15T09:01:34.625+0100 7f1bcfbafc00  1 bluestore(/var/lib/ceph/osd/ceph-42) _upgrade_super from 4, latest 4\r\n2020-12-15T09:01:34.625+0100 7f1bcfbafc00  1 bluestore(/var/lib/ceph/osd/ceph-42) _upgrade_super done\r\n2020-12-15T09:01:34.643+0100 7f1bcfbafc00  0 _get_class not permitted to load queue\r\n2020-12-15T09:01:34.646+0100 7f1bcfbafc00  0 _get_class not permitted to load kvs\r\n2020-12-15T09:01:34.646+0100 7f1bcfbafc00  0 <cls> /home/jenkins-build/build/workspace/ceph-build/ARCH/x86_64/AVAILABLE_ARCH/x86_64/AVAILABLE_DIST/centos7/DIST/centos7/MACHINE_SIZE/gigantic/release/15.2.5/rpm/el7/BUILD/ceph-15.2.5/s\r\nrc/cls/hello/cls_hello.cc:312: loading cls_hello\r\n2020-12-15T09:01:34.649+0100 7f1bcfbafc00  0 _get_class not permitted to load sdk\r\n2020-12-15T09:01:34.649+0100 7f1bcfbafc00  0 _get_class not permitted to load lua\r\n2020-12-15T09:01:34.650+0100 7f1bcfbafc00  0 <cls> /home/jenkins-build/build/workspace/ceph-build/ARCH/x86_64/AVAILABLE_ARCH/x86_64/AVAILABLE_DIST/centos7/DIST/centos7/MACHINE_SIZE/gigantic/release/15.2.5/rpm/el7/BUILD/ceph-15.2.5/s\r\nrc/cls/cephfs/cls_cephfs.cc:198: loading cephfs\r\n2020-12-15T09:01:34.650+0100 7f1bcfbafc00  0 osd.42 40659 crush map has features 288514051259236352, adjusting msgr requires for clients\r\n2020-12-15T09:01:34.650+0100 7f1bcfbafc00  0 osd.42 40659 crush map has features 288514051259236352 was 8705, adjusting msgr requires for mons\r\n2020-12-15T09:01:34.650+0100 7f1bcfbafc00  0 osd.42 40659 crush map has features 3314933000852226048, adjusting msgr requires for osds\r\n2020-12-15T09:01:34.650+0100 7f1bcfbafc00  1 osd.42 40659 check_osdmap_features require_osd_release unknown -> octopus\r\n2020-12-15T09:01:35.386+0100 7f1bcfbafc00  0 osd.42 40659 load_pgs\r\n2020-12-15T09:01:57.826+0100 7f1bcfbafc00  0 osd.42 40659 load_pgs opened 159 pgs\r\n2020-12-15T09:01:57.827+0100 7f1bcfbafc00 -1 osd.42 40659 log_to_monitors {default=true}\r\n2020-12-15T09:01:57.966+0100 7f1bcfbafc00  0 osd.42 40659 done with init, starting boot process\r\n2020-12-15T09:01:57.966+0100 7f1bcfbafc00  1 osd.42 40659 start_boot\r\n2020-12-15T09:01:57.967+0100 7f1ba899d700  1 osd.42 pg_epoch: 40536 pg[10.2( v 40535'20830147 (40534'20828105,40535'20830147] local-lis/les=40126/40127 n=3909 ec=157/157 lis/c=40126/40126 les/c/f=40127/40127/0 sis=40536) [42,23,46]\r\nr=0 lpr=40536 pi=[40126,40536)/1 crt=40535'20830147 lcod 0'0 mlcod 0'0 unknown mbc={}] start_peering_interval up [42,23,46] -> [42,23,46], acting [42,23,46] -> [42,23,46], acting_primary 42 -> 42, up_primary 42 -> 42, role 0 -> 0, f\r\neatures acting 4540138292836696063 upacting 4540138292836696063\r\n2020-12-15T09:03:55.405+0100 7f1bc7259700 -1 received  signal: Terminated from /usr/lib/systemd/systemd --switched-root --system --deserialize 22  (PID: 1) UID: 0\r\n2020-12-15T09:03:55.405+0100 7f1bc7259700 -1 osd.42 40659 *** Got signal Terminated ***\r\n2020-12-15T09:03:55.405+0100 7f1bc7259700 -1 osd.42 40659 *** Immediate shutdown (osd_fast_shutdown=true) ***\r\n\r\nAfter a while we could gather some memory from our other servers.\r\nOne of our ceph nodes got 512GB memory, then we saw more then 100GB memory usage from our restarted down OSDs.\r\n\r\nSome of our OSDs could start with the newly allocated memory to the nodes and ceph tell osd.xy heap release would solve the issue to decrease the memory usage around 10G .\r\nBut some of them are cannot start with this much.\r\n\r\nAfter the first memory upgraded node we started to upgrade the other four but we could only upgrade them to 256GB each.\r\n\r\nI've attached a photo from htop and attached a memprofile.\r\n\r\nStatus:\r\nNow we have a cluster with HEALTH_WARN, some of our OSDs are still down. And some PGs in unknown status.\r\n\r\nAlso here is the ceph config dump:\r\n\r\n[root@cephbd01 /]# ceph config dump\r\n....\r\n  osd                 advanced  bluefs_preextend_wal_files             false\r\n  osd                 dev       bluestore_cache_autotune               false\r\n  osd                 advanced  osd_backfill_scan_max                  64\r\n  osd                 advanced  osd_backfill_scan_min                  8\r\n  osd                 advanced  osd_max_pg_log_entries                 3000\r\n  osd      class:hdd  basic     osd_memory_target                      2147483648\r\n  osd      class:ssd  basic     osd_memory_target                      2147483648\r\n  osd                 basic     osd_memory_target                      3221225472\r\n  osd                 advanced  osd_memory_target_cgroup_limit_ratio   0.800000\r\n  osd                 advanced  osd_min_pg_log_entries                 3000\r\n  osd                 advanced  osd_op_thread_suicide_timeout          900\r\n    osd.0             advanced  osd_map_cache_size                     20\r\n\r\nWe have tweked some of these settings like:\r\nconstantly try to turn on or off bluestore_cache_autotune\r\nset  osd_recovery_max_active_ssd=1 and osd_recovery_sleep_ssd=1 when we had only 20 OSDs not to overload our nodes\r\n\r\nWe have tried to run OSDs in docker with  these docker run parameters: --memory 8G --oom-kill-disable also with --memory 50G the process stuck after reaching the memory limit.\r\n\r\n\r\nHow could we solve this memory issue?\r\n\r\n\r\nThanks for your help!\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 48645,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2021-05-05T14:21:04Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "category_id",
+     "new_value": null,
+     "old_value": "2",
+     "property": "attr"
+    }
+   ],
+   "id": 193992,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2021-05-05T14:21:04Z",
+   "user": {
+    "id": 3,
+    "name": "Sage Weil"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "Ceph-OSD octopus memory leak",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2021-05-05T14:21:04Z"
+}

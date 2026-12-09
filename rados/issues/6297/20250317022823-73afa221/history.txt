@@ -1,0 +1,26 @@
+2013-10-21T13:17:20Z Samuel Just: tracker: Bug -> Enhancement
+2013-10-21T13:17:20Z Samuel Just: subject: ceph osd tell * will break when FD limit reached -> ceph osd tell * will break when FD limit reached, messenger should close pipes as necessary
+2019-01-07T22:36:25Z Patrick Donnelly: tracker: Enhancement -> Bug
+2019-01-07T22:36:25Z Patrick Donnelly: project: 1 -> 36
+2019-01-07T22:36:25Z Patrick Donnelly: status: New -> Rejected
+2019-01-07T22:36:25Z Patrick Donnelly: Regression: (none) -> 0
+2019-01-07T22:36:25Z Patrick Donnelly: Severity: (none) -> 3 - minor
+2019-01-07T22:36:25Z Patrick Donnelly: Component(RADOS): (none) -> OSD
+2019-01-07T22:36:25Z Patrick Donnelly: commented: I suspect this isn't a problem anymore with systemd units allowing us to specify a larger number of file descriptors.
+2019-01-08T08:30:30Z Dan van der Ster: commented: Patrick Donnelly wrote: > I suspect this isn't a problem anymore with systemd units allowing us to specify a larger number of file descriptors. I don't see how the systemd units are related. This tick...
+2021-08-05T22:08:22Z Brad Hubbard: status: Rejected -> In Progress
+2021-08-05T22:08:22Z Brad Hubbard: assigned to: (none) -> 2566
+2021-08-05T22:08:22Z Brad Hubbard: commented: This has come up again so I am going to reopen this tracker so I can follow up on the resolution.
+2023-03-07T12:25:34Z Frank Schilder: commented: Just run into this problem as well. I'm scraping OSD perf dumps to a file in a script and I get <pre> # ./devel/check_pg_log_dups Scraping OSD perf data to /root/osd-perf.json 2023-03-07T13:14:06.305+...
+2023-03-09T03:05:45Z Brad Hubbard: commented: Hi Frank, Can you confirm that increasing the file limit to some level just above 1260 (allowing for some miscellaneous connections and open files) allows the command to complete successfully? Thanks ...
+2023-03-09T08:14:58Z Frank Schilder: commented: Hi Brad, yes I can. I tried with 1300 and it works fine. I added "ulimit -n 2048" to the script as a work-around. I think mainly a customized error message when this happens would be nice. Something m...
+2023-03-10T00:46:56Z Brad Hubbard: commented: Thanks for the confirmation Frank. I'm revisiting this.
+2024-10-03T02:54:48Z Brad Hubbard: commented: Can anyone confirm still seeing this or are orchestrators currently setting the appropriate ulimit and therefore this is no longer seen?
+2024-10-07T20:37:20Z Radoslaw Zarzynski: commented: > Can anyone confirm still seeing this or are orchestrators currently setting the appropriate ulimit and therefore this is no longer seen? @adking98, @tnielsen: do you know, Guys?
+2024-10-07T21:14:02Z Travis Nielsen: commented: Rook inherits the default FD limit from the container runtime, which IIUC is 1024. K8s admins would need to modify the limit if needed, so it's not something Rook can configure.
+2024-10-07T21:52:37Z Brad Hubbard: commented: Travis Nielsen wrote in #note-11: > Rook inherits the default FD limit from the container runtime, which IIUC is 1024. K8s admins would need to modify the limit if needed, so it's not something Rook c...
+2024-10-14T18:00:06Z Radoslaw Zarzynski: commented: @badone: as Rook doesn't do the setting, do you want to fix at the Ceph level?
+2024-10-14T21:15:15Z Brad Hubbard: commented: Radoslaw Zarzynski wrote in #note-13: > @badone: as Rook doesn't do the setting, do you want to fix at the Ceph level? We could at least implement the warning as mentioned in comment #8, yes.
+2024-11-04T20:00:01Z Laura Flores: commented: @badone are you still working on this? I just see it was assigned 3 years ago. Writing from bug scrub :)
+2024-11-05T02:06:33Z Brad Hubbard: priority: Normal -> Low
+2024-11-05T02:06:33Z Brad Hubbard: commented: Hi Laura, Yes, but it is low priority.

@@ -1,0 +1,199 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 14760,
+  "name": "Igor Gomon"
+ },
+ "closed_on": null,
+ "created_on": "2025-05-05T17:34:04Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": ""
+  }
+ ],
+ "description": "I have recently run tests to quantify effects of a PG peering on other PG(s) sharing the same primary OSD host. So for example given PG (1,0,3) entering the peering state on OSD 1 measure the effects of that process on another PG(s) (let\u2019s say 1,3,2). Since both have OSD 1 as the primary that same OSD daemon process will be responsible for both initiating/coordinating peering for the first PG and serving client I/O requests for the second PG. The following steps detail the process of setting up the test vstart cluster measuring the peering impact. I was targeting 2 vstart clusters: one had ceph-osd binaries with various delays injected (5-30 sec, ::sleep() call added at the end of PeeringState::Peering::Peering(my_context ctx)) to keep PGs in a prolonged peering state while the other didn\u2019t have the delays.\r\n\r\n1. Start the vstart cluster:\r\n@cd build/\r\nMON=1 MDS=0 RGW=1 OSD=5 ../source/ceph-src/src/vstart.sh -d -n -x@\r\n\r\n2. Create a testpool with a number of PGs:\r\n@bin/ceph osd pool create testpool 16 16@\r\n\r\n3. Verify testpool has 3-way replicated setup:\r\n@bin/ceph osd pool ls detail | grep testpool@\r\nand look for replicated stat to confirm.\r\n\r\n4. Generate objects using the provided flood_pgs.sh below. You can use this command to watch the object distribution across PGs as it runs:\r\n@watch -n 1 -d \"bin/ceph pg ls | awk '{print \\$1, \\$2, \\$11}'\"@\r\n\r\n5. List all PGs using\r\n@bin/ceph pg ls@\r\ncommand.\r\n\r\n6. Pick one PG as a target for peering and the other as the target for the provided fetch_pg_objects.sh script below. Make sure to pick 2 PGs that share the same primary OSD.\r\nRun pg_reeper.sh and fetch_pg_objects.sh scripts at the same time. At the end of the run fetch_pg_objects.sh script prints out the average get-time for objects in the target PG. For example assuming peering PG id=5.0, non-peering PG=5.7 and pool name=testpool:\r\n@./pg_repeer.sh 5.0\r\n./fetch_pg_objects.sh 5.7 test pool@\r\n\r\nIn my testing I've observed the following:\r\n* The impact of the peering is there but it is not uniformly distributed as most requests remain unaffected with only a small percentage of requests bearing the brunt of the delays. \r\n* Injecting a 30 seconds delay results in double the average latency for GET requests for non-peering-PG. The impact is proportional to the amount of delays.\r\n* All/multiple PGs sharing the same primary OSD are impacted by one PG's peering delays; should multiple PGs experience peering delays the effect is most likely cumulative.\r\n\r\nMy expectation was that the impact would be negligible but it is actually noticeable and I believe that there might be room for improvement.\r\n\r\n\r\n*flood_pg.sh*\r\n<pre><code class=\"shell\">\r\n#!/bin/bash\r\nfor i in {1..10000}; do\r\n        echo \"writing obj$i\"\r\n        echo \"very loooooooooong object$i value\" | bin/rados -p testpool put obj$i -\r\ndone\r\n</code></pre>\r\n\r\n*pg_reeper.sh*\r\n<pre><code class=\"shell\">\r\n#!/bin/bash\r\nPG=\"$1\"\r\nfor i in {1..75}; do\r\n        echo \"Re-peering PG $1 for $i time\"\r\n        bin/ceph pg repeer --pgid $PG\r\ndone\r\n</code></pre>\r\n\r\n*fetch_pg_objects.sh*\r\n<pre><code class=\"shell\">\r\n#!/bin/bash\r\n# Usage ./fetch_pg_objects.sh <pgid> <pool> \r\nPGID=\"$1\"\r\nPOOL=\"$2\"\r\nif [[ -z \"$PGID\" || -z \"$POOL\" ]]; then\r\n        echo \"Usage $0 <pgid> <pool>\"\r\n        exit 1\r\nfi\r\ntotal_time=0\r\nslowest=0\r\nfastest=1000000000\r\ncount=0\r\n#List objects in PG and get each one\r\nwhile read -r object; do\r\n        if [[ \"$object\" == obj* ]]; then\r\n                echo \"Fetching object $object\"\r\n                start_time=$(date +%s%3N)\r\n                bin/rados -p \"$POOL\" get \"$object\" \"$object\"\r\n                end_time=$(date +%s%3N)\r\n                duration=$((end_time-start_time))\r\n                echo \"Time: ${duration} ms\"\r\n                if (( duration > slowest )); then\r\n                        slowest=$((duration))\r\n                elif (( duration < fastest)); then\r\n                        fastest=$((duration))\r\n                fi\r\n                total_time=$((total_time + duration))\r\n                count=$((count + 1))\r\n        fi\r\ndone < <(bin/rados --pgid \"$PGID\" -p \"$POOL\" ls)\r\necho \"Objects fetched: $count\"\r\nif (( count > 0 )); then\r\n        echo \"Average time: $((total_time / count)) ms\"\r\n        echo \"Fastest: $fastest ms\"\r\n        echo \"Slowest: $slowest ms\"\r\nelse\r\n        echo \"No matching objects fetched\"\r\nfi\r\n</code></pre>",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 71200,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2025-05-05T17:35:24Z",
+   "details": [
+    {
+     "name": "subject",
+     "new_value": "Effects of PG peering on other PG(s) sharing the same primary OSD host",
+     "old_value": "Effects of PG peering of on other PG(s) sharing the same primary OSD host",
+     "property": "attr"
+    }
+   ],
+   "id": 294653,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2025-05-05T17:35:24Z",
+   "user": {
+    "id": 14760,
+    "name": "Igor Gomon"
+   }
+  },
+  {
+   "created_on": "2025-05-07T14:01:02Z",
+   "details": [],
+   "id": 294863,
+   "notes": "Below are results from my testing:\n\nno delay:\n|_.Objects fetched\n(PG 5.7)|_.Average Time, ms|_.Fastest Time, ms|_.Slowest Time, ms|_.Peering\n(PG 5.0)|\n| 624 | 34 | 30 | 79 | Yes |\n| 624 | 33 | 30 | 94 | No |\n\n15 seconds delay:\n|_.Objects fetched\n(PG 5.7)|_.Average Time, ms|_.Fastest Time, ms|_.Slowest Time, ms|_.Peering\n(PG 5.0)|\n| 624 | 46 | 32 | 2026 | Yes |\n| 624 | 33 | 30 | 55 | No |\n\n30 seconds delay:\n|_.Objects fetched\n(PG 5.7)|_.Average Time, ms|_.Fastest Time, ms|_.Slowest Time, ms|_.Peering\n(PG 5.0)|\n| 624 | 62 | 29 | 4777 | Yes |\n| 624 | 31 | 29 | 48 | No |\n\n\nwith 30 seconds delay (1 PG peering, 2 PGs non-peering):\n|_.PG|_.Objects fetched|_.Average Time, ms|_.Fastest Time, ms|_.Slowest Time, ms|_.Peering\n(PG 5.0)|\n| 5.7 | 624 | 56 | 29 | 2060 | Yes |\n| 5.e | 617 | 57 | 29 | 2042 | Yes |\n",
+   "private_notes": false,
+   "updated_by": {
+    "id": 14760,
+    "name": "Igor Gomon"
+   },
+   "updated_on": "2025-05-07T18:37:36Z",
+   "user": {
+    "id": 14760,
+    "name": "Igor Gomon"
+   }
+  },
+  {
+   "created_on": "2025-05-07T15:16:09Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "category_id",
+     "new_value": null,
+     "old_value": "4",
+     "property": "attr"
+    }
+   ],
+   "id": 294882,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2025-05-07T15:16:09Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  },
+  {
+   "created_on": "2025-07-17T23:42:45Z",
+   "details": [],
+   "id": 312678,
+   "notes": "I think you are actually measuring the effect of of a thread pool thread hanging for 5-30s.",
+   "private_notes": false,
+   "updated_on": "2025-07-17T23:42:45Z",
+   "user": {
+    "id": 57,
+    "name": "Samuel Just"
+   }
+  },
+  {
+   "created_on": "2025-09-18T19:43:20Z",
+   "details": [],
+   "id": 320736,
+   "notes": "The idea was to simulate network delays. ",
+   "private_notes": false,
+   "updated_on": "2025-09-18T19:43:20Z",
+   "user": {
+    "id": 14760,
+    "name": "Igor Gomon"
+   }
+  },
+  {
+   "created_on": "2025-09-23T15:46:52Z",
+   "details": [],
+   "id": 321312,
+   "notes": "I mean when a thread that does peering for PG X hangs for whatever reason any I/O that is bound for PG Y shouldn't be affected. But it is when they share the same primary OSD.",
+   "private_notes": false,
+   "updated_on": "2025-09-23T15:46:52Z",
+   "user": {
+    "id": 14760,
+    "name": "Igor Gomon"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "Effects of PG peering on other PG(s) sharing the same primary OSD host",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 7,
+  "name": "Enhancement"
+ },
+ "updated_on": "2025-09-23T15:46:52Z"
+}

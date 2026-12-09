@@ -1,0 +1,182 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 2699,
+  "name": "huanwen ren"
+ },
+ "closed_on": null,
+ "created_on": "2017-05-27T02:41:07Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "436"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": null
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "My Ceph cluster is down when the server is powered off,\r\nand when i restart my osd, it failed in read_log.\r\nAs fllow:\r\n\r\n<pre>\r\nby client.765048.0:2510440 2017-05-25 14:37:44.210324\r\n2017-05-27 01:14:32.791414 7fc20486f7c0 20 read_log 346'6529417 (346'6529402) modify   2/ccdae3a1/rbd_data.4e2875a574153.0000000000001ac6/head by client.576715.0:4770236 2017-05-25 14:37:28.097068\r\n2017-05-27 01:14:32.791421 7fc20486f7c0 20 read_log 346'6529418 (346'6529417) modify   2/ccdae3a1/rbd_data.4e2875a574153.0000000000001ac6/head by client.576715.0:4770237 2017-05-25 14:37:28.097097\r\n2017-05-27 01:14:32.791429 7fc20486f7c0 20 read_log 346'6529419 (346'6529418) modify   2/ccdae3a1/rbd_data.4e2875a574153.0000000000001ac6/head by client.576715.0:4770239 2017-05-25 14:37:28.100208\r\n2017-05-27 01:14:32.791435 7fc20486f7c0 20 read_log 346'6529420 (346'6528484) modify   2/c173e4c1/rbd_data.5d4e9238e1f29.00000000000009a8/head by client.561926.0:2389556 2017-05-25 14:37:39.001718\r\n2017-05-27 01:14:32.791443 7fc20486f7c0 20 read_log 346'6529421 (346'6529420) modify   2/c173e4c1/rbd_data.5d4e9238e1f29.00000000000009a8/head by client.561926.0:2389557 2017-05-25 14:37:39.003726\r\n2017-05-27 01:14:32.791457 7fc20486f7c0 20 read_log 346'6529422 (346'6529391) modify   2/67ac01c1/rbd_data.ba87d238e1f29.0000000000000374/head by client.764086.0:136303 2017-05-25 14:37:28.961843\r\n2017-05-27 01:14:32.791465 7fc20486f7c0 20 read_log 346'6529423 (346'6529397) modify   2/3ca0c401/rbd_data.ba86e10117899.0000000000000830/head by client.764087.0:1603325 2017-05-25 14:37:29.038499\r\n2017-05-27 01:14:32.791473 7fc20486f7c0 20 read_log 346'6529424 (346'6529404) modify   2/ab76dbe1/rbd_data.4de9374b0dc51.00000000000004a6/head by client.561676.0:3091323 2017-05-25 14:37:29.053888\r\n2017-05-27 01:14:32.791479 7fc20486f7c0 20 read_log 346'6529425 (346'6529424) modify   2/ab76dbe1/rbd_data.4de9374b0dc51.00000000000004a6/head by client.561676.0:3091325 2017-05-25 14:37:29.055988\r\n2017-05-27 01:14:32.791486 7fc20486f7c0 20 read_log 346'6529426 (346'6529249) modify   2/61f5a41/rbd_data.4e2875a574153.00000000000028bb/head by client.576715.0:4770241 2017-05-25 14:37:29.283908\r\n2017-05-27 01:14:32.791494 7fc20486f7c0 20 read_log 346'6529427 (346'6529416) modify   2/232529e1/rbd_data.ba26f5a13810.0000000000007d72/head by client.765048.0:2510476 2017-05-25 14:37:47.221941\r\n2017-05-27 01:14:32.791502 7fc20486f7c0 20 read_log 346'6529428 (346'6529392) modify   2/763a1381/rbd_data.5d4f7594a48ee.0000000000000049/head by client.561927.0:7376282 2017-05-25 14:37:40.231966\r\n2017-05-27 01:14:32.791510 7fc20486f7c0 20 read_log 406'6529418 (346'6514935) modify   2/709a41c1/rbd_header.bb711e3fe196/head by client.794682.0:6 2017-05-26 02:09:57.942893\r\n2017-05-27 01:14:32.792691 7fc20486f7c0 -1 osd/PGLog.cc: In function 'static void PGLog::read_log(ObjectStore*, coll_t, coll_t, ghobject_t, const pg_info_t&, std::map<eversion_t, hobject_t>&, PGLog::IndexedLog&, pg_missing_t&, std::ostringstream&, std::set<std::basic_string<char> >*)' thread 7fc20486f7c0 time 2017-05-27 01:14:32.791516\r\nosd/PGLog.cc: 911: FAILED assert(last_e.version.version < e.version.version)\r\n\r\n ceph version 0.94.9-3.el7cp (7358f71bebe44c463df4d91c2770149e812bbeaa)\r\n 1: (ceph::__ceph_assert_fail(char const*, char const*, int, char const*)+0x85) [0xb11da5]\r\n 2: (PGLog::read_log(ObjectStore*, coll_t, coll_t, ghobject_t, pg_info_t const&, std::map<eversion_t, hobject_t, std::less<eversion_t>, std::allocator<std::pair<eversion_t const, hobject_t> > >&, PGLog::IndexedLog&, pg_missing_t&, std::basic_ostringstream<char, std::char_traits<char>, std::allocator<char> >&, std::set<std::string, std::less<std::string>, std::allocator<std::string> >*)+0x1a38) [0x733d88]\r\n 3: (PG::read_state(ObjectStore*, ceph::buffer::list&)+0x34f) [0x7b73df]\r\n 4: (OSD::load_pgs()+0xa99) [0x67c499]\r\n 5: (OSD::init()+0x181a) [0x67ff5a]\r\n 6: (main()+0x2aec) [0x619ecc]\r\n 7: (__libc_start_main()+0xf5) [0x7fc202233b35]\r\n 8: /usr/bin/ceph-osd() [0x620e99]\r\n NOTE: a copy of the executable, or `objdump -rdS <executable>` is needed to interpret this.\r\n\r\n</pre>",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 20099,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2017-05-27T02:46:52Z",
+   "details": [],
+   "id": 91748,
+   "notes": "i think this is not functional issue of ceph, maybe your local fs data is corrupted.\r\n\r\nare you using any block cache suite, such as enhanceio or bcache?",
+   "private_notes": false,
+   "updated_on": "2017-05-27T02:46:52Z",
+   "user": {
+    "id": 5170,
+    "name": "fang yuxiang"
+   }
+  },
+  {
+   "created_on": "2017-05-27T03:01:52Z",
+   "details": [],
+   "id": 91749,
+   "notes": "`read_log 406'6529418`  and `read_log 346'6529418` have the same seq\r\n\r\nother\uff0c I use ceph-kvstore-tool can show as:\r\n\r\n<pre>\r\n_USER_0000000000000007_USER_:0000000346.00000000000006529416\r\n_USER_0000000000000007_USER_:0000000346.00000000000006529417\r\n_USER_0000000000000007_USER_:0000000346.00000000000006529418\r\n_USER_0000000000000007_USER_:0000000346.00000000000006529419\r\n_USER_0000000000000007_USER_:0000000346.00000000000006529420\r\n_USER_0000000000000007_USER_:0000000346.00000000000006529421\r\n_USER_0000000000000007_USER_:0000000346.00000000000006529422\r\n_USER_0000000000000007_USER_:0000000346.00000000000006529423\r\n_USER_0000000000000007_USER_:0000000346.00000000000006529424\r\n_USER_0000000000000007_USER_:0000000346.00000000000006529425\r\n_USER_0000000000000007_USER_:0000000346.00000000000006529426\r\n_USER_0000000000000007_USER_:0000000346.00000000000006529427\r\n_USER_0000000000000007_USER_:0000000346.00000000000006529428\r\n_USER_0000000000000007_USER_:0000000406.00000000000006529418\r\n_USER_0000000000000007_USER_:0000000406.00000000000006529419\r\n_USER_0000000000000007_USER_:_biginfo\r\n_USER_0000000000000007_USER_:_epoch\r\n_USER_0000000000000007_USER_:_info\r\n_USER_0000000000000007_USER_:_infover\r\n</pre>",
+   "private_notes": false,
+   "updated_on": "2017-05-27T03:01:52Z",
+   "user": {
+    "id": 2699,
+    "name": "huanwen ren"
+   }
+  },
+  {
+   "created_on": "2017-05-27T03:06:28Z",
+   "details": [],
+   "id": 91750,
+   "notes": "fang yuxiang wrote:\r\n> i think this is not functional issue of ceph, maybe your local fs data is corrupted.\r\n> \r\n> are you using any block cache suite, such as enhanceio or bcache?\r\n\r\nLocal fs use XFS, and It's ok.\r\nwe not use any cache features\r\n\r\nthank you !\r\n\r\n",
+   "private_notes": false,
+   "updated_on": "2017-05-27T03:06:28Z",
+   "user": {
+    "id": 2699,
+    "name": "huanwen ren"
+   }
+  },
+  {
+   "created_on": "2017-06-17T14:26:51Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "status_id",
+     "new_value": "11",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "priority_id",
+     "new_value": "4",
+     "old_value": "6",
+     "property": "attr"
+    }
+   ],
+   "id": 93114,
+   "notes": "Does this still exist or is it all cleaned up now? The repeating versions is a little weird but that's not enough data to diagnose the issue.",
+   "private_notes": false,
+   "updated_on": "2017-06-17T14:26:51Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": "2017-05-27",
+ "status": {
+  "id": 11,
+  "is_closed": false,
+  "name": "Need More Info"
+ },
+ "subject": "osd/filestore: osd/PGLog.cc: 911: FAILED assert(last_e.version.version < e.version.version)",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2017-06-17T14:26:51Z"
+}

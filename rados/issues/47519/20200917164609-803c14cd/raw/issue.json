@@ -1,0 +1,126 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 2740,
+  "name": "David Galloway"
+ },
+ "category": {
+  "id": 111,
+  "name": "Administration/Usability"
+ },
+ "closed_on": null,
+ "created_on": "2020-09-17T16:22:31Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "I ran into an issue this morning of flapping OSDs.  The <code>cluster_network</code> NICs were set to <code>MTU=9000</code> but the switch ports were not configured for that.\r\n\r\nHere's some example health output\r\n\r\n<pre>\r\n[root@extensa003 ~]# ceph -s\r\n  cluster:\r\n    id:     802e797b-1ad1-4ddc-9363-1dfb16507a26\r\n    health: HEALTH_WARN\r\n            Long heartbeat ping times on back interface seen, longest is 567363.257 msec\r\n            Long heartbeat ping times on front interface seen, longest is 566150.752 msec\r\n            Reduced data availability: 26 pgs inactive, 1 pg down, 24 pgs peering\r\n            1301 slow ops, oldest one blocked for 5757 sec, mon.extensa003 has slow ops\r\n            clock skew detected on mon.extensa004, mon.extensa005\r\n \r\n  services:\r\n    mon: 3 daemons, quorum extensa003,extensa004,extensa005 (age 5h)\r\n    mgr: extensa005(active, since 5h), standbys: extensa004, extensa003\r\n    osd: 96 osds: 96 up (since 0.981233s), 96 in (since 7h)\r\n \r\n  data:\r\n    pools:   1 pools, 32 pgs\r\n    objects: 0 objects, 0 B\r\n    usage:   7.2 TiB used, 698 TiB / 706 TiB avail\r\n    pgs:     87.500% pgs not active\r\n             26 peering\r\n             4  active+clean\r\n             1  activating+undersized\r\n             1  down\r\n</pre>\r\n\r\nAs a suggestion, it might be helpful for the OSDs to try to ping each other using different packet sizes and warn the user if there might be an MTU mismatch.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 47519,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2020-09-17T16:46:09Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "category_id",
+     "new_value": "111",
+     "old_value": "2",
+     "property": "attr"
+    }
+   ],
+   "id": 175294,
+   "notes": "Good suggestion, the pings are with large sizes already, but we don't particularly warn about MTU right now, you just end up with osds marked down.",
+   "private_notes": false,
+   "updated_on": "2020-09-17T16:46:09Z",
+   "user": {
+    "id": 58,
+    "name": "Josh Durgin"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "Gracefully detect MTU mismatch",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 2,
+  "name": "Feature"
+ },
+ "updated_on": "2020-09-17T16:46:09Z"
+}

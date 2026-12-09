@@ -1,0 +1,166 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 3694,
+  "name": "Neha Ojha"
+ },
+ "closed_on": null,
+ "created_on": "2018-10-31T16:59:29Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "This is needed so that we do not fail due to osd_memomory_target being set too high compared to the amount of memory available on the host.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 36661,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2018-10-31T17:35:35Z",
+   "details": [],
+   "id": 123918,
+   "notes": "- in OSD::handle_conf_change, we should sanity check this against current memory available on the system and refuse to set our target above that (or perhaps even build in a safety margin?)\r\n- on startup, we should/could refuse to start if the initial value is above that limit.\r\n\r\n- in common/util.cc we have collect_sys_info which gets this info out of /proc.  maybe move that block of code into a helper with two output arguments (for free mem and swap) and expose it so that the OSD call sites above can use it to get just those values (without, say, parsing the collected metadata strings and turning them back into ints or something).  (also, getting refreshed valued might be good since in theory the amount of memory on the system can change at runtime due to memory hotplugging or maybe container limit changes).",
+   "private_notes": false,
+   "updated_on": "2018-10-31T17:35:35Z",
+   "user": {
+    "id": 3,
+    "name": "Sage Weil"
+   }
+  },
+  {
+   "created_on": "2024-08-12T09:18:49Z",
+   "details": [
+    {
+     "name": "2",
+     "new_value": "mimic",
+     "old_value": "luminous,mimic",
+     "property": "cf"
+    }
+   ],
+   "id": 272835,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-08-12T09:18:49Z",
+   "user": {
+    "id": 4673,
+    "name": "Konstantin Shalygin"
+   }
+  },
+  {
+   "created_on": "2024-08-12T09:45:46Z",
+   "details": [
+    {
+     "name": "2",
+     "new_value": "",
+     "old_value": "mimic",
+     "property": "cf"
+    }
+   ],
+   "id": 272922,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-08-12T09:45:46Z",
+   "user": {
+    "id": 4673,
+    "name": "Konstantin Shalygin"
+   }
+  },
+  {
+   "created_on": "2024-10-04T05:29:11Z",
+   "details": [
+    {
+     "name": "tag_list",
+     "new_value": "low-hanging-fruit",
+     "old_value": "",
+     "property": "attr"
+    }
+   ],
+   "id": 277901,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-10-04T05:29:11Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "osd: add sanity check on startup to compare osd memory target to available memory on the host and fail if too high",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 2,
+  "name": "Feature"
+ },
+ "updated_on": "2024-10-04T05:29:11Z"
+}

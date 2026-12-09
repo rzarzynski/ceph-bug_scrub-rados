@@ -1,0 +1,172 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 13267,
+  "name": "jianwei zhang"
+ },
+ "closed_on": null,
+ "created_on": "2023-11-22T08:49:41Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Community (user)"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "2 - major"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": "2023-11-22"
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "663"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": [
+    "rados"
+   ]
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "OSD"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": "54612"
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "\r\n\r\n\r\n\r\n<pre>\r\n\r\n1 osd, 128 pgs\r\n5 shard-queue/thread, 128/5 = 26 pgs\r\n\r\nMOSDMap receive 40 epochs osdmap once, store to bluestore, and consume_map for every pg\r\n\r\n2023-11-22T13:02:46.218+0800 7ff03b597700  1 -- v2:127.0.0.1:6821/912494 <== mon.0 v2:127.0.0.1:40545/0 7 ==== osd_map(2571..2610 src has 252..2687) v4 ==== 639477+0+0 (crc 0 0 0) 0x55b311457500 con 0x55b3122cfc00\r\n2023-11-22T13:02:47.078+0800 7ff03c599700 10 osd.0 2570 _committed_osd_maps 2571..2610\r\n\r\n\r\n\r\npg 1.4 consume osdmap  2571..2610  needs 2.271 seconds\r\n\r\n\r\n26 pgs * 2.271 = 59.046 seconds  // very high\r\n\r\n\r\n\r\nThis will cause osd to be unable to catch up with the latest osdmap epoch in time.\r\n\r\nThe root cause is\r\n1. The map_cache_lock lock range is too large, it needs to protect 3 lru caches\r\n\r\n   //osd map cache (past osd maps)\r\n   ceph::mutex map_cache_lock = ceph::make_mutex(\"OSDService::map_cache_lock\");\r\n   SharedLRU<epoch_t, const OSDMap> map_cache;\r\n   SimpleLRU<epoch_t, ceph::buffer::list> map_bl_cache;\r\n   SimpleLRU<epoch_t, ceph::buffer::list> map_bl_inc_cache;\r\n\r\n2. When lru map_cache misses, it will read the disk and OSDMap::decode\r\n\r\n\r\n2023-11-22T13:02:50.010 - 2023-11-22T13:02:47.739 = 2.271 \u79d2\r\n\r\n- OSDService::try_get_map\r\n\r\n  - all_lat = 1.765460617\r\n    \r\n  - map_cache_lock_lat = 1.281302137  // high latency\r\n    \r\n  - map_cache_lookup_lat = 0.000025702\r\n    \r\n  - map_cache_key_lower_bound_lat = 0.00001841\r\n    \r\n  - _get_map_bl_lat = 0.059360301\r\n    \r\n  - map_decode_lat = 0.424754057\r\n</pre>\r\n\r\n\r\n<pre>\r\n\t\t\t\t\t\t\t\t                                                                                           all_lat\t\tmap_cache_lock_lat\t\tmap_cache_lookup_lat\t\tmap_cache_key_lower_bound_lat\t\t_get_map_bl_lat\t\tmap_decode_lat\r\n2023-11-22T13:02:48.078\t7ff02e57d700\t1\tosd.0\t2610\ttry_get_map\tOSDService::try_get_map\tall_lat\t0.060132444\tmap_cache_lock_lat\t0.049500227\tmap_cache_lookup_lat\t0.049500927\tmap_cache_key_lower_bound_lat\t0.000000467\t_get_map_bl_lat\t0.001472938\tmap_decode_lat\t0.009158111\r\n2023-11-22T13:02:48.092\t7ff02e57d700\t1\tosd.0\t2610\ttry_get_map\tOSDService::try_get_map\tall_lat\t0.009916984\tmap_cache_lock_lat\t0.000000139\tmap_cache_lookup_lat\t0.000000458\tmap_cache_key_lower_bound_lat\t0.000000222\t_get_map_bl_lat\t0.001354447\tmap_decode_lat\t0.008561857\r\n2023-11-22T13:02:48.162\t7ff02e57d700\t1\tosd.0\t2610\ttry_get_map\tOSDService::try_get_map\tall_lat\t0.06527137\tmap_cache_lock_lat\t0.054349292\tmap_cache_lookup_lat\t0.054349929\tmap_cache_key_lower_bound_lat\t0.000000302\t_get_map_bl_lat\t0.00148555\tmap_decode_lat\t0.009435585\r\n2023-11-22T13:02:48.228\t7ff02e57d700\t1\tosd.0\t2610\ttry_get_map\tOSDService::try_get_map\tall_lat\t0.062032465\tmap_cache_lock_lat\t0.050890993\tmap_cache_lookup_lat\t0.050891679\tmap_cache_key_lower_bound_lat\t0.000000359\t_get_map_bl_lat\t0.001522906\tmap_decode_lat\t0.009617516\r\n2023-11-22T13:02:48.296\t7ff02e57d700\t1\tosd.0\t2610\ttry_get_map\tOSDService::try_get_map\tall_lat\t0.064207315\tmap_cache_lock_lat\t0.053334683\tmap_cache_lookup_lat\t0.053335417\tmap_cache_key_lower_bound_lat\t0.000000482\t_get_map_bl_lat\t0.00156488\tmap_decode_lat\t0.009306537\r\n2023-11-22T13:02:48.356\t7ff02e57d700\t1\tosd.0\t2610\ttry_get_map\tOSDService::try_get_map\tall_lat\t0.055843525\tmap_cache_lock_lat\t0.037233017\tmap_cache_lookup_lat\t0.037233509\tmap_cache_key_lower_bound_lat\t0.00000034\t_get_map_bl_lat\t0.001857088\tmap_decode_lat\t0.016752589\r\n2023-11-22T13:02:48.427\t7ff02e57d700\t1\tosd.0\t2610\ttry_get_map\tOSDService::try_get_map\tall_lat\t0.063933834\tmap_cache_lock_lat\t0.042691372\tmap_cache_lookup_lat\t0.042692229\tmap_cache_key_lower_bound_lat\t0.000001041\t_get_map_bl_lat\t0.002116326\tmap_decode_lat\t0.019124236\r\n2023-11-22T13:02:48.496\t7ff02e57d700\t1\tosd.0\t2610\ttry_get_map\tOSDService::try_get_map\tall_lat\t0.061010312\tmap_cache_lock_lat\t0.042960327\tmap_cache_lookup_lat\t0.042961389\tmap_cache_key_lower_bound_lat\t0.000000979\t_get_map_bl_lat\t0.002153001\tmap_decode_lat\t0.015894946\r\n2023-11-22T13:02:48.567\t7ff02e57d700\t1\tosd.0\t2610\ttry_get_map\tOSDService::try_get_map\tall_lat\t0.065189451\tmap_cache_lock_lat\t0.050964955\tmap_cache_lookup_lat\t0.050965529\tmap_cache_key_lower_bound_lat\t0.000000656\t_get_map_bl_lat\t0.001760848\tmap_decode_lat\t0.012462417\r\n2023-11-22T13:02:48.649\t7ff02e57d700\t1\tosd.0\t2610\ttry_get_map\tOSDService::try_get_map\tall_lat\t0.075792655\tmap_cache_lock_lat\t0.05511919\tmap_cache_lookup_lat\t0.055120368\tmap_cache_key_lower_bound_lat\t0.000000894\t_get_map_bl_lat\t0.002399989\tmap_decode_lat\t0.018271407\r\n2023-11-22T13:02:48.673\t7ff02e57d700\t1\tosd.0\t2610\ttry_get_map\tOSDService::try_get_map\tall_lat\t0.016864773\tmap_cache_lock_lat\t0.000000163\tmap_cache_lookup_lat\t0.000000714\tmap_cache_key_lower_bound_lat\t0.000000423\t_get_map_bl_lat\t0.001980496\tmap_decode_lat\t0.014883139\r\n2023-11-22T13:02:48.746\t7ff02e57d700\t1\tosd.0\t2610\ttry_get_map\tOSDService::try_get_map\tall_lat\t0.066411771\tmap_cache_lock_lat\t0.053015575\tmap_cache_lookup_lat\t0.053016394\tmap_cache_key_lower_bound_lat\t0.000000381\t_get_map_bl_lat\t0.001849816\tmap_decode_lat\t0.011545174\r\n2023-11-22T13:02:48.812\t7ff02e57d700\t1\tosd.0\t2610\ttry_get_map\tOSDService::try_get_map\tall_lat\t0.061037824\tmap_cache_lock_lat\t0.050285898\tmap_cache_lookup_lat\t0.050286617\tmap_cache_key_lower_bound_lat\t0.000000472\t_get_map_bl_lat\t0.001592858\tmap_decode_lat\t0.009157878\r\n2023-11-22T13:02:48.886\t7ff02e57d700\t1\tosd.0\t2610\ttry_get_map\tOSDService::try_get_map\tall_lat\t0.070571721\tmap_cache_lock_lat\t0.05933978\tmap_cache_lookup_lat\t0.059340537\tmap_cache_key_lower_bound_lat\t0.000000588\t_get_map_bl_lat\t0.001702452\tmap_decode_lat\t0.009528146\r\n2023-11-22T13:02:48.971\t7ff02e57d700\t1\tosd.0\t2610\ttry_get_map\tOSDService::try_get_map\tall_lat\t0.080418512\tmap_cache_lock_lat\t0.060756236\tmap_cache_lookup_lat\t0.060757279\tmap_cache_key_lower_bound_lat\t0.000000724\t_get_map_bl_lat\t0.002362467\tmap_decode_lat\t0.017298045\r\n2023-11-22T13:02:48.994\t7ff02e57d700\t1\tosd.0\t2610\ttry_get_map\tOSDService::try_get_map\tall_lat\t0.016526777\tmap_cache_lock_lat\t0.000000174\tmap_cache_lookup_lat\t0.000000666\tmap_cache_key_lower_bound_lat\t0.000000431\t_get_map_bl_lat\t0.002043063\tmap_decode_lat\t0.014482617\r\n2023-11-22T13:02:49.071\t7ff02e57d700\t1\tosd.0\t2610\ttry_get_map\tOSDService::try_get_map\tall_lat\t0.071925208\tmap_cache_lock_lat\t0.052028365\tmap_cache_lookup_lat\t0.052029613\tmap_cache_key_lower_bound_lat\t0.000000667\t_get_map_bl_lat\t0.002546297\tmap_decode_lat\t0.01734863\r\n2023-11-22T13:02:49.157\t7ff02e57d700\t1\tosd.0\t2610\ttry_get_map\tOSDService::try_get_map\tall_lat\t0.078764386\tmap_cache_lock_lat\t0.058724303\tmap_cache_lookup_lat\t0.058725547\tmap_cache_key_lower_bound_lat\t0.000000754\t_get_map_bl_lat\t0.002463211\tmap_decode_lat\t0.017574869\r\n2023-11-22T13:02:49.240\t7ff02e57d700\t1\tosd.0\t2610\ttry_get_map\tOSDService::try_get_map\tall_lat\t0.075854778\tmap_cache_lock_lat\t0.055942215\tmap_cache_lookup_lat\t0.055943493\tmap_cache_key_lower_bound_lat\t0.000000868\t_get_map_bl_lat\t0.00240916\tmap_decode_lat\t0.017501255\r\n2023-11-22T13:02:49.263\t7ff02e57d700\t1\tosd.0\t2610\ttry_get_map\tOSDService::try_get_map\tall_lat\t0.016464595\tmap_cache_lock_lat\t0.000000179\tmap_cache_lookup_lat\t0.00000073\tmap_cache_key_lower_bound_lat\t0.000000443\t_get_map_bl_lat\t0.001978494\tmap_decode_lat\t0.014484928\r\n2023-11-22T13:02:49.346\t7ff02e57d700\t1\tosd.0\t2610\ttry_get_map\tOSDService::try_get_map\tall_lat\t0.077999257\tmap_cache_lock_lat\t0.058135744\tmap_cache_lookup_lat\t0.058136925\tmap_cache_key_lower_bound_lat\t0.000000484\t_get_map_bl_lat\t0.002515038\tmap_decode_lat\t0.017346809\r\n2023-11-22T13:02:49.431\t7ff02e57d700\t1\tosd.0\t2610\ttry_get_map\tOSDService::try_get_map\tall_lat\t0.078063644\tmap_cache_lock_lat\t0.056774575\tmap_cache_lookup_lat\t0.056775816\tmap_cache_key_lower_bound_lat\t0.00000071\t_get_map_bl_lat\t0.002506333\tmap_decode_lat\t0.018780785\r\n2023-11-22T13:02:49.517\t7ff02e57d700\t1\tosd.0\t2610\ttry_get_map\tOSDService::try_get_map\tall_lat\t0.078985013\tmap_cache_lock_lat\t0.057551544\tmap_cache_lookup_lat\t0.057552725\tmap_cache_key_lower_bound_lat\t0.000000874\t_get_map_bl_lat\t0.002575265\tmap_decode_lat\t0.018856149\r\n2023-11-22T13:02:49.597\t7ff02e57d700\t1\tosd.0\t2610\ttry_get_map\tOSDService::try_get_map\tall_lat\t0.073418237\tmap_cache_lock_lat\t0.053344097\tmap_cache_lookup_lat\t0.053345256\tmap_cache_key_lower_bound_lat\t0.000000835\t_get_map_bl_lat\t0.002311108\tmap_decode_lat\t0.017761037\r\n2023-11-22T13:02:49.681\t7ff02e57d700\t1\tosd.0\t2610\ttry_get_map\tOSDService::try_get_map\tall_lat\t0.077397563\tmap_cache_lock_lat\t0.056956548\tmap_cache_lookup_lat\t0.056957699\tmap_cache_key_lower_bound_lat\t0.000001048\t_get_map_bl_lat\t0.002435201\tmap_decode_lat\t0.018003613\r\n2023-11-22T13:02:49.762\t7ff02e57d700\t1\tosd.0\t2610\ttry_get_map\tOSDService::try_get_map\tall_lat\t0.074050911\tmap_cache_lock_lat\t0.056898676\tmap_cache_lookup_lat\t0.056899667\tmap_cache_key_lower_bound_lat\t0.000000643\t_get_map_bl_lat\t0.00209178\tmap_decode_lat\t0.015058822\r\n2023-11-22T13:02:49.846\t7ff02e57d700\t1\tosd.0\t2610\ttry_get_map\tOSDService::try_get_map\tall_lat\t0.077292934\tmap_cache_lock_lat\t0.057717863\tmap_cache_lookup_lat\t0.057719007\tmap_cache_key_lower_bound_lat\t0.000001004\t_get_map_bl_lat\t0.002327521\tmap_decode_lat\t0.017245404\r\n2023-11-22T13:02:49.927\t7ff02e57d700\t1\tosd.0\t2610\ttry_get_map\tOSDService::try_get_map\tall_lat\t0.074901029\tmap_cache_lock_lat\t0.056785829\tmap_cache_lookup_lat\t0.056787081\tmap_cache_key_lower_bound_lat\t0.000000878\t_get_map_bl_lat\t0.00214289\tmap_decode_lat\t0.015970185\r\n2023-11-22T13:02:49.948\t7ff02e57d700\t1\tosd.0\t2610\ttry_get_map\tOSDService::try_get_map\tall_lat\t0.015181329\tmap_cache_lock_lat\t0.000000178\tmap_cache_lookup_lat\t0.000000639\tmap_cache_key_lower_bound_lat\t0.000000441\t_get_map_bl_lat\t0.001838878\tmap_decode_lat\t0.013341371\r\n\t\t\t\t\t\t\t\t                                                                                     1.765460617\t\t1.281302137\t\t1.281327839\t\t0.00001841\t\t0.059360301\t\t0.424754057\r\n</pre>\r\n\r\n\r\n<pre>\r\nOSDMapRef OSDService::try_get_map(epoch_t epoch)\r\n{\r\n  auto ts1 = ceph::real_clock::now();\r\n  std::lock_guard l(map_cache_lock);\r\n  auto ts1_1 = ceph::real_clock::now();\r\n  OSDMapRef retval = map_cache.lookup(epoch);\r\n  if (retval) {\r\n    dout(30) << \"get_map \" << epoch << \" -cached\" << dendl;\r\n    logger->inc(l_osd_map_cache_hit);\r\n    return retval;\r\n  }\r\n  auto ts2 = ceph::real_clock::now();\r\n  {\r\n    logger->inc(l_osd_map_cache_miss);\r\n    epoch_t lb = map_cache.cached_key_lower_bound();\r\n    if (epoch < lb) {\r\n      dout(30) << \"get_map \" << epoch << \" - miss, below lower bound\" << dendl;\r\n      logger->inc(l_osd_map_cache_miss_low);\r\n      logger->inc(l_osd_map_cache_miss_low_avg, lb - epoch);\r\n    }\r\n  }\r\n\r\n  auto ts3 = ceph::real_clock::now();\r\n  OSDMap *map = new OSDMap;\r\n  if (epoch > 0) {\r\n    dout(20) << \"get_map \" << epoch << \" - loading and decoding \" << map << dendl;\r\n    bufferlist bl;\r\n    if (!_get_map_bl(epoch, bl) || bl.length() == 0) {\r\n      derr << \"failed to load OSD map for epoch \" << epoch << \", got \" << bl.length() << \" bytes\" << dendl;\r\n      delete map;\r\n      return OSDMapRef();\r\n    }\r\n    auto ts4 = ceph::real_clock::now();\r\n    map->decode(bl);\r\n    auto ts5 = ceph::real_clock::now();\r\n    auto all_lat = ts5 - ts1;\r\n    auto map_cache_lock_lat = ts1_1 - ts1;\r\n    auto map_cache_lookup_lat = ts2 - ts1_1;\r\n    auto map_cache_key_lower_bound_lat = ts3 - ts2;\r\n    auto _get_map_bl_lat = ts4 - ts3;\r\n    auto map_decode_lat = ts5 - ts4;\r\n    dout(1) << __func__ << \" OSDService::try_get_map zhangjianwei2: \"\r\n           << \" all_lat=\" << all_lat\r\n           << \" map_cache_lock_lat=\" << map_cache_lock_lat\r\n           << \" map_cache_lookup_lat=\" << map_cache_lookup_lat\r\n           << \" map_cache_key_lower_bound_lat=\" << map_cache_key_lower_bound_lat\r\n           << \" _get_map_bl_lat=\" << _get_map_bl_lat\r\n           << \" map_decode_lat=\" << map_decode_lat\r\n           << dendl;\r\n  } else {\r\n    dout(20) << \"get_map \" << epoch << \" - return initial \" << map << dendl;\r\n  }\r\n  return _add_map(map);\r\n}\r\n</pre>\r\n\r\n\r\n\r\n\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "fixed_version": {
+  "id": 663,
+  "name": "v19.0.0"
+ },
+ "id": 63609,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2023-11-27T14:26:30Z",
+   "details": [],
+   "id": 250840,
+   "notes": "https://github.com/ceph/ceph/pull/54612\r\n\r\n<pre>\r\ncommit-1\r\n```\r\n- MOSDMap receive 40 epochs osdmap once,\r\n  - store to bluestore\r\n  - then consume_map for every pg\r\n    - OSD::advance_pg call try_get_map\r\n    - try_get_map will acquire map_cache_lock\r\n      - but very high latency\r\n      - 40 epoch osdmaps need cost 1.7~2.5s\r\n- resolve\r\n  - Split map_cache_lock to reduce the lock range\r\n```\r\n\r\ncommit-2\r\n\r\n    fix: osd stuck with preboot when boot due to OSDMap consumes slowly in advance_pg\r\n\r\n    question\r\n    - handle_osd_map receives 40 osdmaps and persists them to the osd store\r\n    - after persistence is completed, these 40 osdmaps will be applied to 128 pg\r\n      - 1 osd has 128 pg, 5 shard-queue/thread\r\n      - 1 shard-queue/thread is divided into about 26 pg\r\n      - When pg consumes 40 osdmaps and map_cache misses, it takes about 2 seconds.\r\n      - 26 pg, takes about 52 seconds\r\n        - pg consumes osdmap with too long delay\r\n        - This will cause handle_osd_map to block receiving subsequent osdmaps\r\n        - Makes osd unable to track the latest osdmap epoch\r\n        - This will cause the osd to stay in the preboot state for a long time\r\n        - and even affect business IO.\r\n\r\n    Solution: Exchange space for time\r\n    - separate parameters to avoid mutual interference after setting\r\n      - osd_map_bl_cache_size\r\n      - osd_map_bl_inc_cache_size\r\n      - osd_map_cache_size\r\n      - osd_map_cache_burst_size\r\n      - osd_map_cache_reduce_step\r\n    - added osd_map_cache_burst_size configuration parameter\r\n      - When OSD::handle_osd_map receives a new osdmap\r\n        - allows temporarily increasing the max_size of map_cache to cache more osdmaps\r\n      - OSD::tick periodically checks the max_size of map_cache\r\n        - when 128 pg osdmap epochs have caught up with superblock.newest_map\r\n        - restore the max_size of map_cache to osd_map_cache_size\r\n        - avoid taking up too much physical memory\r\n\r\n- issue: https://tracker.ceph.com/issues/63609\r\n\r\n\r\n</pre>",
+   "private_notes": false,
+   "updated_on": "2023-11-27T14:26:30Z",
+   "user": {
+    "id": 13267,
+    "name": "jianwei zhang"
+   }
+  },
+  {
+   "created_on": "2023-11-27T14:29:28Z",
+   "details": [],
+   "id": 250841,
+   "notes": "after this PR\r\n\r\n1 \u4e2a shard consume  3617 ==> 3877 \uff0call 261 osdmap epoch\uff0csum latency 0.536 seconds\r\n  - 0.104 + 0.070 + 0.092 + 0.054 + 0.082 + 0.061 + 0.046 + 0.017 + 0.010  \r\n  - Note: Each value represents the total time taken by the same shard thread to process the same batch of osdmaps (for example, 40 images) of 25 pg.\r\n<pre>\r\n2023-11-27T19:54:17.480+0800 7f3b50908700  1 -- v2:127.0.0.1:6829/978719 <== mon.0 v2:127.0.0.1:40545/0 7 ==== osd_map(3617..3656 src has 252..3875) v4 ==== 13060+0+0 (crc 0 0 0) 0x556342513880 con 0x55634338b800\r\n2023-11-27T19:54:19.212+0800 7f3b5190a700 10 osd.0 3616 _committed_osd_maps 3617..3656\r\n\r\n\r\n[root@zjw-cmain-dev build]# awk '{print $2}' 61 | sort -u\r\n7f3b438ee700\r\n7f3b440ef700\r\n7f3b448f0700\r\n7f3b450f1700\r\n7f3b458f2700\r\n\r\n[root@zjw-cmain-dev build]# awk '{print $6}' 63 |sort -u\r\n3656\r\n3696\r\n3736\r\n3776\r\n3816\r\n3856\r\n3875\r\n3876\r\n3877\r\n\r\n[root@zjw-cmain-dev build]# for i in $(awk '{print $6}' 63 |sort -u); do grep -w $i 63 | head -n 1 ; grep -w $i 63 | tail -n 1 ; echo&&echo;done\r\n2023-11-27 19:54:19.231 7f3b438ee700  1 osd.0 3656 advance_pg OSD::advance_pg zhangjianwei2:  all_lat 0.006511487 for_lat 0.006417336 active_map_lat 0.000092693\r\n2023-11-27 19:54:19.335 7f3b438ee700  1 osd.0 3656 advance_pg OSD::advance_pg zhangjianwei2:  all_lat 0.003731232 for_lat 0.003587536 active_map_lat 0.000143069\r\n0.104\r\n\r\n2023-11-27 19:54:20.201 7f3b438ee700  1 osd.0 3696 advance_pg OSD::advance_pg zhangjianwei2:  all_lat 0.003752530 for_lat 0.003723646 active_map_lat 0.000027418\r\n2023-11-27 19:54:20.271 7f3b438ee700  1 osd.0 3696 advance_pg OSD::advance_pg zhangjianwei2:  all_lat 0.002460087 for_lat 0.002448241 active_map_lat 0.000011269\r\n0.070\r\n\r\n2023-11-27 19:54:21.159 7f3b438ee700  1 osd.0 3736 advance_pg OSD::advance_pg zhangjianwei2:  all_lat 0.004881147 for_lat 0.004811188 active_map_lat 0.000068437\r\n2023-11-27 19:54:21.251 7f3b438ee700  1 osd.0 3736 advance_pg OSD::advance_pg zhangjianwei2:  all_lat 0.002777449 for_lat 0.002753038 active_map_lat 0.000023707\r\n0.092\r\n\r\n2023-11-27 19:54:22.125 7f3b438ee700  1 osd.0 3776 advance_pg OSD::advance_pg zhangjianwei2:  all_lat 0.003139652 for_lat 0.003121953 active_map_lat 0.000016450\r\n2023-11-27 19:54:22.179 7f3b438ee700  1 osd.0 3776 advance_pg OSD::advance_pg zhangjianwei2:  all_lat 0.002182543 for_lat 0.002170591 active_map_lat 0.000011480\r\n0.054\r\n\r\n2023-11-27 19:54:23.051 7f3b438ee700  1 osd.0 3816 advance_pg OSD::advance_pg zhangjianwei2:  all_lat 0.004775339 for_lat 0.004729768 active_map_lat 0.000043962\r\n2023-11-27 19:54:23.133 7f3b438ee700  1 osd.0 3816 advance_pg OSD::advance_pg zhangjianwei2:  all_lat 0.003050267 for_lat 0.003015324 active_map_lat 0.000034058\r\n0.082\r\n\r\n2023-11-27 19:54:24.006 7f3b438ee700  1 osd.0 3856 advance_pg OSD::advance_pg zhangjianwei2:  all_lat 0.003120644 for_lat 0.003103860 active_map_lat 0.000015432\r\n2023-11-27 19:54:24.067 7f3b438ee700  1 osd.0 3856 advance_pg OSD::advance_pg zhangjianwei2:  all_lat 0.001953311 for_lat 0.001942356 active_map_lat 0.000010342\r\n0.061\r\n\r\n2023-11-27 19:54:24.518 7f3b438ee700  1 osd.0 3875 advance_pg OSD::advance_pg zhangjianwei2:  all_lat 0.002515004 for_lat 0.002465258 active_map_lat 0.000048024\r\n2023-11-27 19:54:24.564 7f3b438ee700  1 osd.0 3875 advance_pg OSD::advance_pg zhangjianwei2:  all_lat 0.001613933 for_lat 0.001587265 active_map_lat 0.000025903\r\n0.046\r\n\r\n2023-11-27 19:54:25.830 7f3b438ee700  1 osd.0 3876 advance_pg OSD::advance_pg zhangjianwei2:  all_lat 0.000649957 for_lat 0.000433233 active_map_lat 0.000215730\r\n2023-11-27 19:54:25.847 7f3b438ee700  1 osd.0 3876 advance_pg OSD::advance_pg zhangjianwei2:  all_lat 0.000828225 for_lat 0.000520408 active_map_lat 0.000307067\r\n0.017\r\n\r\n2023-11-27 19:54:27.799 7f3b438ee700  1 osd.0 3877 advance_pg OSD::advance_pg zhangjianwei2:  all_lat 0.000473883 for_lat 0.000208642 active_map_lat 0.000263508\r\n2023-11-27 19:54:27.809 7f3b438ee700  1 osd.0 3877 advance_pg OSD::advance_pg zhangjianwei2:  all_lat 0.000349016 for_lat 0.000122499 active_map_lat 0.000225553\r\n0.010\r\n</pre>",
+   "private_notes": false,
+   "updated_on": "2023-11-27T14:29:28Z",
+   "user": {
+    "id": 13267,
+    "name": "jianwei zhang"
+   }
+  },
+  {
+   "created_on": "2023-12-04T19:47:54Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "13",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "21",
+     "new_value": "54612",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 251256,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2023-12-04T19:47:54Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 13,
+  "is_closed": false,
+  "name": "Fix Under Review"
+ },
+ "subject": "osd acquire map_cache_lock high latency",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2023-12-04T19:47:54Z"
+}

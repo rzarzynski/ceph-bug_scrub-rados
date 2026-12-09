@@ -1,0 +1,179 @@
+{
+ "assigned_to": {
+  "id": 14637,
+  "name": "Alex Ainscow"
+ },
+ "attachments": [],
+ "author": {
+  "id": 14637,
+  "name": "Alex Ainscow"
+ },
+ "closed_on": null,
+ "created_on": "2026-10-12T07:49:00Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": "72582"
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": ""
+  }
+ ],
+ "description": "<pre>\r\nOn a pool with allow_ec_optimizations and omap support, an acked omap update can be lost for good on\r\na primary-capable shard that is recovered while the PG is peered but not active.\r\n\r\nEC omap updates are deferred: the update is carried in the PG log entry and applied to a shard's\r\nObjectStore only when the entry is rolled forward (PGBackend Trimmer::ec_omap()). PeeringState::activate()\r\nrolls the log forward only when acting_set_writeable(), so in a PG that can only peer (fewer shards than\r\nmin_size, or a stretch PG that cannot go active) no shard applies its pending entries. Recovery still runs\r\nin that state. Recovering a primary-capable shard reads the omap from a source shard's ObjectStore, which\r\ndoes not have the pending update yet, so the recovered shard gets the omap as it was before the entry.\r\n\r\nThe recovered shard never applies the update afterwards. It was missing the object, and merging the\r\nauthoritative log set its can_rollback_to to the log head, so when the PG goes active the other shards\r\nroll the entry forward and it does not. Reads served from that shard (usually the new primary) return the\r\nold omap. EC deep scrub does not check omap (ECBackend::be_deep_scrub() sets omap_digest to -1, and the\r\nshard-to-shard omap digest comparison is for replicated pools only), so nothing reports the divergence.\r\n\r\nSeen twice in fault-injection testing of a two-zone EC 2+1 stretch pool on a development branch. Each\r\ntime an acked omap update was present on some primary-capable shards and missing from others, and a read\r\nreturned the old omap. In the case examined in detail, an omap_set_header + omap_set of 20 keys was\r\nmissing from the primary's shard, which had recovered its missing objects while the PG was\r\nundersized+degraded+peered.\r\n\r\nReproducer: TestECOmapRecovery.SetKeysWhilePrimaryDownThenRecoverWhilePeered in\r\nunittest_ecfailover_with_peering (linked PR):\r\n1. Write an object with omap keys a..e.\r\n2. With the primary's OSD down, set keys x, y and remove a, b in one op.\r\n3. Raise min_size to k+m, mark one more OSD down and bring the primary back: the PG can only peer and the\r\n   primary is missing the object.\r\n4. Recover the primary's shard, restore min_size, and write twice so the entry rolls forward everywhere.\r\nExpected: every primary-capable shard has c, d, e, x, y. On main (b8d62f134cb) the primary's shard has\r\na, b, c, d, e in all 8 optimized EC configs with m >= 2 (the k=2 m=1 configs are skipped: they cannot\r\nrecover with a second shard down). The same sequence with the recovery done while the PG is active passes.\r\n</pre>",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 81630,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2026-10-12T07:49:37Z",
+   "details": [
+    {
+     "name": "21",
+     "new_value": "72582",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 375311,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-10-12T07:49:37Z",
+   "user": {
+    "id": 14637,
+    "name": "Alex Ainscow"
+   }
+  },
+  {
+   "created_on": "2026-10-15T19:47:35Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "2",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 376292,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-10-15T19:47:35Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-10-21T20:11:42Z",
+   "details": [],
+   "id": 377196,
+   "notes": "still in progress",
+   "private_notes": false,
+   "updated_on": "2026-10-21T20:11:42Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2026-10-29T20:14:23Z",
+   "details": [],
+   "id": 381004,
+   "notes": "Ditto.",
+   "private_notes": false,
+   "updated_on": "2026-10-29T20:14:23Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 2,
+  "is_closed": false,
+  "name": "In Progress"
+ },
+ "subject": "Fast EC: omap update lost on a shard recovered while the PG is only peered",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2026-10-29T20:14:23Z"
+}

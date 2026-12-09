@@ -1,0 +1,354 @@
+{
+ "assigned_to": {
+  "id": 3,
+  "name": "Sage Weil"
+ },
+ "attachments": [],
+ "author": {
+  "id": 3119,
+  "name": "Ben England"
+ },
+ "closed_on": null,
+ "created_on": "2019-04-17T01:59:04Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "Neha Ojna suggested filing this feature request.\r\n\r\nOne relatively easy way to minimize damage in a double-failure scenario (loss of 2 devices or nodes at different times) is to prioritize repair of metadata pools. Examples of this are Cephfs and RGW.   It is crucial that in most cases the user should not have to specify this prioritization, and Ceph should be able to automatically come up with a reasonable prioritization that works in almost all of the use cases, since a sysadmin may be unavailable when the problem occurs.\r\n\r\nMotivation: Ceph is now being considered for small-footprint configurations where there are only 3 nodes where backfilling is impossible with traditional replica-3 pools, and for economic reasons there is pressure to consider replica-2 pools (e.g. with NVM SSD).   In such pools, it is critical that backfilling minimize the possible damage if a second failure occurs.  But even with 3-way replication, if a PG loses 2 of its OSDs, then it becomes unwritable and hence unavailable (not lost), so we still want to minimize probability of metadata unavailability.\r\n\r\nCephfs has 1 metadata pool per filesystem, and this pool is orders of magnitude smaller than the data pool(s).   So in a backfill situation, it's really important that the metadata pool be repaired before the data pool.  If the reverse was to happen and the metadata pool was lost, the data pool would effectively also be lost (i.e. the directory structure and file attributes would be gone).  \r\n\r\nRGW has many pools but most of them are tiny, and typically there is one large data pool (at least in my limited experience).   Certainly the bucket index pool is orders of magnitude smaller than the data pool, but is vital for navigating to the data.\r\n\r\nOne other possible optimization that would have a similar effect - prioritize pools in reverse order of size.  This does not require any classification of pools as metadata.   \r\nIf size is difficult to determine, PG count might be a proxy for size - typically the largest pools have higher PG counts.  ",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 39339,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2019-04-17T14:06:57Z",
+   "details": [],
+   "id": 134881,
+   "notes": "ceph osd pool set <pool> recovery_priority <value>\r\n\r\nI think a value of 1 or 2 makes sense (default if unset is 0).",
+   "private_notes": false,
+   "updated_on": "2019-04-17T14:06:57Z",
+   "user": {
+    "id": 3,
+    "name": "Sage Weil"
+   }
+  },
+  {
+   "created_on": "2019-04-17T15:38:40Z",
+   "details": [],
+   "id": 134897,
+   "notes": "is backfill any different than recovery priority?  If not, should it be?  By \"backfill\" I mean the emergency situation where you lose replicas of an object , whereas by \"recovery\" I mean that you restore an OSD to operational state and bring data back onto it, but the data is already at proper level of replication.",
+   "private_notes": false,
+   "updated_on": "2019-04-17T15:38:40Z",
+   "user": {
+    "id": 3119,
+    "name": "Ben England"
+   }
+  },
+  {
+   "created_on": "2019-04-17T15:54:52Z",
+   "details": [],
+   "id": 134899,
+   "notes": "Also, this ceph command requires the operator to do it, the point of the tracker is that this should be default behavior, does anyone disagree with that?   If people agree, where does this get implemented?  For example, rook.io seems like the wrong place, because anything that isn't a kubernetes cluster won't benefit and this default has nothing to do with Kubernetes.",
+   "private_notes": false,
+   "updated_on": "2019-04-17T15:54:52Z",
+   "user": {
+    "id": 3119,
+    "name": "Ben England"
+   }
+  },
+  {
+   "created_on": "2019-04-17T18:39:51Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "39011",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 134907,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2019-04-17T18:39:51Z",
+   "user": {
+    "id": 716,
+    "name": "David Zafman"
+   }
+  },
+  {
+   "created_on": "2019-04-17T18:50:03Z",
+   "details": [],
+   "id": 134909,
+   "notes": "\r\nRecovery is also about restoring objects to the right level of replication. Because the log is known to represent a complete picture of the contents, it is used to identify the objects that need recovery.  Backfill is considered another form of recovery. In that case the log isn't enough and we must iterate all objects on all replicas to find the objects to be restored.\r\n\r\nIn the code PG::get_recovery_priority() and PG::get_backfill_priority() compute the value based on multiple factors. A basic recovery is prioritized over backfill presumably because it can quickly get PGs active+clean the quickest.  In the case were objects are below min_size, client I/O is blocked and data is more at risk than simply degraded, the priority even is higher.\r\n\r\nIt isn't totally clear how all these factors should interact with pools that store metadata. I understand that metadata pools should have priority, but how much?  Should they override all other considerations?  Should they boost priority the same way the pool recovery priority does?  Since the code adds priority for how many missing replicas there are, what priority should be used for a data pool which is down more replicas than a metadata pool?\r\n\r\n",
+   "private_notes": false,
+   "updated_on": "2019-04-17T18:50:03Z",
+   "user": {
+    "id": 716,
+    "name": "David Zafman"
+   }
+  },
+  {
+   "created_on": "2019-04-17T18:52:07Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "39099",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 134910,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2019-04-17T18:52:07Z",
+   "user": {
+    "id": 716,
+    "name": "David Zafman"
+   }
+  },
+  {
+   "created_on": "2019-04-17T18:53:13Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "23999",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 134912,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2019-04-17T18:53:13Z",
+   "user": {
+    "id": 716,
+    "name": "David Zafman"
+   }
+  },
+  {
+   "created_on": "2019-04-17T19:49:09Z",
+   "details": [],
+   "id": 134915,
+   "notes": "\r\nI forgot that it is possible that backfill/recovery could be moving data around for several reasons.  In those cases the lowest priority is appropriate without needing a boost for metadata pools.",
+   "private_notes": false,
+   "updated_on": "2019-04-17T19:49:09Z",
+   "user": {
+    "id": 716,
+    "name": "David Zafman"
+   }
+  },
+  {
+   "created_on": "2019-07-23T00:15:47Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "13",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 141249,
+   "notes": "https://github.com/ceph/ceph/pull/29180\r\nhttps://github.com/ceph/ceph/pull/29181",
+   "private_notes": false,
+   "updated_on": "2019-07-23T00:15:47Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  },
+  {
+   "created_on": "2019-07-23T15:02:24Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": "3",
+     "old_value": null,
+     "property": "attr"
+    },
+    {
+     "name": "2",
+     "new_value": "nautilus",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 141429,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2019-07-23T15:02:24Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  },
+  {
+   "created_on": "2019-07-24T22:03:10Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "14",
+     "old_value": "13",
+     "property": "attr"
+    }
+   ],
+   "id": 141613,
+   "notes": "One backport for nautilus: https://github.com/ceph/ceph/pull/29275",
+   "private_notes": false,
+   "updated_on": "2019-07-24T22:03:10Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  },
+  {
+   "created_on": "2019-07-24T22:06:47Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "2",
+     "old_value": "14",
+     "property": "attr"
+    }
+   ],
+   "id": 141614,
+   "notes": "Sorry, https://github.com/ceph/ceph/pull/29181 is yet to merge.",
+   "private_notes": false,
+   "updated_on": "2019-07-24T22:06:47Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  },
+  {
+   "created_on": "2019-07-25T10:32:48Z",
+   "details": [
+    {
+     "name": "2",
+     "new_value": "",
+     "old_value": "nautilus",
+     "property": "cf"
+    }
+   ],
+   "id": 141671,
+   "notes": "since this is only going to be backported to nautilus and since there are two PRs involved, and since one of those PRs already has a backport PR open, I suggest we handle the backporting right here in the master issue. I.e. let's not set the status to Pending Backport because that will cause a backport issue to be opened, which won't add any value in this case but instead just muddy the water.",
+   "private_notes": false,
+   "updated_on": "2019-07-25T10:32:48Z",
+   "user": {
+    "id": 2544,
+    "name": "Nathan Cutler"
+   }
+  },
+  {
+   "created_on": "2021-02-19T22:29:28Z",
+   "details": [],
+   "id": 185552,
+   "notes": "I think this tracker can be marked resolved since pull request 29181 merged.",
+   "private_notes": false,
+   "updated_on": "2021-02-19T22:29:28Z",
+   "user": {
+    "id": 716,
+    "name": "David Zafman"
+   }
+  }
+ ],
+ "priority": {
+  "id": 5,
+  "name": "High"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "relations": [
+  {
+   "delay": null,
+   "id": 7083,
+   "issue_id": 39339,
+   "issue_to_id": 39011,
+   "relation_type": "relates"
+  },
+  {
+   "delay": null,
+   "id": 7084,
+   "issue_id": 39339,
+   "issue_to_id": 39099,
+   "relation_type": "relates"
+  },
+  {
+   "delay": null,
+   "id": 7085,
+   "issue_id": 39339,
+   "issue_to_id": 23999,
+   "relation_type": "relates"
+  }
+ ],
+ "start_date": null,
+ "status": {
+  "id": 2,
+  "is_closed": false,
+  "name": "In Progress"
+ },
+ "subject": "prioritize backfill of metadata pools, automatically",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 2,
+  "name": "Feature"
+ },
+ "updated_on": "2021-02-19T22:29:28Z"
+}

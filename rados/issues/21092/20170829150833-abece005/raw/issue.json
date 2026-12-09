@@ -1,0 +1,237 @@
+{
+ "attachments": [
+  {
+   "author": {
+    "id": 5119,
+    "name": "Aleksei Gutikov"
+   },
+   "content_type": "application/gzip",
+   "content_url": "https://tracker.ceph.com/attachments/download/2946/osd-36.starce.1.txt.gz",
+   "created_on": "2017-08-24T10:07:51Z",
+   "description": "4 seconds of osd strace during 100% ssd load",
+   "filename": "osd-36.starce.1.txt.gz",
+   "filesize": 630642,
+   "id": 2946
+  },
+  {
+   "author": {
+    "id": 5119,
+    "name": "Aleksei Gutikov"
+   },
+   "content_type": "application/gzip",
+   "content_url": "https://tracker.ceph.com/attachments/download/2948/osd-27.debug_bluefs-20.log.gz",
+   "created_on": "2017-08-24T16:13:08Z",
+   "description": "osd log with debug_bluefs=20",
+   "filename": "osd-27.debug_bluefs-20.log.gz",
+   "filesize": 156507,
+   "id": 2948
+  },
+  {
+   "author": {
+    "id": 5119,
+    "name": "Aleksei Gutikov"
+   },
+   "content_type": "application/gzip",
+   "content_url": "https://tracker.ceph.com/attachments/download/2949/59.log.gz",
+   "created_on": "2017-08-24T17:22:03Z",
+   "description": "bluefs log with more repeated random reads",
+   "filename": "59.log.gz",
+   "filesize": 164976,
+   "id": 2949
+  }
+ ],
+ "author": {
+  "id": 5119,
+  "name": "Aleksei Gutikov"
+ },
+ "closed_on": null,
+ "created_on": "2017-08-24T10:10:34Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "2 - major"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "544"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": [
+    "rados"
+   ]
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "OSD"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": null
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "luminous v12.1.4\r\nbluestore\r\n\r\nPeriodically (10 mins) some osd starts reading ssd disk at maximum available speed (450-480Mb/sec).\r\nThis continuous for 1-3 minutes. \r\nThen after some delay other osd starts same.\r\nObviously that leads to stuck of pgs on this osd.\r\nThe load of other osds not changed during this glitch.\r\nThe client io in 'ceph -s' not shows increasing of client traffic.\r\n\r\nStracing of osd at the time of glitch shows over 100 calls pread64 per second with same size and same offset.\r\n<pre><code class=\"text\">\r\n3393366 09:15:10.679105 pread64(24, \"\\267\\5\\0\\0\\4\\0\\0\\0\\0\\361\\36\\221\\203\\2662/f\\211\\305\\344\\30\\253\\324\\17\\251\\310\\0328\\206\\316\\t\\243\"..., 2940928, 96121688064) = 2940928\r\n</code></pre>\r\n\r\npread64 called with next sizes:\r\n- 4096\r\n- 8192\r\n- 385024\r\n- 1048576\r\n- 2940928\r\nThis size and offset (2940928, 96121688064) observed only in combination at same time.\r\nTotal 339 calls per second, total 363651072 bytes/sec.\r\nreads of 96121688064 offset 335265792 bytes/sec.\r\n\r\nAll threads performing those pread64 calls have names \"tp_osd_tp\".\r\n\r\n\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "fixed_version": {
+  "id": 544,
+  "name": "v12.2.0"
+ },
+ "id": 21092,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2017-08-24T16:13:30Z",
+   "details": [
+    {
+     "name": "2948",
+     "new_value": "osd-27.debug_bluefs-20.log.gz",
+     "old_value": null,
+     "property": "attachment"
+    }
+   ],
+   "id": 97551,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2017-08-24T16:13:30Z",
+   "user": {
+    "id": 5119,
+    "name": "Aleksei Gutikov"
+   }
+  },
+  {
+   "created_on": "2017-08-24T17:23:52Z",
+   "details": [
+    {
+     "name": "2949",
+     "new_value": "59.log.gz",
+     "old_value": null,
+     "property": "attachment"
+    }
+   ],
+   "id": 97602,
+   "notes": "59.log more obviously shows the issue with repeating part:\r\n\r\n<pre><code class=\"text\">\r\n\r\nAug 24 17:16:29 P20B-SR4-R1-CEPH-DB1 ceph-osd[3559297]: 2017-08-24 17:16:29.322645 7f750d78d700 10 bluefs _read_random h 0x558aa14662d0 0x3f5c993~337c1c from file(ino 2603 size 0x43e7dd9 mtime 2017-08-24 17:13:08.329203 bdev 1 extents [1:0x1671b00000+400000,1:0x1672200000+400000,1:0x1672900000+400000,1:0x1673000000+400000,1:0x1673600000+400000,1:0x1673d00000+400000,1:0x1674400000+400000,1:0x1674a00000+400000,1:0x1675100000+400000,1:0x1675800000+400000,1:0x1676000000+400000,1:0x1676600000+400000,1:0x1676d00000+400000,1:0x1677400000+400000,1:0x1677b00000+400000,1:0x1678200000+200000,1:0x167dc00000+600000])\r\nAug 24 17:16:29 P20B-SR4-R1-CEPH-DB1 ceph-osd[3559297]: 2017-08-24 17:16:29.322666 7f750d78d700 20 bluefs _read_random read buffered 0x15c993~337c1c of 1:0x167dc00000+600000\r\nAug 24 17:16:29 P20B-SR4-R1-CEPH-DB1 ceph-osd[3559297]: 2017-08-24 17:16:29.329342 7f750b789700 20 bluefs _read_random got 3374108\r\n</code></pre>\r\n",
+   "private_notes": false,
+   "updated_on": "2017-08-24T17:23:52Z",
+   "user": {
+    "id": 5119,
+    "name": "Aleksei Gutikov"
+   }
+  },
+  {
+   "created_on": "2017-08-25T09:20:43Z",
+   "details": [],
+   "id": 97663,
+   "notes": "Stacktrace of thread performing reads of 2445312 bytes from offset 96117329920  \r\n\r\n<pre><code class=\"text\">\r\n\r\nThread 46 (Thread 0x7f2d851ea700 (LWP 3561173)):\r\n#0  0x00007f2da0d7cd43 in pread64 () at ../sysdeps/unix/syscall-template.S:84\r\n#1  0x0000557bcd058911 in pread64 (__offset=96117329920, __nbytes=2445312, __buf=<optimized out>, __fd=<optimized out>) at /usr/include/x86_64-linux-gnu/bits/unistd.h:99\r\n#2  KernelDevice::direct_read_unaligned (this=this@entry=0x557bd66bcfc0, off=off@entry=96117331901, len=len@entry=2440717, buf=buf@entry=0x557bf76f6000 \"\") at /docker/ceph/src/os/bluestore/KernelDevice.cc:724\r\n#3  0x0000557bcd059393 in KernelDevice::read_random (this=0x557bd66bcfc0, off=96117331901, len=2440717, buf=0x557bf76f6000 \"\", buffered=<optimized out>) at /docker/ceph/src/os/bluestore/KernelDevice.cc:758\r\n#4  0x0000557bcd02924a in BlueFS::_read_random (this=0x557bd66b6700, h=0x557be5c36480, off=46798781, len=2440717, out=out@entry=0x557bf76f6000 \"\") at /docker/ceph/src/os/bluestore/BlueFS.cc:906\r\n#5  0x0000557bcd053760 in BlueFS::read_random (out=0x557bf76f6000 \"\", len=<optimized out>, offset=<optimized out>, h=<optimized out>, this=<optimized out>) at /docker/ceph/src/os/bluestore/BlueFS.h:423\r\n#6  BlueRocksRandomAccessFile::Read (this=<optimized out>, offset=<optimized out>, n=<optimized out>, result=0x7f2d851e3a00, scratch=0x557bf76f6000 \"\") at /docker/ceph/src/os/bluestore/BlueRocksEnv.cc:94\r\n#7  0x0000557bcd4834cf in rocksdb::RandomAccessFileReader::Read(unsigned long, unsigned long, rocksdb::Slice*, char*) const ()\r\n#8  0x0000557bcd453d83 in rocksdb::ReadBlockContents(rocksdb::RandomAccessFileReader*, rocksdb::Footer const&, rocksdb::ReadOptions const&, rocksdb::BlockHandle const&, rocksdb::BlockContents*, rocksdb::ImmutableCFOptions const&, bool, rocksdb::Slice const&, rocksdb::PersistentCacheOptions const&) ()\r\n#9  0x0000557bcd444edf in rocksdb::BlockBasedTable::ReadFilter(rocksdb::BlockHandle const&, bool) const ()\r\n#10 0x0000557bcd44547f in rocksdb::BlockBasedTable::GetFilter(rocksdb::BlockHandle const&, bool, bool) const ()\r\n#11 0x0000557bcd4456cb in rocksdb::BlockBasedTable::GetFilter(bool) const ()\r\n#12 0x0000557bcd44885f in rocksdb::BlockBasedTable::Get(rocksdb::ReadOptions const&, rocksdb::Slice const&, rocksdb::GetContext*, bool) ()\r\n#13 0x0000557bcd52cf35 in rocksdb::TableCache::Get(rocksdb::ReadOptions const&, rocksdb::InternalKeyComparator const&, rocksdb::FileDescriptor const&, rocksdb::Slice const&, rocksdb::GetContext*, rocksdb::HistogramImpl*, bool, int) ()\r\n#14 0x0000557bcd4085cb in rocksdb::Version::Get(rocksdb::ReadOptions const&, rocksdb::LookupKey const&, rocksdb::PinnableSlice*, rocksdb::Status*, rocksdb::MergeContext*, rocksdb::RangeDelAggregator*, bool*, bool*, unsigned long*) ()\r\n#15 0x0000557bcd4d1fce in rocksdb::DBImpl::GetImpl(rocksdb::ReadOptions const&, rocksdb::ColumnFamilyHandle*, rocksdb::Slice const&, rocksdb::PinnableSlice*, bool*) ()\r\n---Type <return> to continue, or q <return> to quit---\r\n#16 0x0000557bcd4d2432 in rocksdb::DBImpl::Get(rocksdb::ReadOptions const&, rocksdb::ColumnFamilyHandle*, rocksdb::Slice const&, rocksdb::PinnableSlice*) ()\r\n#17 0x0000557bccfc3561 in rocksdb::DB::Get (value=0x7f2d851e5c30, key=..., column_family=0x557bd6b20f00, options=..., this=0x557bd6810000) at /docker/ceph/src/rocksdb/include/rocksdb/db.h:289\r\n#18 rocksdb::DB::Get (this=0x557bd6810000, options=..., key=..., value=value@entry=0x7f2d851e5c30) at /docker/ceph/src/rocksdb/include/rocksdb/db.h:299\r\n#19 0x0000557bccfbacb4 in RocksDBStore::get (this=0x557bd68bb180, prefix=..., key=..., out=0x7f2d851e5fe0) at /docker/ceph/src/kv/RocksDBStore.cc:768\r\n#20 0x0000557bccefb631 in BlueStore::ExtentMap::<lambda(const string&)>::operator()(const std::__cxx11::string &) const (__closure=0x557be4e34910, final_key=...) at /docker/ceph/src/os/bluestore/BlueStore.cc:2646\r\n#21 0x0000557bccefb045 in std::function<void (std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)>::operator()(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&) const (__args#0=..., this=0x7f2d851e6060) at /usr/include/c++/5/functional:2267\r\n#22 generate_extent_shard_key_and_apply<std::__cxx11::basic_string<char, std::char_traits<char>, mempool::pool_allocator<(mempool::pool_index_t)4, char> > >(const std::__cxx11::basic_string<char, std::char_traits<char>, mempool::pool_allocator<(mempool::pool_index_t)4, char> > &, uint32_t, std::__cxx11::string *, std::function<void(const std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >&)>) (onode_key=..., offset=<optimized out>, \r\n    key=0x7f2d851e6040, apply=...) at /docker/ceph/src/os/bluestore/BlueStore.cc:477\r\n#23 0x0000557bccf2b4d8 in BlueStore::ExtentMap::fault_range (this=0x557bed2d1590, db=0x557bd68bb180, offset=offset@entry=0, length=length@entry=4194304) at /docker/ceph/src/os/bluestore/BlueStore.cc:2654\r\n#24 0x0000557bccf5ec88 in BlueStore::_do_truncate (this=this@entry=0x557bd6808000, txc=0x557bd83c6f00, c=..., o=..., offset=offset@entry=0, maybe_unshared_blobs=maybe_unshared_blobs@entry=0x0)\r\n    at /docker/ceph/src/os/bluestore/BlueStore.cc:10417\r\n#25 0x0000557bccf5f6a5 in BlueStore::_do_remove (this=this@entry=0x557bd6808000, txc=txc@entry=0x557bd83c6f00, c=..., o=...) at /docker/ceph/src/os/bluestore/BlueStore.cc:10466\r\n#26 0x0000557bccf60f6b in BlueStore::_remove (this=this@entry=0x557bd6808000, txc=txc@entry=0x557bd83c6f00, c=..., o=...) at /docker/ceph/src/os/bluestore/BlueStore.cc:10561\r\n#27 0x0000557bccf7769c in BlueStore::_txc_add_transaction (this=this@entry=0x557bd6808000, txc=txc@entry=0x557bd83c6f00, t=t@entry=0x557bea54b520) at /docker/ceph/src/os/bluestore/BlueStore.cc:9022\r\n#28 0x0000557bccf7879e in BlueStore::queue_transactions (this=0x557bd6808000, posr=<optimized out>, tls=..., op=..., handle=0x0) at /docker/ceph/src/os/bluestore/BlueStore.cc:8807\r\n#29 0x0000557bccb28a2c in ObjectStore::queue_transactions (handle=0x0, op=..., onreadable_sync=0x0, ondisk=0x0, onreadable=<optimized out>, tls=..., osr=0x557bdd4daf80, this=0x557bd6808000) at /docker/ceph/src/os/ObjectStore.h:1485\r\n#30 ObjectStore::queue_transaction(ObjectStore::Sequencer*, ObjectStore::Transaction&&, Context*, Context*, Context*, boost::intrusive_ptr<TrackedOp>, ThreadPool::TPHandle*) (this=0x557bd6808000, osr=0x557bdd4daf80, t=<optimized out>, \r\n    onreadable=onreadable@entry=0x0, ondisk=ondisk@entry=0x0, onreadable_sync=onreadable_sync@entry=0x0, op=..., handle=0x0) at /docker/ceph/src/os/ObjectStore.h:1473\r\n#31 0x0000557bcccb22e8 in PrimaryLogPG::queue_transaction(ObjectStore::Transaction&&, boost::intrusive_ptr<OpRequest>) (this=<optimized out>, t=<optimized out>, op=...) at /docker/ceph/src/osd/PrimaryLogPG.h:292\r\n#32 0x0000557bccdcc8aa in ReplicatedBackend::_do_pull_response (this=this@entry=0x557bdcc24580, op=...) at /docker/ceph/src/osd/ReplicatedBackend.cc:925\r\n#33 0x0000557bccdd00fc in ReplicatedBackend::do_push (op=..., this=0x557bdcc24580) at /docker/ceph/src/osd/ReplicatedBackend.h:231\r\n#34 ReplicatedBackend::_handle_message (this=0x557bdcc24580, op=...) at /docker/ceph/src/osd/ReplicatedBackend.cc:202\r\n#35 0x0000557bccce06e0 in PGBackend::handle_message (this=<optimized out>, op=...) at /docker/ceph/src/osd/PGBackend.cc:114\r\n#36 0x0000557bccc453cd in PrimaryLogPG::do_request (this=0x557bdac07000, op=..., handle=...) at /docker/ceph/src/osd/PrimaryLogPG.cc:1726\r\n#37 0x0000557bccac9fd9 in OSD::dequeue_op (this=0x557bd6b0e000, pg=..., op=..., handle=...) at /docker/ceph/src/osd/OSD.cc:9518\r\n#38 0x0000557bccd613f7 in PGQueueable::RunVis::operator() (this=this@entry=0x7f2d851e7f00, op=...) at /docker/ceph/src/osd/PGQueueable.cc:22\r\n#39 0x0000557bccaf157e in boost::detail::variant::invoke_visitor<PGQueueable::RunVis>::internal_visit<boost::intrusive_ptr<OpRequest> > (operand=..., this=<synthetic pointer>)\r\n    at /docker/ceph/obj-x86_64-linux-gnu/boost/include/boost/variant/variant.hpp:1046\r\n#40 boost::detail::variant::visitation_impl_invoke_impl<boost::detail::variant::invoke_visitor<PGQueueable::RunVis>, void*, boost::intrusive_ptr<OpRequest> > (storage=0x7f2d851e7f50, visitor=<synthetic pointer>)\r\n    at /docker/ceph/obj-x86_64-linux-gnu/boost/include/boost/variant/detail/visitation_impl.hpp:114\r\n#41 boost::detail::variant::visitation_impl_invoke<boost::detail::variant::invoke_visitor<PGQueueable::RunVis>, void*, boost::intrusive_ptr<OpRequest>, boost::variant<boost::intrusive_ptr<OpRequest>, PGSnapTrim, PGScrub, PGRecovery>::has_fallback_type_> (t=0x0, storage=0x7f2d851e7f50, visitor=<synthetic pointer>, internal_which=<optimized out>) at /docker/ceph/obj-x86_64-linux-gnu/boost/include/boost/variant/detail/visitation_impl.hpp:157\r\n#42 boost::detail::variant::visitation_impl<mpl_::int_<0>, boost::detail::variant::visitation_impl_step<boost::mpl::l_iter<boost::mpl::l_item<mpl_::long_<4l>, boost::intrusive_ptr<OpRequest>, boost::mpl::l_item<mpl_::long_<3l>, PGSnapTrim, boost::mpl::l_item<mpl_::long_<2l>, PGScrub, boost::mpl::l_item<mpl_::long_<1l>, PGRecovery, boost::mpl::l_end> > > > >, boost::mpl::l_iter<boost::mpl::l_end> >, boost::detail::variant::invoke_visitor<PGQueueable::RunVis>, void*, boost::variant<boost::intrusive_ptr<OpRequest>, PGSnapTrim, PGScrub, PGRecovery>::has_fallback_type_> (no_backup_flag=..., storage=0x7f2d851e7f50, visitor=<synthetic pointer>, logical_which=<optimized out>, internal_which=<optimized out>)\r\n    at /docker/ceph/obj-x86_64-linux-gnu/boost/include/boost/variant/detail/visitation_impl.hpp:238\r\n#43 boost::variant<boost::intrusive_ptr<OpRequest>, PGSnapTrim, PGScrub, PGRecovery>::internal_apply_visitor_impl<boost::detail::variant::invoke_visitor<PGQueueable::RunVis>, void*> (storage=0x7f2d851e7f50, visitor=<synthetic pointer>, \r\n    logical_which=<optimized out>, internal_which=<optimized out>) at /docker/ceph/obj-x86_64-linux-gnu/boost/include/boost/variant/variant.hpp:2389\r\n#44 boost::variant<boost::intrusive_ptr<OpRequest>, PGSnapTrim, PGScrub, PGRecovery>::internal_apply_visitor<boost::detail::variant::invoke_visitor<PGQueueable::RunVis> > (visitor=<synthetic pointer>, this=0x7f2d851e7f48)\r\n    at /docker/ceph/obj-x86_64-linux-gnu/boost/include/boost/variant/variant.hpp:2400\r\n#45 boost::variant<boost::intrusive_ptr<OpRequest>, PGSnapTrim, PGScrub, PGRecovery>::apply_visitor<PGQueueable::RunVis> (visitor=..., this=0x7f2d851e7f48) at /docker/ceph/obj-x86_64-linux-gnu/boost/include/boost/variant/variant.hpp:2423\r\n#46 boost::apply_visitor<PGQueueable::RunVis, boost::variant<boost::intrusive_ptr<OpRequest>, PGSnapTrim, PGScrub, PGRecovery> > (visitable=..., visitor=...)\r\n    at /docker/ceph/obj-x86_64-linux-gnu/boost/include/boost/variant/detail/apply_visitor_unary.hpp:70\r\n#47 PGQueueable::run (handle=..., pg=..., osd=<optimized out>, this=0x7f2d851e7f48) at /docker/ceph/src/osd/PGQueueable.h:140\r\n#48 OSD::ShardedOpWQ::_process (this=0x557bd6b0f560, thread_index=<optimized out>, hb=0x557be10742d0) at /docker/ceph/src/osd/OSD.cc:10301\r\n#49 0x0000557bcd0bfe34 in ShardedThreadPool::shardedthreadpool_worker (this=0x557bd6b0eb88, thread_index=7) at /docker/ceph/src/common/WorkQueue.cc:339\r\n#50 0x0000557bcd0c2e70 in ShardedThreadPool::WorkThreadSharded::entry (this=<optimized out>) at /docker/ceph/src/common/WorkQueue.h:689\r\n#51 0x00007f2da0d736ba in start_thread (arg=0x7f2d851ea700) at pthread_create.c:333\r\n#52 0x00007f2d9fdea82d in clone () at ../sysdeps/unix/sysv/linux/x86_64/clone.S:109\r\n\r\n\r\n</code></pre>\r\n",
+   "private_notes": false,
+   "updated_on": "2017-08-25T09:20:43Z",
+   "user": {
+    "id": 5119,
+    "name": "Aleksei Gutikov"
+   }
+  },
+  {
+   "created_on": "2017-08-25T10:28:23Z",
+   "details": [],
+   "id": 97667,
+   "notes": "Another stack trace that leads to pread same size and same offset:\r\n\r\n\r\n<pre><code class=\"text\">\r\nThread 46 (Thread 0x7f2d851ea700 (LWP 3561173)):\r\n#0  0x00007f2da0d7cd43 in pread64 () at ../sysdeps/unix/syscall-template.S:84\r\n#1  0x0000557bcd058911 in pread64 (__offset=96117329920, __nbytes=2445312, __buf=<optimized out>, __fd=<optimized out>) at /usr/include/x86_64-linux-gnu/bits/unistd.h:99\r\n#2  KernelDevice::direct_read_unaligned (this=this@entry=0x557bd66bcfc0, off=off@entry=96117331901, len=len@entry=2440717, buf=buf@entry=0x557bf8ab8000 \"\") at /docker/ceph/src/os/bluestore/KernelDevice.cc:724\r\n#3  0x0000557bcd059393 in KernelDevice::read_random (this=0x557bd66bcfc0, off=96117331901, len=2440717, buf=0x557bf8ab8000 \"\", buffered=<optimized out>) at /docker/ceph/src/os/bluestore/KernelDevice.cc:758\r\n#4  0x0000557bcd02924a in BlueFS::_read_random (this=0x557bd66b6700, h=0x557be5c36480, off=46798781, len=2440717, out=out@entry=0x557bf8ab8000 \"\") at /docker/ceph/src/os/bluestore/BlueFS.cc:906\r\n#5  0x0000557bcd053760 in BlueFS::read_random (out=0x557bf8ab8000 \"\", len=<optimized out>, offset=<optimized out>, h=<optimized out>, this=<optimized out>) at /docker/ceph/src/os/bluestore/BlueFS.h:423\r\n#6  BlueRocksRandomAccessFile::Read (this=<optimized out>, offset=<optimized out>, n=<optimized out>, result=0x7f2d851e2e40, scratch=0x557bf8ab8000 \"\") at /docker/ceph/src/os/bluestore/BlueRocksEnv.cc:94\r\n#7  0x0000557bcd4834cf in rocksdb::RandomAccessFileReader::Read(unsigned long, unsigned long, rocksdb::Slice*, char*) const ()\r\n#8  0x0000557bcd453d83 in rocksdb::ReadBlockContents(rocksdb::RandomAccessFileReader*, rocksdb::Footer const&, rocksdb::ReadOptions const&, rocksdb::BlockHandle const&, rocksdb::BlockContents*, rocksdb::ImmutableCFOptions const&, bool, rocksdb::Slice const&, rocksdb::PersistentCacheOptions const&) ()\r\n#9  0x0000557bcd444edf in rocksdb::BlockBasedTable::ReadFilter(rocksdb::BlockHandle const&, bool) const ()\r\n#10 0x0000557bcd44547f in rocksdb::BlockBasedTable::GetFilter(rocksdb::BlockHandle const&, bool, bool) const ()\r\n#11 0x0000557bcd4456cb in rocksdb::BlockBasedTable::GetFilter(bool) const ()\r\n#12 0x0000557bcd44885f in rocksdb::BlockBasedTable::Get(rocksdb::ReadOptions const&, rocksdb::Slice const&, rocksdb::GetContext*, bool) ()\r\n#13 0x0000557bcd52cf35 in rocksdb::TableCache::Get(rocksdb::ReadOptions const&, rocksdb::InternalKeyComparator const&, rocksdb::FileDescriptor const&, rocksdb::Slice const&, rocksdb::GetContext*, rocksdb::HistogramImpl*, bool, int) ()\r\n#14 0x0000557bcd4085cb in rocksdb::Version::Get(rocksdb::ReadOptions const&, rocksdb::LookupKey const&, rocksdb::PinnableSlice*, rocksdb::Status*, rocksdb::MergeContext*, rocksdb::RangeDelAggregator*, bool*, bool*, unsigned long*) ()\r\n#15 0x0000557bcd4d1fce in rocksdb::DBImpl::GetImpl(rocksdb::ReadOptions const&, rocksdb::ColumnFamilyHandle*, rocksdb::Slice const&, rocksdb::PinnableSlice*, bool*) ()\r\n#16 0x0000557bcd4d2432 in rocksdb::DBImpl::Get(rocksdb::ReadOptions const&, rocksdb::ColumnFamilyHandle*, rocksdb::Slice const&, rocksdb::PinnableSlice*) ()\r\n#17 0x0000557bccfc3561 in rocksdb::DB::Get (value=0x7f2d851e5070, key=..., column_family=0x557bd6b20f00, options=..., this=0x557bd6810000) at /docker/ceph/src/rocksdb/include/rocksdb/db.h:289\r\n#18 rocksdb::DB::Get (this=0x557bd6810000, options=..., key=..., value=value@entry=0x7f2d851e5070) at /docker/ceph/src/rocksdb/include/rocksdb/db.h:299\r\n#19 0x0000557bccfbacb4 in RocksDBStore::get (this=0x557bd68bb180, prefix=..., key=..., out=0x7f2d851e5420) at /docker/ceph/src/kv/RocksDBStore.cc:768\r\n#20 0x0000557bccefb631 in BlueStore::ExtentMap::<lambda(const string&)>::operator()(const std::__cxx11::string &) const (__closure=0x557be12f3990, final_key=...) at /docker/ceph/src/os/bluestore/BlueStore.cc:2646\r\n#21 0x0000557bccefb045 in std::function<void (std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)>::operator()(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&) const (__args#0=..., this=0x7f2d851e54a0) at /usr/include/c++/5/functional:2267\r\n#22 generate_extent_shard_key_and_apply<std::__cxx11::basic_string<char, std::char_traits<char>, mempool::pool_allocator<(mempool::pool_index_t)4, char> > >(const std::__cxx11::basic_string<char, std::char_traits<char>, mempool::pool_allocator<(mempool::pool_index_t)4, char> > &, uint32_t, std::__cxx11::string *, std::function<void(const std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >&)>) (onode_key=..., offset=<optimized out>, \r\n    key=0x7f2d851e5480, apply=...) at /docker/ceph/src/os/bluestore/BlueStore.cc:477\r\n#23 0x0000557bccf2b4d8 in BlueStore::ExtentMap::fault_range (this=this@entry=0x557beb8f3850, db=0x557bd68bb180, offset=offset@entry=1687552, length=length@entry=131072) at /docker/ceph/src/os/bluestore/BlueStore.cc:2654\r\n#24 0x0000557bccf67df9 in BlueStore::_do_read (this=this@entry=0x557bd6808000, c=c@entry=0x557bd6b41a00, o=..., offset=offset@entry=1687552, length=length@entry=131072, bl=..., op_flags=0)\r\n    at /docker/ceph/src/os/bluestore/BlueStore.cc:6386\r\n#25 0x0000557bccf6b3a7 in BlueStore::read (this=0x557bd6808000, c_=..., oid=..., offset=1687552, length=131072, bl=..., op_flags=0) at /docker/ceph/src/os/bluestore/BlueStore.cc:6299\r\n#26 0x0000557bccdbab95 in ReplicatedBackend::objects_read_sync (this=<optimized out>, hoid=..., off=1687552, len=131072, op_flags=0, bl=0x557be2af8270) at /docker/ceph/src/osd/ReplicatedBackend.cc:279\r\n#27 0x0000557bccc2a4d1 in PrimaryLogPG::do_read (this=this@entry=0x557bdac07000, ctx=0x557bf0a29000, osd_op=...) at /docker/ceph/src/osd/PrimaryLogPG.cc:4827\r\n#28 0x0000557bccc79e99 in PrimaryLogPG::do_osd_ops (this=this@entry=0x557bdac07000, ctx=ctx@entry=0x557bf0a29000, ops=...) at /docker/ceph/src/osd/PrimaryLogPG.cc:5116\r\n#29 0x0000557bccc8692f in PrimaryLogPG::prepare_transaction (this=this@entry=0x557bdac07000, ctx=ctx@entry=0x557bf0a29000) at /docker/ceph/src/osd/PrimaryLogPG.cc:7437\r\n#30 0x0000557bccc871ab in PrimaryLogPG::execute_ctx (this=this@entry=0x557bdac07000, ctx=ctx@entry=0x557bf0a29000) at /docker/ceph/src/osd/PrimaryLogPG.cc:3227\r\n#31 0x0000557bccc8bc8b in PrimaryLogPG::do_op (this=0x557bdac07000, op=...) at /docker/ceph/src/osd/PrimaryLogPG.cc:2327\r\n#32 0x0000557bccc45d03 in PrimaryLogPG::do_request (this=0x557bdac07000, op=..., handle=...) at /docker/ceph/src/osd/PrimaryLogPG.cc:1746\r\n#33 0x0000557bccac9fd9 in OSD::dequeue_op (this=0x557bd6b0e000, pg=..., op=..., handle=...) at /docker/ceph/src/osd/OSD.cc:9518\r\n#34 0x0000557bccd613f7 in PGQueueable::RunVis::operator() (this=this@entry=0x7f2d851e7f00, op=...) at /docker/ceph/src/osd/PGQueueable.cc:22\r\n#35 0x0000557bccaf157e in boost::detail::variant::invoke_visitor<PGQueueable::RunVis>::internal_visit<boost::intrusive_ptr<OpRequest> > (operand=..., this=<synthetic pointer>)\r\n    at /docker/ceph/obj-x86_64-linux-gnu/boost/include/boost/variant/variant.hpp:1046\r\n#36 boost::detail::variant::visitation_impl_invoke_impl<boost::detail::variant::invoke_visitor<PGQueueable::RunVis>, void*, boost::intrusive_ptr<OpRequest> > (storage=0x7f2d851e7f50, visitor=<synthetic pointer>)\r\n    at /docker/ceph/obj-x86_64-linux-gnu/boost/include/boost/variant/detail/visitation_impl.hpp:114\r\n---Type <return> to continue, or q <return> to quit---\r\n#37 boost::detail::variant::visitation_impl_invoke<boost::detail::variant::invoke_visitor<PGQueueable::RunVis>, void*, boost::intrusive_ptr<OpRequest>, boost::variant<boost::intrusive_ptr<OpRequest>, PGSnapTrim, PGScrub, PGRecovery>::has_fallback_type_> (t=0x0, storage=0x7f2d851e7f50, visitor=<synthetic pointer>, internal_which=<optimized out>) at /docker/ceph/obj-x86_64-linux-gnu/boost/include/boost/variant/detail/visitation_impl.hpp:157\r\n#38 boost::detail::variant::visitation_impl<mpl_::int_<0>, boost::detail::variant::visitation_impl_step<boost::mpl::l_iter<boost::mpl::l_item<mpl_::long_<4l>, boost::intrusive_ptr<OpRequest>, boost::mpl::l_item<mpl_::long_<3l>, PGSnapTrim, boost::mpl::l_item<mpl_::long_<2l>, PGScrub, boost::mpl::l_item<mpl_::long_<1l>, PGRecovery, boost::mpl::l_end> > > > >, boost::mpl::l_iter<boost::mpl::l_end> >, boost::detail::variant::invoke_visitor<PGQueueable::RunVis>, void*, boost::variant<boost::intrusive_ptr<OpRequest>, PGSnapTrim, PGScrub, PGRecovery>::has_fallback_type_> (no_backup_flag=..., storage=0x7f2d851e7f50, visitor=<synthetic pointer>, logical_which=<optimized out>, internal_which=<optimized out>)\r\n    at /docker/ceph/obj-x86_64-linux-gnu/boost/include/boost/variant/detail/visitation_impl.hpp:238\r\n#39 boost::variant<boost::intrusive_ptr<OpRequest>, PGSnapTrim, PGScrub, PGRecovery>::internal_apply_visitor_impl<boost::detail::variant::invoke_visitor<PGQueueable::RunVis>, void*> (storage=0x7f2d851e7f50, visitor=<synthetic pointer>, \r\n    logical_which=<optimized out>, internal_which=<optimized out>) at /docker/ceph/obj-x86_64-linux-gnu/boost/include/boost/variant/variant.hpp:2389\r\n#40 boost::variant<boost::intrusive_ptr<OpRequest>, PGSnapTrim, PGScrub, PGRecovery>::internal_apply_visitor<boost::detail::variant::invoke_visitor<PGQueueable::RunVis> > (visitor=<synthetic pointer>, this=0x7f2d851e7f48)\r\n    at /docker/ceph/obj-x86_64-linux-gnu/boost/include/boost/variant/variant.hpp:2400\r\n#41 boost::variant<boost::intrusive_ptr<OpRequest>, PGSnapTrim, PGScrub, PGRecovery>::apply_visitor<PGQueueable::RunVis> (visitor=..., this=0x7f2d851e7f48) at /docker/ceph/obj-x86_64-linux-gnu/boost/include/boost/variant/variant.hpp:2423\r\n#42 boost::apply_visitor<PGQueueable::RunVis, boost::variant<boost::intrusive_ptr<OpRequest>, PGSnapTrim, PGScrub, PGRecovery> > (visitable=..., visitor=...)\r\n    at /docker/ceph/obj-x86_64-linux-gnu/boost/include/boost/variant/detail/apply_visitor_unary.hpp:70\r\n#43 PGQueueable::run (handle=..., pg=..., osd=<optimized out>, this=0x7f2d851e7f48) at /docker/ceph/src/osd/PGQueueable.h:140\r\n#44 OSD::ShardedOpWQ::_process (this=0x557bd6b0f560, thread_index=<optimized out>, hb=0x557be10742d0) at /docker/ceph/src/osd/OSD.cc:10301\r\n#45 0x0000557bcd0bfe34 in ShardedThreadPool::shardedthreadpool_worker (this=0x557bd6b0eb88, thread_index=7) at /docker/ceph/src/common/WorkQueue.cc:339\r\n#46 0x0000557bcd0c2e70 in ShardedThreadPool::WorkThreadSharded::entry (this=<optimized out>) at /docker/ceph/src/common/WorkQueue.h:689\r\n#47 0x00007f2da0d736ba in start_thread (arg=0x7f2d851ea700) at pthread_create.c:333\r\n#48 0x00007f2d9fdea82d in clone () at ../sysdeps/unix/sysv/linux/x86_64/clone.S:109\r\n\r\n</code></pre>\r\n\r\n\r\nBoth operations similar from level of BlueStore::ExtentMap::fault_range\r\nIs it possible that range size=2440717 containing bluestore metadata laying in offset=96117331901\r\nand for some reason this range was not cached or was displaced and it cause read of this range on every osd op?\r\n",
+   "private_notes": false,
+   "updated_on": "2017-08-25T10:28:23Z",
+   "user": {
+    "id": 5119,
+    "name": "Aleksei Gutikov"
+   }
+  },
+  {
+   "created_on": "2017-08-29T15:08:33Z",
+   "details": [],
+   "id": 97911,
+   "notes": "Seems that is side effect of too small value for bluestore_cache_size.\r\nWe set it to 50M to reduce osd memory consumption and reduce frequency of OOM kills of osds.\r\nPossibly that leads to this behaviour if bluefs metadata not suits into bluestore cache.\r\nThere were no such effects at least till 12.1.1\r\n",
+   "private_notes": false,
+   "updated_on": "2017-08-29T15:08:33Z",
+   "user": {
+    "id": 5119,
+    "name": "Aleksei Gutikov"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": "2017-08-24",
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "OSD sporadically starts reading at 100% of ssd bandwidth",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2017-08-29T15:08:33Z"
+}

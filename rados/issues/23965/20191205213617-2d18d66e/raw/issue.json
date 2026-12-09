@@ -1,0 +1,249 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 2735,
+  "name": "Casey Bodley"
+ },
+ "closed_on": null,
+ "created_on": "2018-05-02T14:50:00Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "teuthology run with debug-ms 1 at http://pulpito.ceph.com/joshd-2018-05-01_18:40:57-rgw-master-distro-basic-smithi/",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 23965,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2018-05-17T17:39:55Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "12",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "assigned_to_id",
+     "new_value": "2735",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 113456,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2018-05-17T17:39:55Z",
+   "user": {
+    "id": 2735,
+    "name": "Casey Bodley"
+   }
+  },
+  {
+   "created_on": "2018-05-21T17:59:01Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "13",
+     "old_value": "12",
+     "property": "attr"
+    }
+   ],
+   "id": 113700,
+   "notes": "https://github.com/ceph/ceph/pull/22126 removes ec-cache pools from the rgw suite",
+   "private_notes": false,
+   "updated_on": "2018-05-21T17:59:01Z",
+   "user": {
+    "id": 2735,
+    "name": "Casey Bodley"
+   }
+  },
+  {
+   "created_on": "2018-05-22T15:19:28Z",
+   "details": [],
+   "id": 113762,
+   "notes": "Casey, could you or someone else familiar with rgw look through the logs for this and identify the relevant OSD requests on the client side? In particular, which writes would have the expected data at the end, and which ones contained the data that was actually read?",
+   "private_notes": false,
+   "updated_on": "2018-05-22T15:19:28Z",
+   "user": {
+    "id": 58,
+    "name": "Josh Durgin"
+   }
+  },
+  {
+   "created_on": "2018-05-22T20:32:22Z",
+   "details": [],
+   "id": 113784,
+   "notes": "Josh Durgin wrote:\r\n> Casey, could you or someone else familiar with rgw look through the logs for this and identify the relevant OSD requests on the client side? In particular, which writes would have the expected data at the end, and which ones contained the data that was actually read?\r\n\r\nHi Josh,\r\n\r\nI dug through the radosgw log and learned a bit more about the failure. To start, here's the s3test itself:\r\n\r\n<pre><code class=\"python\">\r\ndef test_multipart_upload_resend_part():\r\n    bucket = get_new_bucket()\r\n    key=\"mymultipart\"\r\n    objlen = 30 * 1024 * 1024\r\n\r\n    _check_upload_multipart_resend(bucket, key, objlen, [0])\r\n    _check_upload_multipart_resend(bucket, key, objlen, [1])\r\n    _check_upload_multipart_resend(bucket, key, objlen, [2])\r\n    _check_upload_multipart_resend(bucket, key, objlen, [1,2])\r\n    _check_upload_multipart_resend(bucket, key, objlen, [0,1,2,3,4,5])\r\n</code></pre>\r\n\r\nEach of these calls performs a separate multipart upload to the same bucket/key. The last call is the one that fails here, but it's not due to corruption of the object data itself. Instead, when it reads the final multipart object back, I see that radosgw is reading from rados objects that were written during the _previous_ multipart upload, rather than that final upload.\r\n\r\nThis list of rados objects is stored in the head object's manifest xattr (user.rgw.manifest), which is overwritten during the multipart complete operation. So I think it's this xattr overwrite that's the source of the issue.\r\n\r\nThe setxattr for the previous upload (with [1,2]) happens in these osd ops (the first exclusive create fails with EEXIST, so we resend with cmpxattr user.rgw.idtag):\r\n\r\n<pre>\r\n2018-05-01 19:07:19.551 7f280280e700  1 -- 172.21.15.102:0/2878596714 --> 172.21.15.102:6813/12555 -- osd_op(unknown.0.0:19994 4.10 4:0810eaca:::8a6be99d-bd98-4b04-813c-0cd2179c3c6f.4334.276_mymultipart:head [create,setxattr user.rgw.idtag (47),setxattr user.rgw.tail_tag (47),setxattr user.rgw.manifest (560),setxattr user.rgw.acl (185),setxattr user.rgw.content_type (9),setxattr user.rgw.etag (34),setxattr user.rgw.pg_ver (8),setxattr user.rgw.source_zone (4),setxattr user.rgw.x-amz-meta-foo (4)] snapc 0=[] ondisk+write+known_if_redirected e40) v8 -- 0x55559f9d69c0 con 0\r\n2018-05-01 19:07:19.555 7f2824c6b700  1 -- 172.21.15.102:0/2878596714 <== osd.3 172.21.15.102:6813/12555 3039 ==== osd_op_reply(19994 8a6be99d-bd98-4b04-813c-0cd2179c3c6f.4334.276_mymultipart [create,setxattr (47),setxattr (47),setxattr (560),setxattr (185),setxattr (9),setxattr (34),setxattr (8),setxattr (4),setxattr (4)] v40'20 uv19 ondisk = -17 ((17) File exists)) v8 ==== 579+0+0 (1654451763 0 0) 0x55559f9d69c0 con 0x55559f599100\r\n\r\n2018-05-01 19:07:19.555 7f280280e700  1 -- 172.21.15.102:0/2878596714 --> 172.21.15.102:6813/12555 -- osd_op(unknown.0.0:19996 4.10 4:0810eaca:::8a6be99d-bd98-4b04-813c-0cd2179c3c6f.4334.276_mymultipart:head [cmpxattr user.rgw.idtag (47) op 1 mode 1,create,call rgw.obj_remove,setxattr user.rgw.idtag (47),setxattr user.rgw.tail_tag (47),setxattr user.rgw.manifest (560),setxattr user.rgw.acl (185),setxattr user.rgw.content_type (9),setxattr user.rgw.etag (34),setxattr user.rgw.pg_ver (8),setxattr user.rgw.source_zone (4),setxattr user.rgw.x-amz-meta-foo (4)] snapc 0=[] ondisk+write+known_if_redirected e40) v8 -- 0x55559f9d83c0 con 0\r\n2018-05-01 19:07:19.559 7f2824c6b700  1 -- 172.21.15.102:0/2878596714 <== osd.3 172.21.15.102:6813/12555 3041 ==== osd_op_reply(19996 8a6be99d-bd98-4b04-813c-0cd2179c3c6f.4334.276_mymultipart [cmpxattr (47) op 1 mode 1,create,call,setxattr (47),setxattr (47),setxattr (560),setxattr (185),setxattr (9),setxattr (34),setxattr (8),setxattr (4),setxattr (4)] v40'21 uv21 ondisk = 0) v8 ==== 663+0+0 (3977230168 0 0) 0x55559f9d83c0 con 0x55559f599100\r\n</pre>\r\n\r\n\r\nThe final setxattr happens here, its reply is delayed 5+ seconds, and the exclusive create appears to succeed this time:\r\n\r\n<pre>\r\n2018-05-01 19:07:54.630 7f280280e700  1 -- 172.21.15.102:0/2878596714 --> 172.21.15.102:6813/12555 -- osd_op(unknown.0.0:20960 4.10 4:0810eaca:::8a6be99d-bd98-4b04-813c-0cd2179c3c6f.4334.276_mymultipart:head [create,setxattr user.rgw.idtag (47),setxattr user.rgw.tail_tag (47),setxattr user.rgw.manifest (779),setxattr user.rgw.acl (185),setxattr user.rgw.content_type (9),setxattr user.rgw.etag (34),setxattr user.rgw.pg_ver (8),setxattr user.rgw.source_zone (4),setxattr user.rgw.x-amz-meta-foo (4)] snapc 0=[] ondisk+write+known_if_redirected e40) v8 -- 0x55559fcf09c0 con 0\r\n\r\n2018-05-01 19:08:00.290 7f2824c6b700  1 -- 172.21.15.102:0/2878596714 <== osd.3 172.21.15.102:6813/12555 3251 ==== osd_op_reply(20960 8a6be99d-bd98-4b04-813c-0cd2179c3c6f.4334.276_mymultipart [create,setxattr (47),setxattr (47),setxattr (779),setxattr (185),setxattr (9),setxattr (34),setxattr (8),setxattr (4),setxattr (4)] v40'27 uv0 ondisk = 0) v8 ==== 579+0+0 (785525316 0 0) 0x55559fcf0340 con 0x55559f599100\r\n</pre>",
+   "private_notes": false,
+   "updated_on": "2018-05-22T20:32:22Z",
+   "user": {
+    "id": 2735,
+    "name": "Casey Bodley"
+   }
+  },
+  {
+   "created_on": "2018-05-25T14:10:33Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "10",
+     "property": "attr"
+    },
+    {
+     "name": "status_id",
+     "new_value": "12",
+     "old_value": "13",
+     "property": "attr"
+    },
+    {
+     "name": "assigned_to_id",
+     "new_value": null,
+     "old_value": "2735",
+     "property": "attr"
+    },
+    {
+     "name": "priority_id",
+     "new_value": "4",
+     "old_value": "6",
+     "property": "attr"
+    }
+   ],
+   "id": 114108,
+   "notes": "https://github.com/ceph/ceph/pull/22126 merged to remove failures from rgw suite. moving to rados project",
+   "private_notes": false,
+   "updated_on": "2018-05-25T14:10:33Z",
+   "user": {
+    "id": 2735,
+    "name": "Casey Bodley"
+   }
+  },
+  {
+   "created_on": "2018-07-18T14:22:44Z",
+   "details": [],
+   "id": 117214,
+   "notes": "https://github.com/ceph/ceph/pull/23096 merged",
+   "private_notes": false,
+   "updated_on": "2018-07-18T14:22:44Z",
+   "user": {
+    "id": 1332,
+    "name": "Yuri Weinstein"
+   }
+  },
+  {
+   "created_on": "2019-12-05T21:36:17Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "1",
+     "old_value": "12",
+     "property": "attr"
+    }
+   ],
+   "id": 153371,
+   "notes": null,
+   "private_notes": false,
+   "updated_on": "2019-12-05T21:36:17Z",
+   "user": {
+    "id": 3452,
+    "name": "Patrick Donnelly"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "FAIL: s3tests.functional.test_s3.test_multipart_upload_resend_part with ec cache pools",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2019-12-05T21:36:17Z"
+}

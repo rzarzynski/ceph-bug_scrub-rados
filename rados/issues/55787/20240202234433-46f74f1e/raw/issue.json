@@ -1,0 +1,153 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 13065,
+  "name": "Laura Flores"
+ },
+ "closed_on": null,
+ "created_on": "2022-05-27T22:29:34Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "Found in an Octopus teuthology run:\r\n\r\n/a/yuriw-2022-05-14_14:30:10-rados-wip-yuri5-testing-2022-05-13-1402-octopus-distro-default-smithi/6833574\r\n<pre><code class=\"text\">\r\n2022-05-14T17:14:42.407 DEBUG:teuthology.orchestra.run.smithi092:> sudo adjust-ulimits ceph-coverage /home/ubuntu/cephtest/archive/coverage timeout 120 ceph --cluster ceph quorum_status\r\n2022-05-14T17:14:42.489 INFO:tasks.workunit.client.0.smithi107.stderr:create-or-move updated item name 'osd.7' weight 1 at location {root=default} to crush map\r\n2022-05-14T17:14:42.502 INFO:tasks.workunit.client.0.smithi107.stderr:+ ceph osd crush move osd.7 host=foo\r\n\r\n...\r\n\r\n2022-05-14T17:14:53.178 DEBUG:teuthology.orchestra.run.smithi092:> sudo adjust-ulimits ceph-coverage /home/ubuntu/cephtest/archive/coverage timeout 120 ceph --cluster ceph quorum_status\r\n2022-05-14T17:14:56.895 INFO:tasks.workunit.client.0.smithi107.stderr:Error ENOENT: item osd.7 does not exist\r\n2022-05-14T17:14:56.899 DEBUG:teuthology.orchestra.run:got remote process result: 2\r\n2022-05-14T17:14:56.900 INFO:tasks.workunit:Stopping ['mon/pool_ops.sh', 'mon/crush_ops.sh', 'mon/osd.sh', 'mon/caps.sh'] on client.0...\r\n2022-05-14T17:14:56.901 DEBUG:teuthology.orchestra.run.smithi107:> sudo rm -rf -- /home/ubuntu/cephtest/workunits.list.client.0 /home/ubuntu/cephtest/clone.client.0\r\n2022-05-14T17:14:57.080 INFO:teuthology.orchestra.run.smithi092.stdout:{\"election_epoch\":54,\"quorum\":[0,2],\"quorum_names\":[\"a\",\"c\"],\"quorum_leader_name\":\"a\",\"quorum_age\":0,\"features\":{\"quorum_con\":\"4540138292840890367\",\"quorum_mon\":[\"kraken\",\"luminous\",\"mimic\",\"osdmap-prune\",\"nautilus\",\"octopus\"]},\"monmap\":{\"epoch\":1,\"fsid\":\"7908fff5-0095-4685-8dbd-9449c7947244\",\"modified\":\"2022-05-14T17:10:03.732739Z\",\"created\":\"2022-05-14T17:10:03.732739Z\",\"min_mon_release\":15,\"min_mon_release_name\":\"octopus\",\"features\":{\"persistent\":[\"kraken\",\"luminous\",\"mimic\",\"osdmap-prune\",\"nautilus\",\"octopus\"],\"optional\":[]},\"mons\":[{\"rank\":0,\"name\":\"a\",\"public_addrs\":{\"addrvec\":[{\"type\":\"v2\",\"addr\":\"172.21.15.92:3300\",\"nonce\":0},{\"type\":\"v1\",\"addr\":\"172.21.15.92:6789\",\"nonce\":0}]},\"addr\":\"172.21.15.92:6789/0\",\"public_addr\":\"172.21.15.92:6789/0\",\"priority\":0,\"weight\":0},{\"rank\":1,\"name\":\"b\",\"public_addrs\":{\"addrvec\":[{\"type\":\"v2\",\"addr\":\"172.21.15.107:3300\",\"nonce\":0},{\"type\":\"v1\",\"addr\":\"172.21.15.107:6789\",\"nonce\":0}]},\"addr\":\"172.21.15.107:6789/0\",\"public_addr\":\"172.21.15.107:6789/0\",\"priority\":0,\"weight\":0},{\"rank\":2,\"name\":\"c\",\"public_addrs\":{\"addrvec\":[{\"type\":\"v2\",\"addr\":\"172.21.15.92:3301\",\"nonce\":0},{\"type\":\"v1\",\"addr\":\"172.21.15.92:6790\",\"nonce\":0}]},\"addr\":\"172.21.15.92:6790/0\",\"public_addr\":\"172.21.15.92:6790/0\",\"priority\":0,\"weight\":0}]}}\r\n2022-05-14T17:14:57.092 INFO:tasks.mon_thrash.ceph_manager:quorum_status is {\"election_epoch\":54,\"quorum\":[0,2],\"quorum_names\":[\"a\",\"c\"],\"quorum_leader_name\":\"a\",\"quorum_age\":0,\"features\":{\"quorum_con\":\"4540138292840890367\",\"quorum_mon\":[\"kraken\",\"luminous\",\"mimic\",\"osdmap-prune\",\"nautilus\",\"octopus\"]},\"monmap\":{\"epoch\":1,\"fsid\":\"7908fff5-0095-4685-8dbd-9449c7947244\",\"modified\":\"2022-05-14T17:10:03.732739Z\",\"created\":\"2022-05-14T17:10:03.732739Z\",\"min_mon_release\":15,\"min_mon_release_name\":\"octopus\",\"features\":{\"persistent\":[\"kraken\",\"luminous\",\"mimic\",\"osdmap-prune\",\"nautilus\",\"octopus\"],\"optional\":[]},\"mons\":[{\"rank\":0,\"name\":\"a\",\"public_addrs\":{\"addrvec\":[{\"type\":\"v2\",\"addr\":\"172.21.15.92:3300\",\"nonce\":0},{\"type\":\"v1\",\"addr\":\"172.21.15.92:6789\",\"nonce\":0}]},\"addr\":\"172.21.15.92:6789/0\",\"public_addr\":\"172.21.15.92:6789/0\",\"priority\":0,\"weight\":0},{\"rank\":1,\"name\":\"b\",\"public_addrs\":{\"addrvec\":[{\"type\":\"v2\",\"addr\":\"172.21.15.107:3300\",\"nonce\":0},{\"type\":\"v1\",\"addr\":\"172.21.15.107:6789\",\"nonce\":0}]},\"addr\":\"172.21.15.107:6789/0\",\"public_addr\":\"172.21.15.107:6789/0\",\"priority\":0,\"weight\":0},{\"rank\":2,\"name\":\"c\",\"public_addrs\":{\"addrvec\":[{\"type\":\"v2\",\"addr\":\"172.21.15.92:3301\",\"nonce\":0},{\"type\":\"v1\",\"addr\":\"172.21.15.92:6790\",\"nonce\":0}]},\"addr\":\"172.21.15.92:6790/0\",\"public_addr\":\"172.21.15.92:6790/0\",\"priority\":0,\"weight\":0}]}}\r\n</code></pre>",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 55787,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2022-07-01T16:17:50Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "56439",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 219439,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2022-07-01T16:17:50Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2024-02-02T23:44:33Z",
+   "details": [],
+   "id": 254031,
+   "notes": "/a/yuriw-2024-02-02_16:03:27-rados-wip-yuri2-testing-2024-02-01-0939-pacific-distro-default-smithi/7543531",
+   "private_notes": false,
+   "updated_on": "2024-02-02T23:44:33Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "relations": [
+  {
+   "delay": null,
+   "id": 14832,
+   "issue_id": 56439,
+   "issue_to_id": 55787,
+   "relation_type": "relates"
+  }
+ ],
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "mon/crush_ops.sh: Error ENOENT: item osd.7 does not exist",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2024-02-02T23:44:33Z"
+}

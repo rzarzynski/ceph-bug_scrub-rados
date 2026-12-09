@@ -1,0 +1,3 @@
+The randomness of the ceph_str_hash_rjenkins hash function causes the object to be inhomogeneous to the PG.The result is that each OSD utilization ratio is uneven.The highest utilization ratio of OSD is 10% higher than the lowest utilization ratio of OSD that causes the utilization rate of the whole cluster capacity is not high.
+
+In addition, I use the pg-upmap command to make the same number of PG on each OSD.However, when a cluster has a OSD utilization ratio of 95%,the highest utilization ratio of OSD is still about 10% higher than the lowest utilization ratio of OSD.It can be explained that the inhomogeneity of the OSD utilization is not the crush algorithm but the inhomogeneity of the obejct to PG.

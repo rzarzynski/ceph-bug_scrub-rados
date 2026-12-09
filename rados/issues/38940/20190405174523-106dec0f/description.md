@@ -1,0 +1,2 @@
+- Sometimes an entire host can have planned downtime for maintenance. 
+- Disk failures outside of the affected area should still be detected and dealt with.

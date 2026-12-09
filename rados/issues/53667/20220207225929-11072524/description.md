@@ -1,0 +1,52 @@
+after setting osd stop, osd cannot be pulled up again
+[root@controller-2 ~]# ceph osd status 
+ID  HOST           USED  AVAIL  WR OPS  WR DATA  RD OPS  RD DATA  STATE                   
+ 0  controller-1  4014G  1267G      0        0       0        0   backfillfull,exists,up  
+ 1  controller-1  4036G  1246G      0        0       1        0   backfillfull,exists,up  
+ 2  controller-1  4007G  1274G      0        0       0        0   backfillfull,exists,up  
+ 3  controller-1  4019G  1262G      0        0       0        0   backfillfull,exists,up  
+ 4  controller-1  4032G  1250G      0        0       0        0   backfillfull,exists,up  
+ 5  controller-1  4020G  1261G      0        0       0        0   backfillfull,exists,up  
+ 6  controller-1  4023G  1258G      0        0       0        0   backfillfull,exists,up  
+ 7  controller-1  4021G  1260G      0        0       0        0   backfillfull,exists,up  
+ 8  controller-1  4015G  1267G      0        0       0        0   backfillfull,exists,up  
+ 9  controller-1  4018G  1264G      0        0       0        0   backfillfull,exists,up  
+10  controller-1  4017G  1264G      0        0       0        0   backfillfull,exists,up  
+11  controller-1  4009G  1272G      0        0       0        0   backfillfull,exists,up  
+12  controller-2  3430G  1852G      0        0       0        0   autoout,exists,stop     
+13  controller-2  3436G  1846G      0        0       0        0   autoout,exists,stop     
+14  controller-2  3436G  1846G      0        0       0        0   autoout,exists,stop     
+15  controller-2  3444G  1838G      0        0       0        0   autoout,exists,stop     
+16  controller-2  3434G  1848G      0        0       0        0   autoout,exists,stop     
+17  controller-2  3419G  1863G      0        0       0        0   autoout,exists,stop     
+18  controller-2  3442G  1840G      0        0       0        0   autoout,exists,stop     
+19  controller-2  3454G  1828G      0        0       0        0   autoout,exists,stop     
+20  controller-2  3442G  1840G      0        0       0        0   autoout,exists,stop     
+21  controller-2  3423G  1859G      0        0       0        0   autoout,exists,stop     
+22  controller-2  3438G  1843G      0        0       0        0   autoout,exists,stop     
+23  controller-2  3426G  1855G      0        0       0        0   autoout,exists,stop     
+24  controller-3  4034G  1248G      0        0       0        0   backfillfull,exists,up  
+25  controller-3  4746G   536G      0        0       0        0   backfillfull,exists,up  
+26  controller-3  4549G   732G      0        0       0        0   exists,nearfull,up      
+27  controller-3  4006G  1275G      0        0       0        0   backfillfull,exists,up  
+28  controller-3  4009G  1273G      0        0       0        0   backfillfull,exists,up  
+29  controller-3  4003G  1278G      0        0       2        0   backfillfull,exists,up  
+30  controller-3  4006G  1275G      0        0       0        0   backfillfull,exists,up  
+31  controller-3  4019G  1263G      0        0       0        0   backfillfull,exists,up  
+32  controller-3  4035G  1246G      0        0       0        0   backfillfull,exists,up  
+33  controller-3  4032G  1250G      0        0       9     2381   backfillfull,exists,up  
+34  controller-3  4014G  1267G      0        0       0        0   backfillfull,exists,up  
+35  controller-3  4020G  1262G      0        0       0        0   backfillfull,exists,up  
+36  controller-4  4029G  1252G      0        0       0        0   backfillfull,exists,up  
+37  controller-4  4024G  1257G      0        0       0        0   backfillfull,exists,up  
+38  controller-4  4018G  1263G      0        0       1        0   backfillfull,exists,up  
+39  controller-4  4019G  1263G      0        0       0        0   backfillfull,exists,up  
+40  controller-4  4014G  1268G      0        0       0        0   backfillfull,exists,up  
+41  controller-4  4009G  1273G      0        0       0        0   backfillfull,exists,up  
+42  controller-4  4016G  1266G      0        0       1        0   backfillfull,exists,up  
+43  controller-4  4004G  1278G      0        0       0        0   backfillfull,exists,up  
+44  controller-4  4013G  1268G      0        0       0        0   backfillfull,exists,up  
+45  controller-4  4026G  1255G      0        0       0        0   backfillfull,exists,up  
+46  controller-4  4016G  1266G      0        0       0        0   backfillfull,exists,up  
+47  controller-4  4024G  1258G      0        0       0        0   backfillfull,exists,up  
+[root@controller-2 ~]#

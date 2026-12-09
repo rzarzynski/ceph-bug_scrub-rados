@@ -1,0 +1,1 @@
+Currently we warn the user when attempting to create a filestore pool that appears to be intended to store a large number of objects. Update this message to refer to pgcalc when pgcalc is updated to provide advice.

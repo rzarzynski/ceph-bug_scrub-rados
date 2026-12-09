@@ -1,0 +1,33 @@
+signature: function: PGLog::IndexedLog::add
+signature: function: PG::add_log_entry
+signature: function: PG::append_log
+signature: function: ObjectStore::Transaction
+signature: function: PrimaryLogPG::log_operation
+signature: function: ReplicatedBackend::sub_op_modify
+signature: function: ReplicatedBackend::handle_message
+signature: function: PrimaryLogPG::do_request
+signature: function: ThreadPool::TPHandle
+signature: function: OSD::dequeue_op
+signature: function: PGQueueable::RunVis::operator
+signature: function: OSD::ShardedOpWQ::_process
+signature: function: ShardedThreadPool::shardedthreadpool_worker
+signature: function: ShardedThreadPool::WorkThreadSharded::entry
+query: PGLog::IndexedLog::add
+found: 82581: Bug #82581 (Fix Under Review): optimized EC: pwlc rolled back in peering is re-adopted from a peer's stale copy; replicas assert PGLog.h:673 on the first write after activation
+excerpt: 82581: After a whole-cluster restart of an optimized EC pool, replicas abort on the first write of the new interval at <pre>PGLog.h:673 ceph_assert(head.version == 0 || e.version.version > head.version)</pre> through @PGLog::IndexedLog::add <- PeeringState::add_log_entry <- PeeringState::append_log <- ECBa
+found: 82471: Bug #82471 (Backporting): osd: EC CALL op that yields reuses a PG log version taken meanwhile (PGLog.h:675, at_version >= projected_last_update)
+excerpt: 82471: <pre> On a pool with allow_ec_optimizations, PrimaryLogPG::do_op() runs an op that contains a CALL in a coroutine. execute_ctx() takes the op's PG log version (projected_last_update + 1) before it runs the ops. A cls read in the CALL (cls_cxx_read) is an EC sync read, and ECBackend::objects_read_syn
+found: 81754: Bug #81754 (Backporting): Fast EC: writes queued behind a cache invalidation read the old object, and growth holes are lost early
+excerpt: 81754: <pre> On pools with allow_ec_optimizations, the EC extent cache (ECExtentCache) can give a read-modify-write the wrong data, or crash the primary with FAILED ceph_assert(reads_sent) in ECCommon::ReadPipeline::do_read_op. There are two defects. 1. Reads replayed after a cache invalidation overtake th
+found: 81283: Bug #81283 (Backporting): osd: optimized EC nonprimary shard keeps a rolled-back write via stale pwlc and asserts in IndexedLog::add
+excerpt: 81283: With EC optimizations, a sub-stripe write only goes to the shards it touches. For each shard it skips, the PG records a "partial writes last complete" (pwlc) range, and nonprimary shards apply that range to move their last_update and log head forward. A pwlc range must never cover a write that peeri
+found: 67945: Bug #67945 (Resolved): `pg_log_t::can_rollback_to` exceeds `pg_log_t::head` when doing snap trims
+excerpt: 67945: PrimaryOSD: <pre> DEBUG 2024-09-06 12:13:18,616 [shard 0:main] osd - snaptrim_event(id=712424, detail=SnapTrimEvent(pgid=3.33f snapid=7 needs_pause=1)): trimming 3:fcd30d9d:::rbd_data.26b91a8bc5a9.000000000000042f:7 INFO 2024-09-06 12:13:18,616 [shard 0:main] osd - PerShardState::start_operation_may
+found: 59773: Bug #59773 (New): crash: void PGLog::IndexedLog::add(const pg_log_entry_t&, bool): assert(head.version == 0 || e.version.version > head.version)
+excerpt: 59773: http://telemetry.front.sepia.ceph.com:4000/d/jByk5HaMz/crash-spec-x-ray?orgId=1&var-sig_v2=0a56bf26ebe764a45622918001e7a8fda32afec7780825f3f3ac20f847fe7a8a Assert condition: head.version == 0 || e.version.version > head.version Assert function: void PGLog::IndexedLog::add(const pg_log_entry_t&, bool
+found: 59758: Bug #59758 (New): crash: std::__detail::_Map_base<osd_reqid_t, std::pair<osd_reqid_t const, pg_log_entry_t*>, std::allocator<std::pair<osd_reqid_t const, pg_log_entry_t*> >, std::__detail::_Select1st, std::equal_to<osd_reqid_t>, std::hash<osd_reqid_t>, std::__detail::_Mod_
+excerpt: 59758: http://telemetry.front.sepia.ceph.com:4000/d/jByk5HaMz/crash-spec-x-ray?orgId=1&var-sig_v2=11e8377a6abfc599933a282ba1b700a42f7d1c6eba5e0d3c810687b7e817fc26 Sanitized backtrace: <pre> std::__detail::_Map_base<osd_reqid_t, std::pair<osd_reqid_t const, pg_log_entry_t*>, std::allocator<std::pair<osd_req
+found: 56188: Bug #56188 (New): crash: void PGLog::IndexedLog::add(const pg_log_entry_t&, bool): assert(head.version == 0 || e.version.version > head.version)
+excerpt: 56188: http://telemetry.front.sepia.ceph.com:4000/d/jByk5HaMz/crash-spec-x-ray?orgId=1&var-sig_v2=1ced48493cc0b5d62eb75f1e0809ae9344da5011c95cc936f42deb485a59e489 Assert condition: head.version == 0 || e.version.version > head.version Assert function: void PGLog::IndexedLog::add(const pg_log_entry_t&, bool
+found: 46658: Bug #46658 (Rejected): Ceph-OSD nautilus/octopus memory leak ?
+excerpt: 46658: Hi everyone, I'm operating a Ceph cluster (Octopus 15.2.4 7447c15c6ff58d7fce91843b705a268a1917325c) upgraded from Nautilus, Mimic and Luminous year after year and since I upgraded it to Nautilus and now Octopus I'm facing something that appear to be a memory leak. My issue : hour after hour memory u

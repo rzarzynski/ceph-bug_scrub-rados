@@ -1,0 +1,238 @@
+{
+ "assigned_to": {
+  "id": 4613,
+  "name": "Adam Kupczyk"
+ },
+ "attachments": [
+  {
+   "author": {
+    "id": 4613,
+    "name": "Adam Kupczyk"
+   },
+   "content_type": "application/x-shellscript",
+   "content_url": "https://tracker.ceph.com/attachments/download/6420/snap-pg-move-history.sh",
+   "created_on": "2023-03-17T13:50:28Z",
+   "description": "",
+   "filename": "snap-pg-move-history.sh",
+   "filesize": 743,
+   "id": 6420
+  },
+  {
+   "author": {
+    "id": 4613,
+    "name": "Adam Kupczyk"
+   },
+   "content_type": "text/plain",
+   "content_url": "https://tracker.ceph.com/attachments/download/6421/transaction-plika.txt",
+   "created_on": "2023-03-17T14:54:47Z",
+   "description": "",
+   "filename": "transaction-plika.txt",
+   "filesize": 2939,
+   "id": 6421
+  }
+ ],
+ "author": {
+  "id": 4613,
+  "name": "Adam Kupczyk"
+ },
+ "closed_on": null,
+ "created_on": "2023-03-17T13:51:03Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "Lets imagine we have a pool TEST.\r\nIn the PG we have object OBJ of size 1M.\r\n\r\nWe create snap SNAP-1 and write some 4K to OBJ.\r\nAs result we get OBJ.1 that takes 1M and OBJ.head that reuses all but 4K.\r\nThe total data usage is 1M + 4K.\r\n\r\nNow we move PG to other OSD.\r\nIn some cases OBJ.head + OBJ.1 will take 2M.\r\n\r\n\r\nThe example of this happening is in attachment snap-pg-move-history.sh.\r\nWhen data is on original PG on OSD.0:\r\n\r\nID  CLASS  WEIGHT   REWEIGHT  SIZE     RAW USE  DATA     OMAP  META    AVAIL    %USE  VAR   PGS  STATUS\r\n 0    ssd  0.09859   1.00000  101 GiB  1.1 GiB  101 MiB   0 B  21 MiB  100 GiB  1.09  1.05    2      up\r\n 1    ssd  0.09859   1.00000  101 GiB  1.0 GiB  740 KiB   0 B  20 MiB  100 GiB  0.99  0.95    1      up\r\n                       TOTAL  202 GiB  2.1 GiB  101 MiB   0 B  41 MiB  200 GiB  1.04                   \r\nMIN/MAX VAR: 0.95/1.05  STDDEV: 0.05\r\n\r\nAnd after forcibly moving PG to OSD.\r\n\r\nID  CLASS  WEIGHT   REWEIGHT  SIZE     RAW USE  DATA     OMAP  META    AVAIL    %USE  VAR   PGS  STATUS\r\n 0    ssd  0.09859   1.00000  101 GiB  1.0 GiB  756 KiB   0 B  21 MiB  100 GiB  0.99  0.91    1      up\r\n 1    ssd  0.09859   1.00000  101 GiB  1.2 GiB  201 MiB   0 B  21 MiB  100 GiB  1.18  1.09    2      up\r\n                       TOTAL  202 GiB  2.2 GiB  201 MiB   0 B  42 MiB  200 GiB  1.09                   \r\nMIN/MAX VAR: 0.91/1.09  STDDEV: 0.10\r\n\r\nThe script was tested on Reef, but I do not believe it is limited to it.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 59099,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2023-03-17T13:55:07Z",
+   "details": [
+    {
+     "name": "priority_id",
+     "new_value": "5",
+     "old_value": "4",
+     "property": "attr"
+    }
+   ],
+   "id": 233344,
+   "notes": "> In some cases OBJ.head + OBJ.1 will take 2M.\r\n\r\nThe first thing would be to clarify when exactly.",
+   "private_notes": false,
+   "updated_on": "2023-03-17T13:55:07Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2023-03-17T14:55:08Z",
+   "details": [
+    {
+     "name": "6421",
+     "new_value": "transaction-plika.txt",
+     "old_value": null,
+     "property": "attachment"
+    },
+    {
+     "name": "priority_id",
+     "new_value": "4",
+     "old_value": "5",
+     "property": "attr"
+    }
+   ],
+   "id": 233345,
+   "notes": "I made additional test.\r\nModified size in script from 50M to 1M and looked what operation is requested on BS side.\r\n\r\nBS is simply requested to write data in object \"plika\" anew.\r\n\r\nAttach: transaction-plika.txt",
+   "private_notes": false,
+   "updated_on": "2023-03-17T14:55:08Z",
+   "user": {
+    "id": 4613,
+    "name": "Adam Kupczyk"
+   }
+  },
+  {
+   "created_on": "2023-03-17T15:00:56Z",
+   "details": [],
+   "id": 233346,
+   "notes": "Additional observations made during testing.\r\n\r\na) Never did expansion occur more then 2x.\r\nb) Expansion is always in form of snap.1 being recreated from scratch,\r\nsubsequent snap.2, snap.3... were diffs to snap.1.\r\nc) The issue is non-random. If specific conditions cause duplication to occur, it will always happen.\r\nd) Duplication either happens to all objects, or to none.\r\ne) \r\n10 objects 50M -> duplication\r\n20 objects 1M -> duplication\r\n50 objects 1M -> OK\r\n20 objects 50M -> OK\r\n1 object 50M + 10 objects 1M -> duplication\r\n",
+   "private_notes": false,
+   "updated_on": "2023-03-17T15:00:56Z",
+   "user": {
+    "id": 4613,
+    "name": "Adam Kupczyk"
+   }
+  },
+  {
+   "created_on": "2023-03-17T16:53:49Z",
+   "details": [
+    {
+     "name": "priority_id",
+     "new_value": "5",
+     "old_value": "4",
+     "property": "attr"
+    }
+   ],
+   "id": 233352,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2023-03-17T16:53:49Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2023-03-21T17:47:12Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": "4613",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 233416,
+   "notes": "Notes from the scrub:\r\n\r\n1. there are important bounds on the inflation which makes priority high but not urgent,\r\n2. worth focusing on this after getting the current BS stuff for quincy.",
+   "private_notes": false,
+   "updated_on": "2023-03-21T17:47:12Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  }
+ ],
+ "priority": {
+  "id": 5,
+  "name": "High"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "PG move causes data duplication",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2023-03-21T17:47:12Z"
+}

@@ -1,0 +1,196 @@
+{
+ "assigned_to": {
+  "id": 3452,
+  "name": "Patrick Donnelly"
+ },
+ "attachments": [],
+ "author": {
+  "id": 3452,
+  "name": "Patrick Donnelly"
+ },
+ "category": {
+  "id": 111,
+  "name": "Administration/Usability"
+ },
+ "closed_on": null,
+ "created_on": "2023-08-24T20:26:42Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Q/A"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "4 - irritation"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "Monitor"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "<pre>\r\n2023-08-22T15:33:52.003+0000 7ffbe2517700  7 mon.a@0(leader).osd e214 prepare_update mon_command({\"prefix\": \"osd pg-upmap-items\", \"format\": \"json\", \"pgid\": \"31.23\", \"id\": [0, 7]} v 0) v1 from mgr.4100 172.21.15.70:0/33077\r\n...\r\n2023-08-22T15:33:53.187+0000 7ffbe2517700 20 mon.a@0(leader).mgrstat health checks:\r\n{\r\n    \"PG_DEGRADED\": {\r\n        \"severity\": \"HEALTH_WARN\",\r\n        \"summary\": {\r\n            \"message\": \"Degraded data redundancy: 1 pg degraded\",\r\n            \"count\": 1\r\n        },\r\n        \"detail\": [\r\n            {\r\n                \"message\": \"pg 31.23 is active+recovering+degraded, acting [7,3]\"\r\n            }\r\n        ]\r\n    }\r\n}\r\n</pre>\r\n\r\nFrom: /teuthology/yuriw-2023-08-22_14:48:56-fs-pacific-release-distro-default-smithi/7376330/remote/smithi070/log/ceph-mon.a.log.gz\r\n\r\nI am loath to silence PG_DEGRADED across the board. Is there a way to avoid this warning otherwise?",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "fixed_version": {
+  "id": 663,
+  "name": "v19.0.0"
+ },
+ "id": 62578,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2023-08-28T18:04:54Z",
+   "details": [],
+   "id": 245260,
+   "notes": "Form the the bug scrub: the @message@ mentions @acting [7,3]@ but the @osd pg-upmap-items@ requested @[0, 7]@.\r\nIsn't this looking like a race condition in e.g. the balancer?\r\nDo we have a compare-and-swap based on e.g. epoch used for the calculation of @[0, 7]@?\r\n\r\nThere is a time window between calculating the requested set and processing the command in which a crash of an OSD can happen. This would explain the @recovery@ state.",
+   "private_notes": false,
+   "updated_on": "2023-08-28T18:04:54Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2024-08-12T15:42:50Z",
+   "details": [
+    {
+     "name": "2",
+     "new_value": "reef,quincy",
+     "old_value": "reef,quincy,pacific",
+     "property": "cf"
+    }
+   ],
+   "id": 273494,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-08-12T15:42:50Z",
+   "user": {
+    "id": 4673,
+    "name": "Konstantin Shalygin"
+   }
+  },
+  {
+   "created_on": "2025-02-19T12:12:12Z",
+   "details": [
+    {
+     "name": "2",
+     "new_value": "reef",
+     "old_value": "reef,quincy",
+     "property": "cf"
+    }
+   ],
+   "id": 287688,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2025-02-19T12:12:12Z",
+   "user": {
+    "id": 4673,
+    "name": "Konstantin Shalygin"
+   }
+  },
+  {
+   "created_on": "2026-04-08T12:31:42Z",
+   "details": [
+    {
+     "name": "2",
+     "new_value": "",
+     "old_value": "reef",
+     "property": "cf"
+    }
+   ],
+   "id": 339749,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-04-08T12:31:42Z",
+   "user": {
+    "id": 4673,
+    "name": "Konstantin Shalygin"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "mon: osd pg-upmap-items command causes PG_DEGRADED warnings",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2026-04-08T12:31:42Z"
+}

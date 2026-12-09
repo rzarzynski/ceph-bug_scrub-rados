@@ -1,0 +1,205 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 4602,
+  "name": "bing lin"
+ },
+ "closed_on": null,
+ "created_on": "2019-03-05T01:36:21Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "    \r\nwhen we run some fault test in Luminous 12.2.10, got coredump like \r\n<pre><code class=\"c\">\r\n/root/rpmbuild/BUILD/ceph-12.2.10-448-g236c32a/src/os/bluestore/BlueStore.cc: 9726: FAILED assert(0 == \"unexpected er\r\nror\")\r\n\r\n ceph version 12.2.10-448-g236c32a (236c32aee16791ef308baae875f21776f3303e4a) luminous (stable)\r\n 1: (ceph::__ceph_assert_fail(char const*, char const*, int, char const*)+0x110) [0x55c97c283470]\r\n 2: (BlueStore::_txc_add_transaction(BlueStore::TransContext*, ObjectStore::Transaction*)+0x1487) [0x55c97c119367]\r\n 3: (BlueStore::queue_transactions(ObjectStore::Sequencer*, std::vector<ObjectStore::Transaction, std::allocator<Obje\r\nctStore::Transaction> >&, boost::intrusive_ptr<TrackedOp>, ThreadPool::TPHandle*)+0x3a0) [0x55c97c11a3b0]\r\n 4: (PrimaryLogPG::queue_transactions(std::vector<ObjectStore::Transaction, std::allocator<ObjectStore::Transaction>\r\n>&, boost::intrusive_ptr<OpRequest>)+0x65) [0x55c97be7d245]\r\n 5: (ReplicatedBackend::do_repop(boost::intrusive_ptr<OpRequest>)+0xb0b) [0x55c97bf8ecfb]\r\n 6: (ReplicatedBackend::_handle_message(boost::intrusive_ptr<OpRequest>)+0x2b4) [0x55c97bf91a44]\r\n 7: (PGBackend::handle_message(boost::intrusive_ptr<OpRequest>)+0x50) [0x55c97beb2cf0]\r\n 8: (PrimaryLogPG::do_request(boost::intrusive_ptr<OpRequest>&, ThreadPool::TPHandle&)+0x59c) [0x55c97be1d5dc]\r\n 9: (OSD::dequeue_op(boost::intrusive_ptr<PG>, boost::intrusive_ptr<OpRequest>, ThreadPool::TPHandle&)+0x3f9) [0x55c9\r\n7bc9aed9]\r\n 10: (PGQueueable::RunVis::operator()(boost::intrusive_ptr<OpRequest> const&)+0x57) [0x55c97bf282e7]\r\n 11: (OSD::ShardedOpWQ::_process(unsigned int, ceph::heartbeat_handle_d*)+0xfce) [0x55c97bcc9e0e]\r\n 12: (ShardedThreadPool::shardedthreadpool_worker(unsigned int)+0x839) [0x55c97c288f89]\r\n 13: (ShardedThreadPool::WorkThreadSharded::entry()+0x10) [0x55c97c28af20]\r\n</code></pre>\r\n\r\nreplica recive an error Op which has not been written.\r\n1. when Primary osd got SIGHUB and prepare to stop, sending MOSDMarkMeDown to monitor\r\n2. monitor inc new epoch osdmap like 20\r\n3. Primary osd got new obj write, like op1\u3001op2,and op1 will generate touch transaction.\r\n4. before Primary osd send op1 to Replica osd, Replica osd handle new osdmap 20, and note peer Primary osd cluster_messenger's AsyncConnection down. and peer Primary osd will set AsyncConnection to Standby state.\r\n5. so when Primary osd want sending op1 to Replica osd, she will found a Standby AsyncConnection, so op1 should not be send.\r\n6. when another logic call get_connection with peer Replica, the Conneciton with peer Replica will rebuild.\r\n7. so when before op2 dequeue, the Conneciton is rebuild, op2 will be sending to Replica osd.\r\n8. During this period, Primary osd haven't receive new osdmap 20. \r\n9. Replica osd have got osdmap 20 , but pg have not peering, so pg do not know osdmap 20, and when she process op2. op2 does not have touch transaction, and will cause op setatter error.\r\n\r\ni think the problem is we should not mark cluster_message's AsyncConnection down, because when osd shutdown, AsyncConnection is still in use, why we need to intervation?\r\n\r\n\r\n\r\n\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 38579,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2019-03-06T22:13:43Z",
+   "details": [],
+   "id": 130807,
+   "notes": "Do you have a reproducer for this?\r\n\r\nI get nervous when people want to remove mark_down calls, as they are generally quite important to maintain correctness. In this case, the replica should not be getting any incoming messages from the primary, but it also shouldn't be allowing a new incoming Connection \u2014 that's probably the part of the process that is breaking. (And maybe something should be sharing the missing osdmap? I think we try and do that as well.)",
+   "private_notes": false,
+   "updated_on": "2019-03-06T22:13:43Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  },
+  {
+   "created_on": "2019-03-07T13:52:38Z",
+   "details": [],
+   "id": 130850,
+   "notes": "Greg Farnum wrote:\r\n> Do you have a reproducer for this?\r\n> \r\n> I get nervous when people want to remove mark_down calls, as they are generally quite important to maintain correctness. In this case, the replica should not be getting any incoming messages from the primary, but it also shouldn't be allowing a new incoming Connection \u2014 that's probably the part of the process that is breaking. (And maybe something should be sharing the missing osdmap? I think we try and do that as well.)\r\n\r\nyes\uff0c\bi have reproducer this in my test env many times. \r\nwhat i think like you before, Primary should not sending to Replica during this period. but \r\n1. Primary does not konw if Replica have know he is down, connection shutdown not mean that Replica konw Primary is shutdown, and Primary need drain remained op.\r\n2. Replica pg has not peering, even if Replica OSD has committed new osdmap, but pg do not kown.\r\n3. i agree with you that maybe something should be sharing the missing osdmap, but i think we don't need to mark_down an inuse connection also. \r\n4. maybe i missunderstand mark_down effect, could you piont out, thankyou. ",
+   "private_notes": false,
+   "updated_on": "2019-03-07T13:52:38Z",
+   "user": {
+    "id": 4602,
+    "name": "bing lin"
+   }
+  },
+  {
+   "created_on": "2019-03-08T13:15:16Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "11",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "priority_id",
+     "new_value": "6",
+     "old_value": "4",
+     "property": "attr"
+    }
+   ],
+   "id": 131137,
+   "notes": "So in step 5, the primary hasn't seen osdmap 20, right?  Only the replica has?  The part I don't understand is that in step 6, the connection will *still* be in standby state on the primary, and when the connection get's rebuilt, it should fail to connect/deliver to the replica.  That is the intention, at least.. I think that is where the problem is.\r\n\r\nThe problem with not marking down the peer connection is that we will never clean up the state for these connections and we'll leak memory over the long term.  Maybe this could be paired with a mark_down() call when the osd comes back up so that *then* we replace the old connection, at a minimum?   ",
+   "private_notes": false,
+   "updated_on": "2019-03-08T13:15:16Z",
+   "user": {
+    "id": 3,
+    "name": "Sage Weil"
+   }
+  },
+  {
+   "created_on": "2019-03-09T13:53:07Z",
+   "details": [],
+   "id": 131435,
+   "notes": "Sage Weil wrote:\r\n> So in step 5, the primary hasn't seen osdmap 20, right?  Only the replica has?  The part I don't understand is that in step 6, the connection will *still* be in standby state on the primary, and when the connection get's rebuilt, it should fail to connect/deliver to the replica.  That is the intention, at least.. I think that is where the problem is.\r\n> \r\n> The problem with not marking down the peer connection is that we will never clean up the state for these connections and we'll leak memory over the long term.  Maybe this could be paired with a mark_down() call when the osd comes back up so that *then* we replace the old connection, at a minimum?\r\n\r\n1. yes, Primary hasn't seen osdmap 20. Replica has seen osdmap 20.\r\n2. why should standby connection rebuild failed? even if Replica has seen osdmap 20, but pg hasn't seen, he has not peering. means that pg has not known Primary is going down. \r\n3. yep, i guessed that why we need to mark down when committed_osdmap found down osd is that there is no other way to reclaim socket\u3002so why not add epoll event EPOLLRDHUP to capture peer socket close event, and then reclaim socket. \r\n",
+   "private_notes": false,
+   "updated_on": "2019-03-09T13:53:07Z",
+   "user": {
+    "id": 4602,
+    "name": "bing lin"
+   }
+  },
+  {
+   "created_on": "2019-03-12T15:49:56Z",
+   "details": [],
+   "id": 131679,
+   "notes": "Ok, I think I understand.  This would noramlly trigger a RESETSESSION in the v1 protocol because the primary's connect_seq > 0 and the replica has no record of the session (it did mark_down).  In v2 the reconnects are more explicit and generally safer.  However, I'm not sure we have the correct behavior there yet... what we really want is for the replica to never accept that (re)connection, but I suspect we might be retrying.\r\n\r\nIn any case, can you add a reproducer for this scenario to ceph_test_msgr?  see src/test/msgr/test_msgr.cc.  That will make it easy for us to verify we are resolving the problem... especially in the v2 protocol.  I have a feeling v1 will be harder to fix, but I think it can be done too.\r\n\r\nThanks!",
+   "private_notes": false,
+   "updated_on": "2019-03-12T15:49:56Z",
+   "user": {
+    "id": 3,
+    "name": "Sage Weil"
+   }
+  },
+  {
+   "created_on": "2019-08-20T20:32:15Z",
+   "details": [
+    {
+     "name": "priority_id",
+     "new_value": "4",
+     "old_value": "6",
+     "property": "attr"
+    }
+   ],
+   "id": 143562,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2019-08-20T20:32:15Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": "2019-03-05",
+ "status": {
+  "id": 11,
+  "is_closed": false,
+  "name": "Need More Info"
+ },
+ "subject": "osd: should not mark cluster_messenger when commited new osdmap",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2019-08-20T20:32:15Z"
+}

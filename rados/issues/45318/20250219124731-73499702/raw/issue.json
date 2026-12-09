@@ -1,0 +1,448 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 2566,
+  "name": "Brad Hubbard"
+ },
+ "closed_on": "2022-01-21T18:58:46Z",
+ "created_on": "2020-04-29T03:52:33Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Q/A"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "/a/teuthology-2020-04-26_02:30:03-rados-octopus-distro-basic-smithi/4984906\r\n\r\nThe MON log shows it came back up around 09:41:11.\r\n<pre>\r\n2020-04-26T09:41:09.547+0000 7f3e7a667540  4 rocksdb: [db/db_impl.cc:390] Shutdown: canceling all background work\r\n2020-04-26T09:41:09.551+0000 7f3e7a667540  4 rocksdb: [db/db_impl.cc:563] Shutdown complete\r\n2020-04-26T09:41:09.551+0000 7f3e7a667540  0 ceph-mon: created monfs at /var/lib/ceph/mon/ceph-d for mon.d\r\n2020-04-26T09:41:11.139+0000 7f2561752540  0 ceph version 15.2.1-136-ga8c125c7d7 (a8c125c7d78f5cd973863993d258cd717ade4c99) octopus (stable), process ceph-mon, pid 12193\r\n</pre>\r\n\r\nAround that time in the teuthology log we see.\r\n\r\n<pre>\r\n2020-04-26T09:41:11.031 INFO:tasks.ceph.mon.d:Restarting daemon\r\n2020-04-26T09:41:11.031 INFO:teuthology.orchestra.run.smithi101:> true\r\n2020-04-26T09:41:11.036 INFO:teuthology.orchestra.run.smithi101:> sudo adjust-ulimits ceph-coverage /home/ubuntu/cephtest/archive/coverage daemon-helper kill ceph-mon -f --cluster ceph -i d\r\n2020-04-26T09:41:11.082 INFO:tasks.ceph.mon.d:Started\r\n</pre>\r\n\r\nSo it is restarted around 09:41:11 but the warning is issued at 09:41:26. The monitor log shows that quorum wasn't achieved until 09:41:27.\r\n\r\n<pre>\r\n2020-04-26T09:41:27.343+0000 7f254c186700  7 mon.d@2(peon).log v7 update_from_paxos applying incremental log 7 2020-04-26T09:41:26.428693+0000 mon.b (mon.0) 27 : cluster [INF] mon.b is new leader, mons b,a,d,c,f,e in quorum (ranks 0,1,2,3,4,5)\r\n</pre>\r\n\r\nI don't think we can whitelist this message if we want to catch actual failures in the mons during the test.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 45318,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2020-04-29T03:52:56Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 164444,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2020-04-29T03:52:56Z",
+   "user": {
+    "id": 2566,
+    "name": "Brad Hubbard"
+   }
+  },
+  {
+   "created_on": "2020-04-29T04:00:39Z",
+   "details": [
+    {
+     "name": "description",
+     "new_value": "/a/teuthology-2020-04-26_02:30:03-rados-octopus-distro-basic-smithi/4984906\r\n",
+     "old_value": "/a/teuthology-2020-04-26_02:30:03-rados-octopus-distro-basic-smithi/4984906\r\n\r\nThe MON log shows it came back up around 09:41:11.\r\n<pre>\r\n2020-04-26T09:41:09.547+0000 7f3e7a667540  4 rocksdb: [db/db_impl.cc:390] Shutdown: canceling all background work\r\n2020-04-26T09:41:09.551+0000 7f3e7a667540  4 rocksdb: [db/db_impl.cc:563] Shutdown complete\r\n2020-04-26T09:41:09.551+0000 7f3e7a667540  0 ceph-mon: created monfs at /var/lib/ceph/mon/ceph-d for mon.d\r\n2020-04-26T09:41:11.139+0000 7f2561752540  0 ceph version 15.2.1-136-ga8c125c7d7 (a8c125c7d78f5cd973863993d258cd717ade4c99) octopus (stable), process ceph-mon, pid 12193\r\n</pre>\r\n\r\nAround that time in the teuthology log we see.\r\n\r\n<pre>\r\n2020-04-26T09:41:11.031 INFO:tasks.ceph.mon.d:Restarting daemon\r\n2020-04-26T09:41:11.031 INFO:teuthology.orchestra.run.smithi101:> true\r\n2020-04-26T09:41:11.036 INFO:teuthology.orchestra.run.smithi101:> sudo adjust-ulimits ceph-coverage /home/ubuntu/cephtest/archive/coverage daemon-helper kill ceph-mon -f --cluster ceph -i d\r\n2020-04-26T09:41:11.082 INFO:tasks.ceph.mon.d:Started\r\n</pre>\r\n\r\nI don't think we can whitelist this message if we want to catch actual mon failures.",
+     "property": "attr"
+    }
+   ],
+   "id": 164445,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2020-04-29T04:00:39Z",
+   "user": {
+    "id": 2566,
+    "name": "Brad Hubbard"
+   }
+  },
+  {
+   "created_on": "2020-04-29T04:20:27Z",
+   "details": [
+    {
+     "name": "description",
+     "new_value": "/a/teuthology-2020-04-26_02:30:03-rados-octopus-distro-basic-smithi/4984906\r\n\r\nThe MON log shows it came back up around 09:41:11.\r\n<pre>\r\n2020-04-26T09:41:09.547+0000 7f3e7a667540  4 rocksdb: [db/db_impl.cc:390] Shutdown: canceling all background work\r\n2020-04-26T09:41:09.551+0000 7f3e7a667540  4 rocksdb: [db/db_impl.cc:563] Shutdown complete\r\n2020-04-26T09:41:09.551+0000 7f3e7a667540  0 ceph-mon: created monfs at /var/lib/ceph/mon/ceph-d for mon.d\r\n2020-04-26T09:41:11.139+0000 7f2561752540  0 ceph version 15.2.1-136-ga8c125c7d7 (a8c125c7d78f5cd973863993d258cd717ade4c99) octopus (stable), process ceph-mon, pid 12193\r\n</pre>\r\n\r\nAround that time in the teuthology log we see.\r\n\r\n<pre>\r\n2020-04-26T09:41:11.031 INFO:tasks.ceph.mon.d:Restarting daemon\r\n2020-04-26T09:41:11.031 INFO:teuthology.orchestra.run.smithi101:> true\r\n2020-04-26T09:41:11.036 INFO:teuthology.orchestra.run.smithi101:> sudo adjust-ulimits ceph-coverage /home/ubuntu/cephtest/archive/coverage daemon-helper kill ceph-mon -f --cluster ceph -i d\r\n2020-04-26T09:41:11.082 INFO:tasks.ceph.mon.d:Started\r\n</pre>\r\n\r\nSo it is restarted around 09:41:11 but the warning is issued at 09:41:26. The monitor log shows that quorum wasn't achieved until 09:41:27.\r\n\r\n<pre>\r\n2020-04-26T09:41:27.343+0000 7f254c186700  7 mon.d@2(peon).log v7 update_from_paxos applying incremental log 7 2020-04-26T09:41:26.428693+0000 mon.b (mon.0) 27 : cluster [INF] mon.b is new leader, mons b,a,d,c,f,e in quorum (ranks 0,1,2,3,4,5)\r\n</pre>\r\n\r\nI don't think we can whitelist this message if we want to catch actual failures in the mons during the test.",
+     "old_value": "/a/teuthology-2020-04-26_02:30:03-rados-octopus-distro-basic-smithi/4984906\r\n",
+     "property": "attr"
+    }
+   ],
+   "id": 164448,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2020-04-29T04:20:27Z",
+   "user": {
+    "id": 2566,
+    "name": "Brad Hubbard"
+   }
+  },
+  {
+   "created_on": "2020-06-08T21:10:53Z",
+   "details": [
+    {
+     "name": "2",
+     "new_value": "octopus",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 167853,
+   "notes": "rados/multimon/{clusters/21 msgr-failures/few msgr/async-v1only no_pools objectstore/bluestore-comp-zlib rados supported-random-distro$/{rhel_8} tasks/mon_clock_no_skews}\r\n\r\n/a/yuriw-2020-06-06_21:25:23-rados-wip-yuri-master_6.6.20-distro-basic-smithi/5122668",
+   "private_notes": false,
+   "updated_on": "2020-06-08T21:10:53Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  },
+  {
+   "created_on": "2020-07-28T02:56:03Z",
+   "details": [],
+   "id": 171706,
+   "notes": "'msgr-failures/few', 'msgr/async-v1only', 'no_pools', 'objectstore/bluestore-comp-zlib', 'rados', 'rados/multimon/{clusters/21', 'supported-random-distro$/{rhel_latest}', 'tasks/mon_clock_no_skews}'\r\n\r\n/a/yuriw-2020-07-13_23:00:15-rados-wip-yuri8-testing-2020-07-13-1946-octopus-distro-basic-smithi/5223949",
+   "private_notes": false,
+   "updated_on": "2020-07-28T02:56:03Z",
+   "user": {
+    "id": 2566,
+    "name": "Brad Hubbard"
+   }
+  },
+  {
+   "created_on": "2022-01-21T18:58:46Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "9",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 208929,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2022-01-21T18:58:46Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  },
+  {
+   "created_on": "2022-01-26T00:47:12Z",
+   "details": [
+    {
+     "name": "subject",
+     "new_value": "octopus: Health check failed: 2/6 mons down, quorum b,a,c,e (MON_DOWN)\" in cluster log running tasks/mon_clock_no_skews.yaml",
+     "old_value": "Health check failed: 2/6 mons down, quorum b,a,c,e (MON_DOWN)\" in cluster log running tasks/mon_clock_no_skews.yaml",
+     "property": "attr"
+    },
+    {
+     "name": "status_id",
+     "new_value": "1",
+     "old_value": "9",
+     "property": "attr"
+    }
+   ],
+   "id": 209213,
+   "notes": "Octopus still has this issue /a/yuriw-2022-01-24_18:01:47-rados-wip-yuri10-testing-2022-01-24-0810-octopus-distro-default-smithi/6638290/\r\n\r\nrados/multimon/{clusters/21 msgr-failures/many msgr/async-v1only no_pools objectstore/bluestore-comp-zstd rados supported-random-distro$/{centos_8} tasks/mon_clock_no_skews}",
+   "private_notes": false,
+   "updated_on": "2022-01-26T00:47:12Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  },
+  {
+   "created_on": "2022-01-31T19:32:01Z",
+   "details": [],
+   "id": 209510,
+   "notes": "Happening in Pacific too:\r\n\r\n/a/yuriw-2022-01-27_14:57:16-rados-wip-yuri-testing-2022-01-26-1810-pacific-distro-default-smithi/6643686\r\n\r\nrados/multimon/{clusters/9 mon_election/classic msgr-failures/few msgr/async-v1only no_pools objectstore/bluestore-stupid rados supported-random-distro$/{rhel_8} tasks/mon_clock_no_skews}\r\n\r\n",
+   "private_notes": false,
+   "updated_on": "2022-01-31T19:32:01Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2022-01-31T23:47:57Z",
+   "details": [
+    {
+     "name": "2",
+     "new_value": "octopus, pacific",
+     "old_value": "octopus",
+     "property": "cf"
+    }
+   ],
+   "id": 209550,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2022-01-31T23:47:57Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  },
+  {
+   "created_on": "2022-04-13T18:47:26Z",
+   "details": [
+    {
+     "name": "priority_id",
+     "new_value": "4",
+     "old_value": "5",
+     "property": "attr"
+    }
+   ],
+   "id": 214625,
+   "notes": "Not seeing this very frequently, most likely a result of failure injection",
+   "private_notes": false,
+   "updated_on": "2022-04-13T18:47:26Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  },
+  {
+   "created_on": "2022-06-07T15:20:19Z",
+   "details": [],
+   "id": 217402,
+   "notes": "/a/yuriw-2022-06-02_00:50:42-rados-wip-yuri4-testing-2022-06-01-1350-pacific-distro-default-smithi/6859916",
+   "private_notes": false,
+   "updated_on": "2022-06-07T15:20:19Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2022-06-08T18:04:18Z",
+   "details": [
+    {
+     "name": "subject",
+     "new_value": "Health check failed: 2/6 mons down, quorum b,a,c,e (MON_DOWN)\" in cluster log running tasks/mon_clock_no_skews.yaml",
+     "old_value": "octopus: Health check failed: 2/6 mons down, quorum b,a,c,e (MON_DOWN)\" in cluster log running tasks/mon_clock_no_skews.yaml",
+     "property": "attr"
+    },
+    {
+     "name": "2",
+     "new_value": "pacific,octopus,quincy",
+     "old_value": "octopus, pacific",
+     "property": "cf"
+    }
+   ],
+   "id": 217613,
+   "notes": "This is isn't octupus-specific as we saw it in pacific as well.",
+   "private_notes": false,
+   "updated_on": "2022-06-08T18:04:18Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2022-08-09T13:53:20Z",
+   "details": [],
+   "id": 223033,
+   "notes": "/a/yuriw-2022-08-04_11:58:29-rados-wip-yuri3-testing-2022-08-03-0828-pacific-distro-default-smithi/6958138",
+   "private_notes": false,
+   "updated_on": "2022-08-09T13:53:20Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2022-10-10T16:48:47Z",
+   "details": [
+    {
+     "name": "tag_list",
+     "new_value": "test-failure",
+     "old_value": "",
+     "property": "attr"
+    }
+   ],
+   "id": 227215,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2022-10-10T16:48:47Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2022-10-19T20:46:50Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "57900",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 227607,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2022-10-19T20:46:50Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2024-08-12T14:34:02Z",
+   "details": [
+    {
+     "name": "2",
+     "new_value": "pacific,quincy",
+     "old_value": "pacific,octopus,quincy",
+     "property": "cf"
+    }
+   ],
+   "id": 273226,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-08-12T14:34:02Z",
+   "user": {
+    "id": 4673,
+    "name": "Konstantin Shalygin"
+   }
+  },
+  {
+   "created_on": "2024-08-12T16:17:57Z",
+   "details": [
+    {
+     "name": "2",
+     "new_value": "quincy",
+     "old_value": "pacific,quincy",
+     "property": "cf"
+    }
+   ],
+   "id": 273665,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-08-12T16:17:57Z",
+   "user": {
+    "id": 4673,
+    "name": "Konstantin Shalygin"
+   }
+  },
+  {
+   "created_on": "2025-02-19T12:47:31Z",
+   "details": [
+    {
+     "name": "2",
+     "new_value": "",
+     "old_value": "quincy",
+     "property": "cf"
+    }
+   ],
+   "id": 287825,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2025-02-19T12:47:31Z",
+   "user": {
+    "id": 4673,
+    "name": "Konstantin Shalygin"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "relations": [
+  {
+   "delay": null,
+   "id": 15498,
+   "issue_id": 57900,
+   "issue_to_id": 45318,
+   "relation_type": "relates"
+  }
+ ],
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "Health check failed: 2/6 mons down, quorum b,a,c,e (MON_DOWN)\" in cluster log running tasks/mon_clock_no_skews.yaml",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2025-02-19T12:47:31Z"
+}

@@ -1,0 +1,26 @@
+2022-12-05T20:06:38Z Kevin Fox: commented: Noticed an osd, doing this, on a cluster over the weekend. Its been crashing consistently since.
+2022-12-05T23:50:49Z Igor Fedotov: project: 38 -> 36
+2022-12-14T15:20:18Z Nitzan Mordechai: commented: @Kevin Fox, can you please share the failing osd logs with osd debug 20? We will suppose to print the previous log entry version and the current one
+2022-12-14T16:52:12Z Kevin Fox: commented: I can not, sorry. I reported the issue as soon as I saw it, waited a day after it showed up, then reformatted the drive and put it back into production. Couldn't delay longer.
+2022-12-19T18:59:51Z Radoslaw Zarzynski: status: New -> Need More Info
+2025-10-10T08:16:53Z Tobias Urdin: attached debug-ceph-osd.157.log.xz
+2025-10-10T08:16:53Z Tobias Urdin: commented: We hit the same on osd.157 on v16.2.10, old version so might be specific to just this one and solved in newer versions but I was able to get out debug logs if interested, we will just recreate the OSD...
+2025-10-20T17:59:30Z Radoslaw Zarzynski: assigned to: (none) -> 15031
+2025-10-20T17:59:30Z Radoslaw Zarzynski: commented: Ouch, pacific is EOL for long time but it still might be useful. @naveen.naidu@ibm.com: would you mind taking a look on the OSD.log?
+2025-10-22T04:47:21Z Naveen Naidu: commented: ACK, adding it to my list!
+2025-11-04T18:32:00Z Radoslaw Zarzynski: commented: @naveen.naidu@ibm.com: is there any update?
+2025-11-11T20:44:53Z Radoslaw Zarzynski: commented: @naveen.naidu@ibm.com: ping.
+2025-11-12T13:14:30Z Naveen Naidu: commented: @rzarzynski I went through the issue, I not entirely sure where I should start looking into. Any pointers on how I can begin investigating this issue would be very helpful!
+2025-11-17T19:15:55Z Laura Flores: commented: Found these hits in telemetry. Worth investigating: http://telemetry.front.sepia.ceph.com:4000/d/jByk5HaMz/crash-spec-x-ray?var-sig_v2=68f70149682a6693c33f18c291e45bf21b8e3d6af8de59ada59693b19259551f&...
+2025-11-17T19:19:52Z Radoslaw Zarzynski: commented: @naveen.naidu@ibm.com: this bug is about a consistency of PGLog on reading it from disk, on OSD's start. However, for this class of problems it's usually way more important to discover when it got wri...
+2025-11-24T21:02:57Z Laura Flores: commented: Scrub note: bump up
+2025-12-01T19:36:37Z Laura Flores: status: Need More Info -> In Progress
+2025-12-01T19:36:37Z Laura Flores: commented: @naveen.naidu@ibm.com feel free to message the core team if you are stuck on this one! Looks like some relevant OSD logs were attached.
+2025-12-08T19:03:33Z Radoslaw Zarzynski: commented: Bump up.
+2025-12-15T19:41:19Z Radoslaw Zarzynski: commented: Bump up.
+2025-12-17T03:38:37Z Naveen Naidu: commented: Sorry for the delay Radick, I have picked this up and it is in progress. Looking into the logs. Unable to see the telemetry reports, since sepia labs are down.
+2025-12-17T04:55:26Z Naveen Naidu: commented: My analysis until now, will keep the thread updated as I keep making progress (thanks @nmordech for helping me understand this issue): OSD logs are written to the disk. When the OSD starts up, during ...
+2026-01-08T20:36:23Z Radoslaw Zarzynski: commented: Bump up – work in progress.
+2026-01-12T19:20:10Z Radoslaw Zarzynski: commented: The same as above.
+2026-01-16T13:30:30Z Naveen Naidu: commented: Hi folks, some updates I have spent time looking at the code and found answers to few of my questions. I have not found anything buggy in the code. The only I can proceed further is to wait for the co...
+2026-01-26T19:54:19Z Radoslaw Zarzynski: status: In Progress -> Need More Info

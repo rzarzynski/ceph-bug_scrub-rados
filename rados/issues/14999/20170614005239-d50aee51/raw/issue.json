@@ -1,0 +1,160 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 3227,
+  "name": "Robert Augusteijn"
+ },
+ "category": {
+  "id": 120,
+  "name": "LTTNG"
+ },
+ "closed_on": null,
+ "created_on": "2016-03-07T15:34:16Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "other"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "503"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": [
+    "rados"
+   ]
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "librados"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": null
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "The following program wil hang indefinitely. \r\n\r\nWhen the main thread exits, two pthreads will keep running, I believe these pthread are spawned by the LTTng-UST tracing framework.\r\n\r\n<pre>\r\n#include <stdio.h>\r\n#include <pthread.h>\r\n#include <rados/librados.h>\r\n\r\nint main(int argc, char **argv) {\r\n    printf(\"%lu\\n\", (uintptr_t) rados_connect);\r\n\r\n    pthread_exit(NULL);\r\n\r\n}\r\n</pre>\r\n\r\nLinked libraries:\r\n<pre>\r\n$ ldd /usr/lib/librados.so.2\r\n    linux-vdso.so.1 =>  (0x00007fff12df9000)\r\n    libboost_thread.so.1.54.0 => /usr/lib/x86_64-linux-gnu/libboost_thread.so.1.54.0 (0x00007f85587a6000)\r\n    liblttng-ust.so.0 => /usr/lib/x86_64-linux-gnu/liblttng-ust.so.0 (0x00007f855855c000)\r\n       .......\r\n</pre>",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 14999,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2017-06-14T00:52:39Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "subject",
+     "new_value": "Lttng: rados library linkage causes indefinite pthread hang",
+     "old_value": "rados library linkage causes indefinite pthread hang",
+     "property": "attr"
+    },
+    {
+     "name": "category_id",
+     "new_value": "120",
+     "old_value": "4",
+     "property": "attr"
+    },
+    {
+     "name": "19",
+     "new_value": "librados",
+     "old_value": null,
+     "property": "cf"
+    }
+   ],
+   "id": 92730,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2017-06-14T00:52:39Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": "2016-03-07",
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "Lttng: rados library linkage causes indefinite pthread hang",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2017-06-14T00:52:39Z"
+}

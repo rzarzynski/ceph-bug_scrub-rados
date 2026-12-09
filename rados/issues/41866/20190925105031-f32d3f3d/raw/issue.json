@@ -1,0 +1,226 @@
+{
+ "assigned_to": {
+  "id": 10431,
+  "name": "Ilsoo Byun"
+ },
+ "attachments": [],
+ "author": {
+  "id": 10431,
+  "name": "Ilsoo Byun"
+ },
+ "category": {
+  "id": 111,
+  "name": "Administration/Usability"
+ },
+ "closed_on": null,
+ "created_on": "2019-09-16T10:23:18Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": "30550"
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "If an underlying device is blocked due to H/W issues, a thread that checks slow ops can\u2019t report slow op warning in time in the current implementation, because the thread is also blocked.\r\nFor e.g. \r\n1. if a DATA disk is blocked with a PG lock locked, the thread that executes TrackedOp::visit_ops_in_flight method is also blocked waiting for the PG lock or the MGRClient::lock.\r\n2. if a WAL disk is blocked while flushing, the thread that executes TrackedOp::visit_ops_in_flight method is also blocked waiting for the BlueFS::lock.\r\n\r\nIt means that OSD can\u2019t report slow op warnings in time.\r\n\r\nIn my opinion, how about running slow op checking code in the separate thread from the \u2019tick_without_osd_lock\u2019 thread?\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 41866,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2019-09-16T10:39:01Z",
+   "details": [],
+   "id": 146208,
+   "notes": "assumed that bluestore is used.",
+   "private_notes": false,
+   "updated_on": "2019-09-16T10:39:01Z",
+   "user": {
+    "id": 10431,
+    "name": "Ilsoo Byun"
+   }
+  },
+  {
+   "created_on": "2019-09-16T21:02:56Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "category_id",
+     "new_value": null,
+     "old_value": "2",
+     "property": "attr"
+    }
+   ],
+   "id": 146256,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2019-09-16T21:02:56Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  },
+  {
+   "created_on": "2019-09-19T01:39:15Z",
+   "details": [],
+   "id": 146504,
+   "notes": "*report_callback* thread is also blocked on PG::lock with MGRClient::lock locked while getting the pg stats. This in turn block the *tick_wihtout_osd_lock* thread.",
+   "private_notes": false,
+   "updated_on": "2019-09-19T01:39:15Z",
+   "user": {
+    "id": 10431,
+    "name": "Ilsoo Byun"
+   }
+  },
+  {
+   "created_on": "2019-09-25T10:49:36Z",
+   "details": [
+    {
+     "name": "category_id",
+     "new_value": "111",
+     "old_value": null,
+     "property": "attr"
+    },
+    {
+     "name": "status_id",
+     "new_value": "17",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "assigned_to_id",
+     "new_value": "10431",
+     "old_value": null,
+     "property": "attr"
+    },
+    {
+     "name": "21",
+     "new_value": "30550",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 146981,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2019-09-25T10:49:36Z",
+   "user": {
+    "id": 2317,
+    "name": "Kefu Chai"
+   }
+  },
+  {
+   "created_on": "2019-09-25T10:50:31Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "13",
+     "old_value": "17",
+     "property": "attr"
+    }
+   ],
+   "id": 146982,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2019-09-25T10:50:31Z",
+   "user": {
+    "id": 2317,
+    "name": "Kefu Chai"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": "2019-09-16",
+ "status": {
+  "id": 13,
+  "is_closed": false,
+  "name": "Fix Under Review"
+ },
+ "subject": "OSD cannot report slow operation warnings in time.",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2019-09-25T10:50:31Z"
+}

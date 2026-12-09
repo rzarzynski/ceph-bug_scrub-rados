@@ -1,0 +1,242 @@
+{
+ "assigned_to": {
+  "id": 4380,
+  "name": "Tahia Khan"
+ },
+ "attachments": [],
+ "author": {
+  "id": 1316,
+  "name": "Michael Kidd"
+ },
+ "closed_on": null,
+ "created_on": "2023-08-22T16:20:16Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "OSD"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": "scrubbed-2026-12-03"
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "* With `debug_osd` 15 or higher, a log line called `log_op_stats` is output, which ends with a reported latency value `lat`.\r\n* This line can be output several 10's of milliseconds after the op actually completes.\r\n* However, the `PrimaryLogPG::log_op_stats` uses `ceph_clock_now` as the time for calculating the op duration (lat) instead of the time when the op completed.\r\n* This can result in an arbitrarily higher latency value being reported.\r\n\r\nhttps://github.com/ceph/ceph/blob/main/src/osd/PrimaryLogPG.cc#L4384-L4387\r\n\r\n ",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 62529,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2023-08-28T18:40:34Z",
+   "details": [],
+   "id": 245268,
+   "notes": "IIUC the linked method is being called asynchronously, after the op got completed.\r\nHowever, the debug there claims the op has the latency calculated in the following way:\r\n\r\n<pre>\r\n  const utime_t now = ceph_clock_now();\r\n\r\n  const utime_t latency = now - m->get_recv_stamp();\r\n</pre>\r\n\r\n@now@ should be actually the op's completion time.",
+   "private_notes": false,
+   "updated_on": "2023-08-28T18:40:34Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2023-08-28T18:44:03Z",
+   "details": [
+    {
+     "name": "tag_list",
+     "new_value": "low-hanging-fruit",
+     "old_value": "",
+     "property": "attr"
+    }
+   ],
+   "id": 245271,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2023-08-28T18:44:03Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2023-08-28T18:44:27Z",
+   "details": [],
+   "id": 245272,
+   "notes": "I'll bring this to Grace Hopper Open Source Day!",
+   "private_notes": false,
+   "updated_on": "2023-08-28T18:44:27Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2024-10-04T00:21:37Z",
+   "details": [],
+   "id": 277887,
+   "notes": "https://github.com/ceph/ceph/blob/cc481a63bc03a534cb8e2e961293d6509ba59401/src/osd/PrimaryLogPG.cc#L4440-L4443",
+   "private_notes": false,
+   "updated_on": "2024-10-04T00:21:37Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-11-15T00:39:06Z",
+   "details": [],
+   "id": 385614,
+   "notes": "Hello :) Could I please be assigned to this ticket? ",
+   "private_notes": false,
+   "updated_on": "2026-11-15T00:39:06Z",
+   "user": {
+    "id": 4380,
+    "name": "Tahia Khan"
+   }
+  },
+  {
+   "created_on": "2026-11-19T20:16:51Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": "4380",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 386630,
+   "notes": "Hey Tahia, feel free!",
+   "private_notes": false,
+   "updated_on": "2026-11-19T20:16:51Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-11-25T21:25:08Z",
+   "details": [],
+   "id": 388013,
+   "notes": "in progress",
+   "private_notes": false,
+   "updated_on": "2026-11-25T21:25:08Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2026-12-03T21:22:06Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "18",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "31",
+     "new_value": "scrubbed-2026-12-03",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 389929,
+   "notes": "Bug scrub: It is New, and assigned to Tahia Khan, who can confirm it as Triaged or In Progress",
+   "private_notes": false,
+   "updated_on": "2026-12-03T21:22:06Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 18,
+  "is_closed": false,
+  "name": "Triaged"
+ },
+ "subject": "PrimaryLogPG::log_op_stats uses `now` time vs op end time when calculating op latency",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2026-12-03T21:22:06Z"
+}

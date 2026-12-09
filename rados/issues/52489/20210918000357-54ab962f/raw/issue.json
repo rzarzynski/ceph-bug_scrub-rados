@@ -1,0 +1,216 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 146,
+  "name": "Chris Dunlop"
+ },
+ "closed_on": "2021-09-17T22:26:30Z",
+ "created_on": "2021-09-02T01:22:30Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "I'm in the midst of an upgrade from Octopus to Pacific. Due to issues during the upgrade, rather than simply upgrading the existing mons I decided to add a new Octopus mon to the existing quorum of 3, and test upgrading the new mon. The upgrade went fine, but a short time after the new octopus mon came up, the health of the cluster was alarming, with _ALL_ pgs showing as inactive / unknown:\r\n\r\n<pre>\r\n$ ceph -s\r\n  cluster:\r\n    id:     c6618970-0ce0-4cb2-bc9a-dd5f29b62e24\r\n    health: HEALTH_WARN\r\n            Reduced data availability: 5721 pgs inactive\r\n            (muted: OSDMAP_FLAGS POOL_NO_REDUNDANCY)\r\n\r\n  services:\r\n    mon: 4 daemons, quorum k2,b2,b4,b5 (age 43m)\r\n    mgr: b5(active, starting, since 40m), standbys: b4, b2\r\n    osd: 78 osds: 78 up (since 4d), 78 in (since 3w)\r\n         flags noout\r\n\r\n  data:\r\n    pools:   12 pools, 5721 pgs\r\n    objects: 0 objects, 0 B\r\n    usage:   0 B used, 0 B / 0 B avail\r\n    pgs:     100.000% pgs unknown\r\n             5721 unknown\r\n\r\n$ ceph health detail\r\nHEALTH_WARN Reduced data availability: 5721 pgs inactive; (muted: OSDMAP_FLAGS POOL_NO_REDUNDANCY)\r\n(MUTED) [WRN] OSDMAP_FLAGS: noout flag(s) set\r\n[WRN] PG_AVAILABILITY: Reduced data availability: 5721 pgs inactive\r\n    pg 6.fcd is stuck inactive for 41m, current state unknown, last acting []\r\n    pg 6.fce is stuck inactive for 41m, current state unknown, last acting []\r\n    pg 6.fcf is stuck inactive for 41m, current state unknown, last acting []\r\n    pg 6.fd0 is stuck inactive for 41m, current state unknown, last acting []\r\n    ...etc.\r\n</pre>\r\n\r\nRemoving the Pacific mon restored the status to HEALTH_OK.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 52489,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2021-09-07T10:19:14Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "42",
+     "property": "attr"
+    },
+    {
+     "name": "subject",
+     "new_value": "Adding a Pacific MON to an Octopus cluster: All PGs inactive",
+     "old_value": "Ceph health alarming during mon uprade Octopus to Pacific",
+     "property": "attr"
+    }
+   ],
+   "id": 202549,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2021-09-07T10:19:14Z",
+   "user": {
+    "id": 3481,
+    "name": "Sebastian Wagner"
+   }
+  },
+  {
+   "created_on": "2021-09-07T10:19:46Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "52488",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 202551,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2021-09-07T10:19:46Z",
+   "user": {
+    "id": 3481,
+    "name": "Sebastian Wagner"
+   }
+  },
+  {
+   "created_on": "2021-09-17T22:26:30Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "10",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 203213,
+   "notes": "This is expected when mons don't form quorum, here it was caused by https://tracker.ceph.com/issues/52488. Let's use https://tracker.ceph.com/issues/52488 to debug the issue.",
+   "private_notes": false,
+   "updated_on": "2021-09-17T22:26:30Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  },
+  {
+   "created_on": "2021-09-17T23:29:09Z",
+   "details": [],
+   "id": 203221,
+   "notes": "Neha Ojha wrote:\r\n> This is expected when mons don't form quorum, here it was caused by https://tracker.ceph.com/issues/52488. Let's use https://tracker.ceph.com/issues/52488 to debug the issue.\r\n\r\nI'm not sure these are duplicates: at least the symptoms are completely different.\r\n\r\nIn https://tracker.ceph.com/issues/52488 a *new* Pacific mon won't join the existing Octopus mon quorum, and the CPU usage on all (Octopus and Pacific) mons goes over 100%.\r\n\r\nIn this issue a Pacific mon *upgraded* from Octopus joins the existing quorum but some time later all PGs are shown as inactive.\r\n\r\nAlso, is this latter case not supposed to be the normal upgrade path, i.e.  upgrade each existing mon in turn, letting the mons form a quorum between each upgrade?\r\n",
+   "private_notes": false,
+   "updated_on": "2021-09-17T23:29:09Z",
+   "user": {
+    "id": 146,
+    "name": "Chris Dunlop"
+   }
+  },
+  {
+   "created_on": "2021-09-18T00:03:57Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "1",
+     "old_value": "10",
+     "property": "attr"
+    }
+   ],
+   "id": 203222,
+   "notes": "Chris Dunlop wrote:\r\n> Neha Ojha wrote:\r\n> > This is expected when mons don't form quorum, here it was caused by https://tracker.ceph.com/issues/52488. Let's use https://tracker.ceph.com/issues/52488 to debug the issue.\r\n> \r\n> I'm not sure these are duplicates: at least the symptoms are completely different.\r\n> \r\n> In https://tracker.ceph.com/issues/52488 a *new* Pacific mon won't join the existing Octopus mon quorum, and the CPU usage on all (Octopus and Pacific) mons goes over 100%.\r\n> \r\n> In this issue a Pacific mon *upgraded* from Octopus joins the existing quorum but some time later all PGs are shown as inactive.\r\n\r\nSo you had one pacific mon and 3 octopus mons in quorum? What was the CPU utilization like on the mons and mgrs? \r\n\r\n> \r\n> Also, is this latter case not supposed to be the normal upgrade path, i.e.  upgrade each existing mon in turn, letting the mons form a quorum between each upgrade?\r\n\r\n",
+   "private_notes": false,
+   "updated_on": "2021-09-18T00:03:57Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "relations": [
+  {
+   "delay": null,
+   "id": 13187,
+   "issue_id": 52488,
+   "issue_to_id": 52489,
+   "relation_type": "relates"
+  }
+ ],
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "Adding a Pacific MON to an Octopus cluster: All PGs inactive",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2021-09-18T00:03:57Z"
+}

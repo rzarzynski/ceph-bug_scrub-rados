@@ -1,0 +1,132 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 3,
+  "name": "Sage Weil"
+ },
+ "closed_on": null,
+ "created_on": "2019-06-24T15:32:33Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "this one has me scratching my head...\r\n<pre>\r\n -1034> 2019-06-22T11:25:29.642+0000 7f7995a2c700  1 osd.2 258 advance_pg merging 2.4\r\n -1033> 2019-06-22T11:25:29.642+0000 7f7995a2c700 10 osd.2 pg_epoch: 257 pg[2.4( empty local-lis/les=0/0 n=0 ec=21/21 lis/c 210/210 les/c/f 211/211/0 254/256/255) [1,0] r=-1 lpr=256 pi=[210,256)/1 crt=0'0 unknown NOTIFY mbc={}] merge_from from {2.14=0xdb91400} split_bits 4\r\n -1031> 2019-06-22T11:25:29.642+0000 7f7995a2c700 10 osd.2 pg_epoch: 257 pg[2.4( empty local-lis/les=0/0 n=0 ec=21/21 lis/c 210/210 les/c/f 211/211/0 254/256/255) [1,0] r=-1 lpr=256 pi=[210,256)/1 crt=0'0 unknown NOTIFY mbc={}] merge_from target version doesn't match expected 248'102\r\n -1030> 2019-06-22T11:25:29.642+0000 7f7995a2c700 10 trim proposed trim_to = 0'0\r\n -1029> 2019-06-22T11:25:29.642+0000 7f7995a2c700 10 osd.2 pg_epoch: 257 pg[2.4( empty local-lis/les=0/0 n=0 ec=21/21 lis/c 210/210 les/c/f 211/211/0 254/256/255) [1,0] r=-1 lpr=256 pi=[210,256)/1 crt=0'0 unknown NOTIFY mbc={}] merge_from source 2 incomplete\r\n -1028> 2019-06-22T11:25:29.642+0000 7f7995a2c700 10 osd.2 pg_epoch: 257 pg[2.4( empty local-lis/les=0/0 n=0 ec=21/21 lis/c 210/210 les/c/f 211/211/0 254/256/255) [1,0] r=-1 lpr=256 pi=[210,256)/1 crt=0'0 unknown NOTIFY mbc={}] merge_from source version doesn't match expected 248'102\r\n -1027> 2019-06-22T11:25:29.642+0000 7f7995a2c700 10 trim proposed trim_to = 0'0\r\n</pre>\r\nso far so good, but hte next line is\r\n<pre>\r\n -1026> 2019-06-22T11:25:29.642+0000 7f7995a2c700 10 osd.2 pg_epoch: 257 pg[2.4( DNE empty lb MIN (NIBBLEWISE) local-lis/les=0/257 n=0 ec=0/0 lis/c 0/0 les/c/f 257/257/0 0/0/0) [1,0] r=-1 lpr=256 pi=[210,256)/1 crt=0'0 unknown NOTIFY mbc={}] merge_from set les/c to 257/257 from pool last_dec_*, source pg history was ec=0/0 lis/c 0/0 les/c/f 0/0/0 0/0/0\r\n</pre>\r\nbut that path of code is only taken if info.last_epoch_started == 0, and I can see nothing in merge_from that would clear it.  :/\r\n\r\n/a/sage-2019-06-21_16:36:51-rados:thrash-wip-sage2-testing-2019-06-20-2154-distro-basic-smithi/4057753",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 40527,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2019-08-21T20:05:28Z",
+   "details": [
+    {
+     "name": "priority_id",
+     "new_value": "4",
+     "old_value": "5",
+     "property": "attr"
+    }
+   ],
+   "id": 143829,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2019-08-21T20:05:28Z",
+   "user": {
+    "id": 58,
+    "name": "Josh Durgin"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": "2019-06-24",
+ "status": {
+  "id": 11,
+  "is_closed": false,
+  "name": "Need More Info"
+ },
+ "subject": "merge_from: both pgs incomplete but incorrectly uses the source",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2019-08-21T20:05:28Z"
+}

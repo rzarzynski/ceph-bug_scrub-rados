@@ -1,0 +1,4 @@
+signature: function: LastEpochClean::Lec::report
+query: LastEpochClean::Lec::report
+found: 48212: Bug #48212 (Resolved): poollast_epoch_clean floor is stuck after pg merging
+excerpt: 48212: We just merged a pool (id 36) from 1024 to 64 PGs, and after this was done the cluster osdmaps were no longer trimmed. I found that this was because the merged pool's last_epoch_clean floor (in OSDMonitor.cc) was stuck at the epoch before merging started (e163735). <pre> # ceph report | grep committ

@@ -1,0 +1,351 @@
+{
+ "assigned_to": {
+  "id": 13516,
+  "name": "Nitzan Mordechai"
+ },
+ "attachments": [],
+ "author": {
+  "id": 9953,
+  "name": "Yite Gu"
+ },
+ "closed_on": null,
+ "created_on": "2024-10-01T23:30:15Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": "60513"
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "1. mon.c calling election cause to mon.d exit\r\n<pre>\r\n2024-09-28T09:53:14.704+0000 7f94b203b700  0 log_channel(cluster) log [INF] : mon.c calling monitor election\r\n2024-09-28T09:53:14.704+0000 7f94b203b700  5 paxos.0).electionLogic(155) start -- can i be leader?\r\n2024-09-28T09:53:14.704+0000 7f94b203b700  1 paxos.0).electionLogic(155) init, last seen epoch 155, mid-election, bumping\r\n2024-09-28T09:53:14.706+0000 7f94b203b700  1 mon.c@0(electing) e8 collect_metadata :  no unique device id for : fallback method has no model nor serial'\r\n2024-09-28T09:53:14.717+0000 7f94b203b700  5 mon.c@0(electing).elector(157) handle_ack from mon.2\r\n2024-09-28T09:53:14.717+0000 7f94b203b700  5 mon.c@0(electing).elector(157)  so far i have { mon.0: features 4540138314316775423 mon_feature_t([kraken,luminous,mimic,osdmap-prune,nautilus,octopus,pacific,elector-pinging]) }\r\n2024-09-28T09:53:19.706+0000 7f94b4840700  5 paxos.0).electionLogic(157) election period ended\r\n2024-09-28T09:53:19.706+0000 7f94b4840700  5 paxos.0).electionLogic(157) I win! acked_me=0,2\r\n2024-09-28T09:53:19.706+0000 7f94b4840700  0 log_channel(cluster) log [INF] : mon.c is new leader, mons c,e in quorum (ranks 0,2)\r\n\r\n2024-09-28T09:53:19.722+0000 7f94b0838700  0 log_channel(cluster) log [DBG] : fsmap\r\n2024-09-28T09:53:19.722+0000 7f94b0838700  0 log_channel(cluster) log [DBG] : osdmap e6044: 18 total, 18 up, 18 in\r\n2024-09-28T09:53:19.722+0000 7f94b0838700  0 log_channel(cluster) log [DBG] : mgrmap e29: a(active, since 6M)\r\n2024-09-28T09:53:19.722+0000 7f94b0838700  0 log_channel(cluster) log [WRN] : Health check failed: 1/3 mons down, quorum c,e (MON_DOWN)\r\n</pre>\r\n2. some osd marked dowm after 30min.\r\n<pre>\r\n2024-09-28T10:23:22.998+0000 7f94b4840700  1 mon.c@0(leader).osd e6044 _set_new_cache_sizes cache_size:1020054731 inc_alloc: 71303168 full_alloc: 96468992 kv_alloc: 847249408\r\n2024-09-28T10:23:22.998+0000 7f94b4840700  0 log_channel(cluster) log [INF] : osd.0 marked down after no beacon for 900.182985 seconds\r\n2024-09-28T10:23:22.998+0000 7f94b4840700 -1 mon.c@0(leader).osd e6044 no beacon from osd.0 since 2024-09-28T10:08:22.815623+0000, 900.182985 seconds ago.  marking down\r\n2024-09-28T10:23:22.998+0000 7f94b4840700  0 log_channel(cluster) log [INF] : osd.1 marked down after no beacon for 900.182985 seconds\r\n2024-09-28T10:23:22.998+0000 7f94b4840700 -1 mon.c@0(leader).osd e6044 no beacon from osd.1 since 2024-09-28T10:08:22.815623+0000, 900.182985 seconds ago.  marking down\r\n2024-09-28T10:23:22.998+0000 7f94b4840700  0 log_channel(cluster) log [INF] : osd.3 marked down after no beacon for 900.182985 seconds\r\n2024-09-28T10:23:22.998+0000 7f94b4840700 -1 mon.c@0(leader).osd e6044 no beacon from osd.3 since 2024-09-28T10:08:22.815623+0000, 900.182985 seconds ago.  marking down\r\n2024-09-28T10:23:22.998+0000 7f94b4840700  0 log_channel(cluster) log [INF] : osd.5 marked down after no beacon for 900.182985 seconds\r\n2024-09-28T10:23:22.998+0000 7f94b4840700 -1 mon.c@0(leader).osd e6044 no beacon from osd.5 since 2024-09-28T10:08:22.815623+0000, 900.182985 seconds ago.  marking down\r\n2024-09-28T10:23:22.998+0000 7f94b4840700  0 log_channel(cluster) log [INF] : osd.7 marked down after no beacon for 900.182985 seconds\r\n2024-09-28T10:23:22.998+0000 7f94b4840700 -1 mon.c@0(leader).osd e6044 no beacon from osd.7 since 2024-09-28T10:08:22.815623+0000, 900.182985 seconds ago.  marking down\r\n2024-09-28T10:23:22.998+0000 7f94b4840700  0 log_channel(cluster) log [INF] : osd.8 marked down after no beacon for 900.182985 seconds\r\n2024-09-28T10:23:22.998+0000 7f94b4840700 -1 mon.c@0(leader).osd e6044 no beacon from osd.8 since 2024-09-28T10:08:22.815623+0000, 900.182985 seconds ago.  marking down\r\n2024-09-28T10:23:22.998+0000 7f94b4840700  0 log_channel(cluster) log [INF] : osd.9 marked down after no beacon for 900.182985 seconds\r\n2024-09-28T10:23:22.998+0000 7f94b4840700 -1 mon.c@0(leader).osd e6044 no beacon from osd.9 since 2024-09-28T10:08:22.815623+0000, 900.182985 seconds ago.  marking down\r\n2024-09-28T10:23:22.998+0000 7f94b4840700  0 log_channel(cluster) log [INF] : osd.12 marked down after no beacon for 900.182985 seconds\r\n2024-09-28T10:23:22.998+0000 7f94b4840700 -1 mon.c@0(leader).osd e6044 no beacon from osd.12 since 2024-09-28T10:08:22.815623+0000, 900.182985 seconds ago.  marking down\r\n2024-09-28T10:23:22.998+0000 7f94b4840700  0 log_channel(cluster) log [INF] : osd.14 marked down after no beacon for 900.182985 seconds\r\n2024-09-28T10:23:22.998+0000 7f94b4840700 -1 mon.c@0(leader).osd e6044 no beacon from osd.14 since 2024-09-28T10:08:22.815623+0000, 900.182985 seconds ago.  marking down\r\n2024-09-28T10:23:22.998+0000 7f94b4840700  0 log_channel(cluster) log [INF] : osd.16 marked down after no beacon for 900.182985 seconds\r\n2024-09-28T10:23:22.998+0000 7f94b4840700 -1 mon.c@0(leader).osd e6044 no beacon from osd.16 since 2024-09-28T10:08:22.815623+0000, 900.182985 seconds ago.  marking down\r\n2024-09-28T10:23:22.998+0000 7f94b4840700  1 mon.c@0(leader).osd e6044 do_prune osdmap full prune enabled\r\n2024-09-28T10:23:23.000+0000 7f94b4840700  2 mon.c@0(leader).osd e6044  osd.0 DOWN\r\n2024-09-28T10:23:23.000+0000 7f94b4840700  2 mon.c@0(leader).osd e6044  osd.1 DOWN\r\n2024-09-28T10:23:23.000+0000 7f94b4840700  2 mon.c@0(leader).osd e6044  osd.3 DOWN\r\n2024-09-28T10:23:23.000+0000 7f94b4840700  2 mon.c@0(leader).osd e6044  osd.5 DOWN\r\n2024-09-28T10:23:23.000+0000 7f94b4840700  2 mon.c@0(leader).osd e6044  osd.7 DOWN\r\n2024-09-28T10:23:23.000+0000 7f94b4840700  2 mon.c@0(leader).osd e6044  osd.8 DOWN\r\n2024-09-28T10:23:23.000+0000 7f94b4840700  2 mon.c@0(leader).osd e6044  osd.9 DOWN\r\n2024-09-28T10:23:23.000+0000 7f94b4840700  2 mon.c@0(leader).osd e6044  osd.12 DOWN\r\n2024-09-28T10:23:23.000+0000 7f94b4840700  2 mon.c@0(leader).osd e6044  osd.14 DOWN\r\n2024-09-28T10:23:23.000+0000 7f94b4840700  2 mon.c@0(leader).osd e6044  osd.16 DOWN\r\n</pre>\r\n3. 15m after the new leader is announced, the report time for these OSDs is set to 10:08:22. That is to say, after the new leader was announced, new leader have not received beacon messages from these OSDs. After another 15m, the leader will mark these OSDs as down.\r\n\r\n4. During these 30 minutes, client IO is normal until the leader marks them as down. Due to two replica missing, client IO hang.\r\n\r\n5. ceph cluster topology during health:\r\n<pre>\r\n# ceph osd tree\r\nID  CLASS  WEIGHT    TYPE NAME               STATUS  REWEIGHT  PRI-AFF\r\n-1         62.87558  root default\r\n-5         20.95853      host node06-dlct03\r\n 1    ssd   3.49309          osd.1               up   1.00000  1.00000\r\n 3    ssd   3.49309          osd.3               up   1.00000  1.00000\r\n 5    ssd   3.49309          osd.5               up   1.00000  1.00000\r\n 7    ssd   3.49309          osd.7               up   1.00000  1.00000\r\n 9    ssd   3.49309          osd.9               up   1.00000  1.00000\r\n12    ssd   3.49309          osd.12              up   1.00000  1.00000\r\n-3         20.95853      host node07-dlct03\r\n 0    ssd   3.49309          osd.0               up   1.00000  1.00000\r\n 2    ssd   3.49309          osd.2               up   1.00000  1.00000\r\n 4    ssd   3.49309          osd.4               up   1.00000  1.00000\r\n 6    ssd   3.49309          osd.6               up   1.00000  1.00000\r\n 8    ssd   3.49309          osd.8               up   1.00000  1.00000\r\n11    ssd   3.49309          osd.11              up   1.00000  1.00000\r\n-7         20.95853      host node08-dlct03\r\n10    ssd   3.49309          osd.10              up   1.00000  1.00000\r\n13    ssd   3.49309          osd.13              up   1.00000  1.00000\r\n14    ssd   3.49309          osd.14              up   1.00000  1.00000\r\n15    ssd   3.49309          osd.15              up   1.00000  1.00000\r\n16    ssd   3.49309          osd.16              up   1.00000  1.00000\r\n17    ssd   3.49309          osd.17              up   1.00000  1.00000\r\n</pre>\r\n\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 68363,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2024-10-01T23:36:53Z",
+   "details": [],
+   "id": 277745,
+   "notes": "Possible reasons include:\r\n1.These OSDs did not send beacons due to certain reasons after the new leader was announced?\r\n2.These OSDs sent beacons, but they were sent to the exited mon.d?\r\n",
+   "private_notes": false,
+   "updated_on": "2024-10-01T23:36:53Z",
+   "user": {
+    "id": 9953,
+    "name": "Yite Gu"
+   }
+  },
+  {
+   "created_on": "2024-10-02T15:50:28Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": "2321",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 277783,
+   "notes": "Questions:\r\n\r\n1. What `MonClient` on an OSD does when new leader is elected? From my memory / intuition: nothing till there is a disconnect which should trigger the hunt for new mon. For sure there is only one `active_con` at `MonClient`.\r\n2. Are the beacon messages subject to relaying with the `MForward` machinery?",
+   "private_notes": false,
+   "updated_on": "2024-10-02T15:50:28Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2024-10-03T03:39:07Z",
+   "details": [],
+   "id": 277815,
+   "notes": "Radoslaw Zarzynski wrote in #note-2:\n> Questions:\n> \n> 1. What `MonClient` on an OSD does when new leader is elected? From my memory / intuition: nothing till there is a disconnect which should trigger the hunt for new mon. For sure there is only one `active_con` at `MonClient`.\n> 2. Are the beacon messages subject to relaying with the `MForward` machinery?\n\n1. Yes, MonClient seem to not action when new leader is elected, but MonClient will start hunting when active_con loss. hunting will pick available mon in ranks. So, in this case, we missing two key log, unfortunately, these two logs have too low level and were not printed in production. For example:\n:\n<pre>\n10 monclient: ms_handle_reset current mon [v2:127.0.0.1:40768/0,v1:127.0.0.1:40769/0]\n10 monclient(hunting): picked mon.c con 0x55d646c79600 addr [v2:127.0.0.1:40770/0,v1:127.0.0.1:40771/0]\n</pre>\n\n2. if peon mon receive osd beacon, it need forward to leader mon. For example:\n<pre>\n2024-10-03T09:04:19.850+0800 7f3a351d5700 10 mon.b@1(peon) e1 forward_request 15 request osd_beacon(pgs [] lec 0 last_purged_snaps_scrub 2024-10-02T06:10:12.636754+0800 osd_beacon_report_interval 300 v1480) features 4540701547738038271\n</pre>\n",
+   "private_notes": false,
+   "updated_by": {
+    "id": 9953,
+    "name": "Yite Gu"
+   },
+   "updated_on": "2024-10-03T03:40:29Z",
+   "user": {
+    "id": 9953,
+    "name": "Yite Gu"
+   }
+  },
+  {
+   "created_on": "2024-10-07T20:32:27Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": "13516",
+     "old_value": "2321",
+     "property": "attr"
+    }
+   ],
+   "id": 278076,
+   "notes": "Had a conversation with Yite Gu. The fundamental problem is @MonClient@ trusts too much a **single monitor** instance (represented by the @active_conn@). It's worth researching to turn those of @pending_conns@ that lose the competition for being the @active_conn@ into, let's say, @auxilary_conns@. @MonClient@ would use them to gather @MonMaps@ which would allow to judge whether the monitor we have @active_conn@ for is deemed out-of-quorum.\r\n\r\nThe first-thought bit would be to use the sub-for-monmap machinery that already exists. However, Yite Gu points out it doesn't currently provide monmaps on quorum recovery.\r\n\r\nTalked also with Nitzan today who wants to take a deeper look on this.",
+   "private_notes": false,
+   "updated_on": "2024-10-07T20:32:27Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2024-10-09T02:39:24Z",
+   "details": [],
+   "id": 278205,
+   "notes": "Another solution that came to my mind: design osd beacon message need reply, we can start rehunt after reply timeout.\r\n",
+   "private_notes": false,
+   "updated_on": "2024-10-09T02:39:24Z",
+   "user": {
+    "id": 9953,
+    "name": "Yite Gu"
+   }
+  },
+  {
+   "created_on": "2024-10-14T17:54:51Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "2",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 278637,
+   "notes": "Nitzan is working on this.",
+   "private_notes": false,
+   "updated_on": "2024-10-14T17:54:51Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2024-10-21T07:21:48Z",
+   "details": [],
+   "id": 279169,
+   "notes": "When osd first sends a beacon we are setting the last_osd_report for the osd that sent it:\r\n\r\nlast_osd_report[from].first = ceph_clock_now();\r\nlast_osd_report[from].second = beacon->osd_beacon_report_interval;\r\n\r\nbut when the monitor dies the last_osd_report[from].second will be set to 0 (we don't have a last beacon) if the osd was not reported.\r\nif the beacon sent from OSD timing is less than the mon check beacon times, we will end up killing osds just because they didn't send ",
+   "private_notes": false,
+   "updated_on": "2024-10-21T07:21:48Z",
+   "user": {
+    "id": 13516,
+    "name": "Nitzan Mordechai"
+   }
+  },
+  {
+   "created_on": "2024-10-28T08:34:22Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "13",
+     "old_value": "2",
+     "property": "attr"
+    },
+    {
+     "name": "21",
+     "new_value": "60513",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 279625,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-10-28T08:34:22Z",
+   "user": {
+    "id": 13516,
+    "name": "Nitzan Mordechai"
+   }
+  },
+  {
+   "created_on": "2024-10-30T08:43:20Z",
+   "details": [],
+   "id": 279810,
+   "notes": "@gyt can you share if the osd_beacon_report_interval was default? can you also share the osds that were marked as down\\dead logs?",
+   "private_notes": false,
+   "updated_on": "2024-10-30T08:43:20Z",
+   "user": {
+    "id": 13516,
+    "name": "Nitzan Mordechai"
+   }
+  },
+  {
+   "created_on": "2024-11-04T19:04:06Z",
+   "details": [],
+   "id": 280072,
+   "notes": "WIP.",
+   "private_notes": false,
+   "updated_on": "2024-11-04T19:04:06Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2025-02-10T12:26:01Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "69884",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 286397,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2025-02-10T12:26:01Z",
+   "user": {
+    "id": 9953,
+    "name": "Yite Gu"
+   }
+  },
+  {
+   "created_on": "2025-02-14T06:39:17Z",
+   "details": [],
+   "id": 286834,
+   "notes": "I already find reproduced way. The cause of the malfunction is the loss of the system disk, and have mon running on system disk.\r\nFor example:\r\n1. my system disk is nvme0n1, find pci address of nvme0n1:\r\n<pre>\r\n# ls -ahl /dev/disk/by-path | grep nvme0n1\r\nlrwxrwxrwx 1 root root  13 Feb 11 18:13 pci-0000:18:00.0-nvme-1 -> ../../nvme0n1\r\n</pre> \r\nthe pci address is: 0000:18:00.0\r\n\r\n2. remove nvme0n1 device\r\n<pre>\r\necho 1 > /sys/bus/pci/devices/0000:18:00.0/remove\r\n</pre>\r\nif system disk is a sdx device, remove device command is:\r\n<pre>\r\necho 1 > /sys/block/sda/device/delete\r\n</pre>\r\n\r\n3. mon exited paxos after remove system disk, after waiting for a period of time(about 30m), the OSD will be marked down due to beacon timeout.\r\n",
+   "private_notes": false,
+   "updated_on": "2025-02-14T06:39:17Z",
+   "user": {
+    "id": 9953,
+    "name": "Yite Gu"
+   }
+  },
+  {
+   "created_on": "2025-02-17T22:42:07Z",
+   "details": [],
+   "id": 286993,
+   "notes": "scrub note: shouldn't the fix be https://github.com/ceph/ceph/pull/61126?",
+   "private_notes": false,
+   "updated_on": "2025-02-17T22:42:07Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2025-02-18T21:53:30Z",
+   "details": [],
+   "id": 287341,
+   "notes": "scrub note: bump up.",
+   "private_notes": false,
+   "updated_on": "2025-02-18T21:53:30Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2025-02-24T19:20:57Z",
+   "details": [],
+   "id": 288371,
+   "notes": "scrub note: reviewed the @nmordech's PR which got updated later on. I will re-review.",
+   "private_notes": false,
+   "updated_on": "2025-02-24T19:20:57Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "relations": [
+  {
+   "delay": null,
+   "id": 21004,
+   "issue_id": 68363,
+   "issue_to_id": 69884,
+   "relation_type": "relates"
+  }
+ ],
+ "start_date": null,
+ "status": {
+  "id": 13,
+  "is_closed": false,
+  "name": "Fix Under Review"
+ },
+ "subject": "mon/OSDMonitor: new leader mark osd down by osd report timeout after election",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2025-02-24T19:20:57Z"
+}

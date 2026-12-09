@@ -1,0 +1,527 @@
+{
+ "assigned_to": {
+  "id": 10204,
+  "name": "Ronen Friedman"
+ },
+ "attachments": [],
+ "author": {
+  "id": 14784,
+  "name": "Md Mahamudur Rahaman Sajib"
+ },
+ "closed_on": null,
+ "created_on": "2024-05-16T08:40:40Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Development"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": "squid"
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "666"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "The way to reproduce it is\r\n1. create a large omap object (more than 1gb)\r\n2. do deep-scrub of the PG which contains that object.\r\n3. large omap object count will 1(check `ceph health detail`)\r\n4. Shutdown the primary osd which has control over that PG.\r\n5. Some secondary osd will take control over, check the health detail again, warning will be gone.\r\n\r\nA better way to identify this problem is logging in OSD::collect_pg_stat. When we created a larget omap object, it will be shown in pg stat of primary osd that large omap object count is 0. After deep-scrub it will be 1. If we shutdown the primary osd, then if we check the log of new primary osd we will get 0 in the pg stat of that pg.\r\n\r\nroot cause of the problem when we do some changes in the object then primary osd submit some transaction through `void ReplicatedBackend::submit_transaction` function which eventually call `Message * ReplicatedBackend::generate_subop`there it ships transaction including pg stat and log entries. But for deep-scrub even if it changes the pg stat of primary osd but it does not publish that pg stat to other osds.\r\n\r\nSolution could be create some mechanism such that we can publish the pg stat to the non-primary osd after deep-scrub.\r\nI am able to reproduce it in quincy v17.2.7 but other versions will have the problem as well.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "fixed_version": {
+  "id": 684,
+  "name": "v20.0.0"
+ },
+ "id": 66059,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2024-05-16T08:48:37Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "9",
+     "property": "attr"
+    }
+   ],
+   "id": 262932,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-05-16T08:48:37Z",
+   "user": {
+    "id": 1296,
+    "name": "Ilya Dryomov"
+   }
+  },
+  {
+   "created_on": "2024-05-20T17:47:51Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": "10204",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 263218,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-05-20T17:47:51Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2024-05-20T23:38:15Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": "14784",
+     "old_value": "10204",
+     "property": "attr"
+    },
+    {
+     "name": "21",
+     "new_value": "57582",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 263265,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-05-20T23:38:15Z",
+   "user": {
+    "id": 14784,
+    "name": "Md Mahamudur Rahaman Sajib"
+   }
+  },
+  {
+   "created_on": "2024-05-20T23:38:54Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "2",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 263266,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-05-20T23:38:54Z",
+   "user": {
+    "id": 14784,
+    "name": "Md Mahamudur Rahaman Sajib"
+   }
+  },
+  {
+   "created_on": "2024-06-03T18:43:58Z",
+   "details": [],
+   "id": 264685,
+   "notes": "Note from scrub: letting Ronen know.",
+   "private_notes": false,
+   "updated_on": "2024-06-03T18:43:58Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2024-06-10T19:11:37Z",
+   "details": [],
+   "id": 265102,
+   "notes": "Scrub note: bump up!",
+   "private_notes": false,
+   "updated_on": "2024-06-10T19:11:37Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2024-06-17T18:59:33Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "13",
+     "old_value": "2",
+     "property": "attr"
+    }
+   ],
+   "id": 265837,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-06-17T18:59:33Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2024-08-12T09:43:22Z",
+   "details": [
+    {
+     "name": "2",
+     "new_value": "squid, reef, quincy",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 272919,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-08-12T09:43:22Z",
+   "user": {
+    "id": 2881,
+    "name": "Igor Fedotov"
+   }
+  },
+  {
+   "created_on": "2024-10-08T11:03:54Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "14",
+     "old_value": "13",
+     "property": "attr"
+    }
+   ],
+   "id": 278147,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-10-08T11:03:54Z",
+   "user": {
+    "id": 14784,
+    "name": "Md Mahamudur Rahaman Sajib"
+   }
+  },
+  {
+   "created_on": "2024-10-08T11:05:37Z",
+   "details": [
+    {
+     "name": "copied_to",
+     "new_value": "68439",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 278149,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-10-08T11:05:37Z",
+   "user": {
+    "id": 14784,
+    "name": "Md Mahamudur Rahaman Sajib"
+   }
+  },
+  {
+   "created_on": "2024-10-08T11:05:46Z",
+   "details": [
+    {
+     "name": "copied_to",
+     "new_value": "68440",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 278151,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-10-08T11:05:46Z",
+   "user": {
+    "id": 14784,
+    "name": "Md Mahamudur Rahaman Sajib"
+   }
+  },
+  {
+   "created_on": "2024-10-08T11:05:56Z",
+   "details": [
+    {
+     "name": "copied_to",
+     "new_value": "68441",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 278153,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-10-08T11:05:56Z",
+   "user": {
+    "id": 14784,
+    "name": "Md Mahamudur Rahaman Sajib"
+   }
+  },
+  {
+   "created_on": "2024-10-08T11:05:58Z",
+   "details": [
+    {
+     "name": "31",
+     "new_value": "backport_processed",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 278155,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-10-08T11:05:58Z",
+   "user": {
+    "id": 14784,
+    "name": "Md Mahamudur Rahaman Sajib"
+   }
+  },
+  {
+   "created_on": "2024-10-22T14:58:44Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "2",
+     "old_value": "14",
+     "property": "attr"
+    },
+    {
+     "name": "21",
+     "new_value": "",
+     "old_value": "57582",
+     "property": "cf"
+    }
+   ],
+   "id": 279296,
+   "notes": "Reverted the status to Open, as PR #57582 creates test failures and will be reverted.\r\n",
+   "private_notes": false,
+   "updated_on": "2024-10-22T14:58:44Z",
+   "user": {
+    "id": 10204,
+    "name": "Ronen Friedman"
+   }
+  },
+  {
+   "created_on": "2024-11-03T15:12:33Z",
+   "details": [],
+   "id": 279967,
+   "notes": "As far as I understand, the root-cause analysis in the description isn't correct.\nScrub-generated fix operations to the 'info' are indeed performed on the\nPrimary, but are published immediately (at the end of 'scrub_finish(), which - for our\nomap case - is a few lines of code below the info update).\n\nThe update function is share_pg_info().\n\n-The part I am verifying now: seems that\nPeeringState::proc_primary_info() would \n(1) only update some scrub info data (and not the 'large omap' counter), and\n(2) is only triggered when there are 'scrub errors' (num_scrub_errors > 0); and num_scrub_errors is 0 if our only problem is large omaps issues.\n-\n.",
+   "private_notes": false,
+   "updated_by": {
+    "id": 10204,
+    "name": "Ronen Friedman"
+   },
+   "updated_on": "2024-11-05T12:37:20Z",
+   "user": {
+    "id": 10204,
+    "name": "Ronen Friedman"
+   }
+  },
+  {
+   "created_on": "2024-11-03T15:13:18Z",
+   "details": [
+    {
+     "name": "31",
+     "new_value": "",
+     "old_value": "backport_processed",
+     "property": "cf"
+    }
+   ],
+   "id": 279968,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-11-03T15:13:18Z",
+   "user": {
+    "id": 10204,
+    "name": "Ronen Friedman"
+   }
+  },
+  {
+   "created_on": "2024-11-04T19:02:12Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": "10204",
+     "old_value": "14784",
+     "property": "attr"
+    }
+   ],
+   "id": 280070,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-11-04T19:02:12Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2025-02-19T08:12:19Z",
+   "details": [
+    {
+     "name": "2",
+     "new_value": "squid, reef",
+     "old_value": "squid, reef, quincy",
+     "property": "cf"
+    }
+   ],
+   "id": 287459,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2025-02-19T08:12:19Z",
+   "user": {
+    "id": 4673,
+    "name": "Konstantin Shalygin"
+   }
+  },
+  {
+   "created_on": "2025-02-19T08:35:47Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "1",
+     "old_value": "2",
+     "property": "attr"
+    },
+    {
+     "name": "fixed_version_id",
+     "new_value": "684",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 287471,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2025-02-19T08:35:47Z",
+   "user": {
+    "id": 4673,
+    "name": "Konstantin Shalygin"
+   }
+  },
+  {
+   "created_on": "2026-04-08T12:30:20Z",
+   "details": [
+    {
+     "name": "2",
+     "new_value": "squid",
+     "old_value": "squid, reef",
+     "property": "cf"
+    }
+   ],
+   "id": 339740,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-04-08T12:30:20Z",
+   "user": {
+    "id": 4673,
+    "name": "Konstantin Shalygin"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "relations": [
+  {
+   "delay": null,
+   "id": 20420,
+   "issue_id": 66059,
+   "issue_to_id": 68439,
+   "relation_type": "copied_to"
+  },
+  {
+   "delay": null,
+   "id": 20421,
+   "issue_id": 66059,
+   "issue_to_id": 68440,
+   "relation_type": "copied_to"
+  },
+  {
+   "delay": null,
+   "id": 20422,
+   "issue_id": 66059,
+   "issue_to_id": 68441,
+   "relation_type": "copied_to"
+  }
+ ],
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "OSD: PG stat is not synchronized between osds after deep-scrub",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2026-04-08T12:30:20Z"
+}

@@ -1,0 +1,544 @@
+{
+ "assigned_to": {
+  "id": 13065,
+  "name": "Laura Flores"
+ },
+ "attachments": [],
+ "author": {
+  "id": 15114,
+  "name": "Jaya Prakash"
+ },
+ "closed_on": null,
+ "created_on": "2025-03-04T11:08:11Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "/a/akupczyk-2025-02-20_15:14:45-rados-aclamk-testing-ganymede-2025-02-20-0826-distro-default-smithi/8143752\r\n\r\ndescription: rados/thrash/{0-size-min-size-overrides/2-size-2-min-size 1-pg-log-overrides/normal_pg_log 2-recovery-overrides/{more-partial-recovery} 3-scrub-overrides/{max-simultaneous-scrubs-5} backoff/peering_and_degraded ceph clusters/{fixed-4 openstack} crc-failures/bad_map_crc_failure d-balancer/on mon_election/classic msgr-failures/osd-dispatch-delay msgr/async-v1only objectstore/{bluestore-options/write$/{write_random} \r\nbluestore/bluestore-stupid} rados supported-random-distro$/{centos_latest} thrashers/default_host thrashosds-health workloads/rados_api_tests}\r\n\r\n\"wait for recovery\" assertion after pg went into \"undersized+peered\" :\r\n\r\n<pre>\r\n{\r\n  \"pgs_by_state\": [\r\n    {\r\n      \"state_name\": \"active+clean\",\r\n      \"count\": 130\r\n    },\r\n    {\r\n      \"state_name\": \"active+clean+remapped\",\r\n      \"count\": 6\r\n    },\r\n    {\r\n      \"state_name\": \"undersized+peered\",\r\n      \"count\": 1\r\n    }\r\n  ],\r\n  \"num_pgs\": 137,\r\n  \"num_pools\": 6,\r\n  \"num_objects\": 588,\r\n  \"data_bytes\": 598349,\r\n  \"bytes_used\": 213340160,\r\n  \"bytes_avail\": 193060188160,\r\n  \"bytes_total\": 193273528320,\r\n  \"inactive_pgs_ratio\": 0.0072992700152099133,\r\n  \"misplaced_objects\": 58,\r\n  \"misplaced_total\": 1176,\r\n  \"misplaced_ratio\": 0.049319727891156455\r\n}\r\n</pre>\r\n\r\nLater in teuthology :\r\n<pre>\r\n2025-02-25T09:32:50.663 INFO:tasks.thrashosds.thrasher:Traceback (most recent call last):\r\n  File \"/home/teuthworker/src/git.ceph.com_ceph-c_fa4cf4c16a7565f68369f71fd434146bcf0e71fa/qa/tasks/ceph_manager.py\", line 192, in wrapper\r\n    return func(self)\r\n  File \"/home/teuthworker/src/git.ceph.com_ceph-c_fa4cf4c16a7565f68369f71fd434146bcf0e71fa/qa/tasks/ceph_manager.py\", line 1488, in _do_thrash\r\n    self.ceph_manager.wait_for_recovery(\r\n  File \"/home/teuthworker/src/git.ceph.com_ceph-c_fa4cf4c16a7565f68369f71fd434146bcf0e71fa/qa/tasks/ceph_manager.py\", line 3015, in wait_for_recovery\r\n    assert now - start < timeout, \\\r\nAssertionError: wait_for_recovery: failed before timeout expired\r\n</pre>\r\n\r\n\r\n\r\n\r\n\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 70279,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2025-03-04T11:09:00Z",
+   "details": [
+    {
+     "name": "parent_id",
+     "new_value": null,
+     "old_value": "57599",
+     "property": "attr"
+    }
+   ],
+   "id": 289282,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2025-03-04T11:09:00Z",
+   "user": {
+    "id": 15114,
+    "name": "Jaya Prakash"
+   }
+  },
+  {
+   "created_on": "2025-03-04T11:09:30Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "57599",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 289285,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2025-03-04T11:09:30Z",
+   "user": {
+    "id": 15114,
+    "name": "Jaya Prakash"
+   }
+  },
+  {
+   "created_on": "2025-03-04T11:09:57Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "67971",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 289287,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2025-03-04T11:09:57Z",
+   "user": {
+    "id": 15114,
+    "name": "Jaya Prakash"
+   }
+  },
+  {
+   "created_on": "2025-03-10T19:02:57Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": "13065",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 289828,
+   "notes": "Likely not too high priority; will look into it.",
+   "private_notes": false,
+   "updated_on": "2025-03-10T19:02:57Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2025-03-17T18:40:54Z",
+   "details": [],
+   "id": 290627,
+   "notes": "Bump up",
+   "private_notes": false,
+   "updated_on": "2025-03-17T18:40:54Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2025-03-24T18:41:11Z",
+   "details": [],
+   "id": 291314,
+   "notes": "Bump up.",
+   "private_notes": false,
+   "updated_on": "2025-03-24T18:41:11Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2025-09-18T19:08:35Z",
+   "details": [],
+   "id": 320717,
+   "notes": "/a/yuriw-2025-09-18_00:46:21-rados-wip-yuri3-testing-2025-09-17-1535-tentacle-distro-default-smithi/8507743",
+   "private_notes": false,
+   "updated_on": "2025-09-18T19:08:35Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2025-09-22T17:53:14Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "2",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 321100,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2025-09-22T17:53:14Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2025-11-24T23:53:50Z",
+   "details": [],
+   "id": 327919,
+   "notes": "/a/skanta-2025-11-22_04:28:18-rados-wip-lflores-testing-4-2025-11-21-1738-distro-default-smithi/8619684",
+   "private_notes": false,
+   "updated_on": "2025-11-24T23:53:50Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2025-12-01T19:22:32Z",
+   "details": [],
+   "id": 328185,
+   "notes": "Still working on this one; need to take a closer look at the logs.",
+   "private_notes": false,
+   "updated_on": "2025-12-01T19:22:32Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2025-12-08T19:14:33Z",
+   "details": [],
+   "id": 328788,
+   "notes": "Bump up.",
+   "private_notes": false,
+   "updated_on": "2025-12-08T19:14:33Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2025-12-15T19:25:31Z",
+   "details": [],
+   "id": 329230,
+   "notes": "Investigation ongoing.",
+   "private_notes": false,
+   "updated_on": "2025-12-15T19:25:31Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-01-08T20:53:31Z",
+   "details": [],
+   "id": 329844,
+   "notes": "Scrub note: bump up",
+   "private_notes": false,
+   "updated_on": "2026-01-08T20:53:31Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-01-12T19:01:30Z",
+   "details": [],
+   "id": 329954,
+   "notes": "Bump up",
+   "private_notes": false,
+   "updated_on": "2026-01-12T19:01:30Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-01-27T18:58:09Z",
+   "details": [],
+   "id": 331161,
+   "notes": "Bump up",
+   "private_notes": false,
+   "updated_on": "2026-01-27T18:58:09Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-02-02T19:06:28Z",
+   "details": [],
+   "id": 331795,
+   "notes": "/a/skanta-2026-01-27_05:35:03-rados-wip-bharath1-testing-2026-01-26-1242-distro-default-trial/19779",
+   "private_notes": false,
+   "updated_on": "2026-02-02T19:06:28Z",
+   "user": {
+    "id": 10181,
+    "name": "Sridhar Seshasayee"
+   }
+  },
+  {
+   "created_on": "2026-02-09T19:52:27Z",
+   "details": [],
+   "id": 332725,
+   "notes": "Bump up",
+   "private_notes": false,
+   "updated_on": "2026-02-09T19:52:27Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-02-09T19:53:04Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "74794",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 332727,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-02-09T19:53:04Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-02-17T18:55:17Z",
+   "details": [],
+   "id": 333608,
+   "notes": "Bump up",
+   "private_notes": false,
+   "updated_on": "2026-02-17T18:55:17Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-02-23T19:39:43Z",
+   "details": [],
+   "id": 334250,
+   "notes": "Bump up- will investigate the latest scenario.",
+   "private_notes": false,
+   "updated_on": "2026-02-23T19:39:43Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-03-02T19:45:21Z",
+   "details": [],
+   "id": 335124,
+   "notes": "Bump up.",
+   "private_notes": false,
+   "updated_on": "2026-03-02T19:45:21Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2026-03-09T18:43:01Z",
+   "details": [],
+   "id": 335924,
+   "notes": "Bump up, but haven't seen re-occurence.",
+   "private_notes": false,
+   "updated_on": "2026-03-09T18:43:01Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2026-03-16T19:02:48Z",
+   "details": [],
+   "id": 336798,
+   "notes": "Let's observe.",
+   "private_notes": false,
+   "updated_on": "2026-03-16T19:02:48Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2026-03-31T19:15:36Z",
+   "details": [],
+   "id": 338583,
+   "notes": "Still monitoring",
+   "private_notes": false,
+   "updated_on": "2026-03-31T19:15:36Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2026-04-09T10:42:21Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "75930",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 339934,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-04-09T10:42:21Z",
+   "user": {
+    "id": 15114,
+    "name": "Jaya Prakash"
+   }
+  },
+  {
+   "created_on": "2026-10-13T12:37:44Z",
+   "details": [],
+   "id": 375747,
+   "notes": "/a/skanta-2026-09-30_04:36:41-rados-wip-bharath14-testing-20260930.003013-main-distro-default-trial/593732",
+   "private_notes": false,
+   "updated_on": "2026-10-13T12:37:44Z",
+   "user": {
+    "id": 15786,
+    "name": "Matty Williams"
+   }
+  },
+  {
+   "created_on": "2026-10-14T19:42:16Z",
+   "details": [],
+   "id": 376097,
+   "notes": "Needs investigation into the recent occurrence. ",
+   "private_notes": false,
+   "updated_on": "2026-10-14T19:42:16Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-10-21T20:01:44Z",
+   "details": [],
+   "id": 377172,
+   "notes": "Bump up",
+   "private_notes": false,
+   "updated_on": "2026-10-21T20:01:44Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-10-29T20:27:05Z",
+   "details": [],
+   "id": 381025,
+   "notes": "Bump up",
+   "private_notes": false,
+   "updated_on": "2026-10-29T20:27:05Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "relations": [
+  {
+   "delay": null,
+   "id": 21184,
+   "issue_id": 57599,
+   "issue_to_id": 70279,
+   "relation_type": "relates"
+  },
+  {
+   "delay": null,
+   "id": 21185,
+   "issue_id": 67971,
+   "issue_to_id": 70279,
+   "relation_type": "relates"
+  },
+  {
+   "delay": null,
+   "id": 23288,
+   "issue_id": 70279,
+   "issue_to_id": 74794,
+   "relation_type": "relates"
+  },
+  {
+   "delay": null,
+   "id": 23788,
+   "issue_id": 70279,
+   "issue_to_id": 75930,
+   "relation_type": "relates"
+  }
+ ],
+ "start_date": null,
+ "status": {
+  "id": 2,
+  "is_closed": false,
+  "name": "In Progress"
+ },
+ "subject": "rados/thrash: Assertion error: wait_for_recovery: failed before timeout expired due to \"undersized+peered\" pg",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2026-10-29T20:27:05Z"
+}

@@ -1,0 +1,146 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 11271,
+  "name": "ming guo"
+ },
+ "closed_on": null,
+ "created_on": "2020-05-25T02:28:21Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "2 - major"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "570"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "One EC PG stuck at peering+down forever, the problem occurs through the following steps:\r\nSuppose the pg's acting set is [1,2,3,4,5,6],(k=4,m=2,min_size=4).\r\n1.down osd.6,successfully completed peering.\r\n2.down osd.5,successfully completed peering.\r\n3.down osd.4,pg down.\r\n4.up osd.6, need to wait for osd.4, pg down,no problem.\r\n5.down osd.6,pg down\r\n6.up osd.4,the problem occurred,need to wait for osd.6,but in interval of step 4,the pg state is down,it is unreasonable to wait for osd.6.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 45690,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2021-05-09T17:17:53Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "subject",
+     "new_value": "pg_interval_t::check_new_interval is overly generous about guessing when EC PGs could have gone active",
+     "old_value": "pg_interval_t::check_new_interval - for ec pool, should not rely on IsPGRecoverablePredicate to determine if the PG was active at the interval",
+     "property": "attr"
+    },
+    {
+     "name": "category_id",
+     "new_value": null,
+     "old_value": "2",
+     "property": "attr"
+    }
+   ],
+   "id": 194533,
+   "notes": "This description doesn't seem quite right to me -- OSDs 1-3 were part of the interval in step 4 so they know that nothing happened. There must be some extra pieces going wrong.",
+   "private_notes": false,
+   "updated_on": "2021-05-09T17:17:53Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "pg_interval_t::check_new_interval is overly generous about guessing when EC PGs could have gone active",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2021-05-09T17:17:53Z"
+}

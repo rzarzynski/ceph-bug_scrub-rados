@@ -1,0 +1,204 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 6857,
+  "name": "zhou yang"
+ },
+ "closed_on": null,
+ "created_on": "2019-01-21T03:36:41Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "ceph 12.2.1\r\n3 nodes, 30 osds per node\r\nec pool:4+2\r\n\r\nAfter running for 2 months\uff0cwe find some osds memery use very high in top lists,4-5G,and the heap stats like this:\r\n\r\ntop - 10:45:01 up 73 days,  1:20,  1 user,  load average: 10.26, 9.74, 9.95\r\nTasks: 657 total,   3 running, 654 sleeping,   0 stopped,   0 zombie\r\n%Cpu(s):  6.6 us,  6.8 sy,  0.0 ni, 82.7 id,  3.7 wa,  0.0 hi,  0.2 si,  0.0 st\r\nKiB Mem:  65325552 total, 64448092 used,   877460 free,    90120 buffers\r\nKiB Swap:        0 total,        0 used,        0 free.   446164 cached Mem\r\n\r\n  PID USER      PR  NI    VIRT    RES    SHR S  %CPU %MEM     TIME+ COMMAND\r\n18385 ceph      20   0 7369196 5.114g   7232 S   6.1  8.2   2873:28 /usr/bin/ceph-osd -f --cluster ceph --id 61 --setuser ceph --setg+\r\n\r\nosd.61 tcmalloc heap stats:\r\n\r\nMALLOC:     2239198296 ( 2135.5 MiB) Bytes in use by application\r\nMALLOC: +            0 (    0.0 MiB) Bytes in page heap freelist\r\nMALLOC: +     72369432 (   69.0 MiB) Bytes in central cache freelist\r\nMALLOC: +     13839792 (   13.2 MiB) Bytes in transfer cache freelist\r\nMALLOC: +    104315104 (   99.5 MiB) Bytes in thread cache freelists\r\nMALLOC: +     25096352 (   23.9 MiB) Bytes in malloc metadata\r\nMALLOC:   ------------\r\nMALLOC: =   2454818976 ( 2341.1 MiB) Actual memory used (physical + swap)\r\n*MALLOC: +   4095991808 ( 3906.2 MiB) Bytes released to OS (aka unmapped)*\r\nMALLOC:   ------------\r\nMALLOC: =   6550810784 ( 6247.3 MiB) Virtual address space used\r\nMALLOC:\r\nMALLOC:         136858              Spans in use\r\nMALLOC:             63              Thread heaps in use\r\nMALLOC:           8192              Tcmalloc page size\r\n\r\nRES shows osd.61 memery use 5G+,but heap stats \"Actual memory used\" just 2G+,and we find that the osds with high res also have high \"Bytes released to OS\".\r\nAfter we restart the osd, the memery use is released.\r\nHas anyone encountered a similar problem?\r\n\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 37980,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2019-01-21T11:56:23Z",
+   "details": [],
+   "id": 127838,
+   "notes": "Are you using FileStore or BlueStore?",
+   "private_notes": false,
+   "updated_on": "2019-01-21T11:56:23Z",
+   "user": {
+    "id": 2881,
+    "name": "Igor Fedotov"
+   }
+  },
+  {
+   "created_on": "2019-01-21T11:58:35Z",
+   "details": [],
+   "id": 127839,
+   "notes": "And what OS are you using?",
+   "private_notes": false,
+   "updated_on": "2019-01-21T11:58:35Z",
+   "user": {
+    "id": 2881,
+    "name": "Igor Fedotov"
+   }
+  },
+  {
+   "created_on": "2019-01-21T22:12:35Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 127860,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2019-01-21T22:12:35Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  },
+  {
+   "created_on": "2019-01-22T03:38:24Z",
+   "details": [],
+   "id": 127885,
+   "notes": "I am using bluestore, and my client is rbd with ec datapool.\r\nThe cluster is running on Centos 7.0.1406\uff0c tcmalloc version is 4.2.6 .",
+   "private_notes": false,
+   "updated_on": "2019-01-22T03:38:24Z",
+   "user": {
+    "id": 6857,
+    "name": "zhou yang"
+   }
+  },
+  {
+   "created_on": "2019-01-22T14:16:33Z",
+   "details": [],
+   "id": 127916,
+   "notes": "> ceph 12.2.1\r\n\r\nAre you really running that version, 12.2.1 ?",
+   "private_notes": false,
+   "updated_on": "2019-01-22T14:16:33Z",
+   "user": {
+    "id": 2544,
+    "name": "Nathan Cutler"
+   }
+  },
+  {
+   "created_on": "2019-01-22T15:47:00Z",
+   "details": [],
+   "id": 127931,
+   "notes": "Hi,\r\n\r\nOften times this kind of thing is related to transparent huge pages.  There definitely seems to be different kinds of behavior on different kernels from what I've seen.  There's a higher level tcmalloc issue for this here (not ceph related):\r\n\r\nhttps://github.com/gperftools/gperftools/issues/990\r\n\r\nI'd try either disabling THP or setting max_ptes_none to 0 as reported in that issue and see if that helps.  I'm pretty sure I've done that with Ceph in the past and seen improvements in the behavior when this has been a problem.",
+   "private_notes": false,
+   "updated_on": "2019-01-22T15:47:00Z",
+   "user": {
+    "id": 398,
+    "name": "Mark Nelson"
+   }
+  },
+  {
+   "created_on": "2019-01-23T02:47:06Z",
+   "details": [],
+   "id": 127961,
+   "notes": "Thanks a lot.\r\n> disabling THP or setting max_ptes_none to 0 \r\nI will try this later and see if that helps. Since it can not reproduce in short time\uff0cI will keep track and report the result. ",
+   "private_notes": false,
+   "updated_on": "2019-01-23T02:47:06Z",
+   "user": {
+    "id": 6857,
+    "name": "zhou yang"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": "2019-01-21",
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "luminous: osd memery use very high,and missmatch between res and heap stats",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2019-01-23T02:47:06Z"
+}

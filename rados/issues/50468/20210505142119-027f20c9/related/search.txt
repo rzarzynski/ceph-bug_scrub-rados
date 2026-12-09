@@ -1,0 +1,24 @@
+signature: function: MDSMonitor::check_sub
+signature: function: Monitor::handle_subscribe
+signature: function: Monitor::dispatch_op
+signature: function: Monitor::_ms_dispatch
+signature: function: Dispatcher::ms_dispatch2
+signature: function: DispatchQueue::entry
+signature: function: DispatchQueue::DispatchThread::entry
+query: MDSMonitor::check_sub
+found: 83984: Bug #83984 (Fix Under Review): mon: `mds metadata` from a client with an `fsname=`-restricted mon cap crashes the mon (std::out_of_range in FSMap::parse_role)
+excerpt: 83984: h2. Summary A client whose mon cap is limited to one filesystem (`allow r fsname=fsB`, which is what `ceph fs authorize fsB ...` creates) runs `ceph mds metadata`. If the default filesystem (`legacy_client_fscid`) is a *different* filesystem, the leader mon aborts with `std::out_of_range` (`map::at`
+found: 83081: Bug #83081 (Fix Under Review): mds/client: client with a session timeout that misses reconnect holds the rank in up:clientreplay until session_autoclose
+excerpt: 83081: A libcephfs client that sets a session timeout (client metadata "timeout" nfs-ganesha sets it with ceph_set_session_timeout()) and does not reconnect to a restarted MDS rank in time is not evicted at reconnect timeout. Server::reconnect_tick keeps its session for reclaim and the rank waits in up:cli
+found: 59816: Bug #59816 (New): crash: std::_Rb_tree_increment(std::_Rb_tree_node_base*)
+excerpt: 59816: http://telemetry.front.sepia.ceph.com:4000/d/jByk5HaMz/crash-spec-x-ray?orgId=1&var-sig_v2=869e60af4867d95bb95aba353445ff21e212cd716e7200dd432d394ffe0b2614 Sanitized backtrace: <pre> std::_Rb_tree_increment(std::_Rb_tree_node_base*) FSMap::filter(std::vector<std::basic_string<char, std::char_traits<
+found: 58217: Bug #58217 (New): mon crash when attempting to mount cephfs
+excerpt: 58217: OS: ubunut22.04 tls kern: 5.15.0-53-generic ceph: 17.2.0 (apt install ceph-17.2.0-0ubuntu0.22.04.2) the problem is similar to https://tracker.ceph.com/issues/51077 , but i can't solve. my ceph cluster status: <pre><code class="text"> root@ceph01:~# ceph -s cluster: id: 31aafcbd-9e0f-4b83-9dad-147092
+found: 55620: Bug #55620 (Resolved): ceph pacific fails to perform fs/multifs test
+excerpt: 55620: During execution of the integration tests (IBM Z, BE) the fs/multifs suite produces a set of error related to segfaults. teuthology.log: <pre> 2021-12-24T16:29:37.961 INFO:teuthology.orchestra.run.m1306035.stderr:2021-12-24T16:29:37.952+0100 3ff7f7fe900 1 -- 172.18.232.35:0/1713868722 <== mon.2 v2:1
+found: 55134: Bug #55134 (Resolved): ceph pacific fails to perform fs/mirror test
+excerpt: 55134: During execution of the integration tests (IBM Z, BE) the fs/mirror suite produces a set of error related to segfaults. Failure Reason: Test failure: test_cephfs_mirror_peer_bootstrap (tasks.cephfs.test_mirroring.TestMirroring), test_cephfs_mirror_peer_bootstrap (tasks.cephfs.test_mirroring.TestMirr
+found: 51077: Bug #51077 (Resolved): MDSMonitor: crash when attempting to mount cephfs
+excerpt: 51077: I'm using ceph v16.2.4 deployed with cephadm/docker. When I try mounting the cephfs from a client, all 3 monitor containers crash. The cephfs (and the client for it) were created using the following commands: # ceph fs new bareos_backups bareos_backups_metadata bareos_backups_data --force (force is 
+found: 16022: Bug #16022 (Resolved): MDSMonitor::check_subs() is very buggy
+excerpt: 16022: https://github.com/ceph/ceph/pull/9323

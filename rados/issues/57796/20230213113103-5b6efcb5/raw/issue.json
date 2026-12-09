@@ -1,0 +1,268 @@
+{
+ "attachments": [
+  {
+   "author": {
+    "id": 10739,
+    "name": "Chris Durham"
+   },
+   "content_type": "text/plain",
+   "content_url": "https://tracker.ceph.com/attachments/download/6209/upmap.txt",
+   "created_on": "2022-10-10T18:30:26Z",
+   "description": "",
+   "filename": "upmap.txt",
+   "filesize": 3114,
+   "id": 6209
+  }
+ ],
+ "author": {
+  "id": 10739,
+  "name": "Chris Durham"
+ },
+ "category": {
+  "id": 218,
+  "name": "Monitor"
+ },
+ "closed_on": null,
+ "created_on": "2022-10-07T17:43:31Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Community (user)"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "649"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "pgmap"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "\r\nThe pgupmap balancer was not balancing well, and after setting mgr/balancer/upmap_max_deviation to 1 (ceph config-key ...), the balancer kicked in and moved things around, resulting in a nicely balanced set of osds and pgs. Awesome.\r\n\r\nHowever, it appears, that after the rebalance, the monitor logs are filling up (/var/log/ceph/ceph-mon.servername.log), every three minutes, with a line for every OSD that was affected by this rebalance. Those lines are of the following form:\r\n\r\n\r\n2022-10-07T17:10:39.619+0000 7f7c2786d700 1 verify_upmap unable to get parent of osd.497, skipping for now\r\n\r\n\r\nSo, if the rebalance affected around 100 OSDs, there are around 100 lines of this form in my monitor log every 3 minutes. The pool in question is an ec pool.\r\nI know the rebalance creates pg upmap items. But why does this warning/error happen, and is it a problem?\r\n\r\nThe pool with these osds (only 1) uses a custom crush root of the form:\r\n\r\nroot mycustomroot\r\n   rack rack1\r\n       pod pod1\r\n          host host1\r\n          host host2\r\n       pod pod2\r\n          host host3\r\n          host host4\r\n   rack rack2\r\n       pod pod3\r\n          host host5\r\n          ...\r\n\r\nIn typing this up, I noticed that the hosts are also part of the 'default' crush root that no pool uses. Perhaps that is the issue...? Please advise.\r\n\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 57796,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2022-10-07T17:46:34Z",
+   "details": [],
+   "id": 227179,
+   "notes": "preformatting the crush info so it shows up properly ...\r\n\r\n<pre>\r\nroot mycustomroot\r\n  rack rack1\r\n    pod pod1\r\n      host host1\r\n      host host2\r\n    pod pod2\r\n      host host3\r\n      host host4\r\n  rack rack2\r\n    pod pod3\r\n      host host5\r\n      ...\r\n</pre>",
+   "private_notes": false,
+   "updated_on": "2022-10-07T17:46:34Z",
+   "user": {
+    "id": 10739,
+    "name": "Chris Durham"
+   }
+  },
+  {
+   "created_on": "2022-10-07T17:56:17Z",
+   "details": [],
+   "id": 227180,
+   "notes": "Note that the balancer balanced a replicated pool, using its own custom crush root too. The hosts in that pool (not in the ec pool affected) are also in the default crush root, but none of the verify_upmap log entries complain about osds in that pool.",
+   "private_notes": false,
+   "updated_on": "2022-10-07T17:56:17Z",
+   "user": {
+    "id": 10739,
+    "name": "Chris Durham"
+   }
+  },
+  {
+   "created_on": "2022-10-07T20:32:02Z",
+   "details": [],
+   "id": 227181,
+   "notes": "I removed the hosts holding the osds reported by verify_upmap from the default root rule that no one uses, and the log entries continue",
+   "private_notes": false,
+   "updated_on": "2022-10-07T20:32:02Z",
+   "user": {
+    "id": 10739,
+    "name": "Chris Durham"
+   }
+  },
+  {
+   "created_on": "2022-10-10T18:05:12Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "11",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 227219,
+   "notes": "Thanks for the report! The log comes from there:\r\n\r\n<pre><code class=\"cpp\">\r\nint CrushWrapper::verify_upmap(CephContext *cct,\r\n                               int rule_id,\r\n                               int pool_size,\r\n                               const vector<int>& up)\r\n{\r\n    // ...\r\n      {\r\n        int numrep = curstep->arg1;\r\n        int type = curstep->arg2;\r\n        if (numrep <= 0)\r\n          numrep += pool_size;\r\n        type_stack.emplace(type, numrep);\r\n        if (type == 0) // osd\r\n          break;\r\n        map<int, set<int>> osds_by_parent; // parent_of_desired_type -> osds\r\n        for (auto osd : up) {\r\n          auto parent = get_parent_of_type(osd, type, rule_id);\r\n          if (parent < 0) {\r\n            osds_by_parent[parent].insert(osd);\r\n          } else {\r\n            ldout(cct, 1) << __func__ << \" unable to get parent of osd.\" << osd\r\n                          << \", skipping for now\"\r\n                          << dendl;\r\n          }\r\n        }\r\n\r\n</code></pre>\r\n\r\nIt looks the @verify_upmap@ was looking for parents for those OSDs (which should always be CRUSH buckets) but got something with non-negative ID (which is weird).\r\n\r\nCould you please provide dump the CRUSH map as well as the output @ceph osd tree@?\r\n\r\nHints:\r\n  *https://docs.ceph.com/en/pacific/man/8/crushtool/\r\n  * @ceph osd getcrushmap@",
+   "private_notes": false,
+   "updated_on": "2022-10-10T18:05:12Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2022-10-10T18:33:19Z",
+   "details": [
+    {
+     "name": "6209",
+     "new_value": "upmap.txt",
+     "old_value": null,
+     "property": "attachment"
+    }
+   ],
+   "id": 227223,
+   "notes": "\r\nRadoslaw,\r\n\r\nYes, I saw that piece of code too. But i *think* I figured it out just a short time ago. I had the crush hierarchy backwards. My crush rule has: pick racks(4)->pods(2)->host(1)(leaf). (It is a 6+2) EC Pool. So I get 8 chunks. But the hierarchy is that pods are HIGHER than racks. So I extracted the osdmap, and I ran: osdmaptool osdmap --upmap-cleanup. Doing so gives me the exact same errors as in the ceph-mon log for verify_upmap.\r\n\r\nIf I extract the crushmap from the osdmap, modify it to pick racks(4)->host(2)(leaf), put the crushmap back into the osdmap and run osdmaptool osdmap --upmap-cleanup, the verify_upmap messages do not occur, (but i get other upmap add/rm\r\n\r\nMy question is, if I actually deploy the crushmap without the pod choice (I can live without it), will I be ok or will it cause more problems given the current state. I am surprised that crush let me choose such a rule to begin with. The PGs look fine as to their OSDs and such.\r\n\r\nThanks\r\n\r\nSee the attached message I sent to ceph-users, that has what you asked. ",
+   "private_notes": false,
+   "updated_on": "2022-10-10T18:33:19Z",
+   "user": {
+    "id": 10739,
+    "name": "Chris Durham"
+   }
+  },
+  {
+   "created_on": "2022-10-17T18:26:27Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "51729",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 227510,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2022-10-17T18:26:27Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2022-10-17T18:27:21Z",
+   "details": [],
+   "id": 227512,
+   "notes": "Link to the discussion on ceph-users: https://lists.ceph.io/hyperkitty/list/ceph-users@ceph.io/thread/AZHAIGY3BIM4SGBUBKX5ZGYTXQWAJ7OO/#H3S7LGDVWSTKQ6ZQXJIQTQAWI2VZXL2S.",
+   "private_notes": false,
+   "updated_on": "2022-10-17T18:27:21Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2023-02-13T11:31:03Z",
+   "details": [
+    {
+     "name": "fixed_version_id",
+     "new_value": null,
+     "old_value": "656",
+     "property": "attr"
+    }
+   ],
+   "id": 231329,
+   "notes": null,
+   "private_notes": false,
+   "updated_on": "2023-02-13T11:31:03Z",
+   "user": {
+    "id": 1296,
+    "name": "Ilya Dryomov"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "relations": [
+  {
+   "delay": null,
+   "id": 15492,
+   "issue_id": 57796,
+   "issue_to_id": 51729,
+   "relation_type": "relates"
+  }
+ ],
+ "start_date": null,
+ "status": {
+  "id": 11,
+  "is_closed": false,
+  "name": "Need More Info"
+ },
+ "subject": "after rebalance of pool via pgupmap balancer, continuous issues in monitor log",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2023-02-13T11:31:03Z"
+}

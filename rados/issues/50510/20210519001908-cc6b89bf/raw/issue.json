@@ -1,0 +1,227 @@
+{
+ "attachments": [
+  {
+   "author": {
+    "id": 12961,
+    "name": "Zulai Wang"
+   },
+   "content_type": "text/plain",
+   "content_url": "https://tracker.ceph.com/attachments/download/5480/osd.2.log",
+   "created_on": "2021-05-02T13:43:21Z",
+   "description": "Replica osd log",
+   "filename": "osd.2.log",
+   "filesize": 4263,
+   "id": 5480
+  },
+  {
+   "author": {
+    "id": 12961,
+    "name": "Zulai Wang"
+   },
+   "content_type": "text/plain",
+   "content_url": "https://tracker.ceph.com/attachments/download/5481/osd.1.log",
+   "created_on": "2021-05-02T13:43:29Z",
+   "description": "Primary osd log",
+   "filename": "osd.1.log",
+   "filesize": 9585,
+   "id": 5481
+  },
+  {
+   "author": {
+    "id": 12961,
+    "name": "Zulai Wang"
+   },
+   "content_type": null,
+   "content_url": "https://tracker.ceph.com/attachments/download/5482/osd.2.log.nocheck",
+   "created_on": "2021-05-02T13:43:40Z",
+   "description": "Replica osd log with false in the condition",
+   "filename": "osd.2.log.nocheck",
+   "filesize": 11945,
+   "id": 5482
+  }
+ ],
+ "author": {
+  "id": 10288,
+  "name": "Or Friedmann"
+ },
+ "closed_on": null,
+ "created_on": "2021-04-25T17:59:26Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "PrimaryLogPG.cc: \r\n\r\n  if (!is_primary()) {\r\n    if (!recovery_state.can_serve_replica_read(oid)) {\r\n      dout(20) << __func__\r\n               << \": unstable write on replica, bouncing to primary \"\r\n\t       << *m << dendl;\r\n      osd->reply_op_error(op, -EAGAIN);\r\n      return;\r\n    }\r\n    dout(20) << __func__ << \": serving replica read on oid \" << oid\r\n             << dendl;\r\n  }\r\n\r\nchanging this (!recovery_state.can_serve_replica_read(oid)) to (false) will allow the osd to return the object's data\r\n\r\nosd.2 is the primary\r\n\r\nThe object is replicated and didn't change, it always returns EAGAIN, changing to false returns valid response.\r\n\r\nms log from version with false in this condition: \r\n\r\n2021-04-25T17:40:44.664+0300 7f5b117da640  1 -- 192.168.31.119:0/2540045748 --> [v2:192.168.31.119:6808/103538,v1:192.168.31.119:6810/103538] -- osd_op(unknown.0.0:848 7.11 7:890d6271:::a45ef6be-ae65-4c8b-a097-0ae0fa8dbac9.24121.1_hosts:head [getxattrs,stat,read 0~4194304] snapc 0=[] ondisk+read+balance_reads+known_if_redirected e80) v8 -- 0x7f5bc8019950 con 0x7f5c2c03b190\r\n2021-04-25T17:40:44.664+0300 7f5c3b7fe640  1 -- 192.168.31.119:0/2540045748 <== osd.0 v2:192.168.31.119:6808/103538 354 ==== osd_op_reply(848 a45ef6be-ae65-4c8b-a097-0ae0fa8dbac9.24121.1_hosts [getxattrs out=1250b,stat out=16b,read 0~215 out=215b] v0'0 uv3 ondisk = 0) v8 ==== 278+0+1481 (crc 0 0 0) 0x7f5c34045040 con 0x7f5c2c03b190\r\n\r\n\r\nms log from upstream:\r\n\r\n2021-04-25T20:57:02.419+0300 7f79a07e8640  1 -- 192.168.31.119:0/1658518928 --> [v2:192.168.31.119:6809/116462,v1:192.168.31.119:6811/116462] -- osd_op(unknown.0.0:307 7.11 7:890d6271:::a45ef6be-ae65-4c8b-a097-0ae0fa8dbac9.24121.1_hosts:head [getxattrs,stat,read 0~4194304] snapc 0=[] ondisk+read+balance_reads+known_if_redirected e85) v8 -- 0x7f7a00041390 con 0x7f7aac03b3e0\r\n2021-04-25T20:57:02.419+0300 7f7abd7fa640  1 -- 192.168.31.119:0/1658518928 <== osd.0 v2:192.168.31.119:6809/116462 114 ==== osd_op_reply(307 a45ef6be-ae65-4c8b-a097-0ae0fa8dbac9.24121.1_hosts [getxattrs,stat,read 0~4194304] v0'0 uv0 ondisk = -11 ((11) Resource temporarily unavailable)) v8 ==== 278+0+0 (crc 0 0 0) 0x7f7ab8045040 con 0x7f7aac03b3e0\r\n2021-04-25T20:57:02.419+0300 7f7abd7fa640  1 -- 192.168.31.119:0/1658518928 --> [v2:192.168.31.119:6808/116460,v1:192.168.31.119:6810/116460] -- osd_op(unknown.0.0:308 7.11 7:890d6271:::a45ef6be-ae65-4c8b-a097-0ae0fa8dbac9.24121.1_hosts:head [getxattrs,stat,read 0~4194304] snapc 0=[] RETRY=1 ondisk+retry+read+known_if_redirected e85) v8 -- 0x7f79e0004000 con 0x140e2d0\r\n\r\n\r\nCode that is sending balance read flag: https://github.com/pleiadesian/ceph/pull/1/files\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 50510,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2021-04-29T19:51:00Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "11",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 193529,
+   "notes": "Can you please provide osd logs from the primary and replica with debug_osd=20 and debug_ms=1? That will help us understand whether can_serve_replica_read() is doing the right thing or not.",
+   "private_notes": false,
+   "updated_on": "2021-04-29T19:51:00Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  },
+  {
+   "created_on": "2021-05-02T13:44:21Z",
+   "details": [
+    {
+     "name": "5480",
+     "new_value": "osd.2.log",
+     "old_value": null,
+     "property": "attachment"
+    },
+    {
+     "name": "5481",
+     "new_value": "osd.1.log",
+     "old_value": null,
+     "property": "attachment"
+    },
+    {
+     "name": "5482",
+     "new_value": "osd.2.log.nocheck",
+     "old_value": null,
+     "property": "attachment"
+    }
+   ],
+   "id": 193618,
+   "notes": "Neha Ojha wrote:\r\n> Can you please provide osd logs from the primary and replica with debug_osd=20 and debug_ms=1? That will help us understand whether can_serve_replica_read() is doing the right thing or not.\r\n\r\nOsd logs relating to balance_reads are in the attachment. (osd.1 is the primary, osd.2 is the replica)\r\n\r\n* Replica osd log is in osd.2.log. It shows that osd.2 returns EAGAIN.\r\n\r\n* Primary osd log is in osd.1.log. It shows that osd.1 receives RETRY and returns the object's data.\r\n\r\n* Replica osd log when changing (!recovery_state.can_serve_replica_read(oid)) to (false) is in osd.2.log.nocheck. It shows that replica can also return the object's data.\r\n",
+   "private_notes": false,
+   "updated_on": "2021-05-02T13:44:21Z",
+   "user": {
+    "id": 12961,
+    "name": "Zulai Wang"
+   }
+  },
+  {
+   "created_on": "2021-05-19T00:05:12Z",
+   "details": [],
+   "id": 195473,
+   "notes": "The following indicates that that it is not safe to do a balanced read from the secondary at this time. Making the \"can_serve_replica_read\" check a no-op is dangerous, we not only want to read from the replica, we want to read the correct version of the object. \r\n\r\n\r\n<pre>\r\n2021-05-02T21:01:03.330+0800 7fe07fdbe700 20 osd.2 pg_epoch: 71 pg[4.f( v 25'2 (0'0,25'2] local-lis/les=24/25 n=2 ec=24/24 lis/c=24/24 les/c/f=25/25/0 sis=24) [1,2,0] r=1 lpr=24 luod=0'0 lua=0'0 crt=25'2 lcod 25'1 mlcod 0'0 active mbc={}] do_op: unstable write on replica, bouncing to primary osd_op(client.4397.0:4 4.f 4:f4c53578:::zonegroups_names.default:head [read 0~0] snapc 0=[] ondisk+read+balance_reads+known_if_redirected e71) v8\r\n2021-05-02T21:01:03.330+0800 7fe07fdbe700  1 -- [v2:127.0.0.1:6818/19144,v1:127.0.0.1:6819/19144] --> 127.0.0.1:0/233630719 -- osd_op_reply(4 zonegroups_names.default [read 0~0] v0'0 uv0 ondisk = -11 ((11) Resource temporarily unavailable)) v8 -- 0x56551641dd40 con 0x56551665fc00\r\n</pre>\r\n",
+   "private_notes": false,
+   "updated_on": "2021-05-19T00:05:12Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  },
+  {
+   "created_on": "2021-05-19T00:19:08Z",
+   "details": [],
+   "id": 195474,
+   "notes": "If the replica has a log entry for write on the object more recent than last_complete_ondisk (iirc), it will bounce the read back to the primary since its local state is unstable and might be rolled back in a future peering round.",
+   "private_notes": false,
+   "updated_on": "2021-05-19T00:19:08Z",
+   "user": {
+    "id": 57,
+    "name": "Samuel Just"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 11,
+  "is_closed": false,
+  "name": "Need More Info"
+ },
+ "subject": "OSD will return -EAGAIN on balance_reads although it can return the data",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2021-05-19T00:19:08Z"
+}

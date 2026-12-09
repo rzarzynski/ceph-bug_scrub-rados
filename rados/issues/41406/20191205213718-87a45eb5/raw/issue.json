@@ -1,0 +1,293 @@
+{
+ "attachments": [
+  {
+   "author": {
+    "id": 5530,
+    "name": "haitao chen"
+   },
+   "content_type": "image/png",
+   "content_url": "https://tracker.ceph.com/attachments/download/4376/%E9%80%89%E5%8C%BA_036.png",
+   "created_on": "2019-08-23T08:29:02Z",
+   "description": "",
+   "filename": "\u9009\u533a_036.png",
+   "filesize": 77338,
+   "id": 4376,
+   "thumbnail_url": "https://tracker.ceph.com/attachments/thumbnail/4376"
+  },
+  {
+   "author": {
+    "id": 5530,
+    "name": "haitao chen"
+   },
+   "content_type": "image/png",
+   "content_url": "https://tracker.ceph.com/attachments/download/4377/stop.png",
+   "created_on": "2019-08-23T08:29:36Z",
+   "description": "",
+   "filename": "stop.png",
+   "filesize": 77338,
+   "id": 4377,
+   "thumbnail_url": "https://tracker.ceph.com/attachments/thumbnail/4377"
+  },
+  {
+   "author": {
+    "id": 5530,
+    "name": "haitao chen"
+   },
+   "content_type": "image/png",
+   "content_url": "https://tracker.ceph.com/attachments/download/4380/get_monmap_and_config.png",
+   "created_on": "2019-08-27T01:20:04Z",
+   "description": "",
+   "filename": "get_monmap_and_config.png",
+   "filesize": 52397,
+   "id": 4380,
+   "thumbnail_url": "https://tracker.ceph.com/attachments/thumbnail/4380"
+  }
+ ],
+ "author": {
+  "id": 5530,
+  "name": "haitao chen"
+ },
+ "closed_on": null,
+ "created_on": "2019-08-23T08:31:12Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Community (dev)"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "5 - suggestion"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "MonClient"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "1, New a object of SafeTimer().\r\n2, call init.\r\n3, call add_event_after.\r\n4, call shutdown.\r\n5, call init again.\r\n6, call add_event_after again.\r\n   The event can't be added. Because the stopping is True.\r\n   !stop.png!\r\nI think it should set stopping to false in init function.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "fixed_version": {
+  "id": 569,
+  "name": "v15.0.0"
+ },
+ "id": 41406,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2019-08-26T21:06:05Z",
+   "details": [
+    {
+     "name": "subject",
+     "new_value": "common: reinit stopping to false in init function.",
+     "old_value": "[common-SafeTimer]It shoule reinit stopping to false in init function.",
+     "property": "attr"
+    },
+    {
+     "name": "status_id",
+     "new_value": "11",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "fixed_version_id",
+     "new_value": "569",
+     "old_value": null,
+     "property": "attr"
+    },
+    {
+     "name": "start_date",
+     "new_value": null,
+     "old_value": "2019-08-23",
+     "property": "attr"
+    }
+   ],
+   "id": 144394,
+   "notes": "Does any code actually do that sequence of events. I would think a SafeTimer should not be re-inited after shutdown.",
+   "private_notes": false,
+   "updated_on": "2019-08-26T21:06:05Z",
+   "user": {
+    "id": 3452,
+    "name": "Patrick Donnelly"
+   }
+  },
+  {
+   "created_on": "2019-08-27T01:22:18Z",
+   "details": [
+    {
+     "name": "4380",
+     "new_value": "get_monmap_and_config.png",
+     "old_value": null,
+     "property": "attachment"
+    }
+   ],
+   "id": 144416,
+   "notes": "Patrick Donnelly wrote:\r\n> Does any code actually do that sequence of events. I would think a SafeTimer should not be re-inited after shutdown.\r\n*In monclient.c::get_monmap_and_config()*\r\n!get_monmap_and_config.png!\r\n*It will call safetimer.shutdown in monclient::shutdown() and it will call safetimer.init in monclient::init() again.*\r\n",
+   "private_notes": false,
+   "updated_on": "2019-08-27T01:22:18Z",
+   "user": {
+    "id": 5530,
+    "name": "haitao chen"
+   }
+  },
+  {
+   "created_on": "2019-09-09T20:37:31Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "category_id",
+     "new_value": null,
+     "old_value": "35",
+     "property": "attr"
+    },
+    {
+     "name": "status_id",
+     "new_value": "12",
+     "old_value": "11",
+     "property": "attr"
+    },
+    {
+     "name": "19",
+     "new_value": "MonClient",
+     "old_value": null,
+     "property": "cf"
+    }
+   ],
+   "id": 145686,
+   "notes": "That's a weird one; perhaps the MonClient should behave differently instead.\r\n\r\n(Note that this is a problem only on initial startup; we don't call that function in ongoing usage.)",
+   "private_notes": false,
+   "updated_on": "2019-09-09T20:37:31Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  },
+  {
+   "created_on": "2019-09-09T20:39:08Z",
+   "details": [
+    {
+     "name": "subject",
+     "new_value": "common: SafeTimer reinit doesn't fix up \"stopping\" bool, used in MonClient bootstrap",
+     "old_value": "common: reinit stopping to false in init function.",
+     "property": "attr"
+    }
+   ],
+   "id": 145688,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2019-09-09T20:39:08Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  },
+  {
+   "created_on": "2019-12-05T21:37:18Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "1",
+     "old_value": "12",
+     "property": "attr"
+    }
+   ],
+   "id": 153469,
+   "notes": null,
+   "private_notes": false,
+   "updated_on": "2019-12-05T21:37:18Z",
+   "user": {
+    "id": 3452,
+    "name": "Patrick Donnelly"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "common: SafeTimer reinit doesn't fix up \"stopping\" bool, used in MonClient bootstrap",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2019-12-05T21:37:18Z"
+}

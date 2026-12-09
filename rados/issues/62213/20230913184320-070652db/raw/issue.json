@@ -1,0 +1,245 @@
+{
+ "assigned_to": {
+  "id": 13065,
+  "name": "Laura Flores"
+ },
+ "attachments": [],
+ "author": {
+  "id": 57,
+  "name": "Samuel Just"
+ },
+ "closed_on": null,
+ "created_on": "2023-07-28T03:47:20Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "The motivating example was:\r\n\r\nrule ecpool-86 {\r\n    id 86\r\n    type erasure\r\n    step set_chooseleaf_tries 5\r\n    step set_choose_tries 100\r\n    step take default class hdd\r\n    step choose indep 4 type host\r\n    step chooseleaf indep 4 type osd\r\n    step emit\r\n}\r\n\r\nIf all of the OSDs in a host are marked out, crush_choose_indep on a leaf bucket with recurse_to_leaf=1 (chooseleaf rather than choose) will populate out2 before the is_out check:\r\n\r\n<pre>\r\n\t\t\t\tif (recurse_to_leaf) {\r\n\t\t\t\t\tif (item < 0) {\r\n\t\t\t\t\t\tcrush_choose_indep(\r\n\t\t\t\t\t\t\tmap,\r\n\t\t\t\t\t\t\twork,\r\n\t\t\t\t\t\t\tmap->buckets[-1-item],\r\n\t\t\t\t\t\t\tweight, weight_max,\r\n\t\t\t\t\t\t\tx, 1, numrep, 0,\r\n\t\t\t\t\t\t\tout2, rep,\r\n\t\t\t\t\t\t\trecurse_tries, 0,\r\n\t\t\t\t\t\t\t0, NULL, r, choose_args);\r\n\t\t\t\t\t\tif (out2 && out2[rep] == CRUSH_ITEM_NONE) {\r\n\t\t\t\t\t\t\t/* placed nothing; no leaf */\r\n\t\t\t\t\t\t\tbreak;\r\n\t\t\t\t\t\t}\r\n\t\t\t\t\t} else if (out2) {\r\n\t\t\t\t\t\t/* we already have a leaf! */\r\n\t\t\t\t\t\tout2[rep] = item;\r\n\t\t\t\t\t}\r\n\t\t\t\t}\r\n\r\n\t\t\t\t/* out? */\r\n\t\t\t\tif (itemtype == 0 &&\r\n\t\t\t\t    is_out(map, weight, weight_max, item, x))\r\n\t\t\t\t\tbreak;\r\n\r\n\t\t\t\t/* yay! */\r\n\t\t\t\tout[rep] = item;\r\n\t\t\t\tleft--;\r\n\t\t\t\tbreak;\r\n</pre>\r\n\r\nIf it exhausts retries (ftotal >= tries), out osds placed into out2 will still be there upon return to the caller resulting in out osds in the mapped set.\r\n\r\nchooseleaf with any type other than osd won't trigger this bug.\r\n\r\nThis issue can be worked around by using choose rather than chooseleaf (the behavior should otherwise be the same).\r\n\r\nIt's hard to predict the impact of this bug in a real cluster.  There are relatively few clusters with multiple choose steps like this.  If the out OSDs are also down, they'll be filtered out later anyway.  Nevertheless, it's probably worth avoiding as CRUSH isn't supposed to be able to map out OSDs.\r\n\r\nThis is a bug in CRUSH itself, so we can't simply patch the behavior.  It'll need a tunable gated on client capability, etc.\r\n\r\nA short term mitigation might be to reject the creation of crush rules like this with an error message to use the choose variant instead along with a warning for any pre-existing rules like this.\r\n\r\nSee https://github.com/athanatos/ceph/tree/sjust/wip-ec-86-test-62213-62214 for a unit test reproducer.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 62213,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2023-07-28T03:59:54Z",
+   "details": [
+    {
+     "name": "description",
+     "new_value": "The motivating example was:\r\n\r\nrule ecpool-86 {\r\n    id 86\r\n    type erasure\r\n    step set_chooseleaf_tries 5\r\n    step set_choose_tries 100\r\n    step take default class hdd\r\n    step choose indep 4 type host\r\n    step chooseleaf indep 4 type osd\r\n    step emit\r\n}\r\n\r\nIf all of the OSDs in a host are marked out, crush_choose_indep on a leaf bucket with recurse_to_leaf=1 (chooseleaf rather than choose) will populate out2 before the is_out check:\r\n\r\n<pre>\r\n\t\t\t\tif (recurse_to_leaf) {\r\n\t\t\t\t\tif (item < 0) {\r\n\t\t\t\t\t\tcrush_choose_indep(\r\n\t\t\t\t\t\t\tmap,\r\n\t\t\t\t\t\t\twork,\r\n\t\t\t\t\t\t\tmap->buckets[-1-item],\r\n\t\t\t\t\t\t\tweight, weight_max,\r\n\t\t\t\t\t\t\tx, 1, numrep, 0,\r\n\t\t\t\t\t\t\tout2, rep,\r\n\t\t\t\t\t\t\trecurse_tries, 0,\r\n\t\t\t\t\t\t\t0, NULL, r, choose_args);\r\n\t\t\t\t\t\tif (out2 && out2[rep] == CRUSH_ITEM_NONE) {\r\n\t\t\t\t\t\t\t/* placed nothing; no leaf */\r\n\t\t\t\t\t\t\tbreak;\r\n\t\t\t\t\t\t}\r\n\t\t\t\t\t} else if (out2) {\r\n\t\t\t\t\t\t/* we already have a leaf! */\r\n\t\t\t\t\t\tout2[rep] = item;\r\n\t\t\t\t\t}\r\n\t\t\t\t}\r\n\r\n\t\t\t\t/* out? */\r\n\t\t\t\tif (itemtype == 0 &&\r\n\t\t\t\t    is_out(map, weight, weight_max, item, x))\r\n\t\t\t\t\tbreak;\r\n\r\n\t\t\t\t/* yay! */\r\n\t\t\t\tout[rep] = item;\r\n\t\t\t\tleft--;\r\n\t\t\t\tbreak;\r\n</pre>\r\n\r\nIf it exhausts retries (ftotal >= tries), out osds placed into out2 will still be there upon return to the caller resulting in out osds in the mapped set.\r\n\r\nchooseleaf with any type other than osd won't trigger this bug.\r\n\r\nThis issue can be worked around by using choose rather than chooseleaf (the behavior should otherwise be the same).\r\n\r\nNote, this is a bug in CRUSH itself, so we can't simply patch the behavior.  It'll need a tunable gated on client capability, etc.\r\n\r\nA short term mitigation might be to reject the creation of crush rules like this with an error message to use the choose variant instead along with a warning for any pre-existing rules like this.\r\n\r\nSee <branchname> for a unit test reproducer.",
+     "old_value": "The motivating example was:\r\n\r\nrule ecpool-86 {\r\n    id 86\r\n    type erasure\r\n    step set_chooseleaf_tries 5\r\n    step set_choose_tries 100\r\n    step take default class hdd\r\n    step choose indep 4 type host\r\n    step chooseleaf indep 4 type osd\r\n    step emit\r\n}\r\n\r\nIf all of the OSDs in a host are marked out, crush_choose_indep on a leaf bucket with recurse_to_leaf=1 (chooseleaf rather than choose) will populate out2 before the is_out check:\r\n\r\n<pre>\r\n\t\t\t\tif (recurse_to_leaf) {\r\n\t\t\t\t\tif (item < 0) {\r\n\t\t\t\t\t\tcrush_choose_indep(\r\n\t\t\t\t\t\t\tmap,\r\n\t\t\t\t\t\t\twork,\r\n\t\t\t\t\t\t\tmap->buckets[-1-item],\r\n\t\t\t\t\t\t\tweight, weight_max,\r\n\t\t\t\t\t\t\tx, 1, numrep, 0,\r\n\t\t\t\t\t\t\tout2, rep,\r\n\t\t\t\t\t\t\trecurse_tries, 0,\r\n\t\t\t\t\t\t\t0, NULL, r, choose_args);\r\n\t\t\t\t\t\tif (out2 && out2[rep] == CRUSH_ITEM_NONE) {\r\n\t\t\t\t\t\t\t/* placed nothing; no leaf */\r\n\t\t\t\t\t\t\tbreak;\r\n\t\t\t\t\t\t}\r\n\t\t\t\t\t} else if (out2) {\r\n\t\t\t\t\t\t/* we already have a leaf! */\r\n\t\t\t\t\t\tout2[rep] = item;\r\n\t\t\t\t\t}\r\n\t\t\t\t}\r\n\r\n\t\t\t\t/* out? */\r\n\t\t\t\tif (itemtype == 0 &&\r\n\t\t\t\t    is_out(map, weight, weight_max, item, x))\r\n\t\t\t\t\tbreak;\r\n\r\n\t\t\t\t/* yay! */\r\n\t\t\t\tout[rep] = item;\r\n\t\t\t\tleft--;\r\n\t\t\t\tbreak;\r\n</pre>\r\n\r\nIf it exhausts retries (ftotal >= tries), out osds placed into out2 will still be there upon return to the caller resulting in out osds in the mapped set.\r\n\r\nSee <branchname> for a unit test reproducer.",
+     "property": "attr"
+    }
+   ],
+   "id": 243110,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2023-07-28T03:59:54Z",
+   "user": {
+    "id": 57,
+    "name": "Samuel Just"
+   }
+  },
+  {
+   "created_on": "2023-07-28T04:03:33Z",
+   "details": [
+    {
+     "name": "description",
+     "new_value": "The motivating example was:\r\n\r\nrule ecpool-86 {\r\n    id 86\r\n    type erasure\r\n    step set_chooseleaf_tries 5\r\n    step set_choose_tries 100\r\n    step take default class hdd\r\n    step choose indep 4 type host\r\n    step chooseleaf indep 4 type osd\r\n    step emit\r\n}\r\n\r\nIf all of the OSDs in a host are marked out, crush_choose_indep on a leaf bucket with recurse_to_leaf=1 (chooseleaf rather than choose) will populate out2 before the is_out check:\r\n\r\n<pre>\r\n\t\t\t\tif (recurse_to_leaf) {\r\n\t\t\t\t\tif (item < 0) {\r\n\t\t\t\t\t\tcrush_choose_indep(\r\n\t\t\t\t\t\t\tmap,\r\n\t\t\t\t\t\t\twork,\r\n\t\t\t\t\t\t\tmap->buckets[-1-item],\r\n\t\t\t\t\t\t\tweight, weight_max,\r\n\t\t\t\t\t\t\tx, 1, numrep, 0,\r\n\t\t\t\t\t\t\tout2, rep,\r\n\t\t\t\t\t\t\trecurse_tries, 0,\r\n\t\t\t\t\t\t\t0, NULL, r, choose_args);\r\n\t\t\t\t\t\tif (out2 && out2[rep] == CRUSH_ITEM_NONE) {\r\n\t\t\t\t\t\t\t/* placed nothing; no leaf */\r\n\t\t\t\t\t\t\tbreak;\r\n\t\t\t\t\t\t}\r\n\t\t\t\t\t} else if (out2) {\r\n\t\t\t\t\t\t/* we already have a leaf! */\r\n\t\t\t\t\t\tout2[rep] = item;\r\n\t\t\t\t\t}\r\n\t\t\t\t}\r\n\r\n\t\t\t\t/* out? */\r\n\t\t\t\tif (itemtype == 0 &&\r\n\t\t\t\t    is_out(map, weight, weight_max, item, x))\r\n\t\t\t\t\tbreak;\r\n\r\n\t\t\t\t/* yay! */\r\n\t\t\t\tout[rep] = item;\r\n\t\t\t\tleft--;\r\n\t\t\t\tbreak;\r\n</pre>\r\n\r\nIf it exhausts retries (ftotal >= tries), out osds placed into out2 will still be there upon return to the caller resulting in out osds in the mapped set.\r\n\r\nchooseleaf with any type other than osd won't trigger this bug.\r\n\r\nThis issue can be worked around by using choose rather than chooseleaf (the behavior should otherwise be the same).\r\n\r\nIt's hard to predict the impact of this bug in a real cluster.  There are relatively few clusters with multiple choose steps like this.  If the out OSDs are also down, they'll be filtered out later anyway.  Nevertheless, it's probably worth avoiding as CRUSH isn't supposed to be able to map out OSDs.\r\n\r\nThis is a bug in CRUSH itself, so we can't simply patch the behavior.  It'll need a tunable gated on client capability, etc.\r\n\r\nA short term mitigation might be to reject the creation of crush rules like this with an error message to use the choose variant instead along with a warning for any pre-existing rules like this.\r\n\r\nSee <branchname> for a unit test reproducer.",
+     "old_value": "The motivating example was:\r\n\r\nrule ecpool-86 {\r\n    id 86\r\n    type erasure\r\n    step set_chooseleaf_tries 5\r\n    step set_choose_tries 100\r\n    step take default class hdd\r\n    step choose indep 4 type host\r\n    step chooseleaf indep 4 type osd\r\n    step emit\r\n}\r\n\r\nIf all of the OSDs in a host are marked out, crush_choose_indep on a leaf bucket with recurse_to_leaf=1 (chooseleaf rather than choose) will populate out2 before the is_out check:\r\n\r\n<pre>\r\n\t\t\t\tif (recurse_to_leaf) {\r\n\t\t\t\t\tif (item < 0) {\r\n\t\t\t\t\t\tcrush_choose_indep(\r\n\t\t\t\t\t\t\tmap,\r\n\t\t\t\t\t\t\twork,\r\n\t\t\t\t\t\t\tmap->buckets[-1-item],\r\n\t\t\t\t\t\t\tweight, weight_max,\r\n\t\t\t\t\t\t\tx, 1, numrep, 0,\r\n\t\t\t\t\t\t\tout2, rep,\r\n\t\t\t\t\t\t\trecurse_tries, 0,\r\n\t\t\t\t\t\t\t0, NULL, r, choose_args);\r\n\t\t\t\t\t\tif (out2 && out2[rep] == CRUSH_ITEM_NONE) {\r\n\t\t\t\t\t\t\t/* placed nothing; no leaf */\r\n\t\t\t\t\t\t\tbreak;\r\n\t\t\t\t\t\t}\r\n\t\t\t\t\t} else if (out2) {\r\n\t\t\t\t\t\t/* we already have a leaf! */\r\n\t\t\t\t\t\tout2[rep] = item;\r\n\t\t\t\t\t}\r\n\t\t\t\t}\r\n\r\n\t\t\t\t/* out? */\r\n\t\t\t\tif (itemtype == 0 &&\r\n\t\t\t\t    is_out(map, weight, weight_max, item, x))\r\n\t\t\t\t\tbreak;\r\n\r\n\t\t\t\t/* yay! */\r\n\t\t\t\tout[rep] = item;\r\n\t\t\t\tleft--;\r\n\t\t\t\tbreak;\r\n</pre>\r\n\r\nIf it exhausts retries (ftotal >= tries), out osds placed into out2 will still be there upon return to the caller resulting in out osds in the mapped set.\r\n\r\nchooseleaf with any type other than osd won't trigger this bug.\r\n\r\nThis issue can be worked around by using choose rather than chooseleaf (the behavior should otherwise be the same).\r\n\r\nNote, this is a bug in CRUSH itself, so we can't simply patch the behavior.  It'll need a tunable gated on client capability, etc.\r\n\r\nA short term mitigation might be to reject the creation of crush rules like this with an error message to use the choose variant instead along with a warning for any pre-existing rules like this.\r\n\r\nSee <branchname> for a unit test reproducer.",
+     "property": "attr"
+    }
+   ],
+   "id": 243111,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2023-07-28T04:03:33Z",
+   "user": {
+    "id": 57,
+    "name": "Samuel Just"
+   }
+  },
+  {
+   "created_on": "2023-07-28T04:43:50Z",
+   "details": [
+    {
+     "name": "description",
+     "new_value": "The motivating example was:\r\n\r\nrule ecpool-86 {\r\n    id 86\r\n    type erasure\r\n    step set_chooseleaf_tries 5\r\n    step set_choose_tries 100\r\n    step take default class hdd\r\n    step choose indep 4 type host\r\n    step chooseleaf indep 4 type osd\r\n    step emit\r\n}\r\n\r\nIf all of the OSDs in a host are marked out, crush_choose_indep on a leaf bucket with recurse_to_leaf=1 (chooseleaf rather than choose) will populate out2 before the is_out check:\r\n\r\n<pre>\r\n\t\t\t\tif (recurse_to_leaf) {\r\n\t\t\t\t\tif (item < 0) {\r\n\t\t\t\t\t\tcrush_choose_indep(\r\n\t\t\t\t\t\t\tmap,\r\n\t\t\t\t\t\t\twork,\r\n\t\t\t\t\t\t\tmap->buckets[-1-item],\r\n\t\t\t\t\t\t\tweight, weight_max,\r\n\t\t\t\t\t\t\tx, 1, numrep, 0,\r\n\t\t\t\t\t\t\tout2, rep,\r\n\t\t\t\t\t\t\trecurse_tries, 0,\r\n\t\t\t\t\t\t\t0, NULL, r, choose_args);\r\n\t\t\t\t\t\tif (out2 && out2[rep] == CRUSH_ITEM_NONE) {\r\n\t\t\t\t\t\t\t/* placed nothing; no leaf */\r\n\t\t\t\t\t\t\tbreak;\r\n\t\t\t\t\t\t}\r\n\t\t\t\t\t} else if (out2) {\r\n\t\t\t\t\t\t/* we already have a leaf! */\r\n\t\t\t\t\t\tout2[rep] = item;\r\n\t\t\t\t\t}\r\n\t\t\t\t}\r\n\r\n\t\t\t\t/* out? */\r\n\t\t\t\tif (itemtype == 0 &&\r\n\t\t\t\t    is_out(map, weight, weight_max, item, x))\r\n\t\t\t\t\tbreak;\r\n\r\n\t\t\t\t/* yay! */\r\n\t\t\t\tout[rep] = item;\r\n\t\t\t\tleft--;\r\n\t\t\t\tbreak;\r\n</pre>\r\n\r\nIf it exhausts retries (ftotal >= tries), out osds placed into out2 will still be there upon return to the caller resulting in out osds in the mapped set.\r\n\r\nchooseleaf with any type other than osd won't trigger this bug.\r\n\r\nThis issue can be worked around by using choose rather than chooseleaf (the behavior should otherwise be the same).\r\n\r\nIt's hard to predict the impact of this bug in a real cluster.  There are relatively few clusters with multiple choose steps like this.  If the out OSDs are also down, they'll be filtered out later anyway.  Nevertheless, it's probably worth avoiding as CRUSH isn't supposed to be able to map out OSDs.\r\n\r\nThis is a bug in CRUSH itself, so we can't simply patch the behavior.  It'll need a tunable gated on client capability, etc.\r\n\r\nA short term mitigation might be to reject the creation of crush rules like this with an error message to use the choose variant instead along with a warning for any pre-existing rules like this.\r\n\r\nSee https://github.com/athanatos/ceph/tree/sjust/wip-ec-86-test-62213-62214 for a unit test reproducer.",
+     "old_value": "The motivating example was:\r\n\r\nrule ecpool-86 {\r\n    id 86\r\n    type erasure\r\n    step set_chooseleaf_tries 5\r\n    step set_choose_tries 100\r\n    step take default class hdd\r\n    step choose indep 4 type host\r\n    step chooseleaf indep 4 type osd\r\n    step emit\r\n}\r\n\r\nIf all of the OSDs in a host are marked out, crush_choose_indep on a leaf bucket with recurse_to_leaf=1 (chooseleaf rather than choose) will populate out2 before the is_out check:\r\n\r\n<pre>\r\n\t\t\t\tif (recurse_to_leaf) {\r\n\t\t\t\t\tif (item < 0) {\r\n\t\t\t\t\t\tcrush_choose_indep(\r\n\t\t\t\t\t\t\tmap,\r\n\t\t\t\t\t\t\twork,\r\n\t\t\t\t\t\t\tmap->buckets[-1-item],\r\n\t\t\t\t\t\t\tweight, weight_max,\r\n\t\t\t\t\t\t\tx, 1, numrep, 0,\r\n\t\t\t\t\t\t\tout2, rep,\r\n\t\t\t\t\t\t\trecurse_tries, 0,\r\n\t\t\t\t\t\t\t0, NULL, r, choose_args);\r\n\t\t\t\t\t\tif (out2 && out2[rep] == CRUSH_ITEM_NONE) {\r\n\t\t\t\t\t\t\t/* placed nothing; no leaf */\r\n\t\t\t\t\t\t\tbreak;\r\n\t\t\t\t\t\t}\r\n\t\t\t\t\t} else if (out2) {\r\n\t\t\t\t\t\t/* we already have a leaf! */\r\n\t\t\t\t\t\tout2[rep] = item;\r\n\t\t\t\t\t}\r\n\t\t\t\t}\r\n\r\n\t\t\t\t/* out? */\r\n\t\t\t\tif (itemtype == 0 &&\r\n\t\t\t\t    is_out(map, weight, weight_max, item, x))\r\n\t\t\t\t\tbreak;\r\n\r\n\t\t\t\t/* yay! */\r\n\t\t\t\tout[rep] = item;\r\n\t\t\t\tleft--;\r\n\t\t\t\tbreak;\r\n</pre>\r\n\r\nIf it exhausts retries (ftotal >= tries), out osds placed into out2 will still be there upon return to the caller resulting in out osds in the mapped set.\r\n\r\nchooseleaf with any type other than osd won't trigger this bug.\r\n\r\nThis issue can be worked around by using choose rather than chooseleaf (the behavior should otherwise be the same).\r\n\r\nIt's hard to predict the impact of this bug in a real cluster.  There are relatively few clusters with multiple choose steps like this.  If the out OSDs are also down, they'll be filtered out later anyway.  Nevertheless, it's probably worth avoiding as CRUSH isn't supposed to be able to map out OSDs.\r\n\r\nThis is a bug in CRUSH itself, so we can't simply patch the behavior.  It'll need a tunable gated on client capability, etc.\r\n\r\nA short term mitigation might be to reject the creation of crush rules like this with an error message to use the choose variant instead along with a warning for any pre-existing rules like this.\r\n\r\nSee <branchname> for a unit test reproducer.",
+     "property": "attr"
+    }
+   ],
+   "id": 243114,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2023-07-28T04:43:50Z",
+   "user": {
+    "id": 57,
+    "name": "Samuel Just"
+   }
+  },
+  {
+   "created_on": "2023-07-31T18:12:08Z",
+   "details": [],
+   "id": 243315,
+   "notes": "This tracker got added to the agenda of 8/8/2023 RADOS Team Meeting.",
+   "private_notes": false,
+   "updated_on": "2023-07-31T18:12:08Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2023-09-07T18:56:32Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": "13065",
+     "old_value": "57",
+     "property": "attr"
+    }
+   ],
+   "id": 245822,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2023-09-07T18:56:32Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2023-09-13T18:43:20Z",
+   "details": [],
+   "id": 246213,
+   "notes": "Bump up.",
+   "private_notes": false,
+   "updated_on": "2023-09-13T18:43:20Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2023-09-14T18:34:48Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "62214",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 246318,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2023-09-14T18:34:48Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "relations": [
+  {
+   "delay": null,
+   "id": 17376,
+   "issue_id": 62213,
+   "issue_to_id": 62214,
+   "relation_type": "relates"
+  }
+ ],
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "crush: choose leaf with type = 0 may incorrectly map out osds",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2023-09-13T18:43:20Z"
+}

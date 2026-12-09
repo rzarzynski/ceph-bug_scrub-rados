@@ -1,0 +1,144 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 9953,
+  "name": "Yite Gu"
+ },
+ "closed_on": null,
+ "created_on": "2022-08-16T05:29:08Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "I create a ec pool, the erasure code profile is:\r\n<pre>\r\n$ ceph osd erasure-code-profile get ec_profile\r\ncrush-device-class=\r\ncrush-failure-domain=host\r\ncrush-root=default\r\njerasure-per-chunk-alignment=false\r\nk=8\r\nm=2\r\nplugin=jerasure\r\ntechnique=reed_sol_van\r\nw=8\r\n\r\n</pre>\r\nceph osd pool create c3-micr.rgw.buckets.data 4096 4096 erasure ec_profile\r\nhave a pg stay active+clean+remapped\r\n<pre>\r\n$ ceph pg dump | grep remapped\r\n17.fb8        0                  0        0         0       0     0           0          0   0        0 active+clean+remapped 2022-08-16 13:00:17.637929     0'0  1044:42 [185,112,71,235,201,134,164,NONE,88,1]        185  [185,112,71,235,201,134,164,18,88,1]            185        0'0 2022-08-16 13:00:17.637893             0'0 2022-08-16 12:57:04.988974             0 \r\n\r\n</pre>\r\n\r\n<pre>\r\n$ ceph pg map 17.fb8\r\nosdmap e1045 pg 17.fb8 (17.fb8) -> up [185,112,71,235,201,134,164,2147483647,88,1] acting [185,112,71,235,201,134,164,18,88,1]\r\n</pre>\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 57136,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2022-08-16T07:20:34Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "11",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 223524,
+   "notes": "It looks @osd.18@ isn't up. Could you please share the @ceph -s@ and @ceph osd tree@?",
+   "private_notes": false,
+   "updated_on": "2022-08-16T07:20:34Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2022-08-16T07:28:14Z",
+   "details": [],
+   "id": 223525,
+   "notes": "Radoslaw Zarzynski wrote:\r\n> It looks @osd.18@ isn't up. Could you please share the @ceph -s@ and @ceph osd tree@?\r\n<pre>\r\n -1       3492.30103 root default                                               \r\n -2        349.23010     host c3-sh1-v6-ceph-st01                               \r\n  0   hdd   14.55125         osd.0                          up  1.00000 1.00000 \r\n  1   hdd   14.55125         osd.1                          up  1.00000 1.00000 \r\n  2   hdd   14.55125         osd.2                          up  1.00000 1.00000 \r\n  3   hdd   14.55125         osd.3                          up  1.00000 1.00000 \r\n  4   hdd   14.55125         osd.4                          up  1.00000 1.00000 \r\n  5   hdd   14.55125         osd.5                          up  1.00000 1.00000 \r\n  6   hdd   14.55125         osd.6                          up  1.00000 1.00000 \r\n  7   hdd   14.55125         osd.7                          up  1.00000 1.00000 \r\n  8   hdd   14.55125         osd.8                          up  1.00000 1.00000 \r\n  9   hdd   14.55125         osd.9                          up  1.00000 1.00000 \r\n 10   hdd   14.55125         osd.10                         up  1.00000 1.00000 \r\n 11   hdd   14.55125         osd.11                         up  1.00000 1.00000 \r\n 12   hdd   14.55125         osd.12                         up  1.00000 1.00000 \r\n 13   hdd   14.55125         osd.13                         up  1.00000 1.00000 \r\n 14   hdd   14.55125         osd.14                         up  1.00000 1.00000 \r\n 15   hdd   14.55125         osd.15                         up  1.00000 1.00000 \r\n 16   hdd   14.55125         osd.16                         up  1.00000 1.00000 \r\n 17   hdd   14.55125         osd.17                         up  1.00000 1.00000 \r\n 18   hdd   14.55125         osd.18                         up  1.00000 1.00000 \r\n 19   hdd   14.55125         osd.19                         up  1.00000 1.00000 \r\n 20   hdd   14.55125         osd.20                         up  1.00000 1.00000 \r\n 21   hdd   14.55125         osd.21                         up  1.00000 1.00000 \r\n 22   hdd   14.55125         osd.22                         up  1.00000 1.00000 \r\n 23   hdd   14.55125         osd.23                         up  1.00000 1.00000\r\n</pre> \r\n\r\n<pre>\r\n$ ceph -s\r\n  cluster:\r\n    id:     5b41ef4c-5184-4a99-b1ae-1a462da0b7ae\r\n    health: HEALTH_OK\r\n \r\n  services:\r\n    mon: 3 daemons, quorum c3-sh1-v6-ceph-st01.bj,c3-sh1-v6-ceph-st02.bj,c3-sh1-v6-ceph-st03.bj (age 2w)\r\n    mgr: c3-sh1-v6-ceph-st01.bj(active, since 6d), standbys: c3-sh1-v6-ceph-st02.bj, c3-sh1-v6-ceph-st03.bj\r\n    osd: 276 osds: 276 up (since 18h), 276 in (since 18h); 1 remapped pgs\r\n \r\n  data:\r\n    pools:   6 pools, 6144 pgs\r\n    objects: 23 objects, 2.4 KiB\r\n    usage:   518 GiB used, 3.4 PiB / 3.4 PiB avail\r\n    pgs:     6143 active+clean\r\n             1    active+clean+remapped\r\n\r\n\r\n</pre>",
+   "private_notes": false,
+   "updated_on": "2022-08-16T07:28:14Z",
+   "user": {
+    "id": 9953,
+    "name": "Yite Gu"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 11,
+  "is_closed": false,
+  "name": "Need More Info"
+ },
+ "subject": "ecpool pg stay active+clean+remapped",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2022-08-16T07:28:14Z"
+}

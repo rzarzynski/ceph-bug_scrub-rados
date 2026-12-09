@@ -1,0 +1,145 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 3655,
+  "name": "Honggang Yang"
+ },
+ "category": {
+  "id": 117,
+  "name": "Performance/Resource Usage"
+ },
+ "closed_on": null,
+ "created_on": "2018-04-19T07:14:42Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Community (dev)"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "1 - critical"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "507"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "OSD"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": null
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "After 26GB data is written, ceph-osd's memory(rss) reached 10+GB.\r\n\r\nThe objectstore backed is *KStore*. master branch(201064a9aad19f8897968a35c46c378875721c5).\r\n\r\nhttps://github.com/ceph/ceph/pull/21487 must be applied to support rocksdb statistics.\r\n\r\nh2. how to reproduce this problem\r\n\r\n<pre><code class=\"text\">\r\n  # mkfs.xfs /dev/xvdb1                                                                                \r\n  # mount /dev/xvdb1 /var/lib/ceph/osd/ceph-0/                                                         \r\n  # df -hl | grep xvdb1                                                                                \r\n  /dev/xvdb1       50G   33M   50G   1% /home/ubuntu/work/osd  \r\n</code></pre>\r\n\r\nh2. enable rocksdb perf\r\n\r\n<pre><code class=\"text\">\r\n  rocksdb_perf = true                                                                               \r\n  rocksdb_collect_memory_stats = true \r\n</code></pre>\r\n\r\nh2. set up the test cluster\r\n\r\n<pre><code class=\"text\">\r\n# CEPH_NUM_MON=1 CEPH_NUM_OSD=1 CEPH_NUM_MDS=0 CEPH_NUM_MGR=1  CEPH_NUM_RGW=0 ../src/vstart.sh  -n -X -l -K --kstore_path /var/lib/ceph/osd/ceph-0\r\n</code></pre>\r\n\r\nh2. create datapool\r\n\r\n<pre><code class=\"text\">\r\n# ./bin/ceph -c ceph.conf osd pool create datapool 512 512 replicated  replicated_rule\r\n</code></pre>\r\n\r\nh2. check the cluster's space\r\n\r\n<pre><code class=\"text\">\r\n  # ceph -c ceph.conf df                                                                            \r\n  GLOBAL:                                                                                           \r\n      SIZE      AVAIL     RAW USED     %RAW USED                                                    \r\n      50.0G     49.9G         107M          0.21                                                    \r\n  POOLS:                                                                                            \r\n      NAME         ID     USED     %USED     MAX AVAIL     OBJECTS                                  \r\n      datapool     1         0         0         49.4G           0  \r\n</code></pre>\r\n\r\nh2. record ceph-osd's memery history\r\n\r\n<pre><code class=\"text\">\r\n  # ps aux | grep ceph-osd                                                                          \r\n  # top -b -p 21406 > trace/k.top 2>&1 & \r\n</code></pre>\r\n\r\nh2. kick off the stress test\r\n<pre><code class=\"text\">\r\n  # rados bench -p datapool -b 1024 -t 256 5000 write -c ceph.conf --no-cleanup > trace/1k.stress 2>&1 &\r\n  ...                                                                                               \r\n  Total time run:         5000.16                                                                   \r\n  Total writes made:      27272081                                                                  \r\n  Write size:             1024                                                                      \r\n  Object size:            1024                                                                      \r\n  Bandwidth (MB/sec):     5.32641                                                                   \r\n  Stddev Bandwidth:       1.95517                                                                   \r\n  Max bandwidth (MB/sec): 13.5996                                                                   \r\n  Min bandwidth (MB/sec): 0.714844                                                                  \r\n  Average IOPS:           5454                                                                      \r\n  Stddev IOPS:            2002                                                                      \r\n  Max IOPS:               13926                                                                     \r\n  Min IOPS:               732                                                                       \r\n  Average Latency(s):     0.0469346                                                                 \r\n  Stddev Latency(s):      0.0624825                                                                 \r\n  Max latency(s):         0.972668                                                                  \r\n  Min latency(s):         0.00261732 \r\n</code></pre>\r\n\r\nh2. check cluster's space after bench finished\r\n\r\n<pre><code class=\"text\">\r\n  #ceph -c ceph.conf df                                                                             \r\n  GLOBAL:                                                                                           \r\n      SIZE      AVAIL     RAW USED     %RAW USED                                                    \r\n      50.0G     9.53G        40.4G         80.93                                                    \r\n  POOLS:                                                                                            \r\n      NAME         ID     USED      %USED     MAX AVAIL     OBJECTS                                 \r\n      datapool     1      26.0G     74.23         9.03G     27272082  \r\n</code></pre>\r\n\r\nh2. memory consumed by rocksdb\r\n\r\n<pre><code class=\"text\">\r\n  // 178M                                                                                           \r\n  AWS#./bin/ceph daemon /tmp/ceph-asok.tdZJMs/osd.0.asok dump_objectstore_kv_stats                  \r\n  {                                                                                                 \r\n      \"block_cache_usage\": \"129260760\",                                                             \r\n      \"block_cache_pinned_blocks_usage\": \"3297442\",                                                 \r\n      \"rocksdb_memtable_usage\": \"45703896\",                                                         \r\n      \"rocksdb_index_filter_blocks_usage\": \"0\"                                                      \r\n  } \r\n</code></pre>\r\n\r\nh2. show mempool statistic\r\n\r\n<pre><code class=\"text\">\r\n  // 1G                                                                                             \r\n  #./bin/ceph daemon /tmp/ceph-asok.tdZJMs/osd.0.asok dump_mempools                                 \r\n  {                                                                                                 \r\n      \"mempool\": {                                                                                  \r\n          \"by_pool\": {                                                                              \r\n              \"bloom_filter\": {                                                                     \r\n                  \"items\": 0,                                                                       \r\n                  \"bytes\": 0                                                                        \r\n              },                                                                                    \r\n              \"bluestore_alloc\": {                                                                  \r\n                  \"items\": 0,                                                                       \r\n                  \"bytes\": 0                                                                        \r\n              },                                                                                    \r\n              \"bluestore_cache_data\": {                                                             \r\n                  \"items\": 0,                                                                       \r\n                  \"bytes\": 0                                                                        \r\n              },                                                                                    \r\n              \"bluestore_cache_onode\": {                                                            \r\n                  \"items\": 0,                                                                       \r\n                  \"bytes\": 0                                                                        \r\n              },                                                                                    \r\n              \"bluestore_cache_other\": {                                                            \r\n                  \"items\": 0,                                                                       \r\n                  \"bytes\": 0                                                                        \r\n              },                                                                                    \r\n              \"bluestore_fsck\": {                                                                   \r\n                  \"items\": 0,                                                                       \r\n                  \"bytes\": 0                                                                        \r\n              },                                                                                    \r\n              \"bluestore_txc\": {                                                                    \r\n                  \"items\": 0,                                                                       \r\n                  \"bytes\": 0                                                                        \r\n              },                                                                                    \r\n              \"bluestore_writing_deferred\": {       \r\n                  \"items\": 0,                                                                       \r\n                  \"bytes\": 0                                                                        \r\n              },                                                                                    \r\n              \"bluestore_writing\": {                                                                \r\n                  \"items\": 0,                                                                       \r\n                  \"bytes\": 0                                                                        \r\n              },                                                                                    \r\n              \"bluefs\": {                                                                           \r\n                  \"items\": 0,                                                                       \r\n                  \"bytes\": 0                                                                        \r\n              },                                                                                    \r\n              \"buffer_anon\": {                                                                      \r\n                  \"items\": 1047573,                                                                 \r\n                  \"bytes\": 179203863                                                                \r\n              },                                                                                    \r\n              \"buffer_meta\": {                                                                      \r\n                  \"items\": 1,                                                                       \r\n                  \"bytes\": 64                                                                       \r\n              },                                                                                    \r\n              \"osd\": {                                                                              \r\n                  \"items\": 512,                                                                     \r\n                  \"bytes\": 6438912                                                                  \r\n              },                                                                                    \r\n              \"osd_mapbl\": {                                                                        \r\n                  \"items\": 4,                                                                       \r\n                  \"bytes\": 16096                                                                    \r\n              },                                                                                    \r\n              \"osd_pglog\": {                                                                        \r\n                  \"items\": 3098694,                                                                 \r\n                  \"bytes\": 872768320                                                                \r\n              },                                                                                    \r\n              \"osdmap\": {                                                                           \r\n                  \"items\": 73,                                                                      \r\n                  \"bytes\": 15216                                                                    \r\n              },                                \r\n              \"osdmap_mapping\": {                                                                   \r\n                  \"items\": 0,                                                                       \r\n                  \"bytes\": 0                                                                        \r\n              },                                                                                    \r\n              \"pgmap\": {                                                                            \r\n                  \"items\": 0,                                                                       \r\n                  \"bytes\": 0                                                                        \r\n              },                                                                                    \r\n              \"mds_co\": {                                                                           \r\n                  \"items\": 0,                                                                       \r\n                  \"bytes\": 0                                                                        \r\n              },                                                                                    \r\n              \"unittest_1\": {                                                                       \r\n                  \"items\": 0,                                                                       \r\n                  \"bytes\": 0                                                                        \r\n              },                                                                                    \r\n              \"unittest_2\": {                                                                       \r\n                  \"items\": 0,                                                                       \r\n                  \"bytes\": 0                                                                        \r\n              }                                                                                     \r\n          },                                                                                        \r\n          \"total\": {                                                                                \r\n              \"items\": 4146857,                                                                     \r\n              \"bytes\": 1058442471                                                                   \r\n          }                                                                                         \r\n      }                                                                                             \r\n  }                     \r\n</code></pre>\r\n\r\nh2. check ceph-osd's memory:\r\n\r\n<pre><code class=\"text\">\r\n  // 10.5GB                                                                                         \r\n  #./bin/ceph tell osd.0 heap stats -c ceph.conf                                                    \r\n  osd.0 tcmalloc heap stats:------------------------------------------------                        \r\n  MALLOC:    *11040628704 (10529.2 MiB)* Bytes in use by application                                  \r\n  MALLOC: +            0 (    0.0 MiB) Bytes in page heap freelist                                  \r\n  MALLOC: +     89499832 (   85.4 MiB) Bytes in central cache freelist                              \r\n  MALLOC: +      5579312 (    5.3 MiB) Bytes in transfer cache freelist                             \r\n  MALLOC: +     23680312 (   22.6 MiB) Bytes in thread cache freelists                              \r\n  MALLOC: +     46919840 (   44.7 MiB) Bytes in malloc metadata                                     \r\n  MALLOC:   ------------                                                                            \r\n  MALLOC: =  11206308000 (10687.2 MiB) Actual memory used (physical + swap)                         \r\n  MALLOC: +    368549888 (  351.5 MiB) Bytes released to OS (aka unmapped)                          \r\n  MALLOC:   ------------                                                                            \r\n  MALLOC: =  11574857888 (11038.6 MiB) Virtual address space used                                   \r\n  MALLOC:                                                                                           \r\n  MALLOC:         703421              Spans in use                                                  \r\n  MALLOC:             47              Thread heaps in use                                           \r\n  MALLOC:           8192              Tcmalloc page size                                            \r\n  ------------------------------------------------                                                  \r\n  Call ReleaseFreeMemory() to release freelist memory to the OS (via madvise()).                    \r\n  Bytes released to the OS take up virtual address space but no physical memory.   \r\n</code></pre>\r\n\r\n**10.5G - 0.17G = 10+G, I don't know who takes away 10+GB memory**",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 23793,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2018-04-19T07:29:36Z",
+   "details": [],
+   "id": 111499,
+   "notes": "the \"mon max pg per osd\" is 1024 in my test.",
+   "private_notes": false,
+   "updated_on": "2018-04-19T07:29:36Z",
+   "user": {
+    "id": 3655,
+    "name": "Honggang Yang"
+   }
+  },
+  {
+   "created_on": "2018-04-21T16:06:52Z",
+   "details": [],
+   "id": 111621,
+   "notes": "Set osd_debug_op_order to false can fix this problem.\r\nMy ceph cluster is created through vstart.sh which set osd_debug_op_order to true.\r\n\r\nosd_debug_op_order will enable the following code snip which eaten huge\r\nnumber of memory.\r\n\r\n<pre><code class=\"cpp\">\r\n  // osd/PrimaryLogPG.cc                                                                            \r\n  // verify that we are doing this in order?                                                        \r\n  if (cct->_conf->osd_debug_op_order && m->get_source().is_client() &&                              \r\n      !pool.info.is_tier() && !pool.info.has_tiers()) {                                             \r\n    map<client_t,ceph_tid_t>& cm = debug_op_order[obc->obs.oi.soid];                                \r\n    ceph_tid_t t = m->get_tid();                                                                    \r\n    client_t n = m->get_source().num();                                                             \r\n    map<client_t,ceph_tid_t>::iterator p = cm.find(n);                                              \r\n    if (p == cm.end()) {                                                                            \r\n      dout(20) << \" op order client.\" << n << \" tid \" << t << \" (first)\" << dendl;                  \r\n      cm[n] = t;                                                                                    \r\n    } else {                                                                                        \r\n      dout(20) << \" op order client.\" << n << \" tid \" << t << \" last was \" << p->second << dendl;   \r\n      if (p->second > t) {                                                                          \r\n        derr << \"bad op order, already applied \" << p->second << \" > this \" << t << dendl;          \r\n        assert(0 == \"out of order op\");                                                             \r\n      }                                                                                             \r\n      p->second = t;                                                                                \r\n    }                                                                                               \r\n  }            \r\n</code></pre>",
+   "private_notes": false,
+   "updated_on": "2018-04-21T16:06:52Z",
+   "user": {
+    "id": 3655,
+    "name": "Honggang Yang"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": "2018-04-19",
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "ceph-osd consumed 10+GB rss memory",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2018-04-21T16:06:52Z"
+}

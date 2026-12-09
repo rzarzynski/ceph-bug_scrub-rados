@@ -1,0 +1,213 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 1332,
+  "name": "Yuri Weinstein"
+ },
+ "closed_on": null,
+ "created_on": "2019-01-28T20:38:51Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Q/A"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": [
+    "upgrade/jewel-x"
+   ]
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "Run: http://pulpito.ceph.com/yuriw-2019-01-24_16:20:56-upgrade:jewel-x-luminous-distro-basic-smithi/\r\nJobs: '3501809', '3501807', '3501805'\r\nLogs: http://qa-proxy.ceph.com/teuthology/yuriw-2019-01-24_16:20:56-upgrade:jewel-x-luminous-distro-basic-smithi/3501809/teuthology.log\r\n\r\n<pre>\r\n0.d           0                  0        0         0       0         0   0        0                             active+clean 2019-01-24 19:53:29.637818     0'0  600:542 [2,4]          2  [2,4]              2        0'0 2019-01-24 19:47:53.515232             0'0 2019-01-24 19:47:53.515232             0\r\n2.c         112                  0        0         0       0 469762048  18       18                             active+clean 2019-01-24 19:53:58.515563 196'118  600:698 [2,5]          2  [2,5]              2        0'0 2019-01-24 19:53:02.382625             0'0 2019-01-24 19:53:02.382625             0\r\n0.e           0                  0        0         0       0         0   0        0                             active+clean 2019-01-24 19:53:56.997141     0'0  600:557 [2,5]          2  [2,5]              2        0'0 2019-01-24 19:47:53.515235             0'0 2019-01-24 19:47:53.515235             0\r\n2.d         100                  0      100         0       0 415236120  10       10               active+undersized+degraded 2019-01-24 19:55:15.467466 196'110  600:596   [2]          2    [2]              2        0'0 2019-01-24 19:53:02.382625             0'0 2019-01-24 19:53:02.382625             0\r\n0.f           0                  0        0         0       0         0   0        0                             active+clean 2019-01-24 19:53:57.095939     0'0   497:19 [4,5]          4  [4,5]              4        0'0 2019-01-24 19:47:53.515239             0'0 2019-01-24 19:47:53.515239             0\r\n\r\n2 1743 94 1079 90 68 7306477592 779 779\r\n0    0  0    0  0  0          0   0   0\r\n\r\nsum 1743 94 1079 90 68 7306477592 779 779\r\nOSD_STAT USED    AVAIL   TOTAL   HB_PEERS    PG_SUM PRIMARY_PG_SUM\r\n5        3.10GiB 86.3GiB 89.4GiB     [2,3,4]     38             25\r\n4        4.01GiB 85.4GiB 89.4GiB     [2,3,5]     43             20\r\n0        1.48GiB  445GiB  447GiB [1,2,3,4,5]      0              0\r\n1        4.00GiB  443GiB  447GiB   [2,3,4,5]      0              0\r\n2        2.76GiB  444GiB  447GiB     [3,4,5]     48             45\r\n3             0B      0B      0B          []      1              0\r\nsum      15.3GiB 1.47TiB 1.48TiB\r\n\r\n2019-01-24T20:15:52.286 INFO:tasks.thrashosds.thrasher:Traceback (most recent call last):\r\n  File \"/home/teuthworker/src/github.com_ceph_ceph_luminous/qa/tasks/ceph_manager.py\", line 917, in wrapper\r\n    return func(self)\r\n  File \"/home/teuthworker/src/github.com_ceph_ceph_luminous/qa/tasks/ceph_manager.py\", line 1033, in do_thrash\r\n    timeout=self.config.get('timeout')\r\n  File \"/home/teuthworker/src/github.com_ceph_ceph_luminous/qa/tasks/ceph_manager.py\", line 2234, in wait_for_recovery\r\n    'failed to recover before timeout expired'\r\nAssertionError: failed to recover before timeout expired\r\n\r\n</pre>\r\n\r\nPer @Neha \"so technically this bug was always there and can happen in jewel to luminous split upgrades, under boundary conditions\" and \r\n\"(12:25:21 PM) neha: This got highlighted due the new tests I added\r\n(12:26:29 PM) neha: see https://github.com/ceph/ceph/pull/25949#issuecomment-454171639\"",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 38069,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2019-01-28T20:41:27Z",
+   "details": [
+    {
+     "name": "subject",
+     "new_value": "upgrade:jewel-x-luminous with short_pg_log.yaml fails with assert(s <= can_rollback_to)",
+     "old_value": "\"failed to recover before timeout expired\" in upgrade:jewel-x-luminous",
+     "property": "attr"
+    }
+   ],
+   "id": 128212,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2019-01-28T20:41:27Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  },
+  {
+   "created_on": "2019-01-30T22:04:03Z",
+   "details": [
+    {
+     "name": "priority_id",
+     "new_value": "3",
+     "old_value": "6",
+     "property": "attr"
+    }
+   ],
+   "id": 128477,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2019-01-30T22:04:03Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  },
+  {
+   "created_on": "2019-12-06T02:00:41Z",
+   "details": [],
+   "id": 153696,
+   "notes": "Seen in a -non-upgrade- test with description:\r\n\r\nrados/upgrade/jewel-x-singleton/{0-cluster/{openstack.yaml start.yaml}\r\n    1-jewel-install/jewel.yaml 2-partial-upgrade/firsthalf.yaml 3-thrash/default.yaml\r\n    4-workload/{rbd-cls.yaml rbd-import-export.yaml readwrite.yaml snaps-few-objects.yaml}\r\n    5-workload/{radosbench.yaml rbd_api.yaml} 6-finish-upgrade.yaml 7-luminous.yaml\r\n    8-workload/{rbd-python.yaml rgw-swift.yaml snaps-many-objects.yaml} distros/ubuntu_latest.yaml\r\n    thrashosds-health.yaml}\r\n\r\n\r\n\r\nhttp://pulpito.ceph.com/dzafman-2019-12-04_19:38:10-rados-wip-zafman-test2-luminous-distro-basic-smithi/4569076\r\n\r\n<pre>\r\n   -19> 2019-12-05 13:13:40.630093 7f48afe79700 -1 /build/ceph-12.2.12-762-g6461a41/src/osd/PGLog.cc: In function 'void PGLog::IndexedLog::trim(CephContext*, eversion_t, std::set<eversion_t>*, std::set<std::__cxx11::basic_string<char> >*, eversion_t*)' thread 7f48afe79700 time 2019-12-05 13:13:40.609408\r\n/build/ceph-12.2.12-762-g6461a41/src/osd/PGLog.cc: 53: FAILED assert(s <= can_rollback_to)\r\n\r\n ceph version 12.2.12-762-g6461a41 (6461a411b766622060e5df0433dc3ce79eb1889f) luminous (stable)\r\n 1: (ceph::__ceph_assert_fail(char const*, char const*, int, char const*)+0x102) [0x557024c18832]\r\n 2: (PGLog::IndexedLog::trim(CephContext*, eversion_t, std::set<eversion_t, std::less<eversion_t>, std::allocator<eversion_t> >*, std::set<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::less<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > >, std::allocator<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > > >*, eversion_t*)+0x1553) [0x5570247272d3]\r\n 3: (PGLog::trim(eversion_t, pg_info_t&, bool)+0x23b) [0x55702472757b]\r\n 4: (OSD::handle_pg_trim(boost::intrusive_ptr<OpRequest>)+0x3c3) [0x5570245d91d3]\r\n 5: (OSD::dispatch_op(boost::intrusive_ptr<OpRequest>)+0x61) [0x557024610c11]\r\n 6: (OSD::_dispatch(Message*)+0x389) [0x5570246117d9]\r\n 7: (OSD::ms_dispatch(Message*)+0x87) [0x557024611b27]\r\n 8: (DispatchQueue::entry()+0xf4a) [0x557024efd1fa]\r\n 9: (DispatchQueue::DispatchThread::entry()+0xd) [0x557024cac8ad]\r\n 10: (()+0x76ba) [0x7f48c5fe56ba]\r\n 11: (clone()+0x6d) [0x7f48c505c41d]\r\n NOTE: a copy of the executable, or `objdump -rdS <executable>` is needed to interpret this.\r\n</pre>",
+   "private_notes": false,
+   "updated_on": "2019-12-06T02:00:41Z",
+   "user": {
+    "id": 716,
+    "name": "David Zafman"
+   }
+  },
+  {
+   "created_on": "2019-12-06T02:09:03Z",
+   "details": [],
+   "id": 153697,
+   "notes": "David Zafman wrote:\r\n> Seen in a non-upgrade test: \r\n\r\nThis is an upgrade test: \"rados/upgrade/jewel-x-singleton/{0-cluster/{openstack.yaml start.yaml} 1-jewel-install/jewel.yaml 2-partial-upgrade/firsthalf.yaml 3-thrash/default.yaml 4-workload/{rbd-cls.yaml rbd-import-export.yaml readwrite.yaml snaps-few-objects.yaml} 5-workload/{radosbench.yaml rbd_api.yaml} 6-finish-upgrade.yaml 7-luminous.yaml 8-workload/{rbd-python.yaml rgw-swift.yaml snaps-many-objects.yaml} distros/ubuntu_latest.yaml thrashosds-health.yaml}\"\r\n> \r\n> http://pulpito.ceph.com/dzafman-2019-12-04_19:38:10-rados-wip-zafman-test2-luminous-distro-basic-smithi/4569076\r\n> \r\n> [...]\r\n\r\n",
+   "private_notes": false,
+   "updated_on": "2019-12-06T02:09:03Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  },
+  {
+   "created_on": "2019-12-06T04:23:42Z",
+   "details": [],
+   "id": 153698,
+   "notes": "Oops.  I think the more significant issue is that short_pg_log.yaml isn't involved.",
+   "private_notes": false,
+   "updated_on": "2019-12-06T04:23:42Z",
+   "user": {
+    "id": 716,
+    "name": "David Zafman"
+   }
+  },
+  {
+   "created_on": "2020-01-22T14:19:24Z",
+   "details": [],
+   "id": 156564,
+   "notes": "Hi all,\r\nwhat does \"jewel to luminous split upgrades\" and \"boundary conditions\" mean?\r\n\r\nWe're currently in the middle of upgrade process from 10.2.10/10.2.11 to 12.2.12. We faced with this bug at osd first start after package upgrade. After most of the cluster upgraded some already upgraded osd daemons started failing with the same error message.\r\n\r\nCan we do something to prevent this fails during upgrade?\r\nWill osd daemons continue failing after upgrade is finished?",
+   "private_notes": false,
+   "updated_on": "2020-01-22T14:19:24Z",
+   "user": {
+    "id": 5809,
+    "name": "Aleksei Zakharov"
+   }
+  },
+  {
+   "created_on": "2020-02-28T15:45:15Z",
+   "details": [],
+   "id": 160007,
+   "notes": "For future references.\r\nIf I understand right: it seems that this happens during recovery when pg gets trim command and it is placed on OSDs with different versions (10.2.12 and 12.2.12 in our case). It might not happen at all on a small cluster. Faster upgrade fixed the problem.",
+   "private_notes": false,
+   "updated_on": "2020-02-28T15:45:15Z",
+   "user": {
+    "id": 5809,
+    "name": "Aleksei Zakharov"
+   }
+  }
+ ],
+ "priority": {
+  "id": 3,
+  "name": "Low"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "upgrade:jewel-x-luminous with short_pg_log.yaml fails with assert(s <= can_rollback_to)",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2020-02-28T15:45:15Z"
+}

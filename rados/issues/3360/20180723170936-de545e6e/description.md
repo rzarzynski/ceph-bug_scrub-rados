@@ -1,0 +1,1 @@
+Not sure how to actually do this.  There is currently no guarrantee that the primary while trolling the prior_set for extra osds won't build a full acting set all of which happen to be in the same failure domain.

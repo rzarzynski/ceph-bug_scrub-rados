@@ -1,0 +1,213 @@
+{
+ "assigned_to": {
+  "id": 4644,
+  "name": "Anthony D'Atri"
+ },
+ "attachments": [],
+ "author": {
+  "id": 4644,
+  "name": "Anthony D'Atri"
+ },
+ "category": {
+  "id": 113,
+  "name": "Correctness/Safety"
+ },
+ "closed_on": null,
+ "created_on": "2026-11-08T22:17:49Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Community (dev)"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": "umbrella,tentacle"
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": "73653"
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": ""
+  }
+ ],
+ "description": "@CrushWrapper::device_class_clone()@ gives a shadow (device class) bucket as many weight set positions as its bucket has. When the bucket is straw2 but has no weight set, in a map that has one, the shadow gets 0 positions and a @weight_set@ from @calloc(0, ...)@, which glibc returns as a pointer that is not NULL. @get_choose_arg_weights()@ in @src/crush/mapper.c@ uses any weight set that is not NULL and clamps the position to @weight_set_positions - 1@, which is -1, so it reads @weight_set[-1]@, from before the allocation.\r\n\r\nA straw2 bucket with OSDs and no weight set arises when a straw bucket is converted with @ceph osd crush set-all-straw-buckets-to-straw2@ after a weight set was created. Weight sets cover only straw2 buckets, and the conversion changes only the bucket's algorithm. Any later CRUSH change that adjusts a weight fills in a weight set for every bucket that lacks one, which closes the gap.\r\n\r\nEncoding skips weight set entries with no positions, so maps that daemons decode are not affected. A process that rebuilds the shadow trees and then maps in the same process is affected. Reading the code, @crushtool --rebuild-class-roots --test@ is one. In a unit test with a straw root, a compat weight set, the conversion and a replicated rule on class @hdd@, mapping crashed with a segmentation fault.\r\n\r\nThe code is the same on main.\r\n\r\nFound while working on https://tracker.ceph.com/issues/82900.\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 82903,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2026-11-08T22:18:26Z",
+   "details": [],
+   "id": 383890,
+   "notes": "Draft: https://github.com/ceph/ceph/pull/73653",
+   "private_notes": false,
+   "updated_on": "2026-11-08T22:18:26Z",
+   "user": {
+    "id": 4644,
+    "name": "Anthony D'Atri"
+   }
+  },
+  {
+   "created_on": "2026-11-12T20:41:42Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "2",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "21",
+     "new_value": "73653",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 385130,
+   "notes": "I added a review comment asking for steps to reproduce this in a cluster.",
+   "private_notes": false,
+   "updated_on": "2026-11-12T20:41:42Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-11-14T10:36:54Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "13",
+     "old_value": "2",
+     "property": "attr"
+    }
+   ],
+   "id": 385545,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-11-14T10:36:54Z",
+   "user": {
+    "id": 4644,
+    "name": "Anthony D'Atri"
+   }
+  },
+  {
+   "created_on": "2026-11-19T20:20:32Z",
+   "details": [],
+   "id": 386640,
+   "notes": "Undergoes review.",
+   "private_notes": false,
+   "updated_on": "2026-11-19T20:20:32Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2026-11-25T21:26:49Z",
+   "details": [],
+   "id": 388016,
+   "notes": "still pending review",
+   "private_notes": false,
+   "updated_on": "2026-11-25T21:26:49Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2026-12-03T20:26:44Z",
+   "details": [],
+   "id": 389902,
+   "notes": "ping @lflores ",
+   "private_notes": false,
+   "updated_on": "2026-12-03T20:26:44Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 13,
+  "is_closed": false,
+  "name": "Fix Under Review"
+ },
+ "subject": "crush: mapping reads weight_set[-1] for the shadow of a straw2 bucket with no weight set",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2026-12-03T20:26:44Z"
+}

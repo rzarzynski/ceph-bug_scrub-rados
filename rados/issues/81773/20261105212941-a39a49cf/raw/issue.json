@@ -1,0 +1,203 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 14637,
+  "name": "Alex Ainscow"
+ },
+ "closed_on": null,
+ "created_on": "2026-10-14T13:35:35Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": "umbrella"
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": "72686"
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": ""
+  }
+ ],
+ "description": "<pre>\r\nSplitOp sends an op as a single EC direct read when all its reads fall in one chunk. If the op also holds\r\nops only the primary may run (CALL, STAT, GETXATTR(S), CMPXATTR, CHECKSUM, or a version request), it takes\r\nthis shortcut only when the reads are in raw shard 0's chunk, and SplitOp::prepare_single_op() sends the\r\nwhole op to the OSD of shard 0. It does not check that this OSD is the primary.\r\n\r\nShard 0 can be up and in the acting set without being the primary:\r\n- Primary affinity: OSDMap makes the first shard whose OSD passes the affinity check the primary. If the\r\n  OSDs of all k data shards are rejected, a parity shard becomes primary. Optimized EC only overrides the\r\n  choice (with a pg_temp) when it lands on data shard 1..k-1, so a parity primary stays.\r\n- ceph osd primary-temp.\r\n\r\nThe OSD runs an EC direct read on any shard in the acting set, so the CALL runs on a shard that is not the\r\nprimary. Shard 0 has the object's xattrs, omap and version, but a cls method's cls_cxx_read() sees only\r\nshard 0's data, and a CHECKSUM starts an EC read on a non-primary (not tested).\r\n\r\nExample, k=2 m=1 on three OSDs with primary affinity 0 on osd.0 and osd.1: a PG with acting [1,0,2] has\r\nosd.2 (the parity shard) as primary. An op of READ 0~2K and CALL lock.get_info is sent to osd.1.\r\n\r\nIntroduced by d628f853834 (https://github.com/ceph/ceph/pull/66459, merged 2026-06-03), which is also in\r\nthe umbrella branch. https://github.com/ceph/ceph/pull/72016 (80836) changes the same validation but keeps\r\nthe rule.\r\n\r\nProposed fix: send such an op direct only when the read's shard is the primary's shard, and otherwise\r\nleave it to go to the primary.\r\n</pre>",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 81773,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2026-10-14T13:36:15Z",
+   "details": [
+    {
+     "name": "21",
+     "new_value": "72686",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 375997,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-10-14T13:36:15Z",
+   "user": {
+    "id": 14637,
+    "name": "Alex Ainscow"
+   }
+  },
+  {
+   "created_on": "2026-10-21T20:07:08Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "2",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 377188,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-10-21T20:07:08Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-10-29T20:12:28Z",
+   "details": [],
+   "id": 381000,
+   "notes": "still in progress",
+   "private_notes": false,
+   "updated_on": "2026-10-29T20:12:28Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2026-11-05T21:29:41Z",
+   "details": [],
+   "id": 383415,
+   "notes": "Sent to QA.",
+   "private_notes": false,
+   "updated_on": "2026-11-05T21:29:41Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2026-11-27T07:54:57Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "83639",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 388396,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-11-27T07:54:57Z",
+   "user": {
+    "id": 14637,
+    "name": "Alex Ainscow"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "relations": [
+  {
+   "delay": null,
+   "id": 27273,
+   "issue_id": 81773,
+   "issue_to_id": 83639,
+   "relation_type": "relates"
+  }
+ ],
+ "start_date": null,
+ "status": {
+  "id": 2,
+  "is_closed": false,
+  "name": "In Progress"
+ },
+ "subject": "EC split reads: an op holding primary-only ops is sent to shard 0, which may not be the primary",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2026-11-05T21:29:41Z"
+}

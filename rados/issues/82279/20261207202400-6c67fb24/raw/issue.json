@@ -1,0 +1,185 @@
+{
+ "assigned_to": {
+  "id": 14637,
+  "name": "Alex Ainscow"
+ },
+ "attachments": [],
+ "author": {
+  "id": 14637,
+  "name": "Alex Ainscow"
+ },
+ "closed_on": null,
+ "created_on": "2026-10-29T09:06:59Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": "73229"
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": "scrubbed-2026-12-07"
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": ""
+  }
+ ],
+ "description": "<pre>\r\nDuring a rolling upgrade to main, a monitor built as Debug aborts when a client asks it for the command descriptions while the quorum leader still runs an earlier release.\r\n\r\nA peon formats its leader's command list (leader_mon_commands) and the active manager's. Since 8dfb7b10f9e (https://github.com/ceph/ceph/pull/69429, #77251), dump_cmd_to_json() asserts that every \"req\" and \"positional\" value is exactly \"true\" or \"false\". Every released branch still has \"req=fasle\" in \"osd pool application get\"; only main has the typo fix (1f43c35096b). So the peon aborts:\r\n\r\n  cmdparse.cc:198: void ceph::common::dump_cmd_to_json(...): Assertion `value == \"true\" || value == \"false\"' failed.\r\n  #9  ceph::common::dump_cmd_to_json(... cmd=\"osd pool application get name=pool,type=CephPoolname,req=fasle ...\")\r\n  #10 ceph::common::dump_cmddesc_to_json(...)\r\n  #11 Monitor::format_command_descriptions(...)\r\n  #12 Monitor::handle_command\r\n\r\nRelease builds (NDEBUG) compile the assert out and read \"fasle\" as false, as before, so packages and containers are not affected. Debug builds are, e.g. vstart upgrade tests.\r\n\r\nTo reproduce: start 3 monitors from a Debug umbrella build, restart one peon from a Debug main build while the leader is still on umbrella, and run any ceph command against that peon.\r\n</pre>\r\n\r\nRaised by Claude Code (https://claude.com/claude-code).\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 82279,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2026-10-29T09:07:48Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "13",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "21",
+     "new_value": "73229",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 380782,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-10-29T09:07:48Z",
+   "user": {
+    "id": 14637,
+    "name": "Alex Ainscow"
+   }
+  },
+  {
+   "created_on": "2026-11-05T21:34:04Z",
+   "details": [],
+   "id": 383429,
+   "notes": "PR is in draft",
+   "private_notes": false,
+   "updated_on": "2026-11-05T21:34:04Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2026-11-12T22:14:36Z",
+   "details": [],
+   "id": 385200,
+   "notes": "Still draft.",
+   "private_notes": false,
+   "updated_on": "2026-11-12T22:14:36Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2026-12-07T20:24:00Z",
+   "details": [
+    {
+     "name": "31",
+     "new_value": "scrubbed-2026-12-07",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 390665,
+   "notes": "Bug scrub: It is a bug with a fix, but its Backport field is empty: it should name the releases that need the fix, or say none do. Who should fix it: Alex Ainscow, as it is assigned to them",
+   "private_notes": false,
+   "updated_on": "2026-12-07T20:24:00Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 13,
+  "is_closed": false,
+  "name": "Fix Under Review"
+ },
+ "subject": "mon: a Debug-build monitor aborts formatting an older leader's command descriptions",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2026-12-07T20:24:00Z"
+}

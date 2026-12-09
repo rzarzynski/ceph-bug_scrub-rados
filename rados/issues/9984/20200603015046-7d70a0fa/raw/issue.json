@@ -1,0 +1,181 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 3,
+  "name": "Sage Weil"
+ },
+ "category": {
+  "id": 120,
+  "name": "LTTNG"
+ },
+ "closed_on": null,
+ "created_on": "2014-10-31T16:16:50Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Q/A"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "585"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "<pre>\r\n(gdb) bt\r\n#0  __lll_lock_wait () at ../nptl/sysdeps/unix/sysv/linux/x86_64/lowlevellock.S:135\r\n#1  0x00007fbbb71a7657 in _L_lock_909 () from /lib/x86_64-linux-gnu/libpthread.so.0\r\n#2  0x00007fbbb71a7480 in __GI___pthread_mutex_lock (mutex=0x7fbbb66a6920) at ../nptl/pthread_mutex_lock.c:79\r\n#3  0x00007fbbb6473f5d in lttng_probe_unregister () from /usr/lib/x86_64-linux-gnu/liblttng-ust.so.0\r\n#4  0x00007fbbb9b2673a in _dl_fini () at dl-fini.c:252\r\n#5  0x00007fbbb68f9519 in __run_exit_handlers (status=0, listp=0x7fbbb6c7c6c8 <__exit_funcs>, run_list_atexit=run_list_atexit@entry=true) at exit.c:82\r\n#6  0x00007fbbb68f9565 in __GI_exit (status=<optimized out>) at exit.c:104\r\n#7  0x0000000000405412 in SysTestRunnable::start (this=0x7fff4c394100) at test/system/systest_runnable.cc:103\r\n#8  0x0000000000406d3a in SysTestRunnable::run_until_finished (runnables=...) at test/system/systest_runnable.cc:174\r\n#9  0x00000000004036a1 in main (argc=1, argv=0x7fff4c3943e8) at test/system/rados_delete_pools_parallel.cc:80\r\n\r\n</pre>\r\n\r\nubuntu@teuthology:/a/sage-2014-10-29_13:51:08-rados-master-distro-basic-multi/578520",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 9984,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2014-10-31T16:38:38Z",
+   "details": [],
+   "id": 43942,
+   "notes": "maybe related to dynamic+static linking of lttng?",
+   "private_notes": false,
+   "updated_on": "2014-10-31T16:38:38Z",
+   "user": {
+    "id": 58,
+    "name": "Josh Durgin"
+   }
+  },
+  {
+   "created_on": "2017-06-11T18:56:08Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "category_id",
+     "new_value": "120",
+     "old_value": null,
+     "property": "attr"
+    },
+    {
+     "name": "priority_id",
+     "new_value": "4",
+     "old_value": "5",
+     "property": "attr"
+    }
+   ],
+   "id": 92546,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2017-06-11T18:56:08Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  },
+  {
+   "created_on": "2020-06-03T01:50:46Z",
+   "details": [
+    {
+     "name": "9",
+     "new_value": "585",
+     "old_value": null,
+     "property": "cf"
+    }
+   ],
+   "id": 167266,
+   "notes": "/a/yuriw-2020-05-30_02:18:17-rados-wip-yuri-master_5.29.20-distro-basic-smithi/5104372\r\n\r\nPossibly an instance of this (although I acknowledge it could be something completely different).\r\n\r\n<pre>\r\n2020-05-30T08:50:42.712 INFO:teuthology.orchestra.run.smithi119:> sudo TESTDIR=/home/ubuntu/cephtest bash -c ceph_test_rados_delete_pools_parallel\r\n2020-05-30T08:50:44.954 INFO:teuthology.orchestra.run.smithi119.stdout:process_1_[17936]: starting.\r\n2020-05-30T08:50:44.954 INFO:teuthology.orchestra.run.smithi119.stdout:process_1_[17936]: creating pool ceph_test_rados_delete_pools_parallel.smithi119-17935\r\n2020-05-30T08:50:44.955 INFO:teuthology.orchestra.run.smithi119.stdout:process_1_[17936]: created object 0...\r\n2020-05-30T08:50:44.955 INFO:teuthology.orchestra.run.smithi119.stdout:process_1_[17936]: created object 25...\r\n2020-05-30T08:50:44.955 INFO:teuthology.orchestra.run.smithi119.stdout:process_1_[17936]: created object 49...\r\n2020-05-30T08:50:44.955 INFO:teuthology.orchestra.run.smithi119.stdout:process_1_[17936]: finishing.\r\n2020-05-30T08:50:44.955 INFO:teuthology.orchestra.run.smithi119.stdout:process_1_[17936]: shutting down.\r\n2020-05-30T08:50:45.726 INFO:teuthology.orchestra.run.smithi119.stdout:process_2_[17937]: starting.\r\n2020-05-30T08:50:45.727 INFO:teuthology.orchestra.run.smithi119.stdout:process_2_[17937]: deleting pool ceph_test_rados_delete_pools_parallel.smithi119-17935\r\n2020-05-30T08:50:45.727 INFO:teuthology.orchestra.run.smithi119.stdout:process_2_[17937]: shutting down.\r\n2020-05-30T08:50:48.206 INFO:teuthology.orchestra.run.smithi119.stdout:*******************************\r\n2020-05-30T08:50:48.206 INFO:teuthology.orchestra.run.smithi119.stdout:process_3_[17972]: starting.\r\n2020-05-30T08:50:48.207 INFO:teuthology.orchestra.run.smithi119.stdout:process_3_[17972]: creating pool ceph_test_rados_delete_pools_parallel.smithi119-17935\r\n2020-05-30T08:50:48.207 INFO:teuthology.orchestra.run.smithi119.stdout:process_3_[17972]: created object 0...\r\n2020-05-30T08:50:48.207 INFO:teuthology.orchestra.run.smithi119.stdout:process_3_[17972]: created object 25...\r\n2020-05-30T08:50:48.207 INFO:teuthology.orchestra.run.smithi119.stdout:process_3_[17972]: created object 49...\r\n2020-05-30T08:50:48.207 INFO:teuthology.orchestra.run.smithi119.stdout:process_3_[17972]: finishing.\r\n2020-05-30T08:50:48.207 INFO:teuthology.orchestra.run.smithi119.stdout:process_3_[17972]: shutting down.\r\n2020-05-30T08:50:48.211 INFO:teuthology.orchestra.run.smithi119.stdout:*******************************\r\n2020-05-30T08:50:48.212 INFO:teuthology.orchestra.run.smithi119.stdout:process_5_[17974]: starting.\r\n2020-05-30T08:50:48.212 INFO:teuthology.orchestra.run.smithi119.stdout:process_5_[17974]: listing objects.\r\n2020-05-30T08:50:48.212 INFO:teuthology.orchestra.run.smithi119.stdout:process_5_[17974]: saw 0 objects\r\n2020-05-30T08:50:48.212 INFO:teuthology.orchestra.run.smithi119.stdout:process_5_[17974]: shutting down.\r\n</pre>\r\n\r\nThe last time we launch ceph_test_rados_delete_pools_parallel we see that no 'process_4' is started and, after that, the process fails to make progress and the run times out and is marked dead so no logs unfortunately. I'll attempt to reproduce it.",
+   "private_notes": false,
+   "updated_on": "2020-06-03T01:50:46Z",
+   "user": {
+    "id": 2566,
+    "name": "Brad Hubbard"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "lttng_probe_unregister hangs on shutdown",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2020-06-03T01:50:46Z"
+}

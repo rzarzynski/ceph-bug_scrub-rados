@@ -1,0 +1,632 @@
+{
+ "assigned_to": {
+  "id": 13516,
+  "name": "Nitzan Mordechai"
+ },
+ "attachments": [],
+ "author": {
+  "id": 13065,
+  "name": "Laura Flores"
+ },
+ "closed_on": null,
+ "created_on": "2022-11-30T22:34:57Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "A rados api test experienced a failure after the last global tests had successfully run.\r\n\r\n/a/yuriw-2022-11-29_22:29:58-rados-wip-yuri10-testing-2022-11-29-1005-pacific-distro-default-smithi/7097464/teuthology.log\r\n<pre><code class=\"text\">\r\n2022-11-30T02:58:42.308 INFO:tasks.workunit.client.0.smithi018.stdout:              api_tier_pp: [ RUN      ] LibRadosTwoPoolsECPP.TrySetDedupTier\r\n2022-11-30T02:58:42.308 INFO:tasks.workunit.client.0.smithi018.stdout:              api_tier_pp: [       OK ] LibRadosTwoPoolsECPP.TrySetDedupTier (6148 ms)\r\n2022-11-30T02:58:42.308 INFO:tasks.workunit.client.0.smithi018.stdout:              api_tier_pp: [----------] 22 tests from LibRadosTwoPoolsECPP (299040 ms total)\r\n2022-11-30T02:58:42.308 INFO:tasks.workunit.client.0.smithi018.stdout:              api_tier_pp:\r\n2022-11-30T02:58:42.309 INFO:tasks.workunit.client.0.smithi018.stdout:              api_tier_pp: [----------] Global test environment tear-down\r\n2022-11-30T02:58:42.309 INFO:tasks.workunit.client.0.smithi018.stdout:              api_tier_pp: [==========] 72 tests from 4 test suites ran. (1828588 ms total)\r\n2022-11-30T02:58:42.309 INFO:tasks.workunit.client.0.smithi018.stdout:              api_tier_pp: [  PASSED  ] 72 tests.\r\n2022-11-30T02:58:42.310 INFO:tasks.workunit.client.0.smithi018.stderr:+ exit 1\r\n2022-11-30T02:58:42.310 INFO:tasks.workunit.client.0.smithi018.stderr:+ cleanup\r\n2022-11-30T02:58:42.310 INFO:tasks.workunit.client.0.smithi018.stderr:+ pkill -P 120721\r\n2022-11-30T02:58:42.317 DEBUG:teuthology.orchestra.run:got remote process result: 1\r\n2022-11-30T02:58:42.317 INFO:tasks.workunit.client.0.smithi018.stderr:+ true\r\n2022-11-30T02:58:42.318 INFO:tasks.workunit:Stopping ['rados/test.sh'] on client.0...\r\n\r\n\r\n...\r\n2022-11-30T02:58:42.841 INFO:teuthology.orchestra.run.smithi018.stderr:2022-11-30T02:58:42.438+0000 7fb4ba7a0700 10 monclient: _send_mon_message to mon.c at v2:172.21.15.18:3301/0\r\n2022-11-30T02:58:42.842 INFO:teuthology.orchestra.run.smithi018.stderr:2022-11-30T02:58:42.438+0000 7fb4ba7a0700  1 -- 172.21.15.18:0/1567830916 --> [v2:172.21.15.18:3301/0,v1:172.21.15.18:6790/0] -- mon_command({\"prefix\": \"get_command_descriptions\"} v 0) v1 -- 0x7fb4b40af4c0 con 0x7fb4b4068c10\r\n2022-11-30T02:58:42.842 INFO:teuthology.orchestra.run.smithi018.stderr:2022-11-30T02:58:42.498+0000 7fb497fff700  1 -- 172.21.15.18:0/1567830916 <== mon.2 v2:172.21.15.18:3301/0 4 ==== mgrmap(e 4) v1 ==== 75039+0+0 (secure 0 0 0) 0x7fb4a002c070 con 0x7fb4b4068c10\r\n2022-11-30T02:58:42.842 INFO:teuthology.orchestra.run.smithi018.stderr:2022-11-30T02:58:42.499+0000 7fb497fff700  1 --2- 172.21.15.18:0/1567830916 >> v2:172.21.15.37:6800/108913 conn(0x7fb49c060380 0x7fb49c062840 unknown :-1 s=NONE pgs=0 cs=0 l=1 rev1=0 rx=0 tx=0).connect\r\n2022-11-30T02:58:42.842 INFO:teuthology.orchestra.run.smithi018.stderr:2022-11-30T02:58:42.499+0000 7fb497fff700  1 -- 172.21.15.18:0/1567830916 <== mon.2 v2:172.21.15.18:3301/0 5 ==== osd_map(1390..1390 src has 691..1390) v4 ==== 6026+0+0 (secure 0 0 0) 0x7fb4a007b610 con 0x7fb4b4068c10\r\n2022-11-30T02:58:42.842 INFO:teuthology.orchestra.run.smithi018.stderr:2022-11-30T02:58:42.499+0000 7fb497fff700 10 client.23765.objecter ms_dispatch 0x7fb4b4001550 osd_map(1390..1390 src has 691..1390) v4\r\n2022-11-30T02:58:42.843 INFO:teuthology.orchestra.run.smithi018.stderr:2022-11-30T02:58:42.499+0000 7fb497fff700  3 client.23765.objecter handle_osd_map got epochs [1390,1390] > 0\r\n2022-11-30T02:58:42.843 INFO:teuthology.orchestra.run.smithi018.stderr:2022-11-30T02:58:42.499+0000 7fb497fff700  3 client.23765.objecter handle_osd_map decoding full epoch 1390\r\n2022-11-30T02:58:42.843 INFO:teuthology.orchestra.run.smithi018.stderr:2022-11-30T02:58:42.499+0000 7fb497fff700 20 client.23765.objecter dump_active .. 0 homeless\r\n2022-11-30T02:58:42.843 INFO:teuthology.orchestra.run.smithi018.stderr:2022-11-30T02:58:42.499+0000 7fb4b37fe700  1 --2- 172.21.15.18:0/1567830916 >> v2:172.21.15.37:6800/108913 conn(0x7fb49c060380 0x7fb49c062840 unknown :-1 s=BANNER_CONNECTING pgs=0 cs=0 l=1 rev1=0 rx=0 tx=0)._handle_peer_banner_payload supported=1 required=0\r\n2022-11-30T02:58:42.844 INFO:teuthology.orchestra.run.smithi018.stderr:2022-11-30T02:58:42.499+0000 7fb4b37fe700 10 monclient: get_auth_request con 0x7fb49c060380 auth_method 0\r\n2022-11-30T02:58:42.844 INFO:teuthology.orchestra.run.smithi018.stderr:2022-11-30T02:58:42.499+0000 7fb497fff700 10 client.23765.objecter ms_handle_connect 0x7fb49c060380\r\n2022-11-30T02:58:42.844 INFO:teuthology.orchestra.run.smithi018.stderr:2022-11-30T02:58:42.499+0000 7fb4b37fe700  1 --2- 172.21.15.18:0/1567830916 >> v2:172.21.15.37:6800/108913 conn(0x7fb49c060380 0x7fb49c062840 secure :-1 s=READY pgs=1646 cs=0 l=1 rev1=1 rx=0x7fb4b4069ac0 tx=0x7fb4a4009060).ready entity=mgr.4103 client_cookie=0 server_cookie=0 in_seq=0 out_seq=0\r\n2022-11-30T02:58:42.845 DEBUG:teuthology.orchestra.run.smithi018:> sudo adjust-ulimits ceph-coverage /home/ubuntu/cephtest/archive/coverage timeout 120 ceph --cluster ceph -- tell 'osd.*' injectargs --osd_enable_op_tracker=false\r\n2022-11-30T02:58:42.846 INFO:teuthology.orchestra.run.smithi018.stderr:2022-11-30T02:58:42.773+0000 7fb497fff700  1 -- 172.21.15.18:0/1567830916 <== mon.2 v2:172.21.15.18:3301/0 6 ==== mon_command_ack([{\"prefix\": \"get_command_descriptions\"}]=0  v0) v1 ==== 72+0+162146 (secure 0 0 0) 0x7fb4a004cdb0 con 0x7fb4b4068c10\r\n2022-11-30T02:58:42.846 INFO:teuthology.orchestra.run.smithi018.stderr:2022-11-30T02:58:42.773+0000 7fb497fff700 10 monclient: handle_mon_command_ack 1 [{\"prefix\": \"get_command_descriptions\"}]\r\n2022-11-30T02:58:42.847 INFO:teuthology.orchestra.run.smithi018.stderr:2022-11-30T02:58:42.773+0000 7fb497fff700 10 monclient: _finish_command 1 = system:0\r\n2022-11-30T02:58:42.848 ERROR:teuthology.run_tasks:Saw exception from tasks.\r\nTraceback (most recent call last):\r\n\r\n  File \"/home/teuthworker/src/git.ceph.com_teuthology_4da97cf64e542f347ec47b7bdbe5eca99759f9b7/teuthology/run_tasks.py\", line 103, in run_tasks\r\n    manager = run_one_task(taskname, ctx=ctx, config=config)\r\n  File \"/home/teuthworker/src/git.ceph.com_teuthology_4da97cf64e542f347ec47b7bdbe5eca99759f9b7/teuthology/run_tasks.py\", line 82, in run_one_task\r\n    return task(**kwargs)\r\n  File \"/home/teuthworker/src/github.com_ceph_ceph-c_bebb9581d1d6dc759a2591366d38060cec2b4275/qa/tasks/workunit.py\", line 134, in task\r\n    coverage_and_limits=not config.get('no_coverage_and_limits', None))\r\n  File \"/home/teuthworker/src/git.ceph.com_teuthology_4da97cf64e542f347ec47b7bdbe5eca99759f9b7/teuthology/parallel.py\", line 84, in __exit__\r\n    for result in self:\r\n  File \"/home/teuthworker/src/git.ceph.com_teuthology_4da97cf64e542f347ec47b7bdbe5eca99759f9b7/teuthology/parallel.py\", line 98, in __next__\r\n    resurrect_traceback(result)\r\n  File \"/home/teuthworker/src/git.ceph.com_teuthology_4da97cf64e542f347ec47b7bdbe5eca99759f9b7/teuthology/parallel.py\", line 30, in resurrect_traceback\r\n    raise exc.exc_info[1]\r\n  File \"/home/teuthworker/src/git.ceph.com_teuthology_4da97cf64e542f347ec47b7bdbe5eca99759f9b7/teuthology/parallel.py\", line 23, in capture_traceback\r\n    return func(*args, **kwargs)\r\n  File \"/home/teuthworker/src/github.com_ceph_ceph-c_bebb9581d1d6dc759a2591366d38060cec2b4275/qa/tasks/workunit.py\", line 426, in _run_tests\r\n    label=\"workunit test {workunit}\".format(workunit=workunit)\r\n  File \"/home/teuthworker/src/git.ceph.com_teuthology_4da97cf64e542f347ec47b7bdbe5eca99759f9b7/teuthology/orchestra/remote.py\", line 525, in run\r\n    r = self._runner(client=self.ssh, name=self.shortname, **kwargs)\r\n  File \"/home/teuthworker/src/git.ceph.com_teuthology_4da97cf64e542f347ec47b7bdbe5eca99759f9b7/teuthology/orchestra/run.py\", line 455, in run\r\n    r.wait()\r\n  File \"/home/teuthworker/src/git.ceph.com_teuthology_4da97cf64e542f347ec47b7bdbe5eca99759f9b7/teuthology/orchestra/run.py\", line 161, in wait\r\n    self._raise_for_status()\r\n  File \"/home/teuthworker/src/git.ceph.com_teuthology_4da97cf64e542f347ec47b7bdbe5eca99759f9b7/teuthology/orchestra/run.py\", line 183, in _raise_for_status\r\n    node=self.hostname, label=self.label\r\nteuthology.exceptions.CommandFailedError: Command failed (workunit test rados/test.sh) on smithi018 with status 1: 'mkdir -p -- /home/ubuntu/cephtest/mnt.0/client.0/tmp && cd -- /home/ubuntu/cephtest/mnt.0/client.0/tmp && CEPH_CLI_TEST_DUP_COMMAND=1 CEPH_REF=bebb9581d1d6dc759a2591366d38060cec2b4275 TESTDIR=\"/home/ubuntu/cephtest\" CEPH_ARGS=\"--cluster ceph\" CEPH_ID=\"0\" PATH=$PATH:/usr/sbin CEPH_BASE=/home/ubuntu/cephtest/clone.client.0 CEPH_ROOT=/home/ubuntu/cephtest/clone.client.0 CEPH_MNT=/home/ubuntu/cephtest/mnt.0 ALLOW_TIMEOUTS=1 adjust-ulimits ceph-coverage /home/ubuntu/cephtest/archive/coverage timeout 6h /home/ubuntu/cephtest/clone.client.0/qa/workunits/rados/test.sh'\r\n</code></pre>\r\n\r\nThere were no memory leaks detected by valgrind, but I did find this in the mon log around the time of the Traceback:\r\n\r\n/a/yuriw-2022-11-29_22:29:58-rados-wip-yuri10-testing-2022-11-29-1005-pacific-distro-default-smithi/7097464/remote/smithi018/log/ceph-mon.a.log.gz\r\n<pre><code class=\"text\">\r\n2022-11-30T02:58:40.999+0000 1d45e700 20 mon.a@0(leader).mgrstat health checks:\r\n{\r\n    \"PG_DEGRADED\": {\r\n        \"severity\": \"HEALTH_WARN\",\r\n        \"summary\": {\r\n            \"message\": \"Degraded data redundancy: 1/5 objects degraded (20.000%), 1 pg degraded\",\r\n            \"count\": 1\r\n        },\r\n        \"detail\": [\r\n            {\r\n                \"message\": \"pg 71.3 is active+undersized+degraded, acting [5,2147483647,3]\"\r\n            }\r\n        ]\r\n    },\r\n</code></pre>",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 58130,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2022-12-01T20:04:48Z",
+   "details": [],
+   "id": 228712,
+   "notes": "Ran into another instance of this here:\r\n\r\n/a/yuriw-2022-11-30_23:13:27-rados-wip-yuri2-testing-2022-11-30-0724-pacific-distro-default-smithi/7099593/\r\n\r\nSame symptom, where the pid is killed without any other obvious clues. I don't think my observation in the mon log above means anything; what we really need to understand is what the pid is doing. However, grepping for the pid does not reveal any sort of trail. There is also no coredump or crash recorded.",
+   "private_notes": false,
+   "updated_on": "2022-12-01T20:04:48Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2022-12-01T21:20:12Z",
+   "details": [],
+   "id": 228716,
+   "notes": "The issue appears to be in the api_aio test as it gets started but doesn't complete.\r\n\r\n<pre>\r\n\r\n$ grep \"Global test environment set-up\" teuthology.log |gawk '{print $3}'|sort\r\napi_aio:\r\napi_aio_pp:\r\napi_asio:\r\napi_cmd:\r\napi_cmd_pp:\r\napi_c_read_operations:\r\napi_c_write_operations:\r\napi_io:\r\napi_io_pp:\r\napi_list:\r\napi_lock:\r\napi_lock_pp:\r\napi_misc:\r\napi_misc_pp:\r\napi_pool:\r\napi_service:\r\napi_service_pp:\r\napi_snapshots:\r\napi_snapshots_pp:\r\napi_stat:\r\napi_stat_pp:\r\napi_tier_pp:\r\napi_watch_notify:\r\napi_watch_notify_pp:\r\n</pre>\r\n\r\n<pre>\r\n$ grep \"Global test environment tear-down\" teuthology.log|gawk '{print $3}'|sort\r\napi_aio_pp:\r\napi_asio:\r\napi_cmd:\r\napi_cmd_pp:\r\napi_c_read_operations:\r\napi_c_write_operations:\r\napi_io:\r\napi_io_pp:\r\napi_list:\r\napi_lock:\r\napi_lock_pp:\r\napi_misc:\r\napi_misc_pp:\r\napi_pool:\r\napi_service:\r\napi_service_pp:\r\napi_snapshots:\r\napi_snapshots_pp:\r\napi_stat:\r\napi_stat_pp:\r\napi_tier_pp:\r\napi_watch_notify:\r\napi_watch_notify_pp:\r\n</pre>\r\n<pre>\r\n\r\n\r\n2022-12-01T05:48:21.847 INFO:tasks.workunit.client.0.smithi090.stdout:                  api_aio: [==========] Running 40 tests from 2 test suites.\r\n2022-12-01T05:48:21.847 INFO:tasks.workunit.client.0.smithi090.stdout:                  api_aio: [----------] Global test environment set-up.\r\n2022-12-01T05:48:21.847 INFO:tasks.workunit.client.0.smithi090.stdout:                  api_aio: [----------] 24 tests from LibRadosAio\r\n2022-12-01T05:48:21.847 INFO:tasks.workunit.client.0.smithi090.stdout:                  api_aio: [ RUN      ] LibRadosAio.TooBig\r\n2022-12-01T05:48:21.847 INFO:tasks.workunit.client.0.smithi090.stdout:                  api_aio: [       OK ] LibRadosAio.TooBig (7105 ms)\r\n2022-12-01T05:48:21.848 INFO:tasks.workunit.client.0.smithi090.stdout:                  api_aio: [ RUN      ] LibRadosAio.SimpleWrite\r\n2022-12-01T05:48:21.848 INFO:tasks.workunit.client.0.smithi090.stderr:bash: line 1: 119798 Alarm clock             ceph_test_rados_api_aio 2>&1\r\n2022-12-01T05:48:21.848 INFO:tasks.workunit.client.0.smithi090.stderr:     119799 Done                    | tee ceph_test_rados_api_aio.log\r\n2022-12-01T05:48:21.849 INFO:tasks.workunit.client.0.smithi090.stderr:     119800 Done                    | sed \"s/^/                  api_aio: /\"\r\n</pre>\r\n\r\nLooks like the problem may be in the LibRadosAio.SimpleWrite test.\r\nWe could try a special test to run api_aio only?\r\nIf we can capture the ceph_test_rados_api_aio.log file it may tell us more?\r\n\r\nin the case of 7097464 above the issue is with api_watch_notify so probably a different (and possibly known) issue?\r\n\r\n<pre>\r\n2022-11-30T02:54:05.553 INFO:tasks.workunit.client.0.smithi018.stdout:         api_watch_notify: [----------] 10 tests from LibRadosWatchNotify (136446 ms total)\r\n2022-11-30T02:54:05.553 INFO:tasks.workunit.client.0.smithi018.stdout:         api_watch_notify:\r\n2022-11-30T02:54:05.553 INFO:tasks.workunit.client.0.smithi018.stdout:         api_watch_notify: [----------] 1 test from LibRadosWatchNotifyEC\r\n2022-11-30T02:54:05.553 INFO:tasks.workunit.client.0.smithi018.stdout:         api_watch_notify: [ RUN      ] LibRadosWatchNotifyEC.WatchNotify\r\n2022-11-30T02:54:05.554 INFO:tasks.workunit.client.0.smithi018.stderr:bash: line 1: 121010 Alarm clock             ceph_test_rados_api_watch_notify 2>&1\r\n2022-11-30T02:54:05.554 INFO:tasks.workunit.client.0.smithi018.stderr:     121011 Done                    | tee ceph_test_rados_api_watch_notify.log\r\n2022-11-30T02:54:05.554 INFO:tasks.workunit.client.0.smithi018.stderr:     121012 Done                    | sed \"s/^/         api_watch_notify: /\"\r\n2022-11-30T02:54:05.555 INFO:tasks.workunit.client.0.smithi018.stdout:error in api_watch_notify (121007)\r\n2022-11-30T02:54:05.559 INFO:tasks.workunit.client.0.smithi018.stderr:+ echo 'error in api_watch_notify (121007)'\r\n</pre>",
+   "private_notes": false,
+   "updated_on": "2022-12-01T21:20:12Z",
+   "user": {
+    "id": 2566,
+    "name": "Brad Hubbard"
+   }
+  },
+  {
+   "created_on": "2022-12-01T21:44:53Z",
+   "details": [],
+   "id": 228719,
+   "notes": "Thanks for your observations, Brad! I'm going to dedicate this Tracker to `LibRadosAio.SimpleWrite` and mark it as related to https://tracker.ceph.com/issues/57751.",
+   "private_notes": false,
+   "updated_on": "2022-12-01T21:44:53Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2022-12-01T21:45:34Z",
+   "details": [
+    {
+     "name": "subject",
+     "new_value": "LibRadosAio.SimpleWrite hang and pkill",
+     "old_value": "rados_api_tests: HEALTH_WARN: Degraded data redundancy: 1/5 objects degraded (20.000%), 1 pg degraded",
+     "property": "attr"
+    }
+   ],
+   "id": 228720,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2022-12-01T21:45:34Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2022-12-01T21:45:58Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "57751",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 228722,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2022-12-01T21:45:58Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2022-12-07T12:04:20Z",
+   "details": [],
+   "id": 228975,
+   "notes": "Laura, i think it is different than that bug (57751), in that case all the osds are still up.\r\nWe can see that we never called watch_notify_test_cb for LibRadosWatchNotifyEC.WatchNotify and after a while we raised the Alarm.\r\n\r\nWe know the PID of api_watch_notify (121010) so we can find the pool name of that test: test-rados-api-smithi018-121010-13\r\nwe are trying to write object foo and watching him, watch_notify_test_cb supposed to post the semaphore &sem and release the Alarm, but we never got it on time.\r\nPR https://github.com/ceph/ceph/pull/49109 will fix that, it will set the alarm to 2400 sec instead of 1200 sec. that will give us enough time to complete the write op and get the callback on time.\r\n\r\n",
+   "private_notes": false,
+   "updated_on": "2022-12-07T12:04:20Z",
+   "user": {
+    "id": 13516,
+    "name": "Nitzan Mordechai"
+   }
+  },
+  {
+   "created_on": "2022-12-21T19:19:29Z",
+   "details": [],
+   "id": 229685,
+   "notes": "Basing comment #14 we have a \"fix candidate\" that might also with issue.\r\nIf that's correct, we may wait for merging it and then observe whether the symptoms described here persist.",
+   "private_notes": false,
+   "updated_on": "2022-12-21T19:19:29Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2022-12-26T04:52:21Z",
+   "details": [],
+   "id": 229764,
+   "notes": "/a/ksirivad-2022-12-22_17:58:01-rados-wip-ksirivad-testing-pacific-distro-default-smithi/7125137/",
+   "private_notes": false,
+   "updated_on": "2022-12-26T04:52:21Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2022-12-28T11:26:15Z",
+   "details": [],
+   "id": 229795,
+   "notes": "Kamoltat (Junior) Sirivadhna wrote:\r\n> /a/ksirivad-2022-12-22_17:58:01-rados-wip-ksirivad-testing-pacific-distro-default-smithi/7125137/\r\n\r\nIt looks like it is more related to: https://tracker.ceph.com/issues/21592\r\n\r\n<pre>\r\n2022-12-22T20:55:04.563 INFO:tasks.workunit.client.0.smithi178.stdout:   api_c_write_operations: [       OK ] LibRadosCWriteOps.WriteSame (3018 ms)\r\n2022-12-22T20:55:04.563 INFO:tasks.workunit.client.0.smithi178.stdout:   api_c_write_operations: [ RUN      ] LibRadosCWriteOps.CmpExt\r\n2022-12-22T20:55:04.563 INFO:tasks.workunit.client.0.smithi178.stdout:   api_c_write_operations: /home/jenkins-build/build/workspace/ceph-dev-new-build/ARCH/x86_64/AVAILABLE_ARCH/x86_64/AVAILABLE_DIST/centos8/DIST/centos8/MACHINE_SIZE/gigantic/release/16.2.10-1548-g9523d2fc/rpm/el8/BUILD/ceph-16.2.10-1548-g9523d2fc/src/test/librados/c_write_operations.cc:269: Failure\r\n2022-12-22T20:55:04.563 INFO:tasks.workunit.client.0.smithi178.stdout:   api_c_write_operations: Expected equality of these values:\r\n2022-12-22T20:55:04.564 INFO:tasks.workunit.client.0.smithi178.stdout:   api_c_write_operations:   -4095 - 1\r\n2022-12-22T20:55:04.564 INFO:tasks.workunit.client.0.smithi178.stdout:   api_c_write_operations:     Which is: -4096\r\n2022-12-22T20:55:04.564 INFO:tasks.workunit.client.0.smithi178.stdout:   api_c_write_operations:   val\r\n2022-12-22T20:55:04.564 INFO:tasks.workunit.client.0.smithi178.stdout:   api_c_write_operations:     Which is: 0\r\n\r\n</pre>",
+   "private_notes": false,
+   "updated_on": "2022-12-28T11:26:15Z",
+   "user": {
+    "id": 13516,
+    "name": "Nitzan Mordechai"
+   }
+  },
+  {
+   "created_on": "2023-03-31T21:33:47Z",
+   "details": [
+    {
+     "name": "2",
+     "new_value": "pacific,quincy,reef",
+     "old_value": "pacific",
+     "property": "cf"
+    }
+   ],
+   "id": 234127,
+   "notes": "/a/yuriw-2023-03-14_20:10:47-rados-wip-yuri-testing-2023-03-14-0714-reef-distro-default-smithi/7207033\r\n<pre><code class=\"text\">\r\n2023-03-16T16:08:22.635 INFO:tasks.workunit.client.0.smithi039.stdout:                  api_aio: [ RUN      ] LibRadosAio.SimpleWrite\r\n2023-03-16T16:08:22.635 INFO:tasks.workunit.client.0.smithi039.stderr:bash: line 1: 119745 Alarm clock             ceph_test_rados_api_aio 2>&1\r\n2023-03-16T16:08:22.635 INFO:tasks.workunit.client.0.smithi039.stderr:     119746 Done                    | tee ceph_test_rados_api_aio.log\r\n2023-03-16T16:08:22.636 INFO:tasks.workunit.client.0.smithi039.stderr:     119747 Done                    | sed \"s/^/                  api_aio: /\"\r\n2023-03-16T16:08:22.636 INFO:tasks.ceph.osd.4.smithi146.stderr:2023-03-16T16:04:04.727+0000 7f5166efd700 -1 osd.4 623 get_health_metrics reporting 2 slow ops, oldest is osd_op(client.4824.0:14 41.0 41:2fd8f2fa:test-rados-api-smithi039-120106-8::foo:head [write 0~128 in=128b] snapc 0=[] ondisk+write+known_if_redirected+supports_pool_eio e171)\r\n2023-03-16T16:08:22.636 INFO:tasks.ceph.osd.4.smithi146.stderr:2023-03-16T16:04:05.755+0000 7f5166efd700 -1 osd.4 623 get_health_metrics reporting 2 slow ops, oldest is osd_op(client.4824.0:14 41.0 41:2fd8f2fa:test-rados-api-smithi039-120106-8::foo:head [write 0~128 in=128b] snapc 0=[] ondisk+write+known_if_redirected+supports_pool_eio e171)\r\n2023-03-16T16:08:22.636 INFO:tasks.ceph.osd.4.smithi146.stderr:2023-03-16T16:04:06.721+0000 7f5166efd700 -1 osd.4 623 get_health_metrics reporting 2 slow ops, oldest is osd_op(client.4824.0:14 41.0 41:2fd8f2fa:test-rados-api-smithi039-120106-8::foo:head [write 0~128 in=128b] snapc 0=[] ondisk+write+known_if_redirected+supports_pool_eio e171)\r\n2023-03-16T16:08:22.636 INFO:tasks.ceph.osd.4.smithi146.stderr:2023-03-16T16:04:07.676+0000 7f5166efd700 -1 osd.4 623 get_health_metrics reporting 2 slow ops, oldest is osd_op(client.4824.0:14 41.0 41:2fd8f2fa:test-rados-api-smithi039-120106-8::foo:head [write 0~128 in=128b] snapc 0=[] ondisk+write+known_if_redirected+supports_pool_eio e171)\r\n2023-03-16T16:08:22.637 INFO:tasks.ceph.osd.4.smithi146.stderr:2023-03-16T16:04:08.637+0000 7f5166efd700 -1 osd.4 624 get_health_metrics reporting 2 slow ops, oldest is osd_op(client.4824.0:14 41.0 41:2fd8f2fa:test-rados-api-smithi039-120106-8::foo:head [write 0~128 in=128b] snapc 0=[] ondisk+write+known_if_redirected+supports_pool_eio e171)\r\n2023-03-16T16:08:22.637 INFO:tasks.ceph.osd.4.smithi146.stderr:2023-03-16T16:04:09.594+0000 7f5166efd700 -1 osd.4 624 get_health_metrics reporting 2 slow ops, oldest is osd_op(client.4824.0:14 41.0 41:2fd8f2fa:test-rados-api-smithi039-120106-8::foo:head [write 0~128 in=128b] snapc 0=[] ondisk+write+known_if_redirected+supports_pool_eio e171)\r\n2023-03-16T16:08:22.637 INFO:tasks.ceph.osd.4.smithi146.stderr:2023-03-16T16:04:10.645+0000 7f5166efd700 -1 osd.4 624 get_health_metrics reporting 2 slow ops, oldest is osd_op(client.4824.0:14 41.0 41:2fd8f2fa:test-rados-api-smithi039-120106-8::foo:head [write 0~128 in=128b] snapc 0=[] ondisk+write+known_if_redirected+supports_pool_eio e171)\r\n2023-03-16T16:08:22.637 INFO:tasks.ceph.osd.4.smithi146.stderr:2023-03-16T16:04:11.684+0000 7f5166efd700 -1 osd.4 624 get_health_metrics reporting 2 slow ops, oldest is osd_op(client.4824.0:14 41.0 41:2fd8f2fa:test-rados-api-smithi039-120\r\n\r\n...\r\n\r\n2023-03-16T16:25:18.467 INFO:tasks.workunit.client.0.smithi039.stdout:               api_aio_pp: [ RUN      ] LibRadosAio.IsSafePP\r\n2023-03-16T16:25:18.467 INFO:tasks.workunit.client.0.smithi039.stderr:bash: line 1: 119753 Alarm clock             ceph_test_rados_api_aio_pp 2>&1\r\n2023-03-16T16:25:18.467 INFO:tasks.workunit.client.0.smithi039.stderr:     119754 Done                    | tee ceph_test_rados_api_aio_pp.log\r\n2023-03-16T16:25:18.467 INFO:tasks.workunit.client.0.smithi039.stderr:     119755 Done                    | sed \"s/^/               api_aio_pp: /\"\r\n2023-03-16T16:25:18.469 INFO:tasks.ceph.osd.5.smithi146.stderr:2023-03-16T16:24:23.803+0000 7f3d84078700 -1 osd.5 798 handle_osd_map injecting map crc failure\r\n2023-03-16T16:25:18.972 INFO:tasks.ceph.osd.5.smithi146.stderr:2023-03-16T16:24:33.777+0000 7f3d84078700 -1 osd.5 801 handle_osd_map injecting map crc failure\r\n2023-03-16T16:25:18.973 INFO:tasks.ceph.osd.6.smithi146.stderr:2023-03-16T16:24:34.068+0000 7f40625cb700 -1 osd.6 801 handle_osd_map injecting map crc failure\r\n2023-03-16T16:25:20.428 INFO:tasks.ceph.osd.6.smithi146.stderr:2023-03-16T16:24:50.037+0000 7f4066b24700 -1 osd.6 802 handle_osd_map injecting map crc failure\r\n2023-03-16T16:25:20.429 INFO:tasks.ceph.osd.5.smithi146.stderr:2023-03-16T16:25:06.863+0000 7f3d84078700 -1 osd.5 804 handle_osd_map injecting map crc failure\r\n</code></pre>\r\n",
+   "private_notes": false,
+   "updated_on": "2023-03-31T21:33:47Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2023-06-05T07:07:57Z",
+   "details": [],
+   "id": 240220,
+   "notes": "Laura Flores wrote:\r\n> /a/yuriw-2023-03-14_20:10:47-rados-wip-yuri-testing-2023-03-14-0714-reef-distro-default-smithi/7207033\r\n> [...]\r\n\r\nI think we need to separate this issue from others, it looks like a real issue with AIO and not a test issue from first look.\r\nwe are doing osd_backoff and then continue with ping magic and never return to the AIO\r\n<pre>\r\nceph-osd.7.log.gz:2023-03-16T15:24:10.122+0000 7f1d0eb5f700  1 --2- [v2:172.21.15.146:6826/112882,v1:172.21.15.146:6827/112882] >> 172.21.15.39:0/2511184891 conn(0x5584756c5000 0x558476a24580 crc :-1 s=READY pgs=4 cs=0 l=1 rev1=1 crypto rx=0 tx=0 comp rx=0 tx=0).ready entity=client.4559 client_cookie=0 server_\r\nceph-osd.7.log.gz:2023-03-16T15:24:10.123+0000 7f1d0eb5f700  1 -- [v2:172.21.15.146:6826/112882,v1:172.21.15.146:6827/112882] <== client.4559 172.21.15.39:0/2511184891 1 ==== osd_op(client.4559.0:2 33.6 33.7fc1f406 (undecoded) ondisk+write+known_if_redirected+supports_pool_eio e162) v8 ==== 212+0+128 (crc 0 0 \r\nceph-osd.7.log.gz:2023-03-16T15:24:10.125+0000 7f1cebf04700 10 osd.7 162 maybe_share_map con 0x5584756c5000 172.21.15.39:0/2511184891 map epoch 0 -> 162 (as per caller)\r\nceph-osd.7.log.gz:2023-03-16T15:24:10.130+0000 7f1ceff0c700  1 -- [v2:172.21.15.146:6826/112882,v1:172.21.15.146:6827/112882] --> 172.21.15.39:0/2511184891 -- osd_backoff(33.6 block id 1 [33:60000000::::0,33:68000000::::head) e162) v1 -- 0x558476f66000 con 0x5584756c5000\r\nceph-osd.7.log.gz:2023-03-16T15:24:10.132+0000 7f1d0eb5f700  1 -- [v2:172.21.15.146:6826/112882,v1:172.21.15.146:6827/112882] <== client.4559 172.21.15.39:0/2511184891 2 ==== osd_backoff(33.6 ack-block id 1 [33:60000000::::0,33:68000000::::head) e162) v1 ==== 115+0+0 (crc 0 0 0) 0x558476f66000 con 0x5584756c50\r\nceph-osd.7.log.gz:2023-03-16T15:24:23.211+0000 7f1d0eb5f700  1 -- [v2:172.21.15.146:6826/112882,v1:172.21.15.146:6827/112882] <== client.4559 172.21.15.39:0/2511184891 3 ==== ping magic: 0 v1 ==== 0+0+0 (crc 0 0 0) 0x55847750eb40 con 0x5584756c5000\r\nceph-osd.7.log.gz:2023-03-16T15:24:28.211+0000 7f1d0eb5f700  1 -- [v2:172.21.15.146:6826/112882,v1:172.21.15.146:6827/112882] <== client.4559 172.21.15.39:0/2511184891 4 ==== ping magic: 0 v1 ==== 0+0+0 (crc 0 0 0) 0x55847750eb40 con 0x5584756c5000\r\nceph-osd.7.log.gz:2023-03-16T15:24:33.213+0000 7f1d0eb5f700  1 -- [v2:172.21.15.146:6826/112882,v1:172.21.15.146:6827/112882] <== client.4559 172.21.15.39:0/2511184891 5 ==== ping magic: 0 v1 ==== 0+0+0 (crc 0 0 0) 0x55847750eb40 con 0x5584756c5000\r\nceph-osd.7.log.gz:2023-03-16T15:24:38.221+0000 7f1d0eb5f700  1 -- [v2:172.21.15.146:6826/112882,v1:172.21.15.146:6827/112882] <== client.4559 172.21.15.39:0/2511184891 6 ==== ping magic: 0 v1 ==== 0+0+0 (crc 0 0 0) 0x55847750eb40 con 0x5584756c5000\r\n\r\n</pre>",
+   "private_notes": false,
+   "updated_on": "2023-06-05T07:07:57Z",
+   "user": {
+    "id": 13516,
+    "name": "Nitzan Mordechai"
+   }
+  },
+  {
+   "created_on": "2023-06-05T17:26:08Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": "13516",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 240249,
+   "notes": "Would you mind continuing?",
+   "private_notes": false,
+   "updated_on": "2023-06-05T17:26:08Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2023-06-06T10:59:35Z",
+   "details": [],
+   "id": 240270,
+   "notes": "still digging the logs, but after we are sending aio_write, osd.7 showing added backoff on PG 33.6\r\n<pre>\r\n2023-03-16T15:24:10.130+0000 7f1ceff0c700 10 osd.7 pg_epoch: 162 pg[33.6( empty local-lis/les=0/0 n=0 ec=161/161 lis/c=0/0 les/c/f=0/0/0 sis=161) [7] r=0 lpr=161 crt=0'0 mlcod 0'0 undersized+peered mbc={}] add_backoff session 0x5584769ec1e0 added Backoff(0x558476fcd680 33.6 1 new [33:60000000::::0,33:68000000::::head)  session 0x5584769ec1e0 pg 0x558476aec000)\r\n</pre>\r\n\r\nremoving it on 15:26:38.243\r\n re-add it on 15:26:38.243\r\nremove it on 15:38:03.365\r\n re-add      15:38:03.374\r\nremove       16:04:10.098\r\nrelease      17:22:29.487\r\n\r\nsince the aio_write started on 15:24:10.093 and Alarm set for 2400 seconds its not enough probably with backoff, still checking why it too so much time to release",
+   "private_notes": false,
+   "updated_on": "2023-06-06T10:59:35Z",
+   "user": {
+    "id": 13516,
+    "name": "Nitzan Mordechai"
+   }
+  },
+  {
+   "created_on": "2023-06-08T05:04:04Z",
+   "details": [],
+   "id": 240392,
+   "notes": "it looks like we have something wrong with backoff with peering in some cases.\r\nfrom osd.7 - we added backoff after starting peering (2023-03-16T15:38:03.375)\r\n             removed that backoff at 2023-03-16T16:04:10.098\r\n             release that backoff only at 2023-03-16T17:22:29.487  (when completing recovery)\r\nit sounds like we are missing the release for peering. Continue checking",
+   "private_notes": false,
+   "updated_on": "2023-06-08T05:04:04Z",
+   "user": {
+    "id": 13516,
+    "name": "Nitzan Mordechai"
+   }
+  },
+  {
+   "created_on": "2023-06-14T09:41:26Z",
+   "details": [],
+   "id": 240622,
+   "notes": "After checking the logs, it looks like pg 33.6 on osd.7 was in peering state and we didn't had chance (Until Alarm poped after 2400 seconds) to complete the aio_write.\r\nrados/test.sh with osd threshold may generate a lot of activity for peering, and it looks like we couldn't complete the write during that time.",
+   "private_notes": false,
+   "updated_on": "2023-06-14T09:41:26Z",
+   "user": {
+    "id": 13516,
+    "name": "Nitzan Mordechai"
+   }
+  },
+  {
+   "created_on": "2023-06-14T09:41:46Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "2",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 240623,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2023-06-14T09:41:46Z",
+   "user": {
+    "id": 13516,
+    "name": "Nitzan Mordechai"
+   }
+  },
+  {
+   "created_on": "2023-06-26T17:58:20Z",
+   "details": [],
+   "id": 241284,
+   "notes": "Looks we should for PGs going out from the peering. Bump up.",
+   "private_notes": false,
+   "updated_on": "2023-06-26T17:58:20Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2023-11-03T17:29:46Z",
+   "details": [],
+   "id": 249563,
+   "notes": "/a/yuriw-2023-11-02_14:20:05-rados-wip-yuri6-testing-2023-11-01-0745-reef-distro-default-smithi/7444582",
+   "private_notes": false,
+   "updated_on": "2023-11-03T17:29:46Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2023-11-06T08:34:37Z",
+   "details": [],
+   "id": 249619,
+   "notes": "Laura Flores wrote:\r\n> /a/yuriw-2023-11-02_14:20:05-rados-wip-yuri6-testing-2023-11-01-0745-reef-distro-default-smithi/7444582\r\n\r\nlooks more related to https://tracker.ceph.com/issues/52657",
+   "private_notes": false,
+   "updated_on": "2023-11-06T08:34:37Z",
+   "user": {
+    "id": 13516,
+    "name": "Nitzan Mordechai"
+   }
+  },
+  {
+   "created_on": "2023-11-06T17:19:39Z",
+   "details": [],
+   "id": 249689,
+   "notes": "Nitzan Mordechai wrote:\r\n> Laura Flores wrote:\r\n> > /a/yuriw-2023-11-02_14:20:05-rados-wip-yuri6-testing-2023-11-01-0745-reef-distro-default-smithi/7444582\r\n> \r\n> looks more related to https://tracker.ceph.com/issues/52657\r\n\r\nYou're right, I missed this bit:\r\n<pre><code class=\"text\">\r\n2023-11-02T15:13:15.170 INFO:tasks.ceph.osd.1.smithi151.stderr:*** Caught signal (Aborted) **\r\n2023-11-02T15:13:15.171 INFO:tasks.ceph.osd.1.smithi151.stderr: in thread 29299640 thread_name:tp_osd_tp\r\n2023-11-02T15:13:15.276 INFO:tasks.ceph.osd.2.smithi151.stderr:ceph-osd: /home/jenkins-build/build/workspace/ceph-dev-new-build/ARCH/x86_64/AVAILABLE_ARCH/x86_64/AVAILABLE_DIST/centos9/DIST/centos9/MACHINE_SIZE/gigantic/release/18.2.0-1159-gb5a9486b/rpm/el9/BUILD/ceph-18.2.0-1159-gb5a9486b/src/messages/MOSDPGLog.h:104: virtual void MOSDPGLog::encode_payload(uint64_t): Assertion `HAVE_FEATURE(features, SERVER_NAUTILUS)' failed.\r\n2023-11-02T15:13:15.385 INFO:tasks.ceph.osd.2.smithi151.stderr:*** Caught signal (Aborted) **\r\n2023-11-02T15:13:15.386 INFO:tasks.ceph.osd.2.smithi151.stderr: in thread 25a92640 thread_name:tp_osd_tp\r\n2023-11-02T15:13:15.485 INFO:tasks.ceph.osd.2.smithi151.stderr: ceph version 18.2.0-1159-gb5a9486b (b5a9486b4a6f144f83c51b7ec33111a2c86dc081) reef (stable)\r\n2023-11-02T15:13:15.486 INFO:tasks.ceph.osd.2.smithi151.stderr: 1: /lib64/libc.so.6(+0x54db0) [0x549fdb0]\r\n2023-11-02T15:13:15.486 INFO:tasks.ceph.osd.2.smithi151.stderr: 2: /lib64/libc.so.6(+0xa154c) [0x54ec54c]\r\n2023-11-02T15:13:15.486 INFO:tasks.ceph.osd.2.smithi151.stderr: 3: raise()\r\n2023-11-02T15:13:15.486 INFO:tasks.ceph.osd.2.smithi151.stderr: 4: abort()\r\n2023-11-02T15:13:15.486 INFO:tasks.ceph.osd.2.smithi151.stderr: 5: /lib64/libc.so.6(+0x2871b) [0x547371b]\r\n2023-11-02T15:13:15.487 INFO:tasks.ceph.osd.2.smithi151.stderr: 6: /lib64/libc.so.6(+0x4dca6) [0x5498ca6]\r\n2023-11-02T15:13:15.487 INFO:tasks.ceph.osd.2.smithi151.stderr: 7: ceph-osd(+0x579611) [0x681611]\r\n2023-11-02T15:13:15.487 INFO:tasks.ceph.osd.2.smithi151.stderr: 8: (Message::encode(unsigned long, int, bool)+0x2e) [0xcc19ee]\r\n2023-11-02T15:13:15.487 INFO:tasks.ceph.osd.2.smithi151.stderr: 9: (ProtocolV2::send_message(Message*)+0x241) [0xe593e1]\r\n2023-11-02T15:13:15.487 INFO:tasks.ceph.osd.2.smithi151.stderr: 10: (AsyncConnection::send_message(Message*)+0x266) [0xe3ceb6]\r\n2023-11-02T15:13:15.488 INFO:tasks.ceph.osd.2.smithi151.stderr: 11: (PG::send_cluster_message(int, boost::intrusive_ptr<Message>, unsigned int, bool)+0xa8) [0x7357b8]\r\n2023-11-02T15:13:15.488 INFO:tasks.ceph.osd.2.smithi151.stderr: 12: (PeeringState::activate(ceph::os::Transaction&, unsigned int, PeeringCtxWrapper&)+0x1543) [0x90e423]\r\n2023-11-02T15:13:15.488 INFO:tasks.ceph.osd.2.smithi151.stderr: 13: (PeeringState::Active::Active(boost::statechart::state<PeeringState::Active, PeeringState::Primary, PeeringState::Activating, (boost::statechart::history_mode)0>::my_context)+0x248) [0x924998]\r\n2023-11-02T15:13:15.488 INFO:tasks.ceph.osd.2.smithi151.stderr: 14: ceph-osd(+0x859c47) [0x961c47]\r\n</code></pre>\r\n",
+   "private_notes": false,
+   "updated_on": "2023-11-06T17:19:39Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2023-11-06T18:45:36Z",
+   "details": [],
+   "id": 249692,
+   "notes": "Shouldn't we update 52657 then?",
+   "private_notes": false,
+   "updated_on": "2023-11-06T18:45:36Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2024-01-29T04:07:29Z",
+   "details": [],
+   "id": 253577,
+   "notes": "The file was too long to search through with vim or less, but I found this using grep:\r\n\r\n/a/lflores-2024-01-22_04:12:37-rados-wip-lflores-testing-2024-01-18-2129-distro-default-smithi/7525368\r\n<pre><code class=\"text\">\r\nlflores@teuthology:/a/lflores-2024-01-22_04:12:37-rados-wip-lflores-testing-2024-01-18-2129-distro-default-smithi/7525368$ grep \"Alarm clock\" teuthology.log\r\n2024-01-23T11:06:46.058 INFO:tasks.workunit.client.0.smithi008.stderr:bash: line 1: 49614 Alarm clock             ceph_test_rados_api_aio_pp --gtest_output=xml:/home/ubuntu/cephtest/archive/gtest_xml_report-api_aio_pp.xml 2>&1\r\nlflores@teuthology:/a/lflores-2024-01-22_04:12:37-rados-wip-lflores-testing-2024-01-18-2129-distro-default-smithi/7525368$ grep \"FAILED\" teuthology.log\r\n2024-01-23T11:35:00.099 INFO:tasks.workunit.client.0.smithi008.stdout:      api_watch_notify_pp: [  FAILED  ] LibRadosWatchNotifyPPTests/LibRadosWatchNotifyPP.AioWatchNotify2/1, where GetParam() = \"cache\" (192456 ms)\r\n</code></pre>\r\n",
+   "private_notes": false,
+   "updated_on": "2024-01-29T04:07:29Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2024-01-29T09:20:04Z",
+   "details": [],
+   "id": 253597,
+   "notes": "Laura Flores wrote:\r\n> The file was too long to search through with vim or less, but I found this using grep:\r\n> \r\n> /a/lflores-2024-01-22_04:12:37-rados-wip-lflores-testing-2024-01-18-2129-distro-default-smithi/7525368\r\n> [...]\r\n\r\nwow, something happened? 8.7Gb for teuthology.log its pretty high. no?\r\nanyway. it looks like something slowed the test, the alarm was set to 2400:\r\nTestAlarm() {\r\n    alarm(2400);\r\n  }\r\n\r\nwe can increase it, but, maybe i'll first watch for any changes that slowed it down",
+   "private_notes": false,
+   "updated_on": "2024-01-29T09:20:04Z",
+   "user": {
+    "id": 13516,
+    "name": "Nitzan Mordechai"
+   }
+  },
+  {
+   "created_on": "2024-02-14T19:13:52Z",
+   "details": [],
+   "id": 254770,
+   "notes": "/a/lflores-2024-02-13_16:18:32-rados-wip-yuri5-testing-2024-02-12-1152-distro-default-smithi/7558384\r\n<pre><code class=\"text\">\r\n2024-02-13T18:05:17.612 INFO:tasks.workunit.client.0.smithi084.stdout:                  api_aio: Running main() from gmock_main.cc\r\n2024-02-13T18:05:17.612 INFO:tasks.workunit.client.0.smithi084.stdout:                  api_aio: [==========] Running 42 tests from 2 test suites.\r\n2024-02-13T18:05:17.613 INFO:tasks.workunit.client.0.smithi084.stdout:                  api_aio: [----------] Global test environment set-up.\r\n2024-02-13T18:05:17.613 INFO:tasks.workunit.client.0.smithi084.stdout:                  api_aio: [----------] 26 tests from LibRadosAio\r\n2024-02-13T18:05:17.613 INFO:tasks.workunit.client.0.smithi084.stdout:                  api_aio: [ RUN      ] LibRadosAio.TooBig\r\n2024-02-13T18:05:17.613 INFO:tasks.workunit.client.0.smithi084.stdout:                  api_aio: [       OK ] LibRadosAio.TooBig (2459 ms)\r\n2024-02-13T18:05:17.613 INFO:tasks.workunit.client.0.smithi084.stdout:                  api_aio: [ RUN      ] LibRadosAio.SimpleWrite\r\n2024-02-13T18:05:17.614 INFO:teuthology.orchestra.run.smithi084.stderr:2024-02-13T18:05:17.600+0000 7f71197fa640  1 -- 172.21.15.84:0/278559395 <== mon.0 v2:172.21.15.84:3300/0 4 ==== mgrmap(e 5) v1 ==== 89788+0+0 (secure 0 0 0) 0x7f711004d3f0 con 0x7f711c06ba50\r\n2024-02-13T18:05:17.614 INFO:tasks.workunit.client.0.smithi084.stderr:bash: line 1: 51563 Alarm clock             ceph_test_rados_api_aio --gtest_output=xml:/home/ubuntu/cephtest/archive/gtest_xml_report-api_aio.xml 2>&1\r\n2024-02-13T18:05:17.615 INFO:tasks.workunit.client.0.smithi084.stderr:     51566 Done                    | tee ceph_test_rados_api_aio.log\r\n2024-02-13T18:05:17.615 INFO:tasks.workunit.client.0.smithi084.stderr:     51568 Done                    | sed \"s/^/                  api_aio: /\"\r\n2024-02-13T18:05:17.619 INFO:teuthology.orchestra.run.smithi161.stdout:{\r\n</code></pre>\r\n",
+   "private_notes": false,
+   "updated_on": "2024-02-14T19:13:52Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2024-02-15T23:41:38Z",
+   "details": [],
+   "id": 254858,
+   "notes": "This one came with a few other symptoms:\r\n\r\n/a/yuriw-2024-02-13_23:41:23-rados-wip-yuri6-testing-2024-02-13-0904-distro-default-smithi/7558996\r\n<pre><code class=\"text\">\r\n2024-02-14T19:56:30.998 INFO:tasks.workunit.client.0.smithi088.stdout:                  api_aio: [ RUN      ] LibRadosAio.SimpleWrite\r\n2024-02-14T19:56:30.999 INFO:tasks.workunit.client.0.smithi088.stderr:bash: line 1: 33891 Alarm clock             ceph_test_rados_api_aio --gtest_output=xml:/home/ubuntu/cephtest/archive/gtest_xml_report-api_aio.xml 2>&1\r\n2024-02-14T19:56:30.999 INFO:tasks.workunit.client.0.smithi088.stderr:     33892 Done                    | tee ceph_test_rados_api_aio.log\r\n2024-02-14T19:56:30.999 INFO:tasks.workunit.client.0.smithi088.stderr:     33893 Done                    | sed \"s/^/                  api_aio: /\"\r\n2024-02-14T19:56:31.003 INFO:tasks.ceph.osd.4.smithi117.stderr:2024-02-14T19:56:31.000+0000 7f1fcdab6640 -1 received  signal: Hangup from /usr/bin/python3 /usr/bin/daemon-helper kill ceph-osd -f --cluster ceph -i 4  (PID: 25210) UID: 0\r\n</code></pre>\r\n\r\n<pre><code class=\"text\">\r\n2024-02-14T21:07:04.827 INFO:tasks.workunit.client.0.smithi088.stdout:               api_aio_pp: [ RUN      ] LibRadosAio.ExecuteClassPP\r\n2024-02-14T21:07:04.828 INFO:tasks.workunit.client.0.smithi088.stderr:bash: line 1: 33899 Alarm clock             ceph_test_rados_api_aio_pp --gtest_output=xml:/home/ubuntu/cephtest/archive/gtest_xml_report-api_aio_pp.xml 2>&1\r\n2024-02-14T21:07:04.828 INFO:tasks.workunit.client.0.smithi088.stderr:     33900 Done                    | tee ceph_test_rados_api_aio_pp.log\r\n2024-02-14T21:07:04.828 INFO:tasks.workunit.client.0.smithi088.stderr:     33901 Done                    | sed \"s/^/               api_aio_pp: /\"\r\n2024-02-14T21:07:04.829 INFO:teuthology.orchestra.run.smithi088.stdout:ERROR: (22) Invalid argument\r\n</code></pre>\r\n\r\n<pre><code class=\"text\">\r\n2024-02-14T19:50:32.283 INFO:tasks.workunit.client.0.smithi088.stdout:         api_watch_notify: [ RUN      ] LibRadosWatchNotify.WatchNotify2Timeout\r\n2024-02-14T19:50:32.283 INFO:tasks.workunit.client.0.smithi088.stdout:         api_watch_notify: watch_notify2_test_cb from 4914 notify_id 4690104287233 cookie 94085572009248\r\n2024-02-14T19:50:32.283 INFO:tasks.workunit.client.0.smithi088.stdout:         api_watch_notify: watch_notify2_test_errcb cookie 94085572009248 err -107\r\n2024-02-14T19:50:32.283 INFO:tasks.workunit.client.0.smithi088.stdout:         api_watch_notify: ./src/test/librados/watch_notify.cc:504: Failure\r\n2024-02-14T19:50:32.283 INFO:tasks.workunit.client.0.smithi088.stdout:         api_watch_notify: Expected equality of these values:\r\n2024-02-14T19:50:32.284 INFO:tasks.workunit.client.0.smithi088.stdout:         api_watch_notify:   1u\r\n2024-02-14T19:50:32.284 INFO:tasks.workunit.client.0.smithi088.stdout:         api_watch_notify:     Which is: 1\r\n2024-02-14T19:50:32.284 INFO:tasks.workunit.client.0.smithi088.stdout:         api_watch_notify:   notify_cookies.size()\r\n2024-02-14T19:50:32.284 INFO:tasks.workunit.client.0.smithi088.stdout:         api_watch_notify:     Which is: 0\r\n2024-02-14T19:50:32.284 INFO:tasks.workunit.client.0.smithi088.stdout:         api_watch_notify: [  FAILED  ] LibRadosWatchNotify.WatchNotify2Timeout (615927 ms)\r\n</code></pre>\r\n\r\n\r\n",
+   "private_notes": false,
+   "updated_on": "2024-02-15T23:41:38Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2024-02-18T12:03:17Z",
+   "details": [],
+   "id": 254944,
+   "notes": "looks like something new.. there is a big gup between the thrasher start-stop of osds between around 19:30:00 to 21:10:00\r\nthen we can see:\r\n<pre>\r\n2024-02-14T21:09:29.182 INFO:tasks.thrashosds.thrasher:Traceback (most recent call last):\r\n  File \"/home/teuthworker/src/github.com_ceph_ceph-c_8420a053c0164096266bfcf03c3e3e81ef20d093/qa/tasks/ceph_manager.py\", line 190, in wrapper\r\n    return func(self)\r\n  File \"/home/teuthworker/src/github.com_ceph_ceph-c_8420a053c0164096266bfcf03c3e3e81ef20d093/qa/tasks/ceph_manager.py\", line 1425, in _do_thrash\r\n    self.ceph_manager.wait_for_recovery(\r\n  File \"/home/teuthworker/src/github.com_ceph_ceph-c_8420a053c0164096266bfcf03c3e3e81ef20d093/qa/tasks/ceph_manager.py\", line 2873, in wait_for_recovery\r\n    assert now - start < timeout, \\\r\nAssertionError: wait_for_recovery: failed before timeout expired\r\n\r\n2024-02-14T21:09:29.182 ERROR:tasks.thrashosds.thrasher:exception:\r\nTraceback (most recent call last):\r\n  File \"/home/teuthworker/src/github.com_ceph_ceph-c_8420a053c0164096266bfcf03c3e3e81ef20d093/qa/tasks/ceph_manager.py\", line 1301, in do_thrash\r\n    self._do_thrash()\r\n  File \"/home/teuthworker/src/github.com_ceph_ceph-c_8420a053c0164096266bfcf03c3e3e81ef20d093/qa/tasks/ceph_manager.py\", line 190, in wrapper\r\n    return func(self)\r\n  File \"/home/teuthworker/src/github.com_ceph_ceph-c_8420a053c0164096266bfcf03c3e3e81ef20d093/qa/tasks/ceph_manager.py\", line 1425, in _do_thrash\r\n    self.ceph_manager.wait_for_recovery(\r\n  File \"/home/teuthworker/src/github.com_ceph_ceph-c_8420a053c0164096266bfcf03c3e3e81ef20d093/qa/tasks/ceph_manager.py\", line 2873, in wait_for_recovery\r\n    assert now - start < timeout, \\\r\nAssertionError: wait_for_recovery: failed before timeout expired\r\n</pre>\r\n\r\nwait_for_recovery started at: \r\n<pre>\r\n2024-02-14T19:33:58.563 INFO:tasks.ceph.ceph_manager.ceph:waiting for recovery to complete\r\n</pre>\r\n\r\nlooks like those 2 pgs making the delay:\r\n\"detail\": [\r\n            {\r\n                \"message\": \"pg 24.13 is active+recovery_wait+degraded, acting [7,6,1]\"\r\n            },\r\n            {\r\n                \"message\": \"pg 28.a is active+recovery_wait+degraded, acting [5,6,1]\"\r\n            }\r\n        ]\r\n\r\n\r\nchecking that\r\n",
+   "private_notes": false,
+   "updated_on": "2024-02-18T12:03:17Z",
+   "user": {
+    "id": 13516,
+    "name": "Nitzan Mordechai"
+   }
+  },
+  {
+   "created_on": "2024-02-20T11:50:48Z",
+   "details": [],
+   "id": 255043,
+   "notes": "Thanks for Aishwarya who also looked on the queued ops that didn't executed, i opened new bug for it: https://tracker.ceph.com/issues/64504",
+   "private_notes": false,
+   "updated_on": "2024-02-20T11:50:48Z",
+   "user": {
+    "id": 13516,
+    "name": "Nitzan Mordechai"
+   }
+  },
+  {
+   "created_on": "2024-02-20T11:51:12Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "64504",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 255044,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-02-20T11:51:12Z",
+   "user": {
+    "id": 13516,
+    "name": "Nitzan Mordechai"
+   }
+  },
+  {
+   "created_on": "2024-03-01T22:51:47Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "64670",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 255833,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-03-01T22:51:47Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2024-03-05T22:48:06Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "64726",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 256093,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-03-05T22:48:06Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2024-03-06T08:21:58Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": null,
+     "old_value": "64726",
+     "property": "relation"
+    }
+   ],
+   "id": 256128,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-03-06T08:21:58Z",
+   "user": {
+    "id": 13516,
+    "name": "Nitzan Mordechai"
+   }
+  },
+  {
+   "created_on": "2024-08-11T16:15:49Z",
+   "details": [
+    {
+     "name": "2",
+     "new_value": "quincy,reef",
+     "old_value": "pacific,quincy,reef",
+     "property": "cf"
+    }
+   ],
+   "id": 272579,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-08-11T16:15:49Z",
+   "user": {
+    "id": 4673,
+    "name": "Konstantin Shalygin"
+   }
+  },
+  {
+   "created_on": "2025-02-19T08:52:25Z",
+   "details": [
+    {
+     "name": "2",
+     "new_value": "reef",
+     "old_value": "quincy,reef",
+     "property": "cf"
+    }
+   ],
+   "id": 287499,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2025-02-19T08:52:25Z",
+   "user": {
+    "id": 4673,
+    "name": "Konstantin Shalygin"
+   }
+  },
+  {
+   "created_on": "2026-04-08T15:03:41Z",
+   "details": [
+    {
+     "name": "2",
+     "new_value": "",
+     "old_value": "reef",
+     "property": "cf"
+    }
+   ],
+   "id": 339795,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-04-08T15:03:41Z",
+   "user": {
+    "id": 4673,
+    "name": "Konstantin Shalygin"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "relations": [
+  {
+   "delay": null,
+   "id": 15579,
+   "issue_id": 57751,
+   "issue_to_id": 58130,
+   "relation_type": "relates"
+  },
+  {
+   "delay": null,
+   "id": 18204,
+   "issue_id": 58130,
+   "issue_to_id": 64504,
+   "relation_type": "relates"
+  },
+  {
+   "delay": null,
+   "id": 18315,
+   "issue_id": 64670,
+   "issue_to_id": 58130,
+   "relation_type": "relates"
+  }
+ ],
+ "start_date": null,
+ "status": {
+  "id": 2,
+  "is_closed": false,
+  "name": "In Progress"
+ },
+ "subject": "LibRadosAio.SimpleWrite hang and pkill",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2026-04-08T15:03:41Z"
+}

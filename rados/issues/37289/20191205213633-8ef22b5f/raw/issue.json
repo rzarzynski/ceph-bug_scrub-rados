@@ -1,0 +1,208 @@
+{
+ "attachments": [
+  {
+   "author": {
+    "id": 9744,
+    "name": "Oleksandr Mykhalskyi"
+   },
+   "content_type": "text/plain",
+   "content_url": "https://tracker.ceph.com/attachments/download/3811/details_ceph_cluster.txt",
+   "created_on": "2018-11-16T12:43:11Z",
+   "description": "",
+   "filename": "details_ceph_cluster.txt",
+   "filesize": 5811,
+   "id": 3811
+  }
+ ],
+ "author": {
+  "id": 9744,
+  "name": "Oleksandr Mykhalskyi"
+ },
+ "category": {
+  "id": 119,
+  "name": "Tiering"
+ },
+ "closed_on": null,
+ "created_on": "2018-11-16T12:47:02Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "2 - major"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "551"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "We have bad issue in our ceph cluster.\r\n\r\nCentos 7.5 (3.10.0-862.3.2.el7.x86_64)\r\nLuminous 12.2.5, bluestore OSDs, using cache-tier feature\r\nOpenstack Pike (qemu-kvm-ev-2.10.0, libvirt-daemon-3.9.0-14)\r\nAffected clients in the cloud  have various OS (Centos 7.2, Centos 7.5, Redhat 6.7) \r\n\r\nWhen one of OSD (device class ssd, where our cache tier pools located) reached 95% utilization, certainly all cache tier pools became blocked. I added more OSDs to resolve this overflow and expected, that clients will be unfreezed and continue to work, like in case of overflow of regular replicated pools (or reaching quota for replicated  pool). \r\nBut not\u2026\r\n\r\nClients stayed in hanged state, we have to reboot them, after reboot there were errors like:\r\n[    9.551419] blk_update_request: I/O error, dev vdb, sector 20973600\r\n[    9.555494] Buffer I/O error on device vdb2, logical block 4\r\n[    9.559532] lost page write due to I/O error on vdb2\r\n\r\nWe fixed it by \u201crbd object-map rebuild\u201d for affected volumes. \r\n \r\nFrom ceph documentation:\r\n\u201cWhen a pool quota is reached, librados operations now block indefinitely, the same way they do when the cluster fills up. (Previously they would return -ENOSPC.) \r\nBy default, a full cluster or pool will now block. If your librados application can handle ENOSPC or EDQUOT errors gracefully, \r\nyou can get error returns instead by using the new librados OPERATION_FULL_TRY flag\u201d\r\n\r\nIt seems, that for cache-tier pools this behavior doesn\u2019t work?\r\n\r\nDetails of my test ceph cluster, created to reproduce the issue \u2013 in the attachment\r\n\r\nP.S. I tried this case on Luminous 12.2.9 \u2013 the same results.\r\n\r\nThank you\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 37289,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2018-11-19T22:07:55Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "category_id",
+     "new_value": "119",
+     "old_value": "35",
+     "property": "attr"
+    }
+   ],
+   "id": 124770,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2018-11-19T22:07:55Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  },
+  {
+   "created_on": "2018-11-19T22:51:19Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "12",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 124788,
+   "notes": "I think teh first question to answer is if this can be reproduced without cache tiering.  It's not immediately clear to me that its' tiering related.. might just be a problem with our ENOSPC handling.",
+   "private_notes": false,
+   "updated_on": "2018-11-19T22:51:19Z",
+   "user": {
+    "id": 3,
+    "name": "Sage Weil"
+   }
+  },
+  {
+   "created_on": "2018-11-20T11:01:32Z",
+   "details": [],
+   "id": 124814,
+   "notes": "Whithout cache tiering everything is good. \r\n\r\nAfter reaching 95% utilization of OSD for my replicated pool (whithout cache tier), I have \"freezing\" of I/O activitly on guests. After resolving problems with OSD utilization, guests continue to work without any issues. And the same behaviour - after reaching a quota for such pool.\r\n\r\nWe have problems only with cache tiering.\r\n",
+   "private_notes": false,
+   "updated_on": "2018-11-20T11:01:32Z",
+   "user": {
+    "id": 9744,
+    "name": "Oleksandr Mykhalskyi"
+   }
+  },
+  {
+   "created_on": "2019-12-05T21:36:33Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "1",
+     "old_value": "12",
+     "property": "attr"
+    }
+   ],
+   "id": 153398,
+   "notes": null,
+   "private_notes": false,
+   "updated_on": "2019-12-05T21:36:33Z",
+   "user": {
+    "id": 3452,
+    "name": "Patrick Donnelly"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "Issue with overfilled OSD for cache-tier pools",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2019-12-05T21:36:33Z"
+}

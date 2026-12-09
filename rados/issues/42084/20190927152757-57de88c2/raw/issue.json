@@ -1,0 +1,116 @@
+{
+ "assigned_to": {
+  "id": 716,
+  "name": "David Zafman"
+ },
+ "attachments": [],
+ "author": {
+  "id": 716,
+  "name": "David Zafman"
+ },
+ "closed_on": null,
+ "created_on": "2019-09-27T15:27:57Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "\r\nI created an 8 OSD cluster with 1 EC pool 5+3 and this ceph df detail output.\r\n\r\n<pre>\r\n$ ceph df detail\r\nRAW STORAGE:\r\n    CLASS     SIZE        AVAIL       USED        RAW USED     %RAW USED\r\n    hdd       8.0 TiB     8.0 TiB     8.1 GiB       16 GiB          0.20\r\n    TOTAL     8.0 TiB     8.0 TiB     8.1 GiB       16 GiB          0.20\r\n\r\nPOOLS:\r\n    POOL       ID     STORED      (DATA)      (OMAP)     OBJECTS     USED       (DATA)     (OMAP)     %USED     MAX AVAIL     QUOTA OBJECTS     QUOTA BYTES     DIRTY     USED COMPR     UNDER COMPR\r\n    ecpool      1     9.8 MiB     9.8 MiB        0 B         100     50 MiB     50 MiB        0 B         0       4.9 TiB     N/A               N/A               100            0 B             0 B\r\n</pre>\r\n\r\nUsing a 9 OSD cluster instead with 1 EC pool 5+3 and this ceph df detail output.\r\n\r\n<pre>\r\n$ ceph df detail\r\nRAW STORAGE:\r\n    CLASS     SIZE        AVAIL       USED        RAW USED     %RAW USED\r\n    hdd       9.0 TiB     9.0 TiB     9.1 GiB       18 GiB          0.20\r\n    TOTAL     9.0 TiB     9.0 TiB     9.1 GiB       18 GiB          0.20\r\n\r\nPOOLS:\r\n    POOL       ID     STORED      (DATA)      (OMAP)     OBJECTS     USED        (DATA)      (OMAP)     %USED     MAX AVAIL     QUOTA OBJECTS     QUOTA BYTES     DIRTY     USED COMPR     UNDER COMPR\r\n    ecpool      1     9.8 MiB     9.8 MiB        0 B         100     9.8 MiB     9.8 MiB        0 B         0       5.6 TiB     N/A               N/A               100            0 B             0 B\r\n</pre>\r\n\r\nI had thought that num_bytes_hit_set_archive might be non-zero, but rather it is probably the difference between allocated and num_bytes.\r\n\r\n<pre>\r\n  bool use_per_pool_stats() const {\r\n    return osd_sum.num_osds == osd_sum.num_per_pool_osds;\r\n  }\r\n\r\n  uint64_t get_allocated_data_bytes(bool per_pool) const {\r\n    if (per_pool) {\r\n      return store_stats.allocated;\r\n    } else {\r\n      // legacy mode, use numbers from 'stats'\r\n      return stats.sum.num_bytes + stats.sum.num_bytes_hit_set_archive;\r\n    }\r\n  }\r\n</pre>\r\n\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 42084,
+ "is_private": false,
+ "journals": [],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": "2019-09-27",
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "df output difference if 8 OSD cluster has 5+3 shared EC pool vs larger cluster",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2019-09-27T15:27:57Z"
+}

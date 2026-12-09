@@ -1,0 +1,158 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 7526,
+  "name": "Kaleb KEITHLEY"
+ },
+ "closed_on": null,
+ "created_on": "2021-02-26T21:37:42Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Community (dev)"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "1"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "610",
+    "609",
+    "611"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "building 15.2.9 for CentOS Storage SIG el8 I hit this compile error:\r\n\r\n\r\ncmake ... -DWITH_REENTRANT_STRSIGNAL=ON ...\r\n\r\n...\r\n[  8%] Building CXX object src/mgr/CMakeFiles/mgr_cap_obj.dir/MgrCap.cc.o\r\ncd /builddir/build/BUILD/ceph-15.2.9/build/src/mgr && /usr/bin/c++  -D_FILE_OFFSET_BITS=64 -D_GNU_SOURCE -D__linux__ -isystem /builddir/build/BUILD/ceph-15.2.9/build/boost/include -I/builddir/build/BUILD/ceph-15.2.9/build/src/include -I/builddir/build/BUILD/ceph-15.2.9/src -isystem /builddir/build/BUILD/ceph-15.2.9/build/include -isystem /builddir/build/BUILD/ceph-15.2.9/src/xxHash -isystem /builddir/build/BUILD/ceph-15.2.9/src/rapidjson/include  -O2 -g -pipe -Wall -Werror=format-security -Wp,-D_FORTIFY_SOURCE=2 -Wp,-D_GLIBCXX_ASSERTIONS -fexceptions -fstack-protector-strong -grecord-gcc-switches -specs=/usr/lib/rpm/redhat/redhat-hardened-cc1 -specs=/usr/lib/rpm/redhat/redhat-annobin-cc1 -m64 -mtune=generic -fasynchronous-unwind-tables -fstack-clash-protection -fcf-protection -Wall -fno-strict-aliasing -fsigned-char -Wtype-limits -Wignored-qualifiers -Wpointer-arith -Werror=format-security -Winit-self -Wno-unknown-pragmas -rdynamic -O2 -g -pipe -Wall -Werror=format-security -Wp,-D_FORTIFY_SOURCE=2 -Wp,-D_GLIBCXX_ASSERTIONS -fexceptions -fstack-protector-strong -grecord-gcc-switches -specs=/usr/lib/rpm/redhat/redhat-hardened-cc1 -specs=/usr/lib/rpm/redhat/redhat-annobin-cc1 -m64 -mtune=generic -fasynchronous-unwind-tables -fstack-clash-protection -fcf-protection -Wno-unknown-pragmas -Wnon-virtual-dtor -Wno-ignored-qualifiers -ftemplate-depth-1024 -Wstrict-null-sentinel -Woverloaded-virtual -fno-new-ttp-matching -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=2 -fstack-protector-strong -fdiagnostics-color=auto -fno-builtin-malloc -fno-builtin-calloc -fno-builtin-realloc -fno-builtin-free -O2 -g -DNDEBUG -fPIC   -DHAVE_CONFIG_H -D__CEPH__ -D_REENTRANT -D_THREAD_SAFE -D__STDC_FORMAT_MACROS -std=c++1z -o CMakeFiles/mgr_cap_obj.dir/MgrCap.cc.o -c /builddir/build/BUILD/ceph-15.2.9/src/mgr/MgrCap.cc\r\nIn file included from /builddir/build/BUILD/ceph-15.2.9/src/global/global_init.cc:26:\r\n/builddir/build/BUILD/ceph-15.2.9/src/global/signal_handler.h:25:31: error: #elif with no expression\r\n #elif HAVE_REENTRANT_STRSIGNAL\r\n                               ^\r\nmake[2]: Leaving directory '/builddir/build/BUILD/ceph-15.2.9/build'\r\n...\r\n\r\n\r\nThis is apparently due to the change made for 15.2.9 in commit bb85219ea47f0b8ebb6027e78fadd156be9950ee (octopus), and b9b6faf66ae67648626470cb4fc3f0850ac4d842 (main/master). Also in nautilus and pacific branches.\r\n\r\nI fixed it with:\r\n\r\n--- ceph-15.2.9/src/global/signal_handler.h.orig\t2021-02-26 15:34:39.500250672 -0500\r\n+++ ceph-15.2.9/src/global/signal_handler.h\t2021-02-26 15:35:39.514842687 -0500\r\n@@ -20,9 +20,9 @@\r\n \r\n typedef void (*signal_handler_t)(int);\r\n \r\n-#ifdef HAVE_SIGDESCR_NP\r\n+#if defined(HAVE_SIGDESCR_NP)\r\n # define sig_str(signum) sigdescr_np(signum)\r\n-#elif HAVE_REENTRANT_STRSIGNAL\r\n+#elif defined(HAVE_REENTRANT_STRSIGNAL)\r\n # define sig_str(signum) strsignal(signum)\r\n #else\r\n # define sig_str(signum) sys_siglist[signum]\r\n\r\nFor good measure I also made this change:\r\n\r\n--- ceph-15.2.9/src/include/config-h.in.cmake.orig\t2021-02-26 13:32:11.218444320 -0500\r\n+++ ceph-15.2.9/src/include/config-h.in.cmake\t2021-02-26 15:00:31.976950884 -0500\r\n@@ -1,7 +1,6 @@\r\n /* config.h file expanded by Cmake for build */\r\n \r\n-#ifndef CONFIG_H\r\n-#define CONFIG_H\r\n+#pragma once\r\n \r\n /* fallocate(2) is supported */\r\n #cmakedefine CEPH_HAVE_FALLOCATE\r\n@@ -354,4 +353,3 @@\r\n /* Define if RWL is enabled */\r\n #cmakedefine WITH_RBD_RWL\r\n \r\n-#endif /* CONFIG_H */\r\n\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "fixed_version": {
+  "id": 614,
+  "name": "v15.2.10"
+ },
+ "id": 49521,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2021-02-27T14:26:31Z",
+   "details": [],
+   "id": 186118,
+   "notes": "N.B. fedora-33 and later have sigdescr_np(); ditto for rhel-9.\r\n\r\nAlso strsignal(3) is not *MT-SAFE*. (It's also not reentrant.) MT-SAFE is the more important distinction and the choice of HAVE_REENTRANT_STRSIGNAL is a tad misleading.",
+   "private_notes": false,
+   "updated_on": "2021-02-27T14:26:31Z",
+   "user": {
+    "id": 7526,
+    "name": "Kaleb KEITHLEY"
+   }
+  },
+  {
+   "created_on": "2021-05-05T14:21:13Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "category_id",
+     "new_value": null,
+     "old_value": "35",
+     "property": "attr"
+    }
+   ],
+   "id": 194001,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2021-05-05T14:21:13Z",
+   "user": {
+    "id": 3,
+    "name": "Sage Weil"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "build failure on centos-8, bad/incorrect use of #ifdef/#elif",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2021-05-05T14:21:13Z"
+}

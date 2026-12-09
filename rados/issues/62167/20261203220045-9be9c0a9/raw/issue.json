@@ -1,0 +1,399 @@
+{
+ "assigned_to": {
+  "id": 5115,
+  "name": "Myoungwon Oh"
+ },
+ "attachments": [],
+ "author": {
+  "id": 13065,
+  "name": "Laura Flores"
+ },
+ "closed_on": null,
+ "created_on": "2023-07-25T15:56:43Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": "tentacle,squid"
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": "52806"
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "/a/yuriw-2023-07-21_02:03:58-rados-wip-yuri7-testing-2023-07-20-0727-distro-default-smithi/7345890\r\n<pre><code class=\"text\">\r\n2023-07-21T06:32:12.324 INFO:tasks.ceph.osd.1.smithi039.stderr:/home/jenkins-build/build/workspace/ceph-dev-new-build/ARCH/x86_64/AVAILABLE_ARCH/x86_64/AVAILABLE_DIST/centos9/DIST/centos9/MACHINE_SIZE/gigantic/release/18.0.0-5036-gabb63cf0/rpm/el9/BUILD/ceph-18.0.0-5036-gabb63cf0/src/osd/PrimaryLogPG.cc: In function 'ObjectContextRef PrimaryLogPG::get_object_context(const hobject_t&, bool, const std::map<std::__cxx11::basic_string<char>, ceph::buffer::v15_2_0::list, std::less<void> >*)' thread 7f9b3fa1f640 time 2023-07-21T06:32:12.336174+0000\r\n2023-07-21T06:32:12.324 INFO:tasks.ceph.osd.1.smithi039.stderr:/home/jenkins-build/build/workspace/ceph-dev-new-build/ARCH/x86_64/AVAILABLE_ARCH/x86_64/AVAILABLE_DIST/centos9/DIST/centos9/MACHINE_SIZE/gigantic/release/18.0.0-5036-gabb63cf0/rpm/el9/BUILD/ceph-18.0.0-5036-gabb63cf0/src/osd/PrimaryLogPG.cc: 11838: FAILED ceph_assert(attrs || !recovery_state.get_pg_log().get_missing().is_missing(soid) || (it_objects != recovery_state.get_pg_log().get_log().objects.end() && it_objects->second->op == pg_log_entry_t::LOST_REVERT))\r\n2023-07-21T06:32:12.327 INFO:tasks.ceph.osd.1.smithi039.stderr: ceph version 18.0.0-5036-gabb63cf0 (abb63cf06fecdaf9d8a79c11761a4d81cad3fd0a) reef (dev)\r\n2023-07-21T06:32:12.327 INFO:tasks.ceph.osd.1.smithi039.stderr: 1: (ceph::__ceph_assert_fail(char const*, char const*, int, char const*)+0x11e) [0x55a2de4a16cc]\r\n2023-07-21T06:32:12.327 INFO:tasks.ceph.osd.1.smithi039.stderr: 2: ceph-osd(+0x45e888) [0x55a2de4a1888]\r\n2023-07-21T06:32:12.328 INFO:tasks.ceph.osd.1.smithi039.stderr: 3: ceph-osd(+0x40e83f) [0x55a2de45183f]\r\n2023-07-21T06:32:12.328 INFO:tasks.ceph.osd.1.smithi039.stderr: 4: (PrimaryLogPG::get_adjacent_clones(std::shared_ptr<ObjectContext>, std::shared_ptr<ObjectContext>&, std::shared_ptr<ObjectContext>&)+0x105) [0x55a2de6de3c5]\r\n2023-07-21T06:32:12.328 INFO:tasks.ceph.osd.1.smithi039.stderr: 5: (PrimaryLogPG::inc_refcount_by_set(PrimaryLogPG::OpContext*, object_manifest_t&, OSDOp&)+0xda) [0x55a2de6e972a]\r\n2023-07-21T06:32:12.328 INFO:tasks.ceph.osd.1.smithi039.stderr: 6: (PrimaryLogPG::_rollback_to(PrimaryLogPG::OpContext*, OSDOp&)+0x96e) [0x55a2de70b0be]\r\n2023-07-21T06:32:12.328 INFO:tasks.ceph.osd.1.smithi039.stderr: 7: (PrimaryLogPG::do_osd_ops(PrimaryLogPG::OpContext*, std::vector<OSDOp, std::allocator<OSDOp> >&)+0x4176) [0x55a2de6fcb66]\r\n2023-07-21T06:32:12.328 INFO:tasks.ceph.osd.1.smithi039.stderr: 8: (PrimaryLogPG::prepare_transaction(PrimaryLogPG::OpContext*)+0x9e) [0x55a2de7102fe]\r\n2023-07-21T06:32:12.328 INFO:tasks.ceph.osd.1.smithi039.stderr: 9: (PrimaryLogPG::execute_ctx(PrimaryLogPG::OpContext*)+0x376) [0x55a2de6ec2b6]\r\n2023-07-21T06:32:12.328 INFO:tasks.ceph.osd.1.smithi039.stderr: 10: (PrimaryLogPG::do_op(boost::intrusive_ptr<OpRequest>&)+0x2f7f) [0x55a2de6da7af]\r\n2023-07-21T06:32:12.329 INFO:tasks.ceph.osd.1.smithi039.stderr: 11: (OSD::dequeue_op(boost::intrusive_ptr<PG>, boost::intrusive_ptr<OpRequest>, ThreadPool::TPHandle&)+0x197) [0x55a2de626457]\r\n2023-07-21T06:32:12.329 INFO:tasks.ceph.osd.1.smithi039.stderr: 12: (ceph::osd::scheduler::PGOpItem::run(OSD*, OSDShard*, boost::intrusive_ptr<PG>&, ThreadPool::TPHandle&)+0x69) [0x55a2de820889]\r\n2023-07-21T06:32:12.329 INFO:tasks.ceph.osd.1.smithi039.stderr: 13: (OSD::ShardedOpWQ::_process(unsigned int, ceph::heartbeat_handle_d*)+0xc07) [0x55a2de63c7f7]\r\n2023-07-21T06:32:12.329 INFO:tasks.ceph.osd.1.smithi039.stderr: 14: (ShardedThreadPool::shardedthreadpool_worker(unsigned int)+0x262) [0x55a2deaf9f42]\r\n2023-07-21T06:32:12.329 INFO:tasks.ceph.osd.1.smithi039.stderr: 15: ceph-osd(+0xab74b4) [0x55a2deafa4b4]\r\n2023-07-21T06:32:12.329 INFO:tasks.ceph.osd.1.smithi039.stderr: 16: /lib64/libc.so.6(+0x9f802) [0x7f9b6289f802]\r\n2023-07-21T06:32:12.329 INFO:tasks.ceph.osd.1.smithi039.stderr: 17: /lib64/libc.so.6(+0x3f450) [0x7f9b6283f450]\r\n</code></pre>",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 62167,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2023-07-25T15:57:35Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": "5115",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 242949,
+   "notes": "Last time this was seen, it was resolved in https://tracker.ceph.com/issues/51627. Myoungwon Oh, can you take a look?",
+   "private_notes": false,
+   "updated_on": "2023-07-25T15:57:35Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2023-07-25T15:57:49Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "51627",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 242950,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2023-07-25T15:57:49Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2023-07-26T00:40:58Z",
+   "details": [],
+   "id": 242970,
+   "notes": "Ok. I'll try to take a look at this within this week.",
+   "private_notes": false,
+   "updated_on": "2023-07-26T00:40:58Z",
+   "user": {
+    "id": 5115,
+    "name": "Myoungwon Oh"
+   }
+  },
+  {
+   "created_on": "2023-07-26T14:08:18Z",
+   "details": [],
+   "id": 243019,
+   "notes": "Thank you!",
+   "private_notes": false,
+   "updated_on": "2023-07-26T14:08:18Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2023-07-31T18:18:45Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "2",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 243320,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2023-07-31T18:18:45Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2023-08-04T05:10:25Z",
+   "details": [],
+   "id": 243703,
+   "notes": "https://github.com/ceph/ceph/pull/52806",
+   "private_notes": false,
+   "updated_on": "2023-08-04T05:10:25Z",
+   "user": {
+    "id": 5115,
+    "name": "Myoungwon Oh"
+   }
+  },
+  {
+   "created_on": "2023-08-07T17:14:44Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "13",
+     "old_value": "2",
+     "property": "attr"
+    },
+    {
+     "name": "21",
+     "new_value": "52806",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 243890,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2023-08-07T17:14:44Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2026-05-26T22:01:53Z",
+   "details": [],
+   "id": 346920,
+   "notes": "/a/skanta-2026-04-26_13:06:36-rados-wip-bharath20-testing-2026-04-26-1249-squid-distro-default-trial/179035\r\n\r\nShould revisit the fix for this. I see it got closed...",
+   "private_notes": false,
+   "updated_on": "2026-05-26T22:01:53Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-05-26T22:02:03Z",
+   "details": [
+    {
+     "name": "2",
+     "new_value": "tentacle,squid",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 346921,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-05-26T22:02:03Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-11-23T09:36:43Z",
+   "details": [],
+   "id": 387188,
+   "notes": "seemed to hit this issue again: https://pulpito.ceph.com/xuxuehan-2026-11-23_07:58:26-rados:thrash-wip-osd-space-usage-aware-backfill-distro-default-trial/784207/",
+   "private_notes": false,
+   "updated_on": "2026-11-23T09:36:43Z",
+   "user": {
+    "id": 3858,
+    "name": "Xuehan Xu"
+   }
+  },
+  {
+   "created_on": "2026-11-30T20:10:10Z",
+   "details": [
+    {
+     "name": "21",
+     "new_value": "53222",
+     "old_value": "52806",
+     "property": "cf"
+    }
+   ],
+   "id": 388988,
+   "notes": "update PR to the new PR",
+   "private_notes": false,
+   "updated_on": "2026-11-30T20:10:10Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2026-11-30T20:18:30Z",
+   "details": [
+    {
+     "name": "21",
+     "new_value": "52806",
+     "old_value": "53222",
+     "property": "cf"
+    }
+   ],
+   "id": 388990,
+   "notes": "@myoungwon seems like either the issue might not be fully fixed or there is a regression, can you please take a look?\r\n",
+   "private_notes": false,
+   "updated_on": "2026-11-30T20:18:30Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2026-12-01T08:36:55Z",
+   "details": [],
+   "id": 389279,
+   "notes": "https://github.com/ceph/ceph/pull/74670",
+   "private_notes": false,
+   "updated_on": "2026-12-01T08:36:55Z",
+   "user": {
+    "id": 5115,
+    "name": "Myoungwon Oh"
+   }
+  },
+  {
+   "created_on": "2026-12-01T08:43:25Z",
+   "details": [],
+   "id": 389280,
+   "notes": "@ksirivad Please see the PR above.",
+   "private_notes": false,
+   "updated_on": "2026-12-01T08:43:25Z",
+   "user": {
+    "id": 5115,
+    "name": "Myoungwon Oh"
+   }
+  },
+  {
+   "created_on": "2026-12-01T17:53:18Z",
+   "details": [],
+   "id": 389428,
+   "notes": "Thanks @myoungwon reviewing",
+   "private_notes": false,
+   "updated_on": "2026-12-01T17:53:18Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2026-12-03T21:59:05Z",
+   "details": [
+    {
+     "name": "21",
+     "new_value": "74670",
+     "old_value": "52806",
+     "property": "cf"
+    }
+   ],
+   "id": 389954,
+   "notes": "Review-in-progress.",
+   "private_notes": false,
+   "updated_on": "2026-12-03T21:59:05Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2026-12-03T22:00:45Z",
+   "details": [
+    {
+     "name": "21",
+     "new_value": "52806",
+     "old_value": "74670",
+     "property": "cf"
+    }
+   ],
+   "id": 389956,
+   "notes": "Approved",
+   "private_notes": false,
+   "updated_on": "2026-12-03T22:00:45Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "relations": [
+  {
+   "delay": null,
+   "id": 17016,
+   "issue_id": 62167,
+   "issue_to_id": 51627,
+   "relation_type": "relates"
+  }
+ ],
+ "start_date": null,
+ "status": {
+  "id": 13,
+  "is_closed": false,
+  "name": "Fix Under Review"
+ },
+ "subject": "FAILED ceph_assert(attrs || !recovery_state.get_pg_log().get_missing().is_missing(soid) || (it_objects != recovery_state.get_pg_log().get_log().objects.end() && it_objects->second->op == pg_log_entry_t::LOST_REVERT))",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2026-12-03T22:00:45Z"
+}

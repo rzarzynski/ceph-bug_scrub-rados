@@ -1,0 +1,42 @@
+{
+ "reporter": {
+  "issues": 32,
+  "name": "Connor Fawcett"
+ },
+ "search": {
+  "found": [
+   {
+    "datetime": "2026-10-31T18:30:51Z",
+    "description": "<pre>\r\nOn a pool with allow_ec_optimizations, PrimaryLogPG::do_op() runs an op that\r\ncontains a CALL in a coroutine. execute_ctx() takes the op's PG log version\r\n(projected_last_update + 1) before it runs the ops. A cls read in the CALL\r\n(cls_cxx_read) is an EC sync read, and ECBackend::objects_read_sync() yields\r\nuntil the read completes; the PG lock is released, and the coroutine later\r\nresumes in the same execute_ctx() with the version it took before.\r\n\r\nWhile it waits, do_op() parks other client ops, but work that does not go\r\nthrough do_op() can take versions: the snap trimmer (trim_object), watch\r\ntimeouts (handle_watch_timeout), ops whose async EC reads complete\r\n(OpContext::finish_read -> execute_ctx), and others. The CALL then submits a\r\nversion that is already used and the primary aborts in issue_repop():\r\n\r\n- after one interloping log entry (for example a watch timeout):\r\n  PGLog.h: 675: FAILED ceph_assert(e.version > head)\r\n   PGLog::IndexedLog::add <- PrimaryLogPG::issue_repop <- PrimaryLogPG::execute_ctx\r\n   <- PrimaryLogPG::do_op_impl <- coroutine in PrimaryLogPG::do_op\r\n- after two or more (a snap trim writes two):\r\n  PrimaryLogPG.cc: 11763: FAILED ceph_assert(ctx->at_version >= projected_last_update)\r\n\r\nRBD hits it when image metadata (header, object map) is in a FastEC pool:\r\nobject map updates (rbd.object_map_update) are CALLs that read the object\r\nmap. Reproduced on main (25b65002899) with a 3-OSD vstart cluster and RBD\r\nimages in a k=2 m=1 FastEC pool:\r\n- rbd snap purge (snap trimming) while discarding: the at_version assert, 3 of 3 runs\r\n- no snapshots, 4k writes into thin images while killed rbd watch clients'\r\n  header watches time out: PGLog.h:675\r\nThe same images with their metadata in a replicated pool did not abort.\r\n\r\nExample, osd.0 PG 6.3s0 at debug_osd 20:\r\n  execute_ctx ...rbd_object_map.15d5626eb3a:head [call lock.assert_locked,call rbd.object_map_update] ov 137'4505 av 137'4508\r\n  (the CALL yields on its EC reads)\r\n  handle_watch_timeout ... rbd_header.15d92fc41e8a:head\r\n  append_log ... [137'4508 (137'39) modify 6:dd280d42:::rbd_header.15d92fc41e8a:head by unknown.0.0:0 ...]\r\n  (the CALL resumes) new_repop rep_tid 40648 on osd_op(client.5966.0:1861 ...rbd_object_map.15d5626eb3a:head ...)\r\n  PGLog.h: 675: FAILED ceph_assert(e.version > head)\r\n</pre>\r\n\r\nRaised by Claude Code (https://claude.com/claude-code).\r\n",
+    "id": 82471,
+    "title": "Bug #82471 (Backporting): osd: EC CALL op that yields reuses a PG log version taken meanwhile (PGLog.h:675, at_version >= projected_last_update)"
+   },
+   {
+    "datetime": "2026-08-14T22:00:46Z",
+    "description": "#74531 introduced coroutine-based synchronous EC reads. PrimaryLogPG::do_op() spawns a boost::coroutines2::push_type (resume_token_t) stored in unique_ptr<resume_token_t> coro_resumer. ECBackend::objects_read_sync() stores a CoroHandles struct which holds references to both the yield_token_t and the resume_token_t and passes them into the async-read completion callback\r\n\r\nThese memory leaks were obfuscated by overly broad valgrind suppression additions in #72938, which intentionally broad but overdone.\r\n\r\n\r\nFrom my investigation, there are potentially two bugs, first the coroutine body resets its own owning push_type, at PrimaryLogPG.cc:2628, while still executing on its stack.\r\n\r\n<pre>\r\nauto resumer = std::make_unique<resume_token_t>(\r\n  [this, op_raw](yield_token_t& yield) {\r\n    op_raw->coro_handles.emplace(CoroHandles{ yield, *coro_resumer });\r\n    do_op_impl(op_ref);\r\n\r\n    coro_resumer = nullptr;      //     destroys the owning push_type\r\n    on_coroutine_complete();     //     while still executing on its stack\r\n  });\r\ncoro_resumer = std::move(resumer);\r\n(*coro_resumer)();\r\n</pre>\r\n\r\nCleanup should likely happen outside of the coroutine body to avoid this.\r\n\r\nSecond, inside PrimaryLogPG::on_change() we can trigger a use after free, when completion callback calls resume() on a destroyed token\r\n<pre>\r\nstruct CoroHandles {\r\n  yield_token_t&  yield;\r\n  resume_token_t& resume;\r\n};\r\n\r\n// ECBackend.cc completion callback captures CoroHandles by value:\r\nContext *on_finish = new LambdaContext([&, coro](int r) {\r\n  if (waiting) {\r\n    coro.resume();            // calls operator() on resume_token_t&\r\n  }\r\n});\r\n\r\n// PrimaryLogPG::on_change() resets coro_resumer while coroutine is suspended:\r\ncoro_resumer = nullptr;       // destroys resume_token_t\r\n                              // coro.resume still holds a dangling reference\r\n</pre>\r\n\r\nThe solution to this I'm unsure of, potentially changing CoroHandles resume variable to a pointer, rather than a reference, so that it can be nulled.\r\n\r\n\r\n--------------------------------------------\r\nFurther investigation and notes:\r\n\r\nWhen a RADOS client calls a class method (e.g. rados.execute()) on an object in an Erasure Coded pool, the OSD needs to read the object's data before it can run the method. For EC pools this read is asynchronous, the OSD sends sub-reads to multiple OSDs and reassembles the data when they all reply.\r\n\r\nPR https://github.com/ceph/ceph/pull/67079 introduced a mechanism to handle this without blocking the OSD worker thread: it wraps the operation in a coroutine, essentially a lightweight function that can be paused mid-execution and resumed later. Each coroutine gets its own private stack, allocated from the heap (128 KiB per coroutine). That stack is freed automatically when the coroutine finishes cleanly.\r\n\r\n\r\nA leak was detected in a QA batch that included suppression fixes, removing 'UnknownInlinedFun' which was overly broad #77138 and suppressing the memory leaks from this path.\r\nLogs:\r\n<pre><code class=\"c\">\r\nskanta-2026-08-11_22:46:54-rados-wip-bharath7-testing-20260811.152323-main-distro-default-trial/458958/remote/trial008/log/valgrind/osd.8.log.gz\r\n\r\n</code></pre>\r\n\r\nThis leak happens on two potential paths:\r\n\r\n* The operation is rejected early. do_op_impl has many early-exit checks (wrong shard, client blocklisted, object name too long, pool in error state, etc.). If any of these fire, the coroutine body reaches the cleanup lines without ever having suspended. The self-deletion occurs while the coroutine is still running, and the 128 KiB stack leaks.\r\n* The PG changes state while the coroutine is waiting. If the coroutine does suspend (waiting on the EC read), and the OSD then undergoes a map change (e.g. a peer goes down), on_change() deletes the owner object from outside the coroutine. The coroutine's stack holds a live C++ reference to that now-deleted object. When Boost tries to safely unwind the suspended stack, it may touch that dangling reference before it can free the memory, and the allocation escapes.\r\n\r\n\r\nThe 3 leaked blocks in the Valgrind report are 3 in-flight class-method ops on OSD.8 that each hit one of these paths before the OSD shut down.\r\nI created a unit test with dummy objects to isolate the bugged pattern and recreate the scenario. The tests intentionally fail to demonstrate the bug. They can be found on this branch: https://github.com/stzuraski898/ceph/tree/wip-sz-synchronous-EC-reads-leak-testing",
+    "id": 79515,
+    "title": "Bug #79515 (Resolved): osd: coroutine lifecycle bugs in PrimaryLogPG/ECBackend"
+   },
+   {
+    "datetime": "2026-01-23T14:25:28Z",
+    "description": "Currently, the ECBackend::objects_read_sync method is only reading from the local shard, which is not a valid way to read an object in an erasure coded pool. \r\n\r\nModify ECBackend::objects_read_sync to read from multiple shards and return synchronously. This may involve encapsulating the PrimaryLogPG::do_op logic in a coroutine, performing an asynchronous read, yielding and then resuming the coroutine once the read is complete.\r\n\r\nSynchronous reads are necessary to enable class methods to be used with EC pools.",
+    "id": 74531,
+    "title": "Feature #74531 (Resolved): Synchronous Reads in EC"
+   }
+  ],
+  "query": "ECBackend::objects_read_sync",
+  "signatures": [
+   [
+    "function",
+    "ECBackend::objects_read_sync"
+   ],
+   [
+    "function",
+    "ECBackend::handle_sub_read"
+   ]
+  ]
+ },
+ "seen": [],
+ "since": "2026-12-07T00:00:00Z",
+ "tags": []
+}

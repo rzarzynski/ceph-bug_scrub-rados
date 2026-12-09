@@ -1,0 +1,19 @@
+signature: assert: !did_bind
+signature: function: AsyncMessenger::~AsyncMessenger
+signature: function: MessengerTest::TearDown
+signature: function: testing::internal::HandleExceptionsInMethodIfSupported
+signature: function: testing::Test
+signature: function: testing::TestInfo::Run
+signature: function: testing::TestSuite::Run
+signature: function: testing::internal::UnitTestImpl::RunAllTests
+signature: function: testing::internal::UnitTestImpl
+signature: function: testing::UnitTest::Run
+query: !did_bind AsyncMessenger::~AsyncMessenger
+found: 78210: Bug #78210 (New): ceph_test_msgr: ReconnectRaceTest flaky assertion on SESSION_RETRY count
+excerpt: 78210: Messenger/MessengerTest.ReconnectRaceTest/0 in ceph_test_msgr fails intermittently with: src/test/msgr/test_msgr.cc:882: Failure Expected equality of these values: cli_interceptor->count_step(c2s.get(), Interceptor::STEP::SESSION_RETRY) Which is: 0 1u Which is: 1 The process then crashes during clea
+found: 41044: Bug #41044 (Duplicate): test/msgr/test_msgr.cc:794: Failure
+excerpt: 41044: [ RUN ] Messenger/MessengerTest.ReconnectRaceTest/0 2019-08-01 17:20:08.029 7f9e3f933d00 -1 ceph_test_msgr SetUp start set up async+posix 2019-08-01 17:20:08.033 7f9e2a662700 -1 ceph_test_msgr intercept conn(0x560aa523d800) intercept called on step=1 2019-08-01 17:20:08.033 7f9e2a662700 -1 ceph_test
+found: 38577: Bug #38577 (Resolved): Messenger/MessengerTest.MissingServerIdenTest2/0 msg/async/AsyncMessenger.cc: 312: FAILED ceph_assert(!did_bind)
+excerpt: 38577: <pre> 2019-03-04T22:47:10.446 INFO:teuthology.orchestra.run.smithi193.stdout:[ RUN ] Messenger/MessengerTest.MissingServerIdenTest2/0 ... 2019-03-04T22:47:10.556 INFO:teuthology.orchestra.run.smithi193.stderr:2019-03-04 22:47:10.114 7f75c184f700 -1 ceph_test_msgr intercept conn(0x1c5ba80) intercept 
+found: 10494: Bug #10494 (Resolved): unittest_msgr : segmentation fault
+excerpt: 10494: Steps to reproduce: <pre> $ git describe v0.90-805-gcf432fa $ ./autogen.sh $ ./configure --with-radosgw --disable-static --with-debug CC='ccache gcc' CXX='ccache g++' while ./unittest_msgr ; do : ; done </pre> it will eventually crash with: <pre> [ RUN ] Messenger/MessengerTest.StatefulTest/1 SetUp 

@@ -1,0 +1,154 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 2,
+  "name": "Anonymous"
+ },
+ "closed_on": null,
+ "created_on": "2017-11-28T04:52:46Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "OSD"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": null
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "We've run into a situation where after an 802.3ad/lacp enabled switch(es) has been rebooted, some OSDs failed to recover connections to their peers, flooding the logs with \"heartbeat_check: no reply...\" messages.  I will update the description with more details, but the ultimate intent of this ticket is to look at ways we might recover OSD connectivity after the myriad of potential network failures possible in a running cluster.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 22260,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2017-11-28T05:08:00Z",
+   "details": [],
+   "id": 102808,
+   "notes": "Do you want to avoid OSD(s) suicide because of timeout?",
+   "private_notes": false,
+   "updated_on": "2017-11-28T05:08:00Z",
+   "user": {
+    "id": 2725,
+    "name": "Shinobu Kinjo"
+   }
+  },
+  {
+   "created_on": "2017-12-01T11:29:37Z",
+   "details": [
+    {
+     "name": "subject",
+     "new_value": "osd: recover after network outages",
+     "old_value": "osd heartbeats not recovering after network outage",
+     "property": "attr"
+    },
+    {
+     "name": "assigned_to_id",
+     "new_value": "2",
+     "old_value": null,
+     "property": "attr"
+    },
+    {
+     "name": "19",
+     "new_value": "OSD",
+     "old_value": null,
+     "property": "cf"
+    }
+   ],
+   "id": 103125,
+   "notes": "The behavior Karol looked into would have benefited from a suicide in case of a timeout. Instead, what he saw was OSDs getting stuck when one of the links of the bond went down, and a restart was required to get them back working.\r\n\r\nThis feature may also end up being a bug chase, if this was in part a bug as well, but Karol's objective with this feature is to identify possible situation in which the OSDs will suffer from connectivity issues, and will attempt to recover from them if possible - or provide information in the logs that will allow the admin to debug it.\r\n\r\nThe heatbeat suicide timeout is, actually, a good example. Why would the OSD suicide? If it can't reach the other OSDs, or the monitors, the appropriate thing to do would be to stay up waiting for communication to be restored; no? :)",
+   "private_notes": false,
+   "updated_on": "2017-12-01T11:29:37Z",
+   "user": {
+    "id": 461,
+    "name": "Joao Eduardo Luis"
+   }
+  },
+  {
+   "created_on": "2017-12-14T20:05:12Z",
+   "details": [],
+   "id": 103761,
+   "notes": "Thanks Joao for fielding Shinobu's question.",
+   "private_notes": false,
+   "updated_on": "2017-12-14T20:05:12Z",
+   "user": {
+    "id": 2,
+    "name": "Anonymous"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": "2017-11-28",
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "osd: recover after network outages",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 2,
+  "name": "Feature"
+ },
+ "updated_on": "2017-12-14T20:05:12Z"
+}

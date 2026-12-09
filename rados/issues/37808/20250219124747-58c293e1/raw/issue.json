@@ -1,0 +1,434 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 3452,
+  "name": "Patrick Donnelly"
+ },
+ "category": {
+  "id": 113,
+  "name": "Correctness/Safety"
+ },
+ "closed_on": "2019-08-21T19:30:17Z",
+ "created_on": "2019-01-08T02:25:13Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Q/A"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "OSD"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "<pre>\r\n2019-01-07T06:03:50.666 INFO:tasks.ceph.osd.2.smithi103.stderr:/home/jenkins-build/build/workspace/ceph-dev-new-build/ARCH/x86_64/AVAILABLE_ARCH/x86_64/AVAILABLE_DIST/centos7/DIST/centos7/MACHINE_SIZE/huge/release/14.0.1-2336-g6e9ba79/rpm/el7/BUILD/ceph-14.0.1-2336-g6e9ba79/src/common/shared_cache.hpp: In function 'SharedLRU<K, V>::~SharedLRU() [with K = unsigned int; V = const OSDMap]' thread 9c7f180 time 2019-01-07 06:03:50.661100\r\n2019-01-07T06:03:50.666 INFO:tasks.ceph.osd.2.smithi103.stderr:/home/jenkins-build/build/workspace/ceph-dev-new-build/ARCH/x86_64/AVAILABLE_ARCH/x86_64/AVAILABLE_DIST/centos7/DIST/centos7/MACHINE_SIZE/huge/release/14.0.1-2336-g6e9ba79/rpm/el7/BUILD/ceph-14.0.1-2336-g6e9ba79/src/common/shared_cache.hpp: 121: FAILED ceph_assert(weak_refs.empty())\r\n2019-01-07T06:03:50.696 INFO:tasks.ceph.osd.2.smithi103.stderr: ceph version 14.0.1-2336-g6e9ba79 (6e9ba79dc0e0f1cd25e3405a13182db3bf489ce9) nautilus (dev)\r\n2019-01-07T06:03:50.696 INFO:tasks.ceph.osd.2.smithi103.stderr: 1: (ceph::__ceph_assert_fail(char const*, char const*, int, char const*)+0x14a) [0x55338c]\r\n2019-01-07T06:03:50.697 INFO:tasks.ceph.osd.2.smithi103.stderr: 2: (ceph::__ceph_assertf_fail(char const*, char const*, int, char const*, char const*, ...)+0) [0x55355a]\r\n2019-01-07T06:03:50.697 INFO:tasks.ceph.osd.2.smithi103.stderr: 3: (()+0x5fe03e) [0x70603e]\r\n2019-01-07T06:03:50.697 INFO:tasks.ceph.osd.2.smithi103.stderr: 4: (OSDService::~OSDService()+0x163) [0x6b8443]\r\n2019-01-07T06:03:50.697 INFO:tasks.ceph.osd.2.smithi103.stderr: 5: (OSD::~OSD()+0x2de) [0x6bd59e]\r\n2019-01-07T06:03:50.697 INFO:tasks.ceph.osd.2.smithi103.stderr: 6: (OSD::~OSD()+0x9) [0x6bdb89]\r\n2019-01-07T06:03:50.697 INFO:tasks.ceph.osd.2.smithi103.stderr: 7: (main()+0x1675) [0x556ee5]\r\n2019-01-07T06:03:50.697 INFO:tasks.ceph.osd.2.smithi103.stderr: 8: (__libc_start_main()+0xf5) [0xe6dc445]\r\n2019-01-07T06:03:50.698 INFO:tasks.ceph.osd.2.smithi103.stderr: 9: (()+0x53f445) [0x647445]\r\n2019-01-07T06:03:50.698 INFO:tasks.ceph.osd.2.smithi103.stderr:2019-01-07 06:03:50.656 9c7f180 -1 leaked refs:\r\n2019-01-07T06:03:50.699 INFO:tasks.ceph.osd.2.smithi103.stderr:dump_weak_refs 0x138b58f0 weak_refs: 36 = 0x417c2b90 with 1 refs\r\n</pre>\r\n\r\nFrom: /ceph/teuthology-archive/pdonnell-2019-01-05_03:44:59-multimds-wip-pdonnell-testing-20190105.003832-distro-basic-smithi/3426727/teuthology.log",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 37808,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2019-01-09T22:21:14Z",
+   "details": [
+    {
+     "name": "subject",
+     "new_value": "osd: osdmap cache weak_refs assert during shutdown",
+     "old_value": "osd: crash under valgrind during shutdown",
+     "property": "attr"
+    }
+   ],
+   "id": 127164,
+   "notes": "Apparently these are popping up again so we should try and track them down, but note that since https://github.com/ceph/ceph/pull/18201 this won't be visible to users, only testers.",
+   "private_notes": false,
+   "updated_on": "2019-01-09T22:21:14Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  },
+  {
+   "created_on": "2019-01-30T22:10:01Z",
+   "details": [
+    {
+     "name": "priority_id",
+     "new_value": "4",
+     "old_value": "5",
+     "property": "attr"
+    }
+   ],
+   "id": 128480,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2019-01-30T22:10:01Z",
+   "user": {
+    "id": 58,
+    "name": "Josh Durgin"
+   }
+  },
+  {
+   "created_on": "2019-02-06T21:29:49Z",
+   "details": [
+    {
+     "name": "priority_id",
+     "new_value": "5",
+     "old_value": "4",
+     "property": "attr"
+    }
+   ],
+   "id": 128894,
+   "notes": "/a/sage-2019-02-06_15:56:42-rados-wip-msgr2-peer-addr-distro-basic-smithi/3557216\r\n\r\nrados/singleton-flat/valgrind-leaks.yaml\r\n",
+   "private_notes": false,
+   "updated_on": "2019-02-06T21:29:49Z",
+   "user": {
+    "id": 3,
+    "name": "Sage Weil"
+   }
+  },
+  {
+   "created_on": "2019-02-13T12:38:22Z",
+   "details": [],
+   "id": 129289,
+   "notes": "/a/sage-2019-02-13_00:42:53-rados-wip-sage2-testing-2019-02-12-1700-distro-basic-smithi/3581795",
+   "private_notes": false,
+   "updated_on": "2019-02-13T12:38:22Z",
+   "user": {
+    "id": 3,
+    "name": "Sage Weil"
+   }
+  },
+  {
+   "created_on": "2019-02-20T13:00:19Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "12",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 129723,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2019-02-20T13:00:19Z",
+   "user": {
+    "id": 3,
+    "name": "Sage Weil"
+   }
+  },
+  {
+   "created_on": "2019-02-22T16:47:24Z",
+   "details": [],
+   "id": 129955,
+   "notes": "/a/sage-2019-02-22_15:54:54-rados-wip-sage2-testing-2019-02-22-0711-distro-basic-smithi/3626248",
+   "private_notes": false,
+   "updated_on": "2019-02-22T16:47:24Z",
+   "user": {
+    "id": 3,
+    "name": "Sage Weil"
+   }
+  },
+  {
+   "created_on": "2019-02-26T21:01:39Z",
+   "details": [],
+   "id": 130135,
+   "notes": "/ceph/teuthology-archive/pdonnell-2019-02-26_07:49:50-multimds-wip-pdonnell-testing-20190226.051327-distro-basic-smithi/3641128/teuthology.log",
+   "private_notes": false,
+   "updated_on": "2019-02-26T21:01:39Z",
+   "user": {
+    "id": 3452,
+    "name": "Patrick Donnelly"
+   }
+  },
+  {
+   "created_on": "2019-03-04T17:34:04Z",
+   "details": [
+    {
+     "name": "duplicated",
+     "new_value": "38405",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 130599,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2019-03-04T17:34:04Z",
+   "user": {
+    "id": 2735,
+    "name": "Casey Bodley"
+   }
+  },
+  {
+   "created_on": "2019-03-04T17:36:04Z",
+   "details": [],
+   "id": 130600,
+   "notes": "the rgw/multisite suite has been reproducing this reliably - probably because it runs with 'wait-for-scrub: false'",
+   "private_notes": false,
+   "updated_on": "2019-03-04T17:36:04Z",
+   "user": {
+    "id": 2735,
+    "name": "Casey Bodley"
+   }
+  },
+  {
+   "created_on": "2019-03-04T21:23:17Z",
+   "details": [],
+   "id": 130607,
+   "notes": "Argh, I can't find it now but I'm pretty sure I saw a PR go by that purported to fix this. The claimed issue is that we're holding refs in our scrub Contexts that don't get cleaned up on shutdown.",
+   "private_notes": false,
+   "updated_on": "2019-03-04T21:23:17Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  },
+  {
+   "created_on": "2019-08-21T19:30:17Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "9",
+     "old_value": "12",
+     "property": "attr"
+    }
+   ],
+   "id": 143811,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2019-08-21T19:30:17Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  },
+  {
+   "created_on": "2021-03-02T20:21:47Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "1",
+     "old_value": "9",
+     "property": "attr"
+    },
+    {
+     "name": "fixed_version_id",
+     "new_value": null,
+     "old_value": "553",
+     "property": "attr"
+    }
+   ],
+   "id": 186336,
+   "notes": "/ceph/teuthology-archive/pdonnell-2021-03-02_17:29:53-fs:verify-wip-pdonnell-testing-20210301.234318-distro-basic-smithi/5927727/teuthology.log",
+   "private_notes": false,
+   "updated_on": "2021-03-02T20:21:47Z",
+   "user": {
+    "id": 3452,
+    "name": "Patrick Donnelly"
+   }
+  },
+  {
+   "created_on": "2021-04-16T02:58:41Z",
+   "details": [],
+   "id": 191934,
+   "notes": "/ceph/teuthology-archive/pdonnell-2021-04-15_01:35:57-fs-wip-pdonnell-testing-20210414.230315-distro-basic-smithi/6047728/teuthology.log",
+   "private_notes": false,
+   "updated_on": "2021-04-16T02:58:41Z",
+   "user": {
+    "id": 3452,
+    "name": "Patrick Donnelly"
+   }
+  },
+  {
+   "created_on": "2022-01-21T18:40:12Z",
+   "details": [
+    {
+     "name": "priority_id",
+     "new_value": "4",
+     "old_value": "5",
+     "property": "attr"
+    }
+   ],
+   "id": 208917,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2022-01-21T18:40:12Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  },
+  {
+   "created_on": "2022-08-01T23:32:50Z",
+   "details": [
+    {
+     "name": "2",
+     "new_value": "pacific",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 222002,
+   "notes": "/a/yuriw-2022-07-27_22:35:53-rados-wip-yuri8-testing-2022-07-27-1303-pacific-distro-default-smithi/6950918",
+   "private_notes": false,
+   "updated_on": "2022-08-01T23:32:50Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2022-08-17T18:48:13Z",
+   "details": [
+    {
+     "name": "2",
+     "new_value": "pacific,quincy",
+     "old_value": "pacific",
+     "property": "cf"
+    }
+   ],
+   "id": 223693,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2022-08-17T18:48:13Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2024-08-12T16:19:26Z",
+   "details": [
+    {
+     "name": "2",
+     "new_value": "quincy",
+     "old_value": "pacific,quincy",
+     "property": "cf"
+    }
+   ],
+   "id": 273677,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-08-12T16:19:26Z",
+   "user": {
+    "id": 4673,
+    "name": "Konstantin Shalygin"
+   }
+  },
+  {
+   "created_on": "2025-02-19T12:47:47Z",
+   "details": [
+    {
+     "name": "2",
+     "new_value": "",
+     "old_value": "quincy",
+     "property": "cf"
+    }
+   ],
+   "id": 287827,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2025-02-19T12:47:47Z",
+   "user": {
+    "id": 4673,
+    "name": "Konstantin Shalygin"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "relations": [
+  {
+   "delay": null,
+   "id": 6680,
+   "issue_id": 38405,
+   "issue_to_id": 37808,
+   "relation_type": "duplicates"
+  }
+ ],
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "osd: osdmap cache weak_refs assert during shutdown",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2025-02-19T12:47:47Z"
+}

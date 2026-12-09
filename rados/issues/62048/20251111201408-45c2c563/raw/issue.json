@@ -1,0 +1,237 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 640,
+  "name": "Kyle Bader"
+ },
+ "category": {
+  "id": 116,
+  "name": "EC Pools"
+ },
+ "closed_on": null,
+ "created_on": "2023-07-17T15:32:40Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": ""
+  }
+ ],
+ "description": "Right now we can specify the failure domain via\r\n\r\n<pre>\r\nceph osd erasure-code-profile set ec86 \\\r\n  plugin=jerasure \\\r\n  k=8 \\\r\n  m=6 \\\r\n  osd-failure-domain=host\r\n</pre>\r\n\r\nIt would be nice if two-step rules could be created a la\r\n\r\n<pre>\r\nceph osd erasure-code-profile set ec86 \\\r\n  plugin=jerasure \\\r\n  k=8 \\\r\n  m=6 \\\r\n  osd-failure-domain=host:4,osd:4\r\n</pre>\r\n\r\nThat results in\r\n\r\n<pre>\r\n\"rule ecpool-86 {\r\n    id 86\r\n    type erasure\r\n    step set_chooseleaf_tries 5\r\n    step set_choose_tries 100\r\n    step take default class hdd\r\n    step choose indep 4 type host\r\n    step chooseleaf indep 4 type osd\r\n    step emit\r\n}\"\r\n</pre>\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 62048,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2024-10-04T00:24:41Z",
+   "details": [
+    {
+     "name": "tag_list",
+     "new_value": "low-hanging-fruit",
+     "old_value": "",
+     "property": "attr"
+    }
+   ],
+   "id": 277888,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-10-04T00:24:41Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2025-10-01T09:39:46Z",
+   "details": [],
+   "id": 322151,
+   "notes": "Going to take a look at this now.",
+   "private_notes": false,
+   "updated_on": "2025-10-01T09:39:46Z",
+   "user": {
+    "id": 15714,
+    "name": "Jake Squelch"
+   }
+  },
+  {
+   "created_on": "2025-10-20T18:19:46Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "2",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "assigned_to_id",
+     "new_value": "15714",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 323557,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2025-10-20T18:19:46Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2025-11-04T18:57:20Z",
+   "details": [],
+   "id": 326105,
+   "notes": "@Jake.Squelch@ibm.com: are you working on this?",
+   "private_notes": false,
+   "updated_on": "2025-11-04T18:57:20Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2025-11-07T09:29:53Z",
+   "details": [],
+   "id": 326372,
+   "notes": "Radoslaw Zarzynski wrote in #note-4:\r\n> @Jake.Squelch@ibm.com: are you working on this?\r\n\r\nHi, sorry no I'm not, I should've removed myself as the assignee.",
+   "private_notes": false,
+   "updated_on": "2025-11-07T09:29:53Z",
+   "user": {
+    "id": 15714,
+    "name": "Jake Squelch"
+   }
+  },
+  {
+   "created_on": "2025-11-11T20:13:17Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "1",
+     "old_value": "2",
+     "property": "attr"
+    },
+    {
+     "name": "assigned_to_id",
+     "new_value": null,
+     "old_value": "15714",
+     "property": "attr"
+    }
+   ],
+   "id": 326635,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2025-11-11T20:13:17Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2025-11-11T20:14:08Z",
+   "details": [
+    {
+     "name": "tracker_id",
+     "new_value": "2",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "13",
+     "new_value": null,
+     "old_value": "0",
+     "property": "cf"
+    },
+    {
+     "name": "4",
+     "new_value": null,
+     "old_value": "3 - minor",
+     "property": "cf"
+    }
+   ],
+   "id": 326636,
+   "notes": "Also changing the type from @Bug@ to @Feature@.",
+   "private_notes": false,
+   "updated_on": "2025-11-11T20:14:08Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "Create multi-step erasure profile from CLI",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 2,
+  "name": "Feature"
+ },
+ "updated_on": "2025-11-11T20:14:08Z"
+}

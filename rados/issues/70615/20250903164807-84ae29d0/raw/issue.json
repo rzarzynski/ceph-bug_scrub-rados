@@ -1,0 +1,195 @@
+{
+ "assigned_to": {
+  "id": 13065,
+  "name": "Laura Flores"
+ },
+ "attachments": [],
+ "author": {
+  "id": 13065,
+  "name": "Laura Flores"
+ },
+ "closed_on": null,
+ "created_on": "2025-03-21T19:02:21Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": "squid"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "Motivation is this email thread: https://lists.ceph.io/hyperkitty/list/ceph-users@ceph.io/thread/ZPWWSK7C6GJDMAVEI2DSCX66O2IZCKJU/#ZPWWSK7C6GJDMAVEI2DSCX66O2IZCKJU\r\n\r\nCurrently, if a user enables a mode in the balancer module that uses \"pg-upmap-primary\" (`upmap-read` or `read`), but then decides to switch back to a mode that does not use \"pg-upmap-primary\", no further read balancing occurs, but the mappings remain in the osdmap.\r\n\r\nThe balancer module should be enhanced to alert users about this and provide them an easy way to clear the mappings if they no longer want to use pg-upmap-primary. This is especially important when a user might want to use a client older than Reef their cluster, which will not be allowed if pg-upmap-primary mappings are still in use. Any attempt to set require_min_compat_client below Reef will result in the following error:\r\n<pre>\r\nError EPERM: osdmap current utilizes features that require reef; cannot\r\nset require_min_compat_client below that to luminous\r\n</pre>\r\n\r\nAfter the mappings are removed (currently allowed with \"ceph osd rm-pg-upmap-primary-{all}\"), the error will go away. But this may not be obvious to users who are new to the read balancer.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 70615,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2025-03-21T19:02:30Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": "13065",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 291169,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2025-03-21T19:02:30Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2025-03-21T19:03:07Z",
+   "details": [
+    {
+     "name": "subject",
+     "new_value": "Make the balancer module smarter about clearing pg_upmap_primary mappings when switching modes",
+     "old_value": "Make the balancer module smarter about clearing pg_upmap_primary mappings",
+     "property": "attr"
+    }
+   ],
+   "id": 291170,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2025-03-21T19:03:07Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2025-03-21T19:04:27Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "2",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 291171,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2025-03-21T19:04:27Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2025-03-21T19:07:13Z",
+   "details": [
+    {
+     "name": "2",
+     "new_value": "squid",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 291172,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2025-03-21T19:07:13Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2025-09-03T16:48:07Z",
+   "details": [],
+   "id": 319093,
+   "notes": "/a/skanta-2025-08-21_03:58:28-rados-wip-bharath8-testing-2025-08-19-1328-distro-default-smithi/8456352\r\n\r\n<pre>\r\n2025-08-21T14:57:46.687 INFO:tasks.workunit.client.0.smithi086.stderr:/home/ubuntu/cephtest/clone.client.0/qa/workunits/cephtool/test.sh:1547: test_mon_osd:  expect_false ceph osd set-require-min-compat-client dumpling\r\n2025-08-21T14:57:46.688 INFO:tasks.workunit.client.0.smithi086.stderr:/home/ubuntu/cephtest/clone.client.0/qa/workunits/cephtool/test.sh:35: expect_false:  set -x\r\n2025-08-21T14:57:46.688 INFO:tasks.workunit.client.0.smithi086.stderr:/home/ubuntu/cephtest/clone.client.0/qa/workunits/cephtool/test.sh:36: expect_false:  ceph osd set-require-min-compat-client dumpling\r\n2025-08-21T14:57:47.001 INFO:tasks.workunit.client.0.smithi086.stderr:Error EPERM: osdmap current utilizes features that require hammer; cannot set require_min_compat_client below that to dumpling\r\n2025-08-21T14:57:47.005 INFO:tasks.workunit.client.0.smithi086.stderr:/home/ubuntu/cephtest/clone.client.0/qa/workunits/cephtool/test.sh:36: expect_false:  return 0\r\n2025-08-21T14:57:47.006 INFO:tasks.workunit.client.0.smithi086.stderr:/home/ubuntu/cephtest/clone.client.0/qa/workunits/cephtool/test.sh:1548: test_mon_osd:  ceph osd get-require-min-compat-client\r\n2025-08-21T14:57:47.006 INFO:tasks.workunit.client.0.smithi086.stderr:/home/ubuntu/cephtest/clone.client.0/qa/workunits/cephtool/test.sh:1548: test_mon_osd:  grep luminous\r\n2025-08-21T14:57:47.464 INFO:tasks.workunit.client.0.smithi086.stdout:luminous\r\n</pre>",
+   "private_notes": false,
+   "updated_on": "2025-09-03T16:48:07Z",
+   "user": {
+    "id": 15031,
+    "name": "Naveen Naidu"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 2,
+  "is_closed": false,
+  "name": "In Progress"
+ },
+ "subject": "Make the balancer module smarter about clearing pg_upmap_primary mappings when switching modes",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 7,
+  "name": "Enhancement"
+ },
+ "updated_on": "2025-09-03T16:48:07Z"
+}

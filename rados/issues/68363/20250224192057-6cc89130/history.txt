@@ -1,0 +1,19 @@
+2024-10-01T23:36:53Z Yite Gu: commented: Possible reasons include: 1.These OSDs did not send beacons due to certain reasons after the new leader was announced? 2.These OSDs sent beacons, but they were sent to the exited mon.d?
+2024-10-02T15:50:28Z Radoslaw Zarzynski: assigned to: (none) -> 2321
+2024-10-02T15:50:28Z Radoslaw Zarzynski: commented: Questions: 1. What `MonClient` on an OSD does when new leader is elected? From my memory / intuition: nothing till there is a disconnect which should trigger the hunt for new mon. For sure there is on...
+2024-10-03T03:39:07Z Yite Gu: commented: Radoslaw Zarzynski wrote in #note-2: > Questions: > > 1. What `MonClient` on an OSD does when new leader is elected? From my memory / intuition: nothing till there is a disconnect which should trigger...
+2024-10-07T20:32:27Z Radoslaw Zarzynski: assigned to: 2321 -> 13516
+2024-10-07T20:32:27Z Radoslaw Zarzynski: commented: Had a conversation with Yite Gu. The fundamental problem is @MonClient@ trusts too much a **single monitor** instance (represented by the @active_conn@). It's worth researching to turn those of @pendi...
+2024-10-09T02:39:24Z Yite Gu: commented: Another solution that came to my mind: design osd beacon message need reply, we can start rehunt after reply timeout.
+2024-10-14T17:54:51Z Radoslaw Zarzynski: status: New -> In Progress
+2024-10-14T17:54:51Z Radoslaw Zarzynski: commented: Nitzan is working on this.
+2024-10-21T07:21:48Z Nitzan Mordechai: commented: When osd first sends a beacon we are setting the last_osd_report for the osd that sent it: last_osd_report[from].first = ceph_clock_now(); last_osd_report[from].second = beacon->osd_beacon_report_inte...
+2024-10-28T08:34:22Z Nitzan Mordechai: status: In Progress -> Fix Under Review
+2024-10-28T08:34:22Z Nitzan Mordechai: Pull request ID: (none) -> 60513
+2024-10-30T08:43:20Z Nitzan Mordechai: commented: @gyt can you share if the osd_beacon_report_interval was default? can you also share the osds that were marked as down\dead logs?
+2024-11-04T19:04:06Z Radoslaw Zarzynski: commented: WIP.
+2025-02-10T12:26:01Z Yite Gu: relation relates:  -> 69884
+2025-02-14T06:39:17Z Yite Gu: commented: I already find reproduced way. The cause of the malfunction is the loss of the system disk, and have mon running on system disk. For example: 1. my system disk is nvme0n1, find pci address of nvme0n1:...
+2025-02-17T22:42:07Z Radoslaw Zarzynski: commented: scrub note: shouldn't the fix be https://github.com/ceph/ceph/pull/61126?
+2025-02-18T21:53:30Z Radoslaw Zarzynski: commented: scrub note: bump up.
+2025-02-24T19:20:57Z Radoslaw Zarzynski: commented: scrub note: reviewed the @nmordech's PR which got updated later on. I will re-review.

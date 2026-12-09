@@ -1,0 +1,1 @@
+As per https://github.com/ceph/ceph/pull/23540#issuecomment-413589557, 'auid' field was deprecated but never removed from pg_pool_t structure. It's been reported from dashboard QE team (Madhavi in watchers) that this field is exposed both in Dashboard front-end as well as in REST API responses. This is a request for considering the removal of this legacy field.

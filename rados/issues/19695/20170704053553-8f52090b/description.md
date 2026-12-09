@@ -1,0 +1,50 @@
+<pre>
+  <kind>Leak_DefinitelyLost</kind>
+  <xwhat>
+    <text>889 (344 direct, 545 indirect) bytes in 1 blocks are definitely lost in loss record 77 of 83</text>
+    <leakedbytes>889</leakedbytes>
+    <leakedblocks>1</leakedblocks>
+  </xwhat>
+  <stack>
+    <frame>
+      <ip>0x9C2D203</ip>
+      <obj>/usr/lib64/valgrind/vgpreload_memcheck-amd64-linux.so</obj>
+      <fn>operator new(unsigned long)</fn>
+      <dir>/builddir/build/BUILD/valgrind-3.11.0/coregrind/m_replacemalloc</dir>
+      <file>vg_replace_malloc.c</file>
+      <line>334</line>
+    </frame>
+    <frame>
+      <ip>0x456D88</ip>
+      <obj>/usr/bin/ceph-mon</obj>
+      <fn>new_session</fn>
+      <dir>/usr/src/debug/ceph-12.0.0-2689-gcd26e98/src/mon</dir>
+      <file>Session.h</file>
+      <line>131</line>
+    </frame>
+    <frame>
+      <ip>0x456D88</ip>
+      <obj>/usr/bin/ceph-mon</obj>
+      <fn>Monitor::_ms_dispatch(Message*)</fn>
+      <dir>/usr/src/debug/ceph-12.0.0-2689-gcd26e98/src/mon</dir>
+      <file>Monitor.cc</file>
+      <line>3683</line>
+    </frame>
+    <frame>
+      <ip>0x47BAE2</ip>
+      <obj>/usr/bin/ceph-mon</obj>
+      <fn>Monitor::ms_dispatch(Message*)</fn>
+      <dir>/usr/src/debug/ceph-12.0.0-2689-gcd26e98/src/mon</dir>
+      <file>Monitor.h</file>
+      <line>882</line>
+    </frame>
+    <frame>
+      <ip>0x8343B1</ip>
+      <obj>/usr/bin/ceph-mon</obj>
+      <fn>ms_deliver_dispatch</fn>
+      <dir>/usr/src/debug/ceph-12.0.0-2689-gcd26e98/src/msg</dir>
+      <file>Messenger.h</file>
+      <line>602</line>
+    </frame>
+</pre>
+/a/sage-2017-04-19_13:19:00-rados-wip-past-intervals---basic-smithi/1044201

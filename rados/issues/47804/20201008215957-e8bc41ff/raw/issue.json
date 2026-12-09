@@ -1,0 +1,150 @@
+{
+ "attachments": [
+  {
+   "author": {
+    "id": 2881,
+    "name": "Igor Fedotov"
+   },
+   "content_type": "application/x-tar",
+   "content_url": "https://tracker.ceph.com/attachments/download/5180/logs.tar",
+   "created_on": "2020-10-08T21:59:26Z",
+   "description": "BlueStore log snippets for handling 4k overwrite for both 2+1 & 3+1 EC profiles",
+   "filename": "logs.tar",
+   "filesize": 51200,
+   "id": 5180
+  }
+ ],
+ "author": {
+  "id": 2881,
+  "name": "Igor Fedotov"
+ },
+ "category": {
+  "id": 117,
+  "name": "Performance/Resource Usage"
+ },
+ "closed_on": null,
+ "created_on": "2020-10-08T21:57:45Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "EC backend performs redundant read/write ops when handling partial 4k-aligned overwrite. \r\nE.g. there is 64K object in EC 2+1 pool and 4K overwrite at offset 0 takes place. ObjectStore's alloc size set to 4K and hence stripe width is 8K.\r\n\r\nTo process 4K overwrite ideal EC implementation would need (aside from input 4K chunk) one more existing data chunk (or existing coding one) to be able to build the third coding chunk. Then both new data chunk and new coding chunk to be written. Existing data chunk doesn't need any modification.\r\nInstead current implementation reads two data chunks (overwritten one is redundant!) and then writes all three chunks (again one write op is redundant) back to stores.\r\nFor EC profiles with higher 'm' this has even higher overhead, e.g. for 3+1 profile one read and two writes are redundant. The general calculation for m+k EC profile gives 1 redundant read and m-1 redundant writes per each 4k write. \r\n\r\nGiven that 4K-aligned overwrite is a pretty common user op and that modern BlueStore uses 4K allocation units for both HDD and SSD the above scenario looks quite realistic and worth performance optimization.\r\n\r\n\r\n\r\n\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 47804,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2020-10-08T21:59:57Z",
+   "details": [
+    {
+     "name": "5180",
+     "new_value": "logs.tar",
+     "old_value": null,
+     "property": "attachment"
+    }
+   ],
+   "id": 176998,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2020-10-08T21:59:57Z",
+   "user": {
+    "id": 2881,
+    "name": "Igor Fedotov"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "EC backend implementation isn't optimal when handling 4k overwrites",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2020-10-08T21:59:57Z"
+}

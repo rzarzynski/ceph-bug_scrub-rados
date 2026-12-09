@@ -1,0 +1,230 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 11874,
+  "name": "Luis Felipe Dom\u00ednguez Vega"
+ },
+ "closed_on": null,
+ "created_on": "2020-10-21T16:29:53Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "2 - major"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "595"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "Hi, today mi Infra provider has a blackout, then the Ceph was try to\r\nrecover but are in an inconsistent state because many OSD can recover\r\nitself because the kernel kill it by OOM. Even now one OSD that was OK,\r\ngo down by OOM killed.\r\n\r\nEven in a server with 32GB RAM the OSD use ALL that and never recover, i\r\nthink that can be a memory leak, ceph version octopus 15.2.3\r\n\r\nIn: https://pastebin.pl/view/59089adc\r\nYou can see that buffer_anon get 32GB, but why?? all my cluster is down\r\nbecause that.\r\n\r\nthis https://pastebin.pl/view/59089adc is almost the OSD going to be killed by OOM\r\n\r\npglog trimmed OK, but has the same behavior, log:\r\nhttps://pastebin.ubuntu.com/p/dwbXtX7wTP/",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 47929,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2020-10-21T17:57:33Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 177622,
+   "notes": "Can you please provide the output of \"ceph -s\" and \"ceph pg dump\"?",
+   "private_notes": false,
+   "updated_on": "2020-10-21T17:57:33Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  },
+  {
+   "created_on": "2020-10-21T18:15:58Z",
+   "details": [],
+   "id": 177623,
+   "notes": "ceph -s: https://pastebin.ubuntu.com/p/3rjd435Sdh/\r\nceph pg dump: https://pastebin.ubuntu.com/p/THsSd2J33s/",
+   "private_notes": false,
+   "updated_on": "2020-10-21T18:15:58Z",
+   "user": {
+    "id": 11874,
+    "name": "Luis Felipe Dom\u00ednguez Vega"
+   }
+  },
+  {
+   "created_on": "2020-10-21T22:41:14Z",
+   "details": [],
+   "id": 177631,
+   "notes": "Well try with:\r\n\r\nceph-objectstore-tool --data-path /var/lib/ceph/osd/ceph-<osd id> --pgid \"<stuck_pg get from log>\" --force --op remove\r\n\r\nand now the OSD is running, so there are something wrong with that's PG",
+   "private_notes": false,
+   "updated_on": "2020-10-21T22:41:14Z",
+   "user": {
+    "id": 11874,
+    "name": "Luis Felipe Dom\u00ednguez Vega"
+   }
+  },
+  {
+   "created_on": "2020-10-22T03:47:47Z",
+   "details": [],
+   "id": 177635,
+   "notes": "\r\nChanged and used the <pre>--op export-remove</pre> and then <pre>--op import</pre> of ceph-objectstore-tool for the failing PG and now the OSD is running great.\r\n",
+   "private_notes": false,
+   "updated_on": "2020-10-22T03:47:47Z",
+   "user": {
+    "id": 11874,
+    "name": "Luis Felipe Dom\u00ednguez Vega"
+   }
+  },
+  {
+   "created_on": "2020-10-22T13:52:19Z",
+   "details": [],
+   "id": 177701,
+   "notes": "there are some extrange behavior because now in another failing OSD not work at all and i execute the export-remove and import again. The file is about 17 Gb of data",
+   "private_notes": false,
+   "updated_on": "2020-10-22T13:52:19Z",
+   "user": {
+    "id": 11874,
+    "name": "Luis Felipe Dom\u00ednguez Vega"
+   }
+  },
+  {
+   "created_on": "2020-10-22T18:10:12Z",
+   "details": [],
+   "id": 177757,
+   "notes": "Nop, not work the export-import behavior, because on recover, when need to recover that PG then OOM killed",
+   "private_notes": false,
+   "updated_on": "2020-10-22T18:10:12Z",
+   "user": {
+    "id": 11874,
+    "name": "Luis Felipe Dom\u00ednguez Vega"
+   }
+  },
+  {
+   "created_on": "2020-10-23T20:11:32Z",
+   "details": [],
+   "id": 177866,
+   "notes": "Can you export and upload a copy the problematic PG via ceph-post-file?",
+   "private_notes": false,
+   "updated_on": "2020-10-23T20:11:32Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  },
+  {
+   "created_on": "2020-10-23T22:08:32Z",
+   "details": [],
+   "id": 177869,
+   "notes": "Neha Ojha wrote:\r\n> Can you export and upload a copy the problematic PG via ceph-post-file?\r\n\r\nthere are differents PGs on differents OSD... i will try with one, but the PGs size is about 17Gb",
+   "private_notes": false,
+   "updated_on": "2020-10-23T22:08:32Z",
+   "user": {
+    "id": 11874,
+    "name": "Luis Felipe Dom\u00ednguez Vega"
+   }
+  },
+  {
+   "created_on": "2020-10-25T04:26:35Z",
+   "details": [],
+   "id": 177884,
+   "notes": "Neha Ojha wrote:\r\n> Can you export and upload a copy the problematic PG via ceph-post-file?\r\n\r\nceph-post-file: 7639cc22-79eb-426d-ac79-e704bc34ef0f",
+   "private_notes": false,
+   "updated_on": "2020-10-25T04:26:35Z",
+   "user": {
+    "id": 11874,
+    "name": "Luis Felipe Dom\u00ednguez Vega"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "Huge RAM Usage on OSD recovery",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2020-10-25T04:26:35Z"
+}

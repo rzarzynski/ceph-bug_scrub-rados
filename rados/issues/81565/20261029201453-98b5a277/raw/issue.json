@@ -1,0 +1,179 @@
+{
+ "assigned_to": {
+  "id": 14637,
+  "name": "Alex Ainscow"
+ },
+ "attachments": [],
+ "author": {
+  "id": 14637,
+  "name": "Alex Ainscow"
+ },
+ "closed_on": null,
+ "created_on": "2026-10-08T16:07:46Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": "72504"
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": ""
+  }
+ ],
+ "description": "<pre>\r\nMonitor::handle_auth_request() can use a MonSession after it has been freed by a\r\nconcurrent ms_handle_reset(), crashing ceph-mon.\r\n\r\nIn the new-session branch of handle_auth_request() (src/mon/Monitor.cc on main):\r\n\r\n    s = new MonSession(con);                 // nref == 1\r\n    s->auth_handler = auth_handler.release();\r\n    con->set_priv(RefCountedPtr{s, false});  // adopt the ref: connection is now the SOLE owner\r\n    dout(20) << __func__ << \": starting session: \" << *s << dendl;\r\n    r = s->auth_handler->start_session(...);  // s used after the connection owns the only ref\r\n\r\nRefCountedPtr{s, false} adopts the single reference from `new` without incrementing, so after\r\nset_priv the connection's priv holds the only reference to the session and the local `s` owns\r\nnothing. The function then keeps using `s` (the dout, start_session, the later s->authenticated\r\ncheck and ms_handle_fast_authentication).\r\n\r\nhandle_auth_request runs on an msgr-worker thread, and ProtocolV2::_handle_auth_request unlocks the\r\nconnection lock across the call. When the monitor shuts down (SIGTERM/SIGINT -> Monitor::shutdown\r\n-> messenger->shutdown -> mark_down_all), every connection, including one that is still\r\nauthenticating, is stopped from the shutdown thread and a reset is queued for it. The dispatch\r\nthread then runs Monitor::ms_handle_reset(), which does s->con->set_priv(nullptr) and, because the\r\nmonitor is shutting down, returns at once. Dropping its own reference destroys the MonSession, and\r\n~MonSession deletes the auth_handler. ms_handle_reset never takes auth_lock, and it drops the\r\nconnection's reference before it takes any lock, so nothing serialises that free against the\r\nconcurrent handle_auth_request.\r\n\r\nOnly a client that already has a global_id (a reconnecting daemon) can reach this window during\r\nshutdown, because Monitor::shutdown() first stops global_id assignment, and the window ends at\r\nmark_down_all, so the race is narrow. The other cross-thread mark_down_all, in bootstrap on a rank\r\nchange, is currently safe only through lock ordering (bootstrap holds Monitor::lock while it waits\r\nfor auth_lock, and the non-shutdown ms_handle_reset waits for Monitor::lock).\r\n\r\nThe worker thread then uses the freed session and auth_handler in start_session, and ceph-mon\r\ncrashes.\r\n\r\nThe more-input branch of the same function already guards against this (\"this can happen if the\r\nasync ms_handle_reset event races with the unlocked call into handle_auth_request\") by holding the\r\nreference in a function-scope RefCountedPtr; the new-session branch does not.\r\n\r\nObserved once in a teuthology run of rados:thrash-erasure-code-stretch: ceph-mon SIGSEGV 12 ms\r\nafter SIGTERM in thread msgr-worker-2, with the faulting PC in the heap (a call through a freed\r\nobject), no assert. Log order before the fault: handle_auth_request start on a connection, the\r\nconnection stopped, ms_handle_reset on the dispatch thread, start_session, then the fault.\r\nceph version 21.3.0-3307-gee322620 (main). The code is unchanged on current main.\r\n\r\nConfirmed with a temporary local check, not part of the fix: aborting the mon whenever the\r\nconnection held the only reference to the new session right after set_priv fired on the first\r\nclient authentication without the fix, and never with it.\r\n\r\nFix: hold a reference to the MonSession in handle_auth_request's function-scope RefCountedPtr across\r\nthe window, mirroring the existing more-input branch.\r\n</pre>",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 81565,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2026-10-08T16:08:04Z",
+   "details": [
+    {
+     "name": "21",
+     "new_value": "72504",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 374814,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-10-08T16:08:04Z",
+   "user": {
+    "id": 14637,
+    "name": "Alex Ainscow"
+   }
+  },
+  {
+   "created_on": "2026-10-15T19:12:06Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "13",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 376237,
+   "notes": "scrub: fix under-review",
+   "private_notes": false,
+   "updated_on": "2026-10-15T19:12:06Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2026-10-21T20:08:19Z",
+   "details": [],
+   "id": 377190,
+   "notes": "PR in progress (still in draft mode)",
+   "private_notes": false,
+   "updated_on": "2026-10-21T20:08:19Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-10-29T20:14:53Z",
+   "details": [],
+   "id": 381005,
+   "notes": "PR is still in draft mode",
+   "private_notes": false,
+   "updated_on": "2026-10-29T20:14:53Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 13,
+  "is_closed": false,
+  "name": "Fix Under Review"
+ },
+ "subject": "mon: use-after-free of MonSession in Monitor::handle_auth_request when a connection resets during authentication",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2026-10-29T20:14:53Z"
+}

@@ -1,0 +1,13 @@
+2018-05-29T20:46:41Z Josh Durgin: project: 1 -> 36
+2018-05-29T20:46:41Z Josh Durgin: category: (none) -> 113
+2018-05-29T20:46:41Z Josh Durgin: priority: Normal -> High
+2018-05-30T13:46:43Z Sage Weil: status: New -> 12
+2018-05-30T13:46:43Z Sage Weil: commented: This is somewhat by design (or lack thereof)... the fail-safe check is there to prevent us from writing when we are *really* close to full. We aren't supposed to get to this point. What is the scenari...
+2018-05-30T13:55:38Z Ilya Dryomov: commented: Josh and I noticed this by code inspection. I'm nailing down out of space handling nits in the kernel client and wanted to confirm that both FULL_TRY and FULL_FORCE are guaranteed to return an error -...
+2019-08-20T22:52:02Z Greg Farnum: commented: Eek what did you end up doing, Ilya? Anything happen here?
+2019-08-21T07:53:29Z Ilya Dryomov: commented: Not to my knowledge, but I haven't checked in a while.
+2019-12-05T21:36:20Z Patrick Donnelly: status: 12 -> New
+2020-07-01T22:00:28Z Neha Ojha: priority: High -> Normal
+2025-03-04T19:48:43Z Samuel Just: commented: What behavior would be preferable here for rbd? ENOSPC seems like the best answer?
+2025-03-04T20:05:16Z Ilya Dryomov: commented: The way I see it, it's not specific to RBD and anything would be better than an infinite hang. I'd vote for returning ENOSPC for consistency with FULL_TRY handling.
+2025-03-10T18:56:30Z Laura Flores: commented: Update: Discussion on Slack: https://ceph-storage.slack.com/archives/C1HFZTW81/p1741116120326189?thread_ts=1738618966.093909&cid=C1HFZTW81

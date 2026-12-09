@@ -1,0 +1,133 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 3858,
+  "name": "Xuehan Xu"
+ },
+ "category": {
+  "id": 113,
+  "name": "Correctness/Safety"
+ },
+ "closed_on": null,
+ "created_on": "2019-08-05T04:07:23Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Community (dev)"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": "29480"
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "Recently, some OSDs in one of our cluster failed to start after a power outage\r\n\r\nOne OSD's log is as follows:\r\n\r\n<pre>\r\n2019-08-02 13:33:53.740154 2b5541419700 10 merge_log divergent 155257'1755881 (143567'1708027) modify 3f1dfa35/rbd_data.dd1a7124d7da84.0000000000016a84/head//1 by client.101808178.0:72164 2019-08-01 17:02:31.918250\r\n2019-08-02 13:33:53.742187 2b5541419700 10 _merge_object_divergent_entries: merging hoid 3f1dfa35/rbd_data.dd1a7124d7da84.0000000000016a84/head//1 entries: 155257'1755881 (143567'1708027) modify   3f1dfa35/rbd_data.dd1a7124d7da84.0000000000016a84/head//1 by client.101808178.0:72164 2019-08-01 17:02:31.918250\r\n2019-08-02 13:33:53.748525 2b5541419700 10 _merge_object_divergent_entries: hoid 3f1dfa35/rbd_data.dd1a7124d7da84.0000000000016a84/head//1 prior_version: 143567'1708027 first_divergent_update: 155257'1755881 last_divergent_update: 155257'1755881\r\n2019-08-02 13:33:53.773975 2b5541419700 -1 error_msg osd/PGLog.cc: In function 'static void PGLog::_merge_object_divergent_entries(const PGLog::IndexedLog&, const hobject_t&, const std::list<pg_log_entry_t>&, const pg_info_t&, eversion_t, pg_missing_t&, boost::optional<std::pair<eversion_t, hobject_t> >*, PGLog::LogEntryHandler*)' thread 2b5541419700 time 2019-08-02 13:33:53.748535\r\nosd/PGLog.cc: 384: FAILED assert(objiter->second->version > last_divergent_update)\r\n</pre>\r\n\r\nthe pglog of that osd is as follows:\r\n\r\n<pre>\r\n{\r\n    \"head\": \"155257'1755880\",\r\n    \"tail\": \"154991'1752834\",\r\n    \"log\": [\r\n        {\r\n            \"op\": \"modify  \",\r\n            \"object\": \"9eb99a35\\/rbd_data.83ce955b22648.0000000000024fca\\/head\\/\\/1\",\r\n            \"version\": \"154991'1752835\",\r\n            \"prior_version\": \"154991'1752834\",\r\n            \"reqid\": \"client.72368396.0:31936439\",\r\n            \"extra_reqids\": [],\r\n            \"mtime\": \"2019-08-01 04:08:38.039238\",\r\n            \"mod_desc\": {\r\n                \"object_mod_desc\": {\r\n                    \"can_local_rollback\": false,\r\n                    \"rollback_info_completed\": false,\r\n                    \"ops\": []\r\n                }\r\n            }\r\n        },\r\n\r\n.......\r\n        {\r\n            \"op\": \"modify  \",\r\n            \"object\": \"3f1dfa35\\/rbd_data.dd1a7124d7da84.0000000000016a84\\/head\\/\\/1\",\r\n            \"version\": \"155257'1755881\",\r\n            \"prior_version\": \"143567'1708027\",\r\n            \"reqid\": \"client.101808178.0:72164\",\r\n            \"extra_reqids\": [],\r\n            \"mtime\": \"2019-08-01 17:02:31.918250\",\r\n            \"mod_desc\": {\r\n                \"object_mod_desc\": {\r\n                    \"can_local_rollback\": false,\r\n                    \"rollback_info_completed\": false,\r\n                    \"ops\": []\r\n                }\r\n            }\r\n        }\r\n    ]\r\n}\r\n</pre>\r\n\r\nWe believe that the failure is due to the assert \"assert(objiter->second->version > last_divergent_update)\" doesn't take into account the single-entry divergent entries case.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "fixed_version": {
+  "id": 569,
+  "name": "v15.0.0"
+ },
+ "id": 41064,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2019-08-05T05:36:30Z",
+   "details": [],
+   "id": 142342,
+   "notes": "https://github.com/ceph/ceph/pull/29480",
+   "private_notes": false,
+   "updated_on": "2019-08-05T05:36:30Z",
+   "user": {
+    "id": 3858,
+    "name": "Xuehan Xu"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": "2019-08-05",
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "OSD: assert(objiter->second->version > last_divergent_update) fails when there is only entry in \"divergent entries\"",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2019-08-05T05:36:30Z"
+}

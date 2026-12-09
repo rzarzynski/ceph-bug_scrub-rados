@@ -1,0 +1,189 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 1239,
+  "name": "huang jun"
+ },
+ "closed_on": null,
+ "created_on": "2017-09-26T09:01:35Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": [
+    "rados"
+   ]
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "OSD"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": null
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "pg 2.3s0 up/acting is [7,0,2]/[6,0,2]\r\n\r\nin backfill_toofull state, osd.6 got write op, bc object > last_backfill, and only send the pglog to osd.7,\r\nthen in backfilling state, osd.6 got delete op, bc object > last_backfill, and only send the pglog to osd.7,\r\nafter backfill finished, up/acting changed to [7,0,2], \r\nosd.7 receive delete (retry=2) op, bc osd.7 dont have the object in local storage, so the delete(retry=2) op\r\nfailed, it recorded in pglog as 'error    2:c4b0339b:::benchmark_data_mira035.xsky.com_17216_object7868:head by client.4215.0:17822 0.000000 -2'.\r\n\r\nafter reboot osd.7, with osd_debug_verify_missing_on_start=true, it checks the pglog,\r\nit will skip the 'error' type log entry, but when it checks the first modify log entry,\r\nthe getattr() of the object returns ENOENT, and the object not in missing set, \r\nso osd crashed in src/osd/PGLog.h: 1455: FAILED assert(miter != missing.get_items().end())",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 21555,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2017-09-26T10:37:07Z",
+   "details": [],
+   "id": 99870,
+   "notes": "osd7:\r\n91'473 (0'0) modify\r\n151'793 (0'0) error\r\n\r\nosd.6\r\n91'473 (0'0) modify\r\n149'793 (91'473) delete",
+   "private_notes": false,
+   "updated_on": "2017-09-26T10:37:07Z",
+   "user": {
+    "id": 1239,
+    "name": "huang jun"
+   }
+  },
+  {
+   "created_on": "2017-09-27T03:05:28Z",
+   "details": [],
+   "id": 99894,
+   "notes": "@Josh do you have time to look at it?",
+   "private_notes": false,
+   "updated_on": "2017-09-27T03:05:28Z",
+   "user": {
+    "id": 1239,
+    "name": "huang jun"
+   }
+  },
+  {
+   "created_on": "2017-09-29T00:01:21Z",
+   "details": [],
+   "id": 100001,
+   "notes": "Is this on master?\r\n\r\nShouldn't osd.7 have the 149'793 log entry for the delete, and thus detect the retry as a duplicate op, respond immediately, and not add an error entry? Can you attach the osd debug logs?",
+   "private_notes": false,
+   "updated_on": "2017-09-29T00:01:21Z",
+   "user": {
+    "id": 58,
+    "name": "Josh Durgin"
+   }
+  },
+  {
+   "created_on": "2017-09-29T01:48:48Z",
+   "details": [],
+   "id": 100006,
+   "notes": "<pre>\r\n2017-09-24 17:25:51.299203 7f62e7dc0700 10 osd.7 pg_epoch: 149 pg[2.3s0( v 149'793 (22'1,149'793] lb 2:c369923f:::benchmark_data_mira035.xsky.com_17216_object\r\n8996:head (bitwise) local-lis/les=86/87 n=19 ec=20/20 lis/c 86/79 les/c/f 87/80/0 85/86/86) [7,0,2]/[6,0,2] r=-1 lpr=86 pi=[79,86)/1 luod=0'0 lua=149'792 crt=\r\n149'793 lcod 149'792 active+remapped] add_log_entry 149'793 (91'473) delete   2:c4b0339b:::benchmark_data_mira035.xsky.com_17216_object7868:head by client.421\r\n5.0:17822 2017-09-24 17:25:51.166477 0\r\n\r\n2017-09-24 17:25:51.828386 7f62ec5c9700 10 merge_log log((149'792,149'792], crt=149'792) from osd.2(2) into log((22'1,149'794], crt=149'793)\r\n2017-09-24 17:25:51.828393 7f62ec5c9700 10 rewind_divergent_log truncate divergent future 149'792\r\n2017-09-24 17:25:51.829283 7f62ec5c9700 10 rewind_divergent_log future divergent 149'793 (91'473) delete   2:c4b0339b:::benchmark_data_mira035.xsky.com_17216_object7868:head by client.4215.0:17822 2017-09-24 17:25:51.166477 0\r\n2017-09-24 17:25:51.829309 7f62ec5c9700 10 rewind_divergent_log future divergent 149'794 (91'474) delete   2:c11080bd:::benchmark_data_mira035.xsky.com_17216_object7872:head by client.4215.0:17826 2017-09-24 17:25:51.184513 0\r\n2017-09-24 17:25:51.829321 7f62ec5c9700 20 _merge_object_divergent_entries: merging hoid 2:c11080bd:::benchmark_data_mira035.xsky.com_17216_object7872:head entries: 149'794 (91'474) delete   2:c11080bd:::benchmark_data_mira035.xsky.com_17216_object7872:head by client.4215.0:17826 2017-09-24 17:25:51.184513 0\r\n2017-09-24 17:25:51.829332 7f62ec5c9700 20 _merge_object_divergent_entries: keeping 149'794 (91'474) delete   2:c11080bd:::benchmark_data_mira035.xsky.com_17216_object7872:head by client.4215.0:17826 2017-09-24 17:25:51.184513 0\r\n2017-09-24 17:25:51.829342 7f62ec5c9700 10 _merge_object_divergent_entries: hoid 2:c11080bd:::benchmark_data_mira035.xsky.com_17216_object7872:head prior_version: 91'474 first_divergent_update: 149'794 last_divergent_update: 149'794\r\n2017-09-24 17:25:51.829349 7f62ec5c9700 10 _merge_object_divergent_entries: hoid 2:c11080bd:::benchmark_data_mira035.xsky.com_17216_object7872:head has no more recent entries in log\r\n2017-09-24 17:25:51.829359 7f62ec5c9700 10 _merge_object_divergent_entries: hoid 2:c11080bd:::benchmark_data_mira035.xsky.com_17216_object7872:head must be rolled back or recovered, attempting to rollback\r\n2017-09-24 17:25:51.829364 7f62ec5c9700 10 _merge_object_divergent_entries: hoid 2:c11080bd:::benchmark_data_mira035.xsky.com_17216_object7872:head rolling back 149'794 (91'474) delete   2:c11080bd:::benchmark_data_mira035.xsky.com_17216_object7872:head by client.4215.0:17826 2017-09-24 17:25:51.184513 0\r\n2017-09-24 17:25:51.829416 7f62ec5c9700 10 _merge_object_divergent_entries: hoid 2:c11080bd:::benchmark_data_mira035.xsky.com_17216_object7872:head rolled back\r\n2017-09-24 17:25:51.829422 7f62ec5c9700 20 _merge_object_divergent_entries: merging hoid 2:c4b0339b:::benchmark_data_mira035.xsky.com_17216_object7868:head entries: 149'793 (91'473) delete   2:c4b0339b:::benchmark_data_mira035.xsky.com_17216_object7868:head by client.4215.0:17822 2017-09-24 17:25:51.166477 0\r\n2017-09-24 17:25:51.829447 7f62ec5c9700 20 _merge_object_divergent_entries: keeping 149'793 (91'473) delete   2:c4b0339b:::benchmark_data_mira035.xsky.com_17216_object7868:head by client.4215.0:17822 2017-09-24 17:25:51.166477 0\r\n2017-09-24 17:25:51.829457 7f62ec5c9700 10 _merge_object_divergent_entries: hoid 2:c4b0339b:::benchmark_data_mira035.xsky.com_17216_object7868:head prior_version: 91'473 first_divergent_update: 149'793 last_divergent_update: 149'793\r\n2017-09-24 17:25:51.829463 7f62ec5c9700 10 _merge_object_divergent_entries: hoid 2:c4b0339b:::benchmark_data_mira035.xsky.com_17216_object7868:head has no more recent entries in log\r\n2017-09-24 17:25:51.829467 7f62ec5c9700 10 _merge_object_divergent_entries: hoid 2:c4b0339b:::benchmark_data_mira035.xsky.com_17216_object7868:head must be rolled back or recovered, attempting to rollback\r\n2017-09-24 17:25:51.829471 7f62ec5c9700 10 _merge_object_divergent_entries: hoid 2:c4b0339b:::benchmark_data_mira035.xsky.com_17216_object7868:head rolling back 149'793 (91'473) delete   2:c4b0339b:::benchmark_data_mira035.xsky.com_17216_object7868:head by client.4215.0:17822 2017-09-24 17:25:51.166477 0\r\n2017-09-24 17:25:51.829492 7f62ec5c9700 10 _merge_object_divergent_entries: hoid 2:c4b0339b:::benchmark_data_mira035.xsky.com_17216_object7868:head rolled back\r\n2017-09-24 17:25:51.829522 7f62ec5c9700 10 merge_log result log((22'1,149'792], crt=149'792) missing(0 may_include_deletes = 1) changed=1\r\n\r\n        {\r\n            \"op_num\": 2,\r\n            \"op_name\": \"remove\",\r\n            \"collection\": \"2.3s0_head\",\r\n            \"oid\": \"0#2:c4b0339b:::benchmark_data_mira035.xsky.com_17216_object7868:head#\"\r\n        },\r\n        {\r\n            \"op_num\": 3,\r\n            \"op_name\": \"op_coll_move_rename\",\r\n            \"old_collection\": \"2.3s0_head\",\r\n            \"old_oid\": \"0#2:c4b0339b:::benchmark_data_mira035.xsky.com_17216_object7868:head#319\",\r\n            \"new_collection\": \"2.3s0_head\",\r\n            \"new_oid\": \"0#2:c4b0339b:::benchmark_data_mira035.xsky.com_17216_object7868:head#\"\r\n        },\r\n</pre>",
+   "private_notes": false,
+   "updated_on": "2017-09-29T01:48:48Z",
+   "user": {
+    "id": 1239,
+    "name": "huang jun"
+   }
+  },
+  {
+   "created_on": "2017-09-29T03:53:41Z",
+   "details": [],
+   "id": 100007,
+   "notes": "<pre>\r\nosd2 receive delete op delayed, so osd2's pglog don't have \"149'793 (91'473) delete\"\r\n2017-09-24 17:25:51.798267 7f9951a8e700 10 osd.2 150 dequeue_op 0x7f99dd82bc20 prio 127 cost 0 latency 0.001306 MOSDECSubOpWrite(2.3s2 149/86 ECSubWrite(tid=2937, reqid=client.4215.0:17822, at_version=149'793, trim_to=22'1, roll_forward_to=149'792)) v2 pg pg[2.3s2( v 149'792 (22'1,149'792] local-lis/les=86/87 n=32 ec=20/20 lis/c 86/79 les/c/f 87/80/0 85/150/150) [7,0,2] r=2 lpr=150 pi=[79,150)/1 crt=149'792 unknown NOTIFY]\r\n2017-09-24 17:25:51.798354 7f9951a8e700 10 osd.2 pg_epoch: 150 pg[2.3s2( v 149'792 (22'1,149'792] local-lis/les=86/87 n=32 ec=20/20 lis/c 86/79 les/c/f 87/80/0 85/150/150) [7,0,2] r=2 lpr=150 pi=[79,150)/1 crt=149'792 unknown NOTIFY] old_peering_msg reply_epoch 149 query_epoch 149 last_peering_reset 150\r\n2017-09-24 17:25:51.798385 7f9951a8e700 10 osd.2 pg_epoch: 150 pg[2.3s2( v 149'792 (22'1,149'792] local-lis/les=86/87 n=32 ec=20/20 lis/c 86/79 les/c/f 87/80/0 85/150/150) [7,0,2] r=2 lpr=150 pi=[79,150)/1 crt=149'792 unknown NOTIFY] can_discard_replica_op pg changed ec=20/20 lis/c 86/79 les/c/f 87/80/0 85/150/150 after 149, dropping\r\n</pre>",
+   "private_notes": false,
+   "updated_on": "2017-09-29T03:53:41Z",
+   "user": {
+    "id": 1239,
+    "name": "huang jun"
+   }
+  },
+  {
+   "created_on": "2017-09-29T10:43:19Z",
+   "details": [],
+   "id": 100016,
+   "notes": "osd.6 remove object \"0#2:c4b0339b:::benchmark_data_mira035.xsky.com_17216_object7868:head#\" from backfillinfo.objects in update_range(). It is ok if all the shards complete delete op, but in this case, osd2\r\ndoesn't complete delete op.\r\ncan we don't remove the object if it's have un-committed repop replys? so the backfill will not finish until\r\ndelete op committed on all shards.\r\n",
+   "private_notes": false,
+   "updated_on": "2017-09-29T10:43:19Z",
+   "user": {
+    "id": 1239,
+    "name": "huang jun"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": "2017-09-26",
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "src/osd/PGLog.h: 1455: FAILED assert(miter != missing.get_items().end())",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2017-09-29T10:43:19Z"
+}

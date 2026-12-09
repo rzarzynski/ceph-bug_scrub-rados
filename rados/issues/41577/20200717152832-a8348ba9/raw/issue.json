@@ -1,0 +1,202 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 10222,
+  "name": "Yan Zhao"
+ },
+ "closed_on": null,
+ "created_on": "2019-08-29T18:53:21Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Community (user)"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "2 - major"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "573"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": [
+    "rbd"
+   ]
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "The test is done in ceph 14.2.1\r\n\r\nWe've tested Erasure Coded storage with the same amount of data, which is 800 GiB. \r\n\r\nBut the actual used storage space reported by \"ceph df\" is much more than expected and varied a lot based on the different block size.\r\n\r\nSmall block sized objects yields more waste on the space. But is the \"ceph df\" shows the actual data? EC 16+4 is supposed to use less space than EC 2+1? \r\n\r\n\r\nTotal data written to EC pool: 800 GiB \r\n\r\n\t\t\t128K block size\t\t1M block size\texpected\r\nEC 2+1:\t\t1.2 TiB\t\t\t\t1.2 TiB\t\t\t1.2 TiB\t\t\t \r\n\r\nEC 4+2:\t\t1.2 TiB\t\t\t\t1.2 TiB\t\t\t1.2 TiB\t\t\t\r\n\r\nEC 6+2:\t\t3.2 TiB\t\t\t\t1.3 TiB\t\t\t1.1 TiB\t\t\t \r\n\r\nEC 16+4:\t4.1 TiB\t\t\t\t1.5 TiB\t\t\t1.0 TiB\t\t\t\r\n\r\n\r\nNote: With \"4K block size\", EC 6+2 shows \"15 TiB\" used space. \r\n\r\nHere's some details on 128KB block size on EC 6+2. \r\n\r\n# ceph df\r\nRAW STORAGE:\r\n    CLASS     SIZE       AVAIL      USED        RAW USED     %RAW USED\r\n    hdd       17 TiB     14 TiB     3.2 TiB      3.2 TiB         18.41\r\n    TOTAL     17 TiB     14 TiB     3.2 TiB      3.2 TiB         18.41\r\n\r\nPOOLS:\r\n    POOL                            ID     STORED      OBJECTS     USED        %USED     MAX AVAIL\r\n    replicapool                      1         0 B           0         0 B         0       4.3 TiB\r\n    replicated-metadata-pool-62      2     1.7 KiB         202      19 MiB         0       4.3 TiB\r\nec-data-pool-62                  3     803 GiB     205.40k     3.2 TiB     19.69       9.7 TiB\r\n\r\n# rados df\r\nPOOL_NAME                      USED OBJECTS CLONES  COPIES MISSING_ON_PRIMARY UNFOUND DEGRADED RD_OPS      RD  WR_OPS      WR USED COMPR UNDER COMPR\r\nec-data-pool-62             3.2 TiB  205401      0 1643208                  0       0        0  22858  97 MiB 6830188 810 GiB        0 B         0 B\r\nreplicapool                     0 B       0      0       0                  0       0        0      0     0 B       0     0 B        0 B         0 B\r\nreplicated-metadata-pool-62  19 MiB     202      0     606                  0       0        0   1795 1.3 MiB     311 306 KiB        0 B         0 B\r\n\r\ntotal_objects    205603\r\ntotal_used       3.2 TiB\r\ntotal_avail      14 TiB\r\ntotal_space      17 TiB\r\n\r\n\r\n# ceph osd df tree\r\nID  CLASS WEIGHT   REWEIGHT SIZE    RAW USE DATA    OMAP    META    AVAIL   %USE  VAR  PGS STATUS TYPE NAME\r\n-1       17.43652        -  17 TiB 3.2 TiB 3.2 TiB 2.4 MiB  45 GiB  14 TiB 18.41 1.00   -        root default\r\n-5        2.17957        - 2.2 TiB 410 GiB 405 GiB 448 KiB 5.3 GiB 1.8 TiB 18.39 1.00   -            host clcmapp-e-host01\r\n  1   hdd  0.54489  1.00000 558 GiB  94 GiB  93 GiB  96 KiB 1.2 GiB 464 GiB 16.90 0.92 137     up         osd.1\r\n  9   hdd  0.54489  1.00000 558 GiB 102 GiB 101 GiB 100 KiB 1.3 GiB 456 GiB 18.29 0.99 149     up         osd.9\r\n17   hdd  0.54489  1.00000 558 GiB 103 GiB 101 GiB 120 KiB 1.3 GiB 455 GiB 18.38 1.00 144     up         osd.17\r\n25   hdd  0.54489  1.00000 558 GiB 112 GiB 110 GiB 132 KiB 1.4 GiB 446 GiB 19.99 1.09 156     up         osd.25\r\n-7        2.17957        - 2.2 TiB 411 GiB 405 GiB 324 KiB 5.7 GiB 1.8 TiB 18.41 1.00   -            host clcmapp-e-host02\r\n  0   hdd  0.54489  1.00000 558 GiB 102 GiB 100 GiB  24 KiB 1.8 GiB 456 GiB 18.23 0.99 147     up         osd.0\r\n  8   hdd  0.54489  1.00000 558 GiB 103 GiB 101 GiB 120 KiB 1.3 GiB 455 GiB 18.43 1.00 159     up         osd.8\r\n16   hdd  0.54489  1.00000 558 GiB  92 GiB  91 GiB  76 KiB 1.2 GiB 466 GiB 16.49 0.90 143     up         osd.16\r\n24   hdd  0.54489  1.00000 558 GiB 114 GiB 113 GiB 104 KiB 1.4 GiB 444 GiB 20.49 1.11 161     up         osd.24\r\n-9        2.17957        - 2.2 TiB 411 GiB 405 GiB 228 KiB 5.5 GiB 1.8 TiB 18.40 1.00   -            host clcmapp-e-host03\r\n  2   hdd  0.54489  1.00000 558 GiB 114 GiB 113 GiB  84 KiB 1.3 GiB 444 GiB 20.45 1.11 162     up         osd.2\r\n10   hdd  0.54489  1.00000 558 GiB 107 GiB 106 GiB  48 KiB 1.5 GiB 451 GiB 19.19 1.04 153     up         osd.10\r\n18   hdd  0.54489  1.00000 558 GiB  98 GiB  97 GiB  48 KiB 1.3 GiB 460 GiB 17.54 0.95 135     up         osd.18\r\n26   hdd  0.54489  1.00000 558 GiB  92 GiB  90 GiB  48 KiB 1.4 GiB 466 GiB 16.42 0.89 128     up         osd.26\r\n-13        2.17957        - 2.2 TiB 411 GiB 405 GiB 328 KiB 5.4 GiB 1.8 TiB 18.39 1.00   -            host clcmapp-w-host01\r\n  3   hdd  0.54489  1.00000 558 GiB  97 GiB  96 GiB 120 KiB 1.3 GiB 461 GiB 17.38 0.94 144     up         osd.3\r\n11   hdd  0.54489  1.00000 558 GiB 105 GiB 104 GiB  48 KiB 1.5 GiB 453 GiB 18.90 1.03 149     up         osd.11\r\n19   hdd  0.54489  1.00000 558 GiB 117 GiB 116 GiB  40 KiB 1.4 GiB 441 GiB 21.04 1.14 156     up         osd.19\r\n27   hdd  0.54489  1.00000 558 GiB  91 GiB  90 GiB 120 KiB 1.2 GiB 467 GiB 16.26 0.88 123     up         osd.27\r\n-17        2.17957        - 2.2 TiB 411 GiB 405 GiB 240 KiB 5.9 GiB 1.8 TiB 18.42 1.00   -            host clcmapp-w-host02\r\n  7   hdd  0.54489  1.00000 558 GiB 103 GiB 102 GiB  48 KiB 1.5 GiB 455 GiB 18.51 1.01 152     up         osd.7\r\n15   hdd  0.54489  1.00000 558 GiB 105 GiB 104 GiB  48 KiB 1.3 GiB 453 GiB 18.91 1.03 152     up         osd.15\r\n23   hdd  0.54489  1.00000 558 GiB  97 GiB  96 GiB 120 KiB 1.2 GiB 461 GiB 17.34 0.94 133     up         osd.23\r\n31   hdd  0.54489  1.00000 558 GiB 106 GiB 104 GiB  24 KiB 1.9 GiB 452 GiB 18.92 1.03 154     up         osd.31\r\n-15        2.17957        - 2.2 TiB 410 GiB 405 GiB 352 KiB 5.3 GiB 1.8 TiB 18.39 1.00   -            host clcmapp-w-host03\r\n  4   hdd  0.54489  1.00000 558 GiB 102 GiB 101 GiB  96 KiB 1.4 GiB 456 GiB 18.35 1.00 152     up         osd.4\r\n12   hdd  0.54489  1.00000 558 GiB  95 GiB  93 GiB  88 KiB 1.2 GiB 463 GiB 16.94 0.92 145     up         osd.12\r\n20   hdd  0.54489  1.00000 558 GiB 100 GiB  99 GiB  72 KiB 1.3 GiB 458 GiB 17.96 0.98 136     up         osd.20\r\n28   hdd  0.54489  1.00000 558 GiB 113 GiB 112 GiB  96 KiB 1.4 GiB 445 GiB 20.31 1.10 155     up         osd.28\r\n-3        2.17957        - 2.2 TiB 411 GiB 405 GiB 264 KiB 5.9 GiB 1.8 TiB 18.42 1.00   -            host clcmapp-w-host04\r\n  5   hdd  0.54489  1.00000 558 GiB  99 GiB  98 GiB  48 KiB 1.5 GiB 459 GiB 17.82 0.97 141     up         osd.5\r\n13   hdd  0.54489  1.00000 558 GiB  92 GiB  91 GiB  96 KiB 1.2 GiB 466 GiB 16.56 0.90 137     up         osd.13\r\n21   hdd  0.54489  1.00000 558 GiB 116 GiB 114 GiB  96 KiB 1.3 GiB 442 GiB 20.73 1.13 163     up         osd.21\r\n29   hdd  0.54489  1.00000 558 GiB 104 GiB 102 GiB  24 KiB 1.9 GiB 454 GiB 18.57 1.01 144     up         osd.29\r\n-11        2.17957        - 2.2 TiB 411 GiB 405 GiB 232 KiB 6.2 GiB 1.8 TiB 18.43 1.00   -            host clcmapp-w-host05\r\n  6   hdd  0.54489  1.00000 558 GiB 107 GiB 105 GiB  24 KiB 2.0 GiB 451 GiB 19.17 1.04 149     up         osd.6\r\n14   hdd  0.54489  1.00000 558 GiB 104 GiB 103 GiB  60 KiB 1.5 GiB 454 GiB 18.71 1.02 148     up         osd.14\r\n22   hdd  0.54489  1.00000 558 GiB 109 GiB 108 GiB  52 KiB 1.4 GiB 449 GiB 19.56 1.06 162     up         osd.22\r\n30   hdd  0.54489  1.00000 558 GiB  91 GiB  90 GiB  96 KiB 1.2 GiB 467 GiB 16.27 0.88 127     up         osd.30\r\n                      TOTAL  17 TiB 3.2 TiB 3.2 TiB 2.4 MiB  45 GiB  14 TiB 18.41\r\nMIN/MAX VAR: 0.88/1.14  STDDEV: 1.35\r\n\r\nLogin one of the osds(osd 6), check its space used\r\n\r\n# mkdir /mnt/foo\r\n# ceph-objectstore-tool --op fuse --data-path /var/lib/rook/ceph-6 --mountpoint /mnt/foo --no-mon-config\r\n\r\n# ls\r\n1.45_head  2.40_head     3.118s2_head  3.14ds4_head  3.16ds4_head  3.1abs3_head  3.1e2s0_head  3.26s0_head  3.50s7_head  3.71s1_head  3.a0s1_head  3.c3s1_head  3.f2s0_head\r\n1.47_head  2.44_head     3.121s3_head  3.151s2_head  3.176s0_head  3.1acs6_head  3.1e6s1_head  3.28s0_head  3.54s3_head  3.73s7_head  3.a7s4_head  3.ccs4_head  3.f3s6_head\r\n1.4b_head  2.4b_head     3.122s7_head  3.153s5_head  3.177s3_head  3.1as2_head   3.1e7s3_head  3.2cs1_head  3.55s0_head  3.74s3_head  3.acs7_head  3.cfs6_head  3.f4s7_head\r\n1.4e_head  2.56_head     3.124s2_head  3.156s6_head  3.17fs6_head  3.1b1s5_head  3.1e8s7_head  3.2fs3_head  3.58s5_head  3.82s6_head  3.as7_head   3.cs2_head   3.fas3_head\r\n1.54_head  2.7_head      3.128s4_head  3.15ds1_head  3.182s5_head  3.1c0s7_head  3.1ebs2_head  3.35s4_head  3.5bs7_head  3.86s2_head  3.b0s1_head  3.d8s1_head  3.fcs2_head\r\n1.60_head  3.0s2_head    3.129s2_head  3.15fs0_head  3.184s2_head  3.1c3s2_head  3.1eds1_head  3.36s0_head  3.5ds3_head  3.88s4_head  3.b2s2_head  3.d9s6_head  meta\r\n1.63_head  3.103s4_head  3.12bs7_head  3.160s4_head  3.185s6_head  3.1cds6_head  3.1f5s0_head  3.3bs6_head  3.5es2_head  3.89s5_head  3.b3s1_head  3.dbs1_head  type\r\n1.6_head   3.106s4_head  3.134s0_head  3.161s2_head  3.186s1_head  3.1d2s0_head  3.1f6s5_head  3.40s7_head  3.5fs4_head  3.8ds2_head  3.b8s3_head  3.des6_head\r\n2.1b_head  3.10bs7_head  3.13es4_head  3.165s1_head  3.18ds4_head  3.1d6s3_head  3.1fbs5_head  3.43s4_head  3.60s4_head  3.8es1_head  3.b9s4_head  3.e1s5_head\r\n2.29_head  3.10s1_head   3.13fs0_head  3.166s6_head  3.193s7_head  3.1d7s2_head  3.1s3_head    3.44s4_head  3.63s2_head  3.90s2_head  3.bbs4_head  3.e2s7_head\r\n2.36_head  3.114s6_head  3.143s0_head  3.169s4_head  3.19ds5_head  3.1d9s5_head  3.20s1_head   3.46s4_head  3.64s0_head  3.92s3_head  3.bcs1_head  3.e5s4_head\r\n2.3b_head  3.117s4_head  3.148s0_head  3.16as3_head  3.1a3s6_head  3.1e0s1_head  3.21s1_head   3.4bs7_head  3.70s7_head  3.9cs2_head  3.c2s2_head  3.f0s4_head\r\n\r\n// The osd storage:  37.8GB\r\n# du -sb /mnt/foo\r\n37764300481     /mnt/foo\r\n\r\n// One strip of data is 4M/6 ~= 0.7M\r\n[root@rook-ceph-osd-6-6c5b5fbc8f-s7p9q all]# ls -l 2#3:3f3aa47b:::rbd_data.2.91f2b13076d6d.000000000000076e:head#\r\ntotal 86\r\ndrwx------. 0 root root      0 Jan  1  1970 attr\r\n-rwx------. 0 root root      9 Jan  1  1970 bitwise_hash\r\n-rwx------. 1 root root 700416 Jan  1  1970 data\r\ndrwx------. 0 root root      0 Jan  1  1970 omap\r\n-rwx------. 0 root root      0 Jan  1  1970 omap_header",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 41577,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2019-08-29T18:54:57Z",
+   "details": [],
+   "id": 144884,
+   "notes": "The issue of small object size uses more space seems related to https://tracker.ceph.com/issues/41417\r\n ",
+   "private_notes": false,
+   "updated_on": "2019-08-29T18:54:57Z",
+   "user": {
+    "id": 10222,
+    "name": "Yan Zhao"
+   }
+  },
+  {
+   "created_on": "2020-07-17T15:28:32Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "9",
+     "property": "attr"
+    }
+   ],
+   "id": 170942,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2020-07-17T15:28:32Z",
+   "user": {
+    "id": 2027,
+    "name": "Jason Dillaman"
+   }
+  },
+  {
+   "created_on": "2020-07-20T12:08:06Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "44213",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 171147,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2020-07-20T12:08:06Z",
+   "user": {
+    "id": 2881,
+    "name": "Igor Fedotov"
+   }
+  },
+  {
+   "created_on": "2020-07-20T12:08:54Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "41417",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 171149,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2020-07-20T12:08:54Z",
+   "user": {
+    "id": 2881,
+    "name": "Igor Fedotov"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "relations": [
+  {
+   "delay": null,
+   "id": 10469,
+   "issue_id": 41577,
+   "issue_to_id": 44213,
+   "relation_type": "relates"
+  },
+  {
+   "delay": null,
+   "id": 10470,
+   "issue_id": 41577,
+   "issue_to_id": 41417,
+   "relation_type": "relates"
+  }
+ ],
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "Erasure-Coded storage in bluestore has larger disk usage than expected",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2020-07-17T15:28:32Z"
+}

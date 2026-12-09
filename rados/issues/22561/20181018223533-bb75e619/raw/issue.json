@@ -1,0 +1,191 @@
+{
+ "attachments": [
+  {
+   "author": {
+    "id": 2199,
+    "name": "Paul Emmerich"
+   },
+   "content_type": "application/json",
+   "content_url": "https://tracker.ceph.com/attachments/download/3156/ceph%20pg%20query.json",
+   "created_on": "2018-01-04T01:06:43Z",
+   "description": "",
+   "filename": "ceph pg query.json",
+   "filesize": 64317,
+   "id": 3156
+  }
+ ],
+ "author": {
+  "id": 2199,
+  "name": "Paul Emmerich"
+ },
+ "closed_on": null,
+ "created_on": "2018-01-04T01:07:03Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "544",
+    "546"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": null
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "We are sometimes encountering issues with PGs getting stuck in recovery.\r\n\r\nFor example, we ran some stress tests with bluestore and EC on our test cluster and we've randomly swapped disks between servers and turned off servers during heavy load. This resulted in a quite bad state and a few PGs got stuck in the recovery_wait state:\r\n\r\nThe affected PGs reported unfound objects and the recovery state looked like this:\r\n\r\n<pre>\r\n    \"recovery_state\": [\r\n        {\r\n            \"name\": \"Started/Primary/Active\",\r\n            \"enter_time\": \"2018-01-04 00:31:01.884650\",\r\n            \"might_have_unfound\": [\r\n                {\r\n                    \"osd\": \"5(2)\",\r\n                    \"status\": \"already probed\"\r\n                },\r\n                {\r\n                    \"osd\": \"5(5)\",\r\n                    \"status\": \"already probed\"\r\n                },\r\n                {\r\n                    \"osd\": \"9(3)\",\r\n                    \"status\": \"already probed\"\r\n                },\r\n                {\r\n                    \"osd\": \"23(2)\",\r\n                    \"status\": \"already probed\"\r\n                },\r\n                {\r\n                    \"osd\": \"26(5)\",\r\n                    \"status\": \"already probed\"\r\n                },\r\n                {\r\n                    \"osd\": \"28(5)\",\r\n                    \"status\": \"already probed\"\r\n                },\r\n                {\r\n                    \"osd\": \"31(1)\",\r\n                    \"status\": \"already probed\"\r\n                },\r\n                {\r\n                    \"osd\": \"32(2)\",\r\n                    \"status\": \"querying\"\r\n                },\r\n                {\r\n                    \"osd\": \"41(4)\",\r\n                    \"status\": \"already probed\"\r\n                },\r\n                {\r\n                    \"osd\": \"51(1)\",\r\n                    \"status\": \"already probed\"\r\n                },\r\n                {\r\n                    \"osd\": \"59(2)\",\r\n                    \"status\": \"already probed\"\r\n                },\r\n                {\r\n                    \"osd\": \"71(5)\",\r\n                    \"status\": \"already probed\"\r\n                }\r\n            ],\r\n            \"recovery_progress\": {\r\n                \"backfill_targets\": [],\r\n                \"waiting_on_backfill\": [],\r\n                \"last_backfill_started\": \"MIN\",\r\n                \"backfill_info\": {\r\n                    \"begin\": \"MIN\",\r\n                    \"end\": \"MIN\",\r\n                    \"objects\": []\r\n                },\r\n                \"peer_backfill_info\": [],\r\n                \"backfills_in_flight\": [],\r\n                \"recovering\": [],\r\n                \"pg_backend\": {\r\n                    \"recovery_ops\": [],\r\n                    \"read_ops\": []\r\n                }\r\n            },\r\n            \"scrub\": {\r\n                \"scrubber.epoch_start\": \"0\",\r\n                \"scrubber.active\": false,\r\n                \"scrubber.state\": \"INACTIVE\",\r\n                \"scrubber.start\": \"MIN\",\r\n                \"scrubber.end\": \"MIN\",\r\n                \"scrubber.subset_last_update\": \"0'0\",\r\n                \"scrubber.deep\": false,\r\n                \"scrubber.seed\": 0,\r\n                \"scrubber.waiting_on\": 0,\r\n                \"scrubber.waiting_on_whom\": []\r\n            }\r\n        },\r\n        {\r\n            \"name\": \"Started\",\r\n            \"enter_time\": \"2018-01-04 00:30:16.663165\"\r\n        }\r\n</pre>\r\n\r\n\r\nIt never started recovery and it apparently never tried to contact OSD 32 (which had the missing objects). Couldn't find anything useful in the logs, but unfortunately didn't save them :/\r\n\r\nThe only way to get recovery started was to restart OSD 32 which had the unfound objects. It recovered fine after that.\r\nThis affected ~20 PGs out of ~5000.\r\nWe tried to wait for > 30 minutes on one of the PGs and the state didn't change with the cluster completely idle.\r\n\r\nWe had to restart the OSDs it was trying to *contact*, not the primary of the PG.\r\n\r\n\r\nWe have also seen this happen in a production cluster, but during backfill and with no unfound objects. This happened after a bigger network outage.\r\n\r\n\r\nceph 12.2.2\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 22561,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2018-01-09T01:04:22Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "category_id",
+     "new_value": null,
+     "old_value": "2",
+     "property": "attr"
+    }
+   ],
+   "id": 104548,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2018-01-09T01:04:22Z",
+   "user": {
+    "id": 3452,
+    "name": "Patrick Donnelly"
+   }
+  },
+  {
+   "created_on": "2018-01-10T21:48:17Z",
+   "details": [],
+   "id": 104685,
+   "notes": "Was OSD 32 running at the time? It sounds like correct behavior if OSD 32 was not reachable. It might have been marked down for some reason automatically, and stopped itself.\r\n\r\nIf you want to reproduce, logs with debug ms = 1 and debug osd = 20 would let us figure out what happened.",
+   "private_notes": false,
+   "updated_on": "2018-01-10T21:48:17Z",
+   "user": {
+    "id": 58,
+    "name": "Josh Durgin"
+   }
+  },
+  {
+   "created_on": "2018-01-11T16:05:59Z",
+   "details": [],
+   "id": 104717,
+   "notes": "OSD 32 was running and actively serving client IO.",
+   "private_notes": false,
+   "updated_on": "2018-01-11T16:05:59Z",
+   "user": {
+    "id": 2199,
+    "name": "Paul Emmerich"
+   }
+  },
+  {
+   "created_on": "2018-10-18T22:35:33Z",
+   "details": [],
+   "id": 123124,
+   "notes": "I've just encountered this again with about 20 OSDs being non-responsive like this. Restarting the OSDs in that state helped. Again, the other OSD was up and running, nothing odd going on.\r\n\r\nThe 20 OSDs were spread across 3 different servers in the cluster which is a mix of 12.2.1 and 12.2.0. All affected OSDs were 12.2.1 and had an uptime of almost exactly 1 year (364 days).\r\nNo 12.2.0 OSDs with the same uptime were affected. No 12.2.1 OSDs with a shorter uptime were affected.",
+   "private_notes": false,
+   "updated_on": "2018-10-18T22:35:33Z",
+   "user": {
+    "id": 2199,
+    "name": "Paul Emmerich"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": "2018-01-04",
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "PG stuck during recovery, requires OSD restart",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2018-10-18T22:35:33Z"
+}

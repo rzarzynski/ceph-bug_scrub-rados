@@ -1,0 +1,163 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 6985,
+  "name": "frank lin"
+ },
+ "closed_on": null,
+ "created_on": "2019-01-23T09:18:19Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Community (user)"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "2 - major"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "OSD"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "I have encounter this problem both on jewel cluster and luminous cluster.\r\nThe symptom is some request will be blocked forever and the whole\r\ncluster won't able to receive any data anymore. Further investigating\r\nshows the blocked request happened on 2 osds(the pool size is 2 so I\r\nguess it will effect all osds in the same acting set).The osd log have\r\nmany repeated error message like below\r\n\r\nerror message in jewel cluster\r\nfirst effected osd\r\n<pre>\r\n2019-01-21 10:08:18.836864 941f9b10  0 bad crc in data 1155321283 !=\r\nexp 1909584237\r\n2019-01-21 10:08:18.837013 941f9b10  0 -- 10.0.2.39:6800/23795 >>\r\n10.0.2.40:6804/28471 pipe(0x7c15c000 sd=149 :53242 s=2 pgs=5 cs=1 l=0\r\nc=0x7a697e60).fault, initiating reconnect\r\n2019-01-21 10:08:18.839328 7cbb4b10  0 -- 10.0.2.39:6800/23795 >>\r\n10.0.2.40:6804/28471 pipe(0x6b782b00 sd=235 :6800 s=0 pgs=0 cs=0 l=0\r\nc=0x8b2f5440).accept connect_seq 2 vs existing 2 state\r\n connecting\r\n2019-01-21 10:08:18.850772 7cbb4b10  0 bad crc in data 1155321283 !=\r\nexp 1909584237\r\n2019-01-21 10:08:18.850910 7cbb4b10  0 -- 10.0.2.39:6800/23795 >>\r\n10.0.2.40:6804/28471 pipe(0x6b782b00 sd=235 :6800 s=2 pgs=58 cs=3 l=0\r\nc=0x7a697e60).fault with nothing to send, going to st\r\nandby\r\n</pre>\r\n\r\n\r\nsecond effected osd\r\n<pre>\r\n2019-01-21 10:06:12.282115 9513cb10  0 bad crc in data 1035875608 !=\r\nexp 3787091679\r\n2019-01-21 10:06:12.290395 abdcdb10  0 -- 10.0.1.40:6804/28471\r\nsubmit_message osd_op_reply(1031289084\r\nrbd_data.28ae2238e1f29.0000000000a7df16 [set-alloc-hint object_size\r\n4194304 write_size\r\n4194304,write 65536~524288] v5503'1224666 uv1224666 ondisk = 0) v7\r\nremote, 10.0.1.121:0/3226500701, failed lossy con, dropping message\r\n0x70df6800\r\n2019-01-21 10:06:12.297356 9eb3cb10  0 -- 10.0.1.40:6804/28471\r\nsubmit_message osd_op_reply(1031289067\r\nrbd_data.28ae2238e1f29.0000000000a7defd [set-alloc-hint object_size\r\n4194304 write_size\r\n4194304,write 3211264~524288] v5503'1236405 uv1236405 ondisk = 0) v7\r\nremote, 10.0.1.121:0/3226500701, failed lossy con, dropping message\r\n0x716a0e00\r\n2019-01-21 10:06:12.303597 abdcdb10  0 -- 10.0.1.40:6804/28471\r\nsubmit_message osd_op_reply(1031289085\r\nrbd_data.28ae2238e1f29.0000000000a7df16 [set-alloc-hint object_size\r\n4194304 write_size\r\n4194304,write 589824~524288] v5503'1224667 uv1224667 ondisk = 0) v7\r\nremote, 10.0.1.121:0/3226500701, failed lossy con, dropping message\r\n0x6e537000\r\n2019-01-21 10:06:12.310642 9c33cb10  0 -- 10.0.1.40:6804/28471\r\nsubmit_message osd_op_reply(1031289069\r\nrbd_data.28ae2238e1f29.0000000000a7defd [set-alloc-hint object_size\r\n4194304 write_size\r\n4194304,write 3735552~458752] v5503'1236406 uv1236406 ondisk = 0) v7\r\nremote, 10.0.1.121:0/3226500701, failed lossy con, dropping message\r\n0x71655000\r\n2019-01-21 10:08:18.837438 94b3cb10  0 -- 10.0.2.40:6804/28471 >>\r\n10.0.2.39:6800/23795 pipe(0x888acd00 sd=129 :6804 s=2 pgs=3916 cs=1\r\nl=0 c=0x9202a7e0).fault, initiating reconnect\r\n2019-01-21 10:08:18.839301 9323cb10  0 -- 10.0.2.40:6804/28471 >>\r\n10.0.2.39:6800/23795 pipe(0x702a6000 sd=80 :6804 s=0 pgs=0 cs=0 l=0\r\nc=0x8d086480).accept connect_seq 2 vs existing 2 state\r\nconnecting\r\n2019-01-21 10:08:18.851839 94b3cb10  0 -- 10.0.2.40:6804/28471 >>\r\n10.0.2.39:6800/23795 pipe(0x888acd00 sd=129 :42636 s=2 pgs=3930 cs=3\r\nl=0 c=0x9202a7e0).fault, initiating reconnect\r\n2019-01-21 10:08:18.860245 7eaf5b10  0 -- 10.0.2.40:6804/28471 >>\r\n10.0.2.39:6800/23795 pipe(0x888acd00 sd=129 :42636 s=1 pgs=3930 cs=4\r\nl=0 c=0x9202a7e0).fault\r\n2019-01-21 10:08:18.877537 94b3cb10  0 -- 10.0.2.40:6804/28471 >>\r\n10.0.2.39:6800/23795 pipe(0x888acd00 sd=80 :42638 s=2 pgs=3931 cs=5\r\nl=0 c=0x9202a7e0).fault, initiating reconnect\r\n</pre>\r\n\r\nerror message in luminous cluster\r\nfirst effected osd\r\n<pre>\r\n2018-12-11 23:14:43.034926 b560c8e0 0 -- 10.0.2.2:6802/15865 >>\r\n10.0.2.37:6800/13016 conn(0x7648e00 :-1\r\ns=STATE_ACCEPTING_WAIT_CONNECT_MSG_AUTH pgs=8870304 cs=8856031\r\nl=0).handle_connect_msg: challenging authorizer\r\n2018-12-11 23:14:43.042915 b560c8e0 0 bad crc in front 1566330326 !=\r\nexp 3283985696\r\n2018-12-11 23:14:43.044587 b4e0c8e0 0 -- 10.0.2.2:6802/15865 >>\r\n10.0.2.37:6800/13016 conn(0x919e700 :6802\r\ns=STATE_ACCEPTING_WAIT_CONNECT_MSG_AUTH pgs=0 cs=0\r\nl=0).handle_connect_msg: challenging authorizer\r\n2018-12-11 23:14:43.045153 b4e0c8e0 0 -- 10.0.2.2:6802/15865 >>\r\n10.0.2.37:6800/13016 conn(0x919e700 :6802\r\ns=STATE_ACCEPTING_WAIT_CONNECT_MSG_AUTH pgs=0 cs=0\r\nl=0).handle_connect_msg accept connect_seq 8856034 vs existing\r\ncsq=8856033 existing_state=STATE_STANDBY\r\n</pre>\r\n\r\nsecond effected osd\r\n<pre>\r\n2018-12-11 23:15:23.693508 b56158e0 0 -- 10.0.2.37:6800/13016 >>\r\n10.0.2.2:6802/15865 conn(0x2f984e00 :6800 s=STATE_OPEN pgs=4450977\r\ncs=8863341 l=0).fault initiating reconnect\r\n2018-12-11 23:15:23.704284 b56158e0 0 -- 10.0.2.37:6800/13016 >>\r\n10.0.2.2:6802/15865 conn(0x2f984e00 :6800 s=STATE_OPEN pgs=4450978\r\ncs=8863343 l=0).fault initiating reconnect\r\n2018-12-11 23:15:23.714925 b56158e0 0 -- 10.0.2.37:6800/13016 >>\r\n10.0.2.2:6802/15865 conn(0x2f984e00 :6800 s=STATE_OPEN pgs=4450979\r\ncs=8863345 l=0).fault initiating reconnect\r\n2018-12-11 23:15:23.725507 b56158e0 0 -- 10.0.2.37:6800/13016 >>\r\n10.0.2.2:6802/15865 conn(0x2f984e00 :6800 s=STATE_OPEN pgs=4450980\r\ncs=8863347 l=0).fault initiating reconnect\r\n</pre>\r\n\r\nWhat could cause the bad crc error? Faulty memory or other hardware?\r\n\r\nBut I think it is not right to let a few faulty osd to make the whole cluster not working.\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 38012,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2019-01-23T22:17:14Z",
+   "details": [],
+   "id": 128012,
+   "notes": "This is likely to be bad networking hardware - the CRC at the ceph level that is failing is designed to detect exactly that kind of issue, and we have seen it do so in the past, iirc usually a bad NIC, or less probably a driver bug.\r\n\r\nAre the heartbeat messages still getting through somehow, so that the OSDs aren't marked as failed? In most networking hardware failures they should be affected as well, so the whole cluster would not be affected.",
+   "private_notes": false,
+   "updated_on": "2019-01-23T22:17:14Z",
+   "user": {
+    "id": 58,
+    "name": "Josh Durgin"
+   }
+  },
+  {
+   "created_on": "2019-01-24T01:38:15Z",
+   "details": [],
+   "id": 128018,
+   "notes": "Josh Durgin wrote:\r\n> This is likely to be bad networking hardware - the CRC at the ceph level that is failing is designed to detect exactly that kind of issue, and we have seen it do so in the past, iirc usually a bad NIC, or less probably a driver bug.\r\n> \r\n> Are the heartbeat messages still getting through somehow, so that the OSDs aren't marked as failed? In most networking hardware failures they should be affected as well, so the whole cluster would not be affected.\r\n\r\nI am not sure what the root cause is. I thought it was related to a bad memory because I have met this problem on a node which has a faulty memory(no ecc memory). \r\nWhat my concern is how to let the cluster deal this kind of problem automatic.Because in this situation the osd was not marked down and all request were blocked before I manually restart the osd.",
+   "private_notes": false,
+   "updated_on": "2019-01-24T01:38:15Z",
+   "user": {
+    "id": 6985,
+    "name": "frank lin"
+   }
+  },
+  {
+   "created_on": "2019-01-30T22:20:14Z",
+   "details": [],
+   "id": 128482,
+   "notes": "It seems the first step would be reporting the crc mismatches via a perfcounter. Then the mgr could look at those to either raise a warning or automatically mark affected OSDs out.",
+   "private_notes": false,
+   "updated_on": "2019-01-30T22:20:14Z",
+   "user": {
+    "id": 58,
+    "name": "Josh Durgin"
+   }
+  },
+  {
+   "created_on": "2019-02-15T02:06:29Z",
+   "details": [],
+   "id": 129413,
+   "notes": "Josh Durgin wrote:\r\n> It seems the first step would be reporting the crc mismatches via a perfcounter. Then the mgr could look at those to either raise a warning or automatically mark affected OSDs out.\r\n\r\nI think this should be a good approach.\r\n\r\nWill there be a patch for this kind of problem?",
+   "private_notes": false,
+   "updated_on": "2019-02-15T02:06:29Z",
+   "user": {
+    "id": 6985,
+    "name": "frank lin"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": "2019-01-23",
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "osd bad crc cause the whole cluster stop accepting new request.",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2019-02-15T02:06:29Z"
+}

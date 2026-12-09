@@ -1,0 +1,490 @@
+{
+ "assigned_to": {
+  "id": 716,
+  "name": "David Zafman"
+ },
+ "attachments": [],
+ "author": {
+  "id": 716,
+  "name": "David Zafman"
+ },
+ "closed_on": "2017-08-24T19:23:49Z",
+ "created_on": "2017-07-25T17:55:05Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "\r\nI've seen both of these on Jenkins make check runs.\r\n\r\ntest_pidfile.sh line 55\r\n<pre>\r\n\r\n\r\n run_osd $dir 0 2>&1 | grep \"failed to lock pidfile\" || return 1\r\n\r\n/home/dzafman/ceph/src/test/test_pidfile.sh:55: TEST_pidfile:  run_osd td/pidfile 0\r\n/home/dzafman/ceph/src/test/test_pidfile.sh:55: TEST_pidfile:  grep 'failed to lock pidfile'\r\n/home/dzafman/ceph/src/test/test_pidfile.sh:55: TEST_pidfile:  return 1\r\n/home/dzafman/ceph/src/test/test_pidfile.sh:22: run:  return 1\r\n</pre>\r\n\r\ntest_pidfile.sh line 36\r\n<pre>\r\n\r\n    expect_failure $dir \"ignore empty --pid-file\" ceph-mon \\\r\n        -f \\\r\n        --log-to-stderr \\\r\n        --pid-file= \\\r\n        --id $id \\\r\n        --mon-data=$data \\\r\n        --run-dir=$dir || return 1\r\n\r\n/home/jenkins-build/build/workspace/ceph-pull-requests/src/test/test_pidfile.sh:29: TEST_without_pidfile:  local data=td/pidfile/osd1\r\n/home/jenkins-build/build/workspace/ceph-pull-requests/src/test/test_pidfile.sh:30: TEST_without_pidfile:  local id=1\r\n/home/jenkins-build/build/workspace/ceph-pull-requests/src/test/test_pidfile.sh:32: TEST_without_pidfile:  ceph-mon --id 1 --mkfs --mon-data=td/pidfile/osd1 --run-dir=td/pidfile\r\n/home/jenkins-build/build/workspace/ceph-pull-requests/src/test/test_pidfile.sh:36: TEST_without_pidfile:  expect_failure td/pidfile 'ignore empty --pid-file' ceph-mon -f --log-to-stderr --pid-file= --id 1 --mon-data=td/pidfile/osd1 --run-dir=td/pidfile\r\n/home/jenkins-build/build/workspace/ceph-pull-requests/qa/standalone/ceph-helpers.sh:1532: expect_failure:  local dir=td/pidfile\r\n/home/jenkins-build/build/workspace/ceph-pull-requests/qa/standalone/ceph-helpers.sh:1533: expect_failure:  shift\r\n/home/jenkins-build/build/workspace/ceph-pull-requests/qa/standalone/ceph-helpers.sh:1534: expect_failure:  local 'expected=ignore empty --pid-file'\r\n/home/jenkins-build/build/workspace/ceph-pull-requests/qa/standalone/ceph-helpers.sh:1535: expect_failure:  shift\r\n/home/jenkins-build/build/workspace/ceph-pull-requests/qa/standalone/ceph-helpers.sh:1536: expect_failure:  local success\r\n/home/jenkins-build/build/workspace/ceph-pull-requests/qa/standalone/ceph-helpers.sh:1538: expect_failure:  ceph-mon -f --log-to-stderr --pid-file= --id 1 --mon-data=td/pidfile/osd1 --run-dir=td/pidfile\r\n/home/jenkins-build/build/workspace/ceph-pull-requests/qa/standalone/ceph-helpers.sh:1541: expect_failure:  success=false\r\n/home/jenkins-build/build/workspace/ceph-pull-requests/qa/standalone/ceph-helpers.sh:1544: expect_failure:  false\r\n/home/jenkins-build/build/workspace/ceph-pull-requests/qa/standalone/ceph-helpers.sh:1544: expect_failure:  grep --quiet 'ignore empty --pid-file' td/pidfile/out\r\n/home/jenkins-build/build/workspace/ceph-pull-requests/qa/standalone/ceph-helpers.sh:1545: expect_failure:  cat td/pidfile/out\r\n/home/jenkins-build/build/workspace/ceph-pull-requests/qa/standalone/ceph-helpers.sh:1546: expect_failure:  return 1\r\n/home/jenkins-build/build/workspace/ceph-pull-requests/src/test/test_pidfile.sh:42: TEST_without_pidfile:  return 1\r\n/home/jenkins-build/build/workspace/ceph-pull-requests/src/test/test_pidfile.sh:22: run:  return 1\r\n\r\n</pre>",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 20770,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2017-07-25T17:55:45Z",
+   "details": [
+    {
+     "name": "description",
+     "new_value": "\r\nI've seen both of these on Jenkins make check runs.\r\n\r\ntest_pidfile.sh line 55\r\n<pre>\r\n\r\n\r\n run_osd $dir 0 2>&1 | grep \"failed to lock pidfile\" || return 1\r\n\r\n/home/dzafman/ceph/src/test/test_pidfile.sh:55: TEST_pidfile:  run_osd td/pidfile 0\r\n/home/dzafman/ceph/src/test/test_pidfile.sh:55: TEST_pidfile:  grep 'failed to lock pidfile'\r\n/home/dzafman/ceph/src/test/test_pidfile.sh:55: TEST_pidfile:  return 1\r\n/home/dzafman/ceph/src/test/test_pidfile.sh:22: run:  return 1\r\n</pre>\r\n\r\ntest_pidfile.sh line 36\r\n<pre>\r\n\r\n    expect_failure $dir \"ignore empty --pid-file\" ceph-mon \\\r\n        -f \\\r\n        --log-to-stderr \\\r\n        --pid-file= \\\r\n        --id $id \\\r\n        --mon-data=$data \\\r\n        --run-dir=$dir || return 1\r\n\r\n/home/jenkins-build/build/workspace/ceph-pull-requests/src/test/test_pidfile.sh:29: TEST_without_pidfile:  local data=td/pidfile/osd1\r\n/home/jenkins-build/build/workspace/ceph-pull-requests/src/test/test_pidfile.sh:30: TEST_without_pidfile:  local id=1\r\n/home/jenkins-build/build/workspace/ceph-pull-requests/src/test/test_pidfile.sh:32: TEST_without_pidfile:  ceph-mon --id 1 --mkfs --mon-data=td/pidfile/osd1 --run-dir=td/pidfile\r\n/home/jenkins-build/build/workspace/ceph-pull-requests/src/test/test_pidfile.sh:36: TEST_without_pidfile:  expect_failure td/pidfile 'ignore empty --pid-file' ceph-mon -f --log-to-stderr --pid-file= --id 1 --mon-data=td/pidfile/osd1 --run-dir=td/pidfile\r\n/home/jenkins-build/build/workspace/ceph-pull-requests/qa/standalone/ceph-helpers.sh:1532: expect_failure:  local dir=td/pidfile\r\n/home/jenkins-build/build/workspace/ceph-pull-requests/qa/standalone/ceph-helpers.sh:1533: expect_failure:  shift\r\n/home/jenkins-build/build/workspace/ceph-pull-requests/qa/standalone/ceph-helpers.sh:1534: expect_failure:  local 'expected=ignore empty --pid-file'\r\n/home/jenkins-build/build/workspace/ceph-pull-requests/qa/standalone/ceph-helpers.sh:1535: expect_failure:  shift\r\n/home/jenkins-build/build/workspace/ceph-pull-requests/qa/standalone/ceph-helpers.sh:1536: expect_failure:  local success\r\n/home/jenkins-build/build/workspace/ceph-pull-requests/qa/standalone/ceph-helpers.sh:1538: expect_failure:  ceph-mon -f --log-to-stderr --pid-file= --id 1 --mon-data=td/pidfile/osd1 --run-dir=td/pidfile\r\n/home/jenkins-build/build/workspace/ceph-pull-requests/qa/standalone/ceph-helpers.sh:1541: expect_failure:  success=false\r\n/home/jenkins-build/build/workspace/ceph-pull-requests/qa/standalone/ceph-helpers.sh:1544: expect_failure:  false\r\n/home/jenkins-build/build/workspace/ceph-pull-requests/qa/standalone/ceph-helpers.sh:1544: expect_failure:  grep --quiet 'ignore empty --pid-file' td/pidfile/out\r\n/home/jenkins-build/build/workspace/ceph-pull-requests/qa/standalone/ceph-helpers.sh:1545: expect_failure:  cat td/pidfile/out\r\n/home/jenkins-build/build/workspace/ceph-pull-requests/qa/standalone/ceph-helpers.sh:1546: expect_failure:  return 1\r\n/home/jenkins-build/build/workspace/ceph-pull-requests/src/test/test_pidfile.sh:42: TEST_without_pidfile:  return 1\r\n/home/jenkins-build/build/workspace/ceph-pull-requests/src/test/test_pidfile.sh:22: run:  return 1\r\n\r\n</pre>",
+     "old_value": "\r\nI've seen both of these on Jenkins make check runs.\r\n\r\ntest_pidfile.sh line 55\r\n run_osd $dir 0 2>&1 | grep \"failed to lock pidfile\" || return 1\r\n\r\n/home/dzafman/ceph/src/test/test_pidfile.sh:55: TEST_pidfile:  run_osd td/pidfile 0\r\n/home/dzafman/ceph/src/test/test_pidfile.sh:55: TEST_pidfile:  grep 'failed to lock pidfile'\r\n/home/dzafman/ceph/src/test/test_pidfile.sh:55: TEST_pidfile:  return 1\r\n/home/dzafman/ceph/src/test/test_pidfile.sh:22: run:  return 1\r\n\r\ntest_pidfile.sh line 36\r\n    expect_failure $dir \"ignore empty --pid-file\" ceph-mon \\\r\n        -f \\\r\n        --log-to-stderr \\\r\n        --pid-file= \\\r\n        --id $id \\\r\n        --mon-data=$data \\\r\n        --run-dir=$dir || return 1\r\n\r\n/home/jenkins-build/build/workspace/ceph-pull-requests/src/test/test_pidfile.sh:29: TEST_without_pidfile:  local data=td/pidfile/osd1\r\n/home/jenkins-build/build/workspace/ceph-pull-requests/src/test/test_pidfile.sh:30: TEST_without_pidfile:  local id=1\r\n/home/jenkins-build/build/workspace/ceph-pull-requests/src/test/test_pidfile.sh:32: TEST_without_pidfile:  ceph-mon --id 1 --mkfs --mon-data=td/pidfile/osd1 --run-dir=td/pidfile\r\n/home/jenkins-build/build/workspace/ceph-pull-requests/src/test/test_pidfile.sh:36: TEST_without_pidfile:  expect_failure td/pidfile 'ignore empty --pid-file' ceph-mon -f --log-to-stderr --pid-file= --id 1 --mon-data=td/pidfile/osd1 --run-dir=td/pidfile\r\n/home/jenkins-build/build/workspace/ceph-pull-requests/qa/standalone/ceph-helpers.sh:1532: expect_failure:  local dir=td/pidfile\r\n/home/jenkins-build/build/workspace/ceph-pull-requests/qa/standalone/ceph-helpers.sh:1533: expect_failure:  shift\r\n/home/jenkins-build/build/workspace/ceph-pull-requests/qa/standalone/ceph-helpers.sh:1534: expect_failure:  local 'expected=ignore empty --pid-file'\r\n/home/jenkins-build/build/workspace/ceph-pull-requests/qa/standalone/ceph-helpers.sh:1535: expect_failure:  shift\r\n/home/jenkins-build/build/workspace/ceph-pull-requests/qa/standalone/ceph-helpers.sh:1536: expect_failure:  local success\r\n/home/jenkins-build/build/workspace/ceph-pull-requests/qa/standalone/ceph-helpers.sh:1538: expect_failure:  ceph-mon -f --log-to-stderr --pid-file= --id 1 --mon-data=td/pidfile/osd1 --run-dir=td/pidfile\r\n/home/jenkins-build/build/workspace/ceph-pull-requests/qa/standalone/ceph-helpers.sh:1541: expect_failure:  success=false\r\n/home/jenkins-build/build/workspace/ceph-pull-requests/qa/standalone/ceph-helpers.sh:1544: expect_failure:  false\r\n/home/jenkins-build/build/workspace/ceph-pull-requests/qa/standalone/ceph-helpers.sh:1544: expect_failure:  grep --quiet 'ignore empty --pid-file' td/pidfile/out\r\n/home/jenkins-build/build/workspace/ceph-pull-requests/qa/standalone/ceph-helpers.sh:1545: expect_failure:  cat td/pidfile/out\r\n/home/jenkins-build/build/workspace/ceph-pull-requests/qa/standalone/ceph-helpers.sh:1546: expect_failure:  return 1\r\n/home/jenkins-build/build/workspace/ceph-pull-requests/src/test/test_pidfile.sh:42: TEST_without_pidfile:  return 1\r\n/home/jenkins-build/build/workspace/ceph-pull-requests/src/test/test_pidfile.sh:22: run:  return 1\r\n",
+     "property": "attr"
+    }
+   ],
+   "id": 95801,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2017-07-25T17:55:45Z",
+   "user": {
+    "id": 716,
+    "name": "David Zafman"
+   }
+  },
+  {
+   "created_on": "2017-07-26T04:54:55Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": "716",
+     "old_value": "2317",
+     "property": "attr"
+    }
+   ],
+   "id": 95845,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2017-07-26T04:54:55Z",
+   "user": {
+    "id": 716,
+    "name": "David Zafman"
+   }
+  },
+  {
+   "created_on": "2017-07-26T14:55:12Z",
+   "details": [],
+   "id": 95864,
+   "notes": "https://github.com/ceph/ceph/pull/16587",
+   "private_notes": false,
+   "updated_on": "2017-07-26T14:55:12Z",
+   "user": {
+    "id": 716,
+    "name": "David Zafman"
+   }
+  },
+  {
+   "created_on": "2017-08-05T17:47:41Z",
+   "details": [],
+   "id": 96549,
+   "notes": "This is still failing sometimes in TEST_without_pidfile() even after adding a sleep 1.",
+   "private_notes": false,
+   "updated_on": "2017-08-05T17:47:41Z",
+   "user": {
+    "id": 716,
+    "name": "David Zafman"
+   }
+  },
+  {
+   "created_on": "2017-08-05T17:47:50Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "12",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 96550,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2017-08-05T17:47:50Z",
+   "user": {
+    "id": 716,
+    "name": "David Zafman"
+   }
+  },
+  {
+   "created_on": "2017-08-11T05:34:02Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "2",
+     "old_value": "12",
+     "property": "attr"
+    }
+   ],
+   "id": 96871,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2017-08-11T05:34:02Z",
+   "user": {
+    "id": 716,
+    "name": "David Zafman"
+   }
+  },
+  {
+   "created_on": "2017-08-11T17:36:01Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "7",
+     "old_value": "2",
+     "property": "attr"
+    },
+    {
+     "name": "2",
+     "new_value": "luminous",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 96896,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2017-08-11T17:36:01Z",
+   "user": {
+    "id": 716,
+    "name": "David Zafman"
+   }
+  },
+  {
+   "created_on": "2017-08-14T19:40:34Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "13",
+     "old_value": "7",
+     "property": "attr"
+    }
+   ],
+   "id": 96961,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2017-08-14T19:40:34Z",
+   "user": {
+    "id": 716,
+    "name": "David Zafman"
+   }
+  },
+  {
+   "created_on": "2017-08-15T01:22:22Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "14",
+     "old_value": "13",
+     "property": "attr"
+    }
+   ],
+   "id": 96969,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2017-08-15T01:22:22Z",
+   "user": {
+    "id": 716,
+    "name": "David Zafman"
+   }
+  },
+  {
+   "created_on": "2017-08-18T23:20:59Z",
+   "details": [],
+   "id": 97139,
+   "notes": "\r\nTo backport all the test-pidfile.sh cherry-pick 4 pull requests using the sha1s in this order:\r\n\r\nhttps://github.com/ceph/ceph/pull/16587  sha1 20fee153cada2ea7659199a009679f978cd8fce1\r\nhttps://github.com/ceph/ceph/pull/16635  sha1 c76f306ff56e46ee5818689a951987f7cefecb31\r\nhttps://github.com/ceph/ceph/pull/16977  sha1 ff3de2304497544033837bb8d0c809a9e54a3e6e\r\nhttps://github.com/ceph/ceph/pull/16987  sha1 16ea9b15717e1f2d49d871e5ec60c37c766a29dc\r\n\r\n\r\n",
+   "private_notes": false,
+   "updated_on": "2017-08-18T23:20:59Z",
+   "user": {
+    "id": 716,
+    "name": "David Zafman"
+   }
+  },
+  {
+   "created_on": "2017-08-21T16:13:57Z",
+   "details": [
+    {
+     "name": "copied_to",
+     "new_value": "21050",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 97216,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2017-08-21T16:13:57Z",
+   "user": {
+    "id": 2544,
+    "name": "Nathan Cutler"
+   }
+  },
+  {
+   "created_on": "2017-08-22T16:21:19Z",
+   "details": [],
+   "id": 97347,
+   "notes": "David Zafman wrote:\r\n> To backport all the test-pidfile.sh cherry-pick 4 pull requests using the sha1s in this order:\r\n> \r\n> https://github.com/ceph/ceph/pull/16587  sha1 20fee153cada2ea7659199a009679f978cd8fce1\r\n> https://github.com/ceph/ceph/pull/16635  sha1 c76f306ff56e46ee5818689a951987f7cefecb31\r\n\r\nThese two are already in luminous.\r\n\r\n> https://github.com/ceph/ceph/pull/16977  sha1 ff3de2304497544033837bb8d0c809a9e54a3e6e\r\n> https://github.com/ceph/ceph/pull/16987  sha1 16ea9b15717e1f2d49d871e5ec60c37c766a29dc\r\n\r\nI cherry-picked these; see https://github.com/ceph/ceph/pull/17161\r\n",
+   "private_notes": false,
+   "updated_on": "2017-08-22T16:21:19Z",
+   "user": {
+    "id": 2544,
+    "name": "Nathan Cutler"
+   }
+  },
+  {
+   "created_on": "2017-08-22T16:22:30Z",
+   "details": [
+    {
+     "name": "duplicated",
+     "new_value": "20975",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 97349,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2017-08-22T16:22:30Z",
+   "user": {
+    "id": 2544,
+    "name": "Nathan Cutler"
+   }
+  },
+  {
+   "created_on": "2017-08-22T16:43:12Z",
+   "details": [],
+   "id": 97353,
+   "notes": "Another change is needed too.  I've requested that in the pull request.\r\n\r\nhttps://github.com/ceph/ceph/pull/17052 sha1 4d56de3608629571d07b48e9e3219420218c0b99",
+   "private_notes": false,
+   "updated_on": "2017-08-22T16:43:12Z",
+   "user": {
+    "id": 716,
+    "name": "David Zafman"
+   }
+  },
+  {
+   "created_on": "2017-08-24T19:22:33Z",
+   "details": [
+    {
+     "name": "duplicated",
+     "new_value": null,
+     "old_value": "20975",
+     "property": "relation"
+    }
+   ],
+   "id": 97625,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2017-08-24T19:22:33Z",
+   "user": {
+    "id": 2544,
+    "name": "Nathan Cutler"
+   }
+  },
+  {
+   "created_on": "2017-08-24T19:22:38Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "20975",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 97627,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2017-08-24T19:22:38Z",
+   "user": {
+    "id": 2544,
+    "name": "Nathan Cutler"
+   }
+  },
+  {
+   "created_on": "2017-08-24T19:23:49Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "3",
+     "old_value": "14",
+     "property": "attr"
+    },
+    {
+     "name": "2",
+     "new_value": "",
+     "old_value": "luminous",
+     "property": "cf"
+    }
+   ],
+   "id": 97628,
+   "notes": "luminous backport rejected because the test continued to fail",
+   "private_notes": false,
+   "updated_on": "2017-08-24T19:23:49Z",
+   "user": {
+    "id": 2544,
+    "name": "Nathan Cutler"
+   }
+  },
+  {
+   "created_on": "2017-08-24T19:25:58Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "12",
+     "old_value": "3",
+     "property": "attr"
+    }
+   ],
+   "id": 97629,
+   "notes": "This problem still hasn't been solved.  The is disabled, so moving back to verified.",
+   "private_notes": false,
+   "updated_on": "2017-08-24T19:25:58Z",
+   "user": {
+    "id": 716,
+    "name": "David Zafman"
+   }
+  },
+  {
+   "created_on": "2019-02-07T19:24:07Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 128960,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2019-02-07T19:24:07Z",
+   "user": {
+    "id": 716,
+    "name": "David Zafman"
+   }
+  },
+  {
+   "created_on": "2019-12-05T21:35:56Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "1",
+     "old_value": "12",
+     "property": "attr"
+    }
+   ],
+   "id": 153334,
+   "notes": null,
+   "private_notes": false,
+   "updated_on": "2019-12-05T21:35:56Z",
+   "user": {
+    "id": 3452,
+    "name": "Patrick Donnelly"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "relations": [
+  {
+   "delay": null,
+   "id": 3862,
+   "issue_id": 20975,
+   "issue_to_id": 20770,
+   "relation_type": "relates"
+  },
+  {
+   "delay": null,
+   "id": 3822,
+   "issue_id": 20770,
+   "issue_to_id": 21050,
+   "relation_type": "copied_to"
+  }
+ ],
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "test_pidfile.sh test is failing 2 places",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2019-12-05T21:35:56Z"
+}

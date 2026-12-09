@@ -1,0 +1,173 @@
+{
+ "assigned_to": {
+  "id": 14637,
+  "name": "Alex Ainscow"
+ },
+ "attachments": [],
+ "author": {
+  "id": 14637,
+  "name": "Alex Ainscow"
+ },
+ "closed_on": null,
+ "created_on": "2026-11-21T17:36:14Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": "tentacle, umbrella"
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": "74138"
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": "scrubbed-2026-12-03"
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": ""
+  }
+ ],
+ "description": "<pre>\r\nUnder cephadm, the daemon watchdog counts an OSD that the OSD thrasher\r\nstopped as a failed daemon. When the thrasher's random actions leave that\r\nOSD down for more than daemon_timeout (300 seconds), the watchdog stops\r\nevery daemon and the job fails.\r\n\r\nThis ended 3 of 21 upgrade/umbrella-x stress-split jobs on 2026-11-20, on\r\nRocky 10 with podman and on Ubuntu 24.04 with docker:\r\n\r\n  774941  osd.0 down for 303 s\r\n          https://pulpito.ceph.com/aainscow-2026-11-20_07:55:50-upgrade:umbrella-x:stress-split-wip-aainscow-poolmig-bit54-qa2-261119-distro-default-smithi/774941/\r\n  775655  osd.0 down for 302 s\r\n          https://pulpito.ceph.com/aainscow-2026-11-20_16:51:43-upgrade:umbrella-x-wip-aainscow-stretch-fixpack-261120-distro-default-smithi/775655/\r\n  775662  osd.2 down for 301 s\r\n          https://pulpito.ceph.com/aainscow-2026-11-20_16:51:43-upgrade:umbrella-x-wip-aainscow-stretch-fixpack-261120-distro-default-smithi/775662/\r\n\r\n775662 failed with \"The WatchDog barked due to Daemon ceph.osd.2 has\r\nfailed\". In 774941 and 775655 the watchdog stopped the daemons while the\r\nthrasher was reviving another OSD. That OSD then never reached a monitor,\r\nso those jobs failed with \"timed out waiting for admin_socket to appear\r\nafter osd.N restart\". Each teuthology.log has lines like these (from\r\n775655), a little over 300 seconds after the thrasher's \"Killing osd N\":\r\n\r\n  daemon_watchdog:daemon ceph.osd.0 is failed for ~302s\r\n  daemon_watchdog:BARK! unmounting mounts and killing all daemons\r\n\r\nThe OSDs stopped and started cleanly.\r\n\r\nCause: d0c4182bf57 (qa/suites/rbd/nvmeof: add multi-subsystem setup and\r\nthrash test) changed the watchdog's check for a failed daemon from\r\n\r\n  daemon.running() and daemon.proc.finished\r\n\r\nto\r\n\r\n  daemon.finished()\r\n\r\nand dropped running(). For a daemon that teuthology runs itself\r\n(DaemonState), finished() is false after stop(), so nothing changed for\r\nthose. For a cephadm unit (CephadmUnit), finished() means \"systemctl\r\nstatus fails\", which is also true for a unit that was stopped on purpose;\r\nrunning() is false then. Squid still has the old check. Tentacle and\r\numbrella have the new one.\r\n\r\nFix: check running() again (draft PR to follow).\r\n</pre>\r\n\r\nRaised by Claude Code (https://claude.com/claude-code).",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 83403,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2026-11-22T07:37:08Z",
+   "details": [
+    {
+     "name": "21",
+     "new_value": "74138",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 387040,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-11-22T07:37:08Z",
+   "user": {
+    "id": 14637,
+    "name": "Alex Ainscow"
+   }
+  },
+  {
+   "created_on": "2026-11-30T20:30:16Z",
+   "details": [],
+   "id": 388994,
+   "notes": "needs-qa",
+   "private_notes": false,
+   "updated_on": "2026-11-30T20:30:16Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2026-12-03T21:31:28Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "13",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "31",
+     "new_value": "scrubbed-2026-12-03",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 389938,
+   "notes": "Bug scrub: It is New, but names PR 74138: it is being fixed, and its status can say so",
+   "private_notes": false,
+   "updated_on": "2026-12-03T21:31:28Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 13,
+  "is_closed": false,
+  "name": "Fix Under Review"
+ },
+ "subject": "qa/tasks/daemonwatchdog: under cephadm, an OSD that the thrasher keeps down counts as failed, and the watchdog stops the job after 300 s",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2026-12-03T21:31:28Z"
+}

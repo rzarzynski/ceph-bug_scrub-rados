@@ -1,0 +1,199 @@
+{
+ "assigned_to": {
+  "id": 10794,
+  "name": "Beno\u00eet Knecht"
+ },
+ "attachments": [],
+ "author": {
+  "id": 10794,
+  "name": "Beno\u00eet Knecht"
+ },
+ "category": {
+  "id": 218,
+  "name": "Monitor"
+ },
+ "closed_on": null,
+ "created_on": "2026-12-01T15:46:40Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": "squid, tentacle, umbrella"
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "MonClient"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": "74699"
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": ""
+  }
+ ],
+ "description": "When @mon_host@ contains DNS names and _any_ one of them fails to resolve, the client fails to build its initial monmap and does not connect at all, even though the other monitors in the list resolve and are reachable.\r\n\r\nh2. How we hit it\r\n\r\nIn a Rook cluster, monitors are addressed through per-mon Kubernetes services. After a mon failover, @mon.e@ was replaced by @mon.f@, so the @ceph-mon-e@ service no longer existed. A client whose @ceph.conf@ still listed @ceph-mon-b.svc@, @ceph-mon-c.svc@ and @ceph-mon-e.svc@ in @mon_host@ failed to connect after a restart. We expected it to skip @ceph-mon-e.svc@, connect to @mon.b@ or @mon.c@, and get the current monmap (including @mon.f@) from there.\r\n\r\nObserved on the latest squid release.\r\n\r\nh2. Reproducer\r\n\r\nAny @mon_host@ mixing a reachable monitor with a name that doesn't resolve, e.g.:\r\n\r\n<pre>\r\nmon_host = mon-a.ceph.invalid:6789,127.0.0.1:6789\r\n</pre>\r\n\r\n@MonMap::build_initial()@ fails with @-EINVAL@ and prints:\r\n\r\n<pre>\r\nserver name not found: mon-a.ceph.invalid (Name or service not known)\r\nunable to parse addrs in 'mon-a.ceph.invalid:6789,127.0.0.1:6789'\r\n</pre>\r\n\r\nh2. Cause\r\n\r\n@resolve_addrs()@ in @src/common/addr_parsing.c@ resolves each name in the list with @getaddrinfo()@, and as soon as one lookup fails it frees what it has built so far and returns @NULL@:\r\n\r\n<pre><code class=\"c\">\r\nr = getaddrinfo(tok, port_str, &hint, &res);\r\nif (r < 0) {\r\n  printf(\"server name not found: %s (%s)\\n\", tok, gai_strerror(r));\r\n  free(new_str);\r\n  free(buf);\r\n  return 0;\r\n}\r\n</code></pre>\r\n\r\n@MonMap::init_with_hosts()@ turns that into @-EINVAL@, and @MonMap::build_initial()@ returns the error immediately, so @MonClient::build_initial_monmap()@ fails.\r\n\r\nThe code is unchanged in squid, tentacle, umbrella and main. The crimson path (@MonMap::maybe_init_with_mon_host()@) is affected the same way, as is @mount.ceph@, which also uses @resolve_addrs()@.\r\n\r\nh2. Proposed fix\r\n\r\nSkip names that fail to resolve (still logging them), and only fail when none of the names could be resolved.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 83900,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2026-12-01T16:00:06Z",
+   "details": [
+    {
+     "name": "21",
+     "new_value": "74699",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 389409,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-12-01T16:00:06Z",
+   "user": {
+    "id": 10794,
+    "name": "Beno\u00eet Knecht"
+   }
+  },
+  {
+   "created_on": "2026-12-07T21:11:34Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": "10794",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 390717,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-12-07T21:11:34Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2026-12-07T21:15:49Z",
+   "details": [
+    {
+     "name": "31",
+     "new_value": "scrubbed-2026-12-07",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 390718,
+   "notes": "Bug scrub: PR 74699 fixes it, but nobody is assigned to it. Who should fix it: BenoitKnecht (on GitHub), as they wrote PR 74699",
+   "private_notes": false,
+   "updated_on": "2026-12-07T21:15:49Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2026-12-07T21:17:07Z",
+   "details": [
+    {
+     "name": "31",
+     "new_value": "",
+     "old_value": "scrubbed-2026-12-07",
+     "property": "cf"
+    }
+   ],
+   "id": 390719,
+   "notes": "approved, needs-qa",
+   "private_notes": false,
+   "updated_on": "2026-12-07T21:17:07Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "MonClient: a single unresolvable hostname in mon_host prevents connecting to the cluster",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2026-12-07T21:17:07Z"
+}

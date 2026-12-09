@@ -1,0 +1,273 @@
+{
+ "attachments": [
+  {
+   "author": {
+    "id": 6996,
+    "name": "Debashis Mondal"
+   },
+   "content_type": "text/plain",
+   "content_url": "https://tracker.ceph.com/attachments/download/3159/ceph_mon_daemon_crash_console_log.txt",
+   "created_on": "2018-01-11T07:29:13Z",
+   "description": "Console log showing the ceph mon daemon is failed and ceph is hunting for new mon",
+   "filename": "ceph_mon_daemon_crash_console_log.txt",
+   "filesize": 3241,
+   "id": 3159
+  },
+  {
+   "author": {
+    "id": 6996,
+    "name": "Debashis Mondal"
+   },
+   "content_type": "text/plain",
+   "content_url": "https://tracker.ceph.com/attachments/download/3160/ceph_mon_log_when_mon_restarted.txt",
+   "created_on": "2018-01-11T07:30:02Z",
+   "description": "status of failed ceph_mon daemon after restart",
+   "filename": "ceph_mon_log_when_mon_restarted.txt",
+   "filesize": 99683,
+   "id": 3160
+  }
+ ],
+ "author": {
+  "id": 6996,
+  "name": "Debashis Mondal"
+ },
+ "category": {
+  "id": 113,
+  "name": "Correctness/Safety"
+ },
+ "closed_on": null,
+ "created_on": "2018-01-11T07:34:15Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "other"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "2 - major"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "532"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "Monitor"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": null
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "Observation:\r\n--------------\r\nBefore setting the value of \"hit_set_count\" Ceph health was OK but after configuring the negative value to hit_set_count, the ceph-mon daemon getting crashed and ceph is hunting for a new mon in the cluster.\r\n\r\nExecution Steps:\r\n------------------\r\n# ceph osd pool create cold-storage 16 16\r\n# ceph osd pool create hot-stoarage 16 16 \r\n# ceph osd tier cache-mode hot-storage writeback\r\n# ceph osd tier set-overlay cold-storage hot-storage\r\n# ceph health\r\n# ceph osd pool set hot-storage hit_set_count -1",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 22659,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2018-01-15T19:14:50Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "category_id",
+     "new_value": "119",
+     "old_value": "57",
+     "property": "attr"
+    },
+    {
+     "name": "19",
+     "new_value": "Monitor",
+     "old_value": null,
+     "property": "cf"
+    }
+   ],
+   "id": 104814,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2018-01-15T19:14:50Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  },
+  {
+   "created_on": "2018-01-17T09:36:03Z",
+   "details": [],
+   "id": 104972,
+   "notes": "https://github.com/ceph/ceph/pull/19983",
+   "private_notes": false,
+   "updated_on": "2018-01-17T09:36:03Z",
+   "user": {
+    "id": 4386,
+    "name": "Jing Li"
+   }
+  },
+  {
+   "created_on": "2018-01-17T14:57:35Z",
+   "details": [
+    {
+     "name": "category_id",
+     "new_value": "113",
+     "old_value": "119",
+     "property": "attr"
+    },
+    {
+     "name": "status_id",
+     "new_value": "2",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 105008,
+   "notes": "This will need to be backported to luminous and jewel once merged.",
+   "private_notes": false,
+   "updated_on": "2018-01-17T14:57:35Z",
+   "user": {
+    "id": 461,
+    "name": "Joao Eduardo Luis"
+   }
+  },
+  {
+   "created_on": "2018-01-23T09:56:48Z",
+   "details": [
+    {
+     "name": "2",
+     "new_value": "jewel luminous",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 105574,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2018-01-23T09:56:48Z",
+   "user": {
+    "id": 2544,
+    "name": "Nathan Cutler"
+   }
+  },
+  {
+   "created_on": "2024-08-11T16:49:56Z",
+   "details": [
+    {
+     "name": "2",
+     "new_value": "luminous",
+     "old_value": "jewel luminous",
+     "property": "cf"
+    }
+   ],
+   "id": 272650,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-08-11T16:49:56Z",
+   "user": {
+    "id": 4673,
+    "name": "Konstantin Shalygin"
+   }
+  },
+  {
+   "created_on": "2024-08-11T17:05:18Z",
+   "details": [
+    {
+     "name": "2",
+     "new_value": "",
+     "old_value": "luminous",
+     "property": "cf"
+    }
+   ],
+   "id": 272696,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-08-11T17:05:18Z",
+   "user": {
+    "id": 4673,
+    "name": "Konstantin Shalygin"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 2,
+  "is_closed": false,
+  "name": "In Progress"
+ },
+ "subject": "During the cache tiering configuration ,ceph-mon daemon getting crashed after setting negative value for \"hit_set_count\"",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2024-08-11T17:05:18Z"
+}

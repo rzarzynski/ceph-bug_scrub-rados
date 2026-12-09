@@ -1,0 +1,303 @@
+{
+ "assigned_to": {
+  "id": 10181,
+  "name": "Sridhar Seshasayee"
+ },
+ "attachments": [],
+ "author": {
+  "id": 10181,
+  "name": "Sridhar Seshasayee"
+ },
+ "closed_on": null,
+ "created_on": "2023-10-13T11:40:46Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "2 - major"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "OSD",
+    "dmclock"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "+*Test Environment:*+\r\n\r\nCeph cluster configured with 4 OSDs with NVMe SSD backing devices.\r\n1 OSD per NVMe device.\r\nReplication factor = 3\r\n*OSD IOPS Capacity: 35000 IOPS* (measured by OSD Bench on startup)\r\n*Fio benchmark measured on RBD pool (3x replication): ~24000 IOPS*\r\n\r\n+*Test 1:*+\r\nmClock Profile: 'custom'\r\nreservation: 0 (MIN)\r\nweight: 1\r\nlimit: 0.1 -> 10% of 35000 = *3500 IOPS (Max Expected)*\r\n\r\n*Fio Result Summary:*\r\n<pre>\r\nwrite: IOPS=6057, BW=23.7MiB/s (24.8MB/s)(7100MiB/300036msec); 0 zone resets\r\niops        : min=  100, max=12200, avg=6079.70, stdev=755.31, samples=29979\r\n</pre>\r\n\r\n+*Test 2:*+\r\nmClock Profile: 'custom'\r\nreservation: 0 (MIN)\r\nweight: 1\r\nlimit: 0.25 -> 25% of 35000 = *8750 IOPS (Max Expected)*\r\n\r\n*Fio Result Summary:*\r\n<pre>\r\nwrite: IOPS=13.8k, BW=54.0MiB/s (56.7MB/s)(15.8GiB/300041msec); 0 zone resets\r\niops        : min=  100, max=23500, avg=13878.15, stdev=1656.19, samples=29971\r\n\r\n</pre>\r\n+*Test 3:*+\r\nmClock Profile: 'custom'\r\nreservation: 0 (MIN)\r\nweight: 1\r\nlimit: 0.50 -> 50% of 35000 = *17500 IOPS (Max Expected)*\r\n\r\n*Fio Result Summary:*\r\n<pre>\r\nwrite: IOPS=24.2k, BW=94.7MiB/s (99.3MB/s)(27.8GiB/300003msec); 0 zone resets\r\niops        : min=  100, max=29100, avg=24450.37, stdev=2625.99, samples=29852\r\n</pre>\r\n\r\nTest 3 results is not nearly 2x because disks are already saturated with 3x replication.\r\nSee the Fio benchmark result above.\r\n\r\nThe above tests clearly show that the measured IOPS exceed the expected limit enforcement by approximately 2x.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 63197,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2023-10-13T12:06:20Z",
+   "details": [
+    {
+     "name": "21",
+     "new_value": "53998",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 248204,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2023-10-13T12:06:20Z",
+   "user": {
+    "id": 10181,
+    "name": "Sridhar Seshasayee"
+   }
+  },
+  {
+   "created_on": "2023-10-23T17:48:35Z",
+   "details": [
+    {
+     "name": "priority_id",
+     "new_value": "5",
+     "old_value": "4",
+     "property": "attr"
+    }
+   ],
+   "id": 248864,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2023-10-23T17:48:35Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2023-10-26T14:48:49Z",
+   "details": [
+    {
+     "name": "21",
+     "new_value": "",
+     "old_value": "53998",
+     "property": "cf"
+    }
+   ],
+   "id": 249152,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2023-10-26T14:48:49Z",
+   "user": {
+    "id": 10181,
+    "name": "Sridhar Seshasayee"
+   }
+  },
+  {
+   "created_on": "2024-11-07T04:10:13Z",
+   "details": [
+    {
+     "name": "subject",
+     "new_value": "mClockScheduler: Reservation and limit settings results in nearly twice the allocated OSD's bandwidth consumption.",
+     "old_value": "mClockScheduler: Reservation and limit settings on SSD based OSDs results in nearly twice the allocated OSD's bandwidth consumption.",
+     "property": "attr"
+    }
+   ],
+   "id": 280375,
+   "notes": "Changed description to convey that this issue is independent of the OSD's underlying device type.\r\nThe issue affects OSDs that are configured with more than 1 OSD shard (meaning more than 1 mClock\r\nqueue per OSD) as defined by osd_op_num_shards_[hdd|ssd]. The fix is currently in progress and\r\nwill require changes in Ceph OSD/mClockScheduler and in the dmClock submodule. This fix will\r\nrequire extensive testing once available.\r\n",
+   "private_notes": false,
+   "updated_on": "2024-11-07T04:10:13Z",
+   "user": {
+    "id": 10181,
+    "name": "Sridhar Seshasayee"
+   }
+  },
+  {
+   "created_on": "2024-11-13T17:55:42Z",
+   "details": [],
+   "id": 280839,
+   "notes": "Thanks for the update. Writing from bug scrub",
+   "private_notes": false,
+   "updated_on": "2024-11-13T17:55:42Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2024-11-18T18:33:17Z",
+   "details": [],
+   "id": 281099,
+   "notes": "Hi @sseshasa any new updates? Writing from bug scrub.",
+   "private_notes": false,
+   "updated_on": "2024-11-18T18:33:17Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2024-11-26T05:49:07Z",
+   "details": [],
+   "id": 281468,
+   "notes": "The first part of the fix in the dmClock submodule is ready for review and is\nassociated with this tracker. See https://github.com/ceph/dmclock/pull/92",
+   "private_notes": false,
+   "updated_by": {
+    "id": 10181,
+    "name": "Sridhar Seshasayee"
+   },
+   "updated_on": "2024-11-26T05:49:46Z",
+   "user": {
+    "id": 10181,
+    "name": "Sridhar Seshasayee"
+   }
+  },
+  {
+   "created_on": "2024-11-26T05:51:59Z",
+   "details": [
+    {
+     "name": "19",
+     "new_value": "dmclock",
+     "old_value": null,
+     "property": "cf"
+    }
+   ],
+   "id": 281469,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-11-26T05:51:59Z",
+   "user": {
+    "id": 10181,
+    "name": "Sridhar Seshasayee"
+   }
+  },
+  {
+   "created_on": "2024-12-02T16:36:08Z",
+   "details": [],
+   "id": 281680,
+   "notes": "Note from bug scrub: https://github.com/ceph/dmclock/pull/92 is waiting on review. @rzarzynski can you have a look?",
+   "private_notes": false,
+   "updated_on": "2024-12-02T16:36:08Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2024-12-09T18:46:22Z",
+   "details": [],
+   "id": 282016,
+   "notes": "scrub note: review in progress.",
+   "private_notes": false,
+   "updated_on": "2024-12-09T18:46:22Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2024-12-16T18:55:31Z",
+   "details": [],
+   "id": 282643,
+   "notes": "scrub note: the idea of multi-core messaging has been challenged during the last QoS standup.",
+   "private_notes": false,
+   "updated_on": "2024-12-16T18:55:31Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2025-01-13T18:44:43Z",
+   "details": [],
+   "id": 284224,
+   "notes": "scrub note: no movement since last one. Asked about the status.",
+   "private_notes": false,
+   "updated_on": "2025-01-13T18:44:43Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  }
+ ],
+ "priority": {
+  "id": 5,
+  "name": "High"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 2,
+  "is_closed": false,
+  "name": "In Progress"
+ },
+ "subject": "mClockScheduler: Reservation and limit settings results in nearly twice the allocated OSD's bandwidth consumption.",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2025-01-13T18:44:43Z"
+}

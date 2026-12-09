@@ -1,0 +1,201 @@
+{
+ "attachments": [
+  {
+   "author": {
+    "id": 2317,
+    "name": "Kefu Chai"
+   },
+   "content_type": "application/x-gzip",
+   "content_url": "https://tracker.ceph.com/attachments/download/3402/osd.0.perf.svg.gz",
+   "created_on": "2018-04-04T08:05:56Z",
+   "description": "",
+   "filename": "osd.0.perf.svg.gz",
+   "filesize": 266169,
+   "id": 3402
+  }
+ ],
+ "author": {
+  "id": 2317,
+  "name": "Kefu Chai"
+ },
+ "category": {
+  "id": 117,
+  "name": "Performance/Resource Usage"
+ },
+ "closed_on": null,
+ "created_on": "2018-04-04T08:14:06Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": null
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "please see attached flamegraph, the 0.67% CPU cycle is used by PK11_CreateContextBySymKey(), if we cache the PK11Context returned by this function, we can save the cost. but please note, the PK11Context is not thread safe: we cannot share the same PK11Context instance across multiple threads. So, if we decide to cache it, we will need to move it to the upper level, for example, the messenger's Connection class, that would cover both simple and async messengers. so there will be only a single thread at a give time accessing it.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 23552,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2018-04-04T08:14:58Z",
+   "details": [
+    {
+     "name": "description",
+     "new_value": "please see attached flamegraph, the 0.67% CPU cycle is used by PK11_CreateContextBySymKey(), if we cache the PK11Context returned by this function, we can save the cost. but please note, the PK11Context is not thread safe: we cannot share the same PK11Context instance across multiple threads. So, if we decide to cache it, we will need to move it to the upper level, for example, the messenger's Connection class, that would cover both simple and async messengers. so there will be only a single thread at a give time accessing it.",
+     "old_value": "please see attached flamegraph, the 0.67% CPU cycle is used by PK11_CreateContextBySymKey(), if we cache the PK11Context returned by this function, we can save the cost. but please note, the PK11Context is not thread safe: we cannot share the same PK11Context instance across multiple thread. So, if we decide to cache it, we will need to move it to the upper level, for example, the messenger's Connection class, that would cover both simple and async messengers. so there will be only a single thread at a give time accessing it.",
+     "property": "attr"
+    }
+   ],
+   "id": 110129,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2018-04-04T08:14:58Z",
+   "user": {
+    "id": 2317,
+    "name": "Kefu Chai"
+   }
+  },
+  {
+   "created_on": "2018-04-04T21:29:15Z",
+   "details": [
+    {
+     "name": "tracker_id",
+     "new_value": "2",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 110190,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2018-04-04T21:29:15Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  },
+  {
+   "created_on": "2018-04-20T06:38:05Z",
+   "details": [],
+   "id": 111563,
+   "notes": "per Radoslaw Zarzynski\r\n\r\n> the overhead between `CreateContextBySym` and `DigestBegin` is small\r\n\r\nand probably we can find a light-weighted replacement for NSS, because it's way too expensive to create a PK11Ctx every time when we decrypt or encrypt a buffer.",
+   "private_notes": false,
+   "updated_on": "2018-04-20T06:38:05Z",
+   "user": {
+    "id": 2317,
+    "name": "Kefu Chai"
+   }
+  },
+  {
+   "created_on": "2018-04-20T07:21:18Z",
+   "details": [],
+   "id": 111566,
+   "notes": "Summary of the discussion:\r\n\r\n`check_message_signature` in `AsyncConnection::process` is being already protected by `AsyncConnection::lock` -> `first instance of CephxSessionHandler->check_message_signature_thread_safe()`.\r\n\r\nIn turn `CephxSessionHandler::sign_message` is called from  `AsyncConnection::write_message` where we do `assert(center->in_thread())` -> ` second instance of CephxSessionHandler->sign_message_thread_safe()` .\r\n\r\nHowever, PK11 of NSS still can be too costly even after that.",
+   "private_notes": false,
+   "updated_on": "2018-04-20T07:21:18Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2018-04-20T15:07:06Z",
+   "details": [],
+   "id": 111590,
+   "notes": "How costly is just the authentication piece, i.e. keep cephx but turn off message signing?",
+   "private_notes": false,
+   "updated_on": "2018-04-20T15:07:06Z",
+   "user": {
+    "id": 58,
+    "name": "Josh Durgin"
+   }
+  },
+  {
+   "created_on": "2018-04-20T21:09:48Z",
+   "details": [],
+   "id": 111614,
+   "notes": "You don't really have authentication without the message signing. Since we don't do full encryption, signing is the only way to prevent man-in-the-middle, and without that detection the value of any kind of cryptography is basically nil.",
+   "private_notes": false,
+   "updated_on": "2018-04-20T21:09:48Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": "2018-04-04",
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "cache PK11Context in Connection and probably other consumers of CryptoKeyHandler",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 2,
+  "name": "Feature"
+ },
+ "updated_on": "2018-04-20T21:09:48Z"
+}

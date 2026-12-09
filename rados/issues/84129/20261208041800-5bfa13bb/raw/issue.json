@@ -1,0 +1,120 @@
+{
+ "assigned_to": {
+  "id": 10217,
+  "name": "Kamoltat (Junior) Sirivadhna"
+ },
+ "attachments": [],
+ "author": {
+  "id": 10181,
+  "name": "Sridhar Seshasayee"
+ },
+ "category": {
+  "id": 220,
+  "name": "Stretch Clusters"
+ },
+ "closed_on": null,
+ "created_on": "2026-12-08T04:18:00Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": ""
+  }
+ ],
+ "description": "/a/skanta-2026-11-26_06:23:16-rados-wip-bharath37-testing-20261125.115806-main-distro-default-trial/795528\r\n\r\n*Description:*\r\nrados/thrash-erasure-code-stretch/{ceph clusters/{fixed-4} erasure-code/{ec_optimizations/on/{num_zones/2/{2 profile/jerasure-k=2-m=1} on} fast/fast} mon_election/classic msgr-failures/fastclose objectstore/{bluestore/{alloc$/{btree} base mem$/{normal-2} onode-segment$/{512K} write$/{v1/{compr$/{no$/{no}} v1}}}} rados recovery-overrides/{more-partial-recovery} supported-random-distro/{ubuntu_26.04} thrashers/zone-default thrashosds-health workloads/rados-default}\r\n\r\n*Failure*:\r\n\r\nThe job's failure_reason is a timeout on ceph status:\r\n\r\n<pre>\r\nCommand failed on trial034 with status 124: 'sudo adjust-ulimits ceph-coverage /home/ubuntu/cephtest/archive/coverage timeout 120 ceph --cluster ceph status --format=json'\r\n</pre>\r\n\r\nBut the real failure is two OSDs failing to restart (below).\r\nPrimary failure: two OSDs fail fsck on mount after a clean stop\r\n\r\nThe stretch_zone_thrash thrasher killed zone1 (OSDs 0-7 + mon.a) at 11:06:55, held it down 60s, and revived it at 11:08:16. The OSDs were stopped cleanly (SIGTERM via the daemon helper; bdev-inject-crash fired zero times in the entire run). On revive, osd.4 (trial034) and osd.7 (trial113), both in zone1, failed bluestore fsck on mount and did not start.\r\n\r\n*osd.4 (remote/trial034/log/ceph-osd.4.log.gz):*\r\n\r\n<pre>\r\n2026-11-26T11:08:18.561+0000 -1 bluestore(/var/lib/ceph/osd/ceph-4) fsck error: found stray (per-pg) omap data on omap_head  key 0x0000000000000003F1F8475000000000000015DA2D5594 0 0\r\n2026-11-26T11:08:18.561+0000  2 bluestore(/var/lib/ceph/osd/ceph-4) _fsck_on_open pool -1 -> (1492 objects, 0 shared blobs, 6684 omaps, 303043 bytes in omap keys, 12705679 bytes in omap vals, 8008664 bytes stored, 12054528 bytes allocated)\r\n2026-11-26T11:08:18.561+0000  1 bluestore(/var/lib/ceph/osd/ceph-4) _fsck_on_open <<<FINISH>>> with 1 errors, 0 warnings, 0 repaired, 1 remaining in 0.071162 seconds\r\n2026-11-26T11:08:18.604+0000 -1 bluestore(/var/lib/ceph/osd/ceph-4) _mount fsck found 1 errors\r\n2026-11-26T11:08:18.604+0000 -1 osd.4 0 OSD:init: unable to mount object store\r\n2026-11-26T11:08:18.604+0000 -1  ** ERROR: osd init failed: (5) Input/output error\r\n</pre>\r\n\r\n*osd.7 (remote/trial113/log/ceph-osd.7.log.gz):*\r\n\r\n<pre>\r\n2026-11-26T11:08:17.994+0000 -1 bluestore(/var/lib/ceph/osd/ceph-7) fsck error: found stray (per-pg) omap data on omap_head  key 0x0000000000000003F1F84750000000000000154E2D5454 0 0\r\n2026-11-26T11:08:17.995+0000  1 bluestore(/var/lib/ceph/osd/ceph-7) _fsck_on_open <<<FINISH>>> with 1 errors, 0 warnings, 0 repaired, 1 remaining in 0.077670 seconds\r\n2026-11-26T11:08:18.036+0000 -1 bluestore(/var/lib/ceph/osd/ceph-7) _mount fsck found 1 errors\r\n2026-11-26T11:08:18.036+0000 -1 osd.7 0 OSD:init: unable to mount object store\r\n2026-11-26T11:08:18.036+0000 -1  ** ERROR: osd init failed: (5) Input/output error\r\n</pre>\r\n\r\nBoth report a single _fsck error: found stray (per-pg) omap data on omap_head_ , with near-identical keys (...03F1F8475..., differing in the trailing object portion).\r\nNo other OSD in the run reports an fsck error. There is no crash/assert/coredump; the OSDs exit cleanly with EIO because bluestore fsck on mount is enabled in this suite.\r\n\r\n*How the above led to the status 124*\r\n\r\nosd.4 and osd.7 never come back after the 11:08:16 revive.\r\nThe daemon watchdog counts them down until the daemon-down timeout is exceeded and barks:\r\n\r\n<pre>\r\n2026-11-26T11:13:24.552 INFO:tasks.daemonwatchdog.daemon_watchdog:BARK! unmounting mounts and killing all daemons\r\n</pre>\r\n\r\nAll mons are killed:\r\n\r\n<pre>\r\n2026-11-26T11:13:26.461+0000 -1 mon.a@0(peon) e19 *** Got Signal Terminated ***\r\n2026-11-26T11:13:26.467+0000 -1 mon.c@2(leader) e19 *** Got Signal Terminated ***\r\n2026-11-26T11:13:26.467+0000 -1 mon.b@1(peon) e19 *** Got Signal Terminated ***\r\n</pre>\r\n\r\nThe ceph-task teardown's wait_for_clean() had been polling ceph status successfully every ~3.5s. The poll issued one second after the mons died has no quorum to answer it and hits the timeout 120 wrapper:\r\n\r\n<pre>\r\n2026-11-26T11:13:27.272 DEBUG:teuthology.orchestra.run.trial034:> sudo adjust-ulimits ceph-coverage .../coverage timeout 120 ceph --cluster ceph status --format=json\r\n2026-11-26T11:15:27.289 DEBUG:teuthology.orchestra.run:got remote process result: 124\r\n</pre>\r\n\r\n*Teuthology Traceback:*\r\n\r\n<pre>\r\n2026-11-26T11:13:27.272 DEBUG:teuthology.orchestra.run.trial034:> sudo adjust-ulimits ceph-coverage /home/ubuntu/cephtest/archive/coverage timeout 120 ceph --cluster ceph status --format=json\r\n2026-11-26T11:15:27.289 DEBUG:teuthology.orchestra.run:got remote process result: 124\r\n2026-11-26T11:15:27.297 ERROR:teuthology.contextutil:Saw exception from nested tasks\r\nTraceback (most recent call last):\r\n  File \"/home/teuthworker/src/git.ceph.com_teuthology_fd65beb19688292a448d6ba62b864cdb1b210723/teuthology/contextutil.py\", line 32, in nested\r\n    yield vars\r\n  File \"/home/teuthworker/src/github.com_ceph_ceph-ci_c2b9f2f19ea1ad17755a26cc5608a956a6431e55/qa/tasks/ceph.py\", line 2501, in task\r\n    ctx.managers[cluster_name].wait_for_clean()\r\n  File \"/home/teuthworker/src/github.com_ceph_ceph-ci_c2b9f2f19ea1ad17755a26cc5608a956a6431e55/qa/tasks/ceph_manager.py\", line 3106, in wait_for_clean\r\n    if self.get_is_making_recovery_progress():\r\n       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\r\n  File \"/home/teuthworker/src/github.com_ceph_ceph-ci_c2b9f2f19ea1ad17755a26cc5608a956a6431e55/qa/tasks/ceph_manager.py\", line 2887, in get_is_making_recovery_progress\r\n    status = self.raw_cluster_status()\r\n             ^^^^^^^^^^^^^^^^^^^^^^^^^\r\n  File \"/home/teuthworker/src/github.com_ceph_ceph-ci_c2b9f2f19ea1ad17755a26cc5608a956a6431e55/qa/tasks/ceph_manager.py\", line 2205, in raw_cluster_status\r\n    status = self.raw_cluster_cmd('status', '--format=json')\r\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\r\n  File \"/home/teuthworker/src/github.com_ceph_ceph-ci_c2b9f2f19ea1ad17755a26cc5608a956a6431e55/qa/tasks/ceph_manager.py\", line 1782, in raw_cluster_cmd\r\n    return self.run_cluster_cmd(**kwargs).stdout.getvalue()\r\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\r\n  File \"/home/teuthworker/src/github.com_ceph_ceph-ci_c2b9f2f19ea1ad17755a26cc5608a956a6431e55/qa/tasks/ceph_manager.py\", line 1773, in run_cluster_cmd\r\n    return self.controller.run(**kwargs)\r\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\r\n  File \"/home/teuthworker/src/git.ceph.com_teuthology_fd65beb19688292a448d6ba62b864cdb1b210723/teuthology/orchestra/remote.py\", line 599, in run\r\n    r = self._runner(client=self.ssh, name=self.shortname, **kwargs)\r\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\r\n  File \"/home/teuthworker/src/git.ceph.com_teuthology_fd65beb19688292a448d6ba62b864cdb1b210723/teuthology/orchestra/run.py\", line 461, in run\r\n    r.wait()\r\n  File \"/home/teuthworker/src/git.ceph.com_teuthology_fd65beb19688292a448d6ba62b864cdb1b210723/teuthology/orchestra/run.py\", line 161, in wait\r\n    self._raise_for_status()\r\n  File \"/home/teuthworker/src/git.ceph.com_teuthology_fd65beb19688292a448d6ba62b864cdb1b210723/teuthology/orchestra/run.py\", line 181, in _raise_for_status\r\n    raise CommandFailedError(\r\nteuthology.exceptions.CommandFailedError: Command failed on trial034 with status 124: 'sudo adjust-ulimits ceph-coverage /home/ubuntu/cephtest/archive/coverage timeout 120 ceph --cluster ceph status --format=json'\r\n</pre>",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 84129,
+ "is_private": false,
+ "journals": [],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "rados/thrash-erasure-code-stretch: OSD fails to restart after clean stop with fsck \"found stray (per-pg) omap data on omap_head\" (EC stretch zone-thrash)",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2026-12-08T04:18:00Z"
+}

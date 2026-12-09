@@ -1,0 +1,150 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 716,
+  "name": "David Zafman"
+ },
+ "category": {
+  "id": 120,
+  "name": "LTTNG"
+ },
+ "closed_on": null,
+ "created_on": "2016-04-21T23:17:51Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "other"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "Monitor"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": null
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "\r\n$ lttng create\r\n$ lttng enable-event -u -a\r\n$ lttng start\r\n$ MDS=0 MON=1 OSD=3 LD_PRELOAD=/usr/lib/x86_64-linux-gnu/liblttng-ust-fork.so ./vstart.sh -d -l -n\r\n$ rados mkpool test\r\nerror creating pool test: (22) Invalid argument\r\n\r\n<pre>\r\n2016-04-21 16:15:00.812655 7f459dc79700  1 -- 127.0.0.1:6789/0 <== client.4109 127.0.0.1:0/1254741436 6 ==== pool_op(create pool 0 auid 0 tid 1 name test v0) v4 ==== 69+0+0 (2499892046 0 0) 0x7f4558000bd0 con 0x7f456c0091d0\r\n2016-04-21 16:15:00.812707 7f459dc79700 20 mon.a@0(leader) e1 _ms_dispatch existing session 0x7f4578114190 for client.? 127.0.0.1:0/1254741436\r\n2016-04-21 16:15:00.812712 7f459dc79700 20 mon.a@0(leader) e1  caps allow *\r\n2016-04-21 16:15:00.812719 7f459dc79700 10 mon.a@0(leader).paxosservice(osdmap 1..9) dispatch 0x7f4558000bd0 pool_op(create pool 0 auid 0 tid 1 name test v0) v4 from client.4109 127.0.0.1:0/1254741436 con 0x7f456c0091d0\r\n2016-04-21 16:15:00.812758 7f459dc79700  5 mon.a@0(leader).paxos(paxos active c 1..35) is_readable = 1 - now=2016-04-21 16:15:00.812758 lease_expire=0.000000 has v0 lc 35\r\n2016-04-21 16:15:00.812767 7f459dc79700 10 mon.a@0(leader).osd e9 preprocess_query pool_op(create pool 0 auid 0 tid 1 name test v0) v4 from client.4109 127.0.0.1:0/1254741436\r\n2016-04-21 16:15:00.812780 7f459dc79700 20 is_capable service=osd command= write on cap allow *\r\n2016-04-21 16:15:00.812782 7f459dc79700 20  allow so far , doing grant allow *\r\n2016-04-21 16:15:00.812783 7f459dc79700 20  allow all\r\n2016-04-21 16:15:00.812788 7f459dc79700  7 mon.a@0(leader).osd e9 prepare_update pool_op(create pool 0 auid 0 tid 1 name test v0) v4 from client.4109 127.0.0.1:0/1254741436\r\n2016-04-21 16:15:00.812794 7f459dc79700 10 mon.a@0(leader).osd e9 prepare_pool_op pool_op(create pool 0 auid 0 tid 1 name test v0) v4\r\n2016-04-21 16:15:00.812803 7f459dc79700 10 mon.a@0(leader).osd e9 prepare_new_pool from 0x7f456c0091d0\r\n2016-04-21 16:15:00.859267 7f459dc79700 10 mon.a@0(leader).osd e9  tester.test_with_crushtool returns -22: libust[97157/97159]: Error: recvmsg: Bad file descriptor (in ustcomm_recv_unix_sock() at lttng-ust-comm.c:292)\r\nlibust[97157/97159]: Error: Socket shutdown error (in ustcomm_recv_unix_sock() at lttng-ust-comm.c:299)\r\nlibringbuffer[97157/97159]: Error: close: Bad file descriptor (in shmp_object_destroy() at shm.c:439)\r\nceph-mon: shm.c:440: shmp_object_destroy: Assertion `0' failed.\r\n*** Caught signal (Aborted) **\r\n in thread 7f459cc77700 thread_name:ms_dispatch\r\nremove lseek failed (9) Bad file descriptor\r\n ceph version 10.2.0-20-g99afe98 (99afe98ff822d7713a5392f7ea0aaa78d0d46f3e)\r\n 1: (()+0x4f2b92) [0x7f45d3083b92]\r\n 2: (()+0x10340) [0x7f45d1cdf340]\r\n 3: (gsignal()+0x39) [0x7f45cff67cc9]\r\n 4: (abort()+0x148) [0x7f45cff6b0d8]\r\n 5: (()+0x2fb86) [0x7f45cff60b86]\r\n 6: (()+0x2fc32) [0x7f45cff60c32]\r\n 7: (()+0x3701c) [0x7f45cfd1801c]\r\n 8: (shm_object_table_destroy()+0x3f) [0x7f45cfd1a06f]\r\n 9: (channel_destroy()+0x2a) [0x7f45cfd14b3a]\r\n 10: (lttng_session_destroy()+0x1f8) [0x7f45cfcfb8b8]\r\n 11: (()+0x15e96) [0x7f45cfcf6e96]\r\n 12: (lttng_ust_objd_unref()+0xdf) [0x7f45cfcf733f]\r\n 13: (lttng_ust_objd_unref()+0xdf) [0x7f45cfcf733f]\r\n 14: (lttng_ust_objd_unref()+0xdf) [0x7f45cfcf733f]\r\n 15: (lttng_ust_objd_table_owner_cleanup()+0x7c) [0x7f45cfcf7adc]\r\n 16: (()+0x1233b) [0x7f45cfcf333b]\r\n 17: (()+0x8182) [0x7f45d1cd7182]\r\n 18: (clone()+0x6d) [0x7f45d002b47d]\r\nproblem writing to /home/dzafman/ceph/src/out/mon.a.log: (9) Bad file descriptor\r\n2016-04-21 16:15:00.834101 7f459cc77700 -1 *** Caught signal (Aborted) **\r\n in thread 7f459cc77700 thread_name:ms_dispatch\r\n\r\n ceph version 10.2.0-20-g99afe98 (99afe98ff822d7713a5392f7ea0aaa78d0d46f3e)\r\n 1: (()+0x4f2b92) [0x7f45d3083b92]\r\n 2: (()+0x10340) [0x7f45d1cdf340]\r\n 3: (gsignal()+0x39) [0x7f45cff67cc9]\r\n 4: (abort()+0x148) [0x7f45cff6b0d8]\r\n 5: (()+0x2fb86) [0x7f45cff60b86]\r\n 6: (()+0x2fc32) [0x7f45cff60c32]\r\n 7: (()+0x3701c) [0x7f45cfd1801c]\r\n 8: (shm_object_table_destroy()+0x3f) [0x7f45cfd1a06f]\r\n 9: (channel_destroy()+0x2a) [0x7f45cfd14b3a]\r\n 10: (lttng_session_destroy()+0x1f8) [0x7f45cfcfb8b8]\r\n 11: (()+0x15e96) [0x7f45cfcf6e96]\r\n 12: (lttng_ust_objd_unref()+0xdf) [0x7f45cfcf733f]\r\n 13: (lttng_ust_objd_unref()+0xdf) [0x7f45cfcf733f]\r\n 14: (lttng_ust_objd_unref()+0xdf) [0x7f45cfcf733f]\r\n 15: (lttng_ust_objd_table_owner_cleanup()+0x7c) [0x7f45cfcf7adc]\r\n 16: (()+0x1233b) [0x7f45cfcf333b]\r\n 17: (()+0x8182) [0x7f45d1cd7182]\r\n 18: (clone()+0x6d) [0x7f45d002b47d]\r\n NOTE: a copy of the executable, or `objdump -rdS <executable>` is needed to interpret this.\r\n\r\nproblem writing to /home/dzafman/ceph/src/out/mon.a.log: (9) Bad file descriptor\r\n -6698> 2016-04-21 16:14:47.892676 7f45d364a500 -1 WARNING: the following dangerous and experimental features are enabled: *\r\n -6696> 2016-04-21 16:14:47.893526 7f45d364a500 -1 WARNING: the following dangerous and experimental features are enabled: *\r\n -6694> 2016-04-21 16:14:47.899272 7f45d364a500 -1 WARNING: the following dangerous and experimental features are enabled: *\r\n     0> 2016-04-21 16:15:00.834101 7f459cc77700 -1 *** Caught signal (Aborted) **\r\n in thread 7f459cc77700 thread_name:ms_dispatch\r\n\r\n ceph version 10.2.0-20-g99afe98 (99afe98ff822d7713a5392f7ea0aaa78d0d46f3e)\r\n 1: (()+0x4f2b92) [0x7f45d3083b92]\r\n 2: (()+0x10340) [0x7f45d1cdf340]\r\n 3: (gsignal()+0x39) [0x7f45cff67cc9]\r\n 4: (abort()+0x148) [0x7f45cff6b0d8]\r\n 5: (()+0x2fb86) [0x7f45cff60b86]\r\n 6: (()+0x2fc32) [0x7f45cff60c32]\r\n 7: (()+0x3701c) [0x7f45cfd1801c]\r\n 8: (shm_object_table_destroy()+0x3f) [0x7f45cfd1a06f]\r\n 9: (channel_destroy()+0x2a) [0x7f45cfd14b3a]\r\n 10: (lttng_session_destroy()+0x1f8) [0x7f45cfcfb8b8]\r\n 11: (()+0x15e96) [0x7f45cfcf6e96]\r\n 12: (lttng_ust_objd_unref()+0xdf) [0x7f45cfcf733f]\r\n 13: (lttng_ust_objd_unref()+0xdf) [0x7f45cfcf733f]\r\n 14: (lttng_ust_objd_unref()+0xdf) [0x7f45cfcf733f]\r\n 15: (lttng_ust_objd_table_owner_cleanup()+0x7c) [0x7f45cfcf7adc]\r\n 16: (()+0x1233b) [0x7f45cfcf333b]\r\n 17: (()+0x8182) [0x7f45d1cd7182]\r\n 18: (clone()+0x6d) [0x7f45d002b47d]\r\n\r\nproblem writing to /home/dzafman/ceph/src/out/mon.a.log: (9) Bad file descriptor\r\n<REPEATS>\r\nproblem writing to /home/dzafman/ceph/src/out/mon.a.log: (9) Bad file descriptor\r\n./crushtool: got signal: 6\r\n</pre>",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 15564,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2017-06-14T01:30:17Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "category_id",
+     "new_value": "120",
+     "old_value": null,
+     "property": "attr"
+    },
+    {
+     "name": "19",
+     "new_value": "Monitor",
+     "old_value": null,
+     "property": "cf"
+    }
+   ],
+   "id": 92736,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2017-06-14T01:30:17Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": "2016-04-21",
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "ceph-mon partially broken by lttng due to crushtool",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2017-06-14T01:30:17Z"
+}

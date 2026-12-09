@@ -1,0 +1,1 @@
+Maybe this is adding pointless churn, maybe it's blocking the user longer than necessary, or maybe it's a great way to poke the OSDMap that we don't want to fix. But I noticed this and our other ops tend to return when setting something to its current status.

@@ -1,0 +1,18 @@
+signature: function: ECTransaction::WritePlanObj
+query: ECTransaction::WritePlanObj
+found: 80208: Bug #80208 (Resolved): ECTransaction::Generate::Generate(PGTransaction&, ceph::ErasureCodeInterfaceRef&,...)', ceph_assert(osdmap->get_pg_pool(pgid.pool())->supports_omap())
+excerpt: 80208: * First seen in https://pulpito.ceph.com/jjperez-2026-09-01_13:33:40-crimson-rados-wip-perezjos-crimson-only-01-09-2026-PR71057-distro-debug-trial/527943 * osd.0: <pre><code class="shell"> ERROR 2026-09-01 22:10:04,652 [shard 2:main] osd - /ceph/rpmbuild/BUILD/ceph-21.3.0-2647-g9636a944/src/osd/ECTr
+found: 78124: Bug #78124 (Resolved): Crimson/OSD/ECBackend: ECTransaction: written_shards misses data shards 1..k-1, causing abort on EC pools with k>=2
+excerpt: 78124: ECTransaction::Generate aborts with "Written shard not set, but messages present." when processing setxattr (or any metadata-only modification) on an EC pool with k>=2. Root cause: In src/osd/ECTransaction.cc lines 835-837, the else branch for non-size-changing operations sets written_shards to pari
+found: 76953: Bug #76953 (Backporting): Valgrind UninitCondition error in ECTransaction::Generate::Generate()
+excerpt: 76953: /a/yuriw-2026-05-15_14:18:16-rados-wip-yuri-testing-2026-05-14-1648-distro-default-trial/213471 Test that found this error: <pre> rados/verify/{balance_reads/balance_reads_off ceph clusters/fixed-4 d-thrash/none mon_election/connectivity msgr-failures/few msgr/async-v1only objectstore/{bluestore/{al
+found: 74425: Bug #74425 (Duplicate): OSD crashes on ECTransaction::WritePlanObj
+excerpt: 74425: Today out of nowhere we lost 10 OSDs in our 30 OSD 5 node cluster. OSDs were in a restart loop and marked out afterwards. Following logs are in the logs of one of the faulty OSD daemons: *** Caught signal (Aborted) ** in thread 7f8c6415f640 thread_name:tp_osd_tp ceph version 20.2.0 (69f84cc2651aa259
+found: 74128: Bug #74128 (Resolved): osd: Fix fast EC truncate to whole stripe
+excerpt: 74128: WritePlanObj has a key-not-found exception on truncates to exact stripe lengths. I have recreated in a unit test as well as on a real system. It is a concern that ceph_test_rados and ceph_test_rados_io_sequence never hit this pattern naturally.
+found: 72481: Bug #72481 (New): n constructor ‘ECTransaction::Generate::Generate' error: comparison of integer expressions of different signedness: ‘int’ and ‘__gnu_cxx::__alloc_traits<std::allocator<unsigned int>, unsigned int>::value_type’ {aka ‘unsigned int’}
+excerpt: 72481: <pre> /usr/lib64/ccache/c++ -DBOOST_ASIO_DISABLE_AWAITABLE_FRAME_RECYCLING -DBOOST_ASIO_DISABLE_THREAD_KEYWORD_EXTENSION -DBOOST_ASIO_HAS_IO_URING -DBOOST_ASIO_NO_TS_EXECUTORS -DBOOST_MPL_CFG_NO_PREPROCESSED_HEADERS -DBOOST_MPL_LIMIT_LIST_SIZE=30 -DHAVE_CONFIG_H -D_FILE_OFFSET_BITS=64 -D_FORTIFY_SOU
+found: 72077: Bug #72077 (Resolved): ECTransaction.cc:616:25: warning: comparison of integer expressions of different signedness
+excerpt: 72077: compile warning with gcc 15.1.1: <pre> [482/563] Building CXX object src/osd/CMakeFiles/osd.dir/ECTransaction.cc.o ceph/src/osd/ECTransaction.cc: In constructor ‘ECTransaction::Generate::Generate(PGTransaction&, ceph::ErasureCodeInterfaceRef&, pg_t&, const ECUtil::stripe_info_t&, const std::map<hobj
+found: 71642: Bug #71642 (Resolved): [Fast EC] All The OSDs in the cluster crash if allow_ec_optimizations set but with allow_ec_overwrites not set
+excerpt: 71642: We're observing that all the OSDs in the cluster CRASH when we try to run IO on a pool, on which allow_ec_optimizations set but not allow_ec_overwrites. Pools with just allow_ec_optimizations cause OSD crashes upon IO. But if both the flags are explicitly enabled, we're able to perform IO. We see tw

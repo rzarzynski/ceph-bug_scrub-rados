@@ -1,0 +1,1 @@
+There isn't any need to keep this code around anymore as far as I know.  Maybe we need to e-mail ceph mailing list first.  Should it go to deprecating in the next release and then removed in the release after that?

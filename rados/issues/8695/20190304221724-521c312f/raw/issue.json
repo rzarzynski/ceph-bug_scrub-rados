@@ -1,0 +1,212 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 5,
+  "name": "Greg Farnum"
+ },
+ "closed_on": null,
+ "created_on": "2014-06-30T08:28:49Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Community (user)"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "OSD"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "Right now, it's just set up on boot up, but obviously there's interest in it being something you can change at runtime.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 8695,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2014-06-30T08:50:21Z",
+   "details": [],
+   "id": 37588,
+   "notes": "I have another concern, how to know the option can be changed on runtime without viewing source?",
+   "private_notes": false,
+   "updated_on": "2014-06-30T08:50:21Z",
+   "user": {
+    "id": 1047,
+    "name": "Haomai Wang"
+   }
+  },
+  {
+   "created_on": "2014-06-30T08:54:27Z",
+   "details": [],
+   "id": 37589,
+   "notes": "We had a discussion about revamping the config stuff during the giant CDS to address that; see \r\n\r\nhttp://wiki.ceph.com/Planning/Blueprints/Giant/annotate_config_options\r\nhttp://pad.ceph.com/p/cdsgiant-annotate-config-perfcounters\r\nhttp://www.youtube.com/watch?v=bQuGZ-3u8Xw&feature=share&t=3m58s",
+   "private_notes": false,
+   "updated_on": "2014-06-30T08:54:27Z",
+   "user": {
+    "id": 3,
+    "name": "Sage Weil"
+   }
+  },
+  {
+   "created_on": "2014-06-30T14:24:32Z",
+   "details": [],
+   "id": 37618,
+   "notes": "Okay, this value actually does respond to injectargs (it's re-read every time it's used), but I'm under the impression that if you change the value while all the PGs are in the backfill_toofull state, nothing will wake them up.",
+   "private_notes": false,
+   "updated_on": "2014-06-30T14:24:32Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  },
+  {
+   "created_on": "2015-11-17T08:18:07Z",
+   "details": [],
+   "id": 61649,
+   "notes": "We had backfill_toofull on one of our 0.94.5 OSD and we did \r\n\r\nceph tell osd.* injectargs '--osd-backfill-full-ratio 0.99'\r\n\r\nIt solved the stuck recovery immediately but a warning continue to appear in the OSD logs:\r\n\r\n2015-11-17 09:15:04.114387 7f3965fd8700  0 log_channel(cluster) log [WRN] : OSD near full (90%)\r\n\r\nIt would be nice on those \"full\" warning to know which \"full\" knob is at play:\r\n\r\nosd_backfill_full_ratio = 0.99\r\nmon_osd_nearfull_ratio = 0.98\r\nmon_osd_full_ratio = 0.99\r\n\r\n\r\n",
+   "private_notes": false,
+   "updated_on": "2015-11-17T08:18:07Z",
+   "user": {
+    "id": 2179,
+    "name": "Laurent GUERBY"
+   }
+  },
+  {
+   "created_on": "2015-11-17T08:26:45Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "13814",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 61650,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2015-11-17T08:26:45Z",
+   "user": {
+    "id": 789,
+    "name": "Lo\u00efc Dachary"
+   }
+  },
+  {
+   "created_on": "2019-03-04T22:17:24Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "category_id",
+     "new_value": null,
+     "old_value": "2",
+     "property": "attr"
+    },
+    {
+     "name": "start_date",
+     "new_value": null,
+     "old_value": "2014-06-30",
+     "property": "attr"
+    },
+    {
+     "name": "19",
+     "new_value": "OSD",
+     "old_value": null,
+     "property": "cf"
+    }
+   ],
+   "id": 130630,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2019-03-04T22:17:24Z",
+   "user": {
+    "id": 3452,
+    "name": "Patrick Donnelly"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "relations": [
+  {
+   "delay": null,
+   "id": 1607,
+   "issue_id": 8695,
+   "issue_to_id": 13814,
+   "relation_type": "relates"
+  }
+ ],
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "OSD: make osd_backfill_full_ratio respond to injectargs/whatever",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 2,
+  "name": "Feature"
+ },
+ "updated_on": "2019-03-04T22:17:24Z"
+}

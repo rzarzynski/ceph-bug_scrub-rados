@@ -1,0 +1,177 @@
+{
+ "assigned_to": {
+  "id": 640,
+  "name": "Kyle Bader"
+ },
+ "attachments": [],
+ "author": {
+  "id": 640,
+  "name": "Kyle Bader"
+ },
+ "category": {
+  "id": 113,
+  "name": "Correctness/Safety"
+ },
+ "closed_on": null,
+ "created_on": "2026-10-27T22:14:18Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": "73177"
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": ""
+  }
+ ],
+ "description": "When a read fails with EIO, PrimaryLogPG::rep_repair_primary_object()\r\nhandles it:\r\n\r\n* On a replica, or on an EC shard that serves a direct read, it sends\r\n  the client an EAGAIN reply, and returns -EAGAIN. The EC shard case\r\n  came with https://github.com/ceph/ceph/pull/72292.\r\n* On the primary, it puts the op in a wait list until the object is\r\n  repaired, and returns -EAGAIN.\r\n\r\nA read in the class method of a CALL (cls_cxx_read) does not always\r\npass the -EAGAIN back to do_osd_ops(). The method can go on, and the op\r\nthen ends with another result. On a replica or a shard, execute_ctx()\r\nthen sends a second reply for the op. On the primary, the op both waits\r\nfor the repair and goes on with its run, which can reply and write.\r\n\r\nThis was found in a code review.\r\n\r\nh3. Fix\r\n\r\n* rep_repair_primary_object() marks the reply as sent, and execute_ctx()\r\n  does not answer an op that has its reply.\r\n* On the primary, an op that waits for a repair drops the result of its\r\n  run, and a second failed read does not put it in a second wait list.\r\n\r\nAffected versions: main\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 82194,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2026-10-27T22:31:10Z",
+   "details": [
+    {
+     "name": "21",
+     "new_value": "73177",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 380244,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-10-27T22:31:10Z",
+   "user": {
+    "id": 640,
+    "name": "Kyle Bader"
+   }
+  },
+  {
+   "created_on": "2026-10-28T01:08:01Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "13",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "assigned_to_id",
+     "new_value": "640",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 380302,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-10-28T01:08:01Z",
+   "user": {
+    "id": 2317,
+    "name": "Kefu Chai"
+   }
+  },
+  {
+   "created_on": "2026-11-05T21:08:05Z",
+   "details": [],
+   "id": 383364,
+   "notes": "PR under review",
+   "private_notes": false,
+   "updated_on": "2026-11-05T21:08:05Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 13,
+  "is_closed": false,
+  "name": "Fix Under Review"
+ },
+ "subject": "osd: an op is answered twice when a read in a CALL fails with EIO and goes to rep_repair_primary_object()",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2026-11-05T21:08:05Z"
+}

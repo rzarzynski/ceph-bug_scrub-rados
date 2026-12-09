@@ -1,0 +1,175 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 10724,
+  "name": "Seena Fallah"
+ },
+ "closed_on": null,
+ "created_on": "2020-12-27T20:52:32Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "Ceph Monitor isn't releasing memory for about many days! Using nautilus 14.2.14.\r\n<pre>\r\nMALLOC:    17195971312 (16399.4 MiB) Bytes in use by application\r\nMALLOC: +            0 (    0.0 MiB) Bytes in page heap freelist\r\nMALLOC: +     56086496 (   53.5 MiB) Bytes in central cache freelist\r\nMALLOC: +     21863584 (   20.9 MiB) Bytes in transfer cache freelist\r\nMALLOC: +    126345360 (  120.5 MiB) Bytes in thread cache freelists\r\nMALLOC: +     56094912 (   53.5 MiB) Bytes in malloc metadata\r\nMALLOC:   ------------\r\nMALLOC: =  17456361664 (16647.7 MiB) Actual memory used (physical + swap)\r\nMALLOC: +  19598409728 (18690.5 MiB) Bytes released to OS (aka unmapped)\r\nMALLOC:   ------------\r\nMALLOC: =  37054771392 (35338.2 MiB) Virtual address space used\r\nMALLOC:\r\nMALLOC:         235569              Spans in use\r\nMALLOC:             24              Thread heaps in use\r\nMALLOC:           8192              Tcmalloc page size\r\n</pre>",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 48721,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2021-01-08T22:31:30Z",
+   "details": [],
+   "id": 182251,
+   "notes": "Those stats show the memory is mostly used by the mon or released by tcmalloc but the kernel hasn't reclaimed it.\r\n\r\n'in use by application' means the mon is still using it.\r\n'released to OS' means tcmalloc has freed it, but the kernel hasn't claimed the memory back from the process yet",
+   "private_notes": false,
+   "updated_on": "2021-01-08T22:31:30Z",
+   "user": {
+    "id": 58,
+    "name": "Josh Durgin"
+   }
+  },
+  {
+   "created_on": "2021-01-09T16:47:24Z",
+   "details": [],
+   "id": 182274,
+   "notes": "Josh Durgin wrote:\r\n> Those stats show the memory is mostly used by the mon or released by tcmalloc but the kernel hasn't reclaimed it.\r\n\r\nIs that a kernel bug or is there any config I should set for the reclaim to proceed?\r\nI'm using kernel 4.15.0-124-generic on ubuntu 18.04.5.",
+   "private_notes": false,
+   "updated_on": "2021-01-09T16:47:24Z",
+   "user": {
+    "id": 10724,
+    "name": "Seena Fallah"
+   }
+  },
+  {
+   "created_on": "2024-08-12T14:29:30Z",
+   "details": [
+    {
+     "name": "2",
+     "new_value": "nautilus",
+     "old_value": "nautilus, octopus",
+     "property": "cf"
+    }
+   ],
+   "id": 273173,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-08-12T14:29:30Z",
+   "user": {
+    "id": 4673,
+    "name": "Konstantin Shalygin"
+   }
+  },
+  {
+   "created_on": "2024-08-12T14:55:53Z",
+   "details": [
+    {
+     "name": "2",
+     "new_value": "",
+     "old_value": "nautilus",
+     "property": "cf"
+    }
+   ],
+   "id": 273317,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-08-12T14:55:53Z",
+   "user": {
+    "id": 4673,
+    "name": "Konstantin Shalygin"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "tcmalloc doesn't release memory",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2024-08-12T14:55:53Z"
+}

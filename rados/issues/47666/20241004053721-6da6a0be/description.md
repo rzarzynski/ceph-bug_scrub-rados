@@ -1,0 +1,3 @@
+Introduce a "ceph pool $pool history" command to obtain historic information that modified pool state. I.e. changing CRUSH rules, enabling compression, change pg(p)_num, creating / deleting rbd images, taking / deleting (cephfs) snapshots, etc. Similar to the "zpool history" command in zfs. As opposed to "zpool history", which lists _all_ events chronologically, a distinction can be made to display "administrative" commands and "operational" events (like regular creation and deletion of images).
+
+Historic information regaring configuration changes are already stored (since Mimic) and can be obtained by "ceph config log". To keep it consistent, the pool history command could be made: "ceph pool <$pool> log"

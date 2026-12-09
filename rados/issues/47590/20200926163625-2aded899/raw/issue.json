@@ -1,0 +1,154 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 11735,
+  "name": "Petr Bena"
+ },
+ "category": {
+  "id": 114,
+  "name": "Scrub/Repair"
+ },
+ "closed_on": null,
+ "created_on": "2020-09-22T20:27:52Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Community (user)"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "593"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "Since update to Nautilus (14.2.4 -> 14.2.10) scrub schedules stopped working, I used to have them in config file, but for some reasons newer version of ceph doesn't seem to process it (/etc/ceph/ceph.conf) and uses config that can be edited via dashboard.\r\n\r\nI changed the values in dashboard to:\r\n\r\n<pre><code class=\"text\">\r\nosd_scrub_begin_hour\r\nRestrict scrubbing to this hour of the day or later\r\nglobal: 1\r\n\r\nosd_scrub_begin_week_day\r\nRestrict scrubbing to this day of the week or later\r\nosd: 0\r\n\r\nosd_scrub_during_recovery\r\nAllow scrubbing when PGs on the OSD are undergoing recovery\r\nosd: false\r\n\r\nosd_scrub_end_hour\r\nRestrict scrubbing to hours of the day earlier than this\r\nglobal: 6\r\n\r\nosd_scrub_end_week_day\r\nRestrict scrubbing to days of the week earlier than this\r\nosd: 7\r\n</code></pre>\r\n\r\nbut ceph still starts scrubbing every day at 22, is there any way to track down why is that?",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "fixed_version": {
+  "id": 593,
+  "name": "v14.2.10"
+ },
+ "id": 47590,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2020-09-25T21:21:24Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "11",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 176018,
+   "notes": "Can you provide the output of \"ceph config dump\"?",
+   "private_notes": false,
+   "updated_on": "2020-09-25T21:21:24Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  },
+  {
+   "created_on": "2020-09-26T16:36:25Z",
+   "details": [],
+   "id": 176049,
+   "notes": "Neha Ojha wrote:\r\n> Can you provide the output of \"ceph config dump\"?\r\n\r\nWHO    MASK LEVEL    OPTION                                   VALUE                   RO\r\nglobal      advanced osd_deep_scrub_interval                  2419200.000000\r\nglobal      advanced osd_scrub_begin_hour                     1\r\nglobal      advanced osd_scrub_end_hour                       6\r\nglobal      advanced osd_scrub_max_interval                   1209600.000000\r\n  mgr       advanced mgr/dashboard/GRAFANA_API_URL            http://192.168.2.3:3000 *\r\n  mgr       advanced mgr/dashboard/ISCSI_API_SSL_VERIFICATION False                   *\r\n  osd       advanced osd_deep_scrub_interval                  2419200.000000\r\n  osd       advanced osd_scrub_begin_week_day                 0\r\n  osd       advanced osd_scrub_during_recovery                false\r\n  osd       advanced osd_scrub_end_week_day                   7\r\n  osd       advanced osd_scrub_priority                       1\r\n  osd       advanced osd_scrub_sleep                          120.000000\r\n\r\nit seems that after restart of all OSD it started working, I didn't know restart of OSD is necessary, I thought this can be changed online",
+   "private_notes": false,
+   "updated_on": "2020-09-26T16:36:25Z",
+   "user": {
+    "id": 11735,
+    "name": "Petr Bena"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 11,
+  "is_closed": false,
+  "name": "Need More Info"
+ },
+ "subject": "osd do not respect scrub schedule",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2020-09-26T16:36:25Z"
+}

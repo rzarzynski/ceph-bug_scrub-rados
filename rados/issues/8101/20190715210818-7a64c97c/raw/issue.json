@@ -1,0 +1,122 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 398,
+  "name": "Mark Nelson"
+ },
+ "closed_on": null,
+ "created_on": "2014-04-14T13:50:06Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "other"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "Right now it's rather cumbersome to delete pools that have a cache tier.  Simply removing them doesn't work (as we intended):\r\n\r\n<pre>\r\nnhm@burnupiY:~$ sudo ceph -c /tmp/cbt/ceph/ceph.conf osd pool delete rados-bench-burnupiY-3 rados-bench-burnupiY-3 --yes-i-really-really-mean-it\r\nError EBUSY: pool 'rados-bench-burnupiY-3' includes tiers 11\r\nnhm@burnupiY:~$ sudo ceph -c /tmp/cbt/ceph/ceph.conf osd pool delete rados-bench-burnupiY-3-cache rados-bench-burnupiY-3-cache --yes-i-really-really-mean-it\r\nError EBUSY: pool 'rados-bench-burnupiY-3-cache' is a tier of 'rados-bench-burnupiY-3'\r\n</pre>\r\n\r\nSo you must go through a process of flushing the cache pool and removing the overlay as described here:\r\n\r\nhttp://ceph.com/docs/master/dev/cache-pool/\r\n\r\nThis is a very time intensive operation though, especially if you're only purpose is to delete the base pool along with all associated data.  It would be useful if there was a mechanism to quickly delete the base pool and cache pool at the same time.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 8101,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2019-07-15T21:08:18Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "category_id",
+     "new_value": null,
+     "old_value": "57",
+     "property": "attr"
+    }
+   ],
+   "id": 140775,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2019-07-15T21:08:18Z",
+   "user": {
+    "id": 3452,
+    "name": "Patrick Donnelly"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": "2014-04-14",
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "Quickly delete base pool and cache pool without removing overlay",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 2,
+  "name": "Feature"
+ },
+ "updated_on": "2019-07-15T21:08:18Z"
+}

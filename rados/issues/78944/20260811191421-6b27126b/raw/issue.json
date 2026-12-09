@@ -1,0 +1,142 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 3452,
+  "name": "Patrick Donnelly"
+ },
+ "category": {
+  "id": 111,
+  "name": "Administration/Usability"
+ },
+ "closed_on": null,
+ "created_on": "2026-08-01T14:40:19Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Development"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": ""
+  }
+ ],
+ "description": "There is a long-standing flaw in how librados (and by extension, neorados and librbd test fixtures) initializes client credentials, causing it to stubbornly default to client.admin even when explicitly instructed otherwise via environment variables. When a client is initialized without a specific ID (e.g., calling rados_create() with NULL), the framework attempts to parse the CEPH_ARGS environment variable for overrides; however, the underlying configuration parser (md_config_t::parse_argv) lacks handlers for --name and --id and silently drops them. As a result, the client remains fixed as client.admin and fails to authenticate if the provided CEPH_KEYRING is restricted to a different user (such as client.0). This creates a significant hurdle for QA workunits and upgrade suites, as older, already-compiled binaries cannot be externally forced to use the correct entity name via standard CEPH_ARGS, leading to unavoidable Operation not permitted authentication failures during backward-compatibility testing.\r\n\r\nRework CephInitParameters::name to be @std::optional<entity_name>@ so that the library can indicate that it's explicitly unset and so that the name/id can be chosen from the environment variables. Update the other configuration code to properly choose the client.ID based on those variables.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "fixed_version": {
+  "id": 705,
+  "name": "v22.0.0"
+ },
+ "id": 78944,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2026-08-04T19:08:56Z",
+   "details": [],
+   "id": 359014,
+   "notes": "@pdonnell: would you mind pointing a replicator? That save time on getting up to speed with fixing the issue.",
+   "private_notes": false,
+   "updated_on": "2026-08-04T19:08:56Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2026-08-11T19:14:21Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "11",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 360266,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-08-11T19:14:21Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  }
+ ],
+ "priority": {
+  "id": 5,
+  "name": "High"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 11,
+  "is_closed": false,
+  "name": "Need More Info"
+ },
+ "subject": "librados,neorados: stop using client.admin by default",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 7,
+  "name": "Enhancement"
+ },
+ "updated_on": "2026-08-11T19:14:21Z"
+}

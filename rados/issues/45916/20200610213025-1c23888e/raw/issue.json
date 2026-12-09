@@ -1,0 +1,156 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 11323,
+  "name": "Zhenyi Shu"
+ },
+ "closed_on": null,
+ "created_on": "2020-06-08T06:50:41Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "578"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": [
+    "rados"
+   ]
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "librados"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": "35467"
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "_Background: Ceph liminous are running on our production and a service uses libradosstriper api to access ceph._\r\n\r\nWe found that multi instances to read/write a same object at the same time will cause the attribute named 'lock.striper.lock' bigger and bigger and let node crash finally. We also found this bug will let the size of rocksdb reach 2TB on our production.\r\n\r\nThese logs are pasted from develop env:\r\n\r\n<pre>\r\n2020-06-08 06:45:50.744365 7f793e352700 10 osd.0 pg_epoch: 7 pg[1.2( v 7'240865 (7'239300,7'240865] local-lis/les=5/6 n=7 ec=4/4 lis/c 5/5 les/c/f 6/6/0 5/5/5) [0] r=0 lpr=5 crt=7'240865 lcod 7'240864 mlcod 7'240864 active+clean] do_osd_op 1:503f3c5a:::3.blk.0000000000000000:head [setxattr lock.striper.lock (37818)]\r\n2020-06-08 06:45:50.744378 7f793e352700 10 osd.0 pg_epoch: 7 pg[1.2( v 7'240865 (7'239300,7'240865] local-lis/les=5/6 n=7 ec=4/4 lis/c 5/5 les/c/f 6/6/0 5/5/5) [0] r=0 lpr=5 crt=7'240865 lcod 7'240864 mlcod 7'240864 active+clean] do_osd_op  setxattr lock.striper.lock (37818)\r\n2020-06-08 06:45:50.746581 7f793e352700 10 osd.0 pg_epoch: 7 pg[1.2( v 7'240866 (7'239300,7'240866] local-lis/les=5/6 n=7 ec=4/4 lis/c 5/5 les/c/f 6/6/0 5/5/5) [0] r=0 lpr=5 crt=7'240866 lcod 7'240865 mlcod 7'240865 active+clean] do_osd_op 1:503f3c5a:::3.blk.0000000000000000:head [setxattr lock.striper.lock (37710)]\r\n2020-06-08 06:45:50.746594 7f793e352700 10 osd.0 pg_epoch: 7 pg[1.2( v 7'240866 (7'239300,7'240866] local-lis/les=5/6 n=7 ec=4/4 lis/c 5/5 les/c/f 6/6/0 5/5/5) [0] r=0 lpr=5 crt=7'240866 lcod 7'240865 mlcod 7'240865 active+clean] do_osd_op  setxattr lock.striper.lock (37710)\r\n2020-06-08 06:45:50.749465 7f793e352700 10 osd.0 pg_epoch: 7 pg[1.2( v 7'240867 (7'239300,7'240867] local-lis/les=5/6 n=7 ec=4/4 lis/c 5/5 les/c/f 6/6/0 5/5/5) [0] r=0 lpr=5 crt=7'240867 lcod 7'240866 mlcod 7'240866 active+clean] do_osd_op 1:503f3c5a:::3.blk.0000000000000000:head [setxattr lock.striper.lock (37818)]\r\n2020-06-08 06:45:50.749477 7f793e352700 10 osd.0 pg_epoch: 7 pg[1.2( v 7'240867 (7'239300,7'240867] local-lis/les=5/6 n=7 ec=4/4 lis/c 5/5 les/c/f 6/6/0 5/5/5) [0] r=0 lpr=5 crt=7'240867 lcod 7'240866 mlcod 7'240866 active+clean] do_osd_op  setxattr lock.striper.lock (37818)\r\n2020-06-08 06:45:50.751825 7f793e352700 10 osd.0 pg_epoch: 7 pg[1.2( v 7'240868 (7'239300,7'240868] local-lis/les=5/6 n=7 ec=4/4 lis/c 5/5 les/c/f 6/6/0 5/5/5) [0] r=0 lpr=5 crt=7'240868 lcod 7'240867 mlcod 7'240867 active+clean] do_osd_op 1:503f3c5a:::3.blk.0000000000000000:head [setxattr lock.striper.lock (37710)]\r\n2020-06-08 06:45:50.751837 7f793e352700 10 osd.0 pg_epoch: 7 pg[1.2( v 7'240868 (7'239300,7'240868] local-lis/les=5/6 n=7 ec=4/4 lis/c 5/5 les/c/f 6/6/0 5/5/5) [0] r=0 lpr=5 crt=7'240868 lcod 7'240867 mlcod 7'240867 active+clean] do_osd_op  setxattr lock.striper.lock (37710)\r\n2020-06-08 06:45:50.754369 7f793e352700 10 osd.0 pg_epoch: 7 pg[1.2( v 7'240869 (7'239300,7'240869] local-lis/les=5/6 n=7 ec=4/4 lis/c 5/5 les/c/f 6/6/0 5/5/5) [0] r=0 lpr=5 crt=7'240869 lcod 7'240868 mlcod 7'240868 active+clean] do_osd_op 1:503f3c5a:::3.blk.0000000000000000:head [setxattr lock.striper.lock (37818)]\r\n2020-06-08 06:45:50.754381 7f793e352700 10 osd.0 pg_epoch: 7 pg[1.2( v 7'240869 (7'239300,7'240869] local-lis/les=5/6 n=7 ec=4/4 lis/c 5/5 les/c/f 6/6/0 5/5/5) [0] r=0 lpr=5 crt=7'240869 lcod 7'240868 mlcod 7'240868 active+clean] do_osd_op  setxattr lock.striper.lock (37818)\r\n</pre>",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 45916,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2020-06-08T07:01:21Z",
+   "details": [],
+   "id": 167716,
+   "notes": "add pr: https://github.com/ceph/ceph/pull/35467",
+   "private_notes": false,
+   "updated_on": "2020-06-08T07:01:21Z",
+   "user": {
+    "id": 11323,
+    "name": "Zhenyi Shu"
+   }
+  },
+  {
+   "created_on": "2020-06-10T21:30:25Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "13",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "21",
+     "new_value": "35467",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 168014,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2020-06-10T21:30:25Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 13,
+  "is_closed": false,
+  "name": "Fix Under Review"
+ },
+ "subject": "cls_lock: unlimited shared lock created by libradosstriper api let node crash",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2020-06-10T21:30:25Z"
+}

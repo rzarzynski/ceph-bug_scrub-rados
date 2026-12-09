@@ -1,0 +1,1 @@
+On testing kstore, we found that memory leaks when execute read ops. The root cause is when execute read ops, the in-flight stripes will be cached in memory, but won't be cleared. The appendix is the related heap dump file.

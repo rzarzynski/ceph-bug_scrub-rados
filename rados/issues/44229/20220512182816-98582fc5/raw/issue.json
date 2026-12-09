@@ -1,0 +1,169 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 3,
+  "name": "Sage Weil"
+ },
+ "closed_on": "2020-03-08T16:28:20Z",
+ "created_on": "2020-02-20T17:40:51Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "seems to affect cephadm bootstrap tests\r\n\r\nfirst, the error message doesn't make sense, since the bound 2020-02-20T16:39:29.638933+0000 is before *all* keys (including the second).\r\n<pre>\r\n2020-02-20T17:39:29.634+0000 7ff65b8ca700 -1 monclient: _check_auth_rotating possible clock skew, rotating keys expired way too early (before 2020-02-20T16:39:29.638933+0000)\r\n2020-02-20T17:39:29.634+0000 7ff65b8ca700 10 cephx client: build_rotating_request\r\n2020-02-20T17:39:29.634+0000 7ff65b8ca700 10 monclient: _send_mon_message to mon.a at v2:172.21.15.172:3300/0\r\n2020-02-20T17:39:29.634+0000 7ff65b8ca700  1 -- 172.21.15.172:0/1 --> [v2:172.21.15.172:3300/0,v1:172.21.15.172:6789/0] -- auth(proto 2 2 bytes epoch 0) v1 -- 0x557f24dde780 con 0x557f249a0000\r\n2020-02-20T17:39:29.634+0000 7ff65b8ca700 20 monclient: _un_backoff reopen_interval_multipler now 1\r\n2020-02-20T17:39:33.782+0000 7ff63667b700 10 monclient: tick\r\n2020-02-20T17:39:33.782+0000 7ff63667b700 10 cephx: validate_tickets want 53 have 53 need 0\r\n2020-02-20T17:39:33.782+0000 7ff63667b700 20 cephx client: need_tickets: want=53 have=53 need=0\r\n2020-02-20T17:39:33.782+0000 7ff63667b700 10 monclient: _check_auth_rotating have uptodate secrets (they expire after 2020-02-20T17:39:03.786277+0000)\r\n2020-02-20T17:39:33.782+0000 7ff63667b700 10 auth: dump_rotating:\r\n2020-02-20T17:39:33.782+0000 7ff63667b700 10 auth:  id 4 AQD7nU5eq9HAABAAwGJgrYnHS0jVLO2hG+ygVQ== expires 2020-02-20T16:55:55.012634+0000\r\n2020-02-20T17:39:33.782+0000 7ff63667b700 10 auth:  id 5 AQALrE5eVEwYKBAAMKra4/Vm9oo9l3UliFxcsw== expires 2020-02-20T17:55:55.672678+0000\r\n2020-02-20T17:39:33.782+0000 7ff63667b700 10 auth:  id 6 AQAcuk5euvxiFBAAb8P8rCQqeyCxyc6wXKtgSA== expires 2020-02-20T18:55:56.342029+0000\r\n2020-02-20T17:39:33.782+0000 7ff63667b700 20 monclient: _un_backoff reopen_interval_multipler now 1\r\n2020-02-20T17:39:39.634+0000 7ff65b8ca700 10 monclient: tick\r\n2020-02-20T17:39:39.634+0000 7ff65b8ca700 10 cephx: validate_tickets want 55 have 0 need 55\r\n2020-02-20T17:39:39.634+0000 7ff65b8ca700 20 cephx client: need_tickets: want=55 have=0 need=55\r\n2020-02-20T17:39:39.634+0000 7ff65b8ca700 10 monclient: _check_auth_tickets getting new tickets!\r\n2020-02-20T17:39:39.634+0000 7ff65b8ca700 10 cephx client: validate_tickets: want=55 need=55 have=0\r\n2020-02-20T17:39:39.634+0000 7ff65b8ca700 10 cephx: validate_tickets want 55 have 0 need 55\r\n2020-02-20T17:39:39.634+0000 7ff65b8ca700 10 cephx client: want=55 need=55 have=0\r\n2020-02-20T17:39:39.634+0000 7ff65b8ca700 10 cephx client: build_request\r\n2020-02-20T17:39:39.634+0000 7ff65b8ca700 20 cephx client: old ticket len=96\r\n2020-02-20T17:39:39.634+0000 7ff65b8ca700 10 cephx client: get auth session key: client_challenge 8a536ddbad576d60\r\n2020-02-20T17:39:39.634+0000 7ff65b8ca700 10 monclient: _send_mon_message to mon.a at v2:172.21.15.172:3300/0\r\n2020-02-20T17:39:39.634+0000 7ff65b8ca700  1 -- 172.21.15.172:0/1 --> [v2:172.21.15.172:3300/0,v1:172.21.15.172:6789/0] -- auth(proto 2 132 bytes epoch 0) v1 -- 0x557f1eb05980 con 0x557f249a0000\r\n2020-02-20T17:39:39.634+0000 7ff65b8ca700 10 monclient: _check_auth_rotating renewing rotating keys (they expired before 2020-02-20T17:39:09.639238+0000)\r\n2020-02-20T17:39:39.634+0000 7ff65b8ca700 -1 monclient: _check_auth_rotating possible clock skew, rotating keys expired way too early (before 2020-02-20T16:39:39.639238+0000)\r\n</pre>\r\n\r\nsecond, this is happening because the auth_reply messages aren't coming back, because the dispatch thread appears to be stuck.\r\n\r\n/a/sage-2020-02-20_01:58:47-rados-wip-sage2-testing-2020-02-19-1657-distro-basic-smithi/4783296",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 44229,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2020-03-08T16:28:20Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "9",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 160605,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2020-03-08T16:28:20Z",
+   "user": {
+    "id": 3,
+    "name": "Sage Weil"
+   }
+  },
+  {
+   "created_on": "2022-05-12T18:25:59Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "1",
+     "old_value": "9",
+     "property": "attr"
+    },
+    {
+     "name": "priority_id",
+     "new_value": "4",
+     "old_value": "6",
+     "property": "attr"
+    }
+   ],
+   "id": 216135,
+   "notes": "Perhaps this replicated in:\r\n\r\n/home/teuthworker/archive/yuriw-2022-04-29_15:44:49-rados-wip-yuri5-testing-2022-04-28-1007-distro-default-smithi/6813824",
+   "private_notes": false,
+   "updated_on": "2022-05-12T18:25:59Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2022-05-12T18:28:16Z",
+   "details": [],
+   "id": 216138,
+   "notes": "<pre>\r\nrzarzynski@teuthology:~$ less /home/teuthworker/archive/yuriw-2022-04-29_15:44:49-rados-wip-yuri5-testing-2022-04-28-1007-distro-default-smithi/6813824/remote/smithi160/log/ceph-mgr.x.log.gz\r\n...\r\n2022-04-29T17:14:42.748+0000 7f25edb3c700 10 cephx client: build_rotating_request\r\n2022-04-29T17:14:42.748+0000 7f25edb3c700 10 monclient: _send_mon_message to mon.noname-b at v2:172.21.15.160:3300/0\r\n2022-04-29T17:14:42.748+0000 7f25edb3c700  1 -- 172.21.15.160:0/26190 --> [v2:172.21.15.160:3300/0,v1:172.21.15.160:6789/0] -- auth(proto 2 2 bytes epoch 0) v1 -- 0x5621e4565980 con 0x5621e3858800\r\n2022-04-29T17:14:43.748+0000 7f25edb3c700 10 monclient: tick\r\n2022-04-29T17:14:43.748+0000 7f25edb3c700 10 cephx: validate_tickets want 55 have 32 need 23\r\n2022-04-29T17:14:43.748+0000 7f25edb3c700 20 cephx client: need_tickets: want=55 have=32 need=23\r\n2022-04-29T17:14:43.748+0000 7f25edb3c700 10 monclient: _check_auth_tickets getting new tickets!\r\n2022-04-29T17:14:43.748+0000 7f25edb3c700 10 cephx client: validate_tickets: want=55 need=23 have=32\r\n2022-04-29T17:14:43.748+0000 7f25edb3c700 10 cephx: validate_tickets want 55 have 32 need 23\r\n2022-04-29T17:14:43.748+0000 7f25edb3c700 10 cephx client: want=55 need=23 have=32\r\n2022-04-29T17:14:43.748+0000 7f25edb3c700 10 cephx client: build_request\r\n2022-04-29T17:14:43.748+0000 7f25edb3c700 10 cephx client: get service keys: want=55 need=23 have=32\r\n2022-04-29T17:14:43.748+0000 7f25edb3c700 10 monclient: _send_mon_message to mon.noname-b at v2:172.21.15.160:3300/0\r\n2022-04-29T17:14:43.748+0000 7f25edb3c700  1 -- 172.21.15.160:0/26190 --> [v2:172.21.15.160:3300/0,v1:172.21.15.160:6789/0] -- auth(proto 2 165 bytes epoch 0) v1 -- 0x5621e4565b00 con 0x5621e3858800\r\n2022-04-29T17:14:43.748+0000 7f25edb3c700 10 monclient: _check_auth_rotating renewing rotating keys (they expired before 2022-04-29T17:14:13.751398+0000)\r\n2022-04-29T17:14:43.748+0000 7f25edb3c700 10 cephx client: build_rotating_request\r\n\r\n</pre>",
+   "private_notes": false,
+   "updated_on": "2022-05-12T18:28:16Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "monclient: _check_auth_rotating possible clock skew, rotating keys expired way too early",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2022-05-12T18:28:16Z"
+}

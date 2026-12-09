@@ -1,0 +1,220 @@
+{
+ "attachments": [
+  {
+   "author": {
+    "id": 6996,
+    "name": "Debashis Mondal"
+   },
+   "content_type": "image/jpeg",
+   "content_url": "https://tracker.ceph.com/attachments/download/3261/Warning_message_when_interval_set_to_zero.JPG",
+   "created_on": "2018-02-26T04:29:33Z",
+   "description": "console output",
+   "filename": "Warning_message_when_interval_set_to_zero.JPG",
+   "filesize": 41246,
+   "id": 3261,
+   "thumbnail_url": "https://tracker.ceph.com/attachments/thumbnail/3261"
+  }
+ ],
+ "author": {
+  "id": 6996,
+  "name": "Debashis Mondal"
+ },
+ "category": {
+  "id": 111,
+  "name": "Administration/Usability"
+ },
+ "closed_on": null,
+ "created_on": "2018-02-26T04:29:54Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "532"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": null
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "Execution Steps\r\n-----------------\r\n\r\n1. Change the setting of \"mon osd down out interval\" in ceph.conf as per below\r\n      mon osd down out interval = 1.1 \r\n2. Restart Monitor\r\n3. Stop the service of any OSD \r\n       # systemctl stop ceph-osd@2\r\n4. Check the status of ceph\r\n     # watch -s  \r\n\r\nObservation:\r\n---------------\r\nNormally when we set the value to 0 then the \"ceph -s\" displays an warning message as \" mon.ceph-server2 has mon_osd_down_out_interval set to 0\"  \r\n\r\nThere should be an error handling in source code to show the warning regarding unexpected configured value. ",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 23128,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2018-02-26T13:09:53Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "9",
+     "property": "attr"
+    }
+   ],
+   "id": 108026,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2018-02-26T13:09:53Z",
+   "user": {
+    "id": 2027,
+    "name": "Jason Dillaman"
+   }
+  },
+  {
+   "created_on": "2018-02-28T22:34:37Z",
+   "details": [
+    {
+     "name": "subject",
+     "new_value": "invalid values in ceph.conf do not issue visible warnings",
+     "old_value": "If we set the \"mon osd down out interval\" to a floating point value in configuration then \"ceph -s\" don't show any kind of message regarding wrong value set as interval and after 5 minutes the ceph health goes in Error state. ",
+     "property": "attr"
+    },
+    {
+     "name": "category_id",
+     "new_value": "111",
+     "old_value": null,
+     "property": "attr"
+    },
+    {
+     "name": "status_id",
+     "new_value": "18",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 108292,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2018-02-28T22:34:37Z",
+   "user": {
+    "id": 58,
+    "name": "Josh Durgin"
+   }
+  },
+  {
+   "created_on": "2018-02-28T22:35:38Z",
+   "details": [],
+   "id": 108293,
+   "notes": "This is reverting to the default value since 1.1 is not a valide value for the option.\r\n\r\nThis is being improved with a centralized configuration stored in the monitors in mimic.",
+   "private_notes": false,
+   "updated_on": "2018-02-28T22:35:38Z",
+   "user": {
+    "id": 58,
+    "name": "Josh Durgin"
+   }
+  },
+  {
+   "created_on": "2018-03-07T17:13:44Z",
+   "details": [],
+   "id": 108707,
+   "notes": "Josh Durgin wrote:\r\n\r\n> This is being improved with a centralized configuration stored in the monitors in mimic.\r\n\r\nIs there documentation about this topic somewhere?",
+   "private_notes": false,
+   "updated_on": "2018-03-07T17:13:44Z",
+   "user": {
+    "id": 2501,
+    "name": "Joshua Schmid"
+   }
+  },
+  {
+   "created_on": "2018-04-04T21:58:28Z",
+   "details": [],
+   "id": 110201,
+   "notes": "http://docs.ceph.com/docs/master/rados/configuration/ceph-conf/ has been updated with information about this",
+   "private_notes": false,
+   "updated_on": "2018-04-04T21:58:28Z",
+   "user": {
+    "id": 58,
+    "name": "Josh Durgin"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": "2018-02-26",
+ "status": {
+  "id": 18,
+  "is_closed": false,
+  "name": "Triaged"
+ },
+ "subject": "invalid values in ceph.conf do not issue visible warnings",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2018-04-04T21:58:28Z"
+}

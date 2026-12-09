@@ -1,0 +1,213 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 2290,
+  "name": "Mykola Golub"
+ },
+ "closed_on": null,
+ "created_on": "2019-04-24T10:32:41Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "This works:\r\n<pre>\r\nceph daemon osd.0 perf dump\r\n</pre>\r\n\r\nBut this fails:\r\n<pre>\r\nadonis:~/ceph/ceph/build% ceph --debug-ms=0 daemon osd.0 perf dump            \r\nno valid command found; 10 closest matches:\r\npg stat\r\npg getmap\r\npg dump {all|summary|sum|delta|pools|osds|pgs|pgs_brief [all|summary|sum|delta|pools|osds|pgs|pgs_brief...]}\r\npg dump_json {all|summary|sum|pools|osds|pgs [all|summary|sum|pools|osds|pgs...]}\r\npg dump_pools_json\r\npg ls-by-pool <poolstr> {<states> [<states>...]}\r\npg ls-by-primary <osdname (id|osd.id)> {<int>} {<states> [<states>...]}\r\npg ls-by-osd <osdname (id|osd.id)> {<int>} {<states> [<states>...]}\r\npg ls {<int>} {<states> [<states>...]}\r\npg dump_stuck {inactive|unclean|stale|undersized|degraded [inactive|unclean|stale|undersized|degraded...]} {<int>}\r\nError EINVAL: invalid command\r\nadonis:~/ceph/ceph/build% ceph -k ./keyring daemon osd.0 perf dump            \r\nno valid command found; 10 closest matches:\r\npg stat\r\npg getmap\r\npg dump {all|summary|sum|delta|pools|osds|pgs|pgs_brief [all|summary|sum|delta|pools|osds|pgs|pgs_brief...]}\r\npg dump_json {all|summary|sum|pools|osds|pgs [all|summary|sum|pools|osds|pgs...]}\r\npg dump_pools_json\r\npg ls-by-pool <poolstr> {<states> [<states>...]}\r\npg ls-by-primary <osdname (id|osd.id)> {<int>} {<states> [<states>...]}\r\npg ls-by-osd <osdname (id|osd.id)> {<int>} {<states> [<states>...]}\r\npg ls {<int>} {<states> [<states>...]}\r\npg dump_stuck {inactive|unclean|stale|undersized|degraded [inactive|unclean|stale|undersized|degraded...]} {<int>}\r\nError EINVAL: invalid command\r\nadonis:~/ceph/ceph/build% CEPH_ARGS='--debug-ms=0' ceph daemon osd.0 perf dump\r\nInvalid command: Unexpected argument '--debug-ms=0'\r\nperf dump {<logger>} {<counter>} :  dump perfcounters value\r\nadmin_socket: invalid command\r\n</pre>",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 39443,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2019-04-24T18:51:49Z",
+   "details": [],
+   "id": 135372,
+   "notes": "I'm not sure this is a problem \u2014\u00a0\"ceph daemon\" is just for talking to a local Unix socket; it doesn't engage in any of the normal ceph boot up process or use the network or anything. Setting debug_ms on it is totally pointless; was that just an example and there's some argument which would be meaningful?",
+   "private_notes": false,
+   "updated_on": "2019-04-24T18:51:49Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  },
+  {
+   "created_on": "2019-04-25T06:13:50Z",
+   "details": [],
+   "id": 135384,
+   "notes": "Sure, 'debug_ms' was just an example to illustrate the problem. Yes the most (if not all) ceph args do not make sense for `ceph daemon` but still can be specified causing unexpected (hard to debug) behavior.\r\n\r\nIn our case, a user reported `ceph daemon` was not working and it required considerable time to figure out, that the issue was that they had an alias ceph='ceph -k keyring'.\r\n\r\nThe alias like this is probably not a good idea in any case, so one could blame the user, but having at least not confusing error output would be very useful.\r\n\r\nAnother case, `CEPH_ARGS` environment variable, is probably a more valid example than the alias. It is not supposed to make `ceph deamon` not work if set.",
+   "private_notes": false,
+   "updated_on": "2019-04-25T06:13:50Z",
+   "user": {
+    "id": 2290,
+    "name": "Mykola Golub"
+   }
+  },
+  {
+   "created_on": "2020-10-13T15:38:48Z",
+   "details": [
+    {
+     "name": "2",
+     "new_value": "octopus,nautilus,mimic,luminous",
+     "old_value": "nautilus,mimic,luminous",
+     "property": "cf"
+    }
+   ],
+   "id": 177234,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2020-10-13T15:38:48Z",
+   "user": {
+    "id": 2544,
+    "name": "Nathan Cutler"
+   }
+  },
+  {
+   "created_on": "2020-10-27T15:55:46Z",
+   "details": [
+    {
+     "name": "2",
+     "new_value": "octopus,nautilus",
+     "old_value": "octopus,nautilus,mimic,luminous",
+     "property": "cf"
+    }
+   ],
+   "id": 178097,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2020-10-27T15:55:46Z",
+   "user": {
+    "id": 2544,
+    "name": "Nathan Cutler"
+   }
+  },
+  {
+   "created_on": "2024-08-12T14:37:54Z",
+   "details": [
+    {
+     "name": "2",
+     "new_value": "nautilus",
+     "old_value": "octopus,nautilus",
+     "property": "cf"
+    }
+   ],
+   "id": 273246,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-08-12T14:37:54Z",
+   "user": {
+    "id": 4673,
+    "name": "Konstantin Shalygin"
+   }
+  },
+  {
+   "created_on": "2024-08-12T15:08:49Z",
+   "details": [
+    {
+     "name": "2",
+     "new_value": "",
+     "old_value": "nautilus",
+     "property": "cf"
+    }
+   ],
+   "id": 273393,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-08-12T15:08:49Z",
+   "user": {
+    "id": 4673,
+    "name": "Konstantin Shalygin"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "\"ceph daemon\" does not support ceph args",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2024-08-12T15:08:49Z"
+}

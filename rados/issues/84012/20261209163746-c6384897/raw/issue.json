@@ -1,0 +1,183 @@
+{
+ "assigned_to": {
+  "id": 14639,
+  "name": "Jamie Pryde"
+ },
+ "attachments": [],
+ "author": {
+  "id": 14639,
+  "name": "Jamie Pryde"
+ },
+ "closed_on": null,
+ "created_on": "2026-12-04T21:09:55Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": ""
+  }
+ ],
+ "description": "<pre>\r\nTeuthology job 801313 failed in a pool migration run of fix pack 1 (build e9158df6aec,\r\nceph-ci wip-jamiepryde-pool-migration-fix-pack-1-271126). It failed with \"wait_for_recovery:\r\nfailed before timeout expired\".\r\n\r\nRun: https://pulpito.ceph.com/jamiepryde-2026-11-27_14:16:39-rados-wip-jamiepryde-pool-migration-fix-pack-1-271126-distro-default-trial/801313/\r\n\r\nDescription: rados/thrash/{... thrashers/pggrow workloads/set-chunks-read pool-migration$/{none-3} ...}\r\n\r\nThe migration source PG deadlocks with the target PG on a chunked manifest object. Each\r\nstuck object holds a recovery op on the source primary. Once the source PG holds all of the\r\nOSD's recovery slots, the other PGs on that OSD can't recover.\r\n\r\nWhat happens\r\n\r\nSource pool 4 (unique_pool_0) is migrating to pool 5. Source PG 4.c is primary on osd.15.\r\nTarget PG 5.c is primary on osd.10.\r\n\r\n1. recover_pool_migration() on 4.c starts the migration of\r\n   4:31b428e9:::trial16617948-9:head, which is dirty|manifest (chunked). It takes a recovery\r\n   op (rops=1) and sends copy-from to 5.c.\r\n2. 5.c sends a copy-get (flags read+map_snap_clone, not rwordered) back to 4.c.\r\n3. The copy-get isn't write-ordered, so it passes the degraded check in do_op. It then\r\n   reaches maybe_handle_manifest_detail(). In the TYPE_CHUNKED case, the copy-get may read\r\n   data and can_proxy_chunked_read() returns false for it, so it reaches the\r\n   is_degraded_or_backfilling_object(head) check. That check returns true because the object\r\n   is in the range being migrated (is_pool_migration_in_progress(), PrimaryLogPG.cc:709 at\r\n   e9158df6aec). The op is parked with wait_for_degraded_object() (PrimaryLogPG.cc:3115).\r\n4. The object stops counting as in progress only when its migration finishes, and the\r\n   migration needs this copy-get to finish first. Neither side makes progress.\r\n\r\nFrom osd.15:\r\n\r\n  15:52:57.000 ... active+migrating ... recover_pool_migration current_target_pg: 5.c\r\n  15:52:57.000 ... start_recovery_op 4:31b428e9:::trial16617948-9:head (0/10 rops)\r\n  15:52:57.000 ... pool migration copying 4:31b428e9:::trial16617948-9:head\r\n  15:52:57.000 ... do_op: op osd_op(osd.10.49:40 4.c 4:31b428e9:::trial16617948-9:head [assert-version v3,copy-get max 8388608 in=29b] ... ondisk+read+map_snap_clone+known_i...\r\n  15:52:57.000 ... maybe_handle_manifest_detail: 4:31b428e9:::trial16617948-9:head is degraded, waiting\r\n\r\nThe same thing then happens to each manifest object that 4.c starts to migrate. osd.15 logs\r\n\"is degraded, waiting\" 30 times on 4.c. By 15:56:13, 4.c holds 10 of osd.15's 10 recovery\r\nops (rops=10), and it still holds them at 16:19:32. The object above never logs \"finished\r\nmigrating\".\r\n\r\nPG 4.e on osd.15 has been active+recovering with m=17 since 15:58:37, and it never starts a\r\nrecovery op. At 16:19:24 wait_for_recovery times out on 4.e, and the thrasher fails the job.\r\n\r\nJobs 801348 (workloads/dedup-io-mixed) and 801351 (workloads/dedup-io-snaps) from the same\r\nrun showed the same slow copy-get/copy-from ops. Both were killed, and I haven't analysed\r\nthem in detail.\r\n\r\nNotes on a fix\r\n\r\n* do_op already lets a migration copy-get through when HEAD is being migrated, but only for\r\n  snaps (PrimaryLogPG.cc:2608). There's no equivalent for a head object that has a manifest.\r\n* Skipping the degraded wait for a migration copy-get may not be enough. If the check is\r\n  skipped, the chunked path promotes any missing chunks (promote_object(),\r\n  PrimaryLogPG.cc:3135), which writes to an object that is in the middle of being migrated.\r\n  Also, do_copy_get() doesn't send the manifest (object_copy_data_t has no chunk_map), so it\r\n  looks like the target would receive the object without its manifest or chunk refcounts. I\r\n  haven't checked how migration is meant to handle manifest objects. Neither the design doc\r\n  (doc/dev/pool-migration-design.rst) nor pools.rst mentions them.\r\n* This is related to #83651: is_degraded_or_backfilling_object() blocks ops for migration\r\n  reasons, and a migration op waits on that block.\r\n\r\nLogs are in the run archive (remote/*/log/ceph-osd.15.log.gz for the source side,\r\nceph-osd.10.log.gz for the target).\r\n\r\nRaised by Claude Code (https://claude.com/claude-code).\r\n</pre>",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 84012,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2026-12-04T21:10:04Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "83651",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 390203,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-12-04T21:10:04Z",
+   "user": {
+    "id": 14639,
+    "name": "Jamie Pryde"
+   }
+  },
+  {
+   "created_on": "2026-12-04T21:11:08Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": "14639",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 390204,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-12-04T21:11:08Z",
+   "user": {
+    "id": 14639,
+    "name": "Jamie Pryde"
+   }
+  },
+  {
+   "created_on": "2026-12-09T16:37:46Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "2",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 391366,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-12-09T16:37:46Z",
+   "user": {
+    "id": 14639,
+    "name": "Jamie Pryde"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "relations": [
+  {
+   "delay": null,
+   "id": 27478,
+   "issue_id": 83651,
+   "issue_to_id": 84012,
+   "relation_type": "relates"
+  }
+ ],
+ "start_date": null,
+ "status": {
+  "id": 2,
+  "is_closed": false,
+  "name": "In Progress"
+ },
+ "subject": "osd: pool migration deadlocks on a chunked manifest object (the source PG parks the target's copy-get as degraded)",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2026-12-09T16:37:46Z"
+}

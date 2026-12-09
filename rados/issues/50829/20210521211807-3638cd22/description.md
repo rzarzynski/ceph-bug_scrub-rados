@@ -1,0 +1,67 @@
+<pre>
+    <frame>
+      <ip>0xFBD4D5</ip>
+      <obj>/usr/bin/ceph-osd</obj>
+      <fn>emplace_back&lt;entity_addrvec_t&gt;</fn>
+      <dir>/opt/rh/devtoolset-8/root/usr/include/c++/8/bits</dir>
+      <file>stl_list.h</file>
+      <line>1235</line>
+    </frame>
+    <frame>
+      <ip>0xFBD4D5</ip>
+      <obj>/usr/bin/ceph-osd</obj>
+      <fn>safe_item_history</fn>
+      <dir>/usr/src/debug/ceph-14.2.20-208-ge6c75acd/src/common</dir>
+      <file>item_history.h</file>
+      <line>76</line>
+    </frame>
+    <frame>
+      <ip>0xFBD4D5</ip>
+      <obj>/usr/bin/ceph-osd</obj>
+      <fn>Connection</fn>
+      <dir>/usr/src/debug/ceph-14.2.20-208-ge6c75acd/src/msg</dir>
+      <file>Connection.h</file>
+      <line>85</line>
+    </frame>
+    <frame>
+      <ip>0xFBD4D5</ip>
+      <obj>/usr/bin/ceph-osd</obj>
+      <fn>PipeConnection</fn>
+      <dir>/usr/src/debug/ceph-14.2.20-208-ge6c75acd/src/msg/simple</dir>
+      <file>PipeConnection.h</file>
+      <line>32</line>
+    </frame>
+    <frame>
+      <ip>0xFBD4D5</ip>
+      <obj>/usr/bin/ceph-osd</obj>
+      <fn>Pipe::Pipe(SimpleMessenger*, int, PipeConnection*)</fn>
+      <dir>/usr/src/debug/ceph-14.2.20-208-ge6c75acd/src/msg/simple</dir>
+      <file>Pipe.cc</file>
+      <line>161</line>
+    </frame>
+    <frame>
+      <ip>0xFBD4D5</ip>
+      <obj>/usr/bin/ceph-osd</obj>
+      <fn>Pipe::Pipe(SimpleMessenger*, int, PipeConnection*)</fn>
+      <dir>/usr/src/debug/ceph-14.2.20-208-ge6c75acd/src/msg/simple</dir>
+      <file>Pipe.cc</file>
+      <line>161</line>
+    </frame>
+    <frame>
+      <ip>0xE0BC3C</ip>
+      <obj>/usr/bin/ceph-osd</obj>
+      <fn>SimpleMessenger::add_accept_pipe(int)</fn>
+      <dir>/usr/src/debug/ceph-14.2.20-208-ge6c75acd/src/msg/simple</dir>
+      <file>SimpleMessenger.cc</file>
+      <line>382</line>
+    </frame>
+    <frame>
+      <ip>0xFB8E75</ip>
+      <obj>/usr/bin/ceph-osd</obj>
+      <fn>Accepter::entry()</fn>
+      <dir>/usr/src/debug/ceph-14.2.20-208-ge6c75acd/src/msg/simple</dir>
+      <file>Accepter.cc</file>
+      <line>332</line>
+</pre>
+
+/ceph/teuthology-archive/yuriw-2021-05-12_21:15:34-rados-wip-yuri-testing-2021-05-05-1246-nautilus-distro-basic-smithi/6111831/remote/smithi067/log/valgrind/osd.0.log.gz

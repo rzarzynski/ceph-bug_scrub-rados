@@ -1,0 +1,1 @@
+when mon_osd_min_in_ratio is being hit MONs do not mark OSDs OUT anymore, but this is only logged at log level 5, it makes it harder to diagnose why OSD are still marked IN as we do not run with log level 5 in production. We should log that at default log level 1.

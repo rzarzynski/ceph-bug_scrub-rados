@@ -1,0 +1,134 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 7314,
+  "name": "Niklas Hambuechen"
+ },
+ "category": {
+  "id": 111,
+  "name": "Administration/Usability"
+ },
+ "closed_on": null,
+ "created_on": "2018-12-01T19:14:10Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "562"
+   ]
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "Today I had an incident with my Ceph cluster that took down my infrastructure.\r\n\r\nI am running Ceph(FS) 13.2.2 on Linux in triple-redundancy mode on 3 machines.\r\n\r\nI had two uncorellated failures on two different levels during the night:\r\n\r\n* node 3 lost its network connection\r\n* node 2 ran out of disk space some hours later\r\n\r\nWith two out of 3 nodes gone, all accessess to my CephFS mount hung forever. The ceph-fuse process was still running, but `ceph status` and `ceph health` would hang forever and not produce any output.\r\n\r\nLooking after doing an investigation, I eventually found in the ceph logs that ceph noticed node 3 no longer responding, and that it noticed the \"very low\" disk space on node 2.\r\n\r\nThis allowed me to address the issue, but it still took me ~1.5 hours of downtime until I had analysed the situation and recovered.\r\n\r\nIf `ceph status` and `ceph health` had not hung, but instead given me a hint that there were health problems (and which) before the other nodes stopped responding, I could have handled the situation much faster.\r\n\r\nThus I'm feature-requesting here that `ceph status` and `ceph health` be able to point out problematic cluster health conditions that were known to the local node, and output them before hanging when trying (and failing) to collect up-to-date health data from other nodes.\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 37500,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2018-12-10T22:13:59Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "category_id",
+     "new_value": "111",
+     "old_value": null,
+     "property": "attr"
+    },
+    {
+     "name": "priority_id",
+     "new_value": "3",
+     "old_value": "4",
+     "property": "attr"
+    }
+   ],
+   "id": 125865,
+   "notes": "Hmm, perhaps we could fall back to outputting other commands when connections to the monitor seem to be hanging, as they might provide useful info?",
+   "private_notes": false,
+   "updated_on": "2018-12-10T22:13:59Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  }
+ ],
+ "priority": {
+  "id": 3,
+  "name": "Low"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": "2018-12-01",
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "ceph status/health hang when they could give helpful hints",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 2,
+  "name": "Feature"
+ },
+ "updated_on": "2018-12-10T22:13:59Z"
+}

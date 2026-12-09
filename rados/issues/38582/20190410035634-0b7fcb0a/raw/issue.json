@@ -1,0 +1,217 @@
+{
+ "attachments": [
+  {
+   "author": {
+    "id": 4376,
+    "name": "Nokia ceph-users"
+   },
+   "content_type": "text/plain",
+   "content_url": "https://tracker.ceph.com/attachments/download/4032/osd-dump.txt",
+   "created_on": "2019-03-20T12:05:28Z",
+   "description": "",
+   "filename": "osd-dump.txt",
+   "filesize": 82783,
+   "id": 4032
+  },
+  {
+   "author": {
+    "id": 4376,
+    "name": "Nokia ceph-users"
+   },
+   "content_type": "text/plain",
+   "content_url": "https://tracker.ceph.com/attachments/download/4033/osd-tree.txt",
+   "created_on": "2019-03-20T12:05:31Z",
+   "description": "",
+   "filename": "osd-tree.txt",
+   "filesize": 22363,
+   "id": 4033
+  },
+  {
+   "author": {
+    "id": 4376,
+    "name": "Nokia ceph-users"
+   },
+   "content_type": null,
+   "content_url": "https://tracker.ceph.com/attachments/download/4034/crush_map_decompressed",
+   "created_on": "2019-03-20T12:05:36Z",
+   "description": "",
+   "filename": "crush_map_decompressed",
+   "filesize": 16612,
+   "id": 4034
+  }
+ ],
+ "author": {
+  "id": 4376,
+  "name": "Nokia ceph-users"
+ },
+ "closed_on": null,
+ "created_on": "2019-03-05T10:51:26Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "539"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "\r\ni have a 5 node ceph 11.2.0 cluster with 335 osds. Each OSD is a 4TB HDD. It has one EC 4+1 pool.\r\n\r\nDue to high storage in the cluster, I did a \"ceph osd reweight\" on the OSD which had was in near-full state. I gradually reduced the weight from 1 to 0.93. After that, we noticed that the pool's MAX AVAIL value had dropped by ~40TB. \r\nI understand that reweighting the OSDs will affect the available storage values. But i am not sure if it is normal to see a high drop since the OSD that i re-weighted was only of 4TB? Wouldn't the drop be lesser/equal to 4TB or is that not the correct calculation?\r\nIs there any other information i should add?\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 38582,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2019-03-11T21:10:11Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 131549,
+   "notes": "That does seem odd. Can you attach your crush map, \"ceph osd tree\", and \"ceph osd dump\" to this ticket?",
+   "private_notes": false,
+   "updated_on": "2019-03-11T21:10:11Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  },
+  {
+   "created_on": "2019-03-20T12:05:49Z",
+   "details": [
+    {
+     "name": "4032",
+     "new_value": "osd-dump.txt",
+     "old_value": null,
+     "property": "attachment"
+    },
+    {
+     "name": "4033",
+     "new_value": "osd-tree.txt",
+     "old_value": null,
+     "property": "attachment"
+    },
+    {
+     "name": "4034",
+     "new_value": "crush_map_decompressed",
+     "old_value": null,
+     "property": "attachment"
+    }
+   ],
+   "id": 132371,
+   "notes": "Sorry for the delay. Attaching the required.\r\nosd 155 is the OSD mentioned in description. The one which was manually re-weighted.",
+   "private_notes": false,
+   "updated_on": "2019-03-20T12:05:49Z",
+   "user": {
+    "id": 4376,
+    "name": "Nokia ceph-users"
+   }
+  },
+  {
+   "created_on": "2019-04-10T03:56:34Z",
+   "details": [],
+   "id": 133903,
+   "notes": "Correction in the description. \r\nIt looks like the pools MAX AVAIL value had dropped after there was a hard disk failure for that OSD. A couple of days before we had reweighted the OSD, there was a harddisk failure for this OSD. (we create one OSD on top of one HDD). The disk was replaced later and then only we had reweighted. But the drop in pool storage was when the disk had failed itself. \r\nEven then, is 40TB drop normal since the disk size is actually only 4TB?",
+   "private_notes": false,
+   "updated_on": "2019-04-10T03:56:34Z",
+   "user": {
+    "id": 4376,
+    "name": "Nokia ceph-users"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": "2019-03-05",
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "Pool storage MAX AVAIL reduction seems higher when single OSD reweight is done",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2019-04-10T03:56:34Z"
+}

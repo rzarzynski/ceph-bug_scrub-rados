@@ -1,0 +1,174 @@
+{
+ "assigned_to": {
+  "id": 716,
+  "name": "David Zafman"
+ },
+ "attachments": [],
+ "author": {
+  "id": 716,
+  "name": "David Zafman"
+ },
+ "closed_on": null,
+ "created_on": "2019-10-31T22:51:52Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "\r\nWe have 2 choices:\r\n\r\nAdd (OSD_OUT_OF_ORDER_FULL) to the appropriate yaml files.\r\n\r\nOr simpler yet set all values but failsafe full, so that full ratio isn't lower than nearfull and backfillfull.\r\n\r\nself.ceph_manager.raw_cluster_cmd('osd', 'set-nearfull-ratio', '.001')\r\nself.ceph_manager.raw_cluster_cmd('osd', 'set-backfillfull-ratio', '.002')\r\nself.ceph_manager.raw_cluster_cmd('osd', 'set-full-ratio', '.003')\r\n\r\nShould the thrasher get the previous values and then set them back again?\r\n\r\nThis is very rare because the probability of this trash is very low (.05)\r\n\r\nSeen in luminous smoke test:\r\n\r\nsmoke/basic/{clusters/{fixed-3-cephfs.yaml openstack.yaml} objectstore/bluestore-bitmap.yaml\r\n    tasks/rados_bench.yaml}\r\n\r\nfailure_reason: '\"2019-10-31 20:42:33.506775 mon.a mon.0 172.21.15.180:6789/0 1121\r\n  : cluster [ERR] Health check failed: full ratio(s) out of order (OSD_OUT_OF_ORDER_FULL)\"\r\n  in cluster log'\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 42590,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2019-10-31T22:52:22Z",
+   "details": [
+    {
+     "name": "2",
+     "new_value": "mimic, nautilus",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 150203,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2019-10-31T22:52:22Z",
+   "user": {
+    "id": 716,
+    "name": "David Zafman"
+   }
+  },
+  {
+   "created_on": "2024-08-12T09:38:41Z",
+   "details": [
+    {
+     "name": "2",
+     "new_value": "nautilus",
+     "old_value": "mimic, nautilus",
+     "property": "cf"
+    }
+   ],
+   "id": 272899,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-08-12T09:38:41Z",
+   "user": {
+    "id": 4673,
+    "name": "Konstantin Shalygin"
+   }
+  },
+  {
+   "created_on": "2024-08-12T15:02:02Z",
+   "details": [
+    {
+     "name": "2",
+     "new_value": "",
+     "old_value": "nautilus",
+     "property": "cf"
+    }
+   ],
+   "id": 273367,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-08-12T15:02:02Z",
+   "user": {
+    "id": 4673,
+    "name": "Konstantin Shalygin"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "Thrasher can set full ratio but no yaml whitelists for (OSD_OUT_OF_ORDER_FULL)",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2024-08-12T15:02:02Z"
+}

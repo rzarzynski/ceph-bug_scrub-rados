@@ -1,0 +1,12 @@
+signature: function: Pipe::Pipe
+signature: function: SimpleMessenger::add_accept_pipe
+signature: function: Accepter::entry
+query: Pipe::Pipe SimpleMessenger::add_accept_pipe
+found: 24119: Bug #24119 (New): osd: leaked PipeConnection
+excerpt: 24119: <pre> <unique>0x23</unique> <tid>1</tid> <kind>Leak_DefinitelyLost</kind> <xwhat> <text>1,140 (256 direct, 884 indirect) bytes in 1 blocks are definitely lost in loss record 36 of 40</text> <leakedbytes>1140</leakedbytes> <leakedblocks>1</leakedblocks> </xwhat> <stack> <frame> <ip>0x4C2A243</ip> <ob
+found: 15785: Bug #15785 (Can't reproduce): valgrind osd leak Pipe::*
+excerpt: 15785: <error> <unique>0x63</unique> <tid>1</tid> <kind>Leak_DefinitelyLost</kind> <xwhat> <text>4,705 (32 direct, 4,673 indirect) bytes in 1 blocks are definitely lost in loss record 100 of 102</text> <leakedbytes>4705</leakedbytes> <leakedblocks>1</leakedblocks> </xwhat> <stack> <frame> <ip>0xACCB0E0</ip
+found: 15517: Bug #15517 (Can't reproduce): msg/simple: PipeConnection leak
+excerpt: 15517: <pre> <kind>Leak_DefinitelyLost</kind> <xwhat> <text>1,022 (360 direct, 662 indirect) bytes in 1 blocks are definitely lost in loss record 91 of 99</text> <leakedbytes>1022</leakedbytes> <leakedblocks>1</leakedblocks> </xwhat> <stack> <frame> <ip>0xACCA0E0</ip> <obj>/usr/lib/valgrind/vgpreload_memch
+found: 13385: Bug #13385 (Can't reproduce): cephx: verify_authorizer could not decrypt ticket info: error: NSS AES final round failed: -8190
+excerpt: 13385: Dan saw thing on bigbang, too. <pre> 2015-09-28 22:56:00.418474 7f3e46e34700 1 -- 10.214.130.125:6813/16283 >> :/0 pipe(0x7f3e7d4ac000 sd=28 :6813 s=0 pgs=0 cs=0 l=0 c=0x7f3e8de4b2e0).accept sd=28 10.214.130.53:45314/0 2015-09-28 22:56:00.419133 7f3e46e34700 0 cephx: verify_authorizer could not decr

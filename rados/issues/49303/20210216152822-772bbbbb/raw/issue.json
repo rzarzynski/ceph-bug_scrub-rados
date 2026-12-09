@@ -1,0 +1,189 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 2317,
+  "name": "Kefu Chai"
+ },
+ "closed_on": null,
+ "created_on": "2021-02-16T04:48:55Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "<pre>\r\n+ cmake .. -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=/usr/lib64 -DCMAKE_INSTALL_LIBEXECDIR=/usr/libexec -DCMAKE_INSTALL_LOCALSTATEDIR=/var -DCMAKE_INSTALL_SYSCONFDIR=/etc -DCMAKE_INSTALL_MANDIR=/usr/share/man -DCMAKE_INSTALL_DOCDIR=/usr/share/doc/ceph -DCMAKE_INSTALL_INCLUDEDIR=/usr/include -DCMAKE_INSTALL_SYSTEMD_SERVICEDIR=/usr/lib/systemd/system -DWITH_MANPAGE=ON -DWITH_PYTHON3=3.6 -DWITH_MGR_DASHBOARD_FRONTEND=OFF -DWITH_SELINUX=ON -DWITH_LTTNG=ON -DWITH_BABELTRACE=ON -DWITH_SEASTAR=ON -DWITH_OCF=ON -DWITH_LIBRADOSSTRIPER=ON -DWITH_RADOSGW_AMQP_ENDPOINT=ON -DWITH_RADOSGW_KAFKA_ENDPOINT=ON -DBOOST_J=32 -DWITH_GRAFANA=ON\r\n-- The CXX compiler identification is GNU 9.2.1\r\n-- The C compiler identification is GNU 9.2.1\r\n-- The ASM compiler identification is GNU\r\n-- Found assembler: /opt/rh/gcc-toolset-9/root/usr/bin/cc\r\n-- Check for working CXX compiler: /opt/rh/gcc-toolset-9/root/usr/bin/c++\r\n-- Check for working CXX compiler: /opt/rh/gcc-toolset-9/root/usr/bin/c++ -- works\r\n...\r\n-- Found Boost: /home/jenkins-build/build/workspace/ceph-dev-new-build/ARCH/arm64/AVAILABLE_ARCH/arm64/AVAILABLE_DIST/centos8/DIST/centos8/MACHINE_SIZE/gigantic/release/17.0.0-812-gc7d4009b/rpm/el8/BUILD/ceph-17.0.0-812-gc7d4009b/build/boost/include  \r\nCMake Error at /usr/share/cmake/Modules/FindPackageHandleStandardArgs.cmake:137 (message):\r\n  Could NOT find StdFilesystem (missing: StdFilesystem_LIBRARY)\r\nCall Stack (most recent call first):\r\n  /usr/share/cmake/Modules/FindPackageHandleStandardArgs.cmake:378 (_FPHSA_FAILURE_MESSAGE)\r\n  cmake/modules/FindStdFilesystem.cmake:45 (find_package_handle_standard_args)\r\n  CMakeLists.txt:652 (find_package)\r\n\r\n\r\n-- Configuring incomplete, errors occurred!\r\n</pre>\r\n\r\n<pre>\r\n$ g++ -std=c++17 FindStdFilesystem_test.cc/bin/ld: a.out: hidden symbol `_ZNSt10filesystem9_Dir_base7advanceEbRSt10error_code' isn't defined/bin/ld: final link failed: Bad valuecollect2: error: ld returned 1 exit status\r\n$ c++filt _ZNSt10filesystem9_Dir_base7advanceEbRSt10error_codestd::filesystem::_Dir_base::advance(bool, std::error_code&)\r\n$ nm -C /opt/rh/gcc-toolset-9/root/usr/lib/gcc/aarch64-redhat-linux/9/libstdc++.a | grep _Dir_basenm: compatibility-debug_list-2.o: no symbolsnm: compatibility-c++0x.o: no symbolsnm: compatibility-atomic-c++0x.o: no symbolsnm: compatibility-thread-c++0x.o: no symbolsnm: atexit_arm.o: no symbolsnm: eh_arm.o: no symbolsnm: tinfo2.o: no symbolsnm: math_stubs_float.o: no symbolsnm: math_stubs_long_double.o: no symbols0000000000000000 W std::filesystem::_Dir_base::_Dir_base(char const*, bool, std::error_code&)0000000000000000 W std::filesystem::_Dir_base::_Dir_base(char const*, bool, std::error_code&)0000000000000000 n std::filesystem::_Dir_base::_Dir_base(char const*, bool, std::error_code&)0000000000000000 W std::filesystem::_Dir_base::_Dir_base(char const*, bool, std::error_code&)0000000000000000 W std::filesystem::_Dir_base::_Dir_base(char const*, bool, std::error_code&)0000000000000000 n std::filesystem::_Dir_base::_Dir_base(char const*, bool, std::error_code&)\r\n$ nm -C /opt/rh/gcc-toolset-9/root/usr/lib/gcc/aarch64-redhat-linux/9/libstdc++fs.a | grep _Dir_base0000000000000000 W std::filesystem::_Dir_base::_Dir_base(char const*, bool, std::error_code&)0000000000000000 W std::filesystem::_Dir_base::_Dir_base(char const*, bool, std::error_code&)0000000000000000 n std::filesystem::_Dir_base::_Dir_base(char const*, bool, std::error_code&)0000000000000000 W std::filesystem::_Dir_base::_Dir_base(char const*, bool, std::error_code&)0000000000000000 W std::filesystem::_Dir_base::_Dir_base(char const*, bool, std::error_code&)0000000000000000 n std::filesystem::_Dir_base::_Dir_base(char const*, bool, std::error_code&)\r\n$ nm -C /opt/rh/gcc-toolset-9/root/usr/lib/gcc/aarch64-redhat-linux/9/libstdc++_nonshared.a | grep _Dir_base\u00a0 \u00a0 \u00a0 \u00a0 \u00a0 \u00a0 \u00a0 \u00a0 \u00a0U std::filesystem::_Dir_base::advance(bool, std::error_code&)0000000000000000 W std::filesystem::_Dir_base::_Dir_base(char const*, bool, std::error_code&)0000000000000000 W std::filesystem::_Dir_base::_Dir_base(char const*, bool, std::error_code&)0000000000000000 n std::filesystem::_Dir_base::_Dir_base(char const*, bool, std::error_code&)\u00a0 \u00a0 \u00a0 \u00a0 \u00a0 \u00a0 \u00a0 \u00a0 \u00a0U std::filesystem::_Dir_base::advance(bool, std::error_code&)0000000000000000 W std::filesystem::_Dir_base::_Dir_base(char const*, bool, std::error_code&)0000000000000000 W std::filesystem::_Dir_base::_Dir_base(char const*, bool, std::error_code&)0000000000000000 n std::filesystem::_Dir_base::_Dir_base(char const*, bool, std::error_code&)\r\n</pre>",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 49303,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2021-02-16T04:49:12Z",
+   "details": [],
+   "id": 185128,
+   "notes": "filed https://bugzilla.redhat.com/show_bug.cgi?id=1929043",
+   "private_notes": false,
+   "updated_on": "2021-02-16T04:49:12Z",
+   "user": {
+    "id": 2317,
+    "name": "Kefu Chai"
+   }
+  },
+  {
+   "created_on": "2021-02-16T08:39:03Z",
+   "details": [],
+   "id": 185137,
+   "notes": "created https://github.com/ceph/ceph/pull/39491 in hope to work around this.",
+   "private_notes": false,
+   "updated_on": "2021-02-16T08:39:03Z",
+   "user": {
+    "id": 2317,
+    "name": "Kefu Chai"
+   }
+  },
+  {
+   "created_on": "2021-02-16T10:58:27Z",
+   "details": [],
+   "id": 185142,
+   "notes": "hey Kefu! Should we use this workaround meanwhile the real bug is being fixed?\r\n\r\n<pre><code class=\"text\">\r\n# set everything up for c++ 17 features\r\nset(CMAKE_CXX_STANDARD 17)\r\n# Don't add this line if you will try_compile with boost.\r\nset(CMAKE_CXX_STANDARD_REQUIRED ON)\r\n# test that filesystem header actually is there and works\r\ntry_compile(HAS_FS \"${CMAKE_BINARY_DIR}/temp\" \r\n\"${CMAKE_SOURCE_DIR}/tests/has_filesystem.cc\" \r\n            CMAKE_FLAGS -DCMAKE_CXX_STANDARD=17 -DCMAKE_CXX_STANDARD_REQUIRED=ON\r\n            LINK_LIBRARIES stdc++fs)\r\nif(HAS_FS)\r\n    message(STATUS \"Compiler has filesystem support\")\r\nelse()\r\n#   .... You could also try searching for boost::filesystem here.\r\n    message(FATAL_ERROR \"Compiler is missing filesystem capabilities\")\r\nendif(HAS_FS)\r\n</code></pre>\r\n\r\n\r\nhttps://stackoverflow.com/questions/54290254/problem-adding-stdfilesystem-to-cmake-project",
+   "private_notes": false,
+   "updated_on": "2021-02-16T10:58:27Z",
+   "user": {
+    "id": 10543,
+    "name": "Deepika Upadhyay"
+   }
+  },
+  {
+   "created_on": "2021-02-16T15:28:22Z",
+   "details": [],
+   "id": 185152,
+   "notes": "Deepika, -I don't understand why or how the \"workaround\" addresses the issue here. probably you could file a PR based on it?-\r\n\r\nEDIT, personally, I don't really want to use boost::filesystem as a fallback.",
+   "private_notes": false,
+   "updated_on": "2021-02-16T15:28:22Z",
+   "user": {
+    "id": 2317,
+    "name": "Kefu Chai"
+   }
+  },
+  {
+   "created_on": "2021-02-17T02:19:42Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "49319",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 185235,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2021-02-17T02:19:42Z",
+   "user": {
+    "id": 2317,
+    "name": "Kefu Chai"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "relations": [
+  {
+   "delay": null,
+   "id": 11687,
+   "issue_id": 49303,
+   "issue_to_id": 49319,
+   "relation_type": "relates"
+  }
+ ],
+ "start_date": null,
+ "status": {
+  "id": 2,
+  "is_closed": false,
+  "name": "In Progress"
+ },
+ "subject": "FTBFS due to cmake's inability to find std::filesystem on a CentOS8 on aarch64",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2021-02-16T15:28:22Z"
+}

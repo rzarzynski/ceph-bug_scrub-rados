@@ -1,0 +1,150 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 3789,
+  "name": "tao ning"
+ },
+ "category": {
+  "id": 119,
+  "name": "Tiering"
+ },
+ "closed_on": null,
+ "created_on": "2019-05-17T02:46:12Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "OSD"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "ceph version 12.2.7\r\n\r\n==00:00:06:00.712 3722687== 15,237,248 (2,770,560 direct, 12,466,688 indirect) bytes in 3,848 blocks are definitely lost in loss record 21,210 of 21,212\r\n==00:00:06:00.712 3722687==    at 0xA3E8888: operator new[](unsigned long) (vg_replace_malloc.c:423)\r\n==00:00:06:00.712 3722687==    by 0x8A261B: Objecter::_prepare_osd_op(Objecter::Op*) (Objecter.cc:3232)\r\n==00:00:06:00.712 3722687==    by 0x8AA5E8: Objecter::_op_submit(Objecter::Op*, ceph::shunique_lock<boost::shared_mutex>&, unsigned long*) (Objecter.cc:2514)\r\n==00:00:06:00.712 3722687==    by 0x8B7734: Objecter::_op_submit_with_budget(Objecter::Op*, ceph::shunique_lock<boost::shared_mutex>&, unsigned long*, int*) (Objecter.cc:2351)\r\n==00:00:06:00.712 3722687==    by 0x8B7A32: Objecter::op_submit(Objecter::Op*, unsigned long*, int*) (Objecter.cc:2318)\r\n==00:00:06:00.712 3722687==    by 0x76A0E5: read (Objecter.h:2315)\r\n==00:00:06:00.712 3722687==    by 0x76A0E5: PrimaryLogPG::_copy_some(std::shared_ptr<ObjectContext>, std::shared_ptr<PrimaryLogPG::CopyOp>) (PrimaryLogPG.cc:8291)\r\n==00:00:06:00.712 3722687==    by 0x76B0E3: PrimaryLogPG::start_copy(PrimaryLogPG::CopyCallback*, std::shared_ptr<ObjectContext>, hobject_t, object_locator_t, unsigned long, unsigned int, bool, unsigned int, unsigned int) (PrimaryLogPG.cc:8228)\r\n==00:00:06:00.712 3722687==    by 0x7838E4: PrimaryLogPG::promote_object(std::shared_ptr<ObjectContext>, hobject_t const&, object_locator_t const&, boost::intrusive_ptr<OpRequest>, std::shared_ptr<ObjectContext>*) (PrimaryLogPG.cc:3298)\r\n==00:00:06:00.712 3722687==    by 0x785CDE: PrimaryLogPG::maybe_handle_cache_detail(boost::intrusive_ptr<OpRequest>, bool, std::shared_ptr<ObjectContext>, int, hobject_t, bool, bool, std::shared_ptr<ObjectContext>*) (PrimaryLogPG.cc:2669)\r\n==00:00:06:00.712 3722687==    by 0x807BE9: PrimaryLogPG::maybe_handle_cache(boost::intrusive_ptr<OpRequest>, bool, std::shared_ptr<ObjectContext>, int, hobject_t const&, bool, bool) (PrimaryLogPG.h:1165)\r\n\r\n\r\n\r\n==00:00:06:00.712 3722687== 15,548,416 bytes in 3,796 blocks are indirectly lost in loss record 21,211 of 21,212\r\n==00:00:06:00.712 3722687==    at 0xA3E9C3C: memalign (vg_replace_malloc.c:857)\r\n==00:00:06:00.712 3722687==    by 0xA3E9D43: posix_memalign (vg_replace_malloc.c:1021)\r\n==00:00:06:00.712 3722687==    by 0xB7E265: create (buffer.cc:311)\r\n==00:00:06:00.712 3722687==    by 0xB7E265: ceph::buffer::list::append(char const*, unsigned int) (buffer.cc:1948)\r\n==00:00:06:00.713 3722687==    by 0x842495: encode_raw<unsigned char> (encoding.h:69)\r\n==00:00:06:00.713 3722687==    by 0x842495: encode (encoding.h:81)\r\n==00:00:06:00.713 3722687==    by 0x842495: object_copy_cursor_t::encode(ceph::buffer::list&) const (osd_types.cc:4468)\r\n==00:00:06:00.713 3722687==    by 0x769B95: encode (osd_types.h:4352)\r\n==00:00:06:00.713 3722687==    by 0x769B95: copy_get (Objecter.h:833)\r\n==00:00:06:00.713 3722687==    by 0x769B95: PrimaryLogPG::_copy_some(std::shared_ptr<ObjectContext>, std::shared_ptr<PrimaryLogPG::CopyOp>) (PrimaryLogPG.cc:8278)\r\n==00:00:06:00.713 3722687==    by 0x76B0E3: PrimaryLogPG::start_copy(PrimaryLogPG::CopyCallback*, std::shared_ptr<ObjectContext>, hobject_t, object_locator_t, unsigned long, unsigned int, bool, unsigned int, unsigned int) (PrimaryLogPG.cc:8228)\r\n==00:00:06:00.713 3722687==    by 0x7838E4: PrimaryLogPG::promote_object(std::shared_ptr<ObjectContext>, hobject_t const&, object_locator_t const&, boost::intrusive_ptr<OpRequest>, std::shared_ptr<ObjectContext>*) (PrimaryLogPG.cc:3298)\r\n==00:00:06:00.713 3722687==    by 0x785CDE: PrimaryLogPG::maybe_handle_cache_detail(boost::intrusive_ptr<OpRequest>, bool, std::shared_ptr<ObjectContext>, int, hobject_t, bool, bool, std::shared_ptr<ObjectContext>*) (PrimaryLogPG.cc:2669)\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 39956,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2019-05-17T06:41:56Z",
+   "details": [],
+   "id": 136933,
+   "notes": "If two clients access the same snap object at the same time, and the object needs to promote, before the promote is completed, the two op will cancle each other, aggravating the memory leak phenomenon\r\n1. client.a\r\nstart_copy 3:6e3a6ad3:::10000308246.00000000:46ec from 3:6e3a6ad3:::10000308246.00000000:46ec @2 v0 flags 30\r\n2019-05-10 04:37:21.500270 7fe478957700 10 osd.17 pg_epoch: 60755 pg[3.76( v 60755'1023259 (60011'1021684,60755'1023259] local-lis/les=60740/60741 n=8 ec=100/100 lis/c 60740/60721 les/c/f 60741/60722/0 60740/60740/60738) [17,6,23,15] r=0 lpr=60740 pi=[60721,60740)/1 crt=60755'1023259 lcod 60755'1023258 mlcod 60755'1023258 active+undersized+degraded] \r\n_copy_some 0x555b98e50a00 0x555babfe0e18\r\n2019-05-10 04:37:21.508270 7fe478957700 10 osd.17 pg_epoch: 60755 pg[3.76( v 60755'1023259 (60011'1021684,60755'1023259] local-lis/les=60740/60741 n=8 ec=100/100 lis/c 60740/60721 les/c/f 60741/60722/0 60740/60740/60738) [17,6,23,15] r=0 lpr=60740 pi=[60721,60740)/1 crt=60755'1023259 lcod 60755'1023258 mlcod 60755'1023258 active+undersized+degraded] \r\nwait_for_blocked_object 3:6e3a6ad3:::10000308246.00000000:46ec 0x555bb5ec5b00\r\n2. client.b cancle client.a\r\n2019-05-10 04:37:21.508597 7fe47a15a700 10 osd.17 pg_epoch: 60755 pg[3.76( v 60755'1023259 (60011'1021684,60755'1023259] local-lis/les=60740/60741 n=8 ec=100/100 lis/c 60740/60721 les/c/f 60741/60722/0 60740/60740/60738) [17,6,23,15] r=0 lpr=60740 pi=[60721,60740)/1 crt=60755'1023259 lcod 60755'1023258 mlcod 60755'1023258 active+undersized+degraded] \r\nstart_copy 3:6e3a6ad3:::10000308246.00000000:46ec from 3:6e3a6ad3:::10000308246.00000000:46ec @2 v0 flags 30\r\n2019-05-10 04:37:21.508608 7fe47a15a700 10 osd.17 pg_epoch: 60755 pg[3.76( v 60755'1023259 (60011'1021684,60755'1023259] local-lis/les=60740/60741 n=8 ec=100/100 lis/c 60740/60721 les/c/f 60741/60722/0 60740/60740/60738) [17,6,23,15] r=0 lpr=60740 pi=[60721,60740)/1 crt=60755'1023259 lcod 60755'1023258 mlcod 60755'1023258 active+undersized+degraded] \r\ncancel_copy 3:6e3a6ad3:::10000308246.00000000:46ec from 3:6e3a6ad3:::10000308246.00000000:46ec @2 v0\r\n2019-05-10 04:37:21.508618 7fe47a15a700 10 osd.17 pg_epoch: 60755 pg[3.76( v 60755'1023259 (60011'1021684,60755'1023259] local-lis/les=60740/60741 n=8 ec=100/100 lis/c 60740/60721 les/c/f 60741/60722/0 60740/60740/60738) [17,6,23,15] r=0 lpr=60740 pi=[60721,60740)/1 crt=60755'1023259 lcod 60755'1023258 mlcod 60755'1023258 active+undersized+degraded] \r\nkick_object_context_blocked 3:6e3a6ad3:::10000308246.00000000:46ec requeuing 1 requests\r\n2019-05-10 04:37:21.508672 7fe47a15a700 10 osd.17 pg_epoch: 60755 pg[3.76( v 60755'1023259 (60011'1021684,60755'1023259] local-lis/les=60740/60741 n=8 ec=100/100 lis/c 60740/60721 les/c/f 60741/60722/0 60740/60740/60738) [17,6,23,15] r=0 lpr=60740 pi=[60721,60740)/1 crt=60755'1023259 lcod 60755'1023258 mlcod 60755'1023258 active+undersized+degraded] \r\n_copy_some 0x555b98e50a00 0x555b8a219518\r\n3. cient.a cancle client.b\r\nstart_copy 3:6e3a6ad3:::10000308246.00000000:46ec from 3:6e3a6ad3:::10000308246.00000000:46ec @2 v0 flags 30\r\n2019-05-10 04:37:21.508906 7fe47a15a700 10 osd.17 pg_epoch: 60755 pg[3.76( v 60755'1023259 (60011'1021684,60755'1023259] local-lis/les=60740/60741 n=8 ec=100/100 lis/c 60740/60721 les/c/f 60741/60722/0 60740/60740/60738) [17,6,23,15] r=0 lpr=60740 pi=[60721,60740)/1 crt=60755'1023259 lcod 60755'1023258 mlcod 60755'1023258 active+undersized+degraded] \r\nkick_object_context_blocked 3:6e3a6ad3:::10000308246.00000000:46ec requeuing 1 requests\r\n2019-05-10 04:37:21.508897 7fe47a15a700 10 osd.17 pg_epoch: 60755 pg[3.76( v 60755'1023259 (60011'1021684,60755'1023259] local-lis/les=60740/60741 n=8 ec=100/100 lis/c 60740/60721 les/c/f 60741/60722/0 60740/60740/60738) [17,6,23,15] r=0 lpr=60740 pi=[60721,60740)/1 crt=60755'1023259 lcod 60755'1023258 mlcod 60755'1023258 active+undersized+degraded] \r\ncancel_copy 3:6e3a6ad3:::10000308246.00000000:46ec from 3:6e3a6ad3:::10000308246.00000000:46ec @2 v0\r\n\r\n...Form a loop",
+   "private_notes": false,
+   "updated_on": "2019-05-17T06:41:56Z",
+   "user": {
+    "id": 3789,
+    "name": "tao ning"
+   }
+  },
+  {
+   "created_on": "2019-05-29T21:13:15Z",
+   "details": [
+    {
+     "name": "category_id",
+     "new_value": "119",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 137478,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2019-05-29T21:13:15Z",
+   "user": {
+    "id": 58,
+    "name": "Josh Durgin"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": "2019-05-17",
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "OSD\uff1aCancel copy op causes memory leak",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2019-05-29T21:13:15Z"
+}

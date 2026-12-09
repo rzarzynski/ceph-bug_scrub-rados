@@ -1,0 +1,420 @@
+{
+ "attachments": [
+  {
+   "author": {
+    "id": 10118,
+    "name": "Cl\u00e9ment Hampa\u00ef"
+   },
+   "content_type": "application/gzip",
+   "content_url": "https://tracker.ceph.com/attachments/download/5281/2020-12-04T20_16_23.666863Z_7c804440-12b3-4398-a660-4ec9bd52dd57.tar.gz",
+   "created_on": "2020-12-04T20:59:10Z",
+   "description": "Crash report",
+   "filename": "2020-12-04T20_16_23.666863Z_7c804440-12b3-4398-a660-4ec9bd52dd57.tar.gz",
+   "filesize": 56213,
+   "id": 5281
+  },
+  {
+   "author": {
+    "id": 10118,
+    "name": "Cl\u00e9ment Hampa\u00ef"
+   },
+   "content_type": "application/gzip",
+   "content_url": "https://tracker.ceph.com/attachments/download/5304/2020-12-26T13_17_37.106551Z_0c29f139-ade1-4a07-990a-11a4e1b270f9.tar.gz",
+   "created_on": "2020-12-26T13:24:59Z",
+   "description": "osd 4 systemd crash report (v15.2.8)",
+   "filename": "2020-12-26T13_17_37.106551Z_0c29f139-ade1-4a07-990a-11a4e1b270f9.tar.gz",
+   "filesize": 18221,
+   "id": 5304
+  }
+ ],
+ "author": {
+  "id": 10118,
+  "name": "Cl\u00e9ment Hampa\u00ef"
+ },
+ "closed_on": null,
+ "created_on": "2020-12-04T20:42:45Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Community (user)"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "604"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "Hi hi,\r\n\r\nI'm in trouble with 3 osd's never able to be up again inside de cluster after having manually marked as \"out\".\r\n\r\ncustom ceph config:\r\n<pre>\r\nosd_memory_target = 2147483648\r\nbluestore_cache_autotune = true\r\n</pre>\r\n\r\n\r\n\r\nWhen starting the osd container, it consume ~35Gb of memory and finaly Seg fault (for debuging purpose I've added a 54G swap on two optane drives).\r\n<pre>\r\n$ sudo docker stats --no-stream\r\nCONTAINER ID        NAME                                                          CPU %               MEM USAGE / LIMIT     MEM %               NET I/O             BLOCK I/O           PIDS\r\n007c3908f0d6        ceph-e93d934c-903d-4a98-ae45-7cfcac568657-osd.2               282.36%             13.85GiB / 15.45GiB   89.64%              0B / 0B             11GB / 1.59MB       69\r\n\r\n\r\n$ free -mh\r\n              total        used        free      shared  buff/cache   available\r\nMem:           15Gi        15Gi       133Mi       0.0Ki       179Mi        53Mi\r\nSwap:          54Gi        17Gi        36Gi\r\n\r\n$ vmstat \r\nprocs -----------memory---------- ---swap-- -----io---- -system-- ------cpu-----\r\n r  b   swpd   free   buff  cache   si   so    bi    bo   in   cs us sy id wa st\r\n 1  6 19019576 129656    952 192492 5280 6532  6768  6742    4    8  1 12 81  5  0\r\n</pre>\r\n\r\n\r\nFeel free to ask if you need more informations or testing. \r\n\r\nKing regards\r\n\r\n\r\n\r\nPS: here is the Segfault dump\r\n<pre>\r\ndebug    -23> 2020-12-04T20:16:19.092+0000 7fdbdf8af700 10 osd.2 211841 tick\r\ndebug    -22> 2020-12-04T20:16:19.092+0000 7fdbdf8af700 10 osd.2 211841 do_waiters -- start\r\ndebug    -21> 2020-12-04T20:16:19.092+0000 7fdbdf8af700 10 osd.2 211841 do_waiters -- finish\r\ndebug    -20> 2020-12-04T20:16:19.304+0000 7fdbbe7fd700  5 osd.2 211841 heartbeat osd_stat(store_statfs(0x4a951d4000/0x40000000/0x7440000000, data 0x2a88fcef36/0x296ae28000, compress 0x0/0x0/0x0, omap 0x6064ae, meta 0x3f9f9b52), peers [] op hist [])\r\ndebug    -19> 2020-12-04T20:16:19.820+0000 7fdbbe7fd700  5 osd.2 211841 heartbeat osd_stat(store_statfs(0x4a951d4000/0x40000000/0x7440000000, data 0x2a88fcef36/0x296ae28000, compress 0x0/0x0/0x0, omap 0x6064ae, meta 0x3f9f9b52), peers [] op hist [])\r\ndebug    -18> 2020-12-04T20:16:20.060+0000 7fdbd7629700  5 prioritycache tune_memory target: 2147483648 mapped: 36742332416 unmapped: 671744 heap: 36743004160 old mem: 134217728 new mem: 134217728\r\ndebug    -17> 2020-12-04T20:16:20.136+0000 7fdbdf8af700 10 osd.2 211841 tick\r\ndebug    -16> 2020-12-04T20:16:20.136+0000 7fdbdf8af700 10 osd.2 211841 do_waiters -- start\r\ndebug    -15> 2020-12-04T20:16:20.136+0000 7fdbdf8af700 10 osd.2 211841 do_waiters -- finish\r\ndebug    -14> 2020-12-04T20:16:21.064+0000 7fdbd7629700  5 prioritycache tune_memory target: 2147483648 mapped: 36885151744 unmapped: 458752 heap: 36885610496 old mem: 134217728 new mem: 134217728\r\ndebug    -13> 2020-12-04T20:16:21.148+0000 7fdbdf8af700 10 osd.2 211841 tick\r\ndebug    -12> 2020-12-04T20:16:21.148+0000 7fdbdf8af700 10 osd.2 211841 do_waiters -- start\r\ndebug    -11> 2020-12-04T20:16:21.148+0000 7fdbdf8af700 10 osd.2 211841 do_waiters -- finish\r\ndebug    -10> 2020-12-04T20:16:21.268+0000 7fdbd7629700  5 bluestore.MempoolThread(0x55db2f9cba98) _resize_shards cache_size: 134217728 kv_alloc: 67108864 kv_used: 65725840 meta_alloc: 67108864 meta_used: 103623 data_alloc: 67108864 data_used: 0\r\ndebug     -9> 2020-12-04T20:16:21.532+0000 7fdbbe7fd700  5 osd.2 211841 heartbeat osd_stat(store_statfs(0x4a951d4000/0x40000000/0x7440000000, data 0x2a88fcef36/0x296ae28000, compress 0x0/0x0/0x0, omap 0x6064ae, meta 0x3f9f9b52), peers [] op hist [])\r\ndebug     -8> 2020-12-04T20:16:22.072+0000 7fdbd7629700  5 prioritycache tune_memory target: 2147483648 mapped: 37013979136 unmapped: 606208 heap: 37014585344 old mem: 134217728 new mem: 134217728\r\ndebug     -7> 2020-12-04T20:16:22.152+0000 7fdbdf8af700 10 osd.2 211841 tick\r\ndebug     -6> 2020-12-04T20:16:22.152+0000 7fdbdf8af700 10 osd.2 211841 do_waiters -- start\r\ndebug     -5> 2020-12-04T20:16:22.152+0000 7fdbdf8af700 10 osd.2 211841 do_waiters -- finish\r\ndebug     -4> 2020-12-04T20:16:23.072+0000 7fdbd7629700  5 prioritycache tune_memory target: 2147483648 mapped: 37101379584 unmapped: 679936 heap: 37102059520 old mem: 134217728 new mem: 134217728\r\ndebug     -3> 2020-12-04T20:16:23.196+0000 7fdbdf8af700 10 osd.2 211841 tick\r\ndebug     -2> 2020-12-04T20:16:23.196+0000 7fdbdf8af700 10 osd.2 211841 do_waiters -- start\r\ndebug     -1> 2020-12-04T20:16:23.196+0000 7fdbdf8af700 10 osd.2 211841 do_waiters -- finish\r\ndebug      0> 2020-12-04T20:16:23.676+0000 7fdbc3807700 -1 *** Caught signal (Aborted) **\r\n in thread 7fdbc3807700 thread_name:tp_osd_tp\r\n\r\n ceph version 15.2.7 (88e41c6c49beb18add4fdb6b4326ca466d931db8) octopus (stable)\r\n 1: (()+0x12dd0) [0x7fdbe68a5dd0]\r\n 2: (pthread_kill()+0x35) [0x7fdbe68a2a65]\r\n 3: (ceph::HeartbeatMap::_check(ceph::heartbeat_handle_d const*, char const*, unsigned long)+0x258) [0x55db2601ed48]\r\n 4: (ceph::HeartbeatMap::reset_timeout(ceph::heartbeat_handle_d*, unsigned long, unsigned long)+0x262) [0x55db2601f392]\r\n 5: (OSD::advance_pg(unsigned int, PG*, ThreadPool::TPHandle&, PeeringCtx&)+0x7a3) [0x55db25a12973]\r\n 6: (OSD::dequeue_peering_evt(OSDShard*, PG*, std::shared_ptr<PGPeeringEvent>, ThreadPool::TPHandle&)+0xa4) [0x55db25a14634]\r\n 7: (ceph::osd::scheduler::PGPeeringItem::run(OSD*, OSDShard*, boost::intrusive_ptr<PG>&, ThreadPool::TPHandle&)+0x56) [0x55db25c460c6]\r\n 8: (OSD::ShardedOpWQ::_process(unsigned int, ceph::heartbeat_handle_d*)+0x12ef) [0x55db25a074df]\r\n 9: (ShardedThreadPool::shardedthreadpool_worker(unsigned int)+0x5c4) [0x55db26040224]\r\n 10: (ShardedThreadPool::WorkThreadSharded::entry()+0x14) [0x55db26042e84]\r\n 11: (()+0x82de) [0x7fdbe689b2de]\r\n 12: (clone()+0x43) [0x7fdbe55d2e83]\r\n NOTE: a copy of the executable, or `objdump -rdS <executable>` is needed to interpret this.\r\n\r\n--- logging levels ---\r\n   0/ 5 none\r\n   0/ 0 lockdep\r\n   0/ 0 context\r\n   0/ 0 crush\r\n   1/ 5 mds\r\n   1/ 5 mds_balancer\r\n   1/ 5 mds_locker\r\n   1/ 5 mds_log\r\n   1/ 5 mds_log_expire\r\n   1/ 5 mds_migrator\r\n   0/ 0 buffer\r\n   0/ 0 timer\r\n   0/ 0 filer\r\n   0/ 1 striper\r\n   0/ 0 objecter\r\n   0/ 0 rados\r\n   0/ 0 rbd\r\n   0/ 5 rbd_mirror\r\n   0/ 5 rbd_replay\r\n   0/ 5 rbd_rwl\r\n   0/ 0 journaler\r\n   0/ 5 objectcacher\r\n   0/ 5 immutable_obj_cache\r\n   0/ 0 client\r\n  10/10 osd\r\n   0/ 0 optracker\r\n   0/ 0 objclass\r\n   0/ 0 filestore\r\n   0/ 0 journal\r\n   0/ 0 ms\r\n   0/ 0 mon\r\n   0/ 0 monc\r\n   0/ 0 paxos\r\n   0/ 0 tp\r\n   0/ 0 auth\r\n   1/ 5 crypto\r\n   0/ 0 finisher\r\n   1/ 1 reserver\r\n   0/ 0 heartbeatmap\r\n   0/ 0 perfcounter\r\n   0/ 0 rgw\r\n   1/ 5 rgw_sync\r\n   1/10 civetweb\r\n   1/ 5 javaclient\r\n   0/ 0 asok\r\n   0/ 0 throttle\r\n   0/ 0 refs\r\n   1/ 5 compressor\r\n   1/ 5 bluestore\r\n   1/ 5 bluefs\r\n   1/ 3 bdev\r\n   1/ 5 kstore\r\n   4/ 5 rocksdb\r\n   4/ 5 leveldb\r\n   4/ 5 memdb\r\n   1/ 5 fuse\r\n   1/ 5 mgr\r\n   1/ 5 mgrc\r\n   1/ 5 dpdk\r\n   1/ 5 eventtrace\r\n   1/ 5 prioritycache\r\n   0/ 5 test\r\n  -2/-2 (syslog threshold)\r\n  99/99 (stderr threshold)\r\n--- pthread ID / name mapping for recent threads ---\r\n  7fdbbe7fd700 / osd_srv_heartbt\r\n  7fdbbeffe700 / tp_osd_tp\r\n  7fdbbf7ff700 / tp_osd_tp\r\n  7fdbc0801700 / tp_osd_tp\r\n  7fdbc1803700 / tp_osd_tp\r\n  7fdbc2004700 / tp_osd_tp\r\n  7fdbc2805700 / tp_osd_tp\r\n  7fdbc3006700 / tp_osd_tp\r\n  7fdbc3807700 / tp_osd_tp\r\n  7fdbc4008700 / tp_osd_tp\r\n  7fdbc4809700 / tp_osd_tp\r\n  7fdbc500a700 / tp_osd_tp\r\n  7fdbc580b700 / tp_osd_tp\r\n  7fdbc600c700 / tp_osd_tp\r\n  7fdbc680d700 / tp_osd_tp\r\n  7fdbc700e700 / osd_srv_agent\r\n  7fdbd0821700 / rocksdb:dump_st\r\n  7fdbd161d700 / fn_anonymous\r\n  7fdbd49fc700 / ms_dispatch\r\n  7fdbd7629700 / bstore_mempool\r\n  7fdbde03c700 / safe_timer\r\n  7fdbdf8af700 / safe_timer\r\n  7fdbe00b0700 / signal_handler\r\n  7fdbe18b3700 / service\r\n  7fdbe20b4700 / msgr-worker-2\r\n  7fdbe28b5700 / msgr-worker-1\r\n  7fdbe30b6700 / msgr-worker-0\r\n  7fdbe8b32f40 / ceph-osd\r\n  max_recent     10000\r\n  max_new         1000\r\n  log_file /var/lib/ceph/crash/2020-12-04T20:16:23.666863Z_7c804440-12b3-4398-a660-4ec9bd52dd57/log\r\n--- end dump of recent events ---\r\nreraise_fatal: default handler for signal 6 didn't terminate the process?\r\nterminate called after throwing an instance of 'boost::wrapexcept<boost::bad_get>'\r\n  what():  boost::bad_get: failed value get using boost::get\r\n*** Caught signal (Segmentation fault) **\r\n in thread 7fdbd39fa700 thread_name:safe_timer\r\n\r\n</pre>",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "fixed_version": {
+  "id": 604,
+  "name": "v15.2.7"
+ },
+ "id": 48468,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2020-12-04T20:59:59Z",
+   "details": [
+    {
+     "name": "5281",
+     "new_value": "2020-12-04T20_16_23.666863Z_7c804440-12b3-4398-a660-4ec9bd52dd57.tar.gz",
+     "old_value": null,
+     "property": "attachment"
+    }
+   ],
+   "id": 180785,
+   "notes": "I'm adding the crash report as well",
+   "private_notes": false,
+   "updated_on": "2020-12-04T20:59:59Z",
+   "user": {
+    "id": 10118,
+    "name": "Cl\u00e9ment Hampa\u00ef"
+   }
+  },
+  {
+   "created_on": "2020-12-04T21:05:27Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "18",
+     "property": "attr"
+    }
+   ],
+   "id": 180787,
+   "notes": "I believe this isn't ceph-deploy issue...",
+   "private_notes": false,
+   "updated_on": "2020-12-04T21:05:27Z",
+   "user": {
+    "id": 2881,
+    "name": "Igor Fedotov"
+   }
+  },
+  {
+   "created_on": "2020-12-04T21:06:42Z",
+   "details": [],
+   "id": 180788,
+   "notes": "Igor Fedotov wrote:\r\n> I believe this isn't ceph-deploy issue...\r\nProbably not indeed, my bad \r\n",
+   "private_notes": false,
+   "updated_on": "2020-12-04T21:06:42Z",
+   "user": {
+    "id": 10118,
+    "name": "Cl\u00e9ment Hampa\u00ef"
+   }
+  },
+  {
+   "created_on": "2020-12-04T21:08:34Z",
+   "details": [],
+   "id": 180789,
+   "notes": "Just to mention - telemetry reports show multiple crashes inside HeartbeatMap::_check for different clusters.\r\nHence this might worth a priority raise.\r\n\r\n",
+   "private_notes": false,
+   "updated_on": "2020-12-04T21:08:34Z",
+   "user": {
+    "id": 2881,
+    "name": "Igor Fedotov"
+   }
+  },
+  {
+   "created_on": "2020-12-04T21:11:47Z",
+   "details": [],
+   "id": 180790,
+   "notes": "Igor Fedotov wrote:\r\n> Just to mention - telemetry reports show multiple crashes inside HeartbeatMap::_check for different clusters.\r\n> Hence this might worth a priority raise.\r\n\r\nAlright, thanks for mentioning it. I'm raising the issue.",
+   "private_notes": false,
+   "updated_on": "2020-12-04T21:11:47Z",
+   "user": {
+    "id": 10118,
+    "name": "Cl\u00e9ment Hampa\u00ef"
+   }
+  },
+  {
+   "created_on": "2020-12-04T22:09:51Z",
+   "details": [
+    {
+     "name": "priority_id",
+     "new_value": "6",
+     "old_value": "4",
+     "property": "attr"
+    }
+   ],
+   "id": 180793,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2020-12-04T22:09:51Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  },
+  {
+   "created_on": "2020-12-24T09:16:34Z",
+   "details": [],
+   "id": 181861,
+   "notes": "little update, I've tried with @v15.2.8.@ Sadly same behaviour.",
+   "private_notes": false,
+   "updated_on": "2020-12-24T09:16:34Z",
+   "user": {
+    "id": 10118,
+    "name": "Cl\u00e9ment Hampa\u00ef"
+   }
+  },
+  {
+   "created_on": "2020-12-26T13:25:36Z",
+   "details": [
+    {
+     "name": "5304",
+     "new_value": "2020-12-26T13_17_37.106551Z_0c29f139-ade1-4a07-990a-11a4e1b270f9.tar.gz",
+     "old_value": null,
+     "property": "attachment"
+    }
+   ],
+   "id": 181869,
+   "notes": "Tried with a systemd service instead of the docker container, same behaviour as well. \r\nI've submitted the new crash-report.",
+   "private_notes": false,
+   "updated_on": "2020-12-26T13:25:36Z",
+   "user": {
+    "id": 10118,
+    "name": "Cl\u00e9ment Hampa\u00ef"
+   }
+  },
+  {
+   "created_on": "2021-02-19T22:26:45Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "11",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 185551,
+   "notes": "Hi Clement,\r\nCan you reproduce this with logs?\r\n\r\n<pre>\r\nceph config set osd.2 debug_osd 20  # or whichever osd(s)\r\nceph config set osd.2 log_to_file true\r\n</pre>\r\n\r\nand ceph-post-file the resulting log in /var/log/ceph/<cluster-fsid>/?\r\n",
+   "private_notes": false,
+   "updated_on": "2021-02-19T22:26:45Z",
+   "user": {
+    "id": 3,
+    "name": "Sage Weil"
+   }
+  },
+  {
+   "created_on": "2021-05-08T14:49:06Z",
+   "details": [],
+   "id": 194395,
+   "notes": "Hi Sage, \r\n\r\nHum I've finally managed to recover my cluster after an uncounted osd restart procedures until they started up successfully somehow.\r\nThe issue occured after a pool's PG number modification leading osd to crash and letting some of them unable to restart properly.\r\nI'm currently unable to reproduce the issue but I'll for sure keep you up to date along the way if it occurs again.\r\nThanks a lot !",
+   "private_notes": false,
+   "updated_on": "2021-05-08T14:49:06Z",
+   "user": {
+    "id": 10118,
+    "name": "Cl\u00e9ment Hampa\u00ef"
+   }
+  },
+  {
+   "created_on": "2021-08-06T22:00:56Z",
+   "details": [
+    {
+     "name": "priority_id",
+     "new_value": "4",
+     "old_value": "6",
+     "property": "attr"
+    }
+   ],
+   "id": 200707,
+   "notes": "Reducing priority for now.",
+   "private_notes": false,
+   "updated_on": "2021-08-06T22:00:56Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  },
+  {
+   "created_on": "2021-12-25T21:03:13Z",
+   "details": [],
+   "id": 207800,
+   "notes": "Hi I'm having the same problem. \r\n\r\n   -7> 2021-12-25T12:05:37.491+0100 7fd15c920640  1 heartbeat_map reset_timeout 'OSD::osd_op_tp thread 0x7fd15c920640' had suicide timed out after 1500.000000000s\r\n    -6> 2021-12-25T12:05:37.683+0100 7fd167936640 10 monclient: tick\r\n    -5> 2021-12-25T12:05:37.683+0100 7fd167936640 10 monclient: _check_auth_rotating renewing rotating keys (they expired before 2021-12-25T12:05:07.685922+0100)\r\n    -4> 2021-12-25T12:05:37.719+0100 7fd167936640 10 monclient: _send_mon_message to mon.blue-compute at v2:172.16.0.119:3300/0\r\n    -3> 2021-12-25T12:05:38.719+0100 7fd167936640 10 monclient: tick\r\n    -2> 2021-12-25T12:05:38.719+0100 7fd167936640 10 monclient: _check_auth_rotating renewing rotating keys (they expired before 2021-12-25T12:05:08.720135+0100)\r\n    -1> 2021-12-25T12:05:38.719+0100 7fd167936640 10 monclient: _send_mon_message to mon.blue-compute at v2:172.16.0.119:3300/0\r\n     0> 2021-12-25T12:05:39.295+0100 7fd15c920640 -1 *** Caught signal (Aborted) **\r\n in thread 7fd15c920640 thread_name:tp_osd_tp\r\n\r\n ceph version 16.2.6 (ee28fb57e47e9f88813e24bbf4c14496ca299d31) pacific (stable)\r\n 1: /lib/x86_64-linux-gnu/libc.so.6(+0x46520) [0x7fd1c4b56520]\r\n 2: pthread_kill()\r\n 3: (ceph::HeartbeatMap::_check(ceph::heartbeat_handle_d const*, char const*, std::chrono::time_point<ceph::coarse_mono_clock, std::chrono::duration<unsigned long, std::ratio<1l, 1000000000l> > >)+0x485) [0x559eb61883b5]\r\n 4: (ceph::HeartbeatMap::reset_timeout(ceph::heartbeat_handle_d*, std::chrono::duration<unsigned long, std::ratio<1l, 1000000000l> >, std::chrono::duration<unsigned long, std::ratio<1l, 1000000000l> >)+0x74) [0x559eb6188c04]\r\n 5: (OSD::advance_pg(unsigned int, PG*, ThreadPool::TPHandle&, PeeringCtx&)+0x706) [0x559eb5b32586]\r\n 6: (OSD::dequeue_peering_evt(OSDShard*, PG*, std::shared_ptr<PGPeeringEvent>, ThreadPool::TPHandle&)+0xca) [0x559eb5b3447a]\r\n 7: (ceph::osd::scheduler::PGPeeringItem::run(OSD*, OSDShard*, boost::intrusive_ptr<PG>&, ThreadPool::TPHandle&)+0x5b) [0x559eb5d7bb9b]\r\n 8: (OSD::ShardedOpWQ::_process(unsigned int, ceph::heartbeat_handle_d*)+0x9c3) [0x559eb5b25f73]\r\n 9: (ShardedThreadPool::shardedthreadpool_worker(unsigned int)+0x434) [0x559eb61aa284]\r\n 10: (ShardedThreadPool::WorkThreadSharded::entry()+0x14) [0x559eb61ac5b4]\r\n 11: /lib/x86_64-linux-gnu/libc.so.6(+0x98927) [0x7fd1c4ba8927]\r\n 12: clone()\r\n NOTE: a copy of the executable, or `objdump -rdS <executable>` is needed to interpret this.\r\n\r\n--- logging levels ---\r\n   0/ 5 none\r\n   0/ 1 lockdep\r\n   0/ 1 context\r\n   1/ 1 crush\r\n   1/ 5 mds\r\n   1/ 5 mds_balancer\r\n   1/ 5 mds_locker\r\n   1/ 5 mds_log\r\n   1/ 5 mds_log_expire\r\n   1/ 5 mds_migrator\r\n   0/ 1 buffer\r\n   0/ 1 timer\r\n   0/ 1 filer\r\n   0/ 1 striper\r\n   0/ 1 objecter\r\n   0/ 5 rados\r\n   0/ 5 rbd\r\n   0/ 5 rbd_mirror\r\n   0/ 5 rbd_replay\r\n   0/ 5 rbd_pwl\r\n   0/ 5 journaler\r\n   0/ 5 objectcacher\r\n   0/ 5 immutable_obj_cache\r\n   0/ 5 client\r\n   1/ 1 osd\r\n   0/ 5 optracker\r\n   0/ 5 objclass\r\n  10/10 filestore\r\n   1/ 3 journal\r\n   0/ 0 ms\r\n   1/ 5 mon\r\n   0/10 monc\r\n   1/ 5 paxos\r\n   0/ 5 tp\r\n   1/ 5 auth\r\n   1/ 5 crypto\r\n   1/ 1 finisher\r\n   1/ 1 reserver\r\n   1/ 5 heartbeatmap\r\n   1/ 5 perfcounter\r\n   1/ 5 rgw\r\n   1/ 5 rgw_sync\r\n   1/10 civetweb\r\n   1/ 5 javaclient\r\n   1/ 5 asok\r\n   1/ 1 throttle\r\n   0/ 0 refs\r\n   1/ 5 compressor\r\n   1/ 5 bluestore\r\n   1/ 5 bluefs\r\n   1/ 3 bdev\r\n   1/ 5 kstore\r\n   4/ 5 rocksdb\r\n   4/ 5 leveldb\r\n   4/ 5 memdb\r\n   1/ 5 fuse\r\n   2/ 5 mgr\r\n   1/ 5 mgrc\r\n   1/ 5 dpdk\r\n   1/ 5 eventtrace\r\n   1/ 5 prioritycache\r\n   0/ 5 test\r\n   0/ 5 cephfs_mirror\r\n   0/ 5 cephsqlite\r\n  -2/-2 (syslog threshold)\r\n  -1/-1 (stderr threshold)\r\n--- pthread ID / name mapping for recent threads ---\r\n  140537102464576 / tp_osd_tp\r\n  140537169573440 / tp_osd_tp\r\n  140537177966144 / tp_osd_tp\r\n  140537186358848 / tp_osd_tp\r\n  140537194751552 / tp_osd_tp\r\n  140537362605632 / safe_timer\r\n  140537379391040 / ms_dispatch\r\n  140538376353344 / tp_fstore_op\r\n  140538458064448 / fn_jrn_objstore\r\n  140538483242560 / filestore_sync\r\n  140538741188160 / msgr-worker-2\r\n  140538779006528 / io_context_pool\r\n  140538858620480 / io_context_pool\r\n  140538875405888 / admin_socket\r\n  140538883798592 / msgr-worker-1\r\n  140538892191296 / msgr-worker-0\r\n  140538922681024 / ceph-osd\r\n  max_recent     10000\r\n  max_new        10000\r\n  log_file /var/log/ceph/ceph-osd.9.log\r\n--- end dump of recent events ---\r\n\r\nBut this is:\r\n\r\nceph version 16.2.6 (ee28fb57e47e9f88813e24bbf4c14496ca299d31) pacific (stable)\r\n\r\n",
+   "private_notes": false,
+   "updated_on": "2021-12-25T21:03:13Z",
+   "user": {
+    "id": 11230,
+    "name": "Gonzalo Aguilar Delgado"
+   }
+  },
+  {
+   "created_on": "2021-12-25T21:03:53Z",
+   "details": [],
+   "id": 207801,
+   "notes": "Cl\u00e9ment Hampa\u00ef wrote:\r\n> Hi Sage, \r\n> \r\n> Hum I've finally managed to recover my cluster after an uncounted osd restart procedures until they started up successfully somehow.\r\n> The issue occured after a pool's PG number modification leading osd to crash and letting some of them unable to restart properly.\r\n> I'm currently unable to reproduce the issue but I'll for sure keep you up to date along the way if it occurs again.\r\n> Thanks a lot !\r\n\r\nCan you explain how did you resolved it?",
+   "private_notes": false,
+   "updated_on": "2021-12-25T21:03:53Z",
+   "user": {
+    "id": 11230,
+    "name": "Gonzalo Aguilar Delgado"
+   }
+  },
+  {
+   "created_on": "2021-12-31T13:11:11Z",
+   "details": [],
+   "id": 207850,
+   "notes": "Hey Gonzalo, \r\n\r\nIt was some times ago but from my memories I've created a hudge swapfile ~50G and I restarted the osd's multiple times one after the other when they finally crashed.\r\nAfter some restarts one failed osd was able to boot properly again. Then a second one and a third one. At this point my unknown PGs where online again.\r\nI hope it might help you to fix your cluster too. Keep me up to date if you want to. \r\n\r\nKR, \r\n\r\nCl\u00e9ment\r\n\r\nGonzalo Aguilar Delgado wrote:\r\n> Cl\u00e9ment Hampa\u00ef wrote:\r\n> > Hi Sage, \r\n> > \r\n> > Hum I've finally managed to recover my cluster after an uncounted osd restart procedures until they started up successfully somehow.\r\n> > The issue occured after a pool's PG number modification leading osd to crash and letting some of them unable to restart properly.\r\n> > I'm currently unable to reproduce the issue but I'll for sure keep you up to date along the way if it occurs again.\r\n> > Thanks a lot !\r\n> \r\n> Can you explain how did you resolved it?\r\n\r\n",
+   "private_notes": false,
+   "updated_on": "2021-12-31T13:11:11Z",
+   "user": {
+    "id": 10118,
+    "name": "Cl\u00e9ment Hampa\u00ef"
+   }
+  },
+  {
+   "created_on": "2022-01-03T11:00:38Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "53729",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 207876,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2022-01-03T11:00:38Z",
+   "user": {
+    "id": 3481,
+    "name": "Sebastian Wagner"
+   }
+  },
+  {
+   "created_on": "2022-01-07T18:22:55Z",
+   "details": [],
+   "id": 208088,
+   "notes": "Gonzalo Aguilar Delgado wrote:\r\n> Hi I'm having the same problem. \r\n> \r\n>    -7> 2021-12-25T12:05:37.491+0100 7fd15c920640  1 heartbeat_map reset_timeout 'OSD::osd_op_tp thread 0x7fd15c920640' had suicide timed out after 1500.000000000s\r\n>     -6> 2021-12-25T12:05:37.683+0100 7fd167936640 10 monclient: tick\r\n>     -5> 2021-12-25T12:05:37.683+0100 7fd167936640 10 monclient: _check_auth_rotating renewing rotating keys (they expired before 2021-12-25T12:05:07.685922+0100)\r\n>     -4> 2021-12-25T12:05:37.719+0100 7fd167936640 10 monclient: _send_mon_message to mon.blue-compute at v2:172.16.0.119:3300/0\r\n>     -3> 2021-12-25T12:05:38.719+0100 7fd167936640 10 monclient: tick\r\n>     -2> 2021-12-25T12:05:38.719+0100 7fd167936640 10 monclient: _check_auth_rotating renewing rotating keys (they expired before 2021-12-25T12:05:08.720135+0100)\r\n>     -1> 2021-12-25T12:05:38.719+0100 7fd167936640 10 monclient: _send_mon_message to mon.blue-compute at v2:172.16.0.119:3300/0\r\n>      0> 2021-12-25T12:05:39.295+0100 7fd15c920640 -1 *** Caught signal (Aborted) **\r\n>  in thread 7fd15c920640 thread_name:tp_osd_tp\r\n> \r\n>  ceph version 16.2.6 (ee28fb57e47e9f88813e24bbf4c14496ca299d31) pacific (stable)\r\n>  1: /lib/x86_64-linux-gnu/libc.so.6(+0x46520) [0x7fd1c4b56520]\r\n>  2: pthread_kill()\r\n>  3: (ceph::HeartbeatMap::_check(ceph::heartbeat_handle_d const*, char const*, std::chrono::time_point<ceph::coarse_mono_clock, std::chrono::duration<unsigned long, std::ratio<1l, 1000000000l> > >)+0x485) [0x559eb61883b5]\r\n>  4: (ceph::HeartbeatMap::reset_timeout(ceph::heartbeat_handle_d*, std::chrono::duration<unsigned long, std::ratio<1l, 1000000000l> >, std::chrono::duration<unsigned long, std::ratio<1l, 1000000000l> >)+0x74) [0x559eb6188c04]\r\n>  5: (OSD::advance_pg(unsigned int, PG*, ThreadPool::TPHandle&, PeeringCtx&)+0x706) [0x559eb5b32586]\r\n>  6: (OSD::dequeue_peering_evt(OSDShard*, PG*, std::shared_ptr<PGPeeringEvent>, ThreadPool::TPHandle&)+0xca) [0x559eb5b3447a]\r\n>  7: (ceph::osd::scheduler::PGPeeringItem::run(OSD*, OSDShard*, boost::intrusive_ptr<PG>&, ThreadPool::TPHandle&)+0x5b) [0x559eb5d7bb9b]\r\n>  8: (OSD::ShardedOpWQ::_process(unsigned int, ceph::heartbeat_handle_d*)+0x9c3) [0x559eb5b25f73]\r\n>  9: (ShardedThreadPool::shardedthreadpool_worker(unsigned int)+0x434) [0x559eb61aa284]\r\n>  10: (ShardedThreadPool::WorkThreadSharded::entry()+0x14) [0x559eb61ac5b4]\r\n>  11: /lib/x86_64-linux-gnu/libc.so.6(+0x98927) [0x7fd1c4ba8927]\r\n>  12: clone()\r\n>  NOTE: a copy of the executable, or `objdump -rdS <executable>` is needed to interpret this.\r\n> \r\n> --- logging levels ---\r\n>    0/ 5 none\r\n>    0/ 1 lockdep\r\n>    0/ 1 context\r\n>    1/ 1 crush\r\n>    1/ 5 mds\r\n>    1/ 5 mds_balancer\r\n>    1/ 5 mds_locker\r\n>    1/ 5 mds_log\r\n>    1/ 5 mds_log_expire\r\n>    1/ 5 mds_migrator\r\n>    0/ 1 buffer\r\n>    0/ 1 timer\r\n>    0/ 1 filer\r\n>    0/ 1 striper\r\n>    0/ 1 objecter\r\n>    0/ 5 rados\r\n>    0/ 5 rbd\r\n>    0/ 5 rbd_mirror\r\n>    0/ 5 rbd_replay\r\n>    0/ 5 rbd_pwl\r\n>    0/ 5 journaler\r\n>    0/ 5 objectcacher\r\n>    0/ 5 immutable_obj_cache\r\n>    0/ 5 client\r\n>    1/ 1 osd\r\n>    0/ 5 optracker\r\n>    0/ 5 objclass\r\n>   10/10 filestore\r\n>    1/ 3 journal\r\n>    0/ 0 ms\r\n>    1/ 5 mon\r\n>    0/10 monc\r\n>    1/ 5 paxos\r\n>    0/ 5 tp\r\n>    1/ 5 auth\r\n>    1/ 5 crypto\r\n>    1/ 1 finisher\r\n>    1/ 1 reserver\r\n>    1/ 5 heartbeatmap\r\n>    1/ 5 perfcounter\r\n>    1/ 5 rgw\r\n>    1/ 5 rgw_sync\r\n>    1/10 civetweb\r\n>    1/ 5 javaclient\r\n>    1/ 5 asok\r\n>    1/ 1 throttle\r\n>    0/ 0 refs\r\n>    1/ 5 compressor\r\n>    1/ 5 bluestore\r\n>    1/ 5 bluefs\r\n>    1/ 3 bdev\r\n>    1/ 5 kstore\r\n>    4/ 5 rocksdb\r\n>    4/ 5 leveldb\r\n>    4/ 5 memdb\r\n>    1/ 5 fuse\r\n>    2/ 5 mgr\r\n>    1/ 5 mgrc\r\n>    1/ 5 dpdk\r\n>    1/ 5 eventtrace\r\n>    1/ 5 prioritycache\r\n>    0/ 5 test\r\n>    0/ 5 cephfs_mirror\r\n>    0/ 5 cephsqlite\r\n>   -2/-2 (syslog threshold)\r\n>   -1/-1 (stderr threshold)\r\n> --- pthread ID / name mapping for recent threads ---\r\n>   140537102464576 / tp_osd_tp\r\n>   140537169573440 / tp_osd_tp\r\n>   140537177966144 / tp_osd_tp\r\n>   140537186358848 / tp_osd_tp\r\n>   140537194751552 / tp_osd_tp\r\n>   140537362605632 / safe_timer\r\n>   140537379391040 / ms_dispatch\r\n>   140538376353344 / tp_fstore_op\r\n>   140538458064448 / fn_jrn_objstore\r\n>   140538483242560 / filestore_sync\r\n>   140538741188160 / msgr-worker-2\r\n>   140538779006528 / io_context_pool\r\n>   140538858620480 / io_context_pool\r\n>   140538875405888 / admin_socket\r\n>   140538883798592 / msgr-worker-1\r\n>   140538892191296 / msgr-worker-0\r\n>   140538922681024 / ceph-osd\r\n>   max_recent     10000\r\n>   max_new        10000\r\n>   log_file /var/log/ceph/ceph-osd.9.log\r\n> --- end dump of recent events ---\r\n> \r\n> But this is:\r\n> \r\n> ceph version 16.2.6 (ee28fb57e47e9f88813e24bbf4c14496ca299d31) pacific (stable)\r\n\r\nCan you provide the info sage asked in https://tracker.ceph.com/issues/48468#note-9 and also the output of  \"ceph daemon osd.X dump_mempools\"  for the problematic osd?",
+   "private_notes": false,
+   "updated_on": "2022-01-07T18:22:55Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  },
+  {
+   "created_on": "2022-01-07T21:56:23Z",
+   "details": [],
+   "id": 208105,
+   "notes": "@neha, @Gonsalo - to avoid the mess let's use https://tracker.ceph.com/issues/53729 for further communication on the issue. ",
+   "private_notes": false,
+   "updated_on": "2022-01-07T21:56:23Z",
+   "user": {
+    "id": 2881,
+    "name": "Igor Fedotov"
+   }
+  },
+  {
+   "created_on": "2022-01-07T22:09:26Z",
+   "details": [],
+   "id": 208106,
+   "notes": "Igor Fedotov wrote:\r\n> @neha, @Gonsalo - to avoid the mess let's use https://tracker.ceph.com/issues/53729 for further communication on the issue.\r\n\r\nsounds good",
+   "private_notes": false,
+   "updated_on": "2022-01-07T22:09:26Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "relations": [
+  {
+   "delay": null,
+   "id": 13719,
+   "issue_id": 48468,
+   "issue_to_id": 53729,
+   "relation_type": "relates"
+  }
+ ],
+ "start_date": null,
+ "status": {
+  "id": 11,
+  "is_closed": false,
+  "name": "Need More Info"
+ },
+ "subject": "ceph-osd crash before being up again",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2022-01-07T22:09:26Z"
+}

@@ -1,0 +1,1 @@
+These appear to be related to changes surrounding ceph_timer.  Readily repeatable by running: RBD_FEATURES=125 libtool e valgrind --tool=helgrind --suppressions=valgrind.supp ./ceph_test_librbd --gtest_break_on_failure

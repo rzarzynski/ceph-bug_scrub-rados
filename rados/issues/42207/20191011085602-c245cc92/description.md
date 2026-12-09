@@ -1,0 +1,1 @@
+I have ceph mimic cluster with 1 mon 2- osd nodes after adding all the two osd to the cluster my data store is still showing 0b usage , 0b available 0b total. all the disk had original size of 10gig, i need help

@@ -1,0 +1,247 @@
+{
+ "assigned_to": {
+  "id": 13065,
+  "name": "Laura Flores"
+ },
+ "attachments": [],
+ "author": {
+  "id": 13065,
+  "name": "Laura Flores"
+ },
+ "closed_on": null,
+ "created_on": "2026-08-12T22:49:06Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": "scrubbed-2026-12-03"
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": ""
+  }
+ ],
+ "description": "/a/yuriw-2026-08-08_14:04:25-rados-wip-yuri3-testing-20260808.022747-main-distro-default-trial/446707\r\n<pre>\r\n2026-08-09T12:52:13.375 ERROR:teuthology.run_tasks:Saw exception from tasks.\r\nTraceback (most recent call last):\r\n  File \"/home/teuthworker/src/git.ceph.com_teuthology_1fcba62fdc66bf66c0e46aa34af7211788698d08/teuthology/run_tasks.py\", line 105, in run_tasks\r\n    manager = run_one_task(taskname, ctx=ctx, config=config)\r\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\r\n  File \"/home/teuthworker/src/git.ceph.com_teuthology_1fcba62fdc66bf66c0e46aa34af7211788698d08/teuthology/run_tasks.py\", line 83, in run_one_task\r\n    return task(**kwargs)\r\n           ^^^^^^^^^^^^^^\r\n  File \"/home/teuthworker/src/github.com_ceph_ceph-ci_294bee91af5b0a988af1f054783ff93011723b1f/qa/tasks/osd_recovery.py\", line 168, in test_incomplete_pgs\r\n    assert not manager.is_recovered()\r\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^\r\nAssertionError\r\n</pre>\r\n\r\nThis test induces incomplete PGs and causes the cluster to go into a state of recovery. At one point, the test moves data back to OSDs 0 and 1.\r\nAt this point, we expect the cluster to be in a state of recovery. However, the assert fails this check at line 168:\r\n<pre>\r\n107 def test_incomplete_pgs(ctx, config):\r\n108     \"\"\"\r\n109     Test handling of incomplete pgs.  Requires 4 osds.\r\n110     \"\"\"\r\n...\r\n159     # move it back\r\n160     manager.raw_cluster_cmd('osd', 'in', '0', '1')\r\n161     manager.raw_cluster_cmd('osd', 'out', '2', '3')\r\n162     time.sleep(10)\r\n163     manager.flush_pg_stats([0, 1, 2, 3], [2, 3])\r\n164     time.sleep(10)\r\n165     manager.wait_for_active()\r\n166 \r\n167     assert not manager.is_clean()\r\n168     assert not manager.is_recovered()\r\n</pre>\r\n\r\nThis is where the logic is for the \"is_recovered()\" check. Essentially, we fetch all the PGs and iterate through their states,\r\nchecking them against certain states that would mean they are still recovering. If the PG is \"active\", and not\r\nin \"backfilling, recover, or stale\" state, then the logic says that the PGs are recovered.\r\n<pre>\r\n    def is_recovered(self):\r\n        \"\"\"\r\n        True if all pgs have recovered\r\n        \"\"\" \r\n        pgs = self.get_pg_stats()\r\n        return self._get_num_active_recovered(pgs) == len(pgs)\r\n</pre>\r\n<pre>\r\n    def _get_num_active_recovered(self, pgs):\r\n        num = 0\r\n        for pg in pgs:\r\n            if (pg['state'].count('active') and\r\n                    not pg['state'].count('recover') and\r\n                    not pg['state'].count('backfilling') and\r\n                    not pg['state'].count('stale')):\r\n                num += 1\r\n        return num\r\n</pre>\r\n\r\nLooking at the last recorded pg_by_state in the teuthology.log, they were either \"active+clean or \"active+remapped+backfill_wait\", which\r\ndoes not fit the logic above:\r\n<pre>\r\n'pgmap': {'pgs_by_state': [{'state_name': 'active+remapped+backfill_wait', 'count': 6}, {'state_name': 'active+clean', 'count': 2}]\r\n</pre>",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 79445,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2026-08-12T22:50:36Z",
+   "details": [
+    {
+     "name": "subject",
+     "new_value": "rados/singleton/{all/osd-recovery-incomplete: PGs unexpectedly recover during induced state of recovery",
+     "old_value": "rados/singleton/{all/osd-recovery-incomplete: ",
+     "property": "attr"
+    }
+   ],
+   "id": 360485,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-08-12T22:50:36Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-08-18T19:37:18Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": "13065",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 361204,
+   "notes": "Will look further into it.",
+   "private_notes": false,
+   "updated_on": "2026-08-18T19:37:18Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-08-25T20:21:09Z",
+   "details": [],
+   "id": 362572,
+   "notes": "Bump up.",
+   "private_notes": false,
+   "updated_on": "2026-08-25T20:21:09Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2026-09-01T20:08:11Z",
+   "details": [
+    {
+     "name": "tag_list",
+     "new_value": "test-failure",
+     "old_value": "",
+     "property": "attr"
+    }
+   ],
+   "id": 368012,
+   "notes": "Bump up.",
+   "private_notes": false,
+   "updated_on": "2026-09-01T20:08:11Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2026-09-09T19:15:53Z",
+   "details": [],
+   "id": 369151,
+   "notes": "No reoccurrences, so this seems lower priority. Will still keep the ticket open to address it.",
+   "private_notes": false,
+   "updated_on": "2026-09-09T19:15:53Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-11-18T04:56:59Z",
+   "details": [],
+   "id": 386266,
+   "notes": "/a/skanta-2026-10-17_23:46:38-rados-wip-bharath17-testing-20261016.230103-main-distro-default-trial/650981",
+   "private_notes": false,
+   "updated_on": "2026-11-18T04:56:59Z",
+   "user": {
+    "id": 15031,
+    "name": "Naveen Naidu"
+   }
+  },
+  {
+   "created_on": "2026-11-25T21:00:04Z",
+   "details": [],
+   "id": 387975,
+   "notes": "continue for more re-occurence",
+   "private_notes": false,
+   "updated_on": "2026-11-25T21:00:04Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2026-12-03T21:23:52Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "18",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "31",
+     "new_value": "scrubbed-2026-12-03",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 389931,
+   "notes": "Bug scrub: It is New, and assigned to Laura Flores, who can confirm it as Triaged or In Progress",
+   "private_notes": false,
+   "updated_on": "2026-12-03T21:23:52Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 18,
+  "is_closed": false,
+  "name": "Triaged"
+ },
+ "subject": "rados/singleton/{all/osd-recovery-incomplete: PGs unexpectedly recover during induced state of recovery",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2026-12-03T21:23:52Z"
+}

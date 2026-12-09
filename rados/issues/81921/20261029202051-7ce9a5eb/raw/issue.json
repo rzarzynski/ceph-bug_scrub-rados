@@ -1,0 +1,141 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 640,
+  "name": "Kyle Bader"
+ },
+ "category": {
+  "id": 116,
+  "name": "EC Pools"
+ },
+ "closed_on": null,
+ "created_on": "2026-10-20T13:28:15Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": ""
+  }
+ ],
+ "description": "The consistency checker in ceph_test_rados_io_sequence (PR #62170) tells\r\nthe primary OSD to return the parity chunks with the next read of an\r\nobject (`injectparityread`). On a pool without allow_ec_optimizations,\r\nthe legacy read path builds this reply in\r\nECCommonL::ReadPipeline::create_parity_read_buffer(). This function\r\nremoves the parity chunks from the decode input before it decodes the\r\ndata chunks. If a data shard is missing, the decode gets fewer than k\r\nchunks, and the primary asserts:\r\n\r\n<pre>\r\n../src/osd/ECUtilL.cc: 58: FAILED ceph_assert(r == 0)\r\n 2: (ECLegacy::ECCommonL::ReadPipeline::create_parity_read_buffer(...))\r\n 3: (ECLegacy::ClientReadCompleter::finish_single_request(...))\r\n 4: (ECLegacy::ECCommonL::ReadPipeline::complete_read_op(ECLegacy::ECCommonL::ReadOp&))\r\n 5: (ECLegacy::ECBackendL::handle_sub_read_reply(pg_shard_t, ECSubReadReply&, ZTracer::Trace const&))\r\n 6: (ECLegacy::ECBackendL::_handle_message(boost::intrusive_ptr<OpRequest>))\r\n 7: (ECSwitch::_handle_message(boost::intrusive_ptr<OpRequest>))\r\n</pre>\r\n\r\nWith debug_osd 20, the log line before the assert shows one chunk for\r\ntwo wanted data shards:\r\n\r\n<pre>\r\ncreate_parity_read_buffer going to decode:  wanted_to_read=0,1 to_decode={0=buffer::list(len=32768, ...\r\n</pre>\r\n\r\nIf the parity shard is missing instead, create_parity_read_buffer()\r\nappends an empty buffer for it. The read returns the data without the\r\nparity. The checker then fails with \"Generated parity did not match read\r\nin parity shards\", but the data on disk is good.\r\n\r\nThe optimized path does not have this problem. Its\r\nClientReadCompleter::finish_single_request() in ECCommon.cc decodes the\r\nmissing buffers first, and then builds the reply.\r\n\r\nOnly test clusters can hit this, because the inject needs\r\nbluestore_debug_inject_read_err. But it stops chaos runs. vstart_chaos\r\n(PR #72412) sets this option and runs ceph_test_rados_io_sequence on\r\nlegacy EC pools. On a 2+1 legacy pool, three of six 1-hour runs stopped\r\non this bug: two on the assert, after 9 and 10 minutes, and one on the\r\nfalse parity mismatch.\r\n\r\nh3. Reproducer\r\n\r\nThis reproducer is deterministic. We ran it on main at aaba23a5043, in a\r\nbuild directory:\r\n\r\n<pre>\r\nMON=1 MGR=1 OSD=3 MDS=0 RGW=0 ../src/vstart.sh -n -o 'bluestore_debug_inject_read_err = true' -o 'debug_osd = 20'\r\nceph osd erasure-code-profile set ecl k=2 m=1 crush-failure-domain=osd\r\nceph osd pool create ecl 8 8 erasure ecl\r\nceph osd pool set ecl allow_ec_optimizations false\r\nceph osd pool set ecl min_size 2\r\nhead -c 65536 /dev/urandom > obj1.in\r\nrados -p ecl put obj1 obj1.in\r\nceph osd map ecl obj1\r\n# acting [P,D,Q]: P is the primary, D holds data shard 1, Q holds the parity\r\n# kill osd.D, then:\r\nceph osd down osd.D\r\nceph tell osd.P injectparityread ecl obj1\r\nrados -p ecl get obj1 obj1.out\r\n</pre>\r\n\r\nResults:\r\n\r\n* No OSD down: the read returns 98304 bytes (64 KiB of data and 32 KiB of parity).\r\n* osd.Q down: the read returns 65536 bytes, without the parity.\r\n* osd.D down: osd.P asserts at ECUtilL.cc:58, and the read does not complete.\r\n\r\nh3. Fix sketch\r\n\r\nIn create_parity_read_buffer(), decode with all the chunks that were\r\nread, parity included, and ask the decode for every data and parity\r\nshard. Then build the reply from the data chunks in order, followed by\r\nthe parity chunks. The erasure code plugins can rebuild a missing parity\r\nchunk in the same decode. Another option: if a shard is missing, ignore\r\nthe inject and return only the data.\r\n\r\nAffected versions: main, v21.x (v20.2.0 does not have the inject)\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 81921,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2026-10-21T19:46:32Z",
+   "details": [],
+   "id": 377151,
+   "notes": "Hi @kylbad, are you working on a fix?",
+   "private_notes": false,
+   "updated_on": "2026-10-21T19:46:32Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2026-10-29T20:20:51Z",
+   "details": [],
+   "id": 381012,
+   "notes": "No updates",
+   "private_notes": false,
+   "updated_on": "2026-10-29T20:20:51Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "legacy EC: with a data shard missing, the parity read inject asserts in create_parity_read_buffer",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2026-10-29T20:20:51Z"
+}

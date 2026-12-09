@@ -1,0 +1,75 @@
+signature: abort: bluefs enospc
+signature: function: BlueFS::_flush_range
+signature: function: BlueFS::FileWriter
+signature: function: BlueFS::_flush
+signature: function: BlueRocksWritableFile::Append
+signature: function: rocksdb::Slice
+signature: function: rocksdb::LegacyWritableFileWrapper::Append
+signature: function: rocksdb::IOOptions
+signature: function: rocksdb::IODebugContext
+signature: function: rocksdb::WritableFileWriter::WriteBuffered
+signature: function: rocksdb::WritableFileWriter::Append
+signature: function: rocksdb::BlockBasedTableBuilder::WriteRawBlock
+signature: function: rocksdb::CompressionType
+signature: function: rocksdb::BlockHandle
+signature: function: rocksdb::BlockBasedTableBuilder::WriteBlock
+signature: function: rocksdb::BlockBuilder
+signature: function: rocksdb::BlockBasedTableBuilder::Flush
+signature: function: rocksdb::BlockBasedTableBuilder::Add
+signature: function: rocksdb::BuildTable
+signature: function: rocksdb::Env
+signature: function: rocksdb::FileSystem
+signature: function: rocksdb::ImmutableCFOptions
+signature: function: rocksdb::MutableCFOptions
+signature: function: rocksdb::FileOptions
+signature: function: rocksdb::TableCache
+signature: function: rocksdb::InternalIteratorBase
+signature: function: rocksdb::FragmentedRangeTombstoneIterator
+signature: function: rocksdb::FileMetaData
+signature: function: rocksdb::InternalKeyComparator
+signature: function: rocksdb::IntTblPropCollectorFactory
+signature: function: rocksdb::SnapshotChecker
+signature: function: rocksdb::CompressionOptions
+signature: function: rocksdb::InternalStats
+signature: function: rocksdb::TableFileCreationReason
+signature: function: rocksdb::EventLogger
+signature: function: rocksdb::Env::IOPriority
+signature: function: rocksdb::TableProperties
+signature: function: rocksdb::Env::WriteLifeTimeHint
+signature: function: rocksdb::DBImpl::WriteLevel0TableForRecovery
+signature: function: rocksdb::ColumnFamilyData
+signature: function: rocksdb::MemTable
+signature: function: rocksdb::VersionEdit
+signature: function: rocksdb::DBImpl::RecoverLogFiles
+signature: function: rocksdb::DBImpl::Recover
+signature: function: rocksdb::ColumnFamilyDescriptor
+signature: function: rocksdb::DBImpl::Open
+signature: function: rocksdb::DBOptions
+signature: function: rocksdb::ColumnFamilyHandle
+signature: function: rocksdb::DB::Open
+signature: function: RocksDBStore::do_open
+signature: function: BlueStore::_open_db
+signature: function: BlueStore::_open_db_and_around
+signature: function: BlueStore::_mount
+signature: function: OSD::init
+query: bluefs enospc BlueFS::_flush_range
+found: 73710: Bug #73710 (Resolved): [ceph-objectstore-tool] COT get attribute command fails for BlueFS ENOSPC OSD
+excerpt: 73710: Syntax: ceph-objectstore-tool --data-path $PATH_TO_OSD --pgid $PG_ID $OBJECT get-attrs $KEY > $OBJECT_ATTRS_FILE_NAME The command execution results in a core dump due to the BlueFS ENOSPC error on the OSD, but this command should have ideally worked without the crash <pre> ./bin/ceph-objectstore-too
+found: 72999: Bug #72999 (Duplicate): OSD crashed due to severe BlueFS fragmentation
+excerpt: 72999: In one of my production clusters, some OSDs has crashed suddenly several times recently. The root cause identified is that when BlueFS called the _allocate method, excessively high fragmentation rate made it impossible to allocate memory, which triggered an assertion failure. The issue of insufficie
+found: 62689: Bug #62689 (New): ceph-bluestore-tool's bluefs-bdev-expand is unable to proceed after OSD experienced ENOSPC when NCB is enabled
+excerpt: 62689: NCB allocation map destaging requires DB to be opened in R/W mode. But DB opening might be unsuccessful due to lack of free space at underlying volume(s) as RocksDB initiates disk space consuming recovery. 1: (ceph::__ceph_abort(char const*, int, char const*, std::__cxx11::basic_string<char, std::ch
+found: 62125: Bug #62125 (Duplicate): bluestore/bluefs: bluefs enospc while osd start
+excerpt: 62125: <pre> -4> 2023-07-24T11:26:16.935+0000 7fa045f42200 1 bluefs _allocate unable to allocate 0x90000 on bdev 1, allocator name block, allocator type hybrid, capacity 0xb488400000, block size 0x1000, free 0xad7156000, fragmentation 0.402739, allocated 0x0 -3> 2023-07-24T11:26:16.935+0000 7fa045f42200 -1
+found: 60993: Bug #60993 (New): crash: int BlueFS::_flush_range_F(BlueFS::FileWriter*, uint64_t, uint64_t): abort
+excerpt: 60993: http://telemetry.front.sepia.ceph.com:4000/d/jByk5HaMz/crash-spec-x-ray?orgId=1&var-sig_v2=a6e34532320a083c9cf0281afd115ef345a7d9a06bf6905af335961fc20b4d4d Assert condition: abort Assert function: int BlueFS::_flush_range_F(BlueFS::FileWriter*, uint64_t, uint64_t) Sanitized backtrace: <pre> BlueFS::
+found: 60992: Bug #60992 (New): crash: int BlueFS::_flush_range_F(BlueFS::FileWriter*, uint64_t, uint64_t): abort
+excerpt: 60992: http://telemetry.front.sepia.ceph.com:4000/d/jByk5HaMz/crash-spec-x-ray?orgId=1&var-sig_v2=51cf92f9191011a5add91fdddb25bd5e73f2f8b37651cffea01fefcf6270dab4 Assert condition: abort Assert function: int BlueFS::_flush_range_F(BlueFS::FileWriter*, uint64_t, uint64_t) Sanitized backtrace: <pre> BlueFS::
+found: 60309: Bug #60309 (New): crash: int BlueFS::_flush_range_F(BlueFS::FileWriter*, uint64_t, uint64_t): abort
+excerpt: 60309: http://telemetry.front.sepia.ceph.com:4000/d/jByk5HaMz/crash-spec-x-ray?orgId=1&var-sig_v2=a5504f28bcd46bd1f196e77d3c9645bf376bba72759980bf05a68a292c3dfbc6 Assert condition: abort Assert function: int BlueFS::_flush_range_F(BlueFS::FileWriter*, uint64_t, uint64_t) Sanitized backtrace: <pre> BlueFS::
+found: 59885: Bug #59885 (New): crash: int BlueFS::_flush_range_F(BlueFS::FileWriter*, uint64_t, uint64_t): abort
+excerpt: 59885: http://telemetry.front.sepia.ceph.com:4000/d/jByk5HaMz/crash-spec-x-ray?orgId=1&var-sig_v2=d526e33998b9454e567013da3a5006d286a7b88c8f7ae4a808592f553e0d0ea5 Assert condition: abort Assert function: int BlueFS::_flush_range_F(BlueFS::FileWriter*, uint64_t, uint64_t) Sanitized backtrace: <pre> BlueFS::
+found: 59846: Bug #59846 (New): crash: int BlueFS::_flush_range_F(BlueFS::FileWriter*, uint64_t, uint64_t): abort
+excerpt: 59846: http://telemetry.front.sepia.ceph.com:4000/d/jByk5HaMz/crash-spec-x-ray?orgId=1&var-sig_v2=f756ce3e6b88e476fde27189d70d36ec98a8ad6afed5942264799359dbc4d3bc Assert condition: abort Assert function: int BlueFS::_flush_range_F(BlueFS::FileWriter*, uint64_t, uint64_t) Sanitized backtrace: <pre> BlueFS::
+found: 58694: Bug #58694 (Need More Info): OSD crashes with error "bluefs _allocate allocation failed"
+excerpt: 58694: Hello! After upgrade from Ceph 15.2.17 to 16.2.11 OSD crashes during rebalance with error: <pre> -4> 2023-02-10T11:01:51.084+0000 7f42d2d9e200 1 bluefs _allocate unable to allocate 0x80000 on bdev 1, allocator name block, allocator type hybrid, capacity 0x37e3ec00000, block size 0x1000, free 0x4 626

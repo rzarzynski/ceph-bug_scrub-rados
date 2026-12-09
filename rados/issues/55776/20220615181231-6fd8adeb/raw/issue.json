@@ -1,0 +1,148 @@
+{
+ "assigned_to": {
+  "id": 2321,
+  "name": "Radoslaw Zarzynski"
+ },
+ "attachments": [],
+ "author": {
+  "id": 13065,
+  "name": "Laura Flores"
+ },
+ "closed_on": null,
+ "created_on": "2022-05-26T22:56:31Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "Description: rados/objectstore/{backends/ceph_objectstore_tool supported-random-distro$/{ubuntu_18.04}}\r\n\r\n/a/yuriw-2022-05-13_14:13:55-rados-wip-yuri3-testing-2022-05-12-1609-octopus-distro-default-smithi/6832682\r\n<pre><code class=\"text\">\r\n2022-05-14T09:55:45.794 INFO:tasks.ceph.osd.3.smithi146.stderr:2022-05-14T09:55:45.791+0000 7f9567743d80 -1 osd.3 49 log_to_monitors {default=true}\r\n2022-05-14T09:55:46.341 INFO:tasks.ceph.osd.3.smithi146.stderr:2022-05-14T09:55:46.339+0000 7f955c3ab700 -1 osd.3 49 set_numa_affinity unable to identify public interface '' numa node: (2) No such file or directory\r\n2022-05-14T09:55:48.347 INFO:tasks.ceph.osd.3.smithi146.stderr:2022-05-14T09:55:48.343+0000 7f9553b9a700 -1 log_channel(cluster) log [ERR] : map e64 had wrong cluster addr ([v2:0.0.0.0:6826/135641,v1:0.0.0.0:6827/135641] != my [v2:172.21.15.146:6826/135641,v1:172.21.15.146:6827/135641])\r\n</code></pre>\r\n\r\nFailed one more time in a rerun: /a/yuriw-2022-05-14_14:25:15-rados-wip-yuri3-testing-2022-05-12-1609-octopus-distro-default-smithi/6833288. Then the test passed.\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 55776,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2022-06-15T18:11:09Z",
+   "details": [],
+   "id": 218154,
+   "notes": "<pre>\r\nvoid OSD::_committed_osd_maps(epoch_t first, epoch_t last, MOSDMap *m)\r\n{\r\n  // ...\r\n      } else if (!osdmap->get_cluster_addrs(whoami).legacy_equals(\r\n                   cluster_messenger->get_myaddrs())) {\r\n        clog->error() << \"map e\" << osdmap->get_epoch()\r\n                      << \" had wrong cluster addr (\"\r\n                      << osdmap->get_cluster_addrs(whoami)\r\n                      << \" != my \" << cluster_messenger->get_myaddrs() << \")\";\r\n</pre>\r\n\r\nHave we sent @0.0.0.0@ to a mon?",
+   "private_notes": false,
+   "updated_on": "2022-06-15T18:11:09Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2022-06-15T18:12:31Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": "2321",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 218155,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2022-06-15T18:12:31Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "octopus: map exx had wrong cluster addr",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2022-06-15T18:12:31Z"
+}

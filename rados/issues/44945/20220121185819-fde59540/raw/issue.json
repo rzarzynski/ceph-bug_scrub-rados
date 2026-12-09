@@ -1,0 +1,206 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 821,
+  "name": "Xiaoxi Chen"
+ },
+ "closed_on": null,
+ "created_on": "2020-04-06T02:58:50Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "Each sync request take very long time to come back,  as show below. And from the TOP of source-mon,  the CPU was on dispatcher, perf shows mostly on buffer operations.\r\n\r\nOne special thing in this cluster is , the cluster is heavily used by rbd snapshot, where 1K + volumes make snapshots every hour and keep for 7 days.\r\n\r\n<pre>\r\n2020-04-05 19:53:09.722 7f34ada19700  1 -- [v2:10.75.86.255:3300/0,v1:10.75.86.255:6789/0] send_to--> mon [v2:10.75.88.177:3300/0,v1:10.75.88.177:6789/0] -- mon_sync(get_chunk cookie 79456894977) v2 -- ?+0 0x199af980\r\n2020-04-05 19:53:09.722 7f34ada19700  1 -- [v2:10.75.86.255:3300/0,v1:10.75.86.255:6789/0] --> [v2:10.75.88.177:3300/0,v1:10.75.88.177:6789/0] -- mon_sync(get_chunk cookie 79456894977) v2 -- 0x199af980 con 0xc632d80\r\n2020-04-05 19:53:09.758 7f34ada19700  1 -- [v2:10.75.86.255:3300/0,v1:10.75.86.255:6789/0] <== mon.2 v2:10.75.88.177:3300/0 244 ==== mon_sync(chunk cookie 79456894977 lc 40807336 bl 1625633 bytes) v2 ==== 1625721+0+0 (secure 0 0 0) 0x199af980 con 0xc632d80\r\n2020-04-05 19:53:09.766 7f34ada19700  1 -- [v2:10.75.86.255:3300/0,v1:10.75.86.255:6789/0] send_to--> mon [v2:10.75.88.177:3300/0,v1:10.75.88.177:6789/0] -- mon_sync(get_chunk cookie 79456894977) v2 -- ?+0 0x199ae580\r\n2020-04-05 19:53:09.766 7f34ada19700  1 -- [v2:10.75.86.255:3300/0,v1:10.75.86.255:6789/0] --> [v2:10.75.88.177:3300/0,v1:10.75.88.177:6789/0] -- mon_sync(get_chunk cookie 79456894977) v2 -- 0x199ae580 con 0xc632d80\r\n2020-04-05 19:53:23.219 7f34ada19700  1 -- [v2:10.75.86.255:3300/0,v1:10.75.86.255:6789/0] <== mon.2 v2:10.75.88.177:3300/0 245 ==== mon_sync(chunk cookie 79456894977 lc 40807337 bl 998724 bytes last_key osd_snap,removed_snap_1_00000000004fedcb) v2 ==== 998851+0+0 (secure 0 0 0) 0x199ae580 con 0xc632d80\r\n2020-04-05 19:53:23.235 7f34ada19700  1 -- [v2:10.75.86.255:3300/0,v1:10.75.86.255:6789/0] send_to--> mon [v2:10.75.88.177:3300/0,v1:10.75.88.177:6789/0] -- mon_sync(get_chunk cookie 79456894977) v2 -- ?+0 0x199ae300\r\n2020-04-05 19:53:23.235 7f34ada19700  1 -- [v2:10.75.86.255:3300/0,v1:10.75.86.255:6789/0] --> [v2:10.75.88.177:3300/0,v1:10.75.88.177:6789/0] -- mon_sync(get_chunk cookie 79456894977) v2 -- 0x199ae300 con 0xc632d80\r\n2020-04-05 19:53:23.271 7f34ada19700  1 -- [v2:10.75.86.255:3300/0,v1:10.75.86.255:6789/0] <== mon.2 v2:10.75.88.177:3300/0 246 ==== mon_sync(chunk cookie 79456894977 lc 40807338 bl 1175179 bytes) v2 ==== 1175267+0+0 (secure 0 0 0) 0x199ae300 con 0xc632d80\r\n2020-04-05 19:53:23.279 7f34ada19700  1 -- [v2:10.75.86.255:3300/0,v1:10.75.86.255:6789/0] send_to--> mon [v2:10.75.88.177:3300/0,v1:10.75.88.177:6789/0] -- mon_sync(get_chunk cookie 79456894977) v2 -- ?+0 0x199af200\r\n2020-04-05 19:53:23.279 7f34ada19700  1 -- [v2:10.75.86.255:3300/0,v1:10.75.86.255:6789/0] --> [v2:10.75.88.177:3300/0,v1:10.75.88.177:6789/0] -- mon_sync(get_chunk cookie 79456894977) v2 -- 0x199af200 con 0xc632d80\r\n2020-04-05 19:53:40.436 7f34ada19700  1 -- [v2:10.75.86.255:3300/0,v1:10.75.86.255:6789/0] <== mon.2 v2:10.75.88.177:3300/0 247 ==== mon_sync(chunk cookie 79456894977 lc 40807338 bl 1048478 bytes last_key osd_snap,removed_snap_1_0000000000504aa4) v2 ==== 1048605+0+0 (secure 0 0 0) 0x199af200 con 0xc632d80\r\n2020-04-05 19:53:40.448 7f34ada19700  1 -- [v2:10.75.86.255:3300/0,v1:10.75.86.255:6789/0] send_to--> mon [v2:10.75.88.177:3300/0,v1:10.75.88.177:6789/0] -- mon_sync(get_chunk cookie 79456894977) v2 -- ?+0 0x199ac780\r\n2020-04-05 19:53:40.448 7f34ada19700  1 -- [v2:10.75.86.255:3300/0,v1:10.75.86.255:6789/0] --> [v2:10.75.88.177:3300/0,v1:10.75.88.177:6789/0] -- mon_sync(get_chunk cookie 79456894977) v2 -- 0x199ac780 con 0xc632d80\r\n2020-04-05 19:53:54.404 7f34ada19700  1 -- [v2:10.75.86.255:3300/0,v1:10.75.86.255:6789/0] <== mon.2 v2:10.75.88.177:3300/0 248 ==== mon_sync(chunk cookie 79456894977 lc 40807339 bl 998698 bytes last_key osd_snap,removed_snap_1_000000000050a0f4) v2 ==== 998825+0+0 (secure 0 0 0) 0x199ac780 con 0xc632d80\r\n2020-04-05 19:53:54.420 7f34ada19700  1 -- [v2:10.75.86.255:3300/0,v1:10.75.86.255:6789/0] send_to--> mon [v2:10.75.88.177:3300/0,v1:10.75.88.177:6789/0] -- mon_sync(get_chunk cookie 79456894977) v2 -- ?+0 0x199afc00\r\n2020-04-05 19:53:54.420 7f34ada19700  1 -- [v2:10.75.86.255:3300/0,v1:10.75.86.255:6789/0] --> [v2:10.75.88.177:3300/0,v1:10.75.88.177:6789/0] -- mon_sync(get_chunk cookie 79456894977) v2 -- 0x199afc00 con 0xc632d80\r\n2020-04-05 19:54:12.133 7f34ada19700  1 -- [v2:10.75.86.255:3300/0,v1:10.75.86.255:6789/0] <== mon.2 v2:10.75.88.177:3300/0 249 ==== mon_sync(chunk cookie 79456894977 lc 40807339 bl 1048478 bytes last_key osd_snap,removed_snap_1_000000000051020c) v2 ==== 1048605+0+0 (secure 0 0 0) 0x199afc00 con 0xc632d80\r\n2020-04-05 19:54:12.149 7f34ada19700  1 -- [v2:10.75.86.255:3300/0,v1:10.75.86.255:6789/0] send_to--> mon [v2:10.75.88.177:3300/0,v1:10.75.88.177:6789/0] -- mon_sync(get_chunk cookie 79456894977) v2 -- ?+0 0x199ac280\r\n2020-04-05 19:54:12.149 7f34ada19700  1 -- [v2:10.75.86.255:3300/0,v1:10.75.86.255:6789/0] --> [v2:10.75.88.177:3300/0,v1:10.75.88.177:6789/0] -- mon_sync(get_chunk cookie 79456894977) v2 -- 0x199ac280 con 0xc632d80\r\n2020-04-05 19:54:12.173 7f34ada19700  1 -- [v2:10.75.86.255:3300/0,v1:10.75.86.255:6789/0] <== mon.2 v2:10.75.88.177:3300/0 250 ==== mon_sync(chunk cookie 79456894977 lc 40807340 bl 1626593 bytes) v2 ==== 1626681+0+0 (secure 0 0 0) 0x199ac280 con 0xc632d80\r\n2020-04-05 19:54:12.181 7f34ada19700  1 -- [v2:10.75.86.255:3300/0,v1:10.75.86.255:6789/0] send_to--> mon [v2:10.75.88.177:3300/0,v1:10.75.88.177:6789/0] -- mon_sync(get_chunk cookie 79456894977) v2 -- ?+0 0x199af480\r\n2020-04-05 19:54:12.181 7f34ada19700  1 -- [v2:10.75.86.255:3300/0,v1:10.75.86.255:6789/0] --> [v2:10.75.88.177:3300/0,v1:10.75.88.177:6789/0] -- mon_sync(get_chunk cookie 79456894977) v2 -- 0x199af480 con 0xc632d80\r\n2020-04-05 19:54:26.138 7f34ada19700  1 -- [v2:10.75.86.255:3300/0,v1:10.75.86.255:6789/0] <== mon.2 v2:10.75.88.177:3300/0 251 ==== mon_sync(chunk cookie 79456894977 lc 40807341 bl 998690 bytes last_key osd_snap,removed_snap_1_0000000000515c15) v2 ==== 998817+0+0 (secure 0 0 0) 0x199af480 con 0xc632d80\r\n2020-04-05 19:54:26.154 7f34ada19700  1 -- [v2:10.75.86.255:3300/0,v1:10.75.86.255:6789/0] send_to--> mon [v2:10.75.88.177:3300/0,v1:10.75.88.177:6789/0] -- mon_sync(get_chunk cookie 79456894977) v2 -- ?+0 0xce4ed00\r\n2020-04-05 19:54:26.154 7f34ada19700  1 -- [v2:10.75.86.255:3300/0,v1:10.75.86.255:6789/0] --> [v2:10.75.88.177:3300/0,v1:10.75.88.177:6789/0] -- mon_sync(get_chunk cookie 79456894977) v2 -- 0xce4ed00 con 0xc632d80\r\n2020-04-05 19:54:43.459 7f34ada19700  1 -- [v2:10.75.86.255:3300/0,v1:10.75.86.255:6789/0] <== mon.2 v2:10.75.88.177:3300/0 252 ==== mon_sync(chunk cookie 79456894977 lc 40807341 bl 1048478 bytes last_key osd_snap,removed_snap_1_000000000051c031) v2 ==== 1048605+0+0 (secure 0 0 0) 0xce4ed00 con 0xc632d80\r\n2020-04-05 19:54:43.475 7f34ada19700  1 -- [v2:10.75.86.255:3300/0,v1:10.75.86.255:6789/0] send_to--> mon [v2:10.75.88.177:3300/0,v1:10.75.88.177:6789/0] -- mon_sync(get_chunk cookie 79456894977) v2 -- ?+0 0xce4ef80\r\n2020-04-05 19:54:43.475 7f34ada19700  1 -- [v2:10.75.86.255:3300/0,v1:10.75.86.255:6789/0] --> [v2:10.75.88.177:3300/0,v1:10.75.88.177:6789/0] -- mon_sync(get_chunk cookie 79456894977) v2 -- 0xce4ef80 con 0xc632d80\r\n2020-04-05 19:54:43.507 7f34ada19700  1 -- [v2:10.75.86.255:3300/0,v1:10.75.86.255:6789/0] <== mon.2 v2:10.75.88.177:3300/0 253 ==== mon_sync(chunk cookie 79456894977 lc 40807342 bl 1624418 bytes) v2 ==== 1624506+0+0 (secure 0 0 0) 0xce4ef80 con 0xc632d80\r\n2020-04-05 19:54:43.511 7f34ada19700  1 -- [v2:10.75.86.255:3300/0,v1:10.75.86.255:6789/0] send_to--> mon [v2:10.75.88.177:3300/0,v1:10.75.88.177:6789/0] -- mon_sync(get_chunk cookie 79456894977) v2 -- ?+0 0xce4f200\r\n2020-04-05 19:54:43.511 7f34ada19700  1 -- [v2:10.75.86.255:3300/0,v1:10.75.86.255:6789/0] --> [v2:10.75.88.177:3300/0,v1:10.75.88.177:6789/0] -- mon_sync(get_chunk cookie 79456894977) v2 -- 0xce4f200 con 0xc632d80\r\n2020-04-05 19:54:57.272 7f34ada19700  1 -- [v2:10.75.86.255:3300/0,v1:10.75.86.255:6789/0] <== mon.2 v2:10.75.88.177:3300/0 254 ==== mon_sync(chunk cookie 79456894977 lc 40807343 bl 998702 bytes last_key osd_snap,removed_snap_1_0000000000521b3f) v2 ==== 998829+0+0 (secure 0 0 0) 0xce4f200 con 0xc632d80\r\n</pre>\r\n\r\n<pre>\r\ntop - 19:52:23 up 333 days,  8:14,  2 users,  load average: 1.21, 1.17, 0.95\r\nThreads:  27 total,   1 running,  26 sleeping,   0 stopped,   0 zombie\r\n%Cpu(s): 13.6 us,  0.2 sy,  0.0 ni, 86.2 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st\r\nKiB Mem : 16431696 total,  8569568 free,  1426536 used,  6435592 buff/cache\r\nKiB Swap:        0 total,        0 free,        0 used. 14443308 avail Mem\r\n\r\n    PID USER      PR  NI    VIRT    RES    SHR S %CPU %MEM     TIME+ COMMAND\r\n3812474 ceph      20   0 1654848 940032  28164 R 99.0  5.7  33:25.47 ms_dispatch\r\n3812472 ceph      20   0 1654848 940032  28164 S  2.7  5.7  17:08.01 cpu_tp\r\n3812470 ceph      20   0 1654848 940032  28164 S  2.3  5.7  18:23.44 cpu_tp\r\n3812471 ceph      20   0 1654848 940032  28164 S  2.3  5.7  17:27.31 cpu_tp\r\n3812473 ceph      20   0 1654848 940032  28164 S  2.3  5.7  18:07.42 cpu_tp\r\n3812439 ceph      20   0 1654848 940032  28164 S  0.3  5.7   0:08.48 log\r\n3812464 ceph      20   0 1654848 940032  28164 S  0.3  5.7   0:14.46 msgr-worker-0\r\n3812437 ceph      20   0 1654848 940032  28164 S  0.0  5.7   0:00.47 ceph-mon\r\n3812440 ceph      20   0 1654848 940032  28164 S  0.0  5.7   0:00.69 service\r\n3812441 ceph      20   0 1654848 940032  28164 S  0.0  5.7   0:03.91 admin_socket\r\n3812442 ceph      20   0 1654848 940032  28164 S  0.0  5.7   0:00.00 signal_handler\r\n3812443 ceph      20   0 1654848 940032  28164 S  0.0  5.7  27:21.85 rocksdb:low0\r\n3812444 ceph      20   0 1654848 940032  28164 S  0.0  5.7   1:18.43 rocksdb:high0\r\n3812445 ceph      20   0 1654848 940032  28164 S  0.0  5.7   0:00.00 ceph-mon\r\n3812461 ceph      20   0 1654848 940032  28164 S  0.0  5.7   0:00.05 rocksdb:dump_st\r\n</pre>\r\n\r\n\r\n<pre>\r\n  15.16%  libceph-common.so.0   [.] _ZN4ceph6buffer7v14_2_03ptr6appendEPKcj                                                                                                                                                                                                    \u2592\r\n  12.67%  libceph-common.so.0   [.] _ZN4ceph6buffer7v14_2_03ptr7releaseEv                                                                                                                                                                                                      \u2592\r\n  11.29%  libceph-common.so.0   [.] _ZN4ceph6buffer7v14_2_04list6appendEPKcj                                                                                                                                                                                                   \u2592\r\n   9.08%  libceph-common.so.0   [.] _ZN4ceph6buffer7v14_2_03ptrC1ERKS2_                                                                                                                                                                                                        \u2592\r\n   8.63%  libtcmalloc.so.4.2.6  [.] tc_malloc                                                                                                                                                                                                                                  \u2592\r\n   4.26%  libtcmalloc.so.4.2.6  [.] _ZN8tcmalloc11ThreadCache21ReleaseToCentralCacheEPNS0_8FreeListEmi                                                                                                                                                                         \u2592\r\n   4.02%  libtcmalloc.so.4.2.6  [.] tc_deletearray                                                                                                                                                                                                                             \u2592\r\n   3.99%  libceph-common.so.0   [.] _ZNK4ceph6buffer7v14_2_03ptr18unused_tail_lengthEv                                                                                                                                                                                         \u2592\r\n   3.90%  ceph-mon              [.] _ZNK14MonitorDBStore11Transaction6encodeERN4ceph6buffer7v14_2_04listE\r\n\r\n</pre>",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 44945,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2020-04-06T02:59:20Z",
+   "details": [],
+   "id": 162548,
+   "notes": "It is probably relate with huge removed_snap keys.",
+   "private_notes": false,
+   "updated_on": "2020-04-06T02:59:20Z",
+   "user": {
+    "id": 821,
+    "name": "Xiaoxi Chen"
+   }
+  },
+  {
+   "created_on": "2020-04-08T22:03:10Z",
+   "details": [
+    {
+     "name": "priority_id",
+     "new_value": "5",
+     "old_value": "4",
+     "property": "attr"
+    }
+   ],
+   "id": 162866,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2020-04-08T22:03:10Z",
+   "user": {
+    "id": 58,
+    "name": "Josh Durgin"
+   }
+  },
+  {
+   "created_on": "2020-10-30T21:45:23Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "11",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 178314,
+   "notes": "Which ceph version is this? I'd be curious to know if this is still an issue with Octopus since we improved removed snaps handling a bunch there.",
+   "private_notes": false,
+   "updated_on": "2020-10-30T21:45:23Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  },
+  {
+   "created_on": "2021-01-12T12:11:36Z",
+   "details": [],
+   "id": 182446,
+   "notes": "I think this might be related to #42830. If so it may be resolved with Ceph Nautilus 14.2.10 by backport #44464. If so, can this report be closed?",
+   "private_notes": false,
+   "updated_on": "2021-01-12T12:11:36Z",
+   "user": {
+    "id": 11033,
+    "name": "Wout van Heeswijk"
+   }
+  },
+  {
+   "created_on": "2021-02-19T23:05:14Z",
+   "details": [],
+   "id": 185571,
+   "notes": "Wout van Heeswijk wrote:\r\n> I think this might be related to #42830. If so it may be resolved with Ceph Nautilus 14.2.10 by backport #44464. If so, can this report be closed?\r\n\r\nHave you had a chance to test with 14.2.10 yet?",
+   "private_notes": false,
+   "updated_on": "2021-02-19T23:05:14Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  },
+  {
+   "created_on": "2022-01-21T18:58:19Z",
+   "details": [
+    {
+     "name": "priority_id",
+     "new_value": "4",
+     "old_value": "5",
+     "property": "attr"
+    }
+   ],
+   "id": 208928,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2022-01-21T18:58:19Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 11,
+  "is_closed": false,
+  "name": "Need More Info"
+ },
+ "subject": " Mon High CPU usage when another mon syncing from it ",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2022-01-21T18:58:19Z"
+}

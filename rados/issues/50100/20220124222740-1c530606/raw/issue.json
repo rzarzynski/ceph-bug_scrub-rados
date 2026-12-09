@@ -1,0 +1,132 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 3,
+  "name": "Sage Weil"
+ },
+ "closed_on": null,
+ "created_on": "2021-04-01T15:50:03Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "<pre>\r\n[WRN] OSD_SLOW_PING_TIME_BACK: Slow OSD heartbeats on back (longest 329881.007ms)\r\n    Slow OSD heartbeats on back from osd.57 [] to osd.34 [] 329881.007 msec\r\n    Slow OSD heartbeats on back from osd.46 [] to osd.22 [] 322439.429 msec\r\n    Slow OSD heartbeats on back from osd.6 [] to osd.39 [] 322141.381 msec\r\n    Slow OSD heartbeats on back from osd.6 [] to osd.1 [] 317347.729 msec\r\n    Slow OSD heartbeats on back from osd.19 [] to osd.36 [] 312785.584 msec\r\n    Slow OSD heartbeats on back from osd.43 [] to osd.61 [] 92993.926 msec\r\n    Slow OSD heartbeats on back from osd.43 [] to osd.63 [] 92839.392 msec\r\n    Slow OSD heartbeats on back from osd.43 [] to osd.53 [] 92786.246 msec possibly improving\r\n    Slow OSD heartbeats on back from osd.43 [] to osd.52 [] 92786.206 msec\r\n    Slow OSD heartbeats on back from osd.57 [] to osd.51 [] 92587.894 msec\r\n    Truncated long network list.  Use ceph daemon mgr.# dump_osd_network for more information\r\n[WRN] OSD_SLOW_PING_TIME_FRONT: Slow OSD heartbeats on front (longest 330695.632ms)\r\n    Slow OSD heartbeats on front from osd.57 [] to osd.34 [] 330695.632 msec\r\n    Slow OSD heartbeats on front from osd.46 [] to osd.22 [] 322945.797 msec\r\n    Slow OSD heartbeats on front from osd.6 [] to osd.39 [] 320848.377 msec\r\n    Slow OSD heartbeats on front from osd.6 [] to osd.1 [] 317744.886 msec\r\n    Slow OSD heartbeats on front from osd.19 [] to osd.36 [] 313810.277 msec\r\n    Slow OSD heartbeats on front from osd.43 [] to osd.52 [] 92994.370 msec\r\n    Slow OSD heartbeats on front from osd.57 [] to osd.51 [] 92884.778 msec\r\n    Slow OSD heartbeats on front from osd.43 [] to osd.53 [] 92839.072 msec\r\n    Slow OSD heartbeats on front from osd.43 [] to osd.63 [] 92786.355 msec\r\n    Slow OSD heartbeats on front from osd.43 [] to osd.61 [] 92786.328 msec\r\n    Truncated long network list.  Use ceph daemon mgr.# dump_osd_network for more information\r\n</pre>\r\nthe dump has\r\n<pre>\r\n{\r\n    \"threshold\": 1000,\r\n    \"entries\": [\r\n        {\r\n            \"last update\": \"Thu Apr  1 15:36:08 2021\",\r\n            \"stale\": true,\r\n            \"from osd\": 57,\r\n            \"to osd\": 34,\r\n            \"interface\": \"front\",\r\n            \"average\": {\r\n                \"1min\": 330695.632,\r\n                \"5min\": 330695.632,\r\n                \"15min\": 44364.478\r\n            },\r\n            \"min\": {\r\n                \"1min\": 330695.632,\r\n                \"5min\": 330695.632,\r\n                \"15min\": 330695.632\r\n            },\r\n            \"max\": {\r\n                \"1min\": 330695.632,\r\n                \"5min\": 330695.632,\r\n                \"15min\": 330695.632\r\n            },\r\n            \"last\": 1.964\r\n        },\r\n...\r\n</pre>\r\nbut when i look at 'ceph pg dump osds' i don't see that osd.57 ping osd.34:\r\n<pre>\r\nOSD_STAT  USED      AVAIL    USED_RAW  TOTAL    HB_PEERS                                                                                                                                     PG_SUM  PRIMARY_PG_SUM\r\n...\r\n57         547 GiB  1.3 TiB   547 GiB  1.8 TiB                                              [0,2,4,8,9,10,12,13,14,18,21,22,24,26,28,29,30,33,35,36,37,39,42,43,44,45,46,51,52,53,55,59,61]      38               7\r\n</pre>\r\nsame goes for the others\r\n\r\nThis is 16.1.0-1341-gc0a8a600 / 16.2.0.\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 50100,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2022-01-24T22:27:40Z",
+   "details": [
+    {
+     "name": "priority_id",
+     "new_value": "4",
+     "old_value": "5",
+     "property": "attr"
+    }
+   ],
+   "id": 209106,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2022-01-24T22:27:40Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "stale slow osd heartbeats health alert",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2022-01-24T22:27:40Z"
+}

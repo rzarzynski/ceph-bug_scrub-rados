@@ -1,0 +1,196 @@
+{
+ "attachments": [
+  {
+   "author": {
+    "id": 6996,
+    "name": "Debashis Mondal"
+   },
+   "content_type": "text/plain",
+   "content_url": "https://tracker.ceph.com/attachments/download/3263/osd_mon_report_interval_min_max.txt",
+   "created_on": "2018-02-26T04:53:50Z",
+   "description": "",
+   "filename": "osd_mon_report_interval_min_max.txt",
+   "filesize": 3847,
+   "id": 3263
+  }
+ ],
+ "author": {
+  "id": 6996,
+  "name": "Debashis Mondal"
+ },
+ "category": {
+  "id": 111,
+  "name": "Administration/Usability"
+ },
+ "closed_on": null,
+ "created_on": "2018-02-26T04:54:45Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "532"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": null
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "Execution Steps:\r\n------------------\r\n1. Set the \"osd_mon_report_interval_min\" value using CLI\r\n    # ceph daemon osd.1 config set osd_mon_report_interval_min 20\r\n2. Set the \"osd_mon_report_interval_max\" value to 4  using CLI\r\n    # ceph daemon osd.1 config set osd_mon_report_interval_max 4\r\n\r\nObservation:\r\n-------------\r\nAs per ceph guideline the value of \"osd_mon_report_interval_max\" must be greater than or equal to \"osd_mon_report_interval_min\" value to work ceph osd properly.\r\nBut there is no error message shown when the user trying to set the wrong combination.\r\n\r\nWe have set below values for osd0, osd1 and osd2:\r\nosd_mon_report_interval_min = 20\r\nosd_mon_report_interval_max = 12\r\n\r\nWhenever (osd_mon_report_interval_min > osd_mon_report_interval_max), it considers value for \"osd_mon_report_interval_max\" as  minimum interval value. \r\nHere mon osd report  interval ( event::pg_stats) is set to 12 and behaves accordingly. \r\n\r\n\r\nSolution:\r\n-----------\r\nThere should be a data validation between \"osd_mon_report_interval_max\" and \"osd_mon_report_interval_min\" value when the user try to set these values using CLI. ",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 23130,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2018-02-26T13:10:32Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "9",
+     "property": "attr"
+    }
+   ],
+   "id": 108028,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2018-02-26T13:10:32Z",
+   "user": {
+    "id": 2027,
+    "name": "Jason Dillaman"
+   }
+  },
+  {
+   "created_on": "2018-02-28T22:37:42Z",
+   "details": [
+    {
+     "name": "category_id",
+     "new_value": "111",
+     "old_value": null,
+     "property": "attr"
+    },
+    {
+     "name": "status_id",
+     "new_value": "18",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 108294,
+   "notes": "This only affects jewel since the osd_mon_report_interval_max option is no longer used in luminous and later.",
+   "private_notes": false,
+   "updated_on": "2018-02-28T22:37:42Z",
+   "user": {
+    "id": 58,
+    "name": "Josh Durgin"
+   }
+  },
+  {
+   "created_on": "2018-03-02T04:37:21Z",
+   "details": [
+    {
+     "name": "priority_id",
+     "new_value": "3",
+     "old_value": "4",
+     "property": "attr"
+    }
+   ],
+   "id": 108391,
+   "notes": "Jewel is scheduled to reach End of Life when Mimic is released (around June 2018). It's possible this issue will not get fixed by then.",
+   "private_notes": false,
+   "updated_on": "2018-03-02T04:37:21Z",
+   "user": {
+    "id": 2544,
+    "name": "Nathan Cutler"
+   }
+  }
+ ],
+ "priority": {
+  "id": 3,
+  "name": "Low"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": "2018-02-26",
+ "status": {
+  "id": 18,
+  "is_closed": false,
+  "name": "Triaged"
+ },
+ "subject": "No error is shown when \"osd_mon_report_interval_min\" value is  greater than \"osd_mon_report_interval_max\" value.",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2018-03-02T04:37:21Z"
+}

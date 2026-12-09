@@ -1,0 +1,116 @@
+{
+ "assigned_to": {
+  "id": 14637,
+  "name": "Alex Ainscow"
+ },
+ "attachments": [],
+ "author": {
+  "id": 14637,
+  "name": "Alex Ainscow"
+ },
+ "closed_on": null,
+ "created_on": "2026-10-29T14:43:32Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": ""
+  }
+ ],
+ "description": "<pre>\r\nA monitor that is not in the monmap, or that was started with\r\n--set-crush-location and has a different location in the monmap, sends an\r\nMMonJoin to the leader rank from a peer's probe reply\r\n(Monitor::handle_probe_reply()), and after an election to the leader\r\n(Monitor::finish_election()). When that rank is its own, for example a\r\nrestarted leader whose peers still follow it, the monitor sends the join to\r\nitself. The join waits until the monitor is readable and, once the monitor is\r\nback in quorum as a peon, is forwarded to the leader.\r\n\r\nBy then the leader has usually applied the join, and\r\nMonmapMonitor::preprocess_join() logs \"already have <name>\" and returns true\r\nwithout calling mon.no_reply(op). The peon keeps the routed request and resends\r\nit after every election, so the op never completes:\r\n\r\n  2 slow ops, oldest one blocked for 990 sec, mon.c has slow ops\r\n\r\nIf the forwarded join is the one the leader applies (prepare_join() does not\r\nreply either), the peon resends it after the election that the monmap change\r\ncauses, and the leader then ignores it as above.\r\n\r\nSeen while replaying Rook's stretch cluster commands against a local test cluster\r\nwhose monitors were started with --set-crush-location zone=<zone>: mon.c\r\nreported SLOW_OPS until it was restarted. The code is the same on main.\r\n\r\nOther services call no_reply() on messages they ignore so that the forwarding\r\nmonitor drops its routed request (#24180, #24322, #46914, #55101).\r\npreprocess_join() should do the same.\r\n</pre>\r\nRaised by Claude Code (https://claude.com/claude-code).\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 82307,
+ "is_private": false,
+ "journals": [],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "mon: a forwarded mon_join that the leader ignores stays in flight on the peon (SLOW_OPS)",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2026-10-29T14:43:32Z"
+}

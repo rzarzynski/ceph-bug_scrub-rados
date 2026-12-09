@@ -1,0 +1,294 @@
+{
+ "assigned_to": {
+  "id": 10217,
+  "name": "Kamoltat (Junior) Sirivadhna"
+ },
+ "attachments": [
+  {
+   "author": {
+    "id": 16411,
+    "name": "Richard Taylor"
+   },
+   "content_type": "text/plain",
+   "content_url": "https://tracker.ceph.com/attachments/download/8483/mondiag-restart-mon-b-sanitised.txt",
+   "created_on": "2026-10-09T12:20:32Z",
+   "description": "",
+   "filename": "mondiag-restart-mon-b-sanitised.txt",
+   "filesize": 26661,
+   "id": 8483
+  },
+  {
+   "author": {
+    "id": 16411,
+    "name": "Richard Taylor"
+   },
+   "content_type": "text/plain",
+   "content_url": "https://tracker.ceph.com/attachments/download/8484/mondiag-restart-mon-a-sanitised.txt",
+   "created_on": "2026-10-09T12:20:32Z",
+   "description": "",
+   "filename": "mondiag-restart-mon-a-sanitised.txt",
+   "filesize": 28372,
+   "id": 8484
+  }
+ ],
+ "author": {
+  "id": 16411,
+  "name": "Richard Taylor"
+ },
+ "category": {
+  "id": 218,
+  "name": "Monitor"
+ },
+ "closed_on": null,
+ "created_on": "2026-10-09T12:21:16Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Support"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": "umbrella, tentacle, squid"
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "663"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": [
+    "rados"
+   ]
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "Monitor"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": "73106"
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": ""
+  }
+ ],
+ "description": "Summary\r\n\r\nA ceph-mon was running on a host that is listed in mon_host and has a [mon.c] section in ceph.conf, but that is NOT a member of the monmap. It held the cluster's valid mon. keyring, so both quorum mons authenticated it, and it exchanged ~19,000 messages per second with each of them indefinitely. Both quorum mons grew without bound in the buffer_anon mempool, at roughly 35-39 MB/s (~130 GiB/hour), until the kernel OOM-killed them (observed at ~243 GiB RSS). With a 2-mon monmap, this repeatedly took the whole cluster offline. Stopping the stray daemon stopped the growth immediately.\r\n\r\nThe stray mon came from a misconfiguration. Even so, a single unranked peer should not be able to cause unbounded memory growth on the quorum mons which took down the cluster every hour and a half. \r\n\r\nEnvironment\r\n\r\n* Ceph 19.2.2 (19.2.2-pve1~bpo12+1), Proxmox VE 8, Debian 12, kernel 6.8.12-14-pve\r\n* monmap e2: 2 mons, mon.a (leader) and mon.b (peon). 8 OSDs on 2 hosts. RBD only.\r\n* Host C is listed in mon_host and has a [mon.c] section, but mon.c is not in the monmap. ceph-mon@c was enabled and running with the cluster's mon. key. How it got into this state is unconfirmed: either an incomplete mon create, or the monmap was rebuilt without it.\r\n\r\nObservations\r\n\r\nPerf-counter deltas over 30 s, taken on both quorum mons ~3 minutes after restarting them:\r\n\r\n<pre>\r\n                                       mon.a (leader)   mon.b (peon)\r\nAsyncMessenger::Worker-1 recv msgs       19,177/s         19,096/s\r\nAsyncMessenger::Worker-1 send msgs       19,177/s         19,094/s\r\nmsgr recv bytes                           4.0 MB/s         4.0 MB/s\r\nmsgr send bytes                           6.1 MB/s         5.2 MB/s\r\nmempool buffer_anon_bytes                +34.9 MB/s       +38.7 MB/s\r\nmempool buffer_anon_items                 +8.7k/s          +9.7k/s\r\npaxos commit                              0.9/s            0.9/s\r\nthrottle-msgr_dispatch_throttler-mon val  0                0\r\nmon num_sessions                          9                17\r\nmon session_add / session_rm              0.1 / 0.6 /s     0.2 / 1.0 /s\r\n</pre>\r\n\r\nFor comparison, a healthy 3-mon lab cluster shows ~10 msgs/s, and buffer_anon stays flat at ~0.7 MB.\r\n\r\n* buffer_anon in the 3 minutes after restart: mon.a 0.05 -> 6.46 GiB, mon.b 0.12 -> 7.03 GiB.\r\n* In an earlier run, after ~60 minutes: mon.a 147.0 GB in 36.7M items, mon.b 151.6 GB in 37.8M items (~4 KiB per item). All other mempools were KB-sized (osdmap ~6 KB, pgmap ~6 KB). The on-disk stores were 18 MB and 57 MB.\r\n* heap stats: 172.6 GiB and 176.5 GiB \"in use by application\", with freelists under 0.4 GiB. So this is real allocation, not tcmalloc retaining freed memory.\r\n* ss: the only mon sockets with a non-zero Send-Q were the ones from host C: 565,224 bytes on mon.a and 1,617,472 bytes on mon.b. All other mon sockets had a Send-Q of 0.\r\n* sessions: each quorum mon had one session from host C with entity \"mon.?\", authenticated=true, caps \"allow *\".\r\n* Quorum was stable throughout the measurement, with no elections during it. The dispatch throttles were empty, there were no auth errors, every daemon keyring matched the auth database, and clocks were within 0.2 ms. The lifetime election epoch is 352,162, which is high for an ~8-week-old cluster and may be related.\r\n* Kernel OOM kill of ceph-mon on mon.a: total-vm 260,819,836 kB, anon-rss 254,310,364 kB.\r\n* Running \"systemctl stop ceph-mon@c\" on host C stopped the buffer_anon growth on both quorum mons.\r\n\r\nInterpretation (unverified)\r\n\r\nEqual send and receive message rates on a single messenger worker suggest a request/response loop between the mon on host C (probe, sync or bootstrap) and each quorum mon. The memory growth looks like messages queued on the lossless connection to C faster than C consumes them.\r\n\r\nNot captured\r\n\r\n* Message types. A debug_ms=1 sample was attempted, but the mon's log_file was not being written at the time, so nothing was captured.\r\n* Logs, version and local monmap of the mon on host C.\r\n\r\nUnfortunately the client didn't want to continue diagnostics once we'd identified the source of the issue and refreshed the mon.c. I've attached a sanitised copy of the diagnostics we ran to try and identify the issue. \r\n\r\nI've classified this as minor, because I've never seen it before and I doubt it's commonplace, but certainly worth rate-limiting in future builds. \r\n\r\n\r\n\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "fixed_version": {
+  "id": 715,
+  "name": "v19.2.7"
+ },
+ "id": 81588,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2026-10-15T19:51:21Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": "10217",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 376297,
+   "notes": "bug-scrub ",
+   "private_notes": false,
+   "updated_on": "2026-10-15T19:51:21Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2026-10-15T19:51:51Z",
+   "details": [],
+   "id": 376299,
+   "notes": "Severe but very, very corner-casey.",
+   "private_notes": false,
+   "updated_on": "2026-10-15T19:51:51Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2026-10-21T20:15:49Z",
+   "details": [],
+   "id": 377203,
+   "notes": "in my list of TO-DO",
+   "private_notes": false,
+   "updated_on": "2026-10-21T20:15:49Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2026-10-26T15:40:56Z",
+   "details": [
+    {
+     "name": "2",
+     "new_value": "umbrella, tentacle, squid",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 379859,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-10-26T15:40:56Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2026-10-26T16:00:01Z",
+   "details": [
+    {
+     "name": "21",
+     "new_value": "73106",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 379866,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-10-26T16:00:01Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2026-10-26T16:00:23Z",
+   "details": [],
+   "id": 379867,
+   "notes": "Filed a fix: https://github.com/ceph/ceph/pull/73106",
+   "private_notes": false,
+   "updated_on": "2026-10-26T16:00:23Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2026-10-26T17:52:32Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "13",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 379907,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-10-26T17:52:32Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-10-28T20:02:21Z",
+   "details": [],
+   "id": 380677,
+   "notes": "PR added to QA",
+   "private_notes": false,
+   "updated_on": "2026-10-28T20:02:21Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2026-11-05T21:20:03Z",
+   "details": [],
+   "id": 383397,
+   "notes": "PR is still in QA",
+   "private_notes": false,
+   "updated_on": "2026-11-05T21:20:03Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 13,
+  "is_closed": false,
+  "name": "Fix Under Review"
+ },
+ "subject": "mon: ceph-mon not in the monmap (but holding the mon. key) exchanges ~19k msg/s with each quorum mon, causing unbounded buffer_anon growth and OOM",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2026-11-05T21:20:03Z"
+}

@@ -1,0 +1,11 @@
+signature: function: dpdk::eal::init
+signature: function: DPDKStack::spawn_worker
+signature: function: NetworkStack::start
+signature: function: AsyncMessenger::AsyncMessenger
+signature: function: Messenger::create
+signature: function: Messenger::create_client_messenger
+signature: function: MonClient::get_monmap_and_config
+signature: function: eal::mem_size
+query: dpdk::eal::init DPDKStack::spawn_worker
+found: 43044: Bug #43044 (Resolved): parse dpdk coremask occur out of range while using stoull
+excerpt: 43044: when we want to use cpu lcores more than 64 to run DPDK, we set the DPDK coremask such as "oXf0000000000000000" in the ceph.conf. The "stoll" function used by "dpdk::eal:init" in src/msg/async/dpdk/dpdk_rte.cc will occur out of range error, because the "stoll" is designed for 64 bits. This error may

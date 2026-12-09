@@ -1,0 +1,158 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 3680,
+  "name": "Vitaliy Filippov"
+ },
+ "closed_on": null,
+ "created_on": "2018-06-14T15:24:40Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "2 - major"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "555"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": null
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "After some amount of test actions involving creating pools with size=min_size=1 and then deleting them, most OSDs fail to start with the following message:\r\n\r\n    -1> 2018-06-14 18:21:50.273 7f00cc19b1c0 -1 osd.0 2402 init missing pg_pool_t for deleted pool 16 for pg 16.42; please downgrade to luminous and allow pg deletion to complete before upgrading\r\n\r\nThat wasn't an upgrade from Luminous so I think it's a bug: Mimic should not generate database states leading to creation of legacy pgs.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 24526,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2018-06-14T15:48:52Z",
+   "details": [],
+   "id": 115123,
+   "notes": "P.S: This happened just after deleting some pool with size=1 - several OSDs died immediately and the latest error message before `please downgrade to luminous` was:\r\n\r\n<pre>\r\n2018-06-14 18:17:19.388 7f69f667a700 -1 /root/rpmbuild/BUILD/ceph-13.2.0/src/osd/OSD.cc: In function 'int OSDService::get_deleted_pool_pg_num(int64_t)' thread 7f69f667a700 time 2018-06-14 18:17:19.385362\r\n/root/rpmbuild/BUILD/ceph-13.2.0/src/osd/OSD.cc: 1430: FAILED assert(r >= 0)\r\n\r\n ceph version 13.2.0 (79a10589f1f80dfe21e8f9794365ed98143071c4) mimic (stable)\r\n 1: (ceph::__ceph_assert_fail(char const*, char const*, int, char const*)+0xff) [0x7f6a0e47d45f]\r\n 2: (()+0x284627) [0x7f6a0e47d627]\r\n 3: (()+0x3b539f) [0x55e072b5e39f]\r\n 4: (OSDService::identify_split_children(std::shared_ptr<OSDMap const>, std::shared_ptr<OSDMap const>, spg_t, std::set<spg_t, std::less<spg_t>, std::allocator<spg_t> >*)+0xea) [0x55e072b5e48a]\r\n 5: (OSDShard::identify_splits(std::shared_ptr<OSDMap const> const&, std::set<spg_t, std::less<spg_t>, std::allocator<spg_t> >*)+0xfb) [0x55e072b5ea1b]\r\n 6: (OSD::consume_map()+0x215) [0x55e072b6afa5]\r\n 7: (OSD::_committed_osd_maps(unsigned int, unsigned int, MOSDMap*)+0x640) [0x55e072b6c0f0]\r\n 8: (C_OnMapCommit::finish(int)+0x17) [0x55e072bc6c87]\r\n 9: (Context::complete(int)+0x9) [0x55e072b8b829]\r\n 10: (Finisher::finisher_thread_entry()+0x12e) [0x7f6a0e47b9de]\r\n 11: (()+0x7e25) [0x7f6a0afd7e25]\r\n 12: (clone()+0x6d) [0x7f6a0a0c8bad]\r\n</pre>",
+   "private_notes": false,
+   "updated_on": "2018-06-14T15:48:52Z",
+   "user": {
+    "id": 3680,
+    "name": "Vitaliy Filippov"
+   }
+  },
+  {
+   "created_on": "2018-06-14T19:27:22Z",
+   "details": [],
+   "id": 115126,
+   "notes": "I solved this issue by monkey-patching OSD code:\r\n\r\n<pre>\r\nFrom a6c789276d1897a6f2426638939ffe0e7853d4bc Mon Sep 17 00:00:00 2001\r\nFrom: Vitaliy Filippov <vitalif@yourcmc.ru>\r\nDate: Thu, 14 Jun 2018 22:07:42 +0300\r\nSubject: [PATCH 2/2] Ignore \"pg without pool\" errors\r\n\r\n---\r\n src/osd/OSD.cc | 19 +++++++++++--------\r\n 1 file changed, 11 insertions(+), 8 deletions(-)\r\n\r\ndiff --git a/src/osd/OSD.cc b/src/osd/OSD.cc\r\nindex b026401..d72082b 100644\r\n--- a/src/osd/OSD.cc\r\n+++ b/src/osd/OSD.cc\r\n@@ -1427,13 +1427,16 @@ int OSDService::get_deleted_pool_pg_num(int64_t pool)\r\n   ghobject_t oid = OSD::make_final_pool_info_oid(pool);\r\n   bufferlist bl;\r\n   int r = store->read(meta_ch, oid, 0, 0, bl);\r\n-  ceph_assert(r >= 0);\r\n-  auto blp = bl.begin();\r\n-  pg_pool_t pi;\r\n-  ::decode(pi, blp);\r\n-  deleted_pool_pg_nums[pool] = pi.get_pg_num();\r\n-  dout(20) << __func__ << \" \" << pool << \" got \" << pi.get_pg_num() << dendl;\r\n-  return pi.get_pg_num();\r\n+  if (r >= 0) {\r\n+    auto blp = bl.begin();\r\n+    pg_pool_t pi;\r\n+    ::decode(pi, blp);\r\n+    deleted_pool_pg_nums[pool] = pi.get_pg_num();\r\n+    dout(20) << __func__ << \" \" << pool << \" got \" << pi.get_pg_num() << dendl;\r\n+  } else {\r\n+    deleted_pool_pg_nums[pool] = 0;\r\n+  }\r\n+  return deleted_pool_pg_nums[pool];\r\n }\r\n \r\n OSDMapRef OSDService::_add_map(OSDMap *o)\r\n@@ -2512,7 +2515,7 @@ int OSD::init()\r\n \t       << pgid.pool() << \" for pg \" << pgid\r\n \t       << \"; please downgrade to luminous and allow \"\r\n \t       << \"pg deletion to complete before upgrading\" << dendl;\r\n-\t  ceph_abort();\r\n+//\t  ceph_abort();\r\n \t}\r\n       }\r\n     }\r\n-- \r\n1.8.3.1\r\n\r\n</pre>\r\n\r\nBut of course I should be very glad if you also fix it in mimic itself :)",
+   "private_notes": false,
+   "updated_on": "2018-06-14T19:27:22Z",
+   "user": {
+    "id": 3680,
+    "name": "Vitaliy Filippov"
+   }
+  },
+  {
+   "created_on": "2018-07-19T09:29:47Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "38",
+     "property": "attr"
+    }
+   ],
+   "id": 117296,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2018-07-19T09:29:47Z",
+   "user": {
+    "id": 2881,
+    "name": "Igor Fedotov"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": "2018-06-14",
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "Mimic OSDs do not start after deleting some pools with size=1",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2018-07-19T09:29:47Z"
+}

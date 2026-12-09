@@ -1,0 +1,46 @@
+/a/yuriw-2025-02-21_18:09:35-rados-wip-pdonnell-testing-20250218.200348-debug-distro-default-smithi/8147252
+<pre>
+<error>
+  <unique>0x2a5</unique>
+  <tid>1</tid>
+  <kind>UninitCondition</kind>
+  <what>Conditional jump or move depends on uninitialised value(s)</what>
+  <stack>
+    <frame>
+      <ip>0x14F96DC</ip>
+      <obj>/usr/bin/ceph-osd</obj>
+      <fn>UnknownInlinedFun</fn>
+      <dir>/usr/src/debug/ceph-19.3.0-7706.gbbb67d05.el9.x86_64/src/jaegertracing/opentelemetry-cpp/api/include/opentelemetry/nostd/./internal/absl/types/../types/internal</dir>
+      <file>variant.h</file>
+      <line>358</line>
+    </frame>
+    <frame>
+      <ip>0x14F96DC</ip>
+      <obj>/usr/bin/ceph-osd</obj>
+      <fn>UnknownInlinedFun</fn>
+      <dir>/usr/src/debug/ceph-19.3.0-7706.gbbb67d05.el9.x86_64/src/jaegertracing/opentelemetry-cpp/api/include/opentelemetry/nostd/./internal/absl/types/../types/internal</dir>
+      <file>variant.h</file>
+      <line>1313</line>
+    </frame>
+    <frame>
+...
+    <frame>
+      <ip>0x14F96DC</ip>
+      <obj>/usr/bin/ceph-osd</obj>
+      <fn>std::_Hashtable&lt;std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;, std::pair&lt;std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; const, absl::otel_v1::variant&lt;bool, int, unsigned int, long, double, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;, std::vector&lt;bool, std::allocator&lt;bool&gt; &gt;, std::vector&lt;int, std::allocator&lt;int&gt; &gt;, std::vector&lt;unsigned int, std::allocator&lt;unsigned int&gt; &gt;, std::vector&lt;long, std::allocator&lt;long&gt; &gt;, std::vector&lt;double, std::allocator&lt;double&gt; &gt;, std::vector&lt;std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;, std::allocator&lt;std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; &gt; &gt;, unsigned long, std::vector&lt;unsigned long, std::allocator&lt;unsigned long&gt; &gt;, std::vector&lt;unsigned char, std::allocator&lt;unsigned char&gt; &gt; &gt; &gt;, std::allocator&lt;std::pair&lt;std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; const, absl::otel_v1::variant&lt;bool, int, unsigned int, long, double, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;, std::vector&lt;bool, std::allocator&lt;bool&gt; &gt;, std::vector&lt;int, std::allocator&lt;int&gt; &gt;, std::vector&lt;unsigned int, std::allocator&lt;unsigned int&gt; &gt;, std::vector&lt;long, std::allocator&lt;long&gt; &gt;, std::vector&lt;double, std::allocator&lt;double&gt; &gt;, std::vector&lt;std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt;, std::allocator&lt;std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; &gt; &gt;, unsigned long, std::vector&lt;unsigned long, std::allocator&lt;unsigned long&gt; &gt;, std::vector&lt;unsigned char, std::allocator&lt;unsigned char&gt; &gt; &gt; &gt; &gt;, std::__detail::_Select1st, std::equal_to&lt;std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; &gt;, std::hash&lt;std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; &gt;, std::__detail::_Mod_range_hashing, std::__detail::_Default_ranged_hash, std::__detail::_Prime_rehash_policy, std::__detail::_Hashtable_traits&lt;true, false, true&gt; &gt;::~_Hashtable()</fn>
+      <dir>/usr/include/c++/11/bits</dir>
+      <file>hashtable.h</file>
+      <line>1532</line>
+    </frame>
+...
+    <frame>
+      <ip>0x14FBE38</ip>
+      <obj>/usr/bin/ceph-osd</obj>
+      <fn>opentelemetry::v1::sdk::trace::TracerProvider::TracerProvider(std::unique_ptr&lt;opentelemetry::v1::sdk::trace::SpanProcessor, std::default_delete&lt;opentelemetry::v1::sdk::trace::SpanProcessor&gt; &gt;, opentelemetry::v1::sdk::resource::Resource, std::unique_ptr&lt;opentelemetry::v1::sdk::trace::Sampler, std::default_delete&lt;opentelemetry::v1::sdk::trace::Sampler&gt; &gt;, std::unique_ptr&lt;opentelemetry::v1::sdk::trace::IdGenerator, std::default_delete&lt;opentelemetry::v1::sdk::trace::IdGenerator&gt; &gt;)</fn>
+      <dir>/usr/src/debug/ceph-19.3.0-7706.gbbb67d05.el9.x86_64/src/jaegertracing/opentelemetry-cpp/sdk/src/trace</dir>
+      <file>tracer_provider.cc</file>
+      <line>26</line>
+    </frame>
+    <frame>
+...
+</pre>

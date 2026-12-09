@@ -1,0 +1,125 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 2027,
+  "name": "Jason Dillaman"
+ },
+ "closed_on": null,
+ "created_on": "2020-01-30T15:19:54Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": ""
+  }
+ ],
+ "description": "See https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/commit/?id=8d19f1c8e1937baf74e1962aae9f90fa3aeab463\r\n\r\nThe ceph-osd and ceph-mon daemons should set the PR_SET_IO_FLUSHER process option so that syscalls don't cause recursive IO operations back on itself in hyper-converged scenarios.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 43910,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2023-05-23T06:34:21Z",
+   "details": [],
+   "id": 239063,
+   "notes": "Rook gives a warning to not use XFS with hyperconverged settings (see https://github.com/rook/rook/blob/v1.11.6/Documentation/Storage-Configuration/Block-Storage-RBD/block-storage.md?plain=1#L83). I tracked it down to this issue. Linux kernel v5.6 is out there for quite a while. Are there any news on this? Would be very valuable for small cluster setups with shared tasks.",
+   "private_notes": false,
+   "updated_on": "2023-05-23T06:34:21Z",
+   "user": {
+    "id": 14309,
+    "name": "Fabian Pfannes"
+   }
+  },
+  {
+   "created_on": "2025-08-07T11:00:06Z",
+   "details": [],
+   "id": 316351,
+   "notes": "Hi team,\n\nI encountered a reproducible issue while testing RBD with an XFS filesystem under a high-concurrency I/O workload on a standalone Ceph node.\n\nKernel Version: 5.14.0-570.32.1.el9_6.x86_64 (RHEL 9.6)\nceph version: ceph version 20.0.0-2805-g5b08bdd9 (5b08bdd9efec6f62c56df98d5045ca064d460c75) tentacle (dev)\n\nRBD image created in a pool and mapped to Image formatted with XFS and mounted locally\n\nRan a heavy mixed random read/write workload using fio with the following parameters:\n<pre><code class=\"shell\">\n[root@ceph-sangadi-up-0ijgqa-node4 ~]# xfs_info /tmp/test_xfs1\nmeta-data=/dev/rbd2              isize=512    agcount=16, agsize=163824 blks\n         =                       sectsz=512   attr=2, projid32bit=1\n         =                       crc=1        finobt=1, sparse=1, rmapbt=0\n         =                       reflink=1    bigtime=1 inobtcount=1 nrext64=0\ndata     =                       bsize=4096   blocks=2621184, imaxpct=25\n         =                       sunit=16     swidth=1024 blks\nnaming   =version 2              bsize=4096   ascii-ci=0, ftype=1\nlog      =internal log           bsize=4096   blocks=16384, version=2\n         =                       sectsz=512   sunit=16 blks, lazy-count=1\nrealtime =none                   extsz=4096   blocks=0, rtextents=0\n[root@ceph-sangadi-up-0ijgqa-node4 ~]# mount | grep rbd2\n/dev/rbd2 on /tmp/test_xfs1 type xfs (rw,relatime,seclabel,attr2,inode64,logbufs=8,logbsize=64k,sunit=128,swidth=8192,noquota)\n\n\n[root@ceph-sangadi-up-0ijgqa-node4 ~]# fio --name=randrw_test \\\n    --directory=/tmp/test_xfs1 \\\n    --ioengine=libaio \\\n    --rw=randrw \\\n    --bs=4k \\\n    --numjobs=16 \\\n    --size=512M \\\n    --time_based \\\n    --runtime=300 \\\n    --rwmixread=50 \\\n    --iodepth=32\nrandrw_test: (g=0): rw=randrw, bs=(R) 4096B-4096B, (W) 4096B-4096B, (T) 4096B-4096B, ioengine=libaio, iodepth=32\n...\nfio-3.35\nStarting 16 processes\nrandrw_test: Laying out IO file (1 file / 512MiB)\nrandrw_test: Laying out IO file (1 file / 512MiB)\nrandrw_test: Laying out IO file (1 file / 512MiB)\nrandrw_test: Laying out IO file (1 file / 512MiB)\nrandrw_test: Laying out IO file (1 file / 512MiB)\nrandrw_test: Laying out IO file (1 file / 512MiB)\nrandrw_test: Laying out IO file (1 file / 512MiB)\nrandrw_test: Laying out IO file (1 file / 512MiB)\nrandrw_test: Laying out IO file (1 file / 512MiB)\nrandrw_test: Laying out IO file (1 file / 512MiB)\nrandrw_test: Laying out IO file (1 file / 512MiB)\nrandrw_test: Laying out IO file (1 file / 512MiB)\nrandrw_test: Laying out IO file (1 file / 512MiB)\nrandrw_test: Laying out IO file (1 file / 512MiB)\nrandrw_test: Laying out IO file (1 file / 512MiB)\nrandrw_test: Laying out IO file (1 file / 512MiB)\n^Cbs: 16 (f=16): [m(16)][30.5%][eta 12m:45s]\nfio: terminating on signal 2\n^Cbs: 16 (f=16): [m(16)][30.5%][eta 12m:49s]\nfio: terminating on signal 2\n^Zbs: 16 (f=16): [m(16)][30.5%][eta 12m:54s]\n[1]+  Stopped                 fio --name=randrw_test --directory=/tmp/test_xfs1 --ioengine=libaio --rw=randrw --bs=4k --numjobs=16 --size=512M --time_based --runtime=300 --rwmixread=50 --iodepth=32\n</code></pre>\n\nThe fio process started issuing I/O but eventually hung or got stuck.\n\nSimultaneously, Ceph CLI commands like *ceph -s* , *ceph tell osd.* bench* , and *rbd perf image iotop* became unresponsive or aborted.\n\n<pre><code class=\"shell\">\n[root@ceph-sangadi-up-0ijgqa-node4 ~]# rbd perf image iotop pool1/image1\nrbd: mgr command failed: (11) Resource temporarily unavailable: rbd_support module is not ready, try again\n\n[root@ceph-sangadi-up-0ijgqa-node4 ~]# ceph tell osd.* bench\n^CCluster connection aborted\n[root@ceph-sangadi-up-0ijgqa-node4 ~]# ceph -s\n^CCluster connection aborted\n[root@ceph-sangadi-up-0ijgqa-node4 ~]# ceph orch host ls\n^CCluster connection aborted\n[root@ceph-sangadi-up-0ijgqa-node4 ~]# ceph -s\n\n2025-08-07T10:48:06.241+0000 7f9cab903640  0 monclient(hunting): authenticate timed out after 300\n[errno 110] RADOS timed out (error connecting to the cluster)\n</code></pre>\n\n@idryomov could you please check and let me know what might be the reason?",
+   "private_notes": false,
+   "updated_by": {
+    "id": 10429,
+    "name": "Sunil Angadi"
+   },
+   "updated_on": "2025-08-07T11:04:44Z",
+   "user": {
+    "id": 10429,
+    "name": "Sunil Angadi"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "Utilize new Linux kernel v5.6 prctl PR_SET_IO_FLUSHER option",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 2,
+  "name": "Feature"
+ },
+ "updated_on": "2025-08-07T11:00:06Z"
+}

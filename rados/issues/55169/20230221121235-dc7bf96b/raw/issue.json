@@ -1,0 +1,221 @@
+{
+ "assigned_to": {
+  "id": 13542,
+  "name": "Shreyansh Sancheti"
+ },
+ "attachments": [],
+ "author": {
+  "id": 864,
+  "name": "Dan van der Ster"
+ },
+ "closed_on": null,
+ "created_on": "2022-04-04T09:16:35Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "CRUSH"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "In this thread https://lists.ceph.io/hyperkitty/list/ceph-users@ceph.io/thread/2ZUJN75RLL4YYD4EHAUS5I4IL37A7UUL/ a user suffered a multi day outage, with down PGs and OSDs crashing due to \"start interval does not contain the required bound\".\r\n\r\nAfter a long story, the root cause was found to be that the user had injected a crush rule that had \"choose\" instead of \"chooseleaf\".\r\n\r\n<pre>\r\nrule csd-data-pool {\r\n         id 5\r\n         type erasure\r\n         min_size 3\r\n         max_size 5\r\n         step set_chooseleaf_tries 5\r\n         step set_choose_tries 100\r\n         step take default class big\r\n         step choose indep 0 type host    <--- HERE!\r\n         step emit\r\n}\r\n</pre>\r\n\r\nCan we add better validation to prevent such mistakes?",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 55169,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2022-04-06T18:20:54Z",
+   "details": [
+    {
+     "name": "tracker_id",
+     "new_value": "2",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 214164,
+   "notes": "Adding the extra check makes sense, I think. Implementing the patch would be a low-hanging-fruit but reviewing will not.",
+   "private_notes": false,
+   "updated_on": "2022-04-06T18:20:54Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2022-07-20T23:45:48Z",
+   "details": [
+    {
+     "name": "tag_list",
+     "new_value": "low-hanging-fruit",
+     "old_value": "",
+     "property": "attr"
+    }
+   ],
+   "id": 220929,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2022-07-20T23:45:48Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2023-02-09T08:34:01Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "11",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "assigned_to_id",
+     "new_value": "13542",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 231212,
+   "notes": "Need more info on this!",
+   "private_notes": false,
+   "updated_on": "2023-02-09T08:34:01Z",
+   "user": {
+    "id": 13542,
+    "name": "Shreyansh Sancheti"
+   }
+  },
+  {
+   "created_on": "2023-02-09T16:09:35Z",
+   "details": [],
+   "id": 231236,
+   "notes": "Shreyansh Sancheti wrote:\r\n> Need more info on this!\r\n\r\nSure, what do you need to know?",
+   "private_notes": false,
+   "updated_on": "2023-02-09T16:09:35Z",
+   "user": {
+    "id": 864,
+    "name": "Dan van der Ster"
+   }
+  },
+  {
+   "created_on": "2023-02-13T10:31:39Z",
+   "details": [],
+   "id": 231313,
+   "notes": "Dan van der Ster wrote:\r\n> Shreyansh Sancheti wrote:\r\n> > Need more info on this!\r\n> \r\n> Sure, what do you need to know?\r\n\r\nSo, if I am getting this correct \"start interval does not contain the required bound\" it doesn't have range ? Also do you have that thread handy? It is not accessible anymore at least for me.",
+   "private_notes": false,
+   "updated_on": "2023-02-13T10:31:39Z",
+   "user": {
+    "id": 13542,
+    "name": "Shreyansh Sancheti"
+   }
+  },
+  {
+   "created_on": "2023-02-13T22:43:26Z",
+   "details": [],
+   "id": 231416,
+   "notes": "Shreyansh Sancheti wrote:\r\n> Dan van der Ster wrote:\r\n> > Shreyansh Sancheti wrote:\r\n> > > Need more info on this!\r\n> > \r\n> > Sure, what do you need to know?\r\n> \r\n> So, if I am getting this correct \"start interval does not contain the required bound\" it doesn't have range ? Also do you have that thread handy? It is not accessible anymore at least for me.\r\n\r\nThe original thread is here: https://www.mail-archive.com/ceph-users@ceph.io/msg15021.html\r\nThe root cause was found to be using \"choose\" in the crush rule, which is wrong -- it should be \"chooseleaf\".\r\n\r\nSo the proposed fix would be to validate crush rules (e.g. during ceph osd setcrushmap). There is already quite a lot of validation done -- parsing check, smoke test. So IMHO the work here would be to debug why the existing smoke test (mon_osd_crush_smoke_test) doesn't catch this issue.\r\n\r\n",
+   "private_notes": false,
+   "updated_on": "2023-02-13T22:43:26Z",
+   "user": {
+    "id": 864,
+    "name": "Dan van der Ster"
+   }
+  },
+  {
+   "created_on": "2023-02-21T12:12:35Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "2",
+     "old_value": "11",
+     "property": "attr"
+    }
+   ],
+   "id": 231900,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2023-02-21T12:12:35Z",
+   "user": {
+    "id": 13542,
+    "name": "Shreyansh Sancheti"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 2,
+  "is_closed": false,
+  "name": "In Progress"
+ },
+ "subject": "crush: should validate rule outputs osds",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 2,
+  "name": "Feature"
+ },
+ "updated_on": "2023-02-21T12:12:35Z"
+}

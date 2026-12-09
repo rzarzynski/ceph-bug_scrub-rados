@@ -1,0 +1,2 @@
+The MDS and monitors allow you to give each daemon a human-readable name which is distinct from their internal system IDs. Users can't do this for the OSD, and it tends to first confuse them, and then drive them nuts.
+This will become more important as deployments get larger and more auto-generated — admins who bring up an entire cluster at once will end up with IDs that have no correlation to the device they reside on (not even a range of IDs being grouped together, due to initial startup racing), and we don't provide them the information to handle that well at all.

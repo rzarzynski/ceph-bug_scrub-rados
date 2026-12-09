@@ -1,0 +1,343 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 13065,
+  "name": "Laura Flores"
+ },
+ "closed_on": "2024-02-29T20:57:55Z",
+ "created_on": "2024-02-28T22:32:20Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "/a/yuriw-2024-02-22_21:33:08-rados-wip-yuri8-testing-2024-02-22-0734-reef-distro-default-smithi/7571350\r\n<pre><code class=\"text\">\r\n<fatal_signal>\r\n  <tid>72</tid>\r\n  <threadname>tp_osd_tp</threadname>\r\n  <signo>6</signo>\r\n  <signame>SIGABRT</signame>\r\n  <sicode>-6</sicode>\r\n  <stack>\r\n    <frame>\r\n      <ip>0x54EC54C</ip>\r\n      <obj>/usr/lib64/libc.so.6</obj>\r\n      <fn>__pthread_kill_implementation</fn>\r\n    </frame>\r\n    <frame>\r\n      <ip>0x549FD05</ip>\r\n      <obj>/usr/lib64/libc.so.6</obj>\r\n      <fn>raise</fn>\r\n    </frame>\r\n    <frame>\r\n      <ip>0x5473884</ip>\r\n      <obj>/usr/lib64/libc.so.6</obj>\r\n      <fn>abort</fn>\r\n    </frame>\r\n    <frame>\r\n      <ip>0x560F48</ip>\r\n      <obj>/usr/bin/ceph-osd</obj>\r\n      <fn>ceph::__ceph_abort(char const*, int, char const*, std::__cxx11::basic_string&lt;char, std::char_traits&lt;char&gt;, std::allocator&lt;char&gt; &gt; const&amp;)</fn>\r\n      <dir>/usr/src/debug/ceph-18.2.1-638.g055f1d8d.el9.x86_64/src/common</dir>\r\n      <file>assert.cc</file>\r\n      <line>198</line>\r\n    </frame>\r\n    <frame>\r\n      <ip>0xB9B309</ip>\r\n      <obj>/usr/bin/ceph-osd</obj>\r\n      <fn>ceph::HeartbeatMap::_check(ceph::heartbeat_handle_d const*, char const*, std::chrono::time_point&lt;ceph::coarse_mono_clock, std::chrono::duration&lt;unsigned long, std::ratio&lt;1l, 1000000000l&gt; &gt; &gt;)</fn>\r\n      <dir>/usr/src/debug/ceph-18.2.1-638.g055f1d8d.el9.x86_64/src/common</dir>\r\n      <file>HeartbeatMap.cc</file>\r\n      <line>85</line>\r\n    </frame>\r\n    <frame>\r\n      <ip>0xB9B3CF</ip>\r\n      <obj>/usr/bin/ceph-osd</obj>\r\n      <fn>ceph::HeartbeatMap::reset_timeout(ceph::heartbeat_handle_d*, std::chrono::duration&lt;unsigned long, std::ratio&lt;1l, 1000000000l&gt; &gt;, std::chrono::duration&lt;unsigned long, std::ratio&lt;1l, 1000000000l&gt; &gt;)</fn>\r\n      <dir>/usr/src/debug/ceph-18.2.1-638.g055f1d8d.el9.x86_64/src/common</dir>\r\n      <file>HeartbeatMap.cc</file>\r\n      <line>97</line>\r\n    </frame>\r\n    <frame>\r\n      <ip>0x6D8D36</ip>\r\n      <obj>/usr/bin/ceph-osd</obj>\r\n      <fn>UnknownInlinedFun</fn>\r\n      <dir>/usr/src/debug/ceph-18.2.1-638.g055f1d8d.el9.x86_64/src/common</dir>\r\n      <file>WorkQueue.cc</file>\r\n      <line>52</line>\r\n    </frame>\r\n    <frame>\r\n      <ip>0x6D8D36</ip>\r\n      <obj>/usr/bin/ceph-osd</obj>\r\n      <fn>OSD::advance_pg(unsigned int, PG*, ThreadPool::TPHandle&amp;, PeeringCtx&amp;)</fn>\r\n      <dir>/usr/src/debug/ceph-18.2.1-638.g055f1d8d.el9.x86_64/src/osd</dir>\r\n      <file>OSD.cc</file>\r\n      <line>8934</line>\r\n    </frame>\r\n    <frame>\r\n      <ip>0x6E44C6</ip>\r\n      <obj>/usr/bin/ceph-osd</obj>\r\n      <fn>OSD::dequeue_peering_evt(OSDShard*, PG*, std::shared_ptr&lt;PGPeeringEvent&gt;, ThreadPool::TPHandle&amp;)</fn>\r\n      <dir>/usr/src/debug/ceph-18.2.1-638.g055f1d8d.el9.x86_64/src/osd</dir>\r\n      <file>OSD.cc</file>\r\n      <line>9778</line>\r\n    </frame>\r\n    <frame>\r\n      <ip>0x8D9560</ip>\r\n      <obj>/usr/bin/ceph-osd</obj>\r\n      <fn>ceph::osd::scheduler::PGPeeringItem::run(OSD*, OSDShard*, boost::intrusive_ptr&lt;PG&gt;&amp;, ThreadPool::TPHandle&amp;)</fn>\r\n      <dir>/usr/src/debug/ceph-18.2.1-638.g055f1d8d.el9.x86_64/src/osd/scheduler</dir>\r\n      <file>OpSchedulerItem.cc</file>\r\n      <line>43</line>\r\n    </frame>\r\n    <frame>\r\n      <ip>0x6F98B6</ip>\r\n      <obj>/usr/bin/ceph-osd</obj>\r\n      <fn>UnknownInlinedFun</fn>\r\n      <dir>/usr/src/debug/ceph-18.2.1-638.g055f1d8d.el9.x86_64/src/osd/scheduler</dir>\r\n      <file>OpSchedulerItem.h</file>\r\n      <line>139</line>\r\n    </frame>\r\n    <frame>\r\n      <ip>0x6F98B6</ip>\r\n      <obj>/usr/bin/ceph-osd</obj>\r\n      <fn>OSD::ShardedOpWQ::_process(unsigned int, ceph::heartbeat_handle_d*)</fn>\r\n      <dir>/usr/src/debug/ceph-18.2.1-638.g055f1d8d.el9.x86_64/src/osd</dir>\r\n      <file>OSD.cc</file>\r\n      <line>11189</line>\r\n    </frame>\r\n    <frame>\r\n      <ip>0xBAB9AA</ip>\r\n      <obj>/usr/bin/ceph-osd</obj>\r\n      <fn>ShardedThreadPool::shardedthreadpool_worker(unsigned int)</fn>\r\n      <dir>/usr/src/debug/ceph-18.2.1-638.g055f1d8d.el9.x86_64/src/common</dir>\r\n      <file>WorkQueue.cc</file>\r\n      <line>313</line>\r\n    </frame>\r\n    <frame>\r\n      <ip>0xBABF13</ip>\r\n      <obj>/usr/bin/ceph-osd</obj>\r\n      <fn>ShardedThreadPool::WorkThreadSharded::entry()</fn>\r\n      <dir>/usr/src/debug/ceph-18.2.1-638.g055f1d8d.el9.x86_64/src/common</dir>\r\n      <file>WorkQueue.h</file>\r\n      <line>643</line>\r\n    </frame>\r\n    <frame>\r\n      <ip>0x54EA801</ip>\r\n      <obj>/usr/lib64/libc.so.6</obj>\r\n      <fn>start_thread</fn>\r\n    </frame>\r\n    <frame>\r\n      <ip>0x548A313</ip>\r\n      <obj>/usr/lib64/libc.so.6</obj>\r\n      <fn>clone</fn>\r\n    </frame>\r\n  </stack>\r\n</fatal_signal>\r\n\r\n\r\n<status>\r\n  <state>FINISHED</state>\r\n  <time>00:00:10:36.877 </time>\r\n</status>\r\n\r\n<error>\r\n  <unique>0x20212</unique>\r\n  <tid>1</tid>\r\n  <kind>Leak_PossiblyLost</kind>\r\n  <xwhat>\r\n    <text>16 bytes in 1 blocks are possibly lost in loss record 339 of 6,358</text>\r\n    <leakedbytes>16</leakedbytes>\r\n    <leakedblocks>1</leakedblocks>\r\n  </xwhat>\r\n  <stack>\r\n    <frame>\r\n      <ip>0x48462F3</ip>\r\n      <obj>/usr/libexec/valgrind/vgpreload_memcheck-amd64-linux.so</obj>\r\n      <fn>operator new[](unsigned long)</fn>\r\n      <dir>/builddir/build/BUILD/valgrind-3.21.0/coregrind/m_replacemalloc</dir>\r\n      <file>vg_replace_malloc.c</file>\r\n      <line>714</line>\r\n    </frame>\r\n    <frame>\r\n      <ip>0xAFB86B</ip>\r\n      <obj>/usr/bin/ceph-osd</obj>\r\n      <fn>UnknownInlinedFun</fn>\r\n      <dir>/usr/include/c++/11/bits</dir>\r\n      <file>alloc_traits.h</file>\r\n      <line>318</line>\r\n    </frame>\r\n    <frame>\r\n      <ip>0xAFB86B</ip>\r\n      <obj>/usr/bin/ceph-osd</obj>\r\n      <fn>UnknownInlinedFun</fn>\r\n      <dir>/usr/include/c++/11/bits</dir>\r\n      <file>stl_vector.h</file>\r\n      <line>346</line>\r\n    </frame>\r\n    <frame>\r\n      <ip>0xAFB86B</ip>\r\n      <obj>/usr/bin/ceph-osd</obj>\r\n      <fn>void std::vector&lt;bluefs_extent_t, mempool::pool_allocator&lt;(mempool::pool_index_t)15, bluefs_extent_t&gt; &gt;::_M_realloc_insert&lt;bluefs_extent_t&gt;(__gnu_cxx::__normal_iterator&lt;bluefs_extent_t*, std::vector&lt;bluefs_extent_t, mempool::pool_allocator&lt;(mempool::pool_index_t)15, bluefs_extent_t&gt; &gt; &gt;, bluefs_extent_t&amp;&amp;)</fn>\r\n      <dir>/usr/include/c++/11/bits</dir>\r\n      <file>vector.tcc</file>\r\n      <line>440</line>\r\n    </frame>\r\n    <frame>\r\n      <ip>0xAFB912</ip>\r\n      <obj>/usr/bin/ceph-osd</obj>\r\n      <fn>bluestore_pextent_t&amp; std::vector&lt;bluestore_pextent_t, mempool::pool_allocator&lt;(mempool::pool_index_t)5, bluestore_pextent_t&gt; &gt;::emplace_back&lt;bluestore_pextent_t&gt;(bluestore_pextent_t&amp;&amp;)</fn>\r\n      <dir>/usr/include/c++/11/bits</dir>\r\n      <file>vector.tcc</file>\r\n      <line>121</line>\r\n    </frame>\r\n    <frame>\r\n      <ip>0xADB63B</ip>\r\n      <obj>/usr/bin/ceph-osd</obj>\r\n      <fn>UnknownInlinedFun</fn>\r\n      <dir>/usr/src/debug/ceph-18.2.1-638.g055f1d8d.el9.x86_64/src/os/bluestore</dir>\r\n      <file>BlueStore.cc</file>\r\n      <line>14965</line>\r\n    </frame>\r\n    <frame>\r\n      <ip>0xADB63B</ip>\r\n      <obj>/usr/bin/ceph-osd</obj>\r\n      <fn>UnknownInlinedFun</fn>\r\n      <dir>/usr/src/debug/ceph-18.2.1-638.g055f1d8d.el9.x86_64/src/os/bluestore</dir>\r\n      <file>bluestore_types.h</file>\r\n      <line>703</line>\r\n    </frame>\r\n    <frame>\r\n      <ip>0xADB63B</ip>\r\n      <obj>/usr/bin/ceph-osd</obj>\r\n      <fn>UnknownInlinedFun</fn>\r\n      <dir>/usr/src/debug/ceph-18.2.1-638.g055f1d8d.el9.x86_64/src/os/bluestore</dir>\r\n      <file>bluestore_types.h</file>\r\n      <line>744</line>\r\n    </frame>\r\n    <frame>\r\n      <ip>0xADB63B</ip>\r\n      <obj>/usr/bin/ceph-osd</obj>\r\n      <fn>BlueStore::_do_write_small(BlueStore::TransContext*, boost::intrusive_ptr&lt;BlueStore::Collection&gt;&amp;, boost::intrusive_ptr&lt;BlueStore::Onode&gt;&amp;, unsigned long, unsigned long, ceph::buffer::v15_2_0::list::iterator&amp;, BlueStore::WriteContext*)</fn>\r\n      <dir>/usr/src/debug/ceph-18.2.1-638.g055f1d8d.el9.x86_64/src/os/bluestore</dir>\r\n      <file>BlueStore.cc</file>\r\n      <line>14962</line>\r\n    </frame>\r\n    <frame>\r\n      <ip>0xADBCD4</ip>\r\n      <obj>/usr/bin/ceph-osd</obj>\r\n      <fn>BlueStore::_do_write_data(BlueStore::TransContext*, boost::intrusive_ptr&lt;BlueStore::Collection&gt;&amp;, boost::intrusive_ptr&lt;BlueStore::Onode&gt;&amp;, unsigned long, unsigned long, ceph::buffer::v15_2_0::list&amp;, BlueStore::WriteContext*)</fn>\r\n      <dir>/usr/src/debug/ceph-18.2.1-638.g055f1d8d.el9.x86_64/src/os/bluestore</dir>\r\n      <file>BlueStore.cc</file>\r\n      <line>15969</line>\r\n    </frame>\r\n    <frame>\r\n      <ip>0xADFCC2</ip>\r\n      <obj>/usr/bin/ceph-osd</obj>\r\n      <fn>BlueStore::_do_write(BlueStore::TransContext*, boost::intrusive_ptr&lt;BlueStore::Collection&gt;&amp;, boost::intrusive_ptr&lt;BlueStore::Onode&gt;&amp;, unsigned long, unsigned long, ceph::buffer::v15_2_0::list&amp;, unsigned int)</fn>\r\n      <dir>/usr/src/debug/ceph-18.2.1-638.g055f1d8d.el9.x86_64/src/os/bluestore</dir>\r\n      <file>BlueStore.cc</file>\r\n      <line>16173</line>\r\n    </frame>\r\n    <frame>\r\n      <ip>0xAE08F7</ip>\r\n      <obj>/usr/bin/ceph-osd</obj>\r\n      <fn>BlueStore::_write(BlueStore::TransContext*, boost::intrusive_ptr&lt;BlueStore::Collection&gt;&amp;, boost::intrusive_ptr&lt;BlueStore::Onode&gt;&amp;, unsigned long, unsigned long, ceph::buffer::v15_2_0::list&amp;, unsigned int)</fn>\r\n      <dir>/usr/src/debug/ceph-18.2.1-638.g055f1d8d.el9.x86_64/src/os/bluestore</dir>\r\n      <file>BlueStore.cc</file>\r\n      <line>16244</line>\r\n    </frame>\r\n    <frame>\r\n      <ip>0xAD2196</ip>\r\n      <obj>/usr/bin/ceph-osd</obj>\r\n      <fn>BlueStore::_txc_add_transaction(BlueStore::TransContext*, ceph::os::Transaction*)</fn>\r\n      <dir>/usr/src/debug/ceph-18.2.1-638.g055f1d8d.el9.x86_64/src/os/bluestore</dir>\r\n      <file>BlueStore.cc</file>\r\n      <line>14429</line>\r\n    </frame>\r\n    <frame>\r\n      <ip>0xAD31D2</ip>\r\n      <obj>/usr/bin/ceph-osd</obj>\r\n      <fn>BlueStore::queue_transactions(boost::intrusive_ptr&lt;ObjectStore::CollectionImpl&gt;&amp;, std::vector&lt;ceph::os::Transaction, std::allocator&lt;ceph::os::Transaction&gt; &gt;&amp;, boost::intrusive_ptr&lt;TrackedOp&gt;, ThreadPool::TPHandle*)</fn>\r\n      <dir>/usr/src/debug/ceph-18.2.1-638.g055f1d8d.el9.x86_64/src/os/bluestore</dir>\r\n      <file>BlueStore.cc</file>\r\n      <line>14174</line>\r\n    </frame>\r\n    <frame>\r\n      <ip>0x66F3F7</ip>\r\n      <obj>/usr/bin/ceph-osd</obj>\r\n      <fn>ObjectStore::queue_transaction(boost::intrusive_ptr&lt;ObjectStore::CollectionImpl&gt;&amp;, ceph::os::Transaction&amp;&amp;, boost::intrusive_ptr&lt;TrackedOp&gt;, ThreadPool::TPHandle*)</fn>\r\n      <dir>/usr/src/debug/ceph-18.2.1-638.g055f1d8d.el9.x86_64/src/os</dir>\r\n      <file>ObjectStore.h</file>\r\n      <line>229</line>\r\n    </frame>\r\n    <frame>\r\n      <ip>0x6D20F7</ip>\r\n      <obj>/usr/bin/ceph-osd</obj>\r\n      <fn>OSD::handle_osd_map(MOSDMap*)</fn>\r\n      <dir>/usr/src/debug/ceph-18.2.1-638.g055f1d8d.el9.x86_64/src/osd</dir>\r\n      <file>OSD.cc</file>\r\n      <line>8355</line>\r\n    </frame>\r\n    <frame>\r\n      <ip>0x6C72E7</ip>\r\n      <obj>/usr/bin/ceph-osd</obj>\r\n      <fn>OSD::ms_dispatch(Message*)</fn>\r\n      <dir>/usr/src/debug/ceph-18.2.1-638.g055f1d8d.el9.x86_64/src/osd</dir>\r\n      <file>OSD.cc</file>\r\n      <line>7367</line>\r\n    </frame>\r\n    <frame>\r\n      <ip>0x673E0A</ip>\r\n      <obj>/usr/bin/ceph-osd</obj>\r\n      <fn>Dispatcher::ms_dispatch2(boost::intrusive_ptr&lt;Message&gt; const&amp;)</fn>\r\n      <dir>/usr/src/debug/ceph-18.2.1-638.g055f1d8d.el9.x86_64/src/msg</dir>\r\n      <file>Dispatcher.h</file>\r\n      <line>124</line>\r\n    </frame>\r\n    <frame>\r\n      <ip>0xE409E1</ip>\r\n      <obj>/usr/bin/ceph-osd</obj>\r\n      <fn>UnknownInlinedFun</fn>\r\n      <dir>/usr/src/debug/ceph-18.2.1-638.g055f1d8d.el9.x86_64/src/msg</dir>\r\n      <file>Messenger.h</file>\r\n      <line>715</line>\r\n    </frame>\r\n    <frame>\r\n      <ip>0xE409E1</ip>\r\n      <obj>/usr/bin/ceph-osd</obj>\r\n      <fn>DispatchQueue::entry()</fn>\r\n      <dir>/usr/src/debug/ceph-18.2.1-638.g055f1d8d.el9.x86_64/src/msg</dir>\r\n      <file>DispatchQueue.cc</file>\r\n      <line>201</line>\r\n    </frame>\r\n    <frame>\r\n      <ip>0xCEEC80</ip>\r\n      <obj>/usr/bin/ceph-osd</obj>\r\n      <fn>DispatchQueue::DispatchThread::entry()</fn>\r\n      <dir>/usr/src/debug/ceph-18.2.1-638.g055f1d8d.el9.x86_64/src/msg</dir>\r\n      <file>DispatchQueue.h</file>\r\n      <line>101</line>\r\n    </frame>\r\n    <frame>\r\n      <ip>0x54EA801</ip>\r\n      <obj>/usr/lib64/libc.so.6</obj>\r\n      <fn>start_thread</fn>\r\n    </frame>\r\n    <frame>\r\n      <ip>0x548A313</ip>\r\n      <obj>/usr/lib64/libc.so.6</obj>\r\n      <fn>clone</fn>\r\n    </frame>\r\n  </stack>\r\n</error>\r\n</code></pre>\r\n\r\n\r\nAlso in this failure were monitor leaks as tracked in https://tracker.ceph.com/issues/61774.\r\n<pre><code class=\"text\">\r\n$ /a/yuriw-2024-02-22_21:33:08-rados-wip-yuri8-testing-2024-02-22-0734-reef-distro-default-smithi/7571350$ cat teuthology.log | grep \"Exit \"\r\n2024-02-23T03:47:07.826 INFO:tasks.ceph.osd.6.smithi118.stderr:==00:00:10:38.516 34930== Exit program on first error (--exit-on-first-error=yes)\r\n2024-02-23T03:52:20.384 INFO:tasks.ceph.mon.c.smithi033.stderr:==00:00:16:09.941 34675== Exit program on first error (--exit-on-first-error=yes)\r\n2024-02-23T03:52:20.414 INFO:tasks.ceph.mon.b.smithi118.stderr:==00:00:16:09.951 34309== Exit program on first error (--exit-on-first-error=yes)\r\n2024-02-23T03:52:25.812 INFO:tasks.ceph.mon.a.smithi033.stderr:==00:00:16:15.369 34672== Exit program on first error (--exit-on-first-error=yes)\r\n</code></pre>",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 64637,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2024-02-28T22:32:31Z",
+   "details": [
+    {
+     "name": "2",
+     "new_value": "reef",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 255663,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-02-28T22:32:31Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2024-02-28T22:32:49Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "61774",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 255664,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-02-28T22:32:49Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2024-02-29T20:57:55Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "10",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 255751,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-02-29T20:57:55Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2024-02-29T21:00:17Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "1",
+     "old_value": "10",
+     "property": "attr"
+    }
+   ],
+   "id": 255752,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-02-29T21:00:17Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2024-02-29T21:00:50Z",
+   "details": [],
+   "id": 255753,
+   "notes": "Laura Flores wrote:\r\n> /a/yuriw-2024-02-22_21:33:08-rados-wip-yuri8-testing-2024-02-22-0734-reef-distro-default-smithi/7571350\r\n> [...]\r\n> \r\n> \r\n> Also in this failure were monitor leaks as tracked in https://tracker.ceph.com/issues/61774.\r\n> [...]\r\n\r\nThis was in the teuthology log, which I missed the first time:\r\n<pre><code class=\"text\">\r\n2024-02-23T03:47:05.266 INFO:tasks.ceph.osd.6.smithi118.stderr:*** Caught signal (Aborted) **\r\n2024-02-23T03:47:05.266 INFO:tasks.ceph.osd.6.smithi118.stderr: in thread 2d499640 thread_name:tp_osd_tp\r\n2024-02-23T03:47:05.402 INFO:tasks.ceph.osd.6.smithi118.stderr: ceph version 18.2.1-638-g055f1d8d (055f1d8d2e5cbd7e37bfd1e7bd8c27a3b6e775e2) reef (stable)\r\n2024-02-23T03:47:05.402 INFO:tasks.ceph.osd.6.smithi118.stderr: 1: /lib64/libc.so.6(+0x54db0) [0x549fdb0]\r\n2024-02-23T03:47:05.403 INFO:tasks.ceph.osd.6.smithi118.stderr: 2: /lib64/libc.so.6(+0xa154c) [0x54ec54c]\r\n2024-02-23T03:47:05.403 INFO:tasks.ceph.osd.6.smithi118.stderr: 3: (ceph::HeartbeatMap::_check(ceph::heartbeat_handle_d const*, char const*, std::chrono::time_point<ceph::coarse_mono_clock, std::chrono::duration<unsigned long, std::ratio<1l, 1000000000l> > >)+0x226) [0xb9b2d6]\r\n2024-02-23T03:47:05.403 INFO:tasks.ceph.osd.6.smithi118.stderr: 4: (ceph::HeartbeatMap::reset_timeout(ceph::heartbeat_handle_d*, std::chrono::duration<unsigned long, std::ratio<1l, 1000000000l> >, std::chrono::duration<unsigned long, std::ratio<1l, 1000000000l> >)+0x70) [0xb9b3d0]\r\n2024-02-23T03:47:05.403 INFO:tasks.ceph.osd.6.smithi118.stderr: 5: (OSD::advance_pg(unsigned int, PG*, ThreadPool::TPHandle&, PeeringCtx&)+0x867) [0x6d8d37]\r\n2024-02-23T03:47:05.403 INFO:tasks.ceph.osd.6.smithi118.stderr: 6: (OSD::dequeue_peering_evt(OSDShard*, PG*, std::shared_ptr<PGPeeringEvent>, ThreadPool::TPHandle&)+0x237) [0x6e44c7]\r\n2024-02-23T03:47:05.403 INFO:tasks.ceph.osd.6.smithi118.stderr: 7: (ceph::osd::scheduler::PGPeeringItem::run(OSD*, OSDShard*, boost::intrusive_ptr<PG>&, ThreadPool::TPHandle&)+0x51) [0x8d9561]\r\n2024-02-23T03:47:05.403 INFO:tasks.ceph.osd.6.smithi118.stderr: 8: (OSD::ShardedOpWQ::_process(unsigned int, ceph::heartbeat_handle_d*)+0xd67) [0x6f98b7]\r\n2024-02-23T03:47:05.403 INFO:tasks.ceph.osd.6.smithi118.stderr: 9: (ShardedThreadPool::shardedthreadpool_worker(unsigned int)+0x25b) [0xbab9ab]\r\n2024-02-23T03:47:05.403 INFO:tasks.ceph.osd.6.smithi118.stderr: 10: ceph-osd(+0xaa3f14) [0xbabf14]\r\n2024-02-23T03:47:05.403 INFO:tasks.ceph.osd.6.smithi118.stderr: 11: /lib64/libc.so.6(+0x9f802) [0x54ea802]\r\n2024-02-23T03:47:05.403 INFO:tasks.ceph.osd.6.smithi118.stderr: 12: clone()\r\n</code></pre>\r\n",
+   "private_notes": false,
+   "updated_on": "2024-02-29T21:00:50Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2024-02-29T21:01:45Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "62992",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 255755,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-02-29T21:01:45Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2024-03-04T19:59:46Z",
+   "details": [],
+   "id": 255946,
+   "notes": "Looks like typical symptom of (CPU/memory) starvation.",
+   "private_notes": false,
+   "updated_on": "2024-03-04T19:59:46Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2024-03-20T12:34:35Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "64670",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 257496,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-03-20T12:34:35Z",
+   "user": {
+    "id": 13516,
+    "name": "Nitzan Mordechai"
+   }
+  },
+  {
+   "created_on": "2024-07-17T19:13:05Z",
+   "details": [
+    {
+     "name": "2",
+     "new_value": "squid,reef,quincy",
+     "old_value": "reef",
+     "property": "cf"
+    }
+   ],
+   "id": 269191,
+   "notes": "/a/yuriw-2024-07-11_13:42:28-rados-wip-yuri3-testing-2024-07-10-1402-quincy-distro-default-smithi/7796871",
+   "private_notes": false,
+   "updated_on": "2024-07-17T19:13:05Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2024-07-17T19:24:26Z",
+   "details": [],
+   "id": 269194,
+   "notes": "/a/yuriw-2024-07-11_13:42:28-rados-wip-yuri3-testing-2024-07-10-1402-quincy-distro-default-smithi/7796811",
+   "private_notes": false,
+   "updated_on": "2024-07-17T19:24:26Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2025-02-19T12:03:04Z",
+   "details": [
+    {
+     "name": "2",
+     "new_value": "squid,reef",
+     "old_value": "squid,reef,quincy",
+     "property": "cf"
+    }
+   ],
+   "id": 287654,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2025-02-19T12:03:04Z",
+   "user": {
+    "id": 4673,
+    "name": "Konstantin Shalygin"
+   }
+  },
+  {
+   "created_on": "2026-04-08T12:31:16Z",
+   "details": [
+    {
+     "name": "2",
+     "new_value": "",
+     "old_value": "squid,reef",
+     "property": "cf"
+    }
+   ],
+   "id": 339745,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-04-08T12:31:16Z",
+   "user": {
+    "id": 4673,
+    "name": "Konstantin Shalygin"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "relations": [
+  {
+   "delay": null,
+   "id": 18288,
+   "issue_id": 64637,
+   "issue_to_id": 61774,
+   "relation_type": "relates"
+  },
+  {
+   "delay": null,
+   "id": 18303,
+   "issue_id": 62992,
+   "issue_to_id": 64637,
+   "relation_type": "relates"
+  },
+  {
+   "delay": null,
+   "id": 18478,
+   "issue_id": 64670,
+   "issue_to_id": 64637,
+   "relation_type": "relates"
+  }
+ ],
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "LeakPossiblyLost in BlueStore::_do_write_small() in osd",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2026-04-08T12:31:16Z"
+}

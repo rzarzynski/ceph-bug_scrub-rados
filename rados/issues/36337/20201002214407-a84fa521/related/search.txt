@@ -1,0 +1,40 @@
+signature: function: PGLog::merge_log
+signature: function: PGLog::LogEntryHandler
+signature: function: PG::merge_log
+signature: function: ObjectStore::Transaction
+signature: function: PG::proc_master_log
+signature: function: PG::RecoveryState::GetLog::react
+signature: function: PG::RecoveryState::GotLog
+signature: function: PG::RecoveryState::GetLog
+signature: function: PG::RecoveryState::Peering
+signature: function: PG::RecoveryState::RecoveryMachine
+signature: function: PG::RecoveryState::Initial
+signature: function: PG::do_peering_event
+signature: function: PG::RecoveryCtx
+signature: function: OSD::dequeue_peering_evt
+signature: function: ThreadPool::TPHandle
+signature: function: PGPeeringItem::run
+signature: function: OSD::ShardedOpWQ::_process
+signature: function: ShardedThreadPool::shardedthreadpool_worker
+signature: function: ShardedThreadPool::WorkThreadSharded::entry
+query: PGLog::merge_log
+found: 84013: Bug #84013 (New): Per-pool recovery rate shows false TiB/s spikes after PG primary changes
+excerpt: 84013: h2. Problem @ceph osd pool stats@ and the prometheus metric @ceph_pool_recovering_bytes_per_sec@ sometimes show recovery rates that cannot be real. On one of our production clusters (v20.2.4) we see spikes of up to about 7 TiB/s on EC pools. In one case the numbers claimed that about 59 TB was recov
+found: 83693: Bug #83693 (New): EC optimizations: primary takes stale pg_stat_t from a non-primary shard during peering, I/O counters step back and scrub errors are lost
+excerpt: 83693: h3. Summary On pools with @allow_ec_optimizations@ the primary often takes the authoritative log from a non-primary shard during peering. With the log it takes the whole @pg_stat_t@ of that shard and only then marks the stats invalid. A non-primary shard skipped by partial writes has stale stats, so
+found: 83244: Bug #83244 (Resolved): FastEC: SIGFPE in pg_pool_t::get_relative_shard
+excerpt: 83244: the test builds a 4+2 EC pool but never sets pool.size (stays 0). After the stretch-zone change, is_nonprimary_shard calls get_relative_shard, which does shard.id % get_zone_size() with get_zone_size() == 0 results in div-by-zero Introduced by main’s merge of #72260 (d9cd09f) on top of #72644’s get_
+found: 74306: Bug #74306 (Resolved): Out-of-order divergent logs can corrupt missing list and assert in pg_missing_set::get_oldest_need()
+excerpt: 74306: Here is the assert: This is IBM Ceph, but the assert is in upstream ceph and has been for a while: 2025-12-27T03:10:47.827+0000 7f13b3789640 -1 /builddir/build/BUILD/ceph-20.1.0/src/osd/osd_types.h: In function 'eversion_t pg_missing_set<TrackChanges>::get_oldest_need() const [with bool TrackChanges
+found: 73978: Bug #73978 (Need More Info): SIGABRT on SeaStoreS::on_error: (op_omap_rmkeyrange)
+excerpt: 73978: * Though it was a duplicate of https://tracker.ceph.com/issues/69402 but it is closed, so opening this instead, * First seen in https://pulpito.ceph.com/jjperez-2025-11-21_10:26:28-crimson-rados-wip-perezjos-crimson-only-20-11-2025-PR66336-distro-crimson-debug-smithi/8617982 * osd.1 <pre><code class
+found: 73248: Bug #73248 (Resolved): osd/PGLog.h: FAILED ceph_assert(missing.is_missing(hoid) && missing.get_items().at(hoid).need >= objiter->second->version)
+excerpt: 73248: description: rados/thrash-erasure-code-isa/{arch/x86_64 ceph clusters/{fixed-4} ec_optimizations/ec_optimizations_on mon_election/connectivity msgr-failures/osd-dispatch-delay objectstore/{bluestore/{alloc$/{stupid} base mem$/{normal-2} onode-segment$/{512K} write$/{v1/{compr$/{no$/{no}} v1}}}} rado
+found: 72462: Bug #72462 (Backporting): "stuck peering for" warning is still misleading
+excerpt: 72462: See https://tracker.ceph.com/issues/51688 for previous improvement and https://tracker.ceph.com/issues/69456 where we have been suppressing checking for this warning during teuthology upgrade tests /a/lflores-2025-05-27_17:11:46-upgrade-tentacle-distro-default-smithi/8297908 This was a teuthology up
+found: 67366: Bug #67366 (New): PGLog::_merge_object_divergent_entries - objiter->second->version > last_divergent_update
+excerpt: 67366: Looks highly related to: https://tracker.ceph.com/issues/67219 https://pulpito.ceph.com/matan-2024-08-06_12:24:24-crimson-rados-wip-matanb-crimson-testing-aug-6-distro-crimson-smithi/7839373 osd0: <pre> EBUG 2024-08-06 13:10:19,473 [shard 0:main] osd - peering_event(id=128, detail=PeeringEvent(from=
+found: 59773: Bug #59773 (New): crash: void PGLog::IndexedLog::add(const pg_log_entry_t&, bool): assert(head.version == 0 || e.version.version > head.version)
+excerpt: 59773: http://telemetry.front.sepia.ceph.com:4000/d/jByk5HaMz/crash-spec-x-ray?orgId=1&var-sig_v2=0a56bf26ebe764a45622918001e7a8fda32afec7780825f3f3ac20f847fe7a8a Assert condition: head.version == 0 || e.version.version > head.version Assert function: void PGLog::IndexedLog::add(const pg_log_entry_t&, bool
+found: 59746: Bug #59746 (New): crash: void PGLog::merge_log(pg_info_t&, pg_log_t&&, pg_shard_t, pg_info_t&, PGLog::LogEntryHandler*, bool&, bool&): assert(log.head >= olog.tail && olog.head >= log.tail)
+excerpt: 59746: http://telemetry.front.sepia.ceph.com:4000/d/jByk5HaMz/crash-spec-x-ray?orgId=1&var-sig_v2=789755527cdd1926593b4963906d622954b0a944f38453f03c2c08550aabdfd0 Assert condition: log.head >= olog.tail && olog.head >= log.tail Assert function: void PGLog::merge_log(pg_info_t&, pg_log_t&&, pg_shard_t, pg_i

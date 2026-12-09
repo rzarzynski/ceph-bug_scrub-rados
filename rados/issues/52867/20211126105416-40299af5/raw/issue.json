@@ -1,0 +1,345 @@
+{
+ "attachments": [
+  {
+   "author": {
+    "id": 4354,
+    "name": "John Fulton"
+   },
+   "content_type": "text/x-log",
+   "content_url": "https://tracker.ceph.com/attachments/download/5738/journalctl_output.log",
+   "created_on": "2021-10-07T20:58:50Z",
+   "description": "output of 'journalctl -u ceph-35eb0397-6a2a-4595-bcec-be8caf6e7081@osd.2'",
+   "filename": "journalctl_output.log",
+   "filesize": 150898,
+   "id": 5738
+  }
+ ],
+ "author": {
+  "id": 4354,
+  "name": "John Fulton"
+ },
+ "category": {
+  "id": 111,
+  "name": "Administration/Usability"
+ },
+ "closed_on": null,
+ "created_on": "2021-10-07T20:59:22Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "When using IPv6 for my public and cluster network my mon is able to bootstrap (because I have [1]) but I end up with 0 in OSDs when I try to add them. I see the following error message (from [2]).\r\n\r\n \"unable to find any IPv4 address in networks 'fd00:fd00:fd00:3000::/64' interfaces\"\r\n\r\nWhy is it trying to find an IPv4 address in an IPv6 network? \r\n\r\nHere's [3] the output from my bootstrap. I'll attach the full journalctl output from the OSD.\r\n\r\n\r\n[1] https://github.com/ceph/ceph/pull/43029/commits/306b7e195c5141f895f1e11a4e263ad22c00930c\r\n\r\n[2] \r\n<pre>\r\n# cephadm ls\r\n...\r\n   {\r\n        \"style\": \"cephadm:v1\",\r\n        \"fsid\": \"313c101e-9947-43ee-b60a-348a3aa357fd\",\r\n        \"systemd_unit\": \"ceph-313c101e-9947-43ee-b60a-348a3aa357fd@osd.8\",\r\n...\r\n<pre>\r\n</pre>\r\n# journalctl -u  ceph-313c101e-9947-43ee-b60a-348a3aa357fd@osd.8  | curl -F 'f:1=<-' ix.io\r\nhttp://ix.io/3B1y\r\n\r\n</pre>\r\nThe ix.io URL contains the following lines from journalctl\r\n\r\n<pre>\r\nOct 06 14:51:37 ceph-0 conmon[39128]: debug 2021-10-06T14:51:37.804+0000 7fd3bb3f6080  1 bdev(0x5650f3c20c00 /var/lib/ceph/osd/ceph-8/block) close\r\nOct 06 14:51:38 ceph-0 conmon[39128]: debug 2021-10-06T14:51:38.050+0000 7fd3bb3f6080  0 starting osd.8 osd_data /var/lib/ceph/osd/ceph-8 /var/lib/ceph/osd/ceph-8/journal\r\nOct 06 14:51:38 ceph-0 conmon[39128]: debug 2021-10-06T14:51:38.051+0000 7fd3bb3f6080 -1 unable to find any IPv4 address in networks 'fd00:fd00:fd00:3000::/64' interfaces ''\r\nOct 06 14:51:38 ceph-0 conmon[39128]: debug 2021-10-06T14:51:38.051+0000 7fd3bb3f6080 -1 Failed to pick public address.\r\n\r\n</pre>\r\n\r\n[3] \r\n<pre>\r\n            \"Verifying podman|docker is present...\",\r\n            \"Verifying lvm2 is present...\",\r\n            \"Verifying time synchronization is in place...\",\r\n            \"Unit chronyd.service is enabled and running\",\r\n            \"Repeating the final host check...\",\r\n            \"podman|docker (/bin/podman) is present\",\r\n            \"systemctl is present\",\r\n            \"lvcreate is present\",\r\n            \"Unit chronyd.service is enabled and running\",\r\n            \"Host looks OK\",\r\n            \"Cluster fsid: 35eb0397-6a2a-4595-bcec-be8caf6e7081\",\r\n            \"Verifying IP [fd00:fd00:fd00:3000::397] port 3300 ...\",\r\n            \"Verifying IP [fd00:fd00:fd00:3000::397] port 6789 ...\",\r\n            \"Mon IP [fd00:fd00:fd00:3000::397] is in CIDR network fd00:fd00:fd00:3000::/64\",\r\n            \"Pulling container image undercloud-0.ctlplane.redhat.local:8787/rh-osbs/rhceph:5-12...\",\r\n            \"Ceph version: ceph version 16.2.0-72.el8cp (1e802193e0b4084ffcdb2338dd09f08bbea54a1a) pacific (stable)\",\r\n            \"Extracting ceph user uid/gid from container image...\",\r\n            \"Creating initial keys...\",\r\n            \"Creating initial monmap...\",\r\n            \"Creating mon...\",\r\n            \"Waiting for mon to start...\",\r\n            \"Waiting for mon...\",\r\n            \"mon is available\",\r\n            \"Assimilating anything we can from ceph.conf...\",\r\n            \"Generating new minimal ceph.conf...\",\r\n            \"Restarting the monitor...\",\r\n            \"Setting mon public_network to fd00:fd00:fd00:3000::/64\",\r\n            \"Setting cluster_network to fd00:fd00:fd00:4000::/64\",\r\n            \"Enabling IPv6 (ms_bind_ipv6) binding\",\r\n            \"Wrote config to /etc/ceph/ceph.conf\",\r\n            \"Wrote keyring to /etc/ceph/ceph.client.admin.keyring\",\r\n            \"Creating mgr...\",\r\n            \"Verifying port 9283 ...\",\r\n            \"Waiting for mgr to start...\",\r\n            \"Waiting for mgr...\",\r\n            \"mgr not available, waiting (1/15)...\",\r\n            \"mgr not available, waiting (2/15)...\",\r\n            \"mgr not available, waiting (3/15)...\",\r\n            \"mgr is available\",\r\n            \"Enabling cephadm module...\",\r\n            \"Waiting for the mgr to restart...\",\r\n            \"Waiting for mgr epoch 5...\",\r\n            \"mgr epoch 5 is available\",\r\n            \"Setting orchestrator backend to cephadm...\",\r\n            \"Using provided ssh keys...\",\r\n            \"Adding host controller-0...\",\r\n            \"Deploying mon service with default placement...\",\r\n            \"Deploying mgr service with default placement...\",\r\n            \"Deploying crash service with default placement...\",\r\n            \"You can access the Ceph CLI with:\",\r\n            \"\",\r\n            \"\\tsudo /usr/sbin/cephadm shell --fsid 35eb0397-6a2a-4595-bcec-be8caf6e7081 -c /etc/ceph/ceph.conf -k /etc/ceph/ceph.client.admin.keyring\",\r\n            \"\",\r\n            \"Please consider enabling telemetry to help improve Ceph:\",\r\n            \"\",\r\n            \"\\tceph telemetry on\",\r\n            \"\",\r\n            \"For more information see:\",\r\n            \"\",\r\n            \"\\thttps://docs.ceph.com/docs/pacific/mgr/telemetry/\",\r\n            \"\",\r\n            \"Bootstrap complete.\"\r\n</pre>\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 52867,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2021-10-08T19:07:37Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "46845",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 204115,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2021-10-08T19:07:37Z",
+   "user": {
+    "id": 10662,
+    "name": "Daniel Pivonka"
+   }
+  },
+  {
+   "created_on": "2021-10-08T19:07:45Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "39711",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 204117,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2021-10-08T19:07:45Z",
+   "user": {
+    "id": 10662,
+    "name": "Daniel Pivonka"
+   }
+  },
+  {
+   "created_on": "2021-10-09T19:43:57Z",
+   "details": [],
+   "id": 204130,
+   "notes": "I set the following after bootstrap and before adding any OSDs but I got the same error.\r\n\r\n`ceph config set mon ms_bind_ipv4 false`\r\n`ceph config set mon ms_bind_ipv6 true`\r\n",
+   "private_notes": false,
+   "updated_on": "2021-10-09T19:43:57Z",
+   "user": {
+    "id": 4354,
+    "name": "John Fulton"
+   }
+  },
+  {
+   "created_on": "2021-10-12T10:06:15Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": "10662",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 204185,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2021-10-12T10:06:15Z",
+   "user": {
+    "id": 3481,
+    "name": "Sebastian Wagner"
+   }
+  },
+  {
+   "created_on": "2021-10-14T06:15:54Z",
+   "details": [],
+   "id": 204278,
+   "notes": "@John,\r\n\r\nper the logging message pasted at http://ix.io/3B1y\r\n\r\n\r\n<pre>\r\n\r\nOct 06 14:51:02 ceph-0 conmon[29607]: debug 2021-10-06T14:51:02.669+0000 7f9162fc1080  0 ceph version 16.2.0-72.el8cp (1e802193e0b4084ffcdb2338dd09f08bbea54a1a) pacific (stable), process ceph-osd, pid 6\r\n...\r\nOct 06 14:51:02 ceph-0 conmon[29607]: debug 2021-10-06T14:51:02.945+0000 7f9162fc1080  0 starting osd.8 osd_data /var/lib/ceph/osd/ceph-8 /var/lib/ceph/osd/ceph-8/journal\r\nOct 06 14:51:02 ceph-0 conmon[29607]: debug 2021-10-06T14:51:02.945+0000 7f9162fc1080 -1 unable to find any IPv4 address in networks 'fd00:fd00:fd00:3000::/64' interfaces ''\r\nOct 06 14:51:02 ceph-0 conmon[29607]: debug 2021-10-06T14:51:02.945+0000 7f9162fc1080 -1 Failed to pick public address.\r\n</pre>\r\n\r\nit seems that the osd being tested was a downstream pacific version, as i am not able to find the commit of 1e802193e0b4084ffcdb2338dd09f08bbea54a1a in upstream's pacific branch. is it possible that the pacific commit you were testing failed to include a backport (for instance, in pick_address.cc) from upstream?",
+   "private_notes": false,
+   "updated_on": "2021-10-14T06:15:54Z",
+   "user": {
+    "id": 2317,
+    "name": "Kefu Chai"
+   }
+  },
+  {
+   "created_on": "2021-10-14T19:14:39Z",
+   "details": [],
+   "id": 204358,
+   "notes": "As per comment #3 I was on the right path but I should have set an OSD setting, not a mon setting. If I run the following after cephadm bootstrap but before I add any OSD nodes then the OSDs are added without the issue.\r\n\r\n  ceph config set osd ms_bind_ipv4 false\r\n\r\nQuestion: \r\n\r\nShould cephadm detect that it was passed IPv6 IPs and set the above for the user? \r\n\r\nor\r\n\r\nShould pick_address.cc detect that it has an IPv6 address and do the right thing without requiring the user to set ms_bind_ipv4 false?\r\n\r\n",
+   "private_notes": false,
+   "updated_on": "2021-10-14T19:14:39Z",
+   "user": {
+    "id": 4354,
+    "name": "John Fulton"
+   }
+  },
+  {
+   "created_on": "2021-11-11T21:10:44Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "11",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 205882,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2021-11-11T21:10:44Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  },
+  {
+   "created_on": "2021-11-11T21:11:44Z",
+   "details": [],
+   "id": 205883,
+   "notes": "John Fulton wrote:\r\n> As per comment #3 I was on the right path but I should have set an OSD setting, not a mon setting. If I run the following after cephadm bootstrap but before I add any OSD nodes then the OSDs are added without the issue.\r\n> \r\n>   ceph config set osd ms_bind_ipv4 false\r\n> \r\n> Question: \r\n> \r\n> Should cephadm detect that it was passed IPv6 IPs and set the above for the user? \r\n> \r\n> or\r\n> \r\n> Should pick_address.cc detect that it has an IPv6 address and do the right thing without requiring the user to set ms_bind_ipv4 false?\r\n\r\nJohn, could you please help answer Kefu's question https://tracker.ceph.com/issues/52867#note-5?\r\n",
+   "private_notes": false,
+   "updated_on": "2021-11-11T21:11:44Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  },
+  {
+   "created_on": "2021-11-16T19:14:35Z",
+   "details": [],
+   "id": 206149,
+   "notes": "Kefu Chai wrote:\r\n> @John,\r\n> \r\n> per the logging message pasted at http://ix.io/3B1y\r\n> \r\n> \r\n> [...]\r\n> \r\n> it seems that the osd being tested was a downstream pacific version, as i am not able to find the commit of 1e802193e0b4084ffcdb2338dd09f08bbea54a1a in upstream's pacific branch. is it possible that the pacific commit you were testing failed to include a backport (for instance, in pick_address.cc) from upstream?\r\n\r\nKefu,\r\n\r\nYes, I hit this bug with a downstream pacific version. I re-ran the test with a newer downstream pacific version (scratch build of 16.2.6-24) and didn't see that exact error [1]. The OSD did not go in unless I set `ceph config set osd ms_bind_ipv4 false`. As it's a downstream build I have a RH BZ for it https://bugzilla.redhat.com/show_bug.cgi?id=2016496.\r\n\r\n  John\r\n\r\n[1] \r\n# journalctl -u ceph-3ac0e06a-470c-11ec-babe-52540007205b@osd.0 | curl -F 'f:1=<-' ix.io \r\nhttp://ix.io/3FbH\r\n",
+   "private_notes": false,
+   "updated_on": "2021-11-16T19:14:35Z",
+   "user": {
+    "id": 4354,
+    "name": "John Fulton"
+   }
+  },
+  {
+   "created_on": "2021-11-26T10:52:44Z",
+   "details": [
+    {
+     "name": "description",
+     "new_value": "When using IPv6 for my public and cluster network my mon is able to bootstrap (because I have [1]) but I end up with 0 in OSDs when I try to add them. I see the following error message (from [2]).\r\n\r\n \"unable to find any IPv4 address in networks 'fd00:fd00:fd00:3000::/64' interfaces\"\r\n\r\nWhy is it trying to find an IPv4 address in an IPv6 network? \r\n\r\nHere's [3] the output from my bootstrap. I'll attach the full journalctl output from the OSD.\r\n\r\n\r\n[1] https://github.com/ceph/ceph/pull/43029/commits/306b7e195c5141f895f1e11a4e263ad22c00930c\r\n\r\n[2] \r\n<pre>\r\n# cephadm ls\r\n...\r\n   {\r\n        \"style\": \"cephadm:v1\",\r\n        \"fsid\": \"313c101e-9947-43ee-b60a-348a3aa357fd\",\r\n        \"systemd_unit\": \"ceph-313c101e-9947-43ee-b60a-348a3aa357fd@osd.8\",\r\n...\r\n<pre>\r\n</pre>\r\n# journalctl -u  ceph-313c101e-9947-43ee-b60a-348a3aa357fd@osd.8  | curl -F 'f:1=<-' ix.io\r\nhttp://ix.io/3B1y\r\n\r\n</pre>\r\nThe ix.io URL contains the following lines from journalctl\r\n\r\n<pre>\r\nOct 06 14:51:37 ceph-0 conmon[39128]: debug 2021-10-06T14:51:37.804+0000 7fd3bb3f6080  1 bdev(0x5650f3c20c00 /var/lib/ceph/osd/ceph-8/block) close\r\nOct 06 14:51:38 ceph-0 conmon[39128]: debug 2021-10-06T14:51:38.050+0000 7fd3bb3f6080  0 starting osd.8 osd_data /var/lib/ceph/osd/ceph-8 /var/lib/ceph/osd/ceph-8/journal\r\nOct 06 14:51:38 ceph-0 conmon[39128]: debug 2021-10-06T14:51:38.051+0000 7fd3bb3f6080 -1 unable to find any IPv4 address in networks 'fd00:fd00:fd00:3000::/64' interfaces ''\r\nOct 06 14:51:38 ceph-0 conmon[39128]: debug 2021-10-06T14:51:38.051+0000 7fd3bb3f6080 -1 Failed to pick public address.\r\n\r\n</pre>\r\n\r\n[3] \r\n<pre>\r\n            \"Verifying podman|docker is present...\",\r\n            \"Verifying lvm2 is present...\",\r\n            \"Verifying time synchronization is in place...\",\r\n            \"Unit chronyd.service is enabled and running\",\r\n            \"Repeating the final host check...\",\r\n            \"podman|docker (/bin/podman) is present\",\r\n            \"systemctl is present\",\r\n            \"lvcreate is present\",\r\n            \"Unit chronyd.service is enabled and running\",\r\n            \"Host looks OK\",\r\n            \"Cluster fsid: 35eb0397-6a2a-4595-bcec-be8caf6e7081\",\r\n            \"Verifying IP [fd00:fd00:fd00:3000::397] port 3300 ...\",\r\n            \"Verifying IP [fd00:fd00:fd00:3000::397] port 6789 ...\",\r\n            \"Mon IP [fd00:fd00:fd00:3000::397] is in CIDR network fd00:fd00:fd00:3000::/64\",\r\n            \"Pulling container image undercloud-0.ctlplane.redhat.local:8787/rh-osbs/rhceph:5-12...\",\r\n            \"Ceph version: ceph version 16.2.0-72.el8cp (1e802193e0b4084ffcdb2338dd09f08bbea54a1a) pacific (stable)\",\r\n            \"Extracting ceph user uid/gid from container image...\",\r\n            \"Creating initial keys...\",\r\n            \"Creating initial monmap...\",\r\n            \"Creating mon...\",\r\n            \"Waiting for mon to start...\",\r\n            \"Waiting for mon...\",\r\n            \"mon is available\",\r\n            \"Assimilating anything we can from ceph.conf...\",\r\n            \"Generating new minimal ceph.conf...\",\r\n            \"Restarting the monitor...\",\r\n            \"Setting mon public_network to fd00:fd00:fd00:3000::/64\",\r\n            \"Setting cluster_network to fd00:fd00:fd00:4000::/64\",\r\n            \"Enabling IPv6 (ms_bind_ipv6) binding\",\r\n            \"Wrote config to /etc/ceph/ceph.conf\",\r\n            \"Wrote keyring to /etc/ceph/ceph.client.admin.keyring\",\r\n            \"Creating mgr...\",\r\n            \"Verifying port 9283 ...\",\r\n            \"Waiting for mgr to start...\",\r\n            \"Waiting for mgr...\",\r\n            \"mgr not available, waiting (1/15)...\",\r\n            \"mgr not available, waiting (2/15)...\",\r\n            \"mgr not available, waiting (3/15)...\",\r\n            \"mgr is available\",\r\n            \"Enabling cephadm module...\",\r\n            \"Waiting for the mgr to restart...\",\r\n            \"Waiting for mgr epoch 5...\",\r\n            \"mgr epoch 5 is available\",\r\n            \"Setting orchestrator backend to cephadm...\",\r\n            \"Using provided ssh keys...\",\r\n            \"Adding host controller-0...\",\r\n            \"Deploying mon service with default placement...\",\r\n            \"Deploying mgr service with default placement...\",\r\n            \"Deploying crash service with default placement...\",\r\n            \"You can access the Ceph CLI with:\",\r\n            \"\",\r\n            \"\\tsudo /usr/sbin/cephadm shell --fsid 35eb0397-6a2a-4595-bcec-be8caf6e7081 -c /etc/ceph/ceph.conf -k /etc/ceph/ceph.client.admin.keyring\",\r\n            \"\",\r\n            \"Please consider enabling telemetry to help improve Ceph:\",\r\n            \"\",\r\n            \"\\tceph telemetry on\",\r\n            \"\",\r\n            \"For more information see:\",\r\n            \"\",\r\n            \"\\thttps://docs.ceph.com/docs/pacific/mgr/telemetry/\",\r\n            \"\",\r\n            \"Bootstrap complete.\"\r\n</pre>\r\n",
+     "old_value": "When using IPv6 for my public and cluster network my mon is able to bootstrap (because I have [1]) but I end up with 0 in OSDs when I try to add them. I see the following error message (from [2]).\r\n\r\n \"unable to find any IPv4 address in networks 'fd00:fd00:fd00:3000::/64' interfaces\"\r\n\r\nWhy is it trying to find an IPv4 address in an IPv6 network? \r\n\r\nHere's [3] the output from my bootstrap. I'll attach the full journalctl output from the OSD.\r\n\r\n\r\n[1] https://github.com/ceph/ceph/pull/43029/commits/306b7e195c5141f895f1e11a4e263ad22c00930c\r\n\r\n[2] \r\n# cephadm ls\r\n...\r\n   {\r\n        \"style\": \"cephadm:v1\",\r\n        \"fsid\": \"313c101e-9947-43ee-b60a-348a3aa357fd\",\r\n        \"systemd_unit\": \"ceph-313c101e-9947-43ee-b60a-348a3aa357fd@osd.8\",\r\n...\r\n# journalctl -u  ceph-313c101e-9947-43ee-b60a-348a3aa357fd@osd.8  | curl -F 'f:1=<-' ix.io\r\nhttp://ix.io/3B1y\r\n\r\nThe ix.io URL contains the following lines from journalctl\r\n\r\nOct 06 14:51:37 ceph-0 conmon[39128]: debug 2021-10-06T14:51:37.804+0000 7fd3bb3f6080  1 bdev(0x5650f3c20c00 /var/lib/ceph/osd/ceph-8/block) close\r\nOct 06 14:51:38 ceph-0 conmon[39128]: debug 2021-10-06T14:51:38.050+0000 7fd3bb3f6080  0 starting osd.8 osd_data /var/lib/ceph/osd/ceph-8 /var/lib/ceph/osd/ceph-8/journal\r\nOct 06 14:51:38 ceph-0 conmon[39128]: debug 2021-10-06T14:51:38.051+0000 7fd3bb3f6080 -1 unable to find any IPv4 address in networks 'fd00:fd00:fd00:3000::/64' interfaces ''\r\nOct 06 14:51:38 ceph-0 conmon[39128]: debug 2021-10-06T14:51:38.051+0000 7fd3bb3f6080 -1 Failed to pick public address.\r\n\r\n\r\n[3] \r\n            \"Verifying podman|docker is present...\",\r\n            \"Verifying lvm2 is present...\",\r\n            \"Verifying time synchronization is in place...\",\r\n            \"Unit chronyd.service is enabled and running\",\r\n            \"Repeating the final host check...\",\r\n            \"podman|docker (/bin/podman) is present\",\r\n            \"systemctl is present\",\r\n            \"lvcreate is present\",\r\n            \"Unit chronyd.service is enabled and running\",\r\n            \"Host looks OK\",\r\n            \"Cluster fsid: 35eb0397-6a2a-4595-bcec-be8caf6e7081\",\r\n            \"Verifying IP [fd00:fd00:fd00:3000::397] port 3300 ...\",\r\n            \"Verifying IP [fd00:fd00:fd00:3000::397] port 6789 ...\",\r\n            \"Mon IP [fd00:fd00:fd00:3000::397] is in CIDR network fd00:fd00:fd00:3000::/64\",\r\n            \"Pulling container image undercloud-0.ctlplane.redhat.local:8787/rh-osbs/rhceph:5-12...\",\r\n            \"Ceph version: ceph version 16.2.0-72.el8cp (1e802193e0b4084ffcdb2338dd09f08bbea54a1a) pacific (stable)\",\r\n            \"Extracting ceph user uid/gid from container image...\",\r\n            \"Creating initial keys...\",\r\n            \"Creating initial monmap...\",\r\n            \"Creating mon...\",\r\n            \"Waiting for mon to start...\",\r\n            \"Waiting for mon...\",\r\n            \"mon is available\",\r\n            \"Assimilating anything we can from ceph.conf...\",\r\n            \"Generating new minimal ceph.conf...\",\r\n            \"Restarting the monitor...\",\r\n            \"Setting mon public_network to fd00:fd00:fd00:3000::/64\",\r\n            \"Setting cluster_network to fd00:fd00:fd00:4000::/64\",\r\n            \"Enabling IPv6 (ms_bind_ipv6) binding\",\r\n            \"Wrote config to /etc/ceph/ceph.conf\",\r\n            \"Wrote keyring to /etc/ceph/ceph.client.admin.keyring\",\r\n            \"Creating mgr...\",\r\n            \"Verifying port 9283 ...\",\r\n            \"Waiting for mgr to start...\",\r\n            \"Waiting for mgr...\",\r\n            \"mgr not available, waiting (1/15)...\",\r\n            \"mgr not available, waiting (2/15)...\",\r\n            \"mgr not available, waiting (3/15)...\",\r\n            \"mgr is available\",\r\n            \"Enabling cephadm module...\",\r\n            \"Waiting for the mgr to restart...\",\r\n            \"Waiting for mgr epoch 5...\",\r\n            \"mgr epoch 5 is available\",\r\n            \"Setting orchestrator backend to cephadm...\",\r\n            \"Using provided ssh keys...\",\r\n            \"Adding host controller-0...\",\r\n            \"Deploying mon service with default placement...\",\r\n            \"Deploying mgr service with default placement...\",\r\n            \"Deploying crash service with default placement...\",\r\n            \"You can access the Ceph CLI with:\",\r\n            \"\",\r\n            \"\\tsudo /usr/sbin/cephadm shell --fsid 35eb0397-6a2a-4595-bcec-be8caf6e7081 -c /etc/ceph/ceph.conf -k /etc/ceph/ceph.client.admin.keyring\",\r\n            \"\",\r\n            \"Please consider enabling telemetry to help improve Ceph:\",\r\n            \"\",\r\n            \"\\tceph telemetry on\",\r\n            \"\",\r\n            \"For more information see:\",\r\n            \"\",\r\n            \"\\thttps://docs.ceph.com/docs/pacific/mgr/telemetry/\",\r\n            \"\",\r\n            \"Bootstrap complete.\"\r\n",
+     "property": "attr"
+    }
+   ],
+   "id": 206605,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2021-11-26T10:52:44Z",
+   "user": {
+    "id": 3481,
+    "name": "Sebastian Wagner"
+   }
+  },
+  {
+   "created_on": "2021-11-26T10:54:16Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "42",
+     "property": "attr"
+    },
+    {
+     "name": "subject",
+     "new_value": "pick_address.cc prints: unable to find any IPv4 address in networks 'fd00:fd00:fd00:3000::/64' interfaces",
+     "old_value": "cephadm unable to bring OSDs in when using IPv6",
+     "property": "attr"
+    },
+    {
+     "name": "category_id",
+     "new_value": "111",
+     "old_value": "168",
+     "property": "attr"
+    },
+    {
+     "name": "status_id",
+     "new_value": "1",
+     "old_value": "11",
+     "property": "attr"
+    },
+    {
+     "name": "assigned_to_id",
+     "new_value": null,
+     "old_value": "10662",
+     "property": "attr"
+    }
+   ],
+   "id": 206606,
+   "notes": "moving over to rados",
+   "private_notes": false,
+   "updated_on": "2021-11-26T10:54:16Z",
+   "user": {
+    "id": 3481,
+    "name": "Sebastian Wagner"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "relations": [
+  {
+   "delay": null,
+   "id": 13356,
+   "issue_id": 52867,
+   "issue_to_id": 46845,
+   "relation_type": "relates"
+  },
+  {
+   "delay": null,
+   "id": 13357,
+   "issue_id": 52867,
+   "issue_to_id": 39711,
+   "relation_type": "relates"
+  }
+ ],
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "pick_address.cc prints: unable to find any IPv4 address in networks 'fd00:fd00:fd00:3000::/64' interfaces",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2021-11-26T10:54:16Z"
+}

@@ -1,0 +1,178 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 864,
+  "name": "Dan van der Ster"
+ },
+ "closed_on": null,
+ "created_on": "2018-10-10T15:20:34Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Community (user)"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "560"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "Somehow v12.2.8 let me define an upmap like this:\r\n\r\n   pg_upmap_items 75.1ef [643,1100,625,907,647,1100]\r\n\r\nand this leads to a crash in calc_pg_upmaps:\r\n\r\n<pre>\r\n(gdb) up\r\nPython Exception <type 'exceptions.ValueError'> Cannot find type const std::set<long, std::less<long>, std::allocator<long> >::_Rep_type:\r\n#8  OSDMap::calc_pg_upmaps (this=0x562210187880, cct=0x562209faa1c0, max_deviation_ratio=0.00999999978, max=9,\r\n    only_pools_orig=std::set with 1 elements, pending_inc=0x56221279d000) at /usr/src/debug/ceph-12.2.8/src/osd/OSDMap.cc:4126\r\n4126                  tmp.pg_upmap_items.erase(p);\r\n(gdb) list\r\n4121            if (p != tmp.pg_upmap_items.end()) {\r\n4122              for (auto q : p->second) {\r\n4123                if (q.second == osd) {\r\n4124                  ldout(cct, 10) << \"  dropping pg_upmap_items \" << pg\r\n4125                                 << \" \" << p->second << dendl;\r\n4126                  tmp.pg_upmap_items.erase(p);\r\n4127                  pending_inc->old_pg_upmap_items.insert(pg);\r\n4128                  ++num_changed;\r\n4129                  restart = true;\r\n4130                }\r\n(gdb) p pg\r\n$1 = {m_pool = 75, m_seed = 495, m_preferred = -1, static calc_name_buf_size = 36 '$'}\r\n(gdb) p p\r\n$2 = {first = {m_pool = 8675468274861041776, m_seed = 1382639220, m_preferred = 863261515, static calc_name_buf_size = 36 '$'},\r\n  second = std::vector of length 163398857340263679, capacity -747910334070635646 = {<error reading variable>\r\n</pre>\r\n\r\nWe should filter out upmaps which define the same osd more than once either in the *from* set or the *to* set.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 36378,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2019-05-02T15:03:36Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "34",
+     "property": "attr"
+    },
+    {
+     "name": "category_id",
+     "new_value": null,
+     "old_value": "103",
+     "property": "attr"
+    }
+   ],
+   "id": 135916,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2019-05-02T15:03:36Z",
+   "user": {
+    "id": 3481,
+    "name": "Sebastian Wagner"
+   }
+  },
+  {
+   "created_on": "2024-08-12T09:19:07Z",
+   "details": [
+    {
+     "name": "2",
+     "new_value": "mimic",
+     "old_value": "luminous,mimic",
+     "property": "cf"
+    }
+   ],
+   "id": 272839,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-08-12T09:19:07Z",
+   "user": {
+    "id": 4673,
+    "name": "Konstantin Shalygin"
+   }
+  },
+  {
+   "created_on": "2024-08-12T09:46:05Z",
+   "details": [
+    {
+     "name": "2",
+     "new_value": "",
+     "old_value": "mimic",
+     "property": "cf"
+    }
+   ],
+   "id": 272926,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-08-12T09:46:05Z",
+   "user": {
+    "id": 4673,
+    "name": "Konstantin Shalygin"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "upmap to same osd twice possible, crashes calc_pg_upmaps",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2024-08-12T09:46:05Z"
+}

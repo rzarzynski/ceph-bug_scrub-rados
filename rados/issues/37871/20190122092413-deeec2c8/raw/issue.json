@@ -1,0 +1,180 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 9841,
+  "name": "Jairo Llopis"
+ },
+ "category": {
+  "id": 111,
+  "name": "Administration/Usability"
+ },
+ "closed_on": null,
+ "created_on": "2019-01-11T11:39:39Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Community (user)"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "4 - irritation"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "567"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "MonClient"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "My ceph cluster is configured with this:\r\n\r\n<pre>\r\nmon host = mon1,mon2,mon3\r\n</pre>\r\n\r\nIf I remove the DNS entry for mon2 and, from mon1, I get status, it raises an error:\r\n\r\n<pre>\r\n$ ceph -s\r\nserver name not found: mon2 (Name or service not known)\r\nunable to parse addrs in 'mon1,mon2,mon3'\r\n2019-01-11 11:31:10.269 7f9ec32dc700 -1 monclient: get_monmap_and_config cannot identify monitors to contact\r\n[errno 22] error connecting to the cluster\r\n</pre>\r\n\r\nAccording to \"the docs\":http://docs.ceph.com/docs/master/rados/configuration/network-config-ref/#ceph-daemons:\r\n\r\n??the mon host configuration option only needs to be sufficiently up to date such that a client can reach one monitor that is currently online.??\r\n\r\nThe above configuration matches that requirement, since both mon1 and mon3 can still be resolved.\r\n\r\nAn additional detail is that if I replace that config line by the actual IP addresses and then check, it properly connects to a monitor and returns a status:\r\n\r\n<pre>\r\nmon host = 172.21.0.3,172.21.0.5,172.21.0.7\r\n</pre>\r\n\r\n<pre>\r\n$ ceph -s\r\n  cluster:\r\n    id:     7060741a-8aad-5f55-b64e-c3f527e322f8\r\n    health: HEALTH_WARN\r\n            1/3 mons down, quorum mon1,mon3\r\n \r\n  services:\r\n    mon: 3 daemons, quorum mon1,mon3, out of quorum: mon2\r\n    mgr: mon3(active), standbys: mon1\r\n    osd: 4 osds: 0 up, 0 in\r\n \r\n  data:\r\n    pools:   0 pools, 0 pgs\r\n    objects: 0  objects, 0 B\r\n    usage:   0 B used, 0 B / 0 B avail\r\n    pgs:     \r\n</pre> \r\n\r\nSo, of course, as a workaround, I'm gonna start writing the raw IP address list there. But I still think this is a bug, because it should only fail to contact the cluster in case all DNS entries fail, not in case just one fails, the same way it fails in case all IP addresses cannot be contacted, not when just one fails. That's the whole point of resilience, isn't it?",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "fixed_version": {
+  "id": 567,
+  "name": "v13.2.4"
+ },
+ "id": 37871,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2019-01-21T22:21:05Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "category_id",
+     "new_value": "111",
+     "old_value": "3",
+     "property": "attr"
+    },
+    {
+     "name": "19",
+     "new_value": "MonClient",
+     "old_value": null,
+     "property": "cf"
+    }
+   ],
+   "id": 127874,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2019-01-21T22:21:05Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  },
+  {
+   "created_on": "2019-01-22T03:32:53Z",
+   "details": [],
+   "id": 127884,
+   "notes": "i think the unresolvable address(es) is more of a configuration issue. and we should not ignore this. it's quite different from monitor which is not reachable, but its name can be resolved.",
+   "private_notes": false,
+   "updated_on": "2019-01-22T03:32:53Z",
+   "user": {
+    "id": 2317,
+    "name": "Kefu Chai"
+   }
+  },
+  {
+   "created_on": "2019-01-22T09:24:13Z",
+   "details": [],
+   "id": 127893,
+   "notes": "In practical terms, what's the difference between not being able to connect because the host name cannot be resolved, and not being able to connect because the host is down?\r\n\r\nAt the end of the day, you cannot connect to that server, but can still connect to others, so as long as Ceph can still work, I don't see a reason for it to stop doing it...",
+   "private_notes": false,
+   "updated_on": "2019-01-22T09:24:13Z",
+   "user": {
+    "id": 9841,
+    "name": "Jairo Llopis"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": "2019-01-11",
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "Ceph cannot connect to any monitors if one of them has a DNS resolution problem",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2019-01-22T09:24:13Z"
+}

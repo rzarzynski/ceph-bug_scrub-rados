@@ -1,0 +1,226 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 2740,
+  "name": "David Galloway"
+ },
+ "closed_on": null,
+ "created_on": "2018-04-04T17:48:12Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Development"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "Monitor"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": null
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "I created an OSD on top of a logical volume with a VDO device underneath.\r\n\r\nCeph is unaware of how much compression and deduplication has been done.\r\n\r\n<pre>\r\n[root@reesi003 ~]# ceph osd df | grep 'ID\\|^55'\r\nID CLASS WEIGHT  REWEIGHT SIZE  USE    AVAIL  %USE  VAR  PGS \r\n55   hdd 3.65810  1.00000 3745G 55080M  3692G  1.44 0.06 367 \r\n\r\n[root@reesi004 ~]# vdostats --hu\r\nDevice                    Size      Used Available Use% Space saving%\r\n/dev/mapper/vdo_sda       3.6T     25.1G      3.6T   0%           21%\r\n</pre>\r\n\r\nNote the space saving percentage is incorrect.  I filed https://bugzilla.redhat.com/show_bug.cgi?id=1563794 for that.\r\n\r\nSteps to reproduce:\r\n\r\n<pre>\r\nvdo create --name vdo_sda --device=/dev/sda --writePolicy=async\r\n \r\npvcreate /dev/mapper/vdo_sda\r\n \r\nvgcreate vg_sda /dev/mapper/vdo_sda\r\n \r\nlvcreate -l 100%FREE -n lv_sda vg_sda\r\n \r\nceph-volume lvm create --bluestore --data vg_sda/lv_sda --block.db journals/sda\r\n</pre>",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 23554,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2018-04-04T22:44:32Z",
+   "details": [],
+   "id": 110202,
+   "notes": "What would we expect this monitor awareness to look like? Extra columns duplicating the output of vdostats?",
+   "private_notes": false,
+   "updated_on": "2018-04-04T22:44:32Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  },
+  {
+   "created_on": "2018-04-04T22:46:15Z",
+   "details": [],
+   "id": 110203,
+   "notes": "At least this: https://github.com/ceph/ceph/pull/20516",
+   "private_notes": false,
+   "updated_on": "2018-04-04T22:46:15Z",
+   "user": {
+    "id": 58,
+    "name": "Josh Durgin"
+   }
+  },
+  {
+   "created_on": "2018-04-04T23:05:14Z",
+   "details": [],
+   "id": 110204,
+   "notes": "Of course Sage is already on it :)\r\n\r\nI don't know where the <code>osd df</code> output is read from but my non-developer mind assumes the OSD process could run <code>vdostats</code> and report back how much actual space is being used.\r\n\r\nBased on what I'm actually able to decipher in Sage's PR, that's what's being done.",
+   "private_notes": false,
+   "updated_on": "2018-04-04T23:05:14Z",
+   "user": {
+    "id": 2740,
+    "name": "David Galloway"
+   }
+  },
+  {
+   "created_on": "2018-04-04T23:19:00Z",
+   "details": [],
+   "id": 110205,
+   "notes": "Right, but AFAICT the monitor is then not even aware of VDO being involved. Which seems fine to my naive thoughts, but might be an issue in terms of either \"advertising\" or accurate trend monitoring.",
+   "private_notes": false,
+   "updated_on": "2018-04-04T23:19:00Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  },
+  {
+   "created_on": "2018-04-09T17:09:23Z",
+   "details": [
+    {
+     "name": "subject",
+     "new_value": "mon: mons need to be aware of VDO statistics",
+     "old_value": "MONs need to be aware of VDO statistics",
+     "property": "attr"
+    },
+    {
+     "name": "1",
+     "new_value": "Development",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 110563,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2018-04-09T17:09:23Z",
+   "user": {
+    "id": 3452,
+    "name": "Patrick Donnelly"
+   }
+  },
+  {
+   "created_on": "2018-04-09T17:09:33Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 110564,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2018-04-09T17:09:33Z",
+   "user": {
+    "id": 3452,
+    "name": "Patrick Donnelly"
+   }
+  },
+  {
+   "created_on": "2018-04-09T17:09:47Z",
+   "details": [
+    {
+     "name": "19",
+     "new_value": "Monitor",
+     "old_value": null,
+     "property": "cf"
+    }
+   ],
+   "id": 110566,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2018-04-09T17:09:47Z",
+   "user": {
+    "id": 3452,
+    "name": "Patrick Donnelly"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": "2018-04-04",
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "mon: mons need to be aware of VDO statistics",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2018-04-09T17:09:47Z"
+}

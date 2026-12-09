@@ -1,0 +1,355 @@
+{
+ "assigned_to": {
+  "id": 4613,
+  "name": "Adam Kupczyk"
+ },
+ "attachments": [
+  {
+   "author": {
+    "id": 10897,
+    "name": "Srinivasa Bharath Kanta"
+   },
+   "content_type": "application/zip",
+   "content_url": "https://tracker.ceph.com/attachments/download/7518/ceph-osd.1.zip",
+   "created_on": "2025-04-16T02:35:42Z",
+   "description": "",
+   "filename": "ceph-osd.1.zip",
+   "filesize": 68120,
+   "id": 7518
+  }
+ ],
+ "author": {
+  "id": 10897,
+  "name": "Srinivasa Bharath Kanta"
+ },
+ "category": {
+  "id": 123,
+  "name": "Tests"
+ },
+ "closed_on": null,
+ "created_on": "2025-04-16T02:21:56Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Q/A"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "684"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "Despite the absence of active operations, the cluster generating 'OSD(s) experiencing slow operations in BlueStore' warnings\r\n\r\n*ceph status:*\r\n\r\n<pre>\r\n  [ceph: root@ceph-bharath-rd-y9gl43-node1-installer /]# ceph -s\r\n     cluster:\r\n       id:     165c7122-19ee-11f0-8f94-fa163ebf728e\r\n       health: HEALTH_WARN\r\n            1 OSD(s) experiencing slow operations in BlueStore\r\n \r\n  services:\r\n    mon: 3 daemons, quorum ceph-bharath-rd-y9gl43-node1-installer,ceph-bharath-rd-y9gl43-node6,ceph-bharath-rd-y9gl43-node2 (age 14h) [leader: ceph-bharath-rd-y9gl43-node1-installer]\r\n    mgr: ceph-bharath-rd-y9gl43-node1-installer.gemclm(active, since 14h), standbys: ceph-bharath-rd-y9gl43-node6.yjkptj, ceph-bharath-rd-y9gl43-node2.znbmaj\r\n    mds: 1/1 daemons up, 1 standby\r\n    osd: 15 osds: 15 up (since 14h), 15 in (since 14h)\r\n    rgw: 2 daemons active (2 hosts, 1 zones)\r\n \r\n  data:\r\n    volumes: 1/1 healthy\r\n    pools:   8 pools, 689 pgs\r\n    objects: 158.41k objects, 618 MiB\r\n    usage:   14 GiB used, 361 GiB / 375 GiB avail\r\n    pgs:     689 active+clean\r\n \r\n[ceph: root@ceph-bharath-rd-y9gl43-node1-installer /]# \r\n\r\n</pre>\r\n*ceph health detail output:*\r\n\r\n<pre>\r\n[ceph: root@ceph-bharath-rd-y9gl43-node1-installer /]# ceph health detail\r\nHEALTH_WARN 1 OSD(s) experiencing slow operations in BlueStore\r\n[WRN] BLUESTORE_SLOW_OP_ALERT: 1 OSD(s) experiencing slow operations in BlueStore\r\n     osd.1 observed slow operation indications in BlueStore\r\n[ceph: root@ceph-bharath-rd-y9gl43-node1-installer /]#\r\n</pre>\r\n\r\n*OSD.1 log messages:*\r\n\r\n<pre>\r\n ./ceph-osd.1.log:9406:2025-04-15T13:39:05.083+0000 7fc6af5bb640  0 bluestore(/var/lib/ceph/osd/ceph-1) log_latency slow operation observed for kv_commit, latency = \r\n 360.972961426s\r\n ./ceph-osd.1.log:9407:2025-04-15T13:39:05.083+0000 7fc6af5bb640  0 bluestore(/var/lib/ceph/osd/ceph-1) log_latency slow operation observed for kv_sync, latency = \r\n 360.972961426s\r\n ./ceph-osd.1.log:9408:2025-04-15T13:39:05.083+0000 7fc6afdbc640  0 bluestore(/var/lib/ceph/osd/ceph-1) log_latency_fn slow operation observed for _txc_committed_kv, \r\n latency = 360.973236084s, txc = 0x5640d00b7b00, txc bytes = 1359, txc ios = 1, txc cost = 671359, txc onodes = 1, DB updates = 3, DB bytes = 1056, cost max = 95489036 \r\n on 2025-04-15T11:52:14.057789+0000, txc max = 199 on 2025-04-15T11:52:17.932035+0000\r\n ./ceph-osd.1.log:9409:2025-04-15T13:39:05.156+0000 7fc6afdbc640  0 bluestore(/var/lib/ceph/osd/ceph-1) log_latency_fn slow operation observed for _txc_committed_kv, \r\n latency = 361.044677734s, txc = 0x5640cd83f500, txc bytes = 662, txc ios = 1, txc cost = 670662, txc onodes = 0, DB updates = 2, DB bytes = 487, cost max = 95489036 on \r\n 2025-04-15T11:52:14.057789+0000, txc max = 199 on 2025-04-15T11:52:17.932035+0000\r\n ./ceph-osd.1.log:9410:2025-04-15T13:39:05.156+0000 7fc6afdbc640  0 bluestore(/var/lib/ceph/osd/ceph-1) log_latency_fn slow operation observed for _txc_committed_kv, \r\n latency = 359.870391846s, txc = 0x5640cf8ea300, txc bytes = 1344, txc ios = 1, txc cost = 671344, txc onodes = 1, DB updates = 3, DB bytes = 1041, cost max = 95489036 \r\n on 2025-04-15T11:52:14.057789+0000, txc max = 199 on 2025-04-15T11:52:17.932035+0000\r\n ./ceph-osd.1.log:9411:2025-04-15T13:39:05.156+0000 7fc6afdbc640  0 bluestore(/var/lib/ceph/osd/ceph-1) log_latency_fn slow operation observed for _txc_committed_kv, \r\n latency = 359.161102295s, txc = 0x5640ce768000, txc bytes = 666, txc ios = 1, txc cost = 670666, txc onodes = 0, DB updates = 2, DB bytes = 491, cost max = 95489036 on \r\n 2025-04-15T11:52:14.057789+0000, txc max = 199 on 2025-04-15T11:52:17.932035+0000\r\n</pre>\r\n\r\n\r\n*OSD latency:*\r\n\r\n Compared with few other OSDs, the latencies and OSD.1 latency is less than few other OSDs.\r\n\r\n<pre>\r\n[ceph: root@ceph-bharath-rd-y9gl43-node4 /]# for id in 1 4 7 10 13; do echo \"osd.$id:\"; ceph daemon osd.$id perf dump | jq '.osd.op_latency'; echo \"\"; done\r\nosd.1:\r\n{\r\n  \"avgcount\": 25235,\r\n  \"sum\": 23.577739465,\r\n  _\"avgtime\": 0.000934326_\r\n}\r\n\r\nosd.4:\r\n{\r\n  \"avgcount\": 32063,\r\n  \"sum\": 56.720543530,\r\n  \"avgtime\": 0.001769034\r\n}\r\n\r\nosd.7:\r\n{\r\n  \"avgcount\": 26756,\r\n  \"sum\": 31.719847707,\r\n  \"avgtime\": 0.001185522\r\n}\r\n\r\nosd.10:\r\n{\r\n  \"avgcount\": 2493,\r\n  \"sum\": 11.280198072,\r\n  \"avgtime\": 0.004524748\r\n}\r\n\r\nosd.13:\r\n{\r\n  \"avgcount\": 22145,\r\n  \"sum\": 9.917323164,\r\n  \"avgtime\": 0.000447835\r\n}\r\n\r\n[ceph: root@ceph-bharath-rd-y9gl43-node4 /]#\r\n[ceph: root@ceph-bharath-rd-y9gl43-node3 /]# for id in 2 5 9 12 14; do echo \"osd.$id:\"; ceph daemon osd.$id perf dump | jq '.osd.op_latency'; echo \"\"; done\r\nosd.2:\r\n{\r\n  \"avgcount\": 8363,\r\n  \"sum\": 401.449927385,\r\n  \"avgtime\": 0.048003100\r\n}\r\n\r\nosd.5:\r\n{\r\n  \"avgcount\": 27311,\r\n  \"sum\": 33.258281079,\r\n  \"avgtime\": 0.001217761\r\n}\r\n\r\nosd.9:\r\n{\r\n  \"avgcount\": 0,\r\n  \"sum\": 0E-9,\r\n  \"avgtime\": 0E-9\r\n}\r\n\r\nosd.12:\r\n{\r\n  \"avgcount\": 4448,\r\n  \"sum\": 24.328968500,\r\n  \"avgtime\": 0.005469642\r\n}\r\n\r\nosd.14:\r\n{\r\n  \"avgcount\": 4173,\r\n  \"sum\": 382.284569467,\r\n  \"avgtime\": 0.091609050\r\n}\r\n\r\n[ceph: root@ceph-bharath-rd-y9gl43-node3 /]# \r\n[ceph: root@ceph-bharath-rd-y9gl43-node5 /]# for id in 0 3 6 8 11; do echo \"osd.$id:\"; ceph daemon osd.$id perf dump | jq '.osd.op_latency'; echo \"\"; done\r\nosd.0:\r\n{\r\n  \"avgcount\": 12664,\r\n  \"sum\": 60.724925038,\r\n  \"avgtime\": 0.004795082\r\n}\r\n\r\nosd.3:\r\n{\r\n  \"avgcount\": 182823,\r\n  \"sum\": 1491.646281311,\r\n  \"avgtime\": 0.008158964\r\n}\r\n\r\nosd.6:\r\n{\r\n  \"avgcount\": 24030,\r\n  \"sum\": 20.700211876,\r\n  \"avgtime\": 0.000861432\r\n}\r\n\r\nosd.8:\r\n{\r\n  \"avgcount\": 22428,\r\n  \"sum\": 10.890438313,\r\n  \"avgtime\": 0.000485573\r\n}\r\n\r\nosd.11:\r\n{\r\n  \"avgcount\": 46967,\r\n  \"sum\": 30.305259344,\r\n  \"avgtime\": 0.000645245\r\n}\r\n\r\n[ceph: root@ceph-bharath-rd-y9gl43-node5 /]#\r\n\r\n</pre>\r\n*CEPH Version*\r\n\r\n<pre>\r\n[ceph: root@ceph-bharath-rd-y9gl43-node1-installer /]# ceph -v\r\nceph version 20.0.0-1258-g11c57981 (11c5798140ee86d0e0363859fc81b55209021844) tentacle (dev)\r\n[ceph: root@ceph-bharath-rd-y9gl43-node1-installer /]#\r\n\r\n</pre>",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "fixed_version": {
+  "id": 684,
+  "name": "v20.0.0"
+ },
+ "id": 70940,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2025-04-16T02:29:55Z",
+   "details": [
+    {
+     "name": "description",
+     "new_value": "Despite the absence of active operations, the cluster generating 'OSD(s) experiencing slow operations in BlueStore' warnings\r\n\r\n*ceph status:*\r\n\r\n<pre>\r\n  [ceph: root@ceph-bharath-rd-y9gl43-node1-installer /]# ceph -s\r\n     cluster:\r\n       id:     165c7122-19ee-11f0-8f94-fa163ebf728e\r\n       health: HEALTH_WARN\r\n            1 OSD(s) experiencing slow operations in BlueStore\r\n \r\n  services:\r\n    mon: 3 daemons, quorum ceph-bharath-rd-y9gl43-node1-installer,ceph-bharath-rd-y9gl43-node6,ceph-bharath-rd-y9gl43-node2 (age 14h) [leader: ceph-bharath-rd-y9gl43-node1-installer]\r\n    mgr: ceph-bharath-rd-y9gl43-node1-installer.gemclm(active, since 14h), standbys: ceph-bharath-rd-y9gl43-node6.yjkptj, ceph-bharath-rd-y9gl43-node2.znbmaj\r\n    mds: 1/1 daemons up, 1 standby\r\n    osd: 15 osds: 15 up (since 14h), 15 in (since 14h)\r\n    rgw: 2 daemons active (2 hosts, 1 zones)\r\n \r\n  data:\r\n    volumes: 1/1 healthy\r\n    pools:   8 pools, 689 pgs\r\n    objects: 158.41k objects, 618 MiB\r\n    usage:   14 GiB used, 361 GiB / 375 GiB avail\r\n    pgs:     689 active+clean\r\n \r\n[ceph: root@ceph-bharath-rd-y9gl43-node1-installer /]# \r\n\r\n</pre>\r\n*ceph health detail output:*\r\n\r\n<pre>\r\n[ceph: root@ceph-bharath-rd-y9gl43-node1-installer /]# ceph health detail\r\nHEALTH_WARN 1 OSD(s) experiencing slow operations in BlueStore\r\n[WRN] BLUESTORE_SLOW_OP_ALERT: 1 OSD(s) experiencing slow operations in BlueStore\r\n     osd.1 observed slow operation indications in BlueStore\r\n[ceph: root@ceph-bharath-rd-y9gl43-node1-installer /]#\r\n</pre>\r\n\r\n*OSD.1 log messages:*\r\n\r\n<pre>\r\n ./ceph-osd.1.log:9406:2025-04-15T13:39:05.083+0000 7fc6af5bb640  0 bluestore(/var/lib/ceph/osd/ceph-1) log_latency slow operation observed for kv_commit, latency = \r\n 360.972961426s\r\n ./ceph-osd.1.log:9407:2025-04-15T13:39:05.083+0000 7fc6af5bb640  0 bluestore(/var/lib/ceph/osd/ceph-1) log_latency slow operation observed for kv_sync, latency = \r\n 360.972961426s\r\n ./ceph-osd.1.log:9408:2025-04-15T13:39:05.083+0000 7fc6afdbc640  0 bluestore(/var/lib/ceph/osd/ceph-1) log_latency_fn slow operation observed for _txc_committed_kv, \r\n latency = 360.973236084s, txc = 0x5640d00b7b00, txc bytes = 1359, txc ios = 1, txc cost = 671359, txc onodes = 1, DB updates = 3, DB bytes = 1056, cost max = 95489036 \r\n on 2025-04-15T11:52:14.057789+0000, txc max = 199 on 2025-04-15T11:52:17.932035+0000\r\n ./ceph-osd.1.log:9409:2025-04-15T13:39:05.156+0000 7fc6afdbc640  0 bluestore(/var/lib/ceph/osd/ceph-1) log_latency_fn slow operation observed for _txc_committed_kv, \r\n latency = 361.044677734s, txc = 0x5640cd83f500, txc bytes = 662, txc ios = 1, txc cost = 670662, txc onodes = 0, DB updates = 2, DB bytes = 487, cost max = 95489036 on \r\n 2025-04-15T11:52:14.057789+0000, txc max = 199 on 2025-04-15T11:52:17.932035+0000\r\n ./ceph-osd.1.log:9410:2025-04-15T13:39:05.156+0000 7fc6afdbc640  0 bluestore(/var/lib/ceph/osd/ceph-1) log_latency_fn slow operation observed for _txc_committed_kv, \r\n latency = 359.870391846s, txc = 0x5640cf8ea300, txc bytes = 1344, txc ios = 1, txc cost = 671344, txc onodes = 1, DB updates = 3, DB bytes = 1041, cost max = 95489036 \r\n on 2025-04-15T11:52:14.057789+0000, txc max = 199 on 2025-04-15T11:52:17.932035+0000\r\n ./ceph-osd.1.log:9411:2025-04-15T13:39:05.156+0000 7fc6afdbc640  0 bluestore(/var/lib/ceph/osd/ceph-1) log_latency_fn slow operation observed for _txc_committed_kv, \r\n latency = 359.161102295s, txc = 0x5640ce768000, txc bytes = 666, txc ios = 1, txc cost = 670666, txc onodes = 0, DB updates = 2, DB bytes = 491, cost max = 95489036 on \r\n 2025-04-15T11:52:14.057789+0000, txc max = 199 on 2025-04-15T11:52:17.932035+0000\r\n</pre>\r\n\r\n\r\n*OSD latency:*\r\n\r\n Compared with few other OSDs, the latencies and OSD.1 latency is less than few other OSDs.\r\n\r\n<pre>\r\n[ceph: root@ceph-bharath-rd-y9gl43-node4 /]# for id in 1 4 7 10 13; do echo \"osd.$id:\"; ceph daemon osd.$id perf dump | jq '.osd.op_latency'; echo \"\"; done\r\nosd.1:\r\n{\r\n  \"avgcount\": 25235,\r\n  \"sum\": 23.577739465,\r\n  _\"avgtime\": 0.000934326_\r\n}\r\n\r\nosd.4:\r\n{\r\n  \"avgcount\": 32063,\r\n  \"sum\": 56.720543530,\r\n  \"avgtime\": 0.001769034\r\n}\r\n\r\nosd.7:\r\n{\r\n  \"avgcount\": 26756,\r\n  \"sum\": 31.719847707,\r\n  \"avgtime\": 0.001185522\r\n}\r\n\r\nosd.10:\r\n{\r\n  \"avgcount\": 2493,\r\n  \"sum\": 11.280198072,\r\n  \"avgtime\": 0.004524748\r\n}\r\n\r\nosd.13:\r\n{\r\n  \"avgcount\": 22145,\r\n  \"sum\": 9.917323164,\r\n  \"avgtime\": 0.000447835\r\n}\r\n\r\n[ceph: root@ceph-bharath-rd-y9gl43-node4 /]#\r\n[ceph: root@ceph-bharath-rd-y9gl43-node3 /]# for id in 2 5 9 12 14; do echo \"osd.$id:\"; ceph daemon osd.$id perf dump | jq '.osd.op_latency'; echo \"\"; done\r\nosd.2:\r\n{\r\n  \"avgcount\": 8363,\r\n  \"sum\": 401.449927385,\r\n  \"avgtime\": 0.048003100\r\n}\r\n\r\nosd.5:\r\n{\r\n  \"avgcount\": 27311,\r\n  \"sum\": 33.258281079,\r\n  \"avgtime\": 0.001217761\r\n}\r\n\r\nosd.9:\r\n{\r\n  \"avgcount\": 0,\r\n  \"sum\": 0E-9,\r\n  \"avgtime\": 0E-9\r\n}\r\n\r\nosd.12:\r\n{\r\n  \"avgcount\": 4448,\r\n  \"sum\": 24.328968500,\r\n  \"avgtime\": 0.005469642\r\n}\r\n\r\nosd.14:\r\n{\r\n  \"avgcount\": 4173,\r\n  \"sum\": 382.284569467,\r\n  \"avgtime\": 0.091609050\r\n}\r\n\r\n[ceph: root@ceph-bharath-rd-y9gl43-node3 /]# \r\n[ceph: root@ceph-bharath-rd-y9gl43-node5 /]# for id in 0 3 6 8 11; do echo \"osd.$id:\"; ceph daemon osd.$id perf dump | jq '.osd.op_latency'; echo \"\"; done\r\nosd.0:\r\n{\r\n  \"avgcount\": 12664,\r\n  \"sum\": 60.724925038,\r\n  \"avgtime\": 0.004795082\r\n}\r\n\r\nosd.3:\r\n{\r\n  \"avgcount\": 182823,\r\n  \"sum\": 1491.646281311,\r\n  \"avgtime\": 0.008158964\r\n}\r\n\r\nosd.6:\r\n{\r\n  \"avgcount\": 24030,\r\n  \"sum\": 20.700211876,\r\n  \"avgtime\": 0.000861432\r\n}\r\n\r\nosd.8:\r\n{\r\n  \"avgcount\": 22428,\r\n  \"sum\": 10.890438313,\r\n  \"avgtime\": 0.000485573\r\n}\r\n\r\nosd.11:\r\n{\r\n  \"avgcount\": 46967,\r\n  \"sum\": 30.305259344,\r\n  \"avgtime\": 0.000645245\r\n}\r\n\r\n[ceph: root@ceph-bharath-rd-y9gl43-node5 /]#\r\n\r\n</pre>\r\n*CEPH Version*\r\n\r\n<pre>\r\n[ceph: root@ceph-bharath-rd-y9gl43-node1-installer /]# ceph -v\r\nceph version 20.0.0-1258-g11c57981 (11c5798140ee86d0e0363859fc81b55209021844) tentacle (dev)\r\n[ceph: root@ceph-bharath-rd-y9gl43-node1-installer /]#\r\n\r\n</pre>",
+     "old_value": "Despite the absence of active operations, the cluster generating 'OSD(s) experiencing slow operations in BlueStore' warnings\r\n\r\n*ceph status:*\r\n\r\n[ceph: root@ceph-bharath-rd-y9gl43-node1-installer /]# ceph -s\r\n  cluster:\r\n    id:     165c7122-19ee-11f0-8f94-fa163ebf728e\r\n    health: HEALTH_WARN\r\n            1 OSD(s) experiencing slow operations in BlueStore\r\n \r\n  services:\r\n    mon: 3 daemons, quorum ceph-bharath-rd-y9gl43-node1-installer,ceph-bharath-rd-y9gl43-node6,ceph-bharath-rd-y9gl43-node2 (age 14h) [leader: ceph-bharath-rd-y9gl43-node1-installer]\r\n    mgr: ceph-bharath-rd-y9gl43-node1-installer.gemclm(active, since 14h), standbys: ceph-bharath-rd-y9gl43-node6.yjkptj, ceph-bharath-rd-y9gl43-node2.znbmaj\r\n    mds: 1/1 daemons up, 1 standby\r\n    osd: 15 osds: 15 up (since 14h), 15 in (since 14h)\r\n    rgw: 2 daemons active (2 hosts, 1 zones)\r\n \r\n  data:\r\n    volumes: 1/1 healthy\r\n    pools:   8 pools, 689 pgs\r\n    objects: 158.41k objects, 618 MiB\r\n    usage:   14 GiB used, 361 GiB / 375 GiB avail\r\n    pgs:     689 active+clean\r\n \r\n[ceph: root@ceph-bharath-rd-y9gl43-node1-installer /]# \r\n\r\n*ceph health detail output:*\r\n\r\n[ceph: root@ceph-bharath-rd-y9gl43-node1-installer /]# ceph health detail\r\nHEALTH_WARN 1 OSD(s) experiencing slow operations in BlueStore\r\n[WRN] BLUESTORE_SLOW_OP_ALERT: 1 OSD(s) experiencing slow operations in BlueStore\r\n     osd.1 observed slow operation indications in BlueStore\r\n[ceph: root@ceph-bharath-rd-y9gl43-node1-installer /]#\r\n\r\n*OSD.1 log messages:*\r\n\r\n ./ceph-osd.1.log:9406:2025-04-15T13:39:05.083+0000 7fc6af5bb640  0 bluestore(/var/lib/ceph/osd/ceph-1) log_latency slow operation observed for kv_commit, latency = \r\n 360.972961426s\r\n ./ceph-osd.1.log:9407:2025-04-15T13:39:05.083+0000 7fc6af5bb640  0 bluestore(/var/lib/ceph/osd/ceph-1) log_latency slow operation observed for kv_sync, latency = \r\n 360.972961426s\r\n ./ceph-osd.1.log:9408:2025-04-15T13:39:05.083+0000 7fc6afdbc640  0 bluestore(/var/lib/ceph/osd/ceph-1) log_latency_fn slow operation observed for _txc_committed_kv, \r\n latency = 360.973236084s, txc = 0x5640d00b7b00, txc bytes = 1359, txc ios = 1, txc cost = 671359, txc onodes = 1, DB updates = 3, DB bytes = 1056, cost max = 95489036 \r\n on 2025-04-15T11:52:14.057789+0000, txc max = 199 on 2025-04-15T11:52:17.932035+0000\r\n ./ceph-osd.1.log:9409:2025-04-15T13:39:05.156+0000 7fc6afdbc640  0 bluestore(/var/lib/ceph/osd/ceph-1) log_latency_fn slow operation observed for _txc_committed_kv, \r\n latency = 361.044677734s, txc = 0x5640cd83f500, txc bytes = 662, txc ios = 1, txc cost = 670662, txc onodes = 0, DB updates = 2, DB bytes = 487, cost max = 95489036 on \r\n 2025-04-15T11:52:14.057789+0000, txc max = 199 on 2025-04-15T11:52:17.932035+0000\r\n ./ceph-osd.1.log:9410:2025-04-15T13:39:05.156+0000 7fc6afdbc640  0 bluestore(/var/lib/ceph/osd/ceph-1) log_latency_fn slow operation observed for _txc_committed_kv, \r\n latency = 359.870391846s, txc = 0x5640cf8ea300, txc bytes = 1344, txc ios = 1, txc cost = 671344, txc onodes = 1, DB updates = 3, DB bytes = 1041, cost max = 95489036 \r\n on 2025-04-15T11:52:14.057789+0000, txc max = 199 on 2025-04-15T11:52:17.932035+0000\r\n ./ceph-osd.1.log:9411:2025-04-15T13:39:05.156+0000 7fc6afdbc640  0 bluestore(/var/lib/ceph/osd/ceph-1) log_latency_fn slow operation observed for _txc_committed_kv, \r\n latency = 359.161102295s, txc = 0x5640ce768000, txc bytes = 666, txc ios = 1, txc cost = 670666, txc onodes = 0, DB updates = 2, DB bytes = 491, cost max = 95489036 on \r\n 2025-04-15T11:52:14.057789+0000, txc max = 199 on 2025-04-15T11:52:17.932035+0000\r\n\r\n\r\n*OSD latency:*\r\n\r\n Compare with few other OSDs the latency is less\r\n\r\n[ceph: root@ceph-bharath-rd-y9gl43-node4 /]# for id in 1 4 7 10 13; do echo \"osd.$id:\"; ceph daemon osd.$id perf dump | jq '.osd.op_latency'; echo \"\"; done\r\nosd.1:\r\n{\r\n  \"avgcount\": 25235,\r\n  \"sum\": 23.577739465,\r\n  _\"avgtime\": 0.000934326_\r\n}\r\n\r\nosd.4:\r\n{\r\n  \"avgcount\": 32063,\r\n  \"sum\": 56.720543530,\r\n  \"avgtime\": 0.001769034\r\n}\r\n\r\nosd.7:\r\n{\r\n  \"avgcount\": 26756,\r\n  \"sum\": 31.719847707,\r\n  \"avgtime\": 0.001185522\r\n}\r\n\r\nosd.10:\r\n{\r\n  \"avgcount\": 2493,\r\n  \"sum\": 11.280198072,\r\n  \"avgtime\": 0.004524748\r\n}\r\n\r\nosd.13:\r\n{\r\n  \"avgcount\": 22145,\r\n  \"sum\": 9.917323164,\r\n  \"avgtime\": 0.000447835\r\n}\r\n\r\n[ceph: root@ceph-bharath-rd-y9gl43-node4 /]#\r\n[ceph: root@ceph-bharath-rd-y9gl43-node3 /]# for id in 2 5 9 12 14; do echo \"osd.$id:\"; ceph daemon osd.$id perf dump | jq '.osd.op_latency'; echo \"\"; done\r\nosd.2:\r\n{\r\n  \"avgcount\": 8363,\r\n  \"sum\": 401.449927385,\r\n  \"avgtime\": 0.048003100\r\n}\r\n\r\nosd.5:\r\n{\r\n  \"avgcount\": 27311,\r\n  \"sum\": 33.258281079,\r\n  \"avgtime\": 0.001217761\r\n}\r\n\r\nosd.9:\r\n{\r\n  \"avgcount\": 0,\r\n  \"sum\": 0E-9,\r\n  \"avgtime\": 0E-9\r\n}\r\n\r\nosd.12:\r\n{\r\n  \"avgcount\": 4448,\r\n  \"sum\": 24.328968500,\r\n  \"avgtime\": 0.005469642\r\n}\r\n\r\nosd.14:\r\n{\r\n  \"avgcount\": 4173,\r\n  \"sum\": 382.284569467,\r\n  \"avgtime\": 0.091609050\r\n}\r\n\r\n[ceph: root@ceph-bharath-rd-y9gl43-node3 /]# \r\n[ceph: root@ceph-bharath-rd-y9gl43-node5 /]# for id in 0 3 6 8 11; do echo \"osd.$id:\"; ceph daemon osd.$id perf dump | jq '.osd.op_latency'; echo \"\"; done\r\nosd.0:\r\n{\r\n  \"avgcount\": 12664,\r\n  \"sum\": 60.724925038,\r\n  \"avgtime\": 0.004795082\r\n}\r\n\r\nosd.3:\r\n{\r\n  \"avgcount\": 182823,\r\n  \"sum\": 1491.646281311,\r\n  \"avgtime\": 0.008158964\r\n}\r\n\r\nosd.6:\r\n{\r\n  \"avgcount\": 24030,\r\n  \"sum\": 20.700211876,\r\n  \"avgtime\": 0.000861432\r\n}\r\n\r\nosd.8:\r\n{\r\n  \"avgcount\": 22428,\r\n  \"sum\": 10.890438313,\r\n  \"avgtime\": 0.000485573\r\n}\r\n\r\nosd.11:\r\n{\r\n  \"avgcount\": 46967,\r\n  \"sum\": 30.305259344,\r\n  \"avgtime\": 0.000645245\r\n}\r\n\r\n[ceph: root@ceph-bharath-rd-y9gl43-node5 /]#\r\n\r\n*CEPH Version*\r\n\r\n[ceph: root@ceph-bharath-rd-y9gl43-node1-installer /]# ceph -v\r\nceph version 20.0.0-1258-g11c57981 (11c5798140ee86d0e0363859fc81b55209021844) tentacle (dev)\r\n[ceph: root@ceph-bharath-rd-y9gl43-node1-installer /]#\r\n",
+     "property": "attr"
+    }
+   ],
+   "id": 293211,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2025-04-16T02:29:55Z",
+   "user": {
+    "id": 10897,
+    "name": "Srinivasa Bharath Kanta"
+   }
+  },
+  {
+   "created_on": "2025-04-16T02:36:01Z",
+   "details": [
+    {
+     "name": "7518",
+     "new_value": "ceph-osd.1.zip",
+     "old_value": null,
+     "property": "attachment"
+    }
+   ],
+   "id": 293212,
+   "notes": "osd.1 log file attached.",
+   "private_notes": false,
+   "updated_on": "2025-04-16T02:36:01Z",
+   "user": {
+    "id": 10897,
+    "name": "Srinivasa Bharath Kanta"
+   }
+  },
+  {
+   "created_on": "2025-04-16T11:13:08Z",
+   "details": [],
+   "id": 293250,
+   "notes": "Hi Srinivasa,\r\ncould you please provide a bit more information about this cluster and the issue?\r\n\r\nWhat is disk layout behind the OSD? Does it have standalone DB/WAL on SSD or NVMe?\r\nCluster is used for RGW, right?\r\n\r\nIs the issue reproducible?",
+   "private_notes": false,
+   "updated_on": "2025-04-16T11:13:08Z",
+   "user": {
+    "id": 2881,
+    "name": "Igor Fedotov"
+   }
+  },
+  {
+   "created_on": "2025-04-16T11:30:14Z",
+   "details": [],
+   "id": 293251,
+   "notes": "Or may be this is a teuthology run?",
+   "private_notes": false,
+   "updated_on": "2025-04-16T11:30:14Z",
+   "user": {
+    "id": 2881,
+    "name": "Igor Fedotov"
+   }
+  },
+  {
+   "created_on": "2025-04-21T18:24:42Z",
+   "details": [],
+   "id": 293549,
+   "notes": "@ifed linking https://tracker.ceph.com/issues/70959 as it could be related. I'm not going to mark the relation yet though in case it is a separate issue.",
+   "private_notes": false,
+   "updated_on": "2025-04-21T18:24:42Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2025-04-21T18:27:37Z",
+   "details": [],
+   "id": 293555,
+   "notes": "We also have seen https://tracker.ceph.com/issues/68337 in the rados suite; again it could be unrelated but linking it in case.",
+   "private_notes": false,
+   "updated_on": "2025-04-21T18:27:37Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2025-04-28T11:41:43Z",
+   "details": [
+    {
+     "name": "9",
+     "new_value": "684",
+     "old_value": null,
+     "property": "cf"
+    }
+   ],
+   "id": 294050,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2025-04-28T11:41:43Z",
+   "user": {
+    "id": 10897,
+    "name": "Srinivasa Bharath Kanta"
+   }
+  },
+  {
+   "created_on": "2025-05-05T20:01:48Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "11",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 294670,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2025-05-05T20:01:48Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2025-05-08T16:12:17Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "1",
+     "old_value": "11",
+     "property": "attr"
+    }
+   ],
+   "id": 294952,
+   "notes": "I reproduced the issue. I configure the cluster on VMs and VMs are configured on SSD.RGW is configured on the cluster but I am not doing any RGW operations.\n\n<pre>\n[ceph: root@ceph-bharath-rd-lne34j-node1-installer /]# ceph -s\n  cluster:\n    id:     7173ed6c-2c1b-11f0-a783-fa163eabca5a\n    health: HEALTH_WARN\n            5 OSD(s) experiencing slow operations in BlueStore\n            Slow OSD heartbeats on back (longest 1252.847ms)\n            Slow OSD heartbeats on front (longest 1290.383ms)\n            Degraded data redundancy: 2939133/16747236 objects degraded (17.550%), 83 pgs degraded, 83 pgs undersized\n \n  services:\n    mon: 3 daemons, quorum ceph-bharath-rd-lne34j-node1-installer,ceph-bharath-rd-lne34j-node6,ceph-bharath-rd-lne34j-node2 (age 2m) [leader: ceph-bharath-rd-lne34j-node1-installer]\n    mgr: ceph-bharath-rd-lne34j-node6.fnqigi(active, since 2m), standbys: ceph-bharath-rd-lne34j-node2.wevxxi, ceph-bharath-rd-lne34j-node1-installer.erdxiw\n    mds: 1/1 daemons up, 1 standby\n    osd: 20 osds: 15 up (since 2m), 15 in (since 7m); 83 remapped pgs\n    rgw: 2 daemons active (2 hosts, 1 zones)\n \n  data:\n    volumes: 1/1 healthy\n    pools:   8 pools, 785 pgs\n    objects: 5.58M objects, 8.3 GiB\n    usage:   68 GiB used, 307 GiB / 375 GiB avail\n    pgs:     2939133/16747236 objects degraded (17.550%)\n             696 active+clean\n             72  active+undersized+degraded+remapped+backfill_wait\n             11  active+undersized+degraded+remapped+backfilling\n             6   active+clean+scrubbing\n \n  io:\n    client:   1.3 MiB/s wr, 0 op/s rd, 1.36k op/s wr\n    recovery: 4.1 MiB/s, 2.68k objects/s\n \n[ceph: root@ceph-bharath-rd-lne34j-node1-installer /]#\n</pre>\n\nThe exact reproduced steps are-\n\n<pre>\n[ceph: root@ceph-bharath-rd-lne34j-node1-installer /]# ceph osd pool create test_pool\npool 'test_pool' created\n[ceph: root@ceph-bharath-rd-lne34j-node1-installer /]# ceph osd pool application enable test_pool rados\nenabled application 'rados' on pool 'test_pool'\n[ceph: root@ceph-bharath-rd-lne34j-node1-installer /]# rados bench -p test_pool 1000 write -b 2048 --no-cleanup\n..............\n..................\n[ceph: root@ceph-bharath-rd-lne34j-node1-installer /]# ceph osd tree\nID  CLASS  WEIGHT   TYPE NAME                                        STATUS  REWEIGHT  PRI-AFF\n-1         0.48798  root default                                                              \n-3         0.12199      host ceph-bharath-rd-lne34j-node1-installer                           \n 0    hdd  0.02440          osd.0                                        up   1.00000  1.00000\n 4    hdd  0.02440          osd.4                                        up   1.00000  1.00000\n 7    hdd  0.02440          osd.7                                        up   1.00000  1.00000\n10    hdd  0.02440          osd.10                                       up   1.00000  1.00000\n14    hdd  0.02440          osd.14                                       up   1.00000  1.00000\n-5         0.12199      host ceph-bharath-rd-lne34j-node3                                     \n 1    hdd  0.02440          osd.1                                        up   1.00000  1.00000\n 5    hdd  0.02440          osd.5                                        up   1.00000  1.00000\n 8    hdd  0.02440          osd.8                                        up   1.00000  1.00000\n12    hdd  0.02440          osd.12                                       up   1.00000  1.00000\n15    hdd  0.02440          osd.15                                       up   1.00000  1.00000\n-7         0.12199      host ceph-bharath-rd-lne34j-node4                                     \n 2    hdd  0.02440          osd.2                                        up   1.00000  1.00000\n 6    hdd  0.02440          osd.6                                        up   1.00000  1.00000\n11    hdd  0.02440          osd.11                                       up   1.00000  1.00000\n16    hdd  0.02440          osd.16                                       up   1.00000  1.00000\n17    hdd  0.02440          osd.17                                       up   1.00000  1.00000\n-9         0.12199      host ceph-bharath-rd-lne34j-node5                                     \n 3    hdd  0.02440          osd.3                                        up   1.00000  1.00000\n 9    hdd  0.02440          osd.9                                        up   1.00000  1.00000\n13    hdd  0.02440          osd.13                                       up   1.00000  1.00000\n18    hdd  0.02440          osd.18                                       up   1.00000  1.00000\n19    hdd  0.02440          osd.19                                       up   1.00000  1.00000\n[ceph: root@ceph-bharath-rd-lne34j-node1-installer /]# ceph -s\n  cluster:\n    id:     7173ed6c-2c1b-11f0-a783-fa163eabca5a\n    health: HEALTH_OK\n \n  services:\n    mon: 3 daemons, quorum ceph-bharath-rd-lne34j-node1-installer,ceph-bharath-rd-lne34j-node6,ceph-bharath-rd-lne34j-node2 (age 30m) [leader: ceph-bharath-rd-lne34j-node1-installer]\n    mgr: ceph-bharath-rd-lne34j-node1-installer.erdxiw(active, since 34m), standbys: ceph-bharath-rd-lne34j-node2.wevxxi, ceph-bharath-rd-lne34j-node6.fnqigi\n    mds: 1/1 daemons up, 1 standby\n    osd: 20 osds: 20 up (since 25m), 20 in (since 26m)\n    rgw: 2 daemons active (2 hosts, 1 zones)\n \n  data:\n    volumes: 1/1 healthy\n    pools:   8 pools, 689 pgs\n    objects: 3.09M objects, 5.9 GiB\n    usage:   62 GiB used, 438 GiB / 500 GiB avail\n    pgs:     689 active+clean\n \n[ceph: root@ceph-bharath-rd-lne34j-node1-installer /]# ceph orch daemon stop osd.1\nScheduled to stop osd.1 on host 'ceph-bharath-rd-lne34j-node3'\n[ceph: root@ceph-bharath-rd-lne34j-node1-installer /]# ceph orch daemon stop osd.5\nScheduled to stop osd.5 on host 'ceph-bharath-rd-lne34j-node3'\n[ceph: root@ceph-bharath-rd-lne34j-node1-installer /]# ceph orch daemon stop osd.8\nScheduled to stop osd.8 on host 'ceph-bharath-rd-lne34j-node3'\n[ceph: root@ceph-bharath-rd-lne34j-node1-installer /]# ceph orch daemon stop osd.12\nScheduled to stop osd.12 on host 'ceph-bharath-rd-lne34j-node3'\n[ceph: root@ceph-bharath-rd-lne34j-node1-installer /]# ceph orch daemon stop osd.15\nScheduled to stop osd.15 on host 'ceph-bharath-rd-lne34j-node3'\n[ceph: root@ceph-bharath-rd-lne34j-node1-installer /]# ceph osd tree\nID  CLASS  WEIGHT   TYPE NAME                                        STATUS  REWEIGHT  PRI-AFF\n-1         0.48798  root default                                                              \n-3         0.12199      host ceph-bharath-rd-lne34j-node1-installer                           \n 0    hdd  0.02440          osd.0                                        up   1.00000  1.00000\n 4    hdd  0.02440          osd.4                                        up   1.00000  1.00000\n 7    hdd  0.02440          osd.7                                        up   1.00000  1.00000\n10    hdd  0.02440          osd.10                                       up   1.00000  1.00000\n14    hdd  0.02440          osd.14                                       up   1.00000  1.00000\n-5         0.12199      host ceph-bharath-rd-lne34j-node3                                     \n 1    hdd  0.02440          osd.1                                      down   1.00000  1.00000\n 5    hdd  0.02440          osd.5                                      down   1.00000  1.00000\n 8    hdd  0.02440          osd.8                                      down   1.00000  1.00000\n12    hdd  0.02440          osd.12                                     down   1.00000  1.00000\n15    hdd  0.02440          osd.15                                     down   1.00000  1.00000\n-7         0.12199      host ceph-bharath-rd-lne34j-node4                                     \n 2    hdd  0.02440          osd.2                                        up   1.00000  1.00000\n 6    hdd  0.02440          osd.6                                        up   1.00000  1.00000\n11    hdd  0.02440          osd.11                                       up   1.00000  1.00000\n16    hdd  0.02440          osd.16                                       up   1.00000  1.00000\n17    hdd  0.02440          osd.17                                       up   1.00000  1.00000\n-9         0.12199      host ceph-bharath-rd-lne34j-node5                                     \n 3    hdd  0.02440          osd.3                                        up   1.00000  1.00000\n 9    hdd  0.02440          osd.9                                        up   1.00000  1.00000\n13    hdd  0.02440          osd.13                                       up   1.00000  1.00000\n18    hdd  0.02440          osd.18                                       up   1.00000  1.00000\n19    hdd  0.02440          osd.19                                       up   1.00000  1.00000\n[ceph: root@ceph-bharath-rd-lne34j-node1-installer /]# ceph -s\n  cluster:\n    id:     7173ed6c-2c1b-11f0-a783-fa163eabca5a\n    health: HEALTH_WARN\n            5 osds down\n            1 host (5 osds) down\n            Degraded data redundancy: 2223088/9276606 objects degraded (23.964%), 66 pgs degraded\n \n  services:\n    mon: 3 daemons, quorum ceph-bharath-rd-lne34j-node1-installer,ceph-bharath-rd-lne34j-node6,ceph-bharath-rd-lne34j-node2 (age 31m) [leader: ceph-bharath-rd-lne34j-node1-installer]\n    mgr: ceph-bharath-rd-lne34j-node1-installer.erdxiw(active, since 34m), standbys: ceph-bharath-rd-lne34j-node2.wevxxi, ceph-bharath-rd-lne34j-node6.fnqigi\n    mds: 1/1 daemons up, 1 standby\n    osd: 20 osds: 15 up (since 8s), 20 in (since 27m)\n    rgw: 2 daemons active (2 hosts, 1 zones)\n \n  data:\n    volumes: 1/1 healthy\n    pools:   8 pools, 689 pgs\n    objects: 3.09M objects, 5.9 GiB\n    usage:   62 GiB used, 438 GiB / 500 GiB avail\n    pgs:     2223088/9276606 objects degraded (23.964%)\n             445 active+undersized\n             178 active+clean\n             66  active+undersized+degraded\n \n[ceph: root@ceph-bharath-rd-lne34j-node1-installer /]# rados bench -p test_pool 1000 write -b 1024 --no-cleanup\n...................\n........................\nceph: root@ceph-bharath-rd-lne34j-node1-installer /]# ceph -s\n  cluster:\n    id:     7173ed6c-2c1b-11f0-a783-fa163eabca5a\n    health: HEALTH_WARN\n            5 OSD(s) experiencing slow operations in BlueStore\n            Slow OSD heartbeats on back (longest 1252.847ms)\n            Slow OSD heartbeats on front (longest 1290.383ms)\n            Degraded data redundancy: 2939133/16747236 objects degraded (17.550%), 83 pgs degraded, 83 pgs undersized\n \n  services:\n    mon: 3 daemons, quorum ceph-bharath-rd-lne34j-node1-installer,ceph-bharath-rd-lne34j-node6,ceph-bharath-rd-lne34j-node2 (age 2m) [leader: ceph-bharath-rd-lne34j-node1-installer]\n    mgr: ceph-bharath-rd-lne34j-node6.fnqigi(active, since 2m), standbys: ceph-bharath-rd-lne34j-node2.wevxxi, ceph-bharath-rd-lne34j-node1-installer.erdxiw\n    mds: 1/1 daemons up, 1 standby\n    osd: 20 osds: 15 up (since 2m), 15 in (since 7m); 83 remapped pgs\n    rgw: 2 daemons active (2 hosts, 1 zones)\n \n  data:\n    volumes: 1/1 healthy\n    pools:   8 pools, 785 pgs\n    objects: 5.58M objects, 8.3 GiB\n    usage:   68 GiB used, 307 GiB / 375 GiB avail\n    pgs:     2939133/16747236 objects degraded (17.550%)\n             696 active+clean\n             72  active+undersized+degraded+remapped+backfill_wait\n             11  active+undersized+degraded+remapped+backfilling\n             6   active+clean+scrubbing\n \n  io:\n    client:   1.3 MiB/s wr, 0 op/s rd, 1.36k op/s wr\n    recovery: 4.1 MiB/s, 2.68k objects/s\n \n[ceph: root@ceph-bharath-rd-lne34j-node1-installer /]#\n</pre>\n\nThe node layout is as below-\n\n<pre>\n[root@ceph-bharath-rd-lne34j-node1-installer ~]# lsblk\nNAME                                                                                                  MAJ:MIN RM  SIZE RO TYPE MOUNTPOINTS\nsr0                                                                                                    11:0    1  522K  0 rom  \nvda                                                                                                   252:0    0   60G  0 disk \n\u251c\u2500vda1                                                                                                252:1    0    1M  0 part \n\u251c\u2500vda2                                                                                                252:2    0  200M  0 part /boot/efi\n\u251c\u2500vda3                                                                                                252:3    0    1G  0 part /boot\n\u2514\u2500vda4                                                                                                252:4    0 58.8G  0 part /var/lib/containers/storage/overlay\n                                                                                                                               /\nvdb                                                                                                   252:16   0   25G  0 disk \n\u2514\u2500ceph--2ee55358--dcb8--4418--b101--5809eff477d5-osd--block--3fc7fc1b--b7d4--4732--a957--f4ab7d75608c 253:0    0   25G  0 lvm  \nvdc                                                                                                   252:32   0   25G  0 disk \n\u2514\u2500ceph--bd7840c3--420b--4efd--8655--623592e1dffa-osd--block--a55429c0--3bad--4b7f--895b--af0e53ae803f 253:1    0   25G  0 lvm  \nvdd                                                                                                   252:48   0   25G  0 disk \n\u2514\u2500ceph--8f500d7d--0dc8--433a--a945--f7288fdfdd39-osd--block--1ae353aa--4c87--4fd1--bf60--76c728864555 253:2    0   25G  0 lvm  \nvde                                                                                                   252:64   0   25G  0 disk \n\u2514\u2500ceph--65be85b0--78bf--4fb8--9844--536ae8e04aee-osd--block--a22df2f1--b712--42fe--a71c--3e41aa646e88 253:3    0   25G  0 lvm  \nvdf                                                                                                   252:80   0   25G  0 disk \n\u2514\u2500ceph--4aff6699--c663--4f07--ae1c--13729798ce5b-osd--block--6caf1334--6362--437f--a2dd--58750e4031d8 253:4    0   25G  0 lvm  \n[root@ceph-bharath-rd-lne34j-node1-installer ~]#\n</pre>",
+   "private_notes": false,
+   "updated_by": {
+    "id": 10897,
+    "name": "Srinivasa Bharath Kanta"
+   },
+   "updated_on": "2025-05-08T16:18:07Z",
+   "user": {
+    "id": 10897,
+    "name": "Srinivasa Bharath Kanta"
+   }
+  },
+  {
+   "created_on": "2025-05-09T17:24:18Z",
+   "details": [],
+   "id": 294992,
+   "notes": "@Srinivasa - thanks for the update.\r\nSo my understanding is that BlueStore slow ops appear after shutting down all the OSDs from a single node and running 'rados bench' afterwards, right? But the same bench works fine when all the OSDs are up, correct?\r\nAnd which OSDs are reporting slow ops - ones that are down or other ones? Curious that amount for OSDs suffering from slow ops matches the amount of down OSDs... Also it's curious that no down OSD alert is present after running the second bench. How could that be?",
+   "private_notes": false,
+   "updated_on": "2025-05-09T17:24:18Z",
+   "user": {
+    "id": 2881,
+    "name": "Igor Fedotov"
+   }
+  },
+  {
+   "created_on": "2025-05-13T18:34:42Z",
+   "details": [],
+   "id": 295261,
+   "notes": "<pre>\r\n             72  active+undersized+degraded+remapped+backfill_wait\r\n             11  active+undersized+degraded+remapped+backfilling\r\n             6   active+clean+scrubbing\r\n</pre>\r\n\r\nIsn't the slowness just a result of this heavy lifting?",
+   "private_notes": false,
+   "updated_on": "2025-05-13T18:34:42Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2025-05-13T18:36:35Z",
+   "details": [],
+   "id": 295262,
+   "notes": "Since this warning was newly added, do we maybe need more documentation around what it means and whether or not people should be alarmed by it?",
+   "private_notes": false,
+   "updated_on": "2025-05-13T18:36:35Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2025-06-02T17:48:23Z",
+   "details": [],
+   "id": 296325,
+   "notes": "The doc already mentions about the potential for false positives (https://github.com/ceph/ceph/pull/57722/files#diff-47d8f55f7cd60b595629a31ccc8284c87adf4d44c15d5c84966db2a6ddec8e4dR816-R817) and mentions the feature only surface the BlueStore warnings.",
+   "private_notes": false,
+   "updated_on": "2025-06-02T17:48:23Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2025-06-26T03:37:22Z",
+   "details": [
+    {
+     "name": "1",
+     "new_value": "Q/A",
+     "old_value": "other",
+     "property": "cf"
+    }
+   ],
+   "id": 298869,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2025-06-26T03:37:22Z",
+   "user": {
+    "id": 10897,
+    "name": "Srinivasa Bharath Kanta"
+   }
+  }
+ ],
+ "priority": {
+  "id": 5,
+  "name": "High"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "Cluster reporting the OSD(s) experiencing slow operations in BlueStore warning",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2025-06-26T03:37:22Z"
+}

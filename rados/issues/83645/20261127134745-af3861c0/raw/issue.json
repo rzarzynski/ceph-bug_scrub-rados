@@ -1,0 +1,155 @@
+{
+ "assigned_to": {
+  "id": 14639,
+  "name": "Jamie Pryde"
+ },
+ "attachments": [],
+ "author": {
+  "id": 14637,
+  "name": "Alex Ainscow"
+ },
+ "closed_on": null,
+ "created_on": "2026-11-27T09:09:26Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": "74401"
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": ""
+  }
+ ],
+ "description": "<pre>\r\nA backfill target applied osd_repops for an object before an earlier MOSDPGBackfillRemove of the\r\nsame object. The remove then deleted the object the repops had just written, and the next repop\r\n(truncate + setattrs) aborted the OSD:\r\n\r\n  bluestore(...) _txc_add_transaction error (2) No such file or directory not handled on\r\n  operation 15 (op 1, counting from 0)\r\n  src/os/bluestore/BlueStore.cc: 12979: ceph_abort_msg(\"unexpected error\")\r\n   2: BlueStore::_txc_add_transaction()\r\n   5: ReplicatedBackend::do_repop()\r\n\r\nSince 69a17bdb0f0 (osd/: add MSG_OSD_PG_(BACKFILL|BACKFILL_REMOVE|SCAN) as recovery messages),\r\nMOSDPGBackfillRemove is queued on the replica as a PGRecoveryMsg, and under mclock the primary\r\ngives it the recovery op priority, so it goes to the background_recovery class. osd_repop is a\r\nPGOpItem in the immediate class, so the scheduler can dequeue a later repop of the same PG first.\r\nA remove has no reply, and once the primary has sent it, last_backfill_started covers the\r\nobject, so the next client write to the object goes to the backfill target as a full\r\ntransaction without waiting for the remove to complete.\r\n\r\nSeen in fault-injection testing of a vstart cluster (replicated size 3, 8 OSDs, mclock), on\r\nhttps://github.com/ceph/ceph/pull/72783. That PR does not change this code, so the same\r\nsequence can happen on main. PG 18.19, primary osd.4, backfill target osd.7. The object test1\r\nwas being removed and recreated by ceph_test_rados_io_sequence. Message order on the wire to\r\nosd.7, and the order osd.7 applied them:\r\n\r\n  msg 511  backfill_remove(18.19 e7116 18:9d0fdbbd:::test1:head,7094'9978)   received 04:05:20.953\r\n  msg 513  pg_backfill(progress 18.19 lb 18:9d0fdbbd:::test1:head)\r\n  msg 514  osd_repop test1 v7116'15789  applied .954 (_touch, write)\r\n  msg 515  osd_repop test1 v7116'15790  applied .956 (_truncate)\r\n  msg 516  osd_repop test1 v7116'15791  applied .958 (_remove)\r\n  msg 517  osd_repop test1 v7116'15792  applied .960 (_touch, write)\r\n  msg 511  backfill_remove dequeued at .961 (prio 5, latency 7.7 ms): removes test1\r\n  msg 518  osd_repop test1 (truncate 360448 + setattrs _ and snapset) -> ENOENT -> abort\r\n\r\nIf the next repop had been a full overwrite instead, the replica would have dropped the object\r\nsilently and only a scrub would find it.\r\n\r\nWith wpq the remove keeps the message's default priority, so it is ordered with the repops and\r\nthis cannot happen.\r\n</pre>\r\n\r\nRaised by Claude Code (https://claude.com/claude-code).\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 83645,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2026-11-27T09:18:32Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": "14639",
+     "old_value": "14637",
+     "property": "attr"
+    }
+   ],
+   "id": 388410,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-11-27T09:18:32Z",
+   "user": {
+    "id": 14637,
+    "name": "Alex Ainscow"
+   }
+  },
+  {
+   "created_on": "2026-11-27T13:47:45Z",
+   "details": [
+    {
+     "name": "21",
+     "new_value": "74401",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 388455,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-11-27T13:47:45Z",
+   "user": {
+    "id": 14637,
+    "name": "Alex Ainscow"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "osd: under mclock a replica can apply a backfill_remove after later repops of the same object, then abort on ENOENT",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2026-11-27T13:47:45Z"
+}

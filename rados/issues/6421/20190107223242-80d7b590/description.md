@@ -1,0 +1,1 @@
+I asked if zero-length writes to the FileStore actually worked, and Sage suggested adding some unit tests for that kind of thing. I wrote a quick little program that checks and they do; prepare it for use and get it merged.

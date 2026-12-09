@@ -1,0 +1,384 @@
+{
+ "assigned_to": {
+  "id": 13092,
+  "name": "Matan Breizman"
+ },
+ "attachments": [],
+ "author": {
+  "id": 14730,
+  "name": "dian xing"
+ },
+ "category": {
+  "id": 118,
+  "name": "Snapshots"
+ },
+ "closed_on": null,
+ "created_on": "2024-03-06T08:21:58Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": "squid"
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": "56696"
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "when rollback_to snap, we use the latest clone's current overlap to intersection_of older snapshot's clone overlap.\r\nwe should update the latest clone's current overlap to [0, obs.oi.size] before intersection_of other clone's overlap.\r\n\r\n\r\n\r\nHow to reproduce:\r\n\r\n<pre>\r\nrbd create ceph-vm-pool-1/test_rollback -s 4M\r\nfio -ioengine=rbd -bs=4M -size=4M -rw=write -pool=ceph-vm-pool-1 -rbdname=test_rollback --group_report -name=test-direct=1 -numjobs=1 -iodepth=1\r\nrbd snap create ceph-vm-pool-1/test_rollback@base\r\nfio -ioengine=rbd -bs=4M -size=4M -rw=write -pool=ceph-vm-pool-1 -rbdname=test_rollback --group_report -name=test-direct=1 -numjobs=1 -iodepth=1\r\n[root@test xingd]# rbd du --exact ceph-vm-pool-1/test_rollback\r\nNAME               PROVISIONED USED\r\ntest_rollback@base       4 MiB 4 MiB\r\ntest_rollback            4 MiB 4 MiB\r\n<TOTAL>                  4 MiB 8 MiB\r\nrbd snap rollback ceph-vm-pool-1/test_rollback@base\r\n[root@test xingd]# rbd du --exact ceph-vm-pool-1/test_rollback\r\nNAME               PROVISIONED USED\r\ntest_rollback@base       4 MiB 4 MiB\r\ntest_rollback            4 MiB 4 MiB       ### this is not correct after rollback to snap\r\n<TOTAL>                  4 MiB 8 MiB\r\n</pre>",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 64735,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2024-03-11T18:06:05Z",
+   "details": [
+    {
+     "name": "description",
+     "new_value": "when rollback_to snap, we use the latest clone's current overlap to intersection_of older snapshot's clone overlap.\r\nwe should update the latest clone's current overlap to [0, obs.oi.size] before intersection_of other clone's overlap.\r\n\r\n\r\n\r\nHow to reproduce:\r\n\r\n<pre>\r\nrbd create ceph-vm-pool-1/test_rollback -s 4M\r\nfio -ioengine=rbd -bs=4M -size=4M -rw=write -pool=ceph-vm-pool-1 -rbdname=test_rollback --group_report -name=test-direct=1 -numjobs=1 -iodepth=1\r\nrbd snap create ceph-vm-pool-1/test_rollback@base\r\nfio -ioengine=rbd -bs=4M -size=4M -rw=write -pool=ceph-vm-pool-1 -rbdname=test_rollback --group_report -name=test-direct=1 -numjobs=1 -iodepth=1\r\n[root@test xingd]# rbd du --exact ceph-vm-pool-1/test_rollback\r\nNAME               PROVISIONED USED\r\ntest_rollback@base       4 MiB 4 MiB\r\ntest_rollback            4 MiB 4 MiB\r\n<TOTAL>                  4 MiB 8 MiB\r\nrbd snap rollback ceph-vm-pool-1/test_rollback@base\r\n[root@test xingd]# rbd du --exact ceph-vm-pool-1/test_rollback\r\nNAME               PROVISIONED USED\r\ntest_rollback@base       4 MiB 4 MiB\r\ntest_rollback            4 MiB 4 MiB       ### this is not correct after rollback to snap\r\n<TOTAL>                  4 MiB 8 MiB\r\n</pre>",
+     "old_value": "when rollback_to snap, we use the latest clone's current overlap to intersection_of older snapshot's clone overlap.\r\nwe should update the latest clone's current overlap to [0, obs.oi.size] before intersection_of other clone's overlap.\r\n\r\n\r\n\r\nHow to reproduce:\r\n\r\nrbd create ceph-vm-pool-1/test_rollback -s 4M\r\nfio -ioengine=rbd -bs=4M -size=4M -rw=write -pool=ceph-vm-pool-1 -rbdname=test_rollback --group_report -name=test-direct=1 -numjobs=1 -iodepth=1\r\nrbd snap create ceph-vm-pool-1/test_rollback@base\r\nfio -ioengine=rbd -bs=4M -size=4M -rw=write -pool=ceph-vm-pool-1 -rbdname=test_rollback --group_report -name=test-direct=1 -numjobs=1 -iodepth=1\r\n[root@test xingd]# rbd du --exact ceph-vm-pool-1/test_rollback\r\nNAME               PROVISIONED USED\r\ntest_rollback@base       4 MiB 4 MiB\r\ntest_rollback            4 MiB 4 MiB\r\n<TOTAL>                  4 MiB 8 MiB\r\nrbd snap rollback ceph-vm-pool-1/test_rollback@base\r\n[root@test xingd]# rbd du --exact ceph-vm-pool-1/test_rollback\r\nNAME               PROVISIONED USED\r\ntest_rollback@base       4 MiB 4 MiB\r\ntest_rollback            4 MiB 4 MiB       ### this is not correct after rollback to snap\r\n<TOTAL>                  4 MiB 8 MiB",
+     "property": "attr"
+    },
+    {
+     "name": "assigned_to_id",
+     "new_value": "13092",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 256614,
+   "notes": "Hi Matan! Would you mind taking a look?",
+   "private_notes": false,
+   "updated_on": "2024-03-11T18:06:05Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2024-03-11T18:40:42Z",
+   "details": [],
+   "id": 256636,
+   "notes": "There is PR posted: https://github.com/ceph/ceph/pull/55991",
+   "private_notes": false,
+   "updated_on": "2024-03-11T18:40:42Z",
+   "user": {
+    "id": 1296,
+    "name": "Ilya Dryomov"
+   }
+  },
+  {
+   "created_on": "2024-03-12T14:24:32Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "11",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 256746,
+   "notes": "We should first understand whether this is a bug or intentional behavior, given the following order of operations:\r\n<pre><code class=\"text\">\r\n1) create 4M image\r\n2) write 4M [A]\r\n3) take snap_1\r\n4) write 4M [B]\r\n5) rollback to snap\r\n</code></pre>\r\n\r\n\r\nThe disk usage is:\r\n<pre><code class=\"text\">\r\nNAME                PROVISIONED  USED                                                                                                                                                                                                 \r\ntest_rollback@snap_1      4 MiB  4 MiB                                                                                                                                                                                                \r\ntest_rollback             4 MiB  4 MiB                                                                                                                                                                                                  \r\n<TOTAL>                   8 MiB  8 MiB\r\n</code></pre>\r\n\r\nSince the snapshot was taken before any writes [B] to the image,\r\nthe suggested change here suggests that the disk usage should actually be:\r\n<pre><code class=\"text\">\r\nNAME                PROVISIONED  USED                                                                                                                                                                                                 \r\ntest_rollback@snap_1      4 MiB  4 MiB                                                                                                                                                                                                \r\ntest_rollback             4 MiB    0 B                                                                                                                                                                                                \r\n<TOTAL>                   4 MiB  4 MiB \r\n</code></pre>\r\n\r\nThe latter would not allow us to remove \"test_rollback@snap_1\" and return to \"test_rollback\" image.\r\n---\r\n\r\nTo clarify with another example:\r\n<pre><code class=\"text\">\r\n1) create 4M image\r\n2) write 4M [A]\r\n3) take snap_1\r\n4) write 4M [B]\r\n5) take snap_2\r\n6) write 4M [C]\r\n</code></pre>\r\nThe disk usage is:\r\n<pre><code class=\"text\">\r\nNAME                 PROVISIONED   USED \r\ntest_rollback@snap_1       4 MiB  4 MiB                                                                                                                                                                                                                                                                                                                                                                                                \r\ntest_rollback@snap_2       4 MiB  4 MiB                                                                                                                                                                                                \r\ntest_rollback              4 MiB  4 MiB                                                                                                                                                                                                  \r\n<TOTAL>                    4 MiB 12 MiB\r\n</code></pre>\r\n\r\nGiven the *existing* implementation, we are able to rollback to \"test_rollback@snap_1\" and\r\nthen to \"test_rollback@snap_2\" (back and forth) which wouldn't have been possible with the suggested change.\r\nI'm not sure we want to disallow this option.\r\n",
+   "private_notes": false,
+   "updated_on": "2024-03-12T14:24:32Z",
+   "user": {
+    "id": 13092,
+    "name": "Matan Breizman"
+   }
+  },
+  {
+   "created_on": "2024-03-12T16:13:34Z",
+   "details": [],
+   "id": 256750,
+   "notes": "Hi Matan,\r\n\r\nWe are able to roll back back and forth between arbitrary snapshots and the suggested change in https://github.com/ceph/ceph/pull/55991 (even if isn't quite right as is -- see Sam's comments in the PR) doesn't make that impossible because it's just an accounting fix.\r\n\r\nThere are two separate areas here:\r\n\r\n- rollback op handler in the OSD which produces incorrect post-rollback overlap ranges -- visible in \"rados listsnaps\" output and not specific to RBD. This is what https://github.com/ceph/ceph/pull/55991 is trying to address.\r\n- rbd CLI tool which produces \"rbd du\" output which is similarly incorrect but most likely (I can't claim this with absolute certainty because I wasn't involved) on purpose. It appears that the OSD bug was basically replicated there to make the numbers line up.\r\n\r\nOnce the OSD bug is fixed, I'll work on \"rbd du\".  I'm going to clone this ticket to RBD for that purpose.",
+   "private_notes": false,
+   "updated_on": "2024-03-12T16:13:34Z",
+   "user": {
+    "id": 1296,
+    "name": "Ilya Dryomov"
+   }
+  },
+  {
+   "created_on": "2024-03-12T16:30:09Z",
+   "details": [],
+   "id": 256752,
+   "notes": "Matan Breizman wrote:\r\n> the suggested change here suggests that the disk usage should actually be:\r\n> NAME                PROVISIONED  USED                                                                                                                                                                                                 \r\n> test_rollback@snap_1      4 MiB  4 MiB                                                                                                                                                                                                \r\n> test_rollback             4 MiB    0 B                                                                                                                                                                                                \r\n> <TOTAL>                   4 MiB  4 MiB\r\n\r\nYes, and the suggestion is correct.\r\n\r\n> \r\n> The latter would not allow us to remove \"test_rollback@snap_1\" and return to \"test_rollback\" image.\r\n\r\nI think you might be taking these numbers too literally.  The output in the quote is what you get right after the snapshot is created.  At that point one is certainly capable of removing the snapshot and post-removal output would be:\r\n<pre>\r\nNAME                PROVISIONED  USED                                                                                                                                                                                                                                                                                                                                                                                                 \r\ntest_rollback             4 MiB  4 MiB                                                                                                                    \r\n<TOTAL>                   4 MiB  4 MiB\r\n</pre>\r\n\r\nAfter rolling back to test_rollback@snap_1, because it's the most recent snapshot, the situation (and the expected output) should be exactly the same.  This is because rollback discards all changes made to image HEAD and makes it identical to the moment right after test_rollback@snap_1 was taken.\r\n\r\nIf one wanted to remove test_rollback@snap_1 after rolling back to it, they could and the expected output after removal would again be:\r\n<pre>\r\nNAME                PROVISIONED  USED                                                                                                                                                                                                                                                                                                                                                                                                 \r\ntest_rollback             4 MiB  4 MiB                                                                                                                    \r\n<TOTAL>                   4 MiB  4 MiB\r\n</pre>",
+   "private_notes": false,
+   "updated_on": "2024-03-12T16:30:09Z",
+   "user": {
+    "id": 1296,
+    "name": "Ilya Dryomov"
+   }
+  },
+  {
+   "created_on": "2024-03-12T16:34:16Z",
+   "details": [
+    {
+     "name": "copied_to",
+     "new_value": "64874",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 256753,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-03-12T16:34:16Z",
+   "user": {
+    "id": 1296,
+    "name": "Ilya Dryomov"
+   }
+  },
+  {
+   "created_on": "2024-03-12T17:03:01Z",
+   "details": [],
+   "id": 256756,
+   "notes": "Ilya Dryomov wrote:\r\n> This is because rollback discards all changes made to image HEAD and makes it identical to the moment right after test_rollback@snap_1 was taken.\r\n\r\nPut another way: rollback is a destructive operation.  One isn't expected to be able to go back to test_rollback (image HEAD prior to rollback) after running \"rbd snap rollback test_rollback@snap_1\".\r\n\r\n",
+   "private_notes": false,
+   "updated_on": "2024-03-12T17:03:01Z",
+   "user": {
+    "id": 1296,
+    "name": "Ilya Dryomov"
+   }
+  },
+  {
+   "created_on": "2024-03-13T10:00:53Z",
+   "details": [],
+   "id": 256816,
+   "notes": "Ilya Dryomov wrote:\r\n> Put another way: rollback is a destructive operation.  One isn't expected to be able to go back to test_rollback (image HEAD prior to rollback) after running \"rbd snap rollback test_rollback@snap_1\".\r\n\r\nIIUC, that means that once we rollback to snap_1, snap_2 should no longer exist, right? Since it was taken after snap_1.\r\nThis requires a broader change that the one discussed here if so.",
+   "private_notes": false,
+   "updated_on": "2024-03-13T10:00:53Z",
+   "user": {
+    "id": 13092,
+    "name": "Matan Breizman"
+   }
+  },
+  {
+   "created_on": "2024-03-13T10:16:46Z",
+   "details": [],
+   "id": 256817,
+   "notes": "Matan Breizman wrote:\r\n> Ilya Dryomov wrote:\r\n> > Put another way: rollback is a destructive operation.  One isn't expected to be able to go back to test_rollback (image HEAD prior to rollback) after running \"rbd snap rollback test_rollback@snap_1\".\r\n> \r\n> IIUC, that means that once we rollback to snap_1, snap_2 should no longer exist, right? Since it was taken after snap_1.\r\n\r\nNo, snap2 would continue to exist and one should be able to \"rollback\" to it.  Rollback is really a \"make image HEAD look like this snap\" operation -- it's destructive with respect to the image HEAD but not with respect to any of the snapshots.\r\n\r\n",
+   "private_notes": false,
+   "updated_on": "2024-03-13T10:16:46Z",
+   "user": {
+    "id": 1296,
+    "name": "Ilya Dryomov"
+   }
+  },
+  {
+   "created_on": "2024-03-13T13:34:47Z",
+   "details": [],
+   "id": 256866,
+   "notes": "Ilya Dryomov wrote:\r\n> No, snap2 would continue to exist and one should be able to \"rollback\" to it.  Rollback is really a \"make image HEAD look like this snap\" operation -- it's destructive with respect to the image HEAD but not with respect to any of the snapshots.\r\n\r\nAck, got it now. Thanks, will update once rados behavior is sorted.\r\nAdded some documentation here: https://github.com/ceph/ceph/pull/56173\r\nI'll add the rollback case to it once ready. ",
+   "private_notes": false,
+   "updated_on": "2024-03-13T13:34:47Z",
+   "user": {
+    "id": 13092,
+    "name": "Matan Breizman"
+   }
+  },
+  {
+   "created_on": "2024-04-04T10:00:00Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "13",
+     "old_value": "11",
+     "property": "attr"
+    },
+    {
+     "name": "2",
+     "new_value": "quincy,reef,squid",
+     "old_value": "",
+     "property": "cf"
+    },
+    {
+     "name": "21",
+     "new_value": "56696",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 259191,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-04-04T10:00:00Z",
+   "user": {
+    "id": 13092,
+    "name": "Matan Breizman"
+   }
+  },
+  {
+   "created_on": "2024-04-30T07:47:08Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "65697",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 261141,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-04-30T07:47:08Z",
+   "user": {
+    "id": 13092,
+    "name": "Matan Breizman"
+   }
+  },
+  {
+   "created_on": "2025-02-18T13:48:26Z",
+   "details": [
+    {
+     "name": "2",
+     "new_value": "reef,squid",
+     "old_value": "quincy,reef,squid",
+     "property": "cf"
+    }
+   ],
+   "id": 287177,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2025-02-18T13:48:26Z",
+   "user": {
+    "id": 4673,
+    "name": "Konstantin Shalygin"
+   }
+  },
+  {
+   "created_on": "2025-02-18T21:47:31Z",
+   "details": [],
+   "id": 287330,
+   "notes": "PR was unstaled.",
+   "private_notes": false,
+   "updated_on": "2025-02-18T21:47:31Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-04-08T12:30:38Z",
+   "details": [
+    {
+     "name": "2",
+     "new_value": "squid",
+     "old_value": "reef,squid",
+     "property": "cf"
+    }
+   ],
+   "id": 339741,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-04-08T12:30:38Z",
+   "user": {
+    "id": 4673,
+    "name": "Konstantin Shalygin"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "relations": [
+  {
+   "delay": null,
+   "id": 18806,
+   "issue_id": 64735,
+   "issue_to_id": 65697,
+   "relation_type": "relates"
+  },
+  {
+   "delay": null,
+   "id": 18417,
+   "issue_id": 64735,
+   "issue_to_id": 64874,
+   "relation_type": "copied_to"
+  }
+ ],
+ "start_date": null,
+ "status": {
+  "id": 13,
+  "is_closed": false,
+  "name": "Fix Under Review"
+ },
+ "subject": "OSD/MON: rollback_to snap the latest overlap is not right",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2026-04-08T12:30:38Z"
+}

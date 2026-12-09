@@ -1,0 +1,29 @@
+2022-04-07T15:52:11Z Laura Flores: commented: Leading up to the ceph_assert failure in osd.2: /a/yuriw-2022-03-29_21:35:32-rados-wip-yuri5-testing-2022-03-29-1152-quincy-distro-default-smithi/6767850/remote/smithi080/log/ceph-osd.2.log.gz <pre><c...
+2022-04-07T17:17:00Z Neha Ojha: assigned to: (none) -> 13516
+2022-06-16T09:38:01Z Sridhar Seshasayee: commented: +*Observed this in a pacific run:*+ /a/yuriw-2022-06-15_18:29:33-rados-wip-yuri4-testing-2022-06-15-1000-pacific-distro-default-smithi/6881247 Although the job was marked dead, the crash information i...
+2022-06-22T17:44:45Z Radoslaw Zarzynski: Backport: quincy -> pacific,quincy
+2022-10-24T17:11:43Z Radoslaw Zarzynski: priority: High -> Normal
+2022-10-24T17:11:43Z Radoslaw Zarzynski: commented: Lowering the priority as we haven't seen a reoccurence last time.
+2022-10-24T17:18:25Z Radoslaw Zarzynski: relation duplicated:  -> 57913
+2022-10-24T17:18:58Z Radoslaw Zarzynski: commented: Well, just found a new occurance.
+2022-10-27T12:17:11Z Nitzan Mordechai: commented: Radoslaw Zarzynski wrote: > Well, just found a new occurance. Where can i find it?
+2022-11-07T18:24:42Z Radoslaw Zarzynski: commented: Nitzan Mordechai wrote: > Radoslaw Zarzynski wrote: > > Well, just found a new occurance. > Where can i find it? https://tracker.ceph.com/issues/57913#note-2
+2023-03-02T19:31:37Z Kamoltat (Junior) Sirivadhna: commented: /a/yuriw-2023-03-02_00:09:05-rados-wip-yuri11-testing-2023-03-01-1424-distro-default-smithi/7191380
+2023-03-06T13:22:11Z Nitzan Mordechai: commented: I'm probably missing something here, but i'll try to summarize my finds <pre> /a/yuriw-2023-03-02_00:09:05-rados-wip-yuri11-testing-2023-03-01-1424-distro-default-smithi/7191380 </pre> osd.2 hitting t...
+2023-03-06T14:36:14Z Nitzan Mordechai: commented: Since this is EC pool, the NO_SHARD is confusing, we are not maintaining rollback_info_trimmed_to on replicas, looking for why we have NO_SHARD
+2023-03-06T18:01:44Z Radoslaw Zarzynski: status: New -> In Progress
+2023-10-09T22:09:05Z Laura Flores: relation relates:  -> 60084
+2023-10-09T22:10:32Z Laura Flores: commented: /a/yuriw-2023-10-06_20:29:18-rados-wip-yuri6-testing-2023-10-06-0904-quincy-distro-default-smithi/7415444 <pre><code class="text"> 2023-10-07T01:48:49.228 INFO:tasks.ceph.osd.2.smithi088.stderr:2023-1...
+2024-01-24T19:40:53Z Laura Flores: commented: /a/yuriw-2024-01-23_19:22:22-rados-wip-yuri5-testing-2024-01-11-1300-pacific-distro-default-smithi/7529622
+2024-03-05T22:42:07Z Laura Flores: commented: /a/yuriw-2024-03-04_20:52:58-rados-reef-release-distro-default-smithi/7581575
+2024-03-05T22:42:48Z Laura Flores: Backport: pacific,quincy -> quincy,reef
+2024-03-11T18:07:26Z Radoslaw Zarzynski: Backport: quincy,reef -> quincy,reef,squid
+2024-10-27T07:06:42Z Nitzan Mordechai: commented: /a/skanta-2024-10-16_06:36:01-rados-wip-bharath14-testing-2024-10-16-0618-squid-distro-default-smithi/7949965
+2024-11-04T19:24:41Z Laura Flores: commented: Nitzan Mordechai wrote in #note-12: > Since this is EC pool, the NO_SHARD is confusing, we are not maintaining rollback_info_trimmed_to on replicas, looking for why we have NO_SHARD @nmordech have you...
+2025-02-19T10:29:16Z Konstantin Shalygin: Backport: quincy,reef,squid -> reef,squid
+2025-06-20T15:39:16Z Bill Scales: commented: I've debugged a version of this assert for optimized EC pools - there are some differences there so not sure the bug I'm fixing is a duplicate of this, but it is worthwhile adding details about what I...
+2025-06-23T17:57:53Z Radoslaw Zarzynski: commented: Hi @nmordech! Could you please take a look on the Bill's detailed analysis?
+2025-06-24T08:46:18Z Bill Scales: commented: See https://github.com/ceph/ceph-ci/commit/f8da0b7e1fec4db60ec27e45515e82f24d4e6abd which is the fix for optimized-EC pools, I think its likely that it will fix the non-optimized EC pools case as well...
+2025-06-25T08:46:11Z Nitzan Mordechai: commented: @bscales what i'm missing in https://github.com/ceph/ceph-ci/commit/f8da0b7e1fec4db60ec27e45515e82f24d4e6abd ? It doesn't look like we are touching rollback_info_trimmed_to, only checking for dirty lo...
+2025-07-01T19:03:53Z Radoslaw Zarzynski: commented: Per the off-record conversation with @aainscow@uk.ibm.com there is a fix for this problem (debugged by @bscales). It will be a part of the 2nd batch of the FastEC fixups.
+2026-04-08T12:34:03Z Konstantin Shalygin: Backport: reef,squid -> squid

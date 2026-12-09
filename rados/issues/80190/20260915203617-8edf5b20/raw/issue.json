@@ -1,0 +1,137 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 14872,
+  "name": "Jonathan Bailey"
+ },
+ "closed_on": null,
+ "created_on": "2026-09-02T10:08:41Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": ""
+  }
+ ],
+ "description": "/a/skanta-2026-08-25_00:08:14-rados-wip-bharath11-testing-20260824.222329-main-distro-default-trial/510637\r\n\r\ndescription: Description: rados/thrash/{0-size-min-size-overrides/3-size-2-min-size 1-pg-log-overrides/short_pg_log 2-recovery-overrides/{more-async-partial-recovery} 3-scrub-overrides/{max-simultaneous-scrubs-3} backoff/normal ceph clusters/{fixed-4} crc-failures/default d-balancer/crush-compat mon_election/connectivity msgr-failures/osd-dispatch-delay msgr/async-v1only objectstore/{bluestore/{alloc$/{btree} base mem$/{low} onode-segment$/{none} write$/{v1/{compr$/{yes$/{zlib}} v1}}}} rados supported-random-distro/{centos_9.stream} thrashers/morepggrow thrashosds-health workloads/pool-snaps-few-objects}\r\n\r\nTest is being failed due to hitting the timeout of 600 seconds waiting for snap trimming to complete, which the test does before removing pools\r\n\r\n<pre>\r\n2026-08-25T04:07:30.077 INFO:tasks.ceph.ceph_manager.ceph:pg 3.2ee in trimming, state: active+clean+snaptrim_wait\r\n2026-08-25T04:07:30.077 INFO:tasks.ceph.ceph_manager.ceph:pg 3.2e6 in trimming, state: active+clean+snaptrim_wait\r\n2026-08-25T04:07:30.077 INFO:tasks.ceph.ceph_manager.ceph:pg 3.2e1 in trimming, state: active+clean+snaptrim_wait\r\n2026-08-25T04:07:30.077 INFO:tasks.ceph.ceph_manager.ceph:pg 3.2e0 in trimming, state: active+clean+snaptrim_wait\r\n2026-08-25T04:07:30.077 INFO:tasks.ceph.ceph_manager.ceph:pg 3.2dc in trimming, state: active+clean+snaptrim_wait\r\n...\r\n2026-08-25T04:17:29.168 INFO:tasks.ceph.ceph_manager.ceph:pg 3.123 in trimming, state: active+clean+snaptrim_wait\r\n2026-08-25T04:17:29.168 INFO:tasks.ceph.ceph_manager.ceph:pg 3.163 in trimming, state: active+clean+snaptrim_wait\r\n2026-08-25T04:17:29.168 INFO:tasks.ceph.ceph_manager.ceph:pg 3.16d in trimming, state: active+clean+snaptrim_wait\r\n2026-08-25T04:17:29.168 INFO:tasks.ceph.ceph_manager.ceph:pg 3.1ad in trimming, state: active+clean+snaptrim_wait\r\n2026-08-25T04:17:29.168 INFO:tasks.ceph.ceph_manager.ceph:pg 3.1f9 in trimming, state: active+clean+snaptrim_wait\r\n2026-08-25T04:17:39.169 ERROR:teuthology:Uncaught exception (Hub)\r\nTraceback (most recent call last):\r\n  File \"src/gevent/greenlet.py\", line 900, in gevent._gevent_cgreenlet.Greenlet.run\r\n  File \"/home/teuthworker/src/github.com_ceph_ceph-ci_7094bd4b2a8d5358ee912f14a4c888a2efc917ca/qa/tasks/rados.py\", line 363, in thread\r\n    manager.wait_snap_trimming_complete(pool)\r\n  File \"/home/teuthworker/src/github.com_ceph_ceph-ci_7094bd4b2a8d5358ee912f14a4c888a2efc917ca/qa/tasks/ceph_manager.py\", line 2612, in wait_snap_trimming_complete\r\n    assert (now - start) < FATAL_TIMEOUT, \\\r\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\r\nAssertionError: failed to complete snap trimming before timeout\r\n</pre>",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 80190,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2026-09-08T20:26:57Z",
+   "details": [],
+   "id": 369021,
+   "notes": "https://tracker.ceph.com/issues/68960#note-28",
+   "private_notes": false,
+   "updated_on": "2026-09-08T20:26:57Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-09-15T20:36:17Z",
+   "details": [],
+   "id": 370088,
+   "notes": "Monitoring for replications",
+   "private_notes": false,
+   "updated_on": "2026-09-15T20:36:17Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "failed to complete snap trimming before timeout",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2026-09-15T20:36:17Z"
+}

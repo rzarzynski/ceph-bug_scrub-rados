@@ -1,0 +1,230 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 3,
+  "name": "Sage Weil"
+ },
+ "category": {
+  "id": 113,
+  "name": "Correctness/Safety"
+ },
+ "closed_on": null,
+ "created_on": "2017-04-06T13:52:54Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "OSD"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "<pre>\r\n2017-04-05T21:21:51.605 INFO:tasks.workunit.client.0.smithi187.stdout:    api_c_read_operations: [ RUN      ] CReadOpsTest.Omap\r\n2017-04-05T21:21:51.605 INFO:tasks.workunit.client.0.smithi187.stdout:    api_c_read_operations: /build/ceph-12.0.0-2308-geaf042e/src/test/librados/c_read_operations.cc:541: Failure\r\n2017-04-05T21:21:51.606 INFO:tasks.workunit.client.0.smithi187.stdout:    api_c_read_operations:       Expected: -125\r\n2017-04-05T21:21:51.606 INFO:tasks.workunit.client.0.smithi187.stdout:    api_c_read_operations: To be equal to: r_vals\r\n2017-04-05T21:21:51.606 INFO:tasks.workunit.client.0.smithi187.stdout:    api_c_read_operations:       Which is: 0\r\n2017-04-05T21:21:51.606 INFO:tasks.workunit.client.0.smithi187.stdout:    api_c_read_operations: [  FAILED  ] CReadOpsTest.Omap (11 ms)\r\n</pre>\r\n/a/sage-2017-04-05_18:31:27-rados-wip-sage-testing---basic-smithi/990710\r\n\r\nif there is a retry, we don't fill in the per-op rvals.. just the final request rval, as indicated by the assert in the test.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 19518,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2017-04-06T13:55:56Z",
+   "details": [],
+   "id": 88537,
+   "notes": "<pre>\r\nteuthology:990710  01:52 PM $ grep -a client.4150.0:263 remote/*/log/*osd.0*\r\n2017-04-05 21:21:50.796704 7f4fc582a700  1 -- 172.21.15.187:6801/193008 <== client.4150 172.21.15.187:0/322241405 83 ==== osd_op(client.4150.0:263 13.3 13.4a5ae043 (undecoded) ondisk+write+known_if_redirected e21) v8 ==== 264+0+42 (3174965691 0 495651469) 0x560d843b9a80 con 0x560d844a8fc0\r\n2017-04-05 21:21:50.796712 7f4fc582a700 15 osd.0 21 enqueue_op 0x560d84722d00 prio 63 cost 42 latency 0.000021 epoch 21 osd_op(client.4150.0:263 13.3 13.4a5ae043 (undecoded) ondisk+write+known_if_redirected e21) v8\r\n2017-04-05 21:21:50.796730 7f4fd8b7d700 10 osd.0 21 dequeue_op 0x560d84722d00 prio 63 cost 42 latency 0.000039 osd_op(client.4150.0:263 13.3 13.4a5ae043 (undecoded) ondisk+write+known_if_redirected e21) v8 pg pg[13.3( v 21'6 (0'0,21'6] local-les=19 n=1 ec=18 les/c/f 19/19/0 18/18/18) [0,2] r=0 lpr=18 crt=21'6 lcod 21'5 mlcod 21'5 active+clean]\r\n2017-04-05 21:21:50.796753 7f4fd8b7d700 20 osd.0 pg_epoch: 21 pg[13.3( v 21'6 (0'0,21'6] local-les=19 n=1 ec=18 les/c/f 19/19/0 18/18/18) [0,2] r=0 lpr=18 crt=21'6 lcod 21'5 mlcod 21'5 active+clean] do_op: op osd_op(client.4150.0:263 13.3 13:c2075a52:test-rados-api-smithi187-195332-13::testobj:head [omap-cmp,omap-rm-keys] snapc 0=[] ondisk+write+known_if_redirected e21) v8\r\n2017-04-05 21:21:50.796769 7f4fd8b7d700 10 osd.0 pg_epoch: 21 pg[13.3( v 21'6 (0'0,21'6] local-les=19 n=1 ec=18 les/c/f 19/19/0 18/18/18) [0,2] r=0 lpr=18 crt=21'6 lcod 21'5 mlcod 21'5 active+clean] do_op osd_op(client.4150.0:263 13.3 13:c2075a52:test-rados-api-smithi187-195332-13::testobj:head [omap-cmp,omap-rm-keys] snapc 0=[] ondisk+write+known_if_redirected e21) v8 may_write may_read -> write-ordered flags ondisk+write+known_if_redirected\r\n2017-04-05 21:21:50.796883 7f4fd8b7d700 10 osd.0 pg_epoch: 21 pg[13.3( v 21'6 (0'0,21'6] local-les=19 n=1 ec=18 les/c/f 19/19/0 18/18/18) [0,2] r=0 lpr=18 crt=21'6 lcod 21'5 mlcod 21'5 active+clean] submit_log_entries 21'7 (0'0) error    13:c2075a52:test-rados-api-smithi187-195332-13::testobj:head by client.4150.0:263 0.000000 -125\r\n2017-04-05 21:21:50.796896 7f4fd8b7d700 10 osd.0 pg_epoch: 21 pg[13.3( v 21'6 (0'0,21'6] local-les=19 n=1 ec=18 les/c/f 19/19/0 18/18/18) [0,2] r=0 lpr=18 crt=21'6 lcod 21'5 mlcod 21'5 active+clean] merge_new_log_entries 21'7 (0'0) error    13:c2075a52:test-rados-api-smithi187-195332-13::testobj:head by client.4150.0:263 0.000000 -125\r\n2017-04-05 21:21:50.796902 7f4fd8b7d700 20 update missing, append 21'7 (0'0) error    13:c2075a52:test-rados-api-smithi187-195332-13::testobj:head by client.4150.0:263 0.000000 -125\r\n2017-04-05 21:21:50.796927 7f4fd8b7d700  1 -- 172.21.15.187:6802/193008 --> 172.21.15.187:6810/193010 -- pg_update_log_missing(13.3 epoch 21 rep_tid 90 entries 21'7 (0'0) error    13:c2075a52:test-rados-api-smithi187-195332-13::testobj:head by client.4150.0:263 0.000000 -125) v1 -- ?+0 0x560d848bf180 con 0x560d841c1200\r\n2017-04-05 21:21:50.797318 7f4fd6378700 10 osd.0 pg_epoch: 21 pg[13.3( v 21'7 (0'0,21'7] local-les=19 n=1 ec=18 les/c/f 19/19/0 18/18/18) [0,2] r=0 lpr=18 crt=21'6 lcod 21'6 mlcod 21'5 active+clean]  sending commit on osd_op(client.4150.0:263 13.3 13:c2075a52:test-rados-api-smithi187-195332-13::testobj:head [omap-cmp,omap-rm-keys] snapc 0=[] ondisk+write+known_if_redirected e21) v8 0x560d84b723c0\r\n2017-04-05 21:21:50.797791 7f4fc6a3c700  1 -- 172.21.15.187:6801/193008 <== client.4150 172.21.15.187:0/322241405 1 ==== osd_op(client.4150.0:263 13.3 13.4a5ae043 (undecoded) ondisk+retry+write+known_if_redirected e21) v8 ==== 264+0+42 (3311517138 0 495651469) 0x560d8484e340 con 0x560d8450bf80\r\n2017-04-05 21:21:50.797801 7f4fc6a3c700 15 osd.0 21 enqueue_op 0x560d8403d780 prio 63 cost 42 latency 0.000025 epoch 21 osd_op(client.4150.0:263 13.3 13.4a5ae043 (undecoded) ondisk+retry+write+known_if_redirected e21) v8\r\n2017-04-05 21:21:50.797822 7f4fd8b7d700 10 osd.0 21 dequeue_op 0x560d8403d780 prio 63 cost 42 latency 0.000046 osd_op(client.4150.0:263 13.3 13.4a5ae043 (undecoded) ondisk+retry+write+known_if_redirected e21) v8 pg pg[13.3( v 21'7 (0'0,21'7] local-les=19 n=1 ec=18 les/c/f 19/19/0 18/18/18) [0,2] r=0 lpr=18 crt=21'6 lcod 21'6 mlcod 21'5 active+clean]\r\n2017-04-05 21:21:50.797844 7f4fd8b7d700 20 osd.0 pg_epoch: 21 pg[13.3( v 21'7 (0'0,21'7] local-les=19 n=1 ec=18 les/c/f 19/19/0 18/18/18) [0,2] r=0 lpr=18 crt=21'6 lcod 21'6 mlcod 21'5 active+clean] do_op: op osd_op(client.4150.0:263 13.3 13:c2075a52:test-rados-api-smithi187-195332-13::testobj:head [omap-cmp,omap-rm-keys] snapc 0=[] RETRY=1 ondisk+retry+write+known_if_redirected e21) v8\r\n2017-04-05 21:21:50.797860 7f4fd8b7d700 10 osd.0 pg_epoch: 21 pg[13.3( v 21'7 (0'0,21'7] local-les=19 n=1 ec=18 les/c/f 19/19/0 18/18/18) [0,2] r=0 lpr=18 crt=21'6 lcod 21'6 mlcod 21'5 active+clean] do_op osd_op(client.4150.0:263 13.3 13:c2075a52:test-rados-api-smithi187-195332-13::testobj:head [omap-cmp,omap-rm-keys] snapc 0=[] RETRY=1 ondisk+retry+write+known_if_redirected e21) v8 may_write may_read -> write-ordered flags ondisk+retry+write+known_if_redirected\r\n2017-04-05 21:21:50.797868 7f4fd8b7d700  3 osd.0 pg_epoch: 21 pg[13.3( v 21'7 (0'0,21'7] local-les=19 n=1 ec=18 les/c/f 19/19/0 18/18/18) [0,2] r=0 lpr=18 crt=21'6 lcod 21'6 mlcod 21'5 active+clean] do_op dup client.4150.0:263 version 21'7\r\n2017-04-05 21:21:50.803060 7f4fd6378700 20 osd.0 pg_epoch: 21 pg[13.3( v 21'8 (0'0,21'8] local-les=19 n=0 ec=18 les/c/f 19/19/0 18/18/18) [0,2] r=0 lpr=18 luod=21'7 lua=21'7 crt=21'8 lcod 21'6 mlcod 21'5 active+clean] rollforward: entry=21'7 (0'0) error    13:c2075a52:test-rados-api-smithi187-195332-13::testobj:head by client.4150.0:263 0.000000 -125\r\n</pre>\r\nit was a resent client request.. that's why the per-op rval wasn't filled in.",
+   "private_notes": false,
+   "updated_on": "2017-04-06T13:55:56Z",
+   "user": {
+    "id": 3,
+    "name": "Sage Weil"
+   }
+  },
+  {
+   "created_on": "2017-06-05T21:32:56Z",
+   "details": [],
+   "id": 92195,
+   "notes": "/a/sage-2017-06-05_18:36:01-rados-wip-sage-testing2-distro-basic-smithi/1261843\r\n<pre>\r\n2017-06-05T20:00:46.243 INFO:tasks.workunit.client.0.smithi038.stdout:    api_c_read_operations: [ RUN      ] CReadOpsTest.Omap\r\n2017-06-05T20:00:46.243 INFO:tasks.workunit.client.0.smithi038.stdout:    api_c_read_operations: /home/jenkins-build/build/workspace/ceph-dev-new-build/ARCH/x86_64/AVAILABLE_ARCH/x86_64/AVAILABLE_DIST/centos7/DIST/centos7/MACHINE_SIZE/huge/release/12.0.2-2249-gd2d44a7/rpm/el7/BUILD/ceph-12.0.2-2249-gd2d44a7/src/test/librados/c_read_operations.cc:609: Failure\r\n2017-06-05T20:00:46.243 INFO:tasks.workunit.client.0.smithi038.stdout:    api_c_read_operations:       Expected: -125\r\n2017-06-05T20:00:46.243 INFO:tasks.workunit.client.0.smithi038.stdout:    api_c_read_operations: To be equal to: r_vals\r\n2017-06-05T20:00:46.243 INFO:tasks.workunit.client.0.smithi038.stdout:    api_c_read_operations:       Which is: 0\r\n2017-06-05T20:00:46.243 INFO:tasks.workunit.client.0.smithi038.stdout:    api_c_read_operations: [  FAILED  ] CReadOpsTest.Omap (14232 ms)\r\n</pre>",
+   "private_notes": false,
+   "updated_on": "2017-06-05T21:32:56Z",
+   "user": {
+    "id": 3,
+    "name": "Sage Weil"
+   }
+  },
+  {
+   "created_on": "2017-06-17T05:19:25Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "category_id",
+     "new_value": "113",
+     "old_value": null,
+     "property": "attr"
+    },
+    {
+     "name": "priority_id",
+     "new_value": "5",
+     "old_value": "6",
+     "property": "attr"
+    },
+    {
+     "name": "19",
+     "new_value": "OSD",
+     "old_value": null,
+     "property": "cf"
+    }
+   ],
+   "id": 93053,
+   "notes": "Have we *ever* filled in the per-op rvalues on retry? That sounds distressingly like returning read data on a write op...which makes me wonder why we thought it was a good idea to begin with. :/",
+   "private_notes": false,
+   "updated_on": "2017-06-17T05:19:25Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  },
+  {
+   "created_on": "2017-07-07T02:35:49Z",
+   "details": [],
+   "id": 94606,
+   "notes": "https://github.com/ceph/ceph/pull/16196 disables the assertion until we fix this bug.",
+   "private_notes": false,
+   "updated_on": "2017-07-07T02:35:49Z",
+   "user": {
+    "id": 3,
+    "name": "Sage Weil"
+   }
+  },
+  {
+   "created_on": "2019-08-20T21:39:49Z",
+   "details": [
+    {
+     "name": "priority_id",
+     "new_value": "4",
+     "old_value": "5",
+     "property": "attr"
+    }
+   ],
+   "id": 143588,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2019-08-20T21:39:49Z",
+   "user": {
+    "id": 58,
+    "name": "Josh Durgin"
+   }
+  },
+  {
+   "created_on": "2019-12-05T21:35:45Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "1",
+     "old_value": "12",
+     "property": "attr"
+    }
+   ],
+   "id": 153316,
+   "notes": null,
+   "private_notes": false,
+   "updated_on": "2019-12-05T21:35:45Z",
+   "user": {
+    "id": 3452,
+    "name": "Patrick Donnelly"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "log entry does not include per-op rvals?",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2019-12-05T21:35:45Z"
+}

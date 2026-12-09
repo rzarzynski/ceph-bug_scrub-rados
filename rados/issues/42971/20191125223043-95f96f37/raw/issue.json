@@ -1,0 +1,218 @@
+{
+ "assigned_to": {
+  "id": 716,
+  "name": "David Zafman"
+ },
+ "attachments": [],
+ "author": {
+  "id": 3323,
+  "name": "Bryan Stillwell"
+ },
+ "closed_on": null,
+ "created_on": "2019-11-22T16:15:50Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "570",
+    "578"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "Manager (RADOS bits)"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "On multiple clusters we are seeing the mgr hang frequently when the balancer is enabled.  It seems that the balancer is getting caught in some kind of infinite loop which chews up all the CPU for the mgr which causes problems with other modules like prometheus (we don't have the devicehealth module enabled yet).\r\n\r\nI've been able to reproduce the issue doing an offline balance as well using the osdmaptool:\r\n\r\nosdmaptool --debug-osd 10 osd.map --upmap balance-upmaps.sh --upmap-pool default.rgw.buckets.data --upmap-max 100\r\n\r\nIt seems to loop over the same group of PGs of ~7,000 PGs over and over again like this without finding any new upmaps that can be added:\r\n\r\n2019-11-19 16:39:11.131518 7f85a156f300 10  trying 24.d91\r\n2019-11-19 16:39:11.138035 7f85a156f300 10  trying 24.2e3c\r\n2019-11-19 16:39:11.144162 7f85a156f300 10  trying 24.176b\r\n2019-11-19 16:39:11.149671 7f85a156f300 10  trying 24.ac6\r\n2019-11-19 16:39:11.155115 7f85a156f300 10  trying 24.2cb2\r\n2019-11-19 16:39:11.160508 7f85a156f300 10  trying 24.129c\r\n2019-11-19 16:39:11.166287 7f85a156f300 10  trying 24.181f\r\n2019-11-19 16:39:11.171737 7f85a156f300 10  trying 24.3cb1\r\n2019-11-19 16:39:11.177260 7f85a156f300 10  24.2177 already has pg_upmap_items [368,271]\r\n2019-11-19 16:39:11.177268 7f85a156f300 10  trying 24.2177\r\n2019-11-19 16:39:11.182590 7f85a156f300 10  trying 24.a4\r\n2019-11-19 16:39:11.188053 7f85a156f300 10  trying 24.2583\r\n2019-11-19 16:39:11.193545 7f85a156f300 10  24.93e already has pg_upmap_items [80,27]\r\n2019-11-19 16:39:11.193553 7f85a156f300 10  trying 24.93e\r\n2019-11-19 16:39:11.198858 7f85a156f300 10  trying 24.e67\r\n2019-11-19 16:39:11.204224 7f85a156f300 10  trying 24.16d9\r\n2019-11-19 16:39:11.209844 7f85a156f300 10  trying 24.11dc\r\n2019-11-19 16:39:11.215303 7f85a156f300 10  trying 24.1f3d\r\n2019-11-19 16:39:11.221074 7f85a156f300 10  trying 24.2a57\r\n\r\n\r\nWhile this cluster is running Luminous (12.2.12), I've reproduced the loop using the same osdmap on Nautilus (14.2.4).",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 42971,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2019-11-22T16:28:39Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "19",
+     "new_value": "Manager (RADOS bits)",
+     "old_value": null,
+     "property": "cf"
+    }
+   ],
+   "id": 152476,
+   "notes": "Hey Bryan, David's been fixing a couple issues in the balancer that sound like what you're running into:\r\n\r\n1) https://tracker.ceph.com/issues/42432\r\n2) https://tracker.ceph.com/issues/42718\r\n\r\nfor the 2nd one, we found the major inefficiency was from crush maps with device classes, where it was not considering the right crush root and failing to find something to change, causing it to continue trying when it should have succeeded in a few seconds. Does your crushmap use device classes or separate roots?\r\n",
+   "private_notes": false,
+   "updated_on": "2019-11-22T16:28:39Z",
+   "user": {
+    "id": 58,
+    "name": "Josh Durgin"
+   }
+  },
+  {
+   "created_on": "2019-11-22T16:37:07Z",
+   "details": [],
+   "id": 152483,
+   "notes": "We are using device classes.",
+   "private_notes": false,
+   "updated_on": "2019-11-22T16:37:07Z",
+   "user": {
+    "id": 3323,
+    "name": "Bryan Stillwell"
+   }
+  },
+  {
+   "created_on": "2019-11-22T17:27:44Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "42718",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 152484,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2019-11-22T17:27:44Z",
+   "user": {
+    "id": 58,
+    "name": "Josh Durgin"
+   }
+  },
+  {
+   "created_on": "2019-11-25T05:27:21Z",
+   "details": [],
+   "id": 152539,
+   "notes": "So I wrote my own upmap balancer this weekend and after running it for a bit I found the same problem.  It appears that this cluster only has three racks and one of the racks is 20TB smaller than the other two.  So there is literally no possible way to achieve a balanced cluster where all OSDs are within 1% of each other.\r\n\r\nIs there a way to detect this scenario in the balancer module so that it stops attempting to balance when it isn't possible?\r\n\r\n",
+   "private_notes": false,
+   "updated_on": "2019-11-25T05:27:21Z",
+   "user": {
+    "id": 3323,
+    "name": "Bryan Stillwell"
+   }
+  },
+  {
+   "created_on": "2019-11-25T22:30:43Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": "716",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 152673,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2019-11-25T22:30:43Z",
+   "user": {
+    "id": 716,
+    "name": "David Zafman"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "relations": [
+  {
+   "delay": null,
+   "id": 8852,
+   "issue_id": 42971,
+   "issue_to_id": 42718,
+   "relation_type": "relates"
+  }
+ ],
+ "start_date": "2019-11-22",
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "mgr hangs with upmap balancer",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2019-11-25T22:30:43Z"
+}

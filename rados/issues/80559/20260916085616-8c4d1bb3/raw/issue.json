@@ -1,0 +1,138 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 16120,
+  "name": "Li Sheng"
+ },
+ "category": {
+  "id": 113,
+  "name": "Correctness/Safety"
+ },
+ "closed_on": null,
+ "created_on": "2026-09-16T08:32:23Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Community (dev)"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "2 - major"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "OSD"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": "71815"
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": ""
+  }
+ ],
+ "description": "Summary\r\n\r\nIn PrimaryLogPG::do_osd_ops(), the CEPH_OSD_OP_OMAPGETVALS handler\r\ndoes not propagate a negative return value from\r\nget_pgbackend()->omap_iterate(). The local variable holding this\r\nreturn value shadows the outer result variable used by the common\r\nfailure path.\r\n\r\nRoot cause\r\n\r\nThe OMAPGETVALS handler declares:\r\n\r\n    const auto result = get_pgbackend()->omap_iterate(...);\r\n\r\nOn failure, it jumps to the common failure path without assigning\r\nthe error to the outer result variable:\r\n\r\n    if (result < 0) {\r\n      goto fail;\r\n    }\r\n\r\nHowever, the fail label is outside this local scope and uses the\r\nouter result:\r\n\r\n    fail:\r\n      osd_op.rval = result;\r\n\r\nFor a standalone OMAPGETVALS request, the outer result remains 0\r\neven when omap_iterate() returns a negative error.\r\n\r\nThe jump also bypasses encoding the entry count, key/value data,\r\nand truncation flag into osd_op.outdata. Consequently, the operation\r\ncan be reported as successful without a valid encoded OMAP response,\r\ninstead of returning the backend error.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 80559,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2026-09-16T08:56:16Z",
+   "details": [
+    {
+     "name": "21",
+     "new_value": "71815",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 370174,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-09-16T08:56:16Z",
+   "user": {
+    "id": 16120,
+    "name": "Li Sheng"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "osd: OMAPGETVALS drops omap_iterate errors due to result shadowing",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2026-09-16T08:56:16Z"
+}

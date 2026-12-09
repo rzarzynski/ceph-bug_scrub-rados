@@ -1,0 +1,6 @@
+signature: function: ECBackend::objects_read_local
+signature: function: SplitOp::prepare_single_op
+signature: function: IoCtx::exec
+query: ECBackend::objects_read_local
+found: 81286: Bug #81286 (Backporting): osd: EC direct read (non-sparse) that hits -EIO returns the error to the client instead of retrying at the primary
+excerpt: 81286: An EC direct read, used by balanced and localized reads (for example rbd_read_from_replica_policy=balance/localize, or librados BALANCE_READS / LOCALIZE_READS on an optimized EC pool), reads only the shard on the OSD it is sent to. That OSD cannot rebuild the data if its shard has a medium error. Su

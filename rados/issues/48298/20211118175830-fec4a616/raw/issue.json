@@ -1,0 +1,291 @@
+{
+ "attachments": [
+  {
+   "author": {
+    "id": 9591,
+    "name": "Jonas Jelten"
+   },
+   "content_type": "image/png",
+   "content_url": "https://tracker.ceph.com/attachments/download/5256/2020-11-20-133944_1906x1477_scrot.png",
+   "created_on": "2020-11-20T12:44:02Z",
+   "description": "graph of decreasing num_pgs",
+   "filename": "2020-11-20-133944_1906x1477_scrot.png",
+   "filesize": 402144,
+   "id": 5256,
+   "thumbnail_url": "https://tracker.ceph.com/attachments/thumbnail/5256"
+  }
+ ],
+ "author": {
+  "id": 9591,
+  "name": "Jonas Jelten"
+ },
+ "closed_on": null,
+ "created_on": "2020-11-19T18:37:49Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "638"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "I just added OSDs to my cluster running 14.2.13.\r\n\r\n<pre>\r\nmon_max_pg_per_osd = 300\r\nosd_max_pg_per_osd_hard_ratio = 3\r\n</pre>\r\n\r\nOSDs of comparable size have maybe 200 PGs on them.\r\n\r\nThis OSD now somehow has 907 > 300*3 PGs:\r\n<pre>\r\nceph daemon osd.422 status\r\n{\r\n    \"cluster_fsid\": \"xxx\",\r\n    \"osd_fsid\": \"yyy\",\r\n    \"whoami\": 422,\r\n    \"state\": \"booting\",\r\n    \"oldest_map\": 454592,\r\n    \"newest_map\": 455185,\r\n    \"num_pgs\": 907\r\n}\r\n</pre>\r\n\r\nThus PGs become stuck @activating+remapped@ and the large parts of the cluster die.\r\n\r\nThe interesting thing is this: Now after I've increased the limit, it does of course boot and PGs become active.\r\nNow, but the @num_pgs@ have increased further to 969. But then they started to *decrease*, until the device has the expected number of PGs!\r\n\r\nAnother problem: There's absolutely no hint that the @osd_max_pg_per_osd_hard_ratio@ has hit. You only get the warning when being over the soft limit.\r\n\r\n\r\ntl;dr:\r\n\r\n* More PGs are allocated on an OSD than there actually are once the remapping is done.\r\n* There's no cluster error when a OSD does hit the hard limit.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 48298,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2020-11-19T18:53:25Z",
+   "details": [],
+   "id": 179818,
+   "notes": "Another observation: The @num_pgs@ is the highest if it was created first on the same host. Later-created devices (higher osdid) have lower @num_pgs@, but all the OSDs on this host are 9TiB devices.\r\n\r\n<pre>\r\nosdid    ceph-daemon status\r\n437:     \"num_pgs\": 941\r\n438:     \"num_pgs\": 863\r\n439:     \"num_pgs\": 692\r\n440:     \"num_pgs\": 595\r\n441:     \"num_pgs\": 524\r\n442:     \"num_pgs\": 448\r\n443:     \"num_pgs\": 385\r\n444:     \"num_pgs\": 367\r\n445:     \"num_pgs\": 348\r\n446:     \"num_pgs\": 267\r\n447:     \"num_pgs\": 286\r\n448:     \"num_pgs\": 233\r\n449:     \"num_pgs\": 228\r\n450:     \"num_pgs\": 186\r\n451:     \"num_pgs\": 136\r\n</pre>\r\n\r\nAll those OSDs were added within 10 minutes and have equal size and there's no special CRUSH rules (just host failure domain). Thus they all should have roughly an equal number of allocated PGs.",
+   "private_notes": false,
+   "updated_on": "2020-11-19T18:53:25Z",
+   "user": {
+    "id": 9591,
+    "name": "Jonas Jelten"
+   }
+  },
+  {
+   "created_on": "2020-11-20T12:45:02Z",
+   "details": [
+    {
+     "name": "5256",
+     "new_value": "2020-11-20-133944_1906x1477_scrot.png",
+     "old_value": null,
+     "property": "attachment"
+    }
+   ],
+   "id": 179878,
+   "notes": "Now, about 18 hours later, the @num_pg@ already has dropped quite a bit. These are the exact same OSDs. The balancer is/was off. No CRUSH stuff was changed.\r\n\r\n<pre>\r\nosdid    ceph-daemon status\r\n437:     \"num_pgs\": 786\r\n438:     \"num_pgs\": 716\r\n439:     \"num_pgs\": 589\r\n440:     \"num_pgs\": 505\r\n441:     \"num_pgs\": 452\r\n442:     \"num_pgs\": 378\r\n443:     \"num_pgs\": 338\r\n444:     \"num_pgs\": 326\r\n445:     \"num_pgs\": 318\r\n446:     \"num_pgs\": 242\r\n447:     \"num_pgs\": 272\r\n448:     \"num_pgs\": 221\r\n449:     \"num_pgs\": 221\r\n450:     \"num_pgs\": 182\r\n451:     \"num_pgs\": 136\r\n</pre>\r\n\r\nHere's a screenshot of the PG count history. You can see I added 3 servers, and how the num_pgs decrease over time, even though the disks are filled up more.",
+   "private_notes": false,
+   "updated_on": "2020-11-20T12:45:02Z",
+   "user": {
+    "id": 9591,
+    "name": "Jonas Jelten"
+   }
+  },
+  {
+   "created_on": "2021-03-05T19:15:29Z",
+   "details": [],
+   "id": 186729,
+   "notes": "Another observation: I have nobackfill set, and I'm currently adding 8 new OSDs.\r\n\r\nThe first of the newly added OSDs had @num_pgs: 335@ after 3/8 devices were added.\r\nAfter adding the fourth, the first one has @num_pgs: 381@.\r\nAfter adding the fifth, the first one has @num_pgs: 403@ (the fifth has @125@ now)\r\netc\r\n\r\nSo each new disks adds more PGs to the previously added but not yet balanced devices.\r\n\r\nWhat does help is restarting newly created OSDs. So when I restart the fifth device, the first (and all the others) suddenly has less PGs.\r\n\r\nWhat also helps is setting the new OSDs down with @ceph osd down $id@, of course they will become @up@ shortly after.\r\n\r\nWhat does not help is restarting all OSDs on the new host. What also does not help is setting all these new OSDs @down@ at once.\r\n\r\nSo a dirty hack that helps against the overallocation is repeer all those new OSDs one after the other:\r\n@for id in {452..459}; do ceph osd down $id; sleep 15; done@",
+   "private_notes": false,
+   "updated_on": "2021-03-05T19:15:29Z",
+   "user": {
+    "id": 9591,
+    "name": "Jonas Jelten"
+   }
+  },
+  {
+   "created_on": "2021-05-05T14:21:00Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 193988,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2021-05-05T14:21:00Z",
+   "user": {
+    "id": 3,
+    "name": "Sage Weil"
+   }
+  },
+  {
+   "created_on": "2021-11-18T17:58:30Z",
+   "details": [
+    {
+     "name": "9",
+     "new_value": "638",
+     "old_value": null,
+     "property": "cf"
+    }
+   ],
+   "id": 206293,
+   "notes": "still encountering on ceph octopus 15.2.15 :(\r\n\r\nplease add the HEALTH_ERROR when the limit is hit, then one at least knows why a pg remains in activating state.",
+   "private_notes": false,
+   "updated_on": "2021-11-18T17:58:30Z",
+   "user": {
+    "id": 9591,
+    "name": "Jonas Jelten"
+   }
+  },
+  {
+   "created_on": "2021-11-18T21:36:41Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "23117",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 206301,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2021-11-18T21:36:41Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  },
+  {
+   "created_on": "2025-04-03T23:47:34Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "64938",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 292258,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2025-04-03T23:47:34Z",
+   "user": {
+    "id": 864,
+    "name": "Dan van der Ster"
+   }
+  },
+  {
+   "created_on": "2025-04-03T23:47:54Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "65749",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 292260,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2025-04-03T23:47:54Z",
+   "user": {
+    "id": 864,
+    "name": "Dan van der Ster"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "relations": [
+  {
+   "delay": null,
+   "id": 13568,
+   "issue_id": 48298,
+   "issue_to_id": 23117,
+   "relation_type": "relates"
+  },
+  {
+   "delay": null,
+   "id": 21412,
+   "issue_id": 48298,
+   "issue_to_id": 64938,
+   "relation_type": "relates"
+  },
+  {
+   "delay": null,
+   "id": 21413,
+   "issue_id": 48298,
+   "issue_to_id": 65749,
+   "relation_type": "relates"
+  }
+ ],
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "hitting mon_max_pg_per_osd right after creating OSD, then decreases slowly",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2021-11-18T17:58:30Z"
+}

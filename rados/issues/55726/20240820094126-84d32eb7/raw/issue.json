@@ -1,0 +1,319 @@
+{
+ "assigned_to": {
+  "id": 14204,
+  "name": "MOHIT AGRAWAL"
+ },
+ "attachments": [],
+ "author": {
+  "id": 11750,
+  "name": "Denis Polom"
+ },
+ "category": {
+  "id": 117,
+  "name": "Performance/Resource Usage"
+ },
+ "closed_on": null,
+ "created_on": "2022-05-20T14:14:20Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "Hi\r\n\r\nI observed high latencies and mount points hanging since Octopus release \r\nand it's still observed on Pacific latest while draining OSD.\r\n\r\nCluster setup:\r\n\r\nCeph Pacific 16.2.7\r\n\r\nCephfs with EC data pool\r\n\r\nEC profile setup:\r\n\r\n<pre>\r\ncrush-device-class=\r\ncrush-failure-domain=host\r\ncrush-root=default\r\njerasure-per-chunk-alignment=false\r\nk=10\r\nm=2\r\nplugin=jerasure\r\ntechnique=reed_sol_van\r\nw=8\r\n</pre>\r\n\r\nDescription:\r\n\r\nIf we have broken drive, we are removing it from Ceph cluster by \r\ndraining it first. That means changing its crush weight to 0\r\n<pre>\r\nceph osd crush reweight osd.1 0\r\n</pre>\r\n\r\nNormally on Nautilus it didn't affected clients. But after upgrade to \r\nOctopus (and since Octopus till current Pacific release) I can observe \r\nvery high IO latencies on clients while OSD being drained (10sec and \r\nhigher).\r\n\r\nBy debugging I found out that drained OSD is still listed as \r\nACTIVE_PRIMARY and that happens only on EC pools and only since Octopus. \r\nI tested it back on Nautilus, to be sure, where behavior is correct and \r\ndrained OSD is not listed under UP and ACTIVE OSDs for PGs.\r\n\r\nEven if setting up primary-affinity for given OSD to 0 this doesn't have \r\nany effect on EC pool.\r\n\r\nBellow are my debugs:\r\n\r\nh3. Buggy behavior on Octopus and Pacific:\r\n\r\n* Before draining osd.70:\r\n<pre>\r\nPG_STAT  OBJECTS  MISSING_ON_PRIMARY  DEGRADED  MISPLACED UNFOUND  \r\nBYTES       OMAP_BYTES*  OMAP_KEYS*  LOG   DISK_LOG \r\nSTATE                          STATE_STAMP VERSION            \r\nREPORTED           UP UP_PRIMARY  ACTING                     \r\nACTING_PRIMARY LAST_SCRUB         SCRUB_STAMP LAST_DEEP_SCRUB    \r\nDEEP_SCRUB_STAMP                 SNAPTRIMQ_LEN\r\n16.1fff     2269                   0         0          0 0  \r\n8955297727            0           0  2449 2449                   \r\nactive+clean 2022-05-19T08:41:55.241734+0200    19403690'275685 \r\n19407588:19607199    [70,206,216,375,307,57]          70 \r\n[70,206,216,375,307,57]              70    19384365'275621 \r\n2022-05-19T08:41:55.241493+0200    19384365'275621 \r\n2022-05-19T08:41:55.241493+0200              0\r\ndumped pgs\r\n</pre>\r\n\r\n* after setting osd.70 crush weight to 0 (osd.70 is still acting primary):\r\n<pre>\r\n  UP                         UP_PRIMARY ACTING                     \r\nACTING_PRIMARY  LAST_SCRUB SCRUB_STAMP                      \r\nLAST_DEEP_SCRUB DEEP_SCRUB_STAMP                 SNAPTRIMQ_LEN\r\n16.1fff     2269                   0         0       2269 0  \r\n8955297727            0           0  2449      2449 \r\nactive+remapped+backfill_wait  2022-05-20T08:51:54.249071+0200 \r\n19403690'275685  19407668:19607289 [71,206,216,375,307,57]          71 \r\n[70,206,216,375,307,57]              70    19384365'275621 \r\n2022-05-19T08:41:55.241493+0200    19384365'275621 \r\n2022-05-19T08:41:55.241493+0200              0\r\ndumped pgs\r\n</pre>\r\n\r\nh3. Correct behavior on Nautilus:\r\n\r\n* Before draining osd.10:\r\n<pre>\r\nPG_STAT OBJECTS MISSING_ON_PRIMARY DEGRADED MISPLACED UNFOUND BYTES    \r\nOMAP_BYTES* OMAP_KEYS* LOG DISK_LOG STATE STATE_STAMP                \r\nVERSION REPORTED UP         UP_PRIMARY ACTING     ACTING_PRIMARY \r\nLAST_SCRUB SCRUB_STAMP LAST_DEEP_SCRUB DEEP_SCRUB_STAMP           \r\nSNAPTRIMQ_LEN\r\n2.4e          2                  0        0         0       0 \r\n8388608           0          0   2        2 active+clean 2022-05-20 \r\n02:13:47.432104    61'2    75:40   [10,0,7] 10   [10,0,7]             \r\n10        0'0 2022-05-20 01:44:36.217286             0'0 2022-05-20 \r\n01:44:36.217286             0\r\n</pre>\r\n\r\n* after setting osd.10 crush weight to 0 (behavior is correct, osd.10 is not listed, not used):\r\n<pre>\r\nPG_STAT OBJECTS MISSING_ON_PRIMARY DEGRADED MISPLACED UNFOUND BYTES     \r\nOMAP_BYTES* OMAP_KEYS* LOG DISK_LOG STATE                         \r\nSTATE_STAMP                VERSION REPORTED UP         UP_PRIMARY \r\nACTING     ACTING_PRIMARY LAST_SCRUB SCRUB_STAMP                \r\nLAST_DEEP_SCRUB DEEP_SCRUB_STAMP           SNAPTRIMQ_LEN\r\n2.4e         14                  0        0         0       0 \r\n58720256           0          0  18       18 active+clean 2022-05-20 \r\n02:18:59.414812   75'18    80:43 [22,0,7]         22   \r\n[22,0,7]             22        0'0 2022-05-20 \r\n01:44:36.217286             0'0 2022-05-20 01:44:36.217286             0\r\n</pre>",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 55726,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2022-05-20T15:26:29Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "9",
+     "property": "attr"
+    },
+    {
+     "name": "category_id",
+     "new_value": "117",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 216528,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2022-05-20T15:26:29Z",
+   "user": {
+    "id": 1296,
+    "name": "Ilya Dryomov"
+   }
+  },
+  {
+   "created_on": "2022-05-20T15:33:58Z",
+   "details": [],
+   "id": 216529,
+   "notes": "https://lists.ceph.io/hyperkitty/list/ceph-users@ceph.io/thread/NQKDCBJ2SH3DTUCMV6KU4T3EGKOSCGJV/",
+   "private_notes": false,
+   "updated_on": "2022-05-20T15:33:58Z",
+   "user": {
+    "id": 1296,
+    "name": "Ilya Dryomov"
+   }
+  },
+  {
+   "created_on": "2022-05-25T18:41:27Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "11",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 216708,
+   "notes": "It would be really helpful to compare logs around @choose_acting@ from Nautilus vs Octopus.",
+   "private_notes": false,
+   "updated_on": "2022-05-25T18:41:27Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2022-05-31T15:04:43Z",
+   "details": [],
+   "id": 216923,
+   "notes": "Hi, \r\n\r\nset debug mode on OSDs and MONs but didn't find string 'choose_acting'.\r\n\r\nAlso what I found, our EC profile is \r\n<pre>\r\ncrush-device-class=\r\ncrush-failure-domain=host\r\ncrush-root=default\r\njerasure-per-chunk-alignment=false\r\nk=10\r\nm=2\r\nplugin=jerasure\r\ntechnique=reed_sol_van\r\nw=8\r\n</pre>\r\n\r\nbut pool min_size is 10\r\n\r\nIn docs I found:\r\n_the number of data chunks, that is the number of chunks into which the original object is divided. For example, if k = 2 a 10 kB object will be divided into k objects of 5 kB each. The default min_size on erasure coded pools is k + 1. However, we recommend min_size to be k + 2 or more to prevent loss of writes and data._\r\n\r\nCan it be the cause of this issue?\r\n\r\n",
+   "private_notes": false,
+   "updated_on": "2022-05-31T15:04:43Z",
+   "user": {
+    "id": 11750,
+    "name": "Denis Polom"
+   }
+  },
+  {
+   "created_on": "2022-06-15T17:54:40Z",
+   "details": [],
+   "id": 218153,
+   "notes": "Could you please provide the output from @ceph osd lspools@ as well?",
+   "private_notes": false,
+   "updated_on": "2022-06-15T17:54:40Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2022-06-16T08:05:03Z",
+   "details": [],
+   "id": 218197,
+   "notes": "<pre>\r\npool 1 'cephfs_data' erasure profile ec_10_2 size 12 min_size 10 crush_rule 1 object_hash rjenkins pg_num 8192 pgp_num 8192 autoscale_mode warn last_change 13991755 lfor 0/77222/150462 flags hashpspool,ec_overwrites,nearfull stripe_width 40960 deep_scrub_interval 4.592e+06 scrub_max_interval 4.2096e+06 scrub_min_interval 604800 application cephfs\r\npool 2 'cephfs_metadata' replicated size 3 min_size 2 crush_rule 2 object_hash rjenkins pg_num 1024 pgp_num 1024 autoscale_mode off last_change 12989651 lfor 0/0/12318966 flags hashpspool stripe_width 0 deep_scrub_interval 4.592e+06 pg_autoscale_bias 4 pg_num_min 16 recovery_priority 5 scrub_max_interval 4.2096e+06 scrub_min_interval 604800 application cephfs\r\npool 3 'device_health_metrics' replicated size 2 min_size 1 crush_rule 0 object_hash rjenkins pg_num 1 pgp_num 1 autoscale_mode warn last_change 13991755 flags hashpspool,nearfull stripe_width 0 deep_scrub_interval 4.592e+06 pg_num_min 1 scrub_max_interval 4.2096e+06 scrub_min_interval 604800 application mgr_devicehealth\r\n</pre>",
+   "private_notes": false,
+   "updated_on": "2022-06-16T08:05:03Z",
+   "user": {
+    "id": 11750,
+    "name": "Denis Polom"
+   }
+  },
+  {
+   "created_on": "2024-07-24T19:54:44Z",
+   "details": [],
+   "id": 270161,
+   "notes": "any update on this?\n  I think pg dump show drained OSD as a part of active_primary is expected until the pg is not \n  completely moved to another osd.As we can see in octopus/pacific the state is showing to \n  active+remapped+backfill_wait and after finish the recovery it will update the new active \n  primary set.After reweight osd to 0 i think the immediate state of all PGs associated with \n  that specific osd would be changed to active+remapped+(backfill_wait|backfilling) and wait\n  to finish recovery process.Are you saying in case of Nautilus the pg state is changing \n  immediately to active+clean, please confirm. ",
+   "private_notes": false,
+   "updated_by": {
+    "id": 14204,
+    "name": "MOHIT AGRAWAL"
+   },
+   "updated_on": "2024-07-30T13:22:06Z",
+   "user": {
+    "id": 11750,
+    "name": "Denis Polom"
+   }
+  },
+  {
+   "created_on": "2024-07-29T18:00:36Z",
+   "details": [
+    {
+     "name": "priority_id",
+     "new_value": "5",
+     "old_value": "4",
+     "property": "attr"
+    }
+   ],
+   "id": 270561,
+   "notes": "scrub note: let's get back to it.",
+   "private_notes": false,
+   "updated_on": "2024-07-29T18:00:36Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2024-08-05T18:54:59Z",
+   "details": [],
+   "id": 271359,
+   "notes": "scrub note: bump up!",
+   "private_notes": false,
+   "updated_on": "2024-08-05T18:54:59Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2024-08-12T02:37:06Z",
+   "details": [],
+   "id": 272727,
+   "notes": "@dthpulse \nI think pg dump show drained OSD as a part of active_primary is expected until the pg is not\ncompletely moved to another osd.As we can see in octopus/pacific the state is showing to\nactive+remapped+backfill_wait and after finish the recovery it will update the new active\nprimary set.After reweight osd to 0 i think the immediate state of all PGs associated with\nthat specific osd would be changed to active+remapped+(backfill_wait|backfilling) and wait\nto finish recovery process.Are you saying in case of Nautilus the pg state is changing\nimmediately to active+clean, please confirm.",
+   "private_notes": false,
+   "updated_by": {
+    "id": 14204,
+    "name": "MOHIT AGRAWAL"
+   },
+   "updated_on": "2024-08-12T02:38:44Z",
+   "user": {
+    "id": 14204,
+    "name": "MOHIT AGRAWAL"
+   }
+  },
+  {
+   "created_on": "2024-08-19T13:07:31Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": "14204",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 274302,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-08-19T13:07:31Z",
+   "user": {
+    "id": 14204,
+    "name": "MOHIT AGRAWAL"
+   }
+  },
+  {
+   "created_on": "2024-08-19T17:14:53Z",
+   "details": [],
+   "id": 274349,
+   "notes": "From bug scrub: Looks like more info is needed from @dthpulse ",
+   "private_notes": false,
+   "updated_on": "2024-08-19T17:14:53Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2024-08-20T09:41:26Z",
+   "details": [],
+   "id": 274436,
+   "notes": "as far as I remember, yes this was behavior on Nautilus. But donn't have any of Nautilus clusters around anymore ... ",
+   "private_notes": false,
+   "updated_on": "2024-08-20T09:41:26Z",
+   "user": {
+    "id": 11750,
+    "name": "Denis Polom"
+   }
+  }
+ ],
+ "priority": {
+  "id": 5,
+  "name": "High"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 11,
+  "is_closed": false,
+  "name": "Need More Info"
+ },
+ "subject": "Drained OSDs are still ACTIVE_PRIMARY - casuing high IO latency on clients",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2024-08-20T09:41:26Z"
+}

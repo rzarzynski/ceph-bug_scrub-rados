@@ -1,0 +1,140 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 15904,
+  "name": "yulong shi"
+ },
+ "closed_on": null,
+ "created_on": "2026-12-07T12:13:46Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Community (dev)"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": "tentacle, squid, reef"
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "Monitor"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": "74894"
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": "2026-12-07T12:19:29+00:00"
+  }
+ ],
+ "description": "h2. Summary\r\n\r\n@ceph config get <who>@ (without a specific @<key>@) scrambles option metadata (@WHO@/@section@, @MASK@, @LEVEL@, and @RO@/@can_update_at_runtime@) across options in both plain-text table output and formatted output such as @--format json@.\r\n\r\nh2. Root Cause\r\n\r\nIn @ConfigMonitor::preprocess_command()@ (@src/mon/ConfigMonitor.cc@), @generate_entity_map()@ populates:\r\n\r\n* @config@: @std::map<std::string, std::string, std::less<>>@ (sorted alphabetically by option name)\r\n* @src@: @std::unordered_map<std::string, ConfigMap::ValueSource>@ (hash-table order)\r\n\r\nThe formatting loop advances iterators into both maps in lockstep:\r\n\r\n<pre>\r\nauto p = config.begin();\r\nauto q = src.begin();\r\nfor (; p != config.end(); ++p, ++q) {\r\n  ...\r\n}\r\n</pre>\r\n\r\nAs a result, option @p->first@ and its value @p->second@ are paired with whatever unrelated option happens to sit at bucket position @q@ in @src@.\r\n\r\nThis regression was introduced by commit @e65f676cd17836b2144fca82408412fe9e21fdaf@ (\"mon/ConfigMap: use ValueSource type for generate_entity_map()\"), which changed @src@ from @std::map@ to @std::unordered_map@ without updating the consumer loop.\r\n\r\nh2. Reproduction\r\n\r\nOn a cluster (e.g. vstart) with options configured in different sections and runtime mutability:\r\n\r\n<pre>\r\nceph config set global debug_osd 1/5\r\nceph config set osd osd_op_num_shards 8\r\nceph config set osd.0 osd_memory_target 2147483648\r\nceph config dump\r\nceph config get osd.0\r\nceph config get osd.0 --format json-pretty\r\n</pre>\r\n\r\n@ceph config dump@ shows the actual sources:\r\n\r\n<pre>\r\nWHO     MASK  LEVEL     OPTION                     VALUE        RO\r\nglobal        advanced  debug_osd                  1/5\r\nglobal        advanced  osd_pool_default_min_size  1\r\nglobal        advanced  osd_pool_default_size      1\r\nosd           advanced  osd_copyfrom_max_chunk     524288\r\nosd           dev       osd_debug_misdirected_ops  true\r\nosd           dev       osd_debug_op_order         true\r\nosd           advanced  osd_op_num_shards          8            *\r\nosd           advanced  osd_scrub_load_threshold   2000.000000\r\nosd.0         basic     osd_memory_target          2147483648\r\n</pre>\r\n\r\n@ceph config get osd.0@ pairs values with the wrong metadata (for example, @osd_op_num_shards@ loses its @*@ / @can_update_at_runtime: false@ marker and shows @WHO=global@, while @osd_copyfrom_max_chunk@ is wrongly marked @*@ / @can_update_at_runtime: false@):\r\n\r\n<pre>\r\nWHO     MASK  LEVEL     OPTION                     VALUE        RO\r\nosd           advanced  debug_osd                  1/5\r\nosd           advanced  osd_copyfrom_max_chunk     524288       *\r\nosd           advanced  osd_debug_misdirected_ops  true\r\nosd.0         basic     osd_debug_op_order         true\r\nosd           advanced  osd_memory_target          2147483648\r\nglobal        advanced  osd_op_num_shards          8\r\nglobal        advanced  osd_pool_default_min_size  1\r\nosd           dev       osd_pool_default_size      1\r\nosd           dev       osd_scrub_load_threshold   2000.000000\r\n</pre>\r\n\r\nh2. Expected Behavior\r\n\r\nEach option reported by @ceph config get <who>@ (both plain-text and structured formats) should display its own @WHO@/@section@, @MASK@, @LEVEL@, and @RO@/@can_update_at_runtime@ metadata looked up by option key from @src@.\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 84094,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2026-12-07T12:19:29Z",
+   "details": [
+    {
+     "name": "21",
+     "new_value": "74894",
+     "old_value": "",
+     "property": "cf"
+    },
+    {
+     "name": "37",
+     "new_value": "2026-12-07T12:19:29+00:00",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 390558,
+   "notes": "Set \"Pull Request ID\" to \"PR #74894\":https://github.com/ceph/ceph/pull/74894. The @Fixes:@ line in commit 4a1229da5c of the pull request refers to this ticket.\n\nUpdate Log: https://github.com/ceph/ceph/actions/runs/47818848983",
+   "private_notes": false,
+   "updated_on": "2026-12-07T12:19:29Z",
+   "user": {
+    "id": 12172,
+    "name": "Upkeep Bot"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "mon/ConfigMonitor: ceph config get <who> scrambles option metadata",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2026-12-07T12:19:29Z"
+}

@@ -1,0 +1,538 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 6415,
+  "name": "sdkfzv sdkfzv"
+ },
+ "category": {
+  "id": 113,
+  "name": "Correctness/Safety"
+ },
+ "closed_on": "2019-07-17T21:12:21Z",
+ "created_on": "2019-07-15T09:17:01Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Community (user)"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "559",
+    "631",
+    "614",
+    "630",
+    "632",
+    "638",
+    "604",
+    "607",
+    "609",
+    "634",
+    "639"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "Monitor"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "I created the ceph cluster by the rook(https://github.com/rook/rook), and ceph version is 12.2.7 stable.\r\nAfter I reboot the host, 1 of 3 monitors hit the assert:\r\n<pre>\r\nceph version 12.2.7 (3ec878d1e53e1aeb47a9f619c49d9e7c0aa384d5) luminous (stable)\r\n1: (ceph::__ceph_assert_fail(char const*, char const*, int, char const*)+0x110) [0x7f4bf21c3160\r\n2: (AuthMonitor::update_from_paxos(bool*)+0x159d) [0x7f4bf1fd50fd]\r\n3: (PaxosService::refresh(bool*)+0x1ae) [0x7f4bf20a0d7e]\r\n4: (Monitor::refresh_from_paxos(bool*)+0x19b) [0x7f4bf1f6a57b]\r\n5: (Monitor::init_paxos()+0x115) [0x7f4bf1f6a9c5]\r\n6: (Monitor::preinit()+0x9c6) [0x7f4bf1f6b3e6]\r\n7: (main()+0x4012) [0x7f4bf1e9b042]\r\n8: (__libc_start_main()+0xf5) [0x7f4bee24c445]\r\n9: (()+0x3afd5e) [0x7f4bf1f3fd5e]\r\nNOTE: a copy of the executable, or `objdump -rdS <executable>` is needed to interpret this.\r\n</pre>\r\n\r\nJust found some similar but very old issues, and the fix are in the code already.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 40777,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2019-07-15T16:23:05Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "category_id",
+     "new_value": "113",
+     "old_value": null,
+     "property": "attr"
+    },
+    {
+     "name": "priority_id",
+     "new_value": "5",
+     "old_value": "4",
+     "property": "attr"
+    },
+    {
+     "name": "1",
+     "new_value": "Community (user)",
+     "old_value": "",
+     "property": "cf"
+    },
+    {
+     "name": "19",
+     "new_value": "Monitor",
+     "old_value": null,
+     "property": "cf"
+    }
+   ],
+   "id": 140746,
+   "notes": "Is this reproducible? If so, can you add mon logs (ideally both for peons and leader), at 'debug mon = 10', 'debug paxos = 10', and 'debug ms = 1'?",
+   "private_notes": false,
+   "updated_on": "2019-07-15T16:23:05Z",
+   "user": {
+    "id": 461,
+    "name": "Joao Eduardo Luis"
+   }
+  },
+  {
+   "created_on": "2019-07-16T02:14:12Z",
+   "details": [],
+   "id": 140789,
+   "notes": "<pre>\r\nrook-ceph-mon0:      0> 2019-07-02 12:16:42.239710 7f4bf1b77ec0 -1 /home/jenkins-build/build/workspace/ceph-build/ARCH/x86_64/AVAILABLE_ARCH/x86_64/AVAILABLE_DIST/centos7/DIST/centos7/MACHINE_SIZE/huge/release/12.2.7/rpm/el7/BUILD/ceph-12.2.7/src/mon/AuthMonitor.cc: In function 'virtual void AuthMonitor::update_from_paxos(bool*)' thread 7f4bf1b77ec0 time 2019-07-02 12:16:42.237387\r\nrook-ceph-mon0: /home/jenkins-build/build/workspace/ceph-build/ARCH/x86_64/AVAILABLE_ARCH/x86_64/AVAILABLE_DIST/centos7/DIST/centos7/MACHINE_SIZE/huge/release/12.2.7/rpm/el7/BUILD/ceph-12.2.7/src/mon/AuthMonitor.cc: 157: FAILED assert(ret == 0)\r\n</pre>",
+   "private_notes": false,
+   "updated_on": "2019-07-16T02:14:12Z",
+   "user": {
+    "id": 6415,
+    "name": "sdkfzv sdkfzv"
+   }
+  },
+  {
+   "created_on": "2019-07-17T21:12:21Z",
+   "details": [
+    {
+     "name": "tracker_id",
+     "new_value": "3",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "status_id",
+     "new_value": "5",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "priority_id",
+     "new_value": "4",
+     "old_value": "5",
+     "property": "attr"
+    }
+   ],
+   "id": 140915,
+   "notes": "That assert means there was a read error when the monitor tried to get data off of disk. Check your disk!",
+   "private_notes": false,
+   "updated_on": "2019-07-17T21:12:21Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  },
+  {
+   "created_on": "2019-07-18T04:24:19Z",
+   "details": [],
+   "id": 140936,
+   "notes": "Greg Farnum wrote:\r\n> That assert means there was a read error when the monitor tried to get data off of disk. Check your disk!\r\n\r\nThanks. \r\nBut it seems no error found on disk. I copy the data/store.db/ of the failed monitor to a new monitor, then the new one hit the same assert. So the datas in DB may be wrong.\r\nThe return code of the \"ret\" is \"-ENOENT\" which means no entity found, so is it possible that the datas were not wrote to disk correctlly? But not sure about this for I lost the log before the host restarting.",
+   "private_notes": false,
+   "updated_on": "2019-07-18T04:24:19Z",
+   "user": {
+    "id": 6415,
+    "name": "sdkfzv sdkfzv"
+   }
+  },
+  {
+   "created_on": "2019-07-19T19:35:21Z",
+   "details": [],
+   "id": 141055,
+   "notes": "Ah, ENOENT might be a code bug. Unless you have debug logs of the monitor from when it was writing that data to disk I don't think we can do much with it though. (Also, I think we found and fixed a couple bugs around that since 12.2.7, but I can't find them in a quick search.)\r\n\r\nProbably best to wipe the monitor and re-add a new one.",
+   "private_notes": false,
+   "updated_on": "2019-07-19T19:35:21Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  },
+  {
+   "created_on": "2020-10-20T22:15:17Z",
+   "details": [],
+   "id": 177547,
+   "notes": "https://github.com/facebook/rocksdb/issues/5558 shows the same issue.",
+   "private_notes": false,
+   "updated_on": "2020-10-20T22:15:17Z",
+   "user": {
+    "id": 2566,
+    "name": "Brad Hubbard"
+   }
+  },
+  {
+   "created_on": "2020-10-22T15:51:47Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "40712",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 177721,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2020-10-22T15:51:47Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  },
+  {
+   "created_on": "2020-10-22T15:53:04Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "1",
+     "old_value": "5",
+     "property": "attr"
+    },
+    {
+     "name": "priority_id",
+     "new_value": "5",
+     "old_value": "4",
+     "property": "attr"
+    }
+   ],
+   "id": 177723,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2020-10-22T15:53:04Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  },
+  {
+   "created_on": "2021-08-26T21:41:42Z",
+   "details": [
+    {
+     "name": "duplicated",
+     "new_value": "52178",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 201983,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2021-08-26T21:41:42Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  },
+  {
+   "created_on": "2021-09-09T21:30:28Z",
+   "details": [
+    {
+     "name": "duplicated",
+     "new_value": "52156",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 202861,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2021-09-09T21:30:28Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  },
+  {
+   "created_on": "2021-10-13T21:22:55Z",
+   "details": [
+    {
+     "name": "tracker_id",
+     "new_value": "1",
+     "old_value": "3",
+     "property": "attr"
+    },
+    {
+     "name": "13",
+     "new_value": "0",
+     "old_value": null,
+     "property": "cf"
+    },
+    {
+     "name": "4",
+     "new_value": "3 - minor",
+     "old_value": null,
+     "property": "cf"
+    }
+   ],
+   "id": 204273,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2021-10-13T21:22:55Z",
+   "user": {
+    "id": 3,
+    "name": "Sage Weil"
+   }
+  },
+  {
+   "created_on": "2022-01-21T18:44:32Z",
+   "details": [
+    {
+     "name": "priority_id",
+     "new_value": "4",
+     "old_value": "5",
+     "property": "attr"
+    }
+   ],
+   "id": 208922,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2022-01-21T18:44:32Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  },
+  {
+   "created_on": "2022-03-19T01:17:54Z",
+   "details": [
+    {
+     "name": "9",
+     "new_value": "631",
+     "old_value": null,
+     "property": "cf"
+    },
+    {
+     "name": "9",
+     "new_value": "614",
+     "old_value": null,
+     "property": "cf"
+    },
+    {
+     "name": "9",
+     "new_value": "630",
+     "old_value": null,
+     "property": "cf"
+    },
+    {
+     "name": "9",
+     "new_value": "632",
+     "old_value": null,
+     "property": "cf"
+    },
+    {
+     "name": "9",
+     "new_value": "638",
+     "old_value": null,
+     "property": "cf"
+    },
+    {
+     "name": "9",
+     "new_value": "604",
+     "old_value": null,
+     "property": "cf"
+    },
+    {
+     "name": "9",
+     "new_value": "607",
+     "old_value": null,
+     "property": "cf"
+    },
+    {
+     "name": "9",
+     "new_value": "609",
+     "old_value": null,
+     "property": "cf"
+    },
+    {
+     "name": "9",
+     "new_value": "634",
+     "old_value": null,
+     "property": "cf"
+    },
+    {
+     "name": "9",
+     "new_value": "639",
+     "old_value": null,
+     "property": "cf"
+    },
+    {
+     "name": "24",
+     "new_value": "0810347d2b7e07374c20a010e7ca411ca125d50c01528c53c2e7d8556e1ef3ee\n0d54c46a0fb63aa4b54e651261bdf5fd8f1a40f76131cbee615df5e5b8d412c7\n3fdd4ce4b0d6529edfd9648756a49bcc247aa294fddd59d16b79cbb5b5fc93a8\n47453f0f1c52fc416989fa4834738e749589093ee2e023ce22ca034c17441e3f\n5cc0dd2441a47d889aadcd5ab5fd98685bea94235e4c052c8eb2fe64819d6012\n5e65c408af9278ef1649d782df52b4b944463a56a06c5f5a4628735c3ed71329\n69e63e0e1ca4aadc0d3ce45b8820b2717654642518a78a41783b1010b47c2334\nc961c55e7b3d0a454cbb0f8ba37201e2a25f07d575dfc1303cab2f7b211cbab5\nd824e0db27c500cc0793b2f262a6d29db2cb075bb14b2162b72d382f232bec9a\ne4de3f9b33f756f03d809432dc35f5e9bbef8eba284d91af5905a591eb680b92\ned678e97c3a893fd090c48f06f8931a04d01db69fcf059c0eed46070360cc8bc",
+     "old_value": "",
+     "property": "cf"
+    },
+    {
+     "name": "25",
+     "new_value": "\"2fba2ef6afdb444f87f1a9c175763a4e1649b21073143399609f1291da0f1bf8\":http://telemetry.front.sepia.ceph.com:4000/d/jByk5HaMz/crash-spec-x-ray?orgId=1&var-sig_v2=2fba2ef6afdb444f87f1a9c175763a4e1649b21073143399609f1291da0f1bf8",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 212513,
+   "notes": "\nhttp://telemetry.front.sepia.ceph.com:4000/d/jByk5HaMz/crash-spec-x-ray?orgId=1&var-sig_v2=2fba2ef6afdb444f87f1a9c175763a4e1649b21073143399609f1291da0f1bf8\n\nAssert condition: ret == 0\nAssert function: virtual void AuthMonitor::update_from_paxos(bool*)\n\nSanitized backtrace:\n<pre>    AuthMonitor::update_from_paxos(bool*)\n    PaxosService::refresh(bool*)\n    Monitor::refresh_from_paxos(bool*)\n    Monitor::init_paxos()\n    Monitor::preinit()\n</pre>\nCrash dump sample:\n<pre>{\n    \"assert_condition\": \"ret == 0\",\n    \"assert_file\": \"mon/AuthMonitor.cc\",\n    \"assert_func\": \"virtual void AuthMonitor::update_from_paxos(bool*)\",\n    \"assert_line\": 316,\n    \"assert_msg\": \"mon/AuthMonitor.cc: In function 'virtual void AuthMonitor::update_from_paxos(bool*)' thread 7f519792a700 time 2022-03-13T05:45:59.952887+0000\\nmon/AuthMonitor.cc: 316: FAILED ceph_assert(ret == 0)\",\n    \"assert_thread_name\": \"ceph-mon\",\n    \"backtrace\": [\n        \"/lib64/libpthread.so.0(+0x12c20) [0x7f518c7e4c20]\",\n        \"gsignal()\",\n        \"abort()\",\n        \"(ceph::__ceph_assert_fail(char const*, char const*, int, char const*)+0x1a9) [0x7f518eaa8ba3]\",\n        \"/usr/lib64/ceph/libceph-common.so.2(+0x276d6c) [0x7f518eaa8d6c]\",\n        \"(AuthMonitor::update_from_paxos(bool*)+0x2657) [0x563c7513fec7]\",\n        \"(PaxosService::refresh(bool*)+0x10e) [0x563c751fd29e]\",\n        \"(Monitor::refresh_from_paxos(bool*)+0x18c) [0x563c750ae2dc]\",\n        \"(Monitor::init_paxos()+0x10c) [0x563c750ae5ec]\",\n        \"(Monitor::preinit()+0xd30) [0x563c750dbaa0]\",\n        \"main()\",\n        \"__libc_start_main()\",\n        \"_start()\"\n    ],\n    \"ceph_version\": \"16.2.7\",\n    \"crash_id\": \"2022-03-13T05:45:59.957404Z_73f83a21-e2de-499d-bfee-1a322e60dc11\",\n    \"entity_name\": \"mon.49425e5435c06178019e534413cc41d992e230b2\",\n    \"os_id\": \"centos\",\n    \"os_name\": \"CentOS Linux\",\n    \"os_version\": \"8\",\n    \"os_version_id\": \"8\",\n    \"process_name\": \"ceph-mon\",\n    \"stack_sig\": \"3fdd4ce4b0d6529edfd9648756a49bcc247aa294fddd59d16b79cbb5b5fc93a8\",\n    \"timestamp\": \"2022-03-13T05:45:59.957404Z\",\n    \"utsname_machine\": \"x86_64\",\n    \"utsname_release\": \"5.13.0-35-generic\",\n    \"utsname_sysname\": \"Linux\",\n    \"utsname_version\": \"#40-Ubuntu SMP Mon Mar 7 08:03:10 UTC 2022\"\n}</pre>",
+   "private_notes": false,
+   "updated_on": "2022-03-19T01:17:54Z",
+   "user": {
+    "id": 13022,
+    "name": "Telemetry Bot"
+   }
+  },
+  {
+   "created_on": "2022-12-19T18:38:15Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "58305",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 229575,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2022-12-19T18:38:15Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2026-06-18T10:47:33Z",
+   "details": [
+    {
+     "name": "1",
+     "new_value": "Community (user)",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 349591,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-06-18T10:47:33Z",
+   "user": {
+    "id": 4673,
+    "name": "Konstantin Shalygin"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "relations": [
+  {
+   "delay": null,
+   "id": 11081,
+   "issue_id": 40777,
+   "issue_to_id": 40712,
+   "relation_type": "relates"
+  },
+  {
+   "delay": null,
+   "id": 15671,
+   "issue_id": 58305,
+   "issue_to_id": 40777,
+   "relation_type": "relates"
+  },
+  {
+   "delay": null,
+   "id": 13140,
+   "issue_id": 52178,
+   "issue_to_id": 40777,
+   "relation_type": "duplicates"
+  },
+  {
+   "delay": null,
+   "id": 13228,
+   "issue_id": 52156,
+   "issue_to_id": 40777,
+   "relation_type": "duplicates"
+  }
+ ],
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "hit assert in AuthMonitor::update_from_paxos",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2026-06-18T10:47:33Z"
+}

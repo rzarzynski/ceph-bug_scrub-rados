@@ -1,0 +1,167 @@
+{
+ "assigned_to": {
+  "id": 2321,
+  "name": "Radoslaw Zarzynski"
+ },
+ "attachments": [],
+ "author": {
+  "id": 2321,
+  "name": "Radoslaw Zarzynski"
+ },
+ "closed_on": null,
+ "created_on": "2021-05-04T14:42:03Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Development"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": "41154"
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "The problem arises due to installing the fault handlers with the flag @SA_RESETHAND@. It instructs the kernel to restore the default handler for a signal upon entry to its handler. Unfortunately, in a situation when more than one fault happens the same time (which might happen when e.g. two `tp_osd_tp` threads run into the same, buggy path), the default handler may interrupt-and-exit-the-process when our original handler is still executing.\r\n\r\nFollowing instrumentation could be used to demonstrate the issue:\r\n\r\n<pre>\r\ndiff --git a/src/osd/PrimaryLogPG.cc b/src/osd/PrimaryLogPG.cc\r\nindex 626e8ccefbd..cde46776d53 100644\r\n--- a/src/osd/PrimaryLogPG.cc\r\n+++ b/src/osd/PrimaryLogPG.cc\r\n@@ -6617,6 +6617,7 @@ int PrimaryLogPG::do_osd_ops(OpContext *ctx, vector<OSDOp>& ops)\r\n       ++ctx->num_write;\r\n       result = 0;\r\n       { // write\r\n+        *((int*)((int)ceph_gettid() % 0x42)) = 0xdeadbeef;\r\n         __u32 seq = oi.truncate_seq;\r\n        tracepoint(osd, do_osd_op_pre_write, soid.oid.name.c_str(), soid.snap.val, oi.size, seq, op.extent.offset, op.extent.length, op.extent.truncate_size, op.extent.truncate_seq);\r\n        if (op.extent.length != osd_op.indata.length()) {\r\n</pre>",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 50647,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2021-05-04T19:09:31Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "13",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 193905,
+   "notes": "https://github.com/ceph/ceph/pull/41154",
+   "private_notes": false,
+   "updated_on": "2021-05-04T19:09:31Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2021-05-04T19:28:47Z",
+   "details": [],
+   "id": 193907,
+   "notes": "Just to the record: https://gist.github.com/rzarzynski/eb21e48a4458b593912eccd50ab8da46.",
+   "private_notes": false,
+   "updated_on": "2021-05-04T19:28:47Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2021-05-07T22:06:57Z",
+   "details": [
+    {
+     "name": "21",
+     "new_value": "41154",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 194342,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2021-05-07T22:06:57Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 13,
+  "is_closed": false,
+  "name": "Fix Under Review"
+ },
+ "subject": "common: the fault handling becomes inoperational when multiple faults happen the same time",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2021-05-07T22:06:57Z"
+}

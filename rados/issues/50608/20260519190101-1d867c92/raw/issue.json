@@ -1,0 +1,784 @@
+{
+ "assigned_to": {
+  "id": 13092,
+  "name": "Matan Breizman"
+ },
+ "attachments": [
+  {
+   "author": {
+    "id": 7782,
+    "name": "Tobias Urdin"
+   },
+   "content_type": "text/plain",
+   "content_url": "https://tracker.ceph.com/attachments/download/5485/crash1.txt",
+   "created_on": "2021-05-03T12:04:09Z",
+   "description": "",
+   "filename": "crash1.txt",
+   "filesize": 76100,
+   "id": 5485
+  },
+  {
+   "author": {
+    "id": 7782,
+    "name": "Tobias Urdin"
+   },
+   "content_type": "text/plain",
+   "content_url": "https://tracker.ceph.com/attachments/download/5784/osd.90.txt",
+   "created_on": "2021-11-15T15:27:32Z",
+   "description": "",
+   "filename": "osd.90.txt",
+   "filesize": 69552,
+   "id": 5784
+  },
+  {
+   "author": {
+    "id": 7782,
+    "name": "Tobias Urdin"
+   },
+   "content_type": "text/plain",
+   "content_url": "https://tracker.ceph.com/attachments/download/5785/osd.119.txt",
+   "created_on": "2021-11-15T15:27:32Z",
+   "description": "",
+   "filename": "osd.119.txt",
+   "filesize": 29400,
+   "id": 5785
+  }
+ ],
+ "author": {
+  "id": 7782,
+  "name": "Tobias Urdin"
+ },
+ "closed_on": null,
+ "created_on": "2021-05-03T12:02:15Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": "squid"
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "OSD"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "This was happening on a cluster running Nautilus 14.2.18/14.2.19 during upgrading to Octopus 15.2.11 some 3-4 OSDs crashed with this. Some of these OSDs\r\nthat crashed was already on 15.2.11 if I don't recall incorrectly.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 50608,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2021-05-03T12:04:11Z",
+   "details": [
+    {
+     "name": "5485",
+     "new_value": "crash1.txt",
+     "old_value": null,
+     "property": "attachment"
+    }
+   ],
+   "id": 193643,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2021-05-03T12:04:11Z",
+   "user": {
+    "id": 7782,
+    "name": "Tobias Urdin"
+   }
+  },
+  {
+   "created_on": "2021-05-03T12:04:41Z",
+   "details": [],
+   "id": 193644,
+   "notes": "Longer debug_osd output in crash1.txt file.\r\n\r\n\r\n    -1> 2021-04-29T13:51:57.756+0200 7fa2edae2700 -1 /home/jenkins-build/build/workspace/ceph-build/ARCH/x86_64/AVAILABLE_ARCH/x86_64/AVAILABLE_DIST/centos7/DIST/centos7/MACHINE_SIZE/gigantic/release/15.2.11/rpm/el7/BUILD/ceph-15.2.11/src/osd/PrimaryLogPG.cc: In function 'virtual void PrimaryLogPG::on_local_recover(const hobject_t&, const ObjectRecoveryInfo&, ObjectContextRef, bool, ObjectStore::Transaction*)' thread 7fa2edae2700 time 2021-04-29T13:51:57.751899+0200\r\n/home/jenkins-build/build/workspace/ceph-build/ARCH/x86_64/AVAILABLE_ARCH/x86_64/AVAILABLE_DIST/centos7/DIST/centos7/MACHINE_SIZE/gigantic/release/15.2.11/rpm/el7/BUILD/ceph-15.2.11/src/osd/PrimaryLogPG.cc: 384: FAILED ceph_assert(is_primary())\r\n\r\n ceph version 15.2.11 (e3523634d9c2227df9af89a4eac33d16738c49cb) octopus (stable)\r\n 1: (ceph::__ceph_assert_fail(char const*, char const*, int, char const*)+0x14c) [0x55a83c7ed07f]\r\n 2: (()+0x4de247) [0x55a83c7ed247]\r\n 3: (PrimaryLogPG::on_local_recover(hobject_t const&, ObjectRecoveryInfo const&, std::shared_ptr<ObjectContext>, bool, ceph::os::Transaction*)+0x30c) [0x55a83c9bb4cc]\r\n 4: (ReplicatedBackend::handle_push(pg_shard_t, PushOp const&, PushReplyOp*, ceph::os::Transaction*, bool)+0x3a2) [0x55a83cbe6dd2]\r\n 5: (ReplicatedBackend::_do_push(boost::intrusive_ptr<OpRequest>)+0x243) [0x55a83cbe7193]\r\n 6: (ReplicatedBackend::_handle_message(boost::intrusive_ptr<OpRequest>)+0x298) [0x55a83cbefcd8]\r\n 7: (PGBackend::handle_message(boost::intrusive_ptr<OpRequest>)+0x4a) [0x55a83ca8b94a]\r\n 8: (PrimaryLogPG::do_request(boost::intrusive_ptr<OpRequest>&, ThreadPool::TPHandle&)+0x5cb) [0x55a83ca31a2b]\r\n 9: (OSD::dequeue_op(boost::intrusive_ptr<PG>, boost::intrusive_ptr<OpRequest>, ThreadPool::TPHandle&)+0x2f9) [0x55a83c8d1269]\r\n 10: (ceph::osd::scheduler::PGOpItem::run(OSD*, OSDShard*, boost::intrusive_ptr<PG>&, ThreadPool::TPHandle&)+0x69) [0x55a83cb0cd29]\r\n 11: (OSD::ShardedOpWQ::_process(unsigned int, ceph::heartbeat_handle_d*)+0x143a) [0x55a83c8ecaca]\r\n 12: (ShardedThreadPool::shardedthreadpool_worker(unsigned int)+0x5b6) [0x55a83ced7086]\r\n 13: (ShardedThreadPool::WorkThreadSharded::entry()+0x10) [0x55a83ced9bd0]\r\n 14: (()+0x7ea5) [0x7fa30fcdfea5]\r\n 15: (clone()+0x6d) [0x7fa30eba29fd]\r\n\r\n     0> 2021-04-29T13:51:57.761+0200 7fa2edae2700 -1 *** Caught signal (Aborted) **\r\n in thread 7fa2edae2700 thread_name:tp_osd_tp\r\n\r\n ceph version 15.2.11 (e3523634d9c2227df9af89a4eac33d16738c49cb) octopus (stable)\r\n 1: (()+0xf630) [0x7fa30fce7630]\r\n 2: (gsignal()+0x37) [0x7fa30eada3d7]\r\n 3: (abort()+0x148) [0x7fa30eadbac8]\r\n 4: (ceph::__ceph_assert_fail(char const*, char const*, int, char const*)+0x19b) [0x55a83c7ed0ce]\r\n 5: (()+0x4de247) [0x55a83c7ed247]\r\n 6: (PrimaryLogPG::on_local_recover(hobject_t const&, ObjectRecoveryInfo const&, std::shared_ptr<ObjectContext>, bool, ceph::os::Transaction*)+0x30c) [0x55a83c9bb4cc]\r\n 7: (ReplicatedBackend::handle_push(pg_shard_t, PushOp const&, PushReplyOp*, ceph::os::Transaction*, bool)+0x3a2) [0x55a83cbe6dd2]\r\n 8: (ReplicatedBackend::_do_push(boost::intrusive_ptr<OpRequest>)+0x243) [0x55a83cbe7193]\r\n 9: (ReplicatedBackend::_handle_message(boost::intrusive_ptr<OpRequest>)+0x298) [0x55a83cbefcd8]\r\n 10: (PGBackend::handle_message(boost::intrusive_ptr<OpRequest>)+0x4a) [0x55a83ca8b94a]\r\n 11: (PrimaryLogPG::do_request(boost::intrusive_ptr<OpRequest>&, ThreadPool::TPHandle&)+0x5cb) [0x55a83ca31a2b]\r\n 12: (OSD::dequeue_op(boost::intrusive_ptr<PG>, boost::intrusive_ptr<OpRequest>, ThreadPool::TPHandle&)+0x2f9) [0x55a83c8d1269]\r\n 13: (ceph::osd::scheduler::PGOpItem::run(OSD*, OSDShard*, boost::intrusive_ptr<PG>&, ThreadPool::TPHandle&)+0x69) [0x55a83cb0cd29]\r\n 14: (OSD::ShardedOpWQ::_process(unsigned int, ceph::heartbeat_handle_d*)+0x143a) [0x55a83c8ecaca]\r\n 15: (ShardedThreadPool::shardedthreadpool_worker(unsigned int)+0x5b6) [0x55a83ced7086]\r\n 16: (ShardedThreadPool::WorkThreadSharded::entry()+0x10) [0x55a83ced9bd0]\r\n 17: (()+0x7ea5) [0x7fa30fcdfea5]\r\n 18: (clone()+0x6d) [0x7fa30eba29fd]\r\n NOTE: a copy of the executable, or `objdump -rdS <executable>` is needed to interpret this.\r\n\r\n--- logging levels ---\r\n   0/ 0 none\r\n   0/ 0 lockdep\r\n   0/ 0 context\r\n   0/ 0 crush\r\n   0/ 0 mds\r\n   1/ 5 mds_balancer\r\n   1/ 5 mds_locker\r\n   1/ 5 mds_log\r\n   1/ 5 mds_log_expire\r\n   1/ 5 mds_migrator\r\n   0/ 0 buffer\r\n   0/ 0 timer\r\n   0/ 0 filer\r\n   0/ 0 striper\r\n   0/ 0 objecter\r\n   0/ 0 rados\r\n   0/ 0 rbd\r\n   0/ 5 rbd_mirror\r\n   0/ 5 rbd_replay\r\n   0/ 5 rbd_rwl\r\n   0/ 0 journaler\r\n   0/ 0 objectcacher\r\n   0/ 5 immutable_obj_cache\r\n   0/ 0 client\r\n  30/30 osd\r\n   0/ 0 optracker\r\n   0/ 0 objclass\r\n   0/ 0 filestore\r\n   0/ 0 journal\r\n   0/ 0 ms\r\n   0/ 0 mon\r\n   0/ 0 monc\r\n   0/ 0 paxos\r\n   0/ 0 tp\r\n   0/ 0 auth\r\n   0/ 0 crypto\r\n   0/ 0 finisher\r\n   0/ 0 reserver\r\n   0/ 0 heartbeatmap\r\n   0/ 0 perfcounter\r\n   0/ 0 rgw\r\n   1/ 5 rgw_sync\r\n   0/ 0 civetweb\r\n   0/ 0 javaclient\r\n   0/ 0 asok\r\n   0/ 0 throttle\r\n   0/ 0 refs\r\n   0/ 0 compressor\r\n   0/ 0 bluestore\r\n   0/ 0 bluefs\r\n   0/ 0 bdev\r\n   0/ 0 kstore\r\n   0/ 0 rocksdb\r\n   0/ 0 leveldb\r\n   0/ 0 memdb\r\n   0/ 0 fuse\r\n   0/ 0 mgr\r\n   0/ 0 mgrc\r\n   0/ 0 dpdk\r\n   0/ 0 eventtrace\r\n   1/ 5 prioritycache\r\n   0/ 5 test\r\n  -2/-2 (syslog threshold)\r\n  -1/-1 (stderr threshold)\r\n--- pthread ID / name mapping for recent threads ---\r\n  7fa2ecae0700 / tp_osd_tp\r\n  7fa2ed2e1700 / tp_osd_tp\r\n  7fa2edae2700 / tp_osd_tp\r\n  7fa2ee2e3700 / tp_osd_tp\r\n  7fa2eeae4700 / tp_osd_tp\r\n  7fa2ef2e5700 / osd_srv_agent\r\n  7fa2f7af6700 / ms_dispatch\r\n  7fa2f82f7700 / safe_timer\r\n  7fa2f9afa700 / cfin\r\n  7fa2fe303700 / ms_dispatch\r\n  7fa2ff305700 / bstore_mempool\r\n  7fa306b14700 / safe_timer\r\n  7fa307b16700 / safe_timer\r\n  7fa30b31d700 / msgr-worker-2\r\n  7fa30bb1e700 / msgr-worker-1\r\n  7fa30c31f700 / msgr-worker-0\r\n  max_recent     10000\r\n  max_new         1000\r\n  log_file /var/log/ceph/ceph-osd.47.log\r\n--- end dump of recent events ---",
+   "private_notes": false,
+   "updated_on": "2021-05-03T12:04:41Z",
+   "user": {
+    "id": 7782,
+    "name": "Tobias Urdin"
+   }
+  },
+  {
+   "created_on": "2021-05-03T12:05:08Z",
+   "details": [],
+   "id": 193645,
+   "notes": "Longer debug_osd output in crash1.txt file.\r\n\r\n<pre>\r\n    -1> 2021-04-29T13:51:57.756+0200 7fa2edae2700 -1 /home/jenkins-build/build/workspace/ceph-build/ARCH/x86_64/AVAILABLE_ARCH/x86_64/AVAILABLE_DIST/centos7/DIST/centos7/MACHINE_SIZE/gigantic/release/15.2.11/rpm/el7/BUILD/ceph-15.2.11/src/osd/PrimaryLogPG.cc: In function 'virtual void PrimaryLogPG::on_local_recover(const hobject_t&, const ObjectRecoveryInfo&, ObjectContextRef, bool, ObjectStore::Transaction*)' thread 7fa2edae2700 time 2021-04-29T13:51:57.751899+0200\r\n/home/jenkins-build/build/workspace/ceph-build/ARCH/x86_64/AVAILABLE_ARCH/x86_64/AVAILABLE_DIST/centos7/DIST/centos7/MACHINE_SIZE/gigantic/release/15.2.11/rpm/el7/BUILD/ceph-15.2.11/src/osd/PrimaryLogPG.cc: 384: FAILED ceph_assert(is_primary())\r\n\r\n ceph version 15.2.11 (e3523634d9c2227df9af89a4eac33d16738c49cb) octopus (stable)\r\n 1: (ceph::__ceph_assert_fail(char const*, char const*, int, char const*)+0x14c) [0x55a83c7ed07f]\r\n 2: (()+0x4de247) [0x55a83c7ed247]\r\n 3: (PrimaryLogPG::on_local_recover(hobject_t const&, ObjectRecoveryInfo const&, std::shared_ptr<ObjectContext>, bool, ceph::os::Transaction*)+0x30c) [0x55a83c9bb4cc]\r\n 4: (ReplicatedBackend::handle_push(pg_shard_t, PushOp const&, PushReplyOp*, ceph::os::Transaction*, bool)+0x3a2) [0x55a83cbe6dd2]\r\n 5: (ReplicatedBackend::_do_push(boost::intrusive_ptr<OpRequest>)+0x243) [0x55a83cbe7193]\r\n 6: (ReplicatedBackend::_handle_message(boost::intrusive_ptr<OpRequest>)+0x298) [0x55a83cbefcd8]\r\n 7: (PGBackend::handle_message(boost::intrusive_ptr<OpRequest>)+0x4a) [0x55a83ca8b94a]\r\n 8: (PrimaryLogPG::do_request(boost::intrusive_ptr<OpRequest>&, ThreadPool::TPHandle&)+0x5cb) [0x55a83ca31a2b]\r\n 9: (OSD::dequeue_op(boost::intrusive_ptr<PG>, boost::intrusive_ptr<OpRequest>, ThreadPool::TPHandle&)+0x2f9) [0x55a83c8d1269]\r\n 10: (ceph::osd::scheduler::PGOpItem::run(OSD*, OSDShard*, boost::intrusive_ptr<PG>&, ThreadPool::TPHandle&)+0x69) [0x55a83cb0cd29]\r\n 11: (OSD::ShardedOpWQ::_process(unsigned int, ceph::heartbeat_handle_d*)+0x143a) [0x55a83c8ecaca]\r\n 12: (ShardedThreadPool::shardedthreadpool_worker(unsigned int)+0x5b6) [0x55a83ced7086]\r\n 13: (ShardedThreadPool::WorkThreadSharded::entry()+0x10) [0x55a83ced9bd0]\r\n 14: (()+0x7ea5) [0x7fa30fcdfea5]\r\n 15: (clone()+0x6d) [0x7fa30eba29fd]\r\n\r\n     0> 2021-04-29T13:51:57.761+0200 7fa2edae2700 -1 *** Caught signal (Aborted) **\r\n in thread 7fa2edae2700 thread_name:tp_osd_tp\r\n\r\n ceph version 15.2.11 (e3523634d9c2227df9af89a4eac33d16738c49cb) octopus (stable)\r\n 1: (()+0xf630) [0x7fa30fce7630]\r\n 2: (gsignal()+0x37) [0x7fa30eada3d7]\r\n 3: (abort()+0x148) [0x7fa30eadbac8]\r\n 4: (ceph::__ceph_assert_fail(char const*, char const*, int, char const*)+0x19b) [0x55a83c7ed0ce]\r\n 5: (()+0x4de247) [0x55a83c7ed247]\r\n 6: (PrimaryLogPG::on_local_recover(hobject_t const&, ObjectRecoveryInfo const&, std::shared_ptr<ObjectContext>, bool, ceph::os::Transaction*)+0x30c) [0x55a83c9bb4cc]\r\n 7: (ReplicatedBackend::handle_push(pg_shard_t, PushOp const&, PushReplyOp*, ceph::os::Transaction*, bool)+0x3a2) [0x55a83cbe6dd2]\r\n 8: (ReplicatedBackend::_do_push(boost::intrusive_ptr<OpRequest>)+0x243) [0x55a83cbe7193]\r\n 9: (ReplicatedBackend::_handle_message(boost::intrusive_ptr<OpRequest>)+0x298) [0x55a83cbefcd8]\r\n 10: (PGBackend::handle_message(boost::intrusive_ptr<OpRequest>)+0x4a) [0x55a83ca8b94a]\r\n 11: (PrimaryLogPG::do_request(boost::intrusive_ptr<OpRequest>&, ThreadPool::TPHandle&)+0x5cb) [0x55a83ca31a2b]\r\n 12: (OSD::dequeue_op(boost::intrusive_ptr<PG>, boost::intrusive_ptr<OpRequest>, ThreadPool::TPHandle&)+0x2f9) [0x55a83c8d1269]\r\n 13: (ceph::osd::scheduler::PGOpItem::run(OSD*, OSDShard*, boost::intrusive_ptr<PG>&, ThreadPool::TPHandle&)+0x69) [0x55a83cb0cd29]\r\n 14: (OSD::ShardedOpWQ::_process(unsigned int, ceph::heartbeat_handle_d*)+0x143a) [0x55a83c8ecaca]\r\n 15: (ShardedThreadPool::shardedthreadpool_worker(unsigned int)+0x5b6) [0x55a83ced7086]\r\n 16: (ShardedThreadPool::WorkThreadSharded::entry()+0x10) [0x55a83ced9bd0]\r\n 17: (()+0x7ea5) [0x7fa30fcdfea5]\r\n 18: (clone()+0x6d) [0x7fa30eba29fd]\r\n NOTE: a copy of the executable, or `objdump -rdS <executable>` is needed to interpret this.\r\n\r\n--- logging levels ---\r\n   0/ 0 none\r\n   0/ 0 lockdep\r\n   0/ 0 context\r\n   0/ 0 crush\r\n   0/ 0 mds\r\n   1/ 5 mds_balancer\r\n   1/ 5 mds_locker\r\n   1/ 5 mds_log\r\n   1/ 5 mds_log_expire\r\n   1/ 5 mds_migrator\r\n   0/ 0 buffer\r\n   0/ 0 timer\r\n   0/ 0 filer\r\n   0/ 0 striper\r\n   0/ 0 objecter\r\n   0/ 0 rados\r\n   0/ 0 rbd\r\n   0/ 5 rbd_mirror\r\n   0/ 5 rbd_replay\r\n   0/ 5 rbd_rwl\r\n   0/ 0 journaler\r\n   0/ 0 objectcacher\r\n   0/ 5 immutable_obj_cache\r\n   0/ 0 client\r\n  30/30 osd\r\n   0/ 0 optracker\r\n   0/ 0 objclass\r\n   0/ 0 filestore\r\n   0/ 0 journal\r\n   0/ 0 ms\r\n   0/ 0 mon\r\n   0/ 0 monc\r\n   0/ 0 paxos\r\n   0/ 0 tp\r\n   0/ 0 auth\r\n   0/ 0 crypto\r\n   0/ 0 finisher\r\n   0/ 0 reserver\r\n   0/ 0 heartbeatmap\r\n   0/ 0 perfcounter\r\n   0/ 0 rgw\r\n   1/ 5 rgw_sync\r\n   0/ 0 civetweb\r\n   0/ 0 javaclient\r\n   0/ 0 asok\r\n   0/ 0 throttle\r\n   0/ 0 refs\r\n   0/ 0 compressor\r\n   0/ 0 bluestore\r\n   0/ 0 bluefs\r\n   0/ 0 bdev\r\n   0/ 0 kstore\r\n   0/ 0 rocksdb\r\n   0/ 0 leveldb\r\n   0/ 0 memdb\r\n   0/ 0 fuse\r\n   0/ 0 mgr\r\n   0/ 0 mgrc\r\n   0/ 0 dpdk\r\n   0/ 0 eventtrace\r\n   1/ 5 prioritycache\r\n   0/ 5 test\r\n  -2/-2 (syslog threshold)\r\n  -1/-1 (stderr threshold)\r\n--- pthread ID / name mapping for recent threads ---\r\n  7fa2ecae0700 / tp_osd_tp\r\n  7fa2ed2e1700 / tp_osd_tp\r\n  7fa2edae2700 / tp_osd_tp\r\n  7fa2ee2e3700 / tp_osd_tp\r\n  7fa2eeae4700 / tp_osd_tp\r\n  7fa2ef2e5700 / osd_srv_agent\r\n  7fa2f7af6700 / ms_dispatch\r\n  7fa2f82f7700 / safe_timer\r\n  7fa2f9afa700 / cfin\r\n  7fa2fe303700 / ms_dispatch\r\n  7fa2ff305700 / bstore_mempool\r\n  7fa306b14700 / safe_timer\r\n  7fa307b16700 / safe_timer\r\n  7fa30b31d700 / msgr-worker-2\r\n  7fa30bb1e700 / msgr-worker-1\r\n  7fa30c31f700 / msgr-worker-0\r\n  max_recent     10000\r\n  max_new         1000\r\n  log_file /var/log/ceph/ceph-osd.47.log\r\n--- end dump of recent events ---\r\n</pre>",
+   "private_notes": false,
+   "updated_on": "2021-05-03T12:05:08Z",
+   "user": {
+    "id": 7782,
+    "name": "Tobias Urdin"
+   }
+  },
+  {
+   "created_on": "2021-05-07T22:16:19Z",
+   "details": [
+    {
+     "name": "priority_id",
+     "new_value": "6",
+     "old_value": "4",
+     "property": "attr"
+    }
+   ],
+   "id": 194346,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2021-05-07T22:16:19Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  },
+  {
+   "created_on": "2021-05-13T23:30:35Z",
+   "details": [],
+   "id": 194953,
+   "notes": "The crashed OSD was running 15.2.11 but do you happen to know what version osd.59(the primary for pg 6.7a) was running at the time of the crash? I will take a look into this.",
+   "private_notes": false,
+   "updated_on": "2021-05-13T23:30:35Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  },
+  {
+   "created_on": "2021-05-14T13:34:33Z",
+   "details": [],
+   "id": 195143,
+   "notes": "Just purely based on the numbering of OSDs I know for a fact that osd.47 was upgraded before osd.59 so based on that osd.59 would have been running 14.2.18 but I don't have a way to guarantee that.\r\n\r\nI know that we saw the same crash for OSDs running Nautilus and Octopus so it's probable the bug spans both versions.",
+   "private_notes": false,
+   "updated_on": "2021-05-14T13:34:33Z",
+   "user": {
+    "id": 7782,
+    "name": "Tobias Urdin"
+   }
+  },
+  {
+   "created_on": "2021-05-14T21:43:32Z",
+   "details": [],
+   "id": 195239,
+   "notes": "Do the OSDs hitting this assert come up fine on restarting? or are they repeatedly hitting this assert?",
+   "private_notes": false,
+   "updated_on": "2021-05-14T21:43:32Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  },
+  {
+   "created_on": "2021-05-25T09:36:18Z",
+   "details": [],
+   "id": 195911,
+   "notes": "Neha Ojha wrote:\r\n> Do the OSDs hitting this assert come up fine on restarting? or are they repeatedly hitting this assert?\r\n\r\nIt starts up fine after the assert, I haven't seen anything not recovering or staying down due to this issue.",
+   "private_notes": false,
+   "updated_on": "2021-05-25T09:36:18Z",
+   "user": {
+    "id": 7782,
+    "name": "Tobias Urdin"
+   }
+  },
+  {
+   "created_on": "2021-11-15T13:15:01Z",
+   "details": [],
+   "id": 205987,
+   "notes": "This is still an issue and it repeatedly hits this during recovery when upgrading the cluster where some (already upgraded ceph-osd is on 15.2.15) and the crashing one is stuck on 15.2.11 and dies every time it tries to recover.\r\n\r\n    -1> 2021-11-15T14:10:23.081+0100 7f8ff2419700 -1 /home/jenkins-build/build/workspace/ceph-build/ARCH/x86_64/AVAILABLE_ARCH/x86_64/AVAILABLE_DIST/centos7/DIST/centos7/MACHINE_SIZE/gigantic/release/15.2.11/rpm/el7/BUILD/ceph-15.2.11/src/osd/PrimaryLogPG.cc: In function 'virtual void PrimaryLogPG::on_local_recover(const hobject_t&, const ObjectRecoveryInfo&, ObjectContextRef, bool, ObjectStore::Transaction*)' thread 7f8ff2419700 time 2021-11-15T14:10:23.075731+0100\r\n/home/jenkins-build/build/workspace/ceph-build/ARCH/x86_64/AVAILABLE_ARCH/x86_64/AVAILABLE_DIST/centos7/DIST/centos7/MACHINE_SIZE/gigantic/release/15.2.11/rpm/el7/BUILD/ceph-15.2.11/src/osd/PrimaryLogPG.cc: 384: FAILED ceph_assert(is_primary())\r\n\r\n ceph version 15.2.11 (e3523634d9c2227df9af89a4eac33d16738c49cb) octopus (stable)\r\n 1: (ceph::__ceph_assert_fail(char const*, char const*, int, char const*)+0x14c) [0x55e55b30107f]\r\n 2: (()+0x4de247) [0x55e55b301247]\r\n 3: (PrimaryLogPG::on_local_recover(hobject_t const&, ObjectRecoveryInfo const&, std::shared_ptr<ObjectContext>, bool, ceph::os::Transaction*)+0x30c) [0x55e55b4cf4cc]\r\n 4: (ReplicatedBackend::handle_push(pg_shard_t, PushOp const&, PushReplyOp*, ceph::os::Transaction*, bool)+0x3a2) [0x55e55b6fadd2]\r\n 5: (ReplicatedBackend::_do_push(boost::intrusive_ptr<OpRequest>)+0x243) [0x55e55b6fb193]\r\n 6: (ReplicatedBackend::_handle_message(boost::intrusive_ptr<OpRequest>)+0x298) [0x55e55b703cd8]\r\n 7: (PGBackend::handle_message(boost::intrusive_ptr<OpRequest>)+0x4a) [0x55e55b59f94a]\r\n 8: (PrimaryLogPG::do_request(boost::intrusive_ptr<OpRequest>&, ThreadPool::TPHandle&)+0x5cb) [0x55e55b545a2b]\r\n 9: (OSD::dequeue_op(boost::intrusive_ptr<PG>, boost::intrusive_ptr<OpRequest>, ThreadPool::TPHandle&)+0x2f9) [0x55e55b3e5269]\r\n 10: (ceph::osd::scheduler::PGOpItem::run(OSD*, OSDShard*, boost::intrusive_ptr<PG>&, ThreadPool::TPHandle&)+0x69) [0x55e55b620d29]\r\n 11: (OSD::ShardedOpWQ::_process(unsigned int, ceph::heartbeat_handle_d*)+0x143a) [0x55e55b400aca]\r\n 12: (ShardedThreadPool::shardedthreadpool_worker(unsigned int)+0x5b6) [0x55e55b9eb086]\r\n 13: (ShardedThreadPool::WorkThreadSharded::entry()+0x10) [0x55e55b9edbd0]\r\n 14: (()+0x7ea5) [0x7f9013614ea5]\r\n 15: (clone()+0x6d) [0x7f90124d79fd]\r\n\r\n     0> 2021-11-15T14:10:23.087+0100 7f8ff2419700 -1 *** Caught signal (Aborted) **\r\n in thread 7f8ff2419700 thread_name:tp_osd_tp\r\n\r\n ceph version 15.2.11 (e3523634d9c2227df9af89a4eac33d16738c49cb) octopus (stable)\r\n 1: (()+0xf630) [0x7f901361c630]\r\n 2: (gsignal()+0x37) [0x7f901240f3d7]\r\n 3: (abort()+0x148) [0x7f9012410ac8]\r\n 4: (ceph::__ceph_assert_fail(char const*, char const*, int, char const*)+0x19b) [0x55e55b3010ce]\r\n 5: (()+0x4de247) [0x55e55b301247]\r\n 6: (PrimaryLogPG::on_local_recover(hobject_t const&, ObjectRecoveryInfo const&, std::shared_ptr<ObjectContext>, bool, ceph::os::Transaction*)+0x30c) [0x55e55b4cf4cc]\r\n 7: (ReplicatedBackend::handle_push(pg_shard_t, PushOp const&, PushReplyOp*, ceph::os::Transaction*, bool)+0x3a2) [0x55e55b6fadd2]\r\n 8: (ReplicatedBackend::_do_push(boost::intrusive_ptr<OpRequest>)+0x243) [0x55e55b6fb193]\r\n 9: (ReplicatedBackend::_handle_message(boost::intrusive_ptr<OpRequest>)+0x298) [0x55e55b703cd8]\r\n 10: (PGBackend::handle_message(boost::intrusive_ptr<OpRequest>)+0x4a) [0x55e55b59f94a]\r\n 11: (PrimaryLogPG::do_request(boost::intrusive_ptr<OpRequest>&, ThreadPool::TPHandle&)+0x5cb) [0x55e55b545a2b]\r\n 12: (OSD::dequeue_op(boost::intrusive_ptr<PG>, boost::intrusive_ptr<OpRequest>, ThreadPool::TPHandle&)+0x2f9) [0x55e55b3e5269]\r\n 13: (ceph::osd::scheduler::PGOpItem::run(OSD*, OSDShard*, boost::intrusive_ptr<PG>&, ThreadPool::TPHandle&)+0x69) [0x55e55b620d29]\r\n 14: (OSD::ShardedOpWQ::_process(unsigned int, ceph::heartbeat_handle_d*)+0x143a) [0x55e55b400aca]\r\n 15: (ShardedThreadPool::shardedthreadpool_worker(unsigned int)+0x5b6) [0x55e55b9eb086]\r\n 16: (ShardedThreadPool::WorkThreadSharded::entry()+0x10) [0x55e55b9edbd0]\r\n 17: (()+0x7ea5) [0x7f9013614ea5]\r\n 18: (clone()+0x6d) [0x7f90124d79fd]\r\n NOTE: a copy of the executable, or `objdump -rdS <executable>` is needed to interpret this.\r\n\r\n--- logging levels ---\r\n   0/ 0 none\r\n   0/ 0 lockdep\r\n   0/ 0 context\r\n   0/ 0 crush\r\n   0/ 0 mds\r\n   1/ 5 mds_balancer\r\n   1/ 5 mds_locker\r\n   1/ 5 mds_log\r\n   1/ 5 mds_log_expire\r\n   1/ 5 mds_migrator\r\n   0/ 0 buffer\r\n   0/ 0 timer\r\n   0/ 0 filer\r\n   0/ 0 striper\r\n   0/ 0 objecter\r\n   0/ 0 rados\r\n   0/ 0 rbd\r\n   0/ 5 rbd_mirror\r\n   0/ 5 rbd_replay\r\n   0/ 5 rbd_rwl\r\n   0/ 0 journaler\r\n   0/ 0 objectcacher\r\n   0/ 5 immutable_obj_cache\r\n   0/ 0 client\r\n   0/ 0 osd\r\n   0/ 0 optracker\r\n   0/ 0 objclass\r\n   0/ 0 filestore\r\n   0/ 0 journal\r\n   0/ 0 ms\r\n   0/ 0 mon\r\n   0/ 0 monc\r\n   0/ 0 paxos\r\n   0/ 0 tp\r\n   0/ 0 auth\r\n   0/ 0 crypto\r\n   0/ 0 finisher\r\n   0/ 0 reserver\r\n   0/ 0 heartbeatmap\r\n   0/ 0 perfcounter\r\n   0/ 0 rgw\r\n   1/ 5 rgw_sync\r\n   0/ 0 civetweb\r\n   0/ 0 javaclient\r\n   0/ 0 asok\r\n   0/ 0 throttle\r\n   0/ 0 refs\r\n   0/ 0 compressor\r\n   0/ 0 bluestore\r\n   0/ 0 bluefs\r\n   0/ 0 bdev\r\n   0/ 0 kstore\r\n   0/ 0 rocksdb\r\n   0/ 0 leveldb\r\n   0/ 0 memdb\r\n   0/ 0 fuse\r\n   0/ 0 mgr\r\n   0/ 0 mgrc\r\n   0/ 0 dpdk\r\n   0/ 0 eventtrace\r\n   1/ 5 prioritycache\r\n   0/ 5 test\r\n  -2/-2 (syslog threshold)\r\n  -1/-1 (stderr threshold)\r\n--- pthread ID / name mapping for recent threads ---\r\n  7f8ff2419700 / tp_osd_tp\r\n  7f9002c3a700 / bstore_mempool\r\n  7f9008c46700 / fn_anonymous\r\n  7f900cc4e700 / signal_handler\r\n  7f900e451700 / service\r\n  7f900ec52700 / msgr-worker-2\r\n  7f900f453700 / msgr-worker-1\r\n  7f900fc54700 / msgr-worker-0\r\n  7f90155a9bc0 / ceph-osd\r\n  max_recent     10000\r\n  max_new         1000\r\n  log_file /var/log/ceph/ceph-osd.107.log\r\n--- end dump of recent events ---",
+   "private_notes": false,
+   "updated_on": "2021-11-15T13:15:01Z",
+   "user": {
+    "id": 7782,
+    "name": "Tobias Urdin"
+   }
+  },
+  {
+   "created_on": "2021-11-15T15:19:09Z",
+   "details": [],
+   "id": 205997,
+   "notes": "<pre>\r\nPG_STAT  STATE                                           UP            UP_PRIMARY  ACTING    ACTING_PRIMARY\r\n6.0      active+recovering+undersized+degraded+remapped  [107,90,119]         107  [90,119]              90\r\n</pre>\r\n\r\nosd.90 = Octopus 15.2.11\r\nosd.107 = Octopus 15.2.11\r\nosd.119 = Octopus 15.2.15\r\n\r\nAnd osd.107 starts crashing all the time so the PG never recovers, after a while during recovery osd.107 just dies on the same assert.\r\n\r\nThis seems to only happend during upgrades since that's when recovery normally happens when restarting OSDs.\r\n\r\nThe osd.107 with debug_osd=5/5 seems to be doing a lot of heartbeat osd_stat and trying to catch up.\r\n<pre>\r\n2021-11-15T14:55:23.419+0100 7f3eb4c69700  5 osd.107 1105828 heartbeat osd_stat(store_statfs(0x678ee000000/0x40000000/0x74e823fe000, data 0xa1d8e91ff4/0xcdd43f0000, compress 0x0/0x0/0x0, omap 0x271fc5a, meta 0x1b17de3a6), peers [3,10,17,24,31,40,42,51,56,77,78,86,88,89,90,98,106,108,114,117,119,120,123,124,126,128,130,195,197,199] op hist [0,0,0,0,2,5,8,3,6,18,17,4,6])\r\n2021-11-15T14:56:12.944+0100 7f3ec53dc700  3 osd.107 1105831 handle_osd_map epochs [1105832,1105832], i have 1105831, src has [1105109,1105832]\r\n</pre>\r\n\r\nFor osd.90 it does something similar.\r\n<pre>\r\n2021-11-15T14:56:03.930+0100 7f94f68b0700  0 log_channel(cluster) log [DBG] : purged_snaps scrub starts\r\n2021-11-15T14:56:03.964+0100 7f94f68b0700  0 log_channel(cluster) log [DBG] : purged_snaps scrub found 6 strays\r\n2021-11-15T14:58:12.629+0100 7f94e6890700  3 osd.90 1105835 handle_osd_map epochs [1105836,1105836], i have 1105835, src has [1105109,1105836]\r\n2021-11-15T14:58:12.694+0100 7f94e6890700  3 osd.90 1105835 handle_osd_map epochs [1105836,1105836], i have 1105836, src has [1105109,1105836]\r\n2021-11-15T14:58:12.694+0100 7f94e6890700  3 osd.90 1105835 handle_osd_map epochs [1105836,1105836], i have 1105836, src has [1105109,1105836]\r\n2021-11-15T14:58:14.855+0100 7f94db079700  5 osd.90 1105836 heartbeat osd_stat(store_statfs(0x64e5e290000/0x40000000/0x74e823fe000, data 0xd3c8fd481b/0xf864150000, compress 0x0/0x0/0x0, omap 0x1a75147, meta 0x11b088eb9), peers [0,7,14,21,28,39,41,43,52,59,64,65,68,74,75,78,80,81,89,91,104,105,107,115,119,121,147,148,155] op hist [0,0,0,1,0,0,1,2,4,16,18,7,3])\r\n</pre> ",
+   "private_notes": false,
+   "updated_on": "2021-11-15T15:19:09Z",
+   "user": {
+    "id": 7782,
+    "name": "Tobias Urdin"
+   }
+  },
+  {
+   "created_on": "2021-11-15T15:27:33Z",
+   "details": [
+    {
+     "name": "5784",
+     "new_value": "osd.90.txt",
+     "old_value": null,
+     "property": "attachment"
+    },
+    {
+     "name": "5785",
+     "new_value": "osd.119.txt",
+     "old_value": null,
+     "property": "attachment"
+    }
+   ],
+   "id": 205998,
+   "notes": "After upgrading osd.107 to 15.5.15 and waiting 2 hours for it to recover 3,000 objects in a single PG it crashed again with 5 objects left.\r\n\r\nPG 6.0 is the one that is crashing all the time.\r\n\r\n<pre>\r\nPG_STAT  STATE                                              UP            UP_PRIMARY  ACTING    ACTING_PRIMARY\r\n6.0      active+recovery_wait+undersized+degraded+remapped  [107,90,119]         107  [90,119]              90\r\n6.a         active+recovering+undersized+degraded+remapped   [58,50,107]          58   [58,50]              58\r\n6.5         active+recovering+undersized+degraded+remapped  [107,128,89]         107  [89,128]              89\r\n</pre>\r\n\r\nosd.107\r\n<pre>\r\n   -2> 2021-11-15T16:16:46.253+0100 7f3eb746e700 -1 /home/jenkins-build/build/workspace/ceph-build/ARCH/x86_64/AVAILABLE_ARCH/x86_64/AVAILABLE_DIST/centos7/DIST/centos7/MACHINE_SIZE/gigantic/release/15.2.15/rpm/el7/BUILD/ceph-15.2.15/src/osd/PrimaryLogPG.cc: In function 'virtual void PrimaryLogPG::on_local_recover(const hobject_t&, const ObjectRecoveryInfo&, ObjectContextRef, bool, ObjectStore::Transaction*)' thread 7f3eb746e700 time 2021-11-15T16:16:46.244742+0100\r\n/home/jenkins-build/build/workspace/ceph-build/ARCH/x86_64/AVAILABLE_ARCH/x86_64/AVAILABLE_DIST/centos7/DIST/centos7/MACHINE_SIZE/gigantic/release/15.2.15/rpm/el7/BUILD/ceph-15.2.15/src/osd/PrimaryLogPG.cc: 384: FAILED ceph_assert(is_primary())\r\n\r\n ceph version 15.2.15 (2dfb18841cfecc2f7eb7eb2afd65986ca4d95985) octopus (stable)\r\n 1: (ceph::__ceph_assert_fail(char const*, char const*, int, char const*)+0x14c) [0x55a8cc3e8419]\r\n 2: (()+0x4df5e1) [0x55a8cc3e85e1]\r\n 3: (PrimaryLogPG::on_local_recover(hobject_t const&, ObjectRecoveryInfo const&, std::shared_ptr<ObjectContext>, bool, ceph::os::Transaction*)+0x30c) [0x55a8cc5b6ebc]\r\n 4: (ReplicatedBackend::handle_push(pg_shard_t, PushOp const&, PushReplyOp*, ceph::os::Transaction*, bool)+0x3a2) [0x55a8cc7e2622]\r\n 5: (ReplicatedBackend::_do_push(boost::intrusive_ptr<OpRequest>)+0x243) [0x55a8cc7e29e3]\r\n 6: (ReplicatedBackend::_handle_message(boost::intrusive_ptr<OpRequest>)+0x298) [0x55a8cc7eb548]\r\n 7: (PGBackend::handle_message(boost::intrusive_ptr<OpRequest>)+0x4a) [0x55a8cc68732a]\r\n 8: (PrimaryLogPG::do_request(boost::intrusive_ptr<OpRequest>&, ThreadPool::TPHandle&)+0x5cb) [0x55a8cc62d47b]\r\n 9: (OSD::dequeue_op(boost::intrusive_ptr<PG>, boost::intrusive_ptr<OpRequest>, ThreadPool::TPHandle&)+0x2f9) [0x55a8cc4ccb69]\r\n 10: (ceph::osd::scheduler::PGOpItem::run(OSD*, OSDShard*, boost::intrusive_ptr<PG>&, ThreadPool::TPHandle&)+0x69) [0x55a8cc708609]\r\n 11: (OSD::ShardedOpWQ::_process(unsigned int, ceph::heartbeat_handle_d*)+0x143a) [0x55a8cc4e844a]\r\n 12: (ShardedThreadPool::shardedthreadpool_worker(unsigned int)+0x5b6) [0x55a8ccad4206]\r\n 13: (ShardedThreadPool::WorkThreadSharded::entry()+0x10) [0x55a8ccad6d50]\r\n 14: (()+0x7ea5) [0x7f3ed8669ea5]\r\n 15: (clone()+0x6d) [0x7f3ed752c9fd]\r\n\r\n    -1> 2021-11-15T16:16:46.258+0100 7f3ec7c8f700  5 prioritycache tune_memory target: 4294967296 mapped: 835739648 unmapped: 135315456 heap: 971055104 old mem: 2845415832 new mem: 2845415832\r\n     0> 2021-11-15T16:16:46.264+0100 7f3eb746e700 -1 *** Caught signal (Aborted) **\r\n in thread 7f3eb746e700 thread_name:tp_osd_tp\r\n\r\n ceph version 15.2.15 (2dfb18841cfecc2f7eb7eb2afd65986ca4d95985) octopus (stable)\r\n 1: (()+0xf630) [0x7f3ed8671630]\r\n 2: (gsignal()+0x37) [0x7f3ed74643d7]\r\n 3: (abort()+0x148) [0x7f3ed7465ac8]\r\n 4: (ceph::__ceph_assert_fail(char const*, char const*, int, char const*)+0x19b) [0x55a8cc3e8468]\r\n 5: (()+0x4df5e1) [0x55a8cc3e85e1]\r\n 6: (PrimaryLogPG::on_local_recover(hobject_t const&, ObjectRecoveryInfo const&, std::shared_ptr<ObjectContext>, bool, ceph::os::Transaction*)+0x30c) [0x55a8cc5b6ebc]\r\n 7: (ReplicatedBackend::handle_push(pg_shard_t, PushOp const&, PushReplyOp*, ceph::os::Transaction*, bool)+0x3a2) [0x55a8cc7e2622]\r\n 8: (ReplicatedBackend::_do_push(boost::intrusive_ptr<OpRequest>)+0x243) [0x55a8cc7e29e3]\r\n 9: (ReplicatedBackend::_handle_message(boost::intrusive_ptr<OpRequest>)+0x298) [0x55a8cc7eb548]\r\n 10: (PGBackend::handle_message(boost::intrusive_ptr<OpRequest>)+0x4a) [0x55a8cc68732a]\r\n 11: (PrimaryLogPG::do_request(boost::intrusive_ptr<OpRequest>&, ThreadPool::TPHandle&)+0x5cb) [0x55a8cc62d47b]\r\n 12: (OSD::dequeue_op(boost::intrusive_ptr<PG>, boost::intrusive_ptr<OpRequest>, ThreadPool::TPHandle&)+0x2f9) [0x55a8cc4ccb69]\r\n 13: (ceph::osd::scheduler::PGOpItem::run(OSD*, OSDShard*, boost::intrusive_ptr<PG>&, ThreadPool::TPHandle&)+0x69) [0x55a8cc708609]\r\n 14: (OSD::ShardedOpWQ::_process(unsigned int, ceph::heartbeat_handle_d*)+0x143a) [0x55a8cc4e844a]\r\n 15: (ShardedThreadPool::shardedthreadpool_worker(unsigned int)+0x5b6) [0x55a8ccad4206]\r\n 16: (ShardedThreadPool::WorkThreadSharded::entry()+0x10) [0x55a8ccad6d50]\r\n 17: (()+0x7ea5) [0x7f3ed8669ea5]\r\n 18: (clone()+0x6d) [0x7f3ed752c9fd]\r\n NOTE: a copy of the executable, or `objdump -rdS <executable>` is needed to interpret this.\r\n\r\n--- logging levels ---\r\n   0/ 0 none\r\n   0/ 0 lockdep\r\n   0/ 0 context\r\n   0/ 0 crush\r\n   0/ 0 mds\r\n   1/ 5 mds_balancer\r\n   1/ 5 mds_locker\r\n   1/ 5 mds_log\r\n   1/ 5 mds_log_expire\r\n   1/ 5 mds_migrator\r\n   0/ 0 buffer\r\n   0/ 0 timer\r\n   0/ 0 filer\r\n   0/ 0 striper\r\n   0/ 0 objecter\r\n   0/ 0 rados\r\n   0/ 0 rbd\r\n   0/ 5 rbd_mirror\r\n   0/ 5 rbd_replay\r\n   0/ 5 rbd_rwl\r\n   0/ 0 journaler\r\n   0/ 0 objectcacher\r\n   0/ 5 immutable_obj_cache\r\n   0/ 0 client\r\n   5/ 5 osd\r\n   0/ 0 optracker\r\n   0/ 0 objclass\r\n   0/ 0 filestore\r\n   0/ 0 journal\r\n   0/ 0 ms\r\n   0/ 0 mon\r\n   0/ 0 monc\r\n   0/ 0 paxos\r\n   0/ 0 tp\r\n   0/ 0 auth\r\n   0/ 0 crypto\r\n   0/ 0 finisher\r\n   0/ 0 reserver\r\n   0/ 0 heartbeatmap\r\n   0/ 0 perfcounter\r\n   0/ 0 rgw\r\n   1/ 5 rgw_sync\r\n   0/ 0 civetweb\r\n   0/ 0 javaclient\r\n   0/ 0 asok\r\n   0/ 0 throttle\r\n   0/ 0 refs\r\n   0/ 0 compressor\r\n   5/ 5 bluestore\r\n   5/ 5 bluefs\r\n   0/ 0 bdev\r\n   0/ 0 kstore\r\n   0/ 0 rocksdb\r\n   0/ 0 leveldb\r\n   0/ 0 memdb\r\n   0/ 0 fuse\r\n   0/ 0 mgr\r\n   0/ 0 mgrc\r\n   0/ 0 dpdk\r\n   0/ 0 eventtrace\r\n   1/ 5 prioritycache\r\n   0/ 5 test\r\n  -2/-2 (syslog threshold)\r\n  -1/-1 (stderr threshold)\r\n--- pthread ID / name mapping for recent threads ---\r\n  7f3eb4c69700 / osd_srv_heartbt\r\n  7f3eb746e700 / tp_osd_tp\r\n  7f3ec0480700 / ms_dispatch\r\n  7f3ec2c85700 / bstore_kv_sync\r\n  7f3ec53dc700 / ms_dispatch\r\n  7f3ec7c8f700 / bstore_mempool\r\n  7f3ed04a0700 / safe_timer\r\n  max_recent     10000\r\n  max_new         1000\r\n  log_file /var/log/ceph/ceph-osd.107.log\r\n--- end dump of recent events ---\r\n</pre>\r\n\r\nThen osd.119 and osd.90 logs attached.",
+   "private_notes": false,
+   "updated_on": "2021-11-15T15:27:33Z",
+   "user": {
+    "id": 7782,
+    "name": "Tobias Urdin"
+   }
+  },
+  {
+   "created_on": "2021-11-18T21:22:02Z",
+   "details": [],
+   "id": 206298,
+   "notes": "Tobias Urdin wrote:\r\n> After upgrading osd.107 to 15.5.15 and waiting 2 hours for it to recover 3,000 objects in a single PG it crashed again with 5 objects left.\r\n> \r\n> PG 6.0 is the one that is crashing all the time.\r\n\r\nCan you set debug_osd=20 and debug_ms=1 for all the replicas of this PG and share the logs using ceph-post-file?\r\n\r\n> \r\n> [...]\r\n> \r\n> osd.107\r\n> [...]\r\n> \r\n> Then osd.119 and osd.90 logs attached.\r\n\r\n",
+   "private_notes": false,
+   "updated_on": "2021-11-18T21:22:02Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  },
+  {
+   "created_on": "2022-01-21T18:32:56Z",
+   "details": [
+    {
+     "name": "priority_id",
+     "new_value": "5",
+     "old_value": "6",
+     "property": "attr"
+    }
+   ],
+   "id": 208907,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2022-01-21T18:32:56Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  },
+  {
+   "created_on": "2022-01-25T17:40:58Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "11",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 209197,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2022-01-25T17:40:58Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  },
+  {
+   "created_on": "2022-04-13T18:48:23Z",
+   "details": [
+    {
+     "name": "priority_id",
+     "new_value": "4",
+     "old_value": "5",
+     "property": "attr"
+    }
+   ],
+   "id": 214626,
+   "notes": "Lowering the priority further as there is no new info since the last time.",
+   "private_notes": false,
+   "updated_on": "2022-04-13T18:48:23Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2022-04-16T08:09:25Z",
+   "details": [],
+   "id": 214688,
+   "notes": "OSD crashed with this again\r\n\r\n{\r\n    \"archived\": \"2022-04-15 23:07:21.580173\",\r\n    \"assert_condition\": \"is_primary()\",\r\n    \"assert_file\": \"/home/jenkins-build/build/workspace/ceph-build/ARCH/x86_64/AVAILABLE_ARCH/x86_64/AVAILABLE_DIST/centos7/DIST/centos7/MACHINE_SIZE/gigantic/release/15.2.15/rpm/el7/BUILD/ceph-15.2.15/src/osd/PrimaryLogPG.cc\",\r\n    \"assert_func\": \"virtual void PrimaryLogPG::on_local_recover(const hobject_t&, const ObjectRecoveryInfo&, ObjectContextRef, bool, ObjectStore::Transaction*)\",\r\n    \"assert_line\": 384,\r\n    \"assert_msg\": \"/home/jenkins-build/build/workspace/ceph-build/ARCH/x86_64/AVAILABLE_ARCH/x86_64/AVAILABLE_DIST/centos7/DIST/centos7/MACHINE_SIZE/gigantic/release/15.2.15/rpm/el7/BUILD/ceph-15.2.15/src/osd/PrimaryLogPG.cc: In function 'virtual void PrimaryLogPG::on_local_recover(const hobject_t&, const ObjectRecoveryInfo&, ObjectContextRef, bool, ObjectStore::Transaction*)' thread 7fedd1a4b700 time 2022-04-16T00:06:21.303068+0200\\n/home/jenkins-build/build/workspace/ceph-build/ARCH/x86_64/AVAILABLE_ARCH/x86_64/AVAILABLE_DIST/centos7/DIST/centos7/MACHINE_SIZE/gigantic/release/15.2.15/rpm/el7/BUILD/ceph-15.2.15/src/osd/PrimaryLogPG.cc: 384: FAILED ceph_assert(is_primary())\\n\",\r\n    \"assert_thread_name\": \"tp_osd_tp\",\r\n    \"backtrace\": [\r\n        \"(()+0xf630) [0x7fedf4451630]\",\r\n        \"(gsignal()+0x37) [0x7fedf32443d7]\",\r\n        \"(abort()+0x148) [0x7fedf3245ac8]\",\r\n        \"(ceph::__ceph_assert_fail(char const*, char const*, int, char const*)+0x19b) [0x55a153bfa468]\",\r\n        \"(()+0x4df5e1) [0x55a153bfa5e1]\",\r\n        \"(PrimaryLogPG::on_local_recover(hobject_t const&, ObjectRecoveryInfo const&, std::shared_ptr<ObjectContext>, bool, ceph::os::Transaction*)+0x30c) [0x55a153dc8ebc]\",\r\n        \"(ReplicatedBackend::handle_push(pg_shard_t, PushOp const&, PushReplyOp*, ceph::os::Transaction*, bool)+0x3a2) [0x55a153ff4622]\",\r\n        \"(ReplicatedBackend::_do_push(boost::intrusive_ptr<OpRequest>)+0x243) [0x55a153ff49e3]\",\r\n        \"(ReplicatedBackend::_handle_message(boost::intrusive_ptr<OpRequest>)+0x298) [0x55a153ffd548]\",\r\n        \"(PGBackend::handle_message(boost::intrusive_ptr<OpRequest>)+0x4a) [0x55a153e9932a]\",\r\n        \"(PrimaryLogPG::do_request(boost::intrusive_ptr<OpRequest>&, ThreadPool::TPHandle&)+0x5cb) [0x55a153e3f47b]\",\r\n        \"(OSD::dequeue_op(boost::intrusive_ptr<PG>, boost::intrusive_ptr<OpRequest>, ThreadPool::TPHandle&)+0x2f9) [0x55a153cdeb69]\",\r\n        \"(ceph::osd::scheduler::PGOpItem::run(OSD*, OSDShard*, boost::intrusive_ptr<PG>&, ThreadPool::TPHandle&)+0x69) [0x55a153f1a609]\",\r\n        \"(OSD::ShardedOpWQ::_process(unsigned int, ceph::heartbeat_handle_d*)+0x143a) [0x55a153cfa44a]\",\r\n        \"(ShardedThreadPool::shardedthreadpool_worker(unsigned int)+0x5b6) [0x55a1542e6206]\",\r\n        \"(ShardedThreadPool::WorkThreadSharded::entry()+0x10) [0x55a1542e8d50]\",\r\n        \"(()+0x7ea5) [0x7fedf4449ea5]\",\r\n        \"(clone()+0x6d) [0x7fedf330c9fd]\"\r\n    ],\r\n    \"ceph_version\": \"15.2.15\",\r\n    \"crash_id\": \"2022-04-15T22:06:21.474052Z_810c9df1-581d-4ff8-8b2f-7c8e03e31d51\",\r\n    \"entity_name\": \"osd.109\",\r\n    \"os_id\": \"centos\",\r\n    \"os_name\": \"CentOS Linux\",\r\n    \"os_version\": \"7 (Core)\",\r\n    \"os_version_id\": \"7\",\r\n    \"process_name\": \"ceph-osd\",\r\n    \"stack_sig\": \"a1142657badf06abb0885b2bfc25c7cf0719904822ec7d99d19e413363b1ff7f\",\r\n    \"timestamp\": \"2022-04-15T22:06:21.474052Z\",\r\n    \"utsname_hostname\": \"censored\",\r\n    \"utsname_machine\": \"x86_64\",\r\n    \"utsname_release\": \"3.10.0-1160.24.1.el7.x86_64\",\r\n    \"utsname_sysname\": \"Linux\",\r\n    \"utsname_version\": \"#1 SMP Thu Apr 8 19:51:47 UTC 2021\"\r\n}",
+   "private_notes": false,
+   "updated_on": "2022-04-16T08:09:25Z",
+   "user": {
+    "id": 7782,
+    "name": "Tobias Urdin"
+   }
+  },
+  {
+   "created_on": "2022-04-16T08:14:14Z",
+   "details": [],
+   "id": 214689,
+   "notes": "2022-04-16T00:06:08.540+0200 7fedde264700  0 log_channel(cluster) log [WRN] : Monitor daemon marked osd.109 down, but it is still running\r\n2022-04-16T00:06:08.540+0200 7fedde264700  0 log_channel(cluster) log [DBG] : map e1166755 wrongly marked me down at e1166754\r\n2022-04-16T00:06:11.018+0200 7fede9a7b700 -1 osd.109 1166756 set_numa_affinity unable to identify public interface '' numa node: (2) No such file or directory\r\n2022-04-16T00:06:21.460+0200 7fedd1a4b700 -1 /home/jenkins-build/build/workspace/ceph-build/ARCH/x86_64/AVAILABLE_ARCH/x86_64/AVAILABLE_DIST/centos7/DIST/centos7/MACHINE_SIZE/gigantic/release/15.2.15/rpm/el7/BUILD/ceph-15.2.15/src/osd/PrimaryLogPG.cc: In function 'virtual void PrimaryLogPG::on_local_recover(const hobject_t&, const ObjectRecoveryInfo&, ObjectContextRef, bool, ObjectStore::Transaction*)' thread 7fedd1a4b700 time 2022-04-16T00:06:21.303068+0200\r\n/home/jenkins-build/build/workspace/ceph-build/ARCH/x86_64/AVAILABLE_ARCH/x86_64/AVAILABLE_DIST/centos7/DIST/centos7/MACHINE_SIZE/gigantic/release/15.2.15/rpm/el7/BUILD/ceph-15.2.15/src/osd/PrimaryLogPG.cc: 384: FAILED ceph_assert(is_primary())\r\n\r\n ceph version 15.2.15 (2dfb18841cfecc2f7eb7eb2afd65986ca4d95985) octopus (stable)\r\n 1: (ceph::__ceph_assert_fail(char const*, char const*, int, char const*)+0x14c) [0x55a153bfa419]\r\n 2: (()+0x4df5e1) [0x55a153bfa5e1]\r\n 3: (PrimaryLogPG::on_local_recover(hobject_t const&, ObjectRecoveryInfo const&, std::shared_ptr<ObjectContext>, bool, ceph::os::Transaction*)+0x30c) [0x55a153dc8ebc]\r\n 4: (ReplicatedBackend::handle_push(pg_shard_t, PushOp const&, PushReplyOp*, ceph::os::Transaction*, bool)+0x3a2) [0x55a153ff4622]\r\n 5: (ReplicatedBackend::_do_push(boost::intrusive_ptr<OpRequest>)+0x243) [0x55a153ff49e3]\r\n 6: (ReplicatedBackend::_handle_message(boost::intrusive_ptr<OpRequest>)+0x298) [0x55a153ffd548]\r\n 7: (PGBackend::handle_message(boost::intrusive_ptr<OpRequest>)+0x4a) [0x55a153e9932a]\r\n 8: (PrimaryLogPG::do_request(boost::intrusive_ptr<OpRequest>&, ThreadPool::TPHandle&)+0x5cb) [0x55a153e3f47b]\r\n 9: (OSD::dequeue_op(boost::intrusive_ptr<PG>, boost::intrusive_ptr<OpRequest>, ThreadPool::TPHandle&)+0x2f9) [0x55a153cdeb69]\r\n 10: (ceph::osd::scheduler::PGOpItem::run(OSD*, OSDShard*, boost::intrusive_ptr<PG>&, ThreadPool::TPHandle&)+0x69) [0x55a153f1a609]\r\n 11: (OSD::ShardedOpWQ::_process(unsigned int, ceph::heartbeat_handle_d*)+0x143a) [0x55a153cfa44a]\r\n 12: (ShardedThreadPool::shardedthreadpool_worker(unsigned int)+0x5b6) [0x55a1542e6206]\r\n 13: (ShardedThreadPool::WorkThreadSharded::entry()+0x10) [0x55a1542e8d50]\r\n 14: (()+0x7ea5) [0x7fedf4449ea5]\r\n 15: (clone()+0x6d) [0x7fedf330c9fd]\r\n\r\n2022-04-16T00:06:21.477+0200 7fedd1a4b700 -1 *** Caught signal (Aborted) **\r\n in thread 7fedd1a4b700 thread_name:tp_osd_tp\r\n\r\n ceph version 15.2.15 (2dfb18841cfecc2f7eb7eb2afd65986ca4d95985) octopus (stable)\r\n 1: (()+0xf630) [0x7fedf4451630]\r\n 2: (gsignal()+0x37) [0x7fedf32443d7]\r\n 3: (abort()+0x148) [0x7fedf3245ac8]\r\n 4: (ceph::__ceph_assert_fail(char const*, char const*, int, char const*)+0x19b) [0x55a153bfa468]\r\n 5: (()+0x4df5e1) [0x55a153bfa5e1]\r\n 6: (PrimaryLogPG::on_local_recover(hobject_t const&, ObjectRecoveryInfo const&, std::shared_ptr<ObjectContext>, bool, ceph::os::Transaction*)+0x30c) [0x55a153dc8ebc]\r\n 7: (ReplicatedBackend::handle_push(pg_shard_t, PushOp const&, PushReplyOp*, ceph::os::Transaction*, bool)+0x3a2) [0x55a153ff4622]\r\n 8: (ReplicatedBackend::_do_push(boost::intrusive_ptr<OpRequest>)+0x243) [0x55a153ff49e3]\r\n 9: (ReplicatedBackend::_handle_message(boost::intrusive_ptr<OpRequest>)+0x298) [0x55a153ffd548]\r\n 10: (PGBackend::handle_message(boost::intrusive_ptr<OpRequest>)+0x4a) [0x55a153e9932a]\r\n 11: (PrimaryLogPG::do_request(boost::intrusive_ptr<OpRequest>&, ThreadPool::TPHandle&)+0x5cb) [0x55a153e3f47b]\r\n 12: (OSD::dequeue_op(boost::intrusive_ptr<PG>, boost::intrusive_ptr<OpRequest>, ThreadPool::TPHandle&)+0x2f9) [0x55a153cdeb69]\r\n 13: (ceph::osd::scheduler::PGOpItem::run(OSD*, OSDShard*, boost::intrusive_ptr<PG>&, ThreadPool::TPHandle&)+0x69) [0x55a153f1a609]\r\n 14: (OSD::ShardedOpWQ::_process(unsigned int, ceph::heartbeat_handle_d*)+0x143a) [0x55a153cfa44a]\r\n 15: (ShardedThreadPool::shardedthreadpool_worker(unsigned int)+0x5b6) [0x55a1542e6206]\r\n 16: (ShardedThreadPool::WorkThreadSharded::entry()+0x10) [0x55a1542e8d50]\r\n 17: (()+0x7ea5) [0x7fedf4449ea5]\r\n 18: (clone()+0x6d) [0x7fedf330c9fd]\r\n NOTE: a copy of the executable, or `objdump -rdS <executable>` is needed to interpret this.\r\n\r\n--- begin dump of recent events ---\r\n",
+   "private_notes": false,
+   "updated_on": "2022-04-16T08:14:14Z",
+   "user": {
+    "id": 7782,
+    "name": "Tobias Urdin"
+   }
+  },
+  {
+   "created_on": "2022-04-16T08:15:52Z",
+   "details": [],
+   "id": 214690,
+   "notes": "There is a lot of lines like this before the crash line in the log file\r\n\r\n   -24> 2022-04-16T00:06:02.105+0200 7fede3a6f700  5 prioritycache tune_memory target: 4294967296 mapped: 3484655616 unmapped: 1090576384 heap: 4575232000 old mem: 2845415832 new mem: 2845415832\r\n   -23> 2022-04-16T00:06:03.109+0200 7fede3a6f700  5 prioritycache tune_memory target: 4294967296 mapped: 3484442624 unmapped: 1090789376 heap: 4575232000 old mem: 2845415832 new mem: 2845415832\r\n   -22> 2022-04-16T00:06:04.113+0200 7fede3a6f700  5 prioritycache tune_memory target: 4294967296 mapped: 3485425664 unmapped: 1089806336 heap: 4575232000 old mem: 2845415832 new mem: 2845415832\r\n   -21> 2022-04-16T00:06:05.117+0200 7fede3a6f700  5 prioritycache tune_memory target: 4294967296 mapped: 3487580160 unmapped: 1087651840 heap: 4575232000 old mem: 2845415832 new mem: 2845415832\r\n   -20> 2022-04-16T00:06:06.121+0200 7fede3a6f700  5 prioritycache tune_memory target: 4294967296 mapped: 3492814848 unmapped: 1082417152 heap: 4575232000 old mem: 2845415832 new mem: 2845415832\r\n   -19> 2022-04-16T00:06:07.125+0200 7fede3a6f700  5 prioritycache tune_memory target: 4294967296 mapped: 3496845312 unmapped: 1078386688 heap: 4575232000 old mem: 2845415832 new mem: 2845415832\r\n   -18> 2022-04-16T00:06:08.129+0200 7fede3a6f700  5 prioritycache tune_memory target: 4294967296 mapped: 3502202880 unmapped: 1073029120 heap: 4575232000 old mem: 2845415832 new mem: 2845415832\r\n   -17> 2022-04-16T00:06:08.540+0200 7fedde264700  0 log_channel(cluster) log [WRN] : Monitor daemon marked osd.109 down, but it is still running\r\n   -16> 2022-04-16T00:06:08.540+0200 7fedde264700  0 log_channel(cluster) log [DBG] : map e1166755 wrongly marked me down at e1166754\r\n   -15> 2022-04-16T00:06:09.136+0200 7fede3a6f700  5 prioritycache tune_memory target: 4294967296 mapped: 3499237376 unmapped: 1075994624 heap: 4575232000 old mem: 2845415832 new mem: 2845415832\r\n   -14> 2022-04-16T00:06:10.140+0200 7fede3a6f700  5 prioritycache tune_memory target: 4294967296 mapped: 3496075264 unmapped: 1079156736 heap: 4575232000 old mem: 2845415832 new mem: 2845415832\r\n   -13> 2022-04-16T00:06:11.018+0200 7fede9a7b700 -1 osd.109 1166756 set_numa_affinity unable to identify public interface '' numa node: (2) No such file or directory\r\n   -12> 2022-04-16T00:06:11.142+0200 7fede3a6f700  5 prioritycache tune_memory target: 4294967296 mapped: 3496026112 unmapped: 1079205888 heap: 4575232000 old mem: 2845415832 new mem: 2845415832\r\n   -11> 2022-04-16T00:06:12.168+0200 7fede3a6f700  5 prioritycache tune_memory target: 4294967296 mapped: 3496411136 unmapped: 1078820864 heap: 4575232000 old mem: 2845415832 new mem: 2845415832\r\n   -10> 2022-04-16T00:06:13.173+0200 7fede3a6f700  5 prioritycache tune_memory target: 4294967296 mapped: 3491913728 unmapped: 1083318272 heap: 4575232000 old mem: 2845415832 new mem: 2845415832\r\n    -9> 2022-04-16T00:06:14.179+0200 7fede3a6f700  5 prioritycache tune_memory target: 4294967296 mapped: 3490291712 unmapped: 1084940288 heap: 4575232000 old mem: 2845415832 new mem: 2845415832\r\n    -8> 2022-04-16T00:06:15.183+0200 7fede3a6f700  5 prioritycache tune_memory target: 4294967296 mapped: 3484180480 unmapped: 1091051520 heap: 4575232000 old mem: 2845415832 new mem: 2845415832\r\n    -7> 2022-04-16T00:06:16.187+0200 7fede3a6f700  5 prioritycache tune_memory target: 4294967296 mapped: 3484106752 unmapped: 1091125248 heap: 4575232000 old mem: 2845415832 new mem: 2845415832\r\n    -6> 2022-04-16T00:06:17.190+0200 7fede3a6f700  5 prioritycache tune_memory target: 4294967296 mapped: 3484155904 unmapped: 1091076096 heap: 4575232000 old mem: 2845415832 new mem: 2845415832\r\n    -5> 2022-04-16T00:06:18.193+0200 7fede3a6f700  5 prioritycache tune_memory target: 4294967296 mapped: 3484057600 unmapped: 1091174400 heap: 4575232000 old mem: 2845415832 new mem: 2845415832\r\n    -4> 2022-04-16T00:06:19.197+0200 7fede3a6f700  5 prioritycache tune_memory target: 4294967296 mapped: 3484286976 unmapped: 1090945024 heap: 4575232000 old mem: 2845415832 new mem: 2845415832\r\n    -3> 2022-04-16T00:06:20.200+0200 7fede3a6f700  5 prioritycache tune_memory target: 4294967296 mapped: 3484229632 unmapped: 1091002368 heap: 4575232000 old mem: 2845415832 new mem: 2845415832\r\n    -2> 2022-04-16T00:06:21.204+0200 7fede3a6f700  5 prioritycache tune_memory target: 4294967296 mapped: 3484057600 unmapped: 1091174400 heap: 4575232000 old mem: 2845415832 new mem: 2845415832",
+   "private_notes": false,
+   "updated_on": "2022-04-16T08:15:52Z",
+   "user": {
+    "id": 7782,
+    "name": "Tobias Urdin"
+   }
+  },
+  {
+   "created_on": "2022-04-16T08:18:46Z",
+   "details": [],
+   "id": 214691,
+   "notes": "2022-04-16T00:06:06.526+0200 7f6997402700 -1 osd.110 1166753 heartbeat_check: no reply from <censor>:6812 osd.109 since back 2022-04-16T00:05:44.177443+0200 front 2022-04-16T00:05:44.177218+0200 (oldest deadline 2022-04-16T00:06:06.476672+0200)",
+   "private_notes": false,
+   "updated_on": "2022-04-16T08:18:46Z",
+   "user": {
+    "id": 7782,
+    "name": "Tobias Urdin"
+   }
+  },
+  {
+   "created_on": "2022-04-20T18:06:24Z",
+   "details": [],
+   "id": 214943,
+   "notes": "Hello! Looks it's reproducible which is good.\r\nWould you be able to provide logs with extra debugs as mentioned in https://tracker.ceph.com/issues/50608#note-12?",
+   "private_notes": false,
+   "updated_on": "2022-04-20T18:06:24Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2022-05-09T10:06:51Z",
+   "details": [],
+   "id": 215835,
+   "notes": "'virtual void PrimaryLogPG::on_local_recover(const hobject_t&, const ObjectRecoveryInfo&, ObjectContextRef, bool, ObjectStore::Transaction*)' thread 7f33daf2a700 time 2022-05-09T12:00:34.617734+0200\r\n/home/jenkins-build/build/workspace/ceph-build/ARCH/x86_64/AVAILABLE_ARCH/x86_64/AVAILABLE_DIST/centos7/DIST/centos7/MACHINE_SIZE/gigantic/release/15.2.16/rpm/el7/BUILD/ceph-15.2.16/src/osd/PrimaryLogPG.cc: 384: FAILED ceph_assert(is_primary())\r\n\r\n ceph version 15.2.16 (d46a73d6d0a67a79558054a3a5a72cb561724974) octopus (stable)\r\n 1: (ceph::__ceph_assert_fail(char const*, char const*, int, char const*)+0x14c) [0x5639998ab8a9]\r\n 2: (()+0x4e0a71) [0x5639998aba71]\r\n 3: (PrimaryLogPG::on_local_recover(hobject_t const&, ObjectRecoveryInfo const&, std::shared_ptr<ObjectContext>, bool, ceph::os::Transaction*)+0x30c) [0x563999a784dc]\r\n 4: (ReplicatedBackend::handle_push(pg_shard_t, PushOp const&, PushReplyOp*, ceph::os::Transaction*, bool)+0x3a2) [0x563999ca3d52]\r\n 5: (ReplicatedBackend::_do_push(boost::intrusive_ptr<OpRequest>)+0x243) [0x563999ca4113]\r\n 6: (ReplicatedBackend::_handle_message(boost::intrusive_ptr<OpRequest>)+0x298) [0x563999cacc78]\r\n 7: (PGBackend::handle_message(boost::intrusive_ptr<OpRequest>)+0x4a) [0x563999b4895a]\r\n 8: (PrimaryLogPG::do_request(boost::intrusive_ptr<OpRequest>&, ThreadPool::TPHandle&)+0x5cb) [0x563999aeeaab]\r\n 9: (OSD::dequeue_op(boost::intrusive_ptr<PG>, boost::intrusive_ptr<OpRequest>, ThreadPool::TPHandle&)+0x2f9) [0x56399998e029]\r\n 10: (ceph::osd::scheduler::PGOpItem::run(OSD*, OSDShard*, boost::intrusive_ptr<PG>&, ThreadPool::TPHandle&)+0x69) [0x563999bc9c39]\r\n 11: (OSD::ShardedOpWQ::_process(unsigned int, ceph::heartbeat_handle_d*)+0x143a) [0x5639999a990a]\r\n 12: (ShardedThreadPool::shardedthreadpool_worker(unsigned int)+0x5b6) [0x563999f9a7a6]\r\n 13: (ShardedThreadPool::WorkThreadSharded::entry()+0x10) [0x563999f9d2f0]\r\n 14: (()+0x7ea5) [0x7f33fc926ea5]\r\n 15: (clone()+0x6d) [0x7f33fb7e99fd]\r\n\r\n     0> 2022-05-09T12:00:34.642+0200 7f33daf2a700 -1 *** Caught signal (Aborted) **\r\n in thread 7f33daf2a700 thread_name:tp_osd_tp\r\n\r\n ceph version 15.2.16 (d46a73d6d0a67a79558054a3a5a72cb561724974) octopus (stable)\r\n 1: (()+0xf630) [0x7f33fc92e630]\r\n 2: (gsignal()+0x37) [0x7f33fb7213d7]\r\n 3: (abort()+0x148) [0x7f33fb722ac8]\r\n 4: (ceph::__ceph_assert_fail(char const*, char const*, int, char const*)+0x19b) [0x5639998ab8f8]\r\n 5: (()+0x4e0a71) [0x5639998aba71]\r\n 6: (PrimaryLogPG::on_local_recover(hobject_t const&, ObjectRecoveryInfo const&, std::shared_ptr<ObjectContext>, bool, ceph::os::Transaction*)+0x30c) [0x563999a784dc]\r\n 7: (ReplicatedBackend::handle_push(pg_shard_t, PushOp const&, PushReplyOp*, ceph::os::Transaction*, bool)+0x3a2) [0x563999ca3d52]\r\n 8: (ReplicatedBackend::_do_push(boost::intrusive_ptr<OpRequest>)+0x243) [0x563999ca4113]\r\n 9: (ReplicatedBackend::_handle_message(boost::intrusive_ptr<OpRequest>)+0x298) [0x563999cacc78]\r\n 10: (PGBackend::handle_message(boost::intrusive_ptr<OpRequest>)+0x4a) [0x563999b4895a]\r\n 11: (PrimaryLogPG::do_request(boost::intrusive_ptr<OpRequest>&, ThreadPool::TPHandle&)+0x5cb) [0x563999aeeaab]\r\n 12: (OSD::dequeue_op(boost::intrusive_ptr<PG>, boost::intrusive_ptr<OpRequest>, ThreadPool::TPHandle&)+0x2f9) [0x56399998e029]\r\n 13: (ceph::osd::scheduler::PGOpItem::run(OSD*, OSDShard*, boost::intrusive_ptr<PG>&, ThreadPool::TPHandle&)+0x69) [0x563999bc9c39]\r\n 14: (OSD::ShardedOpWQ::_process(unsigned int, ceph::heartbeat_handle_d*)+0x143a) [0x5639999a990a]\r\n 15: (ShardedThreadPool::shardedthreadpool_worker(unsigned int)+0x5b6) [0x563999f9a7a6]\r\n 16: (ShardedThreadPool::WorkThreadSharded::entry()+0x10) [0x563999f9d2f0]\r\n 17: (()+0x7ea5) [0x7f33fc926ea5]\r\n 18: (clone()+0x6d) [0x7f33fb7e99fd]\r\n NOTE: a copy of the executable, or `objdump -rdS <executable>` is needed to interpret this.",
+   "private_notes": false,
+   "updated_on": "2022-05-09T10:06:51Z",
+   "user": {
+    "id": 7782,
+    "name": "Tobias Urdin"
+   }
+  },
+  {
+   "created_on": "2022-05-09T10:07:33Z",
+   "details": [],
+   "id": 215836,
+   "notes": "Always happens when you upgrade nodes, probably some timing issue with PGs going or flapping primary. I never have debug log enabled in production by default so this is hard to catch logs for.",
+   "private_notes": false,
+   "updated_on": "2022-05-09T10:07:33Z",
+   "user": {
+    "id": 7782,
+    "name": "Tobias Urdin"
+   }
+  },
+  {
+   "created_on": "2022-05-09T10:08:15Z",
+   "details": [],
+   "id": 215837,
+   "notes": "(upgrade and restart OSDs is probably more accurate wording). If I upgrade node #2 and OSD on node #1 would die with this etc.",
+   "private_notes": false,
+   "updated_on": "2022-05-09T10:08:15Z",
+   "user": {
+    "id": 7782,
+    "name": "Tobias Urdin"
+   }
+  },
+  {
+   "created_on": "2024-05-05T09:22:45Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "56307",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 261685,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-05-05T09:22:45Z",
+   "user": {
+    "id": 13092,
+    "name": "Matan Breizman"
+   }
+  },
+  {
+   "created_on": "2024-05-05T09:22:57Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "54641",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 261687,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-05-05T09:22:57Z",
+   "user": {
+    "id": 13092,
+    "name": "Matan Breizman"
+   }
+  },
+  {
+   "created_on": "2024-05-05T09:28:24Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "13",
+     "old_value": "11",
+     "property": "attr"
+    },
+    {
+     "name": "assigned_to_id",
+     "new_value": "13092",
+     "old_value": null,
+     "property": "attr"
+    },
+    {
+     "name": "2",
+     "new_value": "quincy,reef,squid",
+     "old_value": "",
+     "property": "cf"
+    },
+    {
+     "name": "21",
+     "new_value": "57269",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 261689,
+   "notes": "Still relevant:\r\n\r\nhttp://telemetry.front.sepia.ceph.com:4000/d/Nvj6XTaMk/spec-search?orgId=1&var-substr_1=PrimaryLogPG::on_local_recover(hobject_t%20const&,%20ObjectRecoveryInfo%20const&,%20std::shared_ptr%3CObjectContext%3E,%20bool,%20ceph::os::Transaction*)&var-substr_2=&var-substr_3=&var-majors_affected=&var-minors_affected=&var-assert_function=&var-assert_condition=is_primary()&var-total_results=6&var-sig_v1=&var-sig_v2=&var-daemons=&var-only_new_fingerprints=false&var-status_description=All&var-only_open=false",
+   "private_notes": false,
+   "updated_on": "2024-05-05T09:28:24Z",
+   "user": {
+    "id": 13092,
+    "name": "Matan Breizman"
+   }
+  },
+  {
+   "created_on": "2024-06-10T11:47:45Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "66411",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 265048,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-06-10T11:47:45Z",
+   "user": {
+    "id": 13092,
+    "name": "Matan Breizman"
+   }
+  },
+  {
+   "created_on": "2024-07-20T14:43:28Z",
+   "details": [],
+   "id": 269570,
+   "notes": "Hopefully this bug could be found as it's still an issue, even though we still run an older version, it's good to know that it still occurs in newer versions so that it can be found. Ran into this crash today again on Pacific 16.2.10",
+   "private_notes": false,
+   "updated_on": "2024-07-20T14:43:28Z",
+   "user": {
+    "id": 7782,
+    "name": "Tobias Urdin"
+   }
+  },
+  {
+   "created_on": "2024-07-22T18:06:04Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "1",
+     "old_value": "13",
+     "property": "attr"
+    }
+   ],
+   "id": 269745,
+   "notes": "@matan: Hi Matan, I saw https://github.com/ceph/ceph/pull/57269#issuecomment-2098545597. What's the current status?",
+   "private_notes": false,
+   "updated_on": "2024-07-22T18:06:04Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2024-07-23T10:28:51Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "11",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "21",
+     "new_value": "",
+     "old_value": "57269",
+     "property": "cf"
+    }
+   ],
+   "id": 269848,
+   "notes": "Tobias Urdin wrote in #note-28:\r\n> Hopefully this bug could be found as it's still an issue, even though we still run an older version, it's good to know that it still occurs in newer versions so that it can be found. Ran into this crash today again on Pacific 16.2.10\r\n \r\nAre you able to enable OSD debug logs if the issue reoccurs?\r\n\r\n---\r\n\r\nRadoslaw Zarzynski wrote in #note-29:\r\n> @matan: Hi Matan, I saw https://github.com/ceph/ceph/pull/57269#issuecomment-2098545597. What's the current status?\r\n\r\nPR57269 was closed until we could have more certainty as to why the assertion was triggered.\r\nMy first approach was adding logs. However, this assert seem to have the same backtrace each time and `handle_push` is part of the backtrace and should provide enough details regarding the faulty operation being handled. \r\n<pre>\r\nvoid ReplicatedBackend::handle_push(\r\n  pg_shard_t from, const PushOp &pop, PushReplyOp *response,\r\n  ObjectStore::Transaction *t, bool is_repair)\r\n{\r\n  dout(10) << \"handle_push \"\r\n\t   << pop.recovery_info\r\n\t   << pop.after_progress\r\n\t   << dendl;\r\n</pre>\r\n\r\n---\r\n\r\nThe condition which precedes the assertion is:\r\n<pre>\r\nif (!is_delete && recovery_state.get_pg_log().get_missing().is_missing(recovery_info.soid) &&\r\n      recovery_state.get_pg_log().get_missing().get_items().find(recovery_info.soid)->second.need > recovery_info.version) {\r\n    ceph_assert(is_primary());\r\n</pre>\r\n\r\nNot recently, Crimson OSDs had the the same assertion failed. After investigating it appeared that the handled push operation handled by the OSD had zeroed version (i.e `recovery_info.version`) which allowed the condition to pass and hit the assert.\r\nWe can't really learn anything from Crimson's failure beside the fact that the zeroed `recovery_info.version`  (for unknown reason) on a replica may be related here.\r\n\r\n@Radoslaw Zarzynski, an intermediate solution could be to assert (recovery_info.version != 0) before the mentioned if case. What do you think?\r\n\r\n---\r\n\r\nAccording to telemetry, this issue is there from Mimic.\r\n\r\n---\r\n\r\nLastly, once this issue will reoccur in our QA-env or with OSD w/ logs enabled we will be able to know better - marking as \"Need More Info\" for now.\r\n",
+   "private_notes": false,
+   "updated_on": "2024-07-23T10:28:51Z",
+   "user": {
+    "id": 13092,
+    "name": "Matan Breizman"
+   }
+  },
+  {
+   "created_on": "2024-07-23T14:28:53Z",
+   "details": [],
+   "id": 269862,
+   "notes": "Hypothesis: https://gist.github.com/Matan-B/24b49e9b734259f06edf17fdfea5d24d\r\nPushed: https://github.com/ceph/ceph/pull/58752",
+   "private_notes": false,
+   "updated_on": "2024-07-23T14:28:53Z",
+   "user": {
+    "id": 13092,
+    "name": "Matan Breizman"
+   }
+  },
+  {
+   "created_on": "2024-07-29T18:17:21Z",
+   "details": [],
+   "id": 270588,
+   "notes": "Approved the PR bringing more asserts.",
+   "private_notes": false,
+   "updated_on": "2024-07-29T18:17:21Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2024-10-08T09:31:26Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "47299",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 278141,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-10-08T09:31:26Z",
+   "user": {
+    "id": 13092,
+    "name": "Matan Breizman"
+   }
+  },
+  {
+   "created_on": "2025-02-19T10:52:13Z",
+   "details": [
+    {
+     "name": "2",
+     "new_value": "reef,squid",
+     "old_value": "quincy,reef,squid",
+     "property": "cf"
+    }
+   ],
+   "id": 287549,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2025-02-19T10:52:13Z",
+   "user": {
+    "id": 4673,
+    "name": "Konstantin Shalygin"
+   }
+  },
+  {
+   "created_on": "2026-04-08T12:35:19Z",
+   "details": [
+    {
+     "name": "2",
+     "new_value": "squid",
+     "old_value": "reef,squid",
+     "property": "cf"
+    }
+   ],
+   "id": 339768,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-04-08T12:35:19Z",
+   "user": {
+    "id": 4673,
+    "name": "Konstantin Shalygin"
+   }
+  },
+  {
+   "created_on": "2026-05-08T02:05:23Z",
+   "details": [],
+   "id": 343201,
+   "notes": "Upgrading from Pacific to Quincy 17.2.9 and can confirm that I still get this crash 5 years later",
+   "private_notes": false,
+   "updated_on": "2026-05-08T02:05:23Z",
+   "user": {
+    "id": 7782,
+    "name": "Tobias Urdin"
+   }
+  },
+  {
+   "created_on": "2026-05-11T18:03:49Z",
+   "details": [],
+   "id": 343498,
+   "notes": "@matan: it looks we've finally started seeing it again. Though, I'm afraid Quincy is too old and lacks https://github.com/ceph/ceph/pull/58752.",
+   "private_notes": false,
+   "updated_on": "2026-05-11T18:03:49Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2026-05-19T19:01:01Z",
+   "details": [],
+   "id": 346321,
+   "notes": "@rzarzynski thoughts on next steps? It will be very hard to address any instances of this on EOL versions.",
+   "private_notes": false,
+   "updated_by": {
+    "id": 13065,
+    "name": "Laura Flores"
+   },
+   "updated_on": "2026-05-19T19:02:13Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "relations": [
+  {
+   "delay": null,
+   "id": 18851,
+   "issue_id": 50608,
+   "issue_to_id": 56307,
+   "relation_type": "relates"
+  },
+  {
+   "delay": null,
+   "id": 18852,
+   "issue_id": 50608,
+   "issue_to_id": 54641,
+   "relation_type": "relates"
+  },
+  {
+   "delay": null,
+   "id": 19200,
+   "issue_id": 50608,
+   "issue_to_id": 66411,
+   "relation_type": "relates"
+  },
+  {
+   "delay": null,
+   "id": 20419,
+   "issue_id": 47299,
+   "issue_to_id": 50608,
+   "relation_type": "relates"
+  }
+ ],
+ "start_date": null,
+ "status": {
+  "id": 11,
+  "is_closed": false,
+  "name": "Need More Info"
+ },
+ "subject": "ceph_assert(is_primary()) in PrimaryLogPG::on_local_recover",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2026-05-19T19:01:01Z"
+}

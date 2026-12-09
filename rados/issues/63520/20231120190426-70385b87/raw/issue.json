@@ -1,0 +1,181 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 13267,
+  "name": "jianwei zhang"
+ },
+ "closed_on": null,
+ "created_on": "2023-11-14T05:55:53Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Community (user)"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "2 - major"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": "2023-11-14"
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "663"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": "54491"
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "\r\nScenario 1: osd_pg_stat_report_interval_max is in epoch units\r\n<pre><code class=\"cpp\">\r\nboost::statechart::result PeeringState::Active::react(const AdvMap& advmap)\r\n{\r\n  ... ...\r\n  // if we haven't reported our PG stats in a long time, do so now.\r\n  if (ps->info.stats.reported_epoch + ps->cct->_conf->osd_pg_stat_report_interval_max  //500 epoch\r\n      < advmap.osdmap->get_epoch()) {\r\n    psdout(20) << \"reporting stats to osd after \" \r\n               << (advmap.osdmap->get_epoch() - ps->info.stats.reported_epoch) << \" epochs\" << dendl;\r\n    need_publish = true;\r\n  }\r\n\r\n  if (need_publish)\r\n    pl->publish_stats_to_osd();\r\n  ... ...\r\n}\r\n</code></pre>\r\n\r\nScenario 2: osd_pg_stat_report_interval_max in seconds\r\n<pre><code class=\"cpp\">\r\nstd::optional<pg_stat_t> PeeringState::prepare_stats_for_publish(\r\n                  bool pg_stats_publish_valid,\r\n                  const pg_stat_t &pg_stats_publish,\r\n                  const object_stat_collection_t &unstable_stats)\r\n{\r\n  ... ...\r\n  utime_t cutoff = now;\r\n  cutoff -= cct->_conf->osd_pg_stat_report_interval_max; //500\r\n  // 500s, report pg stats for any given pg at least this often\r\n\r\n  if (pg_stats_publish_valid && pre_publish == pg_stats_publish && info.stats.last_fresh > cutoff) {\r\n    psdout(15) << \"publish_stats_to_osd \" << pg_stats_publish.reported_epoch\r\n           << \": no change since \" << info.stats.last_fresh << dendl;\r\n    return std::nullopt;\r\n  } else {\r\n    // update our stat summary and timestamps\r\n    info.stats.reported_epoch = get_osdmap_epoch();\r\n    ++info.stats.reported_seq;\r\n\r\n    info.stats.last_fresh = now;\r\n\r\n    if (info.stats.state & PG_STATE_CLEAN)\r\n      info.stats.last_clean = now;\r\n    if (info.stats.state & PG_STATE_ACTIVE)\r\n      info.stats.last_active = now;\r\n    if (info.stats.state & (PG_STATE_ACTIVE|PG_STATE_PEERED))\r\n      info.stats.last_peered = now;\r\n    info.stats.last_unstale = now;\r\n    if ((info.stats.state & PG_STATE_DEGRADED) == 0)\r\n      info.stats.last_undegraded = now;\r\n    if ((info.stats.state & PG_STATE_UNDERSIZED) == 0)\r\n      info.stats.last_fullsized = now;\r\n\r\n    psdout(15) << \"publish_stats_to_osd \" << pg_stats_publish.reported_epoch\r\n           << \":\" << pg_stats_publish.reported_seq << dendl;\r\n    return std::make_optional(std::move(pre_publish));\r\n  }\r\n}\r\n\r\n</code></pre>\r\n\r\n\r\n\r\n\r\nAnd prepare_stats_for_publish is not called periodically according to osd_pg_stat_report_interval_max to update info.stats.reported_epoch = get_osdmap_epoch(),\r\n\r\nThis will affect the update of pg's last_epoch_clean, which will in turn affect mon's acquisition of min_last_epoch_clean, ultimately causing osdmap to not be trimmed as expected.\r\n\r\n<pre><code class=\"cpp\">\r\nepoch_t pg_stat_t::get_effective_last_epoch_clean() const \r\n{\r\n    if (state & PG_STATE_CLEAN) {\r\n      // we are clean as of this report, and should thus take the\r\n      // reported epoch\r\n      return reported_epoch;\r\n    } else {\r\n      return last_epoch_clean;\r\n    }\r\n}\r\n\r\nversion_t OSDMonitor::get_trim_to() const\r\n{\r\n  if (mon.get_quorum().empty()) {\r\n    dout(10) << __func__ << \" quorum not formed, trim_to = 0\" << dendl;\r\n    return 0;\r\n  }\r\n\r\n  {\r\n    std::lock_guard<std::mutex> l(creating_pgs_lock);\r\n    if (!creating_pgs.pgs.empty()) {\r\n      dout(10) << __func__ << \" pgs creating, trim_to = 0\" << dendl;\r\n      return 0;\r\n    }\r\n  }\r\n\r\n  if (g_conf().get_val<bool>(\"mon_debug_block_osdmap_trim\")) { //false\r\n    dout(0) << __func__\r\n            << \" blocking osdmap trim\"\r\n            << \" ('mon_debug_block_osdmap_trim' set to 'true')\"\r\n            << \" trim_to = 0\" << dendl;\r\n    return 0;\r\n  }\r\n\r\n  {\r\n    epoch_t floor = get_min_last_epoch_clean();\r\n    dout(10) << \" min_last_epoch_clean \" << floor << dendl;\r\n    if (g_conf()->mon_osd_force_trim_to > 0 &&  // = 0\r\n        g_conf()->mon_osd_force_trim_to < (int)get_last_committed()) {\r\n      floor = g_conf()->mon_osd_force_trim_to;\r\n      dout(10) << __func__ << \" explicit mon_osd_force_trim_to = \" << floor << dendl;\r\n    }\r\n    unsigned min = g_conf()->mon_min_osdmap_epochs; //500\r\n    if (floor + min > get_last_committed()) {\r\n      if (min < get_last_committed())\r\n        floor = get_last_committed() - min;\r\n      else\r\n        floor = 0;\r\n    }\r\n    if (floor > get_first_committed()) {\r\n      dout(10) << __func__ << \" trim_to = \" << floor << dendl;\r\n      return floor;\r\n    }\r\n  }\r\n  dout(10) << __func__ << \" trim_to = 0\" << dendl;\r\n  return 0;\r\n}\r\n\r\nepoch_t OSDMonitor::get_min_last_epoch_clean() const\r\n{\r\n  auto floor = last_epoch_clean.get_lower_bound(osdmap);\r\n  // also scan osd epochs\r\n  // don't trim past the oldest reported osd epoch\r\n  for (auto [osd, epoch] : osd_epochs) {\r\n    if (epoch < floor) {\r\n      floor = epoch;\r\n    }\r\n  }\r\n  return floor;\r\n}\r\n</code></pre>\r\n\r\n\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "fixed_version": {
+  "id": 663,
+  "name": "v19.0.0"
+ },
+ "id": 63520,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2023-11-14T05:57:13Z",
+   "details": [],
+   "id": 250093,
+   "notes": "Disadvantages of non-uniform units: After 500 osdmaps are reached, it may not be reached within 500 seconds.",
+   "private_notes": false,
+   "updated_on": "2023-11-14T05:57:13Z",
+   "user": {
+    "id": 13267,
+    "name": "jianwei zhang"
+   }
+  },
+  {
+   "created_on": "2023-11-14T08:59:35Z",
+   "details": [],
+   "id": 250120,
+   "notes": "solution:\r\n\r\nmain idea:\r\n1. Compatible with the judgment of epoch and seconds at the same time\r\n2. Reason 1: 500 epoch osdmaps are also the minimum number of osdmaps that mon must retain. When PG Active State receives advmap, if info.stats.reported_epoch exceeds 500 osdmaps, it can be considered that the one reported by pgid is too old and needs to be updated. to facilitate mon trim osdmaps\r\n3. Reason 2: When there is no change in osdmap, update info.stats.reported_epoch by the number of seconds.\r\n\r\nhttps://github.com/ceph/ceph/pull/54491",
+   "private_notes": false,
+   "updated_on": "2023-11-14T08:59:35Z",
+   "user": {
+    "id": 13267,
+    "name": "jianwei zhang"
+   }
+  },
+  {
+   "created_on": "2023-11-20T19:04:14Z",
+   "details": [
+    {
+     "name": "21",
+     "new_value": "54491",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 250568,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2023-11-20T19:04:14Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2023-11-20T19:04:26Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "13",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 250569,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2023-11-20T19:04:26Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 13,
+  "is_closed": false,
+  "name": "Fix Under Review"
+ },
+ "subject": "the usage of osd_pg_stat_report_interval_max is not uniform",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2023-11-20T19:04:26Z"
+}

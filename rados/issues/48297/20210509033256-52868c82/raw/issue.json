@@ -1,0 +1,140 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 3739,
+  "name": "Tobias Fischer"
+ },
+ "closed_on": null,
+ "created_on": "2020-11-19T15:51:09Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "2 - major"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "599"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "we did following change on our cluster (cephadm octopus 15.2.5):\r\n\r\nceph osd pool set one pg_num 512\r\n\r\nafter some time the cluster went crazy. we did some analysis and figured out that some of our nodes got stuck because of memory problems and oom killer kicking in.\r\nwe could stabilize the cluster after setting a memory limit for the OSD Docker Containers.\r\n\r\nnow we have 3 OSDs on 3 different nodes left that are not able to start and join - because after a couple of minutes they hit the set memory limit (tested up to 30G) and get killed.\r\n\r\nOur Setup:\r\n\r\n5 Nodes - 4 with 8 OSDs ( 48 GB Ram)  and 1 with 12 OSDs ( 64 GB Ram) - orchestrated by cephadm. \r\n\r\nlogs: https://storage.clyso.com/s/865ReZS4MKMnFp9\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 48297,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2021-05-09T03:32:56Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "category_id",
+     "new_value": null,
+     "old_value": "2",
+     "property": "attr"
+    }
+   ],
+   "id": 194427,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2021-05-09T03:32:56Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "OSD process using up complete available memory after pg_num change / autoscaler on",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2021-05-09T03:32:56Z"
+}

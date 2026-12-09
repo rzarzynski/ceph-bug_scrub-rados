@@ -1,0 +1,213 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 13175,
+  "name": "Tor Martin \u00d8lberg"
+ },
+ "closed_on": null,
+ "created_on": "2021-07-11T09:13:26Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "2 - major"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "630",
+    "599",
+    "629"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "After upgrading from 15.2.4 to 15.2.13 _some_ OSDs fails to start. \r\n\r\nThe OSDs which are failing to start seem to be failing due to pg_split trying to happen on a specific pool. \r\n\r\nexporting the troublesome pgs from the osd allows the OSD to start but yields dataloss. reimporting the pg triggers the fault state again. \r\n\r\nLooking at perf dumps it looks like buffer_anon is taking up most of the memory and is never being flushed.\r\n\r\nDuring the fault state the OSD output (with log level 50/50) is: \r\n\r\n<pre><code class=\"text\">\r\n2021-07-11T11:02:59.252+0200 7f3a0754b700 10 osd.19 151095 do_waiters -- finish\r\n2021-07-11T11:02:59.252+0200 7f3a0754b700 20 osd.19 151095 tick last_purged_snaps_scrub 2021-07-11T00:02:32.071851+0200 next 2021-07-12T00:02:32.071851+0200\r\n2021-07-11T11:03:00.280+0200 7f3a0754b700 10 osd.19 151095 tick\r\n2021-07-11T11:03:00.280+0200 7f3a0754b700 10 osd.19 151095 do_waiters -- start\r\n2021-07-11T11:03:00.280+0200 7f3a0754b700 10 osd.19 151095 do_waiters -- finish\r\n2021-07-11T11:03:00.280+0200 7f3a0754b700 20 osd.19 151095 tick last_purged_snaps_scrub 2021-07-11T00:02:32.071851+0200 next 2021-07-12T00:02:32.071851+0200\r\n2021-07-11T11:03:00.720+0200 7f39ee519700 30 osd.19 151095 heartbeat_entry woke up\r\n2021-07-11T11:03:00.720+0200 7f39ee519700 30 osd.19 151095 heartbeat\r\n2021-07-11T11:03:00.720+0200 7f39ee519700 30 osd.19 151095 heartbeat: daily_loadavg 4.08824\r\n2021-07-11T11:03:00.720+0200 7f39ee519700 30 osd.19 151095 heartbeat checking stats\r\n2021-07-11T11:03:00.720+0200 7f39ee519700  5 osd.19 151095 heartbeat osd_stat(store_statfs(0x5382fd0000/0x40000000/0x101e0bfe000, data 0x94f7c3851b/0x951dc20000, compress 0x22bb0bce/0x4bff0000/0xa30e0000, omap 0x20e2f8, meta 0x947efd08), peers [] op hist [])\r\n2021-07-11T11:03:00.724+0200 7f39ee519700 20 osd.19 151095 check_full_status cur ratio 0.675189, physical ratio 0.675189, new state none \r\n2021-07-11T11:03:00.724+0200 7f39ee519700 30 osd.19 151095 heartbeat lonely?\r\n2021-07-11T11:03:00.724+0200 7f39ee519700 30 osd.19 151095 heartbeat done\r\n2021-07-11T11:03:00.724+0200 7f39ee519700 30 osd.19 151095 heartbeat_entry sleeping for 3.5\r\n2021-07-11T11:03:01.280+0200 7f3a0754b700 10 osd.19 151095 tick\r\n2021-07-11T11:03:01.280+0200 7f3a0754b700 10 osd.19 151095 do_waiters -- start\r\n2021-07-11T11:03:01.280+0200 7f3a0754b700 10 osd.19 151095 do_waiters -- finish\r\n2021-07-11T11:03:01.280+0200 7f3a0754b700 20 osd.19 151095 tick last_purged_snaps_scrub 2021-07-11T00:02:32.071851+0200 next 2021-07-12T00:02:32.071851+0200\r\n</code></pre>\r\n\r\n\r\nSo far we've tried compiling from source master/16.2.15,15.2.13 and 15.2.4 all of them which seem to have the same issue. \r\n\r\nlogfile can be found here (cant attach it because its 20mb)\r\nhttps://drive.google.com/file/d/1VZpwnx6VDlWZKdOTpNIVF1zxQtpoKSzQ/view?usp=sharing",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 51626,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2021-07-27T04:42:30Z",
+   "details": [
+    {
+     "name": "fixed_version_id",
+     "new_value": null,
+     "old_value": "629",
+     "property": "attr"
+    }
+   ],
+   "id": 199757,
+   "notes": null,
+   "private_notes": false,
+   "updated_on": "2021-07-27T04:42:30Z",
+   "user": {
+    "id": 789,
+    "name": "Lo\u00efc Dachary"
+   }
+  },
+  {
+   "created_on": "2021-12-30T13:17:56Z",
+   "details": [],
+   "id": 207845,
+   "notes": "Any update? I have the same trouble...\r\n\r\nI downgraded kernel to 4.XX because with newer kernel I cannot even get this\r\nI'm using XFS, don't know if this helps\r\n\r\nroot@blue-compute:/# ceph-osd --version\r\nceph version 16.2.6 (ee28fb57e47e9f88813e24bbf4c14496ca299d31) pacific (stable)\r\n\r\n---\r\npart of the log\r\n\r\n2021-12-30T13:17:30.273+0000 7f4c2d082640 10 osd.2 1492194 do_waiters -- start\r\n2021-12-30T13:17:30.273+0000 7f4c2d082640 10 osd.2 1492194 do_waiters -- finish\r\n2021-12-30T13:17:30.273+0000 7f4c2d082640 20 osd.2 1492194 tick last_purged_snaps_scrub 2021-12-30T11:58:25.837843+0000 next 2021-12-31T11:58:25.837843+0000\r\n2021-12-30T13:17:30.985+0000 7f4bfcf7d640 30 osd.2 1492194 heartbeat_entry woke up\r\n2021-12-30T13:17:30.985+0000 7f4bfcf7d640 30 osd.2 1492194 heartbeat\r\n2021-12-30T13:17:30.985+0000 7f4bfcf7d640 30 osd.2 1492194 heartbeat: daily_loadavg 2.18009\r\n2021-12-30T13:17:30.985+0000 7f4bfcf7d640 30 osd.2 1492194 heartbeat checking stats\r\n2021-12-30T13:17:30.985+0000 7f4bfcf7d640  5 osd.2 1492194 heartbeat osd_stat(store_statfs(0x2a4269f000/0x0/0x73224a0000, data 0x2a4269f000/0x2a4269f000, compress 0x0/0x0/0x0, omap 0x1b359e0c, meta 0x0), peers [] op hist [])\r\n2021-12-30T13:17:30.985+0000 7f4bfcf7d640 20 osd.2 1492194 check_full_status cur ratio 0.632954, physical ratio 0.632954, new state none \r\n2021-12-30T13:17:30.985+0000 7f4bfcf7d640 30 osd.2 1492194 heartbeat lonely?\r\n2021-12-30T13:17:30.985+0000 7f4bfcf7d640 30 osd.2 1492194 heartbeat done\r\n2021-12-30T13:17:30.985+0000 7f4bfcf7d640 30 osd.2 1492194 heartbeat_entry sleeping for 5.3\r\n",
+   "private_notes": false,
+   "updated_on": "2021-12-30T13:17:56Z",
+   "user": {
+    "id": 11230,
+    "name": "Gonzalo Aguilar Delgado"
+   }
+  },
+  {
+   "created_on": "2021-12-30T23:42:20Z",
+   "details": [],
+   "id": 207846,
+   "notes": "Gonzalo Aguilar Delgado wrote:\r\n> Any update? I have the same trouble...\r\n> \r\n> I downgraded kernel to 4.XX because with newer kernel I cannot even get this\r\n> I'm using XFS, don't know if this helps\r\n> \r\n> root@blue-compute:/# ceph-osd --version\r\n> ceph version 16.2.6 (ee28fb57e47e9f88813e24bbf4c14496ca299d31) pacific (stable)\r\n> \r\n> ---\r\n> part of the log\r\n> \r\n> 2021-12-30T13:17:30.273+0000 7f4c2d082640 10 osd.2 1492194 do_waiters -- start\r\n> 2021-12-30T13:17:30.273+0000 7f4c2d082640 10 osd.2 1492194 do_waiters -- finish\r\n> 2021-12-30T13:17:30.273+0000 7f4c2d082640 20 osd.2 1492194 tick last_purged_snaps_scrub 2021-12-30T11:58:25.837843+0000 next 2021-12-31T11:58:25.837843+0000\r\n> 2021-12-30T13:17:30.985+0000 7f4bfcf7d640 30 osd.2 1492194 heartbeat_entry woke up\r\n> 2021-12-30T13:17:30.985+0000 7f4bfcf7d640 30 osd.2 1492194 heartbeat\r\n> 2021-12-30T13:17:30.985+0000 7f4bfcf7d640 30 osd.2 1492194 heartbeat: daily_loadavg 2.18009\r\n> 2021-12-30T13:17:30.985+0000 7f4bfcf7d640 30 osd.2 1492194 heartbeat checking stats\r\n> 2021-12-30T13:17:30.985+0000 7f4bfcf7d640  5 osd.2 1492194 heartbeat osd_stat(store_statfs(0x2a4269f000/0x0/0x73224a0000, data 0x2a4269f000/0x2a4269f000, compress 0x0/0x0/0x0, omap 0x1b359e0c, meta 0x0), peers [] op hist [])\r\n> 2021-12-30T13:17:30.985+0000 7f4bfcf7d640 20 osd.2 1492194 check_full_status cur ratio 0.632954, physical ratio 0.632954, new state none \r\n> 2021-12-30T13:17:30.985+0000 7f4bfcf7d640 30 osd.2 1492194 heartbeat lonely?\r\n> 2021-12-30T13:17:30.985+0000 7f4bfcf7d640 30 osd.2 1492194 heartbeat done\r\n> 2021-12-30T13:17:30.985+0000 7f4bfcf7d640 30 osd.2 1492194 heartbeat_entry sleeping for 5.3\r\n\r\nHi,\r\n\r\nProbably not what you want to hear but I ended up exporting the pgs which caused the osd not to start. In the end I essentially had to wipe out a complete pool to get it going again. Even if I tried importing the pgs which caused the issue they wouldnt restart again and the OSD would be killed again. In my case I lost some data, thankfully not important data but at that point it was more important to get the cluster out of a degraded state then loosing that data. \r\n",
+   "private_notes": false,
+   "updated_on": "2021-12-30T23:42:20Z",
+   "user": {
+    "id": 13175,
+    "name": "Tor Martin \u00d8lberg"
+   }
+  },
+  {
+   "created_on": "2022-02-01T00:14:04Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "category_id",
+     "new_value": null,
+     "old_value": "2",
+     "property": "attr"
+    }
+   ],
+   "id": 209568,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2022-02-01T00:14:04Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  },
+  {
+   "created_on": "2022-03-10T22:55:15Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "53729",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 211771,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2022-03-10T22:55:15Z",
+   "user": {
+    "id": 864,
+    "name": "Dan van der Ster"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "relations": [
+  {
+   "delay": null,
+   "id": 14092,
+   "issue_id": 51626,
+   "issue_to_id": 53729,
+   "relation_type": "relates"
+  }
+ ],
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "OSD uses all host memory (80g) on startup due to pg_split",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2022-02-01T00:14:04Z"
+}

@@ -1,0 +1,144 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 3579,
+  "name": "Stefan Kooman"
+ },
+ "closed_on": null,
+ "created_on": "2021-03-03T15:22:25Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "Documentation (https://docs.ceph.com/en/octopus/rados/configuration/network-config-ref/#ceph-daemons) states the following:\r\n\r\nThe MGR, OSD, and MDS daemons will bind to any available address and do not require any special configuration. However, it is possible to specify a specific IP address for them to bind to with the public addr (and/or, in the case of OSD daemons, the cluster addr) configuration option. For example,\r\n\r\n[osd.0]\r\n        public addr = {host-public-ip-address}\r\n        cluster addr = {host-cluster-ip-address}\r\n\r\nHowever, this appears not to be completely true. When ms_bind_ipv4=true and ms_bind_ipv6=true, then the daemon will bind to the specified address (I tested with a public addr), but also to the '0.0.0.0' IPv4 address when no specific IPv4 address is configured.\r\n\r\nceph fs dump:\r\n\r\n--- snip ---\r\nStandby daemons:\r\n \r\n[mds.stefanmds2{-1:76745848} state up:standby seq 1 addr [v2:[2001:7b8:642:0:1337::88]:6800/27999541,v1:[2001:7b8:642:0:1337::88]:6801/27999541,v2:0.0.0.0:6802/27999541,v1:0.0.0.0:6803/27999541]]\r\n--- snap ---\r\n\r\n(mgmt)root@stefanmds1:~$ ceph daemon mds.stefanmds1 config get public_addr\r\n{\r\n    \"public_addr\": \"-\"\r\n}\r\n\r\nroot@stefanmds1:~$ ceph config set mds.stefanmds1 public_addr 2001:7b8:642:0:1337::87\r\n\r\n(mgmt)root@stefanmds1:~$ systemctl restart ceph-mds.target\r\n\r\n(mgmt)root@stefanmds1:~$ ceph daemon mds.stefanmds1 config get public_addr\r\n{\r\n    \"public_addr\": \"v2:[2001:7b8:642:0:1337::87]:0/0\"\r\n}\r\n\r\nceph fs dump\r\n\r\n--- snip ---\r\n[mds.stefanmds1{-1:80340454} state up:standby seq 2 addr [v2:[2001:7b8:642:0:1337::87]:6800/2355734993,v1:[2001:7b8:642:0:1337::87]:6801/2355734993,v2:0.0.0.0:6800/2355734993,v1:0.0.0.0:6801/2355734993]]\r\n--- snap ---\r\n\r\n\r\nHowever, shortly after I configured that for mds1 it got laggy and replaced by mds2. Only after I reverted those changes would things go back to normal. After this I set a public addr for both mds1 and mds2 and restarted those daemons. That results in a degraded filesystem: mds: cephfs:1/1 {0=stefanmds1=up:reconnect} 1 up:standby and a MDS using loads of CPU and logging (only) this at high speed:\r\n2021-03-03 16:21:09.957 7fe863606700  1 mds.stefanmds1 parse_caps: cannot decode auth caps buffer of length 0\r\n\r\n\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 49584,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2021-03-03T15:37:33Z",
+   "details": [],
+   "id": 186470,
+   "notes": "After removing the specific public_addr and restarting the MDSes the situation returns to normal and the cluster recovers:\r\n\r\n    mds: cephfs:1 {0=stefanmds1=up:active} 1 up:standby\r\n\r\nIf ms_bind_ipv4=false is set, than above issues do not occur when IPv6 public_addrs are set.",
+   "private_notes": false,
+   "updated_on": "2021-03-03T15:37:33Z",
+   "user": {
+    "id": 3579,
+    "name": "Stefan Kooman"
+   }
+  },
+  {
+   "created_on": "2021-05-05T14:21:14Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 194002,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2021-05-05T14:21:14Z",
+   "user": {
+    "id": 3,
+    "name": "Sage Weil"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "Ceph OSD, MDS, MGR daemon does not _only_ bind to specified address when configured to do so and results in degraded cluster state",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2021-05-05T14:21:14Z"
+}

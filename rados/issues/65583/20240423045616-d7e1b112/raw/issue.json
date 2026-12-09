@@ -1,0 +1,144 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 13736,
+  "name": "Parth Arora"
+ },
+ "category": {
+  "id": 218,
+  "name": "Monitor"
+ },
+ "closed_on": null,
+ "created_on": "2024-04-19T06:47:08Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Development"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "For the specific ceph user data should be restricted on the mon store.\r\n\r\nLet's say if client.user1 store data `client.user1  advanced  rgw_zone   15    * ` it should b only available to `client.user1`. \r\nIf the admin keyring is accessing any data it can access all the users data.\r\n\r\nThe use case regarding this is to make external cluster installation upgradation more convenient and less error prone, this will help rook to automate the upgradtion, for more discussion why we need this https://github.com/rook/rook/issues/14077\r\n\r\nSo an initial design we can think of is,\r\n```\r\nThe ceph config should have user authentication based on the user keys,\r\nCurrently, it looks like,\r\n\r\n```\r\nsh-4.4$ ceph config dump\r\nWHO                    MASK  LEVEL     OPTION                                   VALUE                                     RO\r\nglobal                       advanced  bdev_flock_retry                         20                                          \r\nglobal                       advanced  bluefs_buffered_io                       false                                       \r\nglobal                       basic     log_to_file                              false                                       \r\nglobal                       advanced  mon_allow_pool_delete                    true                                        \r\nglobal                       advanced  mon_allow_pool_size_one                  true                                        \r\nglobal                       advanced  mon_cluster_log_file                                                                 \r\nglobal                       advanced  mon_data_avail_warn                      10                                          \r\nglobal                       advanced  mon_warn_on_pool_no_redundancy           false                                       \r\nglobal                       advanced  osd_pool_default_size                    1                                           \r\nmon                          advanced  auth_allow_insecure_global_id_reclaim    false                                       \r\nmon                          advanced  rgw_zone                                 11                                        * \r\n\r\n```\r\n\r\nI believe `RO` field can be used as permissions.\r\n\r\nSo,\r\n1) The  set command currently is \r\n```\r\nconfig set <who> <name> <value> [--force]                                            Set a configuration option for one or more entities\r\n```\r\nI should be updated like\r\n```\r\nconfig set <who> <whoKey> <name> <value> [--force]    \r\n```     \r\n\r\n2) And secondly the get command looks like\r\n```\r\nconfig get <who> [<key>]                                                             Show configuration option(s) for an entity\r\n\r\n```    \r\nI think the current key is optional which can be marked a non-optional field.\r\n\r\n3)  and `ceph config dump` should also updated to `ceph osd dump key` and it should expects a admin key for authentication.                            \r\n```\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 65583,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2024-04-22T18:07:18Z",
+   "details": [
+    {
+     "name": "tracker_id",
+     "new_value": "2",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "13",
+     "new_value": null,
+     "old_value": "0",
+     "property": "cf"
+    },
+    {
+     "name": "4",
+     "new_value": null,
+     "old_value": "3 - minor",
+     "property": "cf"
+    }
+   ],
+   "id": 260686,
+   "notes": "This sounds like a feature request, not a bug.\r\nMy understanding is the idea is restrict the visibility of configurables' values.\r\n\r\nI propose to bring this case to next CDM.",
+   "private_notes": false,
+   "updated_on": "2024-04-22T18:07:18Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2024-04-23T04:56:16Z",
+   "details": [],
+   "id": 260752,
+   "notes": "> My understanding is the idea is restrict the visibility of configurables' values.\r\n\r\nYes, that's right, but can you comment on whether this can be feasible?  So, can we think of some design and implement changes at the rook operator end?\r\n\r\n",
+   "private_notes": false,
+   "updated_on": "2024-04-23T04:56:16Z",
+   "user": {
+    "id": 13736,
+    "name": "Parth Arora"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": " mon store data should be available depending on the user keyring",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 2,
+  "name": "Feature"
+ },
+ "updated_on": "2024-04-23T04:56:16Z"
+}

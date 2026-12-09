@@ -1,0 +1,112 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 4609,
+  "name": "wb song"
+ },
+ "closed_on": null,
+ "created_on": "2021-01-21T14:42:07Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "<pre>\r\nPrimary: log(387'58 404'59]\r\nReplica: log(387'58 401'59]\r\n</pre>\r\nOn primary, it's going to case 4 [1]. On replica, it's going to case 1 [2].\r\n\r\nWe think the reason for the different results is that the authoritative log have merged before call `_merge_divergent_entries()` on replica.\r\n\r\nAnd the correct order is to process the divergent log first, and then merge the authoritative log.\r\n\r\n\r\n\r\n[1] https://github.com/ceph/ceph/blob/master/src/osd/PGLog.h#L1156\r\n[2] https://github.com/ceph/ceph/blob/master/src/osd/PGLog.h#L1055\r\n[3] https://github.com/ceph/ceph/blob/master/src/osd/PGLog.cc#L469",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 48954,
+ "is_private": false,
+ "journals": [],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "the results of _merge_object_divergent_entries on Primary and Replica are inconsistent?",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2021-01-21T14:42:07Z"
+}

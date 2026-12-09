@@ -1,0 +1,160 @@
+{
+ "assigned_to": {
+  "id": 5232,
+  "name": "dongdong tao"
+ },
+ "attachments": [],
+ "author": {
+  "id": 5232,
+  "name": "dongdong tao"
+ },
+ "closed_on": null,
+ "created_on": "2019-06-30T12:48:01Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "2 - major"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": "28799"
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "currently OSD::heartbeat() will call getloadavg() to get the load info.\r\nSince getloadavg is just open the file /proc/loadavg and read that file\r\nMost of the time getloadavg will return very quickly. but it is possible for getloadavg to take long time since it didn't set NONBLOCK for open and read. \r\n\r\nIn our case, we found that open(\"/proc/loadavg\") takes long time (multiple seconds)\r\n\r\nWrote a simple C program as below:\r\n---\r\n#define _BSD_SOURCE\r\n#include <stdlib.h>\r\n#include <stdio.h>\r\n\r\nint main()\r\n{\r\ndouble loadavgs[1];\r\n\r\ngetloadavg(loadavgs, 1);\r\nprintf(\"loadavgs: %f\\n\", loadavgs[0]);\r\n\r\nreturn 0;\r\n}\r\n---\r\n\r\nwe can get below result from time to time. \r\n\r\n$ time ./getloadavg \r\nloadavgs: 9.390000\r\n\r\nreal 0m5.078s\r\nuser 0m0.000s\r\nsys 0m0.012s\r\n\r\n\r\nWe found it could be stalled at open(\"/proc/loadavg\"), however, it's not clear why it takes so long time, might be many process on the machine that tried to access directory /proc at the same time. \r\nBut, I think as long as we know that getloadavg might stuck at open or read which might be blocked for some reason.\r\nWe can't call getloadavg() at OSD::heartbeat() which is a time sensitive thread and it will hold the heartbeat_lock. \r\nWhen the heartbeat_lock is being hold, heartbeat_check() will wait for it, and unable to process the osd_ping_reply message in time which will cause the osd report other osd failure. \r\nAnd this will cause osd flapping. \r\n\r\n\r\n\r\n\r\n\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 40601,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2019-06-30T14:13:50Z",
+   "details": [],
+   "id": 139846,
+   "notes": "https://github.com/ceph/ceph/pull/28799",
+   "private_notes": false,
+   "updated_on": "2019-06-30T14:13:50Z",
+   "user": {
+    "id": 5232,
+    "name": "dongdong tao"
+   }
+  },
+  {
+   "created_on": "2019-07-01T02:02:22Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "13",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "assigned_to_id",
+     "new_value": "5232",
+     "old_value": null,
+     "property": "attr"
+    },
+    {
+     "name": "21",
+     "new_value": "28799",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 139848,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2019-07-01T02:02:22Z",
+   "user": {
+    "id": 2317,
+    "name": "Kefu Chai"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": "2019-06-30",
+ "status": {
+  "id": 13,
+  "is_closed": false,
+  "name": "Fix Under Review"
+ },
+ "subject": "osd: osd being wrongly reported down because of getloadavg taking hearbeat_lock for too long",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2019-07-01T02:02:22Z"
+}

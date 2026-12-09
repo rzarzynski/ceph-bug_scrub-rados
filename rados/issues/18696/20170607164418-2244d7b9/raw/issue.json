@@ -1,0 +1,190 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 2881,
+  "name": "Igor Fedotov"
+ },
+ "category": {
+  "id": 120,
+  "name": "LTTNG"
+ },
+ "closed_on": null,
+ "created_on": "2017-01-27T14:15:37Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "OSD"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": null
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "Following assert happens occasionally when LTTNG is enabled:\r\n2017-01-27 13:52:07.451981 7f9edbf80700 -1 /root/ceph/reddy/src/messages/MOSDOp.h: In function 'object_t& MOSDOp::get_oid()' thread 7f9edbf80700 time 2017-01-27 13:52:07.449173\r\n/root/ceph/reddy/src/messages/MOSDOp.h: 126: FAILED assert(!final_decode_needed)\r\n\r\n ceph version 11.1.0-6973-g8f196e5 (8f196e5b4b9cebfcbeb744fdd35456bb334f83ad)\r\n 1: (ceph::__ceph_assert_fail(char const*, char const*, int, char const*)+0x102) [0x7f9ef8f001f2]\r\n 2: (()+0x55da55) [0x7f9ef91caa55]\r\n 3: (EventTrace::trace_oid_event(Message*, char const*, char const*, char const*, int, bool)+0x6f) [0x7f9ef91cb71f]\r\n 4: (OSD::dequeue_op(boost::intrusive_ptr<PG>, std::shared_ptr<OpRequest>, ThreadPool::TPHandle&)+0x3e3) [0x55885749fbe3]\r\n 5: (PGQueueable::RunVis::operator()(std::shared_ptr<OpRequest> const&)+0x52) [0x55885749ff52]\r\n 6: (OSD::ShardedOpWQ::_process(unsigned int, ceph::heartbeat_handle_d*)+0x776) [0x5588574c67c6]\r\n 7: (ShardedThreadPool::shardedthreadpool_worker(unsigned int)+0x7f9) [0x7f9ef8f068c9]\r\n 8: (ShardedThreadPool::WorkThreadSharded::entry()+0x10) [0x7f9ef8f09c90]\r\n 9: (()+0x76fa) [0x7f9ef87116fa]\r\n 10: (clone()+0x6d) [0x7f9ef779ab5d]\r\n NOTE: a copy of the executable, or `objdump -rdS <executable>` is needed to interpret this.\r\n\r\nThe root cause for that is the call for MOSDOp::get_oid() from \r\nOID_EVENT_TRACE_WITH_MSG(op->get_req(), \"DEQUEUE_OP_END\", true)\r\nmacro at OSD::dequeue_op while the message isn't fully decoded.\r\nThis occurs when message handling is delayed due to 'flushes in progress' in PrimaryLogPG::do_request.\r\nIn this case no MOSDOp::finish_decode is called and hence the message isn't fully decoded. \r\nCorresponding log output:\r\n2017-01-27 13:52:07.450896 7f9edb77f700 10 osd.0 6 dequeue_op 0x55885b8054a0 prio 127 cost 5048 latency 0.000148 osd_op(mds.0.4:25 2.c52\r\n65ab3 (undecoded) ondisk+write+known_if_redirected+full_force e6) v7 pg pg[2.3( empty local-les=0 n=0 ec=5 les/c/f 0/0/0 6/6/6) [0] r=0\r\nlpr=6 pi=5-5/1 crt=0'0 mlcod 0'0 creating+peering]\r\n2017-01-27 13:52:07.450951 7f9edb77f700 20 osd.0 pg_epoch: 6 pg[2.3( empty local-les=0 n=0 ec=5 les/c/f 0/0/0 6/6/6) [0] r=0 lpr=6 pi=5-\r\n5/1 crt=0'0 mlcod 0'0 creating+peering] 1 flushes_in_progress pending waiting for active on 0x55885b8054a0\r\n2017-01-27 13:52:07.450977 7f9edb77f700 10 osd.0 6 dequeue_op 0x55885b8054a0 finish\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 18696,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2017-01-27T14:48:49Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "18576",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 84929,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2017-01-27T14:48:49Z",
+   "user": {
+    "id": 2544,
+    "name": "Nathan Cutler"
+   }
+  },
+  {
+   "created_on": "2017-06-07T15:40:54Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "category_id",
+     "new_value": "120",
+     "old_value": null,
+     "property": "attr"
+    },
+    {
+     "name": "19",
+     "new_value": "OSD",
+     "old_value": null,
+     "property": "cf"
+    }
+   ],
+   "id": 92371,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2017-06-07T15:40:54Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  },
+  {
+   "created_on": "2017-06-07T16:44:18Z",
+   "details": [],
+   "id": 92389,
+   "notes": "Wonder if this PR https://github.com/ceph/ceph/pull/14304 fixes this issue as well.",
+   "private_notes": false,
+   "updated_on": "2017-06-07T16:44:18Z",
+   "user": {
+    "id": 3432,
+    "name": "Ganesh Mahalingam"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "relations": [
+  {
+   "delay": null,
+   "id": 2998,
+   "issue_id": 18696,
+   "issue_to_id": 18576,
+   "relation_type": "relates"
+  }
+ ],
+ "start_date": "2017-01-27",
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "OSD might assert when LTTNG tracing is enabled",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2017-06-07T16:44:18Z"
+}

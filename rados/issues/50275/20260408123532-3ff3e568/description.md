@@ -1,0 +1,12 @@
+<pre>
+2021-04-09T09:50:15.818 DEBUG:teuthology.orchestra.run.smithi159:> sudo egrep '\[ERR\]|\[WRN\]|\[SEC\]' /var/log/ceph/ceph.log | egrep -v 'overall HEALTH_' | egrep -v '\(MGR_DOWN\)' | egrep -v '\(MGR_INSIGHTS_WARNING\)' | egrep -v '\(insights_health_check' | egrep -v '\(PG_' | egrep -v '\(RECENT_CRASH\)' | egrep -v 'replacing it with standby' | egrep -v 'No standby daemons available' | egrep -v '\(MDS_ALL_DOWN\)' | egrep -v '\(MDS_UP_LESS_THAN_MAX\)' | head -n 1
+2021-04-09T09:50:15.958 INFO:teuthology.orchestra.run.smithi159.stdout:2021-04-09 09:49:29.946082 mds.a (mds.0) 1 : cluster [WRN] evicting unresponsive client smithi166:z (4639), after 304.927 seconds
+2021-04-09T09:50:15.959 WARNING:tasks.ceph:Found errors (ERR|WRN|SEC) in cluster log
+2021-04-09T09:50:15.960 DEBUG:teuthology.orchestra.run.smithi159:> sudo egrep '\[SEC\]' /var/log/ceph/ceph.log | egrep -v 'overall HEALTH_' | egrep -v '\(MGR_DOWN\)' | egrep -v '\(MGR_INSIGHTS_WARNING\)' | egrep -v '\(insights_health_check' | egrep -v '\(PG_' | egrep -v '\(RECENT_CRASH\)' | egrep -v 'replacing it with standby' | egrep -v 'No standby daemons available' | egrep -v '\(MDS_ALL_DOWN\)' | egrep -v '\(MDS_UP_LESS_THAN_MAX\)' | head -n 1
+2021-04-09T09:50:16.062 DEBUG:teuthology.orchestra.run.smithi159:> sudo egrep '\[ERR\]' /var/log/ceph/ceph.log | egrep -v 'overall HEALTH_' | egrep -v '\(MGR_DOWN\)' | egrep -v '\(MGR_INSIGHTS_WARNING\)' | egrep -v '\(insights_health_check' | egrep -v '\(PG_' | egrep -v '\(RECENT_CRASH\)' | egrep -v 'replacing it with standby' | egrep -v 'No standby daemons available' | egrep -v '\(MDS_ALL_DOWN\)' | egrep -v '\(MDS_UP_LESS_THAN_MAX\)' | head -n 1
+2021-04-09T09:50:16.155 DEBUG:teuthology.orchestra.run.smithi159:> sudo egrep '\[WRN\]' /var/log/ceph/ceph.log | egrep -v 'overall HEALTH_' | egrep -v '\(MGR_DOWN\)' | egrep -v '\(MGR_INSIGHTS_WARNING\)' | egrep -v '\(insights_health_check' | egrep -v '\(PG_' | egrep -v '\(RECENT_CRASH\)' | egrep -v 'replacing it with standby' | egrep -v 'No standby daemons available' | egrep -v '\(MDS_ALL_DOWN\)' | egrep -v '\(MDS_UP_LESS_THAN_MAX\)' | head -n 1
+2021-04-09T09:50:16.232 INFO:teuthology.orchestra.run.smithi159.stdout:2021-04-09 09:49:29.946082 mds.a (mds.0) 1 : cluster [WRN] evicting unresponsive client smithi166:z (4639), after 304.927 seconds
+</pre>
+
+/a/yuriw-2021-04-08_22:13:23-rados-wip-yuri7-testing-2021-04-08-1111-nautilus-distro-basic-smithi/6029779/teuthology.log
+looks like a noise due to socket failures but tracking it still

@@ -1,0 +1,274 @@
+{
+ "attachments": [
+  {
+   "author": {
+    "id": 2367,
+    "name": "Nikola Ciprich"
+   },
+   "content_type": "text/x-log",
+   "content_url": "https://tracker.ceph.com/attachments/download/4586/ceph-mon.nodev1d.log",
+   "created_on": "2019-11-15T07:30:59Z",
+   "description": "",
+   "filename": "ceph-mon.nodev1d.log",
+   "filesize": 194950,
+   "id": 4586
+  }
+ ],
+ "author": {
+  "id": 2367,
+  "name": "Nikola Ciprich"
+ },
+ "closed_on": null,
+ "created_on": "2019-11-15T07:31:03Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "2 - major"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "571"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "Monitor"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "as discussed on the list, here https://www.spinics.net/lists/ceph-users/msg55977.html\r\n\r\nAfter rebooting one of the nodes, when trying to start monitor, whole cluster\r\nseems to hang, including IO, ceph -s etc. When this mon is stopped again,\r\neverything continues. Trying to spawn new monitor leads to the same problem\r\n(even on different node).\r\n\r\nAll cluster nodes are centos 7 machines, I have 3 monitors (so 2 are now running), I'm\r\nusing ceph 13.2.6. monitor database is not very large, ~65MB. None of the cluster machines is overloaded.\r\n\r\nupdate: after some discussion on the list, I was able to workaroud by setting mon lease timeout to 50s, waiting for monitor to join the cluster and then setting it back to 5s again.. this mon connect took hours btw! after it got OK, stopping/starting it is without flaw.\r\n\r\nI'm quite sure there is no network issue there and since this first case, we got hit by it on another cluster.\r\n\r\nprobably good news is, that I was able to reproduce this problem by creating same test environment in VMs, with same hostnames, addresses and ceph version and copied monitor data. so if anyone would be interested, we're able to give SSH access or exact steps and data to reproduce.\r\n\r\nif I could provide more data, please let me know. I'm also attaching ceph-mon.log with debug_mon set to 10/10.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 42830,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2019-11-18T21:44:39Z",
+   "details": [],
+   "id": 151974,
+   "notes": "We encountered the same problem last week, after stopping a monitor service on a server on the cluster, trying to start it again cycles between peon/electing.  We destroyed all of the monitor except one, integrated the second one with some issues that only waiting could fix, then starting the third, without even adding it to the monmap, makes any command to the cluster block until I stop the new monitor. The monitor stays stuck at synchronizing now.\r\n\r\n2019-11-18 16:37:57.614 7fa35f587700  1 mon.sg2crsrv02@-1(synchronizing) e45 sync_obtain_latest_monmap\r\n2019-11-18 16:37:57.674 7fa35f587700  1 mon.sg2crsrv02@-1(synchronizing) e45 sync_obtain_latest_monmap obtained monmap e45\r\n",
+   "private_notes": false,
+   "updated_on": "2019-11-18T21:44:39Z",
+   "user": {
+    "id": 980,
+    "name": "J\u00e9r\u00f4me Poulin"
+   }
+  },
+  {
+   "created_on": "2019-11-18T21:45:17Z",
+   "details": [],
+   "id": 151975,
+   "notes": "I forgot, Ceph is at version 14.2.1 on our side.",
+   "private_notes": false,
+   "updated_on": "2019-11-18T21:45:17Z",
+   "user": {
+    "id": 980,
+    "name": "J\u00e9r\u00f4me Poulin"
+   }
+  },
+  {
+   "created_on": "2019-12-09T22:12:48Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "category_id",
+     "new_value": null,
+     "old_value": "3",
+     "property": "attr"
+    },
+    {
+     "name": "19",
+     "new_value": "Monitor",
+     "old_value": null,
+     "property": "cf"
+    }
+   ],
+   "id": 153968,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2019-12-09T22:12:48Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  },
+  {
+   "created_on": "2020-02-21T22:19:21Z",
+   "details": [],
+   "id": 159275,
+   "notes": "Seeing the same here in 13.2.8 starting a new empty mon. Leader's CPU goes to 100%, until an election is called then the mons start flapping between themselves.",
+   "private_notes": false,
+   "updated_on": "2020-02-21T22:19:21Z",
+   "user": {
+    "id": 864,
+    "name": "Dan van der Ster"
+   }
+  },
+  {
+   "created_on": "2020-02-24T15:50:45Z",
+   "details": [],
+   "id": 159425,
+   "notes": "I noticed there is very little osdmap caching in the leader mon -- here we see only 1 single osdmap in the mempool.\r\nOverall the memory usage is very low on our mons.\r\n\r\n<pre>\r\n[16:36][root@p05517715y58557 (production:ceph/beesly/mon*2:) ~]# ceph daemon mon.`hostname -s` dump_mempools\r\n{\r\n    \"mempool\": {\r\n        \"by_pool\": {\r\n            \"bloom_filter\": {\r\n                \"items\": 0,\r\n                \"bytes\": 0\r\n            },\r\n            \"bluestore_alloc\": {\r\n                \"items\": 0,\r\n                \"bytes\": 0\r\n            },\r\n            \"bluestore_cache_data\": {\r\n                \"items\": 0,\r\n                \"bytes\": 0\r\n            },\r\n            \"bluestore_cache_onode\": {\r\n                \"items\": 0,\r\n                \"bytes\": 0\r\n            },\r\n            \"bluestore_cache_other\": {\r\n                \"items\": 0,\r\n                \"bytes\": 0\r\n            },\r\n            \"bluestore_fsck\": {\r\n                \"items\": 0,\r\n                \"bytes\": 0\r\n            },\r\n            \"bluestore_txc\": {\r\n                \"items\": 0,\r\n                \"bytes\": 0\r\n            },\r\n            \"bluestore_writing_deferred\": {\r\n                \"items\": 0,\r\n                \"bytes\": 0\r\n            },\r\n            \"bluestore_writing\": {\r\n                \"items\": 0,\r\n                \"bytes\": 0\r\n            },\r\n            \"bluefs\": {\r\n                \"items\": 0,\r\n                \"bytes\": 0\r\n            },\r\n            \"buffer_anon\": {\r\n                \"items\": 1779,\r\n                \"bytes\": 36199481\r\n            },\r\n            \"buffer_meta\": {\r\n                \"items\": 8,\r\n                \"bytes\": 512\r\n            },\r\n            \"osd\": {\r\n                \"items\": 0,\r\n                \"bytes\": 0\r\n            },\r\n            \"osd_mapbl\": {\r\n                \"items\": 0,\r\n                \"bytes\": 0\r\n            },\r\n            \"osd_pglog\": {\r\n                \"items\": 0,\r\n                \"bytes\": 0\r\n            },\r\n            \"osdmap\": {\r\n                \"items\": 23486,\r\n                \"bytes\": 608920\r\n            },\r\n            \"osdmap_mapping\": {\r\n                \"items\": 293744,\r\n                \"bytes\": 2400928\r\n            },\r\n            \"pgmap\": {\r\n                \"items\": 9670,\r\n                \"bytes\": 125168\r\n            },\r\n            \"mds_co\": {\r\n                \"items\": 0,\r\n                \"bytes\": 0\r\n            },\r\n            \"unittest_1\": {\r\n                \"items\": 0,\r\n                \"bytes\": 0\r\n            },\r\n            \"unittest_2\": {\r\n                \"items\": 0,\r\n                \"bytes\": 0\r\n            }\r\n        },\r\n        \"total\": {\r\n            \"items\": 328687,\r\n            \"bytes\": 39335009\r\n        }\r\n    }\r\n}\r\n</pre>\r\n\r\nperf top show this when the ceph-mon is 100%:\r\n<pre>\r\n  33.34%  libc-2.17.so                             [.] __memcmp_sse4_1\r\n  17.98%  libfreeblpriv3.so                        [.] 0x000000000003961c\r\n  13.35%  libc-2.17.so                             [.] __memcpy_ssse3_back\r\n  11.68%  libfreeblpriv3.so                        [.] 0x000000000005d7ec\r\n   5.99%  [kernel]                                 [k] clear_page_c_e\r\n   5.24%  libfreeblpriv3.so                        [.] 0x000000000005d7f4\r\n   4.83%  [kernel]                                 [k] perf_event_task_tick\r\n   3.60%  [kernel]                                 [k] avtab_search_node\r\n   1.06%  libceph-common.so.0                      [.] std::_Rb_tree<snapid_t, std::pair<snapid_t const, sn\r\n   0.73%  [kernel]                                 [k] nmi\r\n   0.54%  libfreeblpriv3.so                        [.] 0x000000000005d88d\r\n   0.47%  libfreeblpriv3.so                        [.] 0x000000000005111d\r\n   0.44%  [kernel]                                 [k] copy_pte_range\r\n   0.28%  libjq.so.1.0.4                           [.] 0x0000000000010f1c\r\n   0.19%  [kernel]                                 [k] page_add_new_anon_rmap\r\n   0.09%  [kernel]                                 [k] worker_thread\r\n   0.04%  libceph-common.so.0                      [.] std::string::compare\r\n   0.03%  ld-2.17.so                               [.] strchr\r\n   0.01%  libfreeblpriv3.so                        [.] 0x0000000000009855\r\n   0.01%  [kernel]                                 [k] __put_user_4\r\n   0.01%  libfreeblpriv3.so                        [.] 0x0000000000038db8\r\n   0.01%  libceph-common.so.0                      [.] ceph::buffer::list::append\r\n   0.01%  libceph-common.so.0                      [.] ceph::buffer::ptr::append\r\n   0.01%  libfreeblpriv3.so                        [.] 0x000000000005d8a5\r\n</pre>",
+   "private_notes": false,
+   "updated_on": "2020-02-24T15:50:45Z",
+   "user": {
+    "id": 864,
+    "name": "Dan van der Ster"
+   }
+  },
+  {
+   "created_on": "2020-03-05T14:35:59Z",
+   "details": [],
+   "id": 160325,
+   "notes": "I also posted this on the mailinglist, but let me post it here as well:\r\n\r\n<pre>\r\nI can chime in here: I had this happen to a customer as well.\r\n\r\nCompact did not work.\r\n\r\nSome background:\r\n\r\n5 Monitors and the DBs were ~350M in size. They upgraded one MON from\r\n13.2.6 to 13.2.8 and that caused one MON (sync source) to eat 100% CPU.\r\n\r\nThe logs showed that the upgraded MON (which was restarted) was in the\r\nsynchronizing state.\r\n\r\nBecause they had 5 MONs they now had 3 left so the cluster kept running.\r\n\r\nI left this for about 5 minutes, but it never synced.\r\n\r\nI tried a compact, didn't work either.\r\n\r\nEventually I stopped one MON, tarballed it's database and used that to\r\nbring back the MON which was upgraded to 13.2.8\r\n\r\nThat work without any hickups. The MON joined again within a few seconds.\r\n</pre>",
+   "private_notes": false,
+   "updated_on": "2020-03-05T14:35:59Z",
+   "user": {
+    "id": 9,
+    "name": "Wido den Hollander"
+   }
+  },
+  {
+   "created_on": "2020-03-05T19:22:59Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "44453",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 160388,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2020-03-05T19:22:59Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  },
+  {
+   "created_on": "2020-03-05T19:32:45Z",
+   "details": [],
+   "id": 160389,
+   "notes": "Workaround in our case is: `ceph config set mon mon_sync_max_payload_size 4096`\r\nWe have 5 mons again!",
+   "private_notes": false,
+   "updated_on": "2020-03-05T19:32:45Z",
+   "user": {
+    "id": 864,
+    "name": "Dan van der Ster"
+   }
+  },
+  {
+   "created_on": "2021-01-12T10:46:04Z",
+   "details": [],
+   "id": 182425,
+   "notes": "Am I correct in thinking this is resolved for nautilus by backport #44464 and it is not going to backported to Mimic?\r\n\r\nAfter several hours of problems with one monitor, I've used the `ceph config set mon mon_sync_max_payload_size 4096` fix successfully on a Nautilus 14.2.9 cluster. The monitor then joined quorum after a few seconds. We were considering the fix @wido suggested, as we have successfully executed that before.",
+   "private_notes": false,
+   "updated_on": "2021-01-12T10:46:04Z",
+   "user": {
+    "id": 11033,
+    "name": "Wout van Heeswijk"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "relations": [
+  {
+   "delay": null,
+   "id": 9460,
+   "issue_id": 44453,
+   "issue_to_id": 42830,
+   "relation_type": "relates"
+  }
+ ],
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "problem returning mon to cluster",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2021-01-12T10:46:04Z"
+}

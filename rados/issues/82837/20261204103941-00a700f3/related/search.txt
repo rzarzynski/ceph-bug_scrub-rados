@@ -1,0 +1,20 @@
+signature: function: OpTracker::dump_ops_in_flight
+signature: function: TrackedOp::dump
+signature: function: OpTracker::get_age_ms_histogram
+query: OpTracker::dump_ops_in_flight
+found: 26894: Bug #26894 (Resolved): mds: crash when dumping ops in flight
+excerpt: 26894: http://perf1.perf.lab.eng.bos.redhat.com/pub/bengland/public/ceph/linode/logs/smf-2018-08-08-20-22/mds-fail/mds0/ceph-mds.li903-152.log ceph version 12.2.7 (3ec878d1e53e1aeb47a9f619c49d9e7c0aa384d5) luminous (stable) 1: (()+0x5b7a11) [0x556ace1fca11] 2: (()+0xf6d0) [0x7f80603d76d0] 3: (MDRequestImpl
+found: 19110: Bug #19110 (Resolved): segv in OpTracker::dump_ops_in_flight
+excerpt: 19110: <pre> Thread 35 (Thread 0x7feca66b5700 (LWP 10660)): #0 __lll_lock_wait () at ../nptl/sysdeps/unix/sysv/linux/x86_64/lowlevellock.S:135 #1 0x00007fecc27df649 in _L_lock_909 () from /lib/x86_64-linux-gnu/libpthread.so.0 ---Type <return> to continue, or q <return> to quit--- #2 0x00007fecc27df470 in _
+found: 18933: Bug #18933 (Resolved): asok ops operator<< races with handle_pull, which mutates MOSDPGPull
+excerpt: 18933: handle_pull modifies MOSDPGPull RecoveryInfo in place. an i'll-timed asok dump ops will call operator<< and crash etc. <pre> 2017-02-14 19:43:40.701822 7fc32a84f700 -1 *** Caught signal (Segmentation fault) ** in thread 7fc32a84f700 thread_name:admin_socket ceph version 12.0.0-300-gb729e62 (b729e628
+found: 14598: Bug #14598 (Duplicate): osd: pure virtual method called, abrt in TrackedOp::dump
+excerpt: 14598: Run: http://pulpito.ovh.sepia.ceph.com:8081/teuthology-2016-02-01_02:00:02-rados-infernalis-distro-basic-openstack/ Job: ['15141'] Logs: http://teuthology.ovh.sepia.ceph.com/teuthology/teuthology-2016-02-01_02:00:02-rados-infernalis-distro-basic-openstack/15141/teuthology.log <pre> 2016-02-01T14:26:
+found: 12253: Bug #12253 (Resolved): Sometimes mds dump_ops_in_flight will crash mds
+excerpt: 12253: Sometimes there are no suitable ops in mds, then if we run dump_ops_in_flight, mds will crash due to assertion failure. See below core dumps. <pre> #10 0x00000000008c755a in ceph::__ceph_assert_fail (assertion=0x53c46b0 "\260\306\356\004", file=<value optimized out>, line=77856768, func=0xaf4ca0 "vi
+found: 11238: Bug #11238 (Duplicate): osd crash in upgrade:giant-x-hammer-distro-basic-multi run
+excerpt: 11238: Run: http://pulpito.ceph.com/teuthology-2015-03-23_17:05:01-upgrade:giant-x-hammer-distro-basic-multi/ Job: 818522 Logs: http://qa-proxy.ceph.com/teuthology/teuthology-2015-03-23_17:05:01-upgrade:giant-x-hammer-distro-basic-multi/818522/ <pre> 2015-03-25T10:45:49.893 INFO:tasks.ceph.osd.2.plana16.st
+found: 10631: Bug #10631 (Can't reproduce): osd: crash in TrackedOp::dump()
+excerpt: 10631: <pre> -3149> 2015-01-23 16:08:36.914730 7f99a4ace700 5 asok(0x342e000) AdminSocket: request 'get_command_descriptions' '' to 0x341e140 returned 3430 bytes -2396> 2015-01-23 16:08:36.938120 7f99a4ace700 -1 *** Caught signal (Aborted) ** in thread 7f99a4ace700 ceph version 0.91-716-gb782030 (b782030e8
+found: 9384: Bug #9384 (Resolved): OSD is crashing while io is running and querying withadmin socket
+excerpt: 9384: I faced a crash in OSD with latest Ceph master. Here is the log trace for the same. ceph version 0.85-677-gd5777c4 (d5777c421548e7f039bb2c77cb0df2e9c7404723) 1: ceph-osd() [0x990def] 2: (()+0xfbb0) [0x7f72ae6e6bb0] 3: (gsignal()+0x37) [0x7f72acc08f77] 4: (abort()+0x148) [0x7f72acc0c5e8] 5: (__gnu_cx

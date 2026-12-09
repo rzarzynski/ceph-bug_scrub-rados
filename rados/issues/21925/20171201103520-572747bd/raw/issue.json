@@ -1,0 +1,158 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 4386,
+  "name": "Jing Li"
+ },
+ "closed_on": null,
+ "created_on": "2017-10-25T09:07:13Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "546"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": null
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "Hi all,\r\n\r\nI build a ceph cluster on a single host, with 1 mon, 3 osds. One osd created on a file path, two osds created on two hdd partion(1.8T, 1.9T) seperately.\r\n\r\nCluster health status is good, but rados df shows the total capacity is 30G.\r\n\r\n<pre>\r\n# rados df\r\nPOOL_NAME USED OBJECTS CLONES COPIES MISSING_ON_PRIMARY UNFOUND DEGRADED RD_OPS RD   WR_OPS WR   \r\nbackups      0       0      0      0                  0       0        0      0    0      0    0 \r\nvms          0       0      0      0                  0       0        0      0    0      0    0 \r\nvolumes    363      11      0     11                  0       0        0   2411 303k     14 8192 \r\n\r\ntotal_objects    11\r\ntotal_used       3234M\r\ntotal_avail      27485M\r\ntotal_space      30720M\r\n</pre>\r\n\r\n<pre>\r\n# ceph df\r\nGLOBAL:\r\n    SIZE       AVAIL      RAW USED     %RAW USED \r\n    30720M     27485M        3234M         10.53 \r\nPOOLS:\r\n    NAME        ID     USED     %USED     MAX AVAIL     OBJECTS \r\n    volumes     4       363         0        16878M          11 \r\n    vms         5         0         0        16878M           0 \r\n    backups     6         0         0        16878M           0\r\n</pre>\r\n\r\n<pre>\r\n# ceph osd status\r\n+----+------------+-------+-------+--------+---------+--------+---------+\r\n| id |    host    |  used | avail | wr ops | wr data | rd ops | rd data |\r\n+----+------------+-------+-------+--------+---------+--------+---------+\r\n| 0  | controller | 1135M | 9602M |    0   |     0   |    0   |     0   |\r\n| 1  |            | 1120M | 9616M |    0   |     0   |    0   |     0   |\r\n| 2  |            | 1136M | 9601M |    0   |     0   |    0   |     0   |\r\n+----+------------+-------+-------+--------+---------+--------+---------+\r\n</pre>\r\nCan any one figure out what may the problem be? Thanks in advance~",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 21925,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2017-11-08T06:37:02Z",
+   "details": [],
+   "id": 102015,
+   "notes": "Can you show the message from \"ceph osd df\"?",
+   "private_notes": false,
+   "updated_on": "2017-11-08T06:37:02Z",
+   "user": {
+    "id": 955,
+    "name": "jianpeng ma"
+   }
+  },
+  {
+   "created_on": "2017-11-29T15:01:02Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "11",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 102871,
+   "notes": "the osd partitions are probably small.  'ceph osd df' and a regular 'df' on the osd host(s) will help.",
+   "private_notes": false,
+   "updated_on": "2017-11-29T15:01:02Z",
+   "user": {
+    "id": 3,
+    "name": "Sage Weil"
+   }
+  },
+  {
+   "created_on": "2017-12-01T10:35:20Z",
+   "details": [],
+   "id": 103124,
+   "notes": "Hi jianpeng, Sage,\r\n\r\nThanks for your attention. It seems that bluestore doesn't support paritioned block device nor directory use as osd. When I use a full disk as osd, everything works fine.\r\n\r\nIs it designed so or it's a bug that when use bluestore only full disk can be used as osd?",
+   "private_notes": false,
+   "updated_on": "2017-12-01T10:35:20Z",
+   "user": {
+    "id": 4386,
+    "name": "Jing Li"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": "2017-10-25",
+ "status": {
+  "id": 11,
+  "is_closed": false,
+  "name": "Need More Info"
+ },
+ "subject": "cluster capacity is much more smaller than it should be",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2017-12-01T10:35:20Z"
+}

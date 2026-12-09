@@ -1,0 +1,196 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 3618,
+  "name": "Eric Jackson"
+ },
+ "category": {
+  "id": 116,
+  "name": "EC Pools"
+ },
+ "closed_on": null,
+ "created_on": "2016-08-01T15:34:47Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "other"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "OSD"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": null
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "In Jewel (ceph-10.2.1+git.1464009581.b8ee9e4-1.2), flushing a cache pool appears to work for all objects except rbd related objects (i.e. rbd_directory and one rbd_header per image.)  I believe this is working as intended (i.e. some rbd objects must remain in the cache), but the cache-flush-evict-all will report an error.  For example,\r\n\r\n# rados -p swimming-cache ls\r\nrbd_header.1153238e1f29\r\nrbd_directory\r\nrbd_header.5ec42ae8944a\r\n\r\n# rados -p swimming-cache cache-flush-evict-all\r\n        rbd_header.1153238e1f29\r\nfailed to flush /rbd_header.1153238e1f29: (16) Device or resource busy\r\n        rbd_directory\r\nfailed to flush /rbd_directory: (16) Device or resource busy\r\n        rbd_header.5ec42ae8944a\r\nfailed to flush /rbd_header.5ec42ae8944a: (16) Device or resource busy\r\nerror from cache-flush-evict-all: (1) Operation not permitted\r\n\r\n# rados -p swimming-cache ls\r\nrbd_header.1153238e1f29\r\nrbd_directory\r\nrbd_header.5ec42ae8944a\r\n\r\nTo reproduce:\r\n\r\nceph osd erasure-code-profile set three-one k=3 m=1\r\nceph osd pool create swimming 128 erasure three-one\r\nrbd -p swimming create media --size=2048\r\nceph osd pool create swimming-cache 256 256\r\nceph osd tier add swimming swimming-cache\r\nceph osd tier cache-mode swimming-cache writeback\r\nceph osd tier set-overlay swimming swimming-cache\r\nceph osd pool set swimming-cache hit_set_type bloom\r\nceph osd pool set swimming-cache hit_set_period 4\r\nceph osd pool set swimming-cache hit_set_count 1200\r\n\r\nAll other objects in the swimming-cache pool are evicted successfully to the backing store swimming pool.  Should cache-flush-evict-all ignore these objects and report success or should these objects be pushed to the backing store pool as well?",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 16883,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2017-05-24T15:43:18Z",
+   "details": [
+    {
+     "name": "tracker_id",
+     "new_value": "2",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "subject",
+     "new_value": "omap not supported by ec pools",
+     "old_value": "cache-flush-evict-all",
+     "property": "attr"
+    }
+   ],
+   "id": 91551,
+   "notes": "This is due to erasure coded pools not supporting omap operations. It's a limitation for the current cache pool code, since we don't want to delete those objects, but cannot flush them.",
+   "private_notes": false,
+   "updated_on": "2017-05-24T15:43:18Z",
+   "user": {
+    "id": 58,
+    "name": "Josh Durgin"
+   }
+  },
+  {
+   "created_on": "2018-01-15T15:46:53Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "19",
+     "new_value": "EC plugins",
+     "old_value": null,
+     "property": "cf"
+    }
+   ],
+   "id": 104799,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2018-01-15T15:46:53Z",
+   "user": {
+    "id": 3452,
+    "name": "Patrick Donnelly"
+   }
+  },
+  {
+   "created_on": "2018-01-15T17:29:03Z",
+   "details": [
+    {
+     "name": "category_id",
+     "new_value": "116",
+     "old_value": null,
+     "property": "attr"
+    },
+    {
+     "name": "9",
+     "new_value": null,
+     "old_value": "514",
+     "property": "cf"
+    },
+    {
+     "name": "16",
+     "new_value": null,
+     "old_value": "jewel",
+     "property": "cf"
+    },
+    {
+     "name": "19",
+     "new_value": null,
+     "old_value": "EC plugins",
+     "property": "cf"
+    },
+    {
+     "name": "19",
+     "new_value": "OSD",
+     "old_value": null,
+     "property": "cf"
+    }
+   ],
+   "id": 104803,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2018-01-15T17:29:03Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": "2016-08-01",
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "omap not supported by ec pools",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 2,
+  "name": "Feature"
+ },
+ "updated_on": "2018-01-15T17:29:03Z"
+}

@@ -1,0 +1,142 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 14637,
+  "name": "Alex Ainscow"
+ },
+ "category": {
+  "id": 123,
+  "name": "Tests"
+ },
+ "closed_on": null,
+ "created_on": "2026-12-09T10:42:10Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": "75010"
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": "2026-12-09T10:42:57+00:00"
+  }
+ ],
+ "description": "<pre>\r\nWhen qa/tasks/daemonwatchdog.py barks it SIGTERMs every daemon, monitors included, before it records why.\r\nThe next `timeout 120 ceph ...` command of any task then exits 124 and teuthology reports that as the job's\r\nfailure_reason, e.g. 'Command failed on trialNNN with status 124: ... timeout 120 ceph --cluster ceph pg\r\ndump --format=json'. The real cause is only in teuthology.log ('The WatchDog barked due to ...').\r\n\r\nIn RADOS main runs 11-10..12-07, 12 of 37 runs have at least one such job. Four checked: 812622 (thrasher\r\n'check for active or peered', #76298), 824590 (osd.14 failed), 826443 (BlueStore abort), 826683\r\n(ceph_assert(m) in get_all_avail_shards, #83357).\r\n\r\nFix: record the bark reason as the job's failure_reason when the watchdog barks, unless one is already set.\r\nBranch https://github.com/aainscow/ceph/tree/wip-daemonwatchdog-bark-reason.\r\n</pre>\r\n\r\nRaised by Claude Code (https://claude.com/claude-code).\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 84251,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2026-12-09T10:42:57Z",
+   "details": [
+    {
+     "name": "21",
+     "new_value": "75010",
+     "old_value": "",
+     "property": "cf"
+    },
+    {
+     "name": "37",
+     "new_value": "2026-12-09T10:42:57+00:00",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 391275,
+   "notes": "Set \"Pull Request ID\" to \"PR #75010\":https://github.com/ceph/ceph/pull/75010. The @Fixes:@ line in commit e49bb0ed90 of the pull request refers to this ticket.\n\nUpdate Log: https://github.com/ceph/ceph/actions/runs/48283937388",
+   "private_notes": false,
+   "updated_on": "2026-12-09T10:42:57Z",
+   "user": {
+    "id": 12172,
+    "name": "Upkeep Bot"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "qa: a DaemonWatchdog bark is reported as a 'status 124' ceph timeout, hiding the real failure",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2026-12-09T10:42:57Z"
+}

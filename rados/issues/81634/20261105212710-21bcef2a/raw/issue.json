@@ -1,0 +1,191 @@
+{
+ "assigned_to": {
+  "id": 14637,
+  "name": "Alex Ainscow"
+ },
+ "attachments": [],
+ "author": {
+  "id": 14637,
+  "name": "Alex Ainscow"
+ },
+ "closed_on": null,
+ "created_on": "2026-10-12T08:31:41Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": "72585"
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": ""
+  }
+ ],
+ "description": "<pre>\r\nOn a pool with allow_ec_optimizations and omap support, deep scrub never checks omap.\r\nECBackend::be_deep_scrub() hashes only the shard's data and sets omap_digest to -1 for every object,\r\nand the scrub backend compares omap digests only for replicated pools. An object whose omap differs\r\nbetween primary-capable shards is reported clean, so nothing reports the divergence and repair does\r\nnot fix it.\r\n\r\nThis hides omap divergence such as https://tracker.ceph.com/issues/81630: there a deep scrub of the\r\naffected PG reported \"deep-scrub ok\" while the primary's shard was missing an omap header and 20 keys\r\nthat the other primary-capable shards had.\r\n\r\nReproducer: TestECOmapRecovery.DeepScrubDetectsOmapDivergence in unittest_ecfailover_with_peering\r\n(linked PR). It writes omap keys, lets later writes roll them forward on every primary-capable shard,\r\nremoves one key from one non-primary shard's ObjectStore and deep scrubs the object through the scrub\r\nbackend. On main (b8d62f134cb) the scrub reports no inconsistency in all 10 optimized EC configs.\r\n</pre>",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 81634,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2026-10-12T08:32:03Z",
+   "details": [
+    {
+     "name": "21",
+     "new_value": "72585",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 375320,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-10-12T08:32:03Z",
+   "user": {
+    "id": 14637,
+    "name": "Alex Ainscow"
+   }
+  },
+  {
+   "created_on": "2026-10-15T19:46:35Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "2",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 376290,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-10-15T19:46:35Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-10-21T20:11:10Z",
+   "details": [],
+   "id": 377195,
+   "notes": "still in progress",
+   "private_notes": false,
+   "updated_on": "2026-10-21T20:11:10Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2026-10-29T20:14:00Z",
+   "details": [],
+   "id": 381003,
+   "notes": "Still draft, asked for Ronen for taking a look.",
+   "private_notes": false,
+   "updated_on": "2026-10-29T20:14:00Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2026-11-05T21:27:10Z",
+   "details": [],
+   "id": 383411,
+   "notes": "Bump up.",
+   "private_notes": false,
+   "updated_on": "2026-11-05T21:27:10Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 2,
+  "is_closed": false,
+  "name": "In Progress"
+ },
+ "subject": "Fast EC: deep scrub does not check omap",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2026-11-05T21:27:10Z"
+}

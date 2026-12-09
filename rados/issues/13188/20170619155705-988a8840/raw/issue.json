@@ -1,0 +1,134 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 1443,
+  "name": "Zhi Zhang"
+ },
+ "closed_on": null,
+ "created_on": "2015-09-21T10:00:05Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Community (dev)"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": null
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "We had re-weighted our cluster to make pg evenly-distribution at the time we built up this cluster, but pg becomes uneven again recently after expanding our cluster. And it could be painful to re-weighted osd now because in order to achieve pg evenly-distribution, we may need to re-weight osds couple of times and each time will trigger data movement. \r\n\r\nTo minimize this impact, I enhanced the crushtool to simulate real pg distribution for a specific pool by extracting the pg creating logic into the crushtool.\r\n\r\nfor example, it mainly use following options:\r\n\r\n--num-rep: pool's replica number (not required)\r\n--rule: which rule set to create the pool (not required) \r\n--x: pool's pg num, should equal to pgp num (required)\r\n--pool-id: existed pool id, or the pool id will be created later (usually current max pool id plus one) (required)\r\n\r\n<pre>\r\n[ceph@c167 ~]$ crushtool -i compiled_crush_map --test --show-utilization --num-rep 2 --rule 0 --x 1024 --pool-id 2\r\nrule 0 (replicated_ruleset), x = 0..1023, numrep = 2..2\r\nrule 0 (replicated_ruleset) num_rep 2 result size == 2:\t1024/1024\r\n  device 0:\t\t stored : 101\t expected : 102.4\r\n  device 1:\t\t stored : 102\t expected : 102.4\r\n  device 2:\t\t stored : 101\t expected : 102.4\r\n  device 3:\t\t stored : 103\t expected : 102.4\r\n  device 4:\t\t stored : 105\t expected : 102.4\r\n  device 5:\t\t stored : 104\t expected : 102.4\r\n  device 6:\t\t stored : 101\t expected : 102.4\r\n  device 7:\t\t stored : 101\t expected : 102.4\r\n  device 8:\t\t stored : 102\t expected : 102.4\r\n  device 9:\t\t stored : 105\t expected : 102.4\r\n  device 10:\t\t stored : 101\t expected : 102.4\r\n  device 11:\t\t stored : 103\t expected : 102.4\r\n  device 12:\t\t stored : 100\t expected : 102.4\r\n  device 13:\t\t stored : 104\t expected : 102.4\r\n  device 14:\t\t stored : 104\t expected : 102.4\r\n  device 15:\t\t stored : 100\t expected : 102.4\r\n  device 16:\t\t stored : 101\t expected : 102.4\r\n  device 17:\t\t stored : 102\t expected : 102.4\r\n  device 18:\t\t stored : 104\t expected : 102.4\r\n  device 19:\t\t stored : 104\t expected : 102.4\r\n<pre>\r\n\r\nAfter getting the distribution, we could calculate the pg distribution's deviation, do crush re-weight on this crush map and test the crush map again until we satisfy with the distribution. Then set back the final crush map. So we can control the cluster to do data movement for one time.\r\n\r\nIf your guys think it is helpful, please take a look. Thanks.\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 13188,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2015-09-21T10:01:32Z",
+   "details": [],
+   "id": 58865,
+   "notes": "https://github.com/ceph/ceph/pull/6004",
+   "private_notes": false,
+   "updated_on": "2015-09-21T10:01:32Z",
+   "user": {
+    "id": 1443,
+    "name": "Zhi Zhang"
+   }
+  },
+  {
+   "created_on": "2017-06-19T15:57:05Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "category_id",
+     "new_value": null,
+     "old_value": "10",
+     "property": "attr"
+    }
+   ],
+   "id": 93243,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2017-06-19T15:57:05Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": "2015-09-21",
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "use crushtool to simulate real pg distribution for a specific pool",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 2,
+  "name": "Feature"
+ },
+ "updated_on": "2017-06-19T15:57:05Z"
+}

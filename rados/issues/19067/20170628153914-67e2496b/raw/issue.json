@@ -1,0 +1,209 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 3,
+  "name": "Sage Weil"
+ },
+ "closed_on": null,
+ "created_on": "2017-02-23T23:00:30Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "OSD"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": null
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "<pre>\r\n2017-02-23 17:25:07.129003 7fb7843fa700 10 osd.5 pg_epoch: 2486 pg[1.2d( empty local-les=0 n=0 ec=1089 les/c/f 2479/2479/0 2484/2486/2482) [5,3] r=0 lpr=2486 pi=2478-2485/3 crt=0'0 mlcod 0'0 peering] proc_master_log for osd.2: log((0'0,6'5], crt=6'5) missing(0)\r\n2017-02-23 17:25:07.129010 7fb7843fa700 10 merge_log log((0'0,6'5], crt=6'5) from osd.2 into log((0'0,0'0], crt=0'0)\r\n2017-02-23 17:25:07.129014 7fb7843fa700 10 merge_log extending head to 6'5\r\n2017-02-23 17:25:07.129015 7fb7843fa700 20   ? 6'4 (0'0) modify   1:b50e409b:::mds_snaptable:head by mds.0.7:29 2017-02-23 16:19:29.556067\r\n2017-02-23 17:25:07.129023 7fb7843fa700 20 update missing, append 6'4 (0'0) modify   1:b50e409b:::mds_snaptable:head by mds.0.7:29 2017-02-23 16:19:29.556067\r\n2017-02-23 17:25:07.129032 7fb7843fa700 10 merge_log result log((0'0,6'5], crt=6'5) missing(1) changed=1\r\n...\r\n2017-02-23 17:25:07.129286 7fb7935b1700 10 filestore(/var/lib/ceph/osd/ceph-5) _do_transaction on 0x7fb7b172ad80\r\n2017-02-23 17:25:07.129297 7fb7935b1700 15 filestore(/var/lib/ceph/osd/ceph-5) _omap_rmkeyrange 1.2d_head/#1:b4000000::::head# [0000000000.00000000000000000000,4294967295.18446744073709551615]\r\n2017-02-23 17:25:07.129307 7fb7935b1700 15 filestore(/var/lib/ceph/osd/ceph-5) get_omap_iterator 1.2d_head/#1:b4000000::::head#\r\n2017-02-23 17:25:07.129397 7fb7935b1700 15 filestore(/var/lib/ceph/osd/ceph-5) _omap_rmkeys 1.2d_head/#1:b4000000::::head#\r\n2017-02-23 17:25:07.129413 7fb7935b1700 10 filestore oid: #1:b4000000::::head# not skipping op, *spos 96182.0.1\r\n2017-02-23 17:25:07.129416 7fb7935b1700 10 filestore  > header.spos 0.0.0\r\n2017-02-23 17:25:07.129432 7fb7935b1700 15 filestore(/var/lib/ceph/osd/ceph-5) _omap_setkeys 1.2d_head/#1:b4000000::::head#\r\n2017-02-23 17:25:07.129437 7fb7935b1700 10 filestore oid: #1:b4000000::::head# not skipping op, *spos 96182.0.2\r\n2017-02-23 17:25:07.129439 7fb7935b1700 10 filestore  > header.spos 0.0.0\r\n2017-02-23 17:25:07.129488 7fb7935b1700 20 filestore(/var/lib/ceph/osd/ceph-5) _omap_setkeys 1.2d_head/#1:b4000000::::head# = 0\r\n</pre>\r\nbut then later, when we restart,\r\n<pre>\r\n2017-02-23 17:25:14.399629 7f952edb3980 15 filestore(/var/lib/ceph/osd/ceph-5) omap_get_values 1.2d_head/#1:b4000000::::head#\r\n2017-02-23 17:25:14.399670 7f952edb3980 15 filestore(/var/lib/ceph/osd/ceph-5) omap_get_values 1.2d_head/#1:b4000000::::head# = 0()\r\n2017-02-23 17:25:14.399676 7f952edb3980 10 osd.5 2487 pgid 1.2d coll 1.2d_head\r\n2017-02-23 17:25:14.399678 7f952edb3980 15 filestore(/var/lib/ceph/osd/ceph-5) omap_get_values 1.2d_head/#1:b4000000::::head#\r\n2017-02-23 17:25:14.399704 7f952edb3980 15 filestore(/var/lib/ceph/osd/ceph-5) omap_get_values 1.2d_head/#1:b4000000::::head# = 0()\r\n2017-02-23 17:25:14.399710 7f952edb3980 10 osd.5 2487 _open_lock_pg 1.2d\r\n2017-02-23 17:25:14.399713 7f952edb3980 10 osd.5 2487 _get_pool 1\r\n2017-02-23 17:25:14.399728 7f952edb3980  5 osd.5 pg_epoch: 2486 pg[1.2d(unlocked)] enter Initial\r\n2017-02-23 17:25:14.399734 7f952edb3980 20 osd.5 pg_epoch: 2486 pg[1.2d(unlocked)] enter NotTrimming\r\n2017-02-23 17:25:14.399741 7f952edb3980 15 filestore(/var/lib/ceph/osd/ceph-5) omap_get_values 1.2d_head/#1:b4000000::::head#\r\n2017-02-23 17:25:14.399776 7f952edb3980 15 filestore(/var/lib/ceph/osd/ceph-5) omap_get_values 1.2d_head/#1:b4000000::::head# = 0()\r\n2017-02-23 17:25:14.399790 7f952edb3980 20 read_log_and_missing coll 1.2d_head log_oid #1:b4000000::::head#\r\n2017-02-23 17:25:14.399803 7f952edb3980 10 filestore(/var/lib/ceph/osd/ceph-5) stat 1.2d_head/#1:b4000000::::head# = 0 (size 0)\r\n2017-02-23 17:25:14.399806 7f952edb3980 15 filestore(/var/lib/ceph/osd/ceph-5) get_omap_iterator 1.2d_head/#1:b4000000::::head#\r\n2017-02-23 17:25:14.399827 7f952edb3980 20 read_log_and_missing 6'4 (0'0) modify   1:b50e409b:::mds_snaptable:head by mds.0.7:29 2017-02-23 16:19:29.556067 0\r\n2017-02-23 17:25:14.399845 7f952edb3980 10 read_log_and_missing done\r\n2017-02-23 17:25:14.399851 7f952edb3980 10 osd.5 2487 PG 1.2d must upgrade...\r\n2017-02-23 17:25:14.399862 7f952edb3980  5 write_log_and_missing with: dirty_to: 0'0, dirty_from: 4294967295'18446744073709551615, writeout_from: 4294967295'18446744073709551615, trimmed: , clear_divergent_priors: 0\r\n...\r\n2017-02-23 17:25:14.400166 7f952edb3980 10 osd.5 pg_epoch: 2486 pg[1.2d( v 6'5 lc 0'0 (0'0,6'5] local-les=2479 n=0 ec=1089 les/c/f 2479/2479/0 2484/2486/2482) [5,3] r=0 lpr=0 pi=2478-2485/3 crt=6'5 mlcod 0'0 inactive] handle_loaded\r\n</pre>\r\nand there is no more missing (no m=1 in pg prefix)!\r\n\r\n/a/sage-2017-02-23_15:15:06-rados-master---basic-smithi/852213\r\n\r\nThis manifests as an error like\r\n\r\n<pre>\r\n\"2017-02-23 17:59:27.872305 osd.5 172.21.15.143:6818/22155 94 : cluster [ERR] 1.2d shard 5 missing 1:b50e409b:::mds_snaptable:head\" in cluster log\r\n</pre>\r\n",
+ "done_ratio": 0,
+ "due_date": "2017-06-13",
+ "estimated_hours": null,
+ "id": 19067,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2017-02-23T23:01:07Z",
+   "details": [
+    {
+     "name": "description",
+     "new_value": "<pre>\r\n2017-02-23 17:25:07.129003 7fb7843fa700 10 osd.5 pg_epoch: 2486 pg[1.2d( empty local-les=0 n=0 ec=1089 les/c/f 2479/2479/0 2484/2486/2482) [5,3] r=0 lpr=2486 pi=2478-2485/3 crt=0'0 mlcod 0'0 peering] proc_master_log for osd.2: log((0'0,6'5], crt=6'5) missing(0)\r\n2017-02-23 17:25:07.129010 7fb7843fa700 10 merge_log log((0'0,6'5], crt=6'5) from osd.2 into log((0'0,0'0], crt=0'0)\r\n2017-02-23 17:25:07.129014 7fb7843fa700 10 merge_log extending head to 6'5\r\n2017-02-23 17:25:07.129015 7fb7843fa700 20   ? 6'4 (0'0) modify   1:b50e409b:::mds_snaptable:head by mds.0.7:29 2017-02-23 16:19:29.556067\r\n2017-02-23 17:25:07.129023 7fb7843fa700 20 update missing, append 6'4 (0'0) modify   1:b50e409b:::mds_snaptable:head by mds.0.7:29 2017-02-23 16:19:29.556067\r\n2017-02-23 17:25:07.129032 7fb7843fa700 10 merge_log result log((0'0,6'5], crt=6'5) missing(1) changed=1\r\n...\r\n2017-02-23 17:25:07.129286 7fb7935b1700 10 filestore(/var/lib/ceph/osd/ceph-5) _do_transaction on 0x7fb7b172ad80\r\n2017-02-23 17:25:07.129297 7fb7935b1700 15 filestore(/var/lib/ceph/osd/ceph-5) _omap_rmkeyrange 1.2d_head/#1:b4000000::::head# [0000000000.00000000000000000000,4294967295.18446744073709551615]\r\n2017-02-23 17:25:07.129307 7fb7935b1700 15 filestore(/var/lib/ceph/osd/ceph-5) get_omap_iterator 1.2d_head/#1:b4000000::::head#\r\n2017-02-23 17:25:07.129397 7fb7935b1700 15 filestore(/var/lib/ceph/osd/ceph-5) _omap_rmkeys 1.2d_head/#1:b4000000::::head#\r\n2017-02-23 17:25:07.129413 7fb7935b1700 10 filestore oid: #1:b4000000::::head# not skipping op, *spos 96182.0.1\r\n2017-02-23 17:25:07.129416 7fb7935b1700 10 filestore  > header.spos 0.0.0\r\n2017-02-23 17:25:07.129432 7fb7935b1700 15 filestore(/var/lib/ceph/osd/ceph-5) _omap_setkeys 1.2d_head/#1:b4000000::::head#\r\n2017-02-23 17:25:07.129437 7fb7935b1700 10 filestore oid: #1:b4000000::::head# not skipping op, *spos 96182.0.2\r\n2017-02-23 17:25:07.129439 7fb7935b1700 10 filestore  > header.spos 0.0.0\r\n2017-02-23 17:25:07.129488 7fb7935b1700 20 filestore(/var/lib/ceph/osd/ceph-5) _omap_setkeys 1.2d_head/#1:b4000000::::head# = 0\r\n</pre>\r\nbut then later, when we restart,\r\n<pre>\r\n2017-02-23 17:25:14.399629 7f952edb3980 15 filestore(/var/lib/ceph/osd/ceph-5) omap_get_values 1.2d_head/#1:b4000000::::head#\r\n2017-02-23 17:25:14.399670 7f952edb3980 15 filestore(/var/lib/ceph/osd/ceph-5) omap_get_values 1.2d_head/#1:b4000000::::head# = 0()\r\n2017-02-23 17:25:14.399676 7f952edb3980 10 osd.5 2487 pgid 1.2d coll 1.2d_head\r\n2017-02-23 17:25:14.399678 7f952edb3980 15 filestore(/var/lib/ceph/osd/ceph-5) omap_get_values 1.2d_head/#1:b4000000::::head#\r\n2017-02-23 17:25:14.399704 7f952edb3980 15 filestore(/var/lib/ceph/osd/ceph-5) omap_get_values 1.2d_head/#1:b4000000::::head# = 0()\r\n2017-02-23 17:25:14.399710 7f952edb3980 10 osd.5 2487 _open_lock_pg 1.2d\r\n2017-02-23 17:25:14.399713 7f952edb3980 10 osd.5 2487 _get_pool 1\r\n2017-02-23 17:25:14.399728 7f952edb3980  5 osd.5 pg_epoch: 2486 pg[1.2d(unlocked)] enter Initial\r\n2017-02-23 17:25:14.399734 7f952edb3980 20 osd.5 pg_epoch: 2486 pg[1.2d(unlocked)] enter NotTrimming\r\n2017-02-23 17:25:14.399741 7f952edb3980 15 filestore(/var/lib/ceph/osd/ceph-5) omap_get_values 1.2d_head/#1:b4000000::::head#\r\n2017-02-23 17:25:14.399776 7f952edb3980 15 filestore(/var/lib/ceph/osd/ceph-5) omap_get_values 1.2d_head/#1:b4000000::::head# = 0()\r\n2017-02-23 17:25:14.399790 7f952edb3980 20 read_log_and_missing coll 1.2d_head log_oid #1:b4000000::::head#\r\n2017-02-23 17:25:14.399803 7f952edb3980 10 filestore(/var/lib/ceph/osd/ceph-5) stat 1.2d_head/#1:b4000000::::head# = 0 (size 0)\r\n2017-02-23 17:25:14.399806 7f952edb3980 15 filestore(/var/lib/ceph/osd/ceph-5) get_omap_iterator 1.2d_head/#1:b4000000::::head#\r\n2017-02-23 17:25:14.399827 7f952edb3980 20 read_log_and_missing 6'4 (0'0) modify   1:b50e409b:::mds_snaptable:head by mds.0.7:29 2017-02-23 16:19:29.556067 0\r\n2017-02-23 17:25:14.399845 7f952edb3980 10 read_log_and_missing done\r\n2017-02-23 17:25:14.399851 7f952edb3980 10 osd.5 2487 PG 1.2d must upgrade...\r\n2017-02-23 17:25:14.399862 7f952edb3980  5 write_log_and_missing with: dirty_to: 0'0, dirty_from: 4294967295'18446744073709551615, writeout_from: 4294967295'18446744073709551615, trimmed: , clear_divergent_priors: 0\r\n...\r\n2017-02-23 17:25:14.400166 7f952edb3980 10 osd.5 pg_epoch: 2486 pg[1.2d( v 6'5 lc 0'0 (0'0,6'5] local-les=2479 n=0 ec=1089 les/c/f 2479/2479/0 2484/2486/2482) [5,3] r=0 lpr=0 pi=2478-2485/3 crt=6'5 mlcod 0'0 inactive] handle_loaded\r\n</pre>\r\nand there is no more missing (no m=1 in pg prefix)!\r\n\r\n/a/sage-2017-02-23_15:15:06-rados-master---basic-smithi/852213\r\n\r\nThis manifests as an error like\r\n\r\n<pre>\r\n\"2017-02-23 17:59:27.872305 osd.5 172.21.15.143:6818/22155 94 : cluster [ERR] 1.2d shard 5 missing 1:b50e409b:::mds_snaptable:head\" in cluster log\r\n</pre>\r\n",
+     "old_value": "<pre>\r\n2017-02-23 17:25:07.129003 7fb7843fa700 10 osd.5 pg_epoch: 2486 pg[1.2d( empty local-les=0 n=0 ec=1089 les/c/f 2479/2479/0 2484/2486/2482) [5,3] r=0 lpr=2486 pi=2478-2485/3 crt=0'0 mlcod 0'0 peering] proc_master_log for osd.2: log((0'0,6'5], crt=6'5) missing(0)\r\n2017-02-23 17:25:07.129010 7fb7843fa700 10 merge_log log((0'0,6'5], crt=6'5) from osd.2 into log((0'0,0'0], crt=0'0)\r\n2017-02-23 17:25:07.129014 7fb7843fa700 10 merge_log extending head to 6'5\r\n2017-02-23 17:25:07.129015 7fb7843fa700 20   ? 6'4 (0'0) modify   1:b50e409b:::mds_snaptable:head by mds.0.7:29 2017-02-23 16:19:29.556067\r\n2017-02-23 17:25:07.129023 7fb7843fa700 20 update missing, append 6'4 (0'0) modify   1:b50e409b:::mds_snaptable:head by mds.0.7:29 2017-02-23 16:19:29.556067\r\n2017-02-23 17:25:07.129032 7fb7843fa700 10 merge_log result log((0'0,6'5], crt=6'5) missing(1) changed=1\r\n...\r\n2017-02-23 17:25:07.129286 7fb7935b1700 10 filestore(/var/lib/ceph/osd/ceph-5) _do_transaction on 0x7fb7b172ad80\r\n2017-02-23 17:25:07.129297 7fb7935b1700 15 filestore(/var/lib/ceph/osd/ceph-5) _omap_rmkeyrange 1.2d_head/#1:b4000000::::head# [0000000000.00000000000000000000,4294967295.18446744073709551615]\r\n2017-02-23 17:25:07.129307 7fb7935b1700 15 filestore(/var/lib/ceph/osd/ceph-5) get_omap_iterator 1.2d_head/#1:b4000000::::head#\r\n2017-02-23 17:25:07.129397 7fb7935b1700 15 filestore(/var/lib/ceph/osd/ceph-5) _omap_rmkeys 1.2d_head/#1:b4000000::::head#\r\n2017-02-23 17:25:07.129413 7fb7935b1700 10 filestore oid: #1:b4000000::::head# not skipping op, *spos 96182.0.1\r\n2017-02-23 17:25:07.129416 7fb7935b1700 10 filestore  > header.spos 0.0.0\r\n2017-02-23 17:25:07.129432 7fb7935b1700 15 filestore(/var/lib/ceph/osd/ceph-5) _omap_setkeys 1.2d_head/#1:b4000000::::head#\r\n2017-02-23 17:25:07.129437 7fb7935b1700 10 filestore oid: #1:b4000000::::head# not skipping op, *spos 96182.0.2\r\n2017-02-23 17:25:07.129439 7fb7935b1700 10 filestore  > header.spos 0.0.0\r\n2017-02-23 17:25:07.129488 7fb7935b1700 20 filestore(/var/lib/ceph/osd/ceph-5) _omap_setkeys 1.2d_head/#1:b4000000::::head# = 0\r\n</pre>\r\nbut then later, when we restart,\r\n<pre>\r\n2017-02-23 17:25:14.399629 7f952edb3980 15 filestore(/var/lib/ceph/osd/ceph-5) omap_get_values 1.2d_head/#1:b4000000::::head#\r\n2017-02-23 17:25:14.399670 7f952edb3980 15 filestore(/var/lib/ceph/osd/ceph-5) omap_get_values 1.2d_head/#1:b4000000::::head# = 0()\r\n2017-02-23 17:25:14.399676 7f952edb3980 10 osd.5 2487 pgid 1.2d coll 1.2d_head\r\n2017-02-23 17:25:14.399678 7f952edb3980 15 filestore(/var/lib/ceph/osd/ceph-5) omap_get_values 1.2d_head/#1:b4000000::::head#\r\n2017-02-23 17:25:14.399704 7f952edb3980 15 filestore(/var/lib/ceph/osd/ceph-5) omap_get_values 1.2d_head/#1:b4000000::::head# = 0()\r\n2017-02-23 17:25:14.399710 7f952edb3980 10 osd.5 2487 _open_lock_pg 1.2d\r\n2017-02-23 17:25:14.399713 7f952edb3980 10 osd.5 2487 _get_pool 1\r\n2017-02-23 17:25:14.399728 7f952edb3980  5 osd.5 pg_epoch: 2486 pg[1.2d(unlocked)] enter Initial\r\n2017-02-23 17:25:14.399734 7f952edb3980 20 osd.5 pg_epoch: 2486 pg[1.2d(unlocked)] enter NotTrimming\r\n2017-02-23 17:25:14.399741 7f952edb3980 15 filestore(/var/lib/ceph/osd/ceph-5) omap_get_values 1.2d_head/#1:b4000000::::head#\r\n2017-02-23 17:25:14.399776 7f952edb3980 15 filestore(/var/lib/ceph/osd/ceph-5) omap_get_values 1.2d_head/#1:b4000000::::head# = 0()\r\n2017-02-23 17:25:14.399790 7f952edb3980 20 read_log_and_missing coll 1.2d_head log_oid #1:b4000000::::head#\r\n2017-02-23 17:25:14.399803 7f952edb3980 10 filestore(/var/lib/ceph/osd/ceph-5) stat 1.2d_head/#1:b4000000::::head# = 0 (size 0)\r\n2017-02-23 17:25:14.399806 7f952edb3980 15 filestore(/var/lib/ceph/osd/ceph-5) get_omap_iterator 1.2d_head/#1:b4000000::::head#\r\n2017-02-23 17:25:14.399827 7f952edb3980 20 read_log_and_missing 6'4 (0'0) modify   1:b50e409b:::mds_snaptable:head by mds.0.7:29 2017-02-23 16:19:29.556067 0\r\n2017-02-23 17:25:14.399845 7f952edb3980 10 read_log_and_missing done\r\n2017-02-23 17:25:14.399851 7f952edb3980 10 osd.5 2487 PG 1.2d must upgrade...\r\n2017-02-23 17:25:14.399862 7f952edb3980  5 write_log_and_missing with: dirty_to: 0'0, dirty_from: 4294967295'18446744073709551615, writeout_from: 4294967295'18446744073709551615, trimmed: , clear_divergent_priors: 0\r\n...\r\n2017-02-23 17:25:14.400166 7f952edb3980 10 osd.5 pg_epoch: 2486 pg[1.2d( v 6'5 lc 0'0 (0'0,6'5] local-les=2479 n=0 ec=1089 les/c/f 2479/2479/0 2484/2486/2482) [5,3] r=0 lpr=0 pi=2478-2485/3 crt=6'5 mlcod 0'0 inactive] handle_loaded\r\n</pre>\r\nand there is no more missing (no m=1 in pg prefix)!\r\n\r\n/a/sage-2017-02-23_15:15:06-rados-master---basic-smithi/852213",
+     "property": "attr"
+    }
+   ],
+   "id": 86696,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2017-02-23T23:01:07Z",
+   "user": {
+    "id": 3,
+    "name": "Sage Weil"
+   }
+  },
+  {
+   "created_on": "2017-06-07T15:32:03Z",
+   "details": [
+    {
+     "name": "priority_id",
+     "new_value": "6",
+     "old_value": "7",
+     "property": "attr"
+    }
+   ],
+   "id": 92363,
+   "notes": null,
+   "private_notes": false,
+   "updated_on": "2017-06-07T15:32:03Z",
+   "user": {
+    "id": 3,
+    "name": "Sage Weil"
+   }
+  },
+  {
+   "created_on": "2017-06-14T06:06:05Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "due_date",
+     "new_value": "2017-06-13",
+     "old_value": null,
+     "property": "attr"
+    },
+    {
+     "name": "19",
+     "new_value": "OSD",
+     "old_value": null,
+     "property": "cf"
+    }
+   ],
+   "id": 92806,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2017-06-14T06:06:05Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  },
+  {
+   "created_on": "2017-06-28T15:39:14Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "11",
+     "old_value": "12",
+     "property": "attr"
+    },
+    {
+     "name": "priority_id",
+     "new_value": "4",
+     "old_value": "6",
+     "property": "attr"
+    }
+   ],
+   "id": 93935,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2017-06-28T15:39:14Z",
+   "user": {
+    "id": 3,
+    "name": "Sage Weil"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": "2017-02-23",
+ "status": {
+  "id": 11,
+  "is_closed": false,
+  "name": "Need More Info"
+ },
+ "subject": "missing set not persisted",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2017-06-28T15:39:14Z"
+}

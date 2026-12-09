@@ -1,0 +1,25 @@
+signature: function: RGWDataChangesLog::ChangesRenewThread
+signature: function: RGWRados::pool_iterate
+signature: function: RGWRealmWatcher::handle_error
+signature: function: RGWWatcher::handle_error
+query: RGWDataChangesLog::ChangesRenewThread
+found: 74729: Bug #74729 (Duplicate): buckets created in non master site are missing in the master site index
+excerpt: 74729: Hi, we have a weird issue after updating the multi site cluster from reef to squid. When we create a bucket in site that is not the master site, the bucket id is not in the index on the master site. But all non master sites have it in the index. We only sync the metadata and not the actual user data
+found: 69473: Bug #69473 (Resolved): lua tests against rgw: test_access_log failure
+excerpt: 69473: the culprit appears to be: <pre> $ radosgw-admin script-package add --package=lua-cjson --allow-compilation ERROR: failed to add Lua package: lua-cjson .error: -10 </pre> from https://qa-proxy.ceph.com/teuthology/mbenjamin-2025-01-09_16:41:14-rgw-wip-object-attributes-distro-default-smithi/8069515/t
+found: 68749: Bug #68749 (New): bucket index loss during manual resharding
+excerpt: 68749: We've lost the bucket index on one versioned bucket recently. A few informations about the bucket: - ~15mln of objects - initially more than 200 shards - versioned - LC policy on top - current version reef, but bucket was initially created most probably on quincy. After executing manual increase (to
+found: 67875: Bug #67875 (Duplicate): Failed to upload empty file when enabling s3 streaming signV4
+excerpt: 67875: The PR [[https://github.com/ceph/ceph/pull/53266]] will cause an error when uploading empty file using the aws Java SDK. For specific reproduction steps, see the s3-java-demo [[https://github.com/microyahoo/s3-java-demo]] . Seems like the while loop has been skipped. https://github.com/ceph/ceph/bla
+found: 67430: Bug #67430 (Need More Info): RadosGW instances down when setting rgw_lc_debug_interval in multi-region env
+excerpt: 67430: I have 2 clusters configured as 2 zonegroups under a realm. Adding global config on each cluster: rgw_lc_debug_interval = 10, and restart instances to apply config. Then I did a period commit update, and radosgw instances began to hang on both zonegroup when trying to do realm update. They can't ser
+found: 64418: Bug #64418 (Can't reproduce): RGW garbage collection stuck and growing
+excerpt: 64418: We have a gc list which is over 5 million and does not ever shrink any more. Context: * Quincy, 2700 OSDs on over 100 nodes, * EC8+3 HDD data pool * all other pools on NVMe - log control meta buckets.index * 9x RGW nodes behind haproxy with rgw_enable_gc_threads = false * 3x RGW ('RGC') nodes not ac
+found: 62809: Bug #62809 (Can't reproduce): Notify reason for EPERM failures due to application not enabled on RGW pool in the RGW log
+excerpt: 62809: RGW is returning 403 error while creating buckets but not giving much details into why it is failing to create bucket. We had to debug the issue through RGW debug logs which was time consuming and not at all user friendly. Reference : https://bugzilla.redhat.com/show_bug.cgi?id=2028999. To notify en
+found: 59487: Bug #59487 (New): PUT actions (with ruby sdk) on Bucket failing on secure endpoint
+excerpt: 59487: Certain actions, when sent to a secure endpoint, fail to complete. From some testing, this happens when using the Ruby SDK (v3), but works when using the AWS CLI. ``` require 'aws-sdk-s3' Aws.config.update(endpoint: 'https://ceph-rgw', verify_ssl_peer: false) client = Aws::S3::Client.new(region: @re
+found: 59380: Bug #59380 (Resolved): rados/singleton-nomsgr: test failing from "Health check failed: 1 full osd(s) (OSD_FULL)" and "Health check failed: 1 filesystem is offline (MDS_ALL_DOWN)"
+excerpt: 59380: <pre><code class="text"> 2023-03-31T00:25:12.169 INFO:tasks.rgw.client.0.smithi157.stdout:2023-03-31T00:25:12.167+0000 7f470012f700 -1 received signal: Terminated from /usr/bin/python3 /bin/daemon-helper term radosgw --rgw-frontends beast port=80 -n client.0 --cluster ceph -k /etc/ceph/ceph.client.0
+found: 59104: Bug #59104 (Can't reproduce): All access to rgw took over 100 seconds for a long time
+excerpt: 59104: All access to rgw took over 100 seconds for more than 10 minutes. I encountered this problem several times. At that time, ceph status looks as following: ``` cybozu@stage0-boot-0:~$ kubectl exec -n ceph-object-store deploy/rook-ceph-tools -- ceph -s cluster: id: b52d5f3d-ba14-442e-a089-0bca47b83758 

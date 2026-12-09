@@ -1,0 +1,1 @@
+For example, the crush location arg mentioned above is --crush-location=root=default host=stor18, but the osd showed up at the top level as if it has no crush location, rather than under host stor18.For details, please see https://github.com/rook/rook/issues/16530

@@ -1,0 +1,150 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 9971,
+  "name": "simon gao"
+ },
+ "closed_on": null,
+ "created_on": "2019-12-15T06:55:58Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "1 - critical"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "570"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": [
+    "rados"
+   ]
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "Monitor"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "Suddenly, all mgrs and osds in my cluster began to be set to down by the monitor.\r\nthe log of monitor like this\r\n```\r\n3956 2019-12-02 11:18:48.437216 7f3dc73bd700 0 mon.xxxx-c3478@0(leader).data_health(50) update_stats avail 71% total 47.1GiB, used 11.0GiB, avail 33.7GiB\r\n3957 2019-12-02 11:19:09.206883 7f3dc73bd700 0 log_channel(cluster) log [INF] : Manager daemon xxxx-c3478 is unresponsive. No standby daemons available.\r\n3958 2019-12-02 11:19:09.206978 7f3dc73bd700 0 log_channel(cluster) log [WRN] : Health check failed: no active mgr (MGR_DOWN)\r\n3959 2019-12-02 11:19:12.303696 7f3dc0bb0700 0 log_channel(cluster) log [DBG] : mgrmap e6415: no daemons active\r\n3960 2019-12-02 11:19:49.588504 7f3dc73bd700 0 mon.xxxx-c3478@0(leader).data_health(50) update_stats avail 71% total 47.1GiB, used 11.0GiB, avail 33.7GiB\r\n3961 2019-12-02 11:20:07.900015 7f3dc4bb8700 0 log_channel(cluster) log [INF] : Activating manager daemon xxxx-c3542\r\n3962 2019-12-02 11:20:09.340391 7f3dc73bd700 0 log_channel(cluster) log [INF] : Health check cleared: MGR_DOWN (was: no active mgr)\r\n3963 2019-12-02 11:20:12.035889 7f3dc0bb0700 0 log_channel(cluster) log [DBG] : mgrmap e6416: xxxx-c3542(active, starting)\r\n3964 2019-12-02 11:20:24.117495 7f3dc4bb8700 0 log_channel(cluster) log [DBG] : Standby manager daemon xxxx-c3510 started\r\n3965 2019-12-02 11:20:29.412746 7f3dc0bb0700 0 log_channel(cluster) log [DBG] : mgrmap e6417: xxxx-c3542(active, starting), standbys: xxxx-c3510\r\n3966 2019-12-02 11:20:39.734093 7f3dc73bd700 0 log_channel(cluster) log [INF] : Manager daemon xxxx-c3542 is unresponsive, replacing it with standby daemon xxxx-c 3510\r\n3967 2019-12-02 11:20:42.309267 7f3dc0bb0700 0 log_channel(cluster) log [DBG] : Standby manager daemon xxxx-c3478 started\r\n3968 2019-12-02 11:20:42.309295 7f3dc0bb0700 0 log_channel(cluster) log [DBG] : mgrmap e6418: xxxx-c3510(active, starting)\r\n3969 2019-12-02 11:20:47.259694 7f3dc0bb0700 0 log_channel(cluster) log [DBG] : mgrmap e6419: xxxx-c3510(active, starting), standbys: xxxx-c3478\r\n3970 2019-12-02 11:20:49.703433 7f3dc73bd700 0 mon.xxxx-c3478@0(leader).data_health(50) update_stats avail 71% total 47.1GiB, used 11.0GiB, avail 33.7GiB\r\n3971 2019-12-02 11:21:16.758797 7f3dc0bb0700 0 log_channel(cluster) log [DBG] : mgrmap e6420: xxxx-c3510(active, starting)\r\n3972 2019-12-02 11:21:25.622953 7f3dc73bd700 0 log_channel(cluster) log [INF] : Manager daemon xxxx-c3510 is unresponsive. No standby daemons available.\r\n3973 2019-12-02 11:21:25.623031 7f3dc73bd700 0 log_channel(cluster) log [WRN] : Health check failed: no active mgr (MGR_DOWN)\r\n3974 2019-12-02 11:21:27.823344 7f3dc0bb0700 0 log_channel(cluster) log [DBG] : mgrmap e6421: no daemons active\r\n3975 2019-12-02 11:21:35.222219 7f3dc4bb8700 0 log_channel(cluster) log [INF] : Activating manager daemon xxxx-c3542\r\n3976 2019-12-02 11:21:36.321142 7f3dc73bd700 0 log_channel(cluster) log [INF] : Health check cleared: MGR_DOWN (was: no active mgr)\r\n3977 2019-12-02 11:21:41.425900 7f3dc0bb0700 0 log_channel(cluster) log [DBG] : mgrmap e6422: xxxx-c3542(active, starting)\r\n3978 2019-12-02 11:21:50.369749 7f3dc73bd700 0 mon.xxxx-c3478@0(leader).data_health(50) update_stats avail 71% total 47.1GiB, used 11.0GiB, avail 33.7GiB\r\n3979 2019-12-02 11:21:58.984426 7f3dc4bb8700 0 log_channel(cluster) log [DBG] : Standby manager daemon xxxx-c3510 started\r\n3980 2019-12-02 11:22:01.776657 7f3dc0bb0700 0 log_channel(cluster) log [DBG] : mgrmap e6423: xxxx-c3542(active, starting), standbys: xxxx-c3510\r\n3981 2019-12-02 11:22:09.886330 7f3dc73bd700 0 log_channel(cluster) log [INF] : Manager daemon xxxx-c3542 is unresponsive, replacing it with standby daemon xxxx-c3510\r\n3982 2019-12-02 11:22:13.396388 7f3dc0bb0700 0 log_channel(cluster) log [DBG] : mgrmap e6424: xxxx-c3510(active, starting)\r\n3983 2019-12-02 11:22:46.957938 7f3dc73bd700 0 log_channel(cluster) log [INF] : Manager daemon xxxx-c3510 is unresponsive. No standby daemons available.\r\n3984 2019-12-02 11:22:46.958028 7f3dc73bd700 0 log_channel(cluster) log [WRN] : Health check failed: no active mgr (MGR_DOWN)\r\n3985 2019-12-02 11:22:48.330422 7f3dc0bb0700 0 log_channel(cluster) log [INF] : Activating manager daemon xxxx-c3542\r\n3986 2019-12-02 11:22:48.330440 7f3dc0bb0700 0 log_channel(cluster) log [DBG] : mgrmap e6425: no daemons active\r\n3987 2019-12-02 11:22:49.592789 7f3dc73bd700 0 log_channel(cluster) log [INF] : Health check cleared: MGR_DOWN (was: no active mgr)\r\n3988 2019-12-02 11:22:50.861478 7f3dc73bd700 0 mon.xxxx-c3478@0(leader).data_health(50) update_stats avail 71% total 47.1GiB, used 11.0GiB, avail 33.7GiB\r\n3989 2019-12-02 11:22:52.091876 7f3dc0bb0700 0 log_channel(cluster) log [DBG] : mgrmap e6426: xxxx-c3542(active, starting)\r\n```",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 43318,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2019-12-18T22:17:34Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "11",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 154660,
+   "notes": "Can you provide mgr logs from when this happened?",
+   "private_notes": false,
+   "updated_on": "2019-12-18T22:17:34Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  },
+  {
+   "created_on": "2019-12-19T02:20:57Z",
+   "details": [],
+   "id": 154668,
+   "notes": "mgr has no log when setting the debug_mgr to 40.",
+   "private_notes": false,
+   "updated_on": "2019-12-19T02:20:57Z",
+   "user": {
+    "id": 9971,
+    "name": "simon gao"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 11,
+  "is_closed": false,
+  "name": "Need More Info"
+ },
+ "subject": "monitor mark all services(osd mgr) down",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2019-12-19T02:20:57Z"
+}

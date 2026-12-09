@@ -1,0 +1,174 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 1082,
+  "name": "David Disseldorp"
+ },
+ "closed_on": null,
+ "created_on": "2020-05-25T10:22:32Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "I did some valgrind massif heap profiling with the following simple librados (octopus 15.2.1) program:\r\n\r\n<pre><code class=\"c\">\r\nint main(void)\r\n{\r\n        int ret;\r\n        rados_t cluster_parent = NULL;\r\n        char buf[4096];\r\n        char *this = NULL;\r\n\r\n        ret = rados_create(&cluster_parent, NULL);\r\n        if (ret < 0)\r\n                exit(1);\r\n\r\n        ret = rados_conf_read_file(cluster_parent, NULL);\r\n        if (ret < 0)\r\n                exit(1);\r\n\r\n        ret = rados_conf_parse_env(cluster_parent, NULL);\r\n        if (ret < 0)\r\n                exit(1);\r\n\r\n        ret = rados_connect(cluster_parent);\r\n        if (ret < 0)\r\n                exit(1);\r\n\r\n        ret = rados_pool_list(cluster_parent, buf, sizeof(buf));\r\n        if (ret >= sizeof(buf))\r\n                exit(1);\r\n\r\n        for (this = buf; this < buf + ret && *this != '\\0';\r\n                                                this += strlen(this) + 1) {\r\n                printf(\"pool: %s\\n\", this);\r\n        }\r\n\r\n        sleep(4);\r\n\r\n        rados_shutdown(cluster_parent);\r\n}\r\n</code></pre>\r\n\r\nHeap memory consumption for this program is significant, peaking at ~13MB:\r\n<pre>\r\n\r\n    MB\r\n13.19^                                                                     #  \r\n     |                                                        @:::@:::@::@:#: \r\n     |                                       @:@::@::::::::@::@:::@:::@::@:#: \r\n     |                                       @:@::@::::::::@::@:::@:::@::@:#: \r\n     |                                       @:@::@::::::::@::@:::@:::@::@:#: \r\n     |                                       @:@::@::::::::@::@:::@:::@::@:#: \r\n     |                                       @:@::@::::::::@::@:::@:::@::@:#: \r\n     |                                       @:@::@::::::::@::@:::@:::@::@:#: \r\n     |                                       @:@::@::::::::@::@:::@:::@::@:#: \r\n     |                                       @:@::@::::::::@::@:::@:::@::@:#: \r\n     |                                       @:@::@::::::::@::@:::@:::@::@:#: \r\n     |                                       @:@::@::::::::@::@:::@:::@::@:#: \r\n     |                                       @:@::@::::::::@::@:::@:::@::@:#: \r\n     |                                       @:@::@::::::::@::@:::@:::@::@:#: \r\n     |                                       @:@::@::::::::@::@:::@:::@::@:#: \r\n     |                                       @:@::@::::::::@::@:::@:::@::@:#: \r\n     |                                       @:@::@::::::::@::@:::@:::@::@:#: \r\n     |                                       @:@::@::::::::@::@:::@:::@::@:#: \r\n     |                         :   ::@::::@::@:@::@::::::::@::@:::@:::@::@:#: \r\n     |                       @::@::::@::: @::@:@::@::::::::@::@:::@:::@::@:#::\r\n   0 +----------------------------------------------------------------------->Mi\r\n     0                                                                   42.68\r\n</pre>\r\n\r\nAt its peak, most of the heap consumption corresponds to the logging backend, but excluding that there's still a good 3MB consumed elsewhere:\r\n<pre>\r\n\r\n--------------------------------------------------------------------------------\r\n  n        time(i)         total(B)   useful-heap(B) extra-heap(B)    stacks(B)\r\n--------------------------------------------------------------------------------\r\n 84     43,255,122       13,821,824       13,626,932       194,892            0\r\n 85     43,271,478       13,832,648       13,636,951       195,697            0\r\n98.59% (13,636,951B) (heap allocation functions) malloc/new/new[], --alloc-fns, etc.\r\n->78.65% (10,880,000B) 0x5ACBF28: ceph::logging::Log::Log(ceph::logging::SubsystemMap const*) (in /usr/lib64/ceph/libceph-common.so.2)\r\n| ->78.65% (10,880,000B) 0x589B48D: ceph::common::CephContext::CephContext(unsigned int, code_environment_t, int) (in /usr/lib64/ceph/libceph-common.so.2)\r\n|   ->78.65% (10,880,000B) 0x58C1413: common_preinit(CephInitParameters const&, code_environment_t, int) (in /usr/lib64/ceph/libceph-common.so.2)\r\n|     ->78.65% (10,880,000B) 0x4E89529: ??? (in /usr/lib64/librados.so.2.0.0)\r\n|       ->78.65% (10,880,000B) 0x4E89668: rados_create (in /usr/lib64/librados.so.2.0.0)\r\n|         ->78.65% (10,880,000B) 0x400932: main (in /home/david/zram/work/ceph-heap-profile/a.out)\r\n|           \r\n->08.43% (1,165,911B) in 412 places, all below massif's threshold (1.00%)\r\n| \r\n->06.34% (876,960B) 0x58E217C: void std::vector<Option, std::allocator<Option> >::_M_realloc_insert<Option>(__gnu_cxx::__normal_iterator<Option*, std::vector<Option, std::allocator<Option> > >, Option&&) (in /usr/lib64/ceph/libceph-common.so.2)\r\n| ->06.34% (876,960B) 0x57B7BBD: ??? (in /usr/lib64/ceph/libceph-common.so.2)\r\n|   ->06.34% (876,960B) 0x57BEFD5: ??? (in /usr/lib64/ceph/libceph-common.so.2)\r\n|     ->06.34% (876,960B) 0x400FAB9: call_init.part.0 (in /lib64/ld-2.26.so)\r\n|       ->06.34% (876,960B) 0x400FBC5: _dl_init (in /lib64/ld-2.26.so)\r\n|         ->06.34% (876,960B) 0x4000ED9: ??? (in /lib64/ld-2.26.so)\r\n...\r\n</pre>",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 45695,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2020-05-25T10:27:03Z",
+   "details": [],
+   "id": 166610,
+   "notes": "I should have mentioned that my client ceph.conf is minimal, with only the _mon host_ and _keyring_ options set.",
+   "private_notes": false,
+   "updated_on": "2020-05-25T10:27:03Z",
+   "user": {
+    "id": 1082,
+    "name": "David Disseldorp"
+   }
+  },
+  {
+   "created_on": "2020-05-25T10:55:16Z",
+   "details": [],
+   "id": 166613,
+   "notes": "I've tested with in-memory logging disabled via the client ceph.conf:\r\n\r\n<pre>\r\n[global]\r\n        mon host =  [v2:X:40858,v1:X:40859]\r\n        debug default = 0/0\r\n        debug lockdep = 0/0\r\n        debug context = 0/0\r\n        debug crush = 0/0\r\n        debug mds = 0/0\r\n        debug mds balancer = 0/0\r\n        debug mds locker = 0/0\r\n        debug mds log = 0/0\r\n        debug mds log expire = 0/0\r\n        debug mds migrator = 0/0\r\n        debug buffer = 0/0\r\n        debug timer = 0/0\r\n        debug filer = 0/0\r\n        debug objecter = 0/0\r\n        debug rados = 0/0\r\n        debug rbd = 0/0\r\n        debug journaler = 0/0\r\n        debug objectcacher = 0/0\r\n        debug client = 0/0\r\n        debug osd = 0/0\r\n        debug optracker = 0/0\r\n        debug objclass = 0/0\r\n        debug filestore = 0/0\r\n        debug journal = 0/0\r\n        debug ms = 0/0\r\n        debug mon = 0/0\r\n        debug monc = 0/0\r\n        debug paxos = 0/0\r\n        debug tp = 0/0\r\n        debug auth = 0/0\r\n        debug finisher = 0/0\r\n        debug heartbeatmap = 0/0\r\n        debug perfcounter = 0/0\r\n        debug rgw = 0/0\r\n        debug javaclient = 0/0\r\n        debug asok = 0/0\r\n        debug throttle = 0/0\r\n</pre>\r\n\r\nFor some reason the logging backend still consumes ~10M of heap memory:\r\n<pre>\r\n\r\n    MB\r\n13.06^                                                                     #  \r\n     |                                                         @:::@::@::::#: \r\n     |                                       :::@:::::::::@::::@:::@::@::::#: \r\n     |                                       :::@:::::::::@::::@:::@::@::::#: \r\n     |                                       :::@:::::::::@::::@:::@::@::::#: \r\n     |                                       :::@:::::::::@::::@:::@::@::::#: \r\n     |                                       :::@:::::::::@::::@:::@::@::::#: \r\n     |                                       :::@:::::::::@::::@:::@::@::::#: \r\n     |                                       :::@:::::::::@::::@:::@::@::::#: \r\n     |                                       :::@:::::::::@::::@:::@::@::::#: \r\n     |                                       :::@:::::::::@::::@:::@::@::::#: \r\n     |                                       :::@:::::::::@::::@:::@::@::::#: \r\n     |                                       :::@:::::::::@::::@:::@::@::::#: \r\n     |                                       :::@:::::::::@::::@:::@::@::::#: \r\n     |                                       :::@:::::::::@::::@:::@::@::::#: \r\n     |                                       :::@:::::::::@::::@:::@::@::::#: \r\n     |                                       :::@:::::::::@::::@:::@::@::::#: \r\n     |                                       :::@:::::::::@::::@:::@::@::::#: \r\n     |                         @  :@::::::::::::@:::::::::@::::@:::@::@::::#: \r\n     |                       @@@::@@:::: :::::::@:::::::::@::::@:::@::@::::#::\r\n   0 +----------------------------------------------------------------------->Mi\r\n     0                                                                   43.55\r\n\r\n--------------------------------------------------------------------------------\r\n  n        time(i)         total(B)   useful-heap(B) extra-heap(B)    stacks(B)\r\n--------------------------------------------------------------------------------\r\n 69     44,178,164       13,565,720       13,378,007       187,713            0\r\n 70     44,337,179       13,690,856       13,494,072       196,784            0\r\n98.56% (13,494,072B) (heap allocation functions) malloc/new/new[], --alloc-fns, etc.\r\n->79.47% (10,880,000B) 0x5ACBF28: ceph::logging::Log::Log(ceph::logging::SubsystemMap const*) (in /usr/lib64/ceph/libceph-common.so.2)\r\n| ->79.47% (10,880,000B) 0x589B48D: ceph::common::CephContext::CephContext(unsigned int, code_environment_t, int) (in /usr/lib64/ceph/libceph-common.so.2)\r\n|   ->79.47% (10,880,000B) 0x58C1413: common_preinit(CephInitParameters const&, code_environment_t, int) (in /usr/lib64/ceph/libceph-common.so.2)\r\n|     ->79.47% (10,880,000B) 0x4E89529: ??? (in /usr/lib64/librados.so.2.0.0)\r\n|       ->79.47% (10,880,000B) 0x4E89668: rados_create (in /usr/lib64/librados.so.2.0.0)\r\n|         ->79.47% (10,880,000B) 0x400932: main (rados-connect.c:13)\r\n|           \r\n->08.74% (1,197,112B) in 408 places, all below massif's threshold (1.00%)\r\n| \r\n->06.41% (876,960B) 0x58E217C: void std::vector<Option, std::allocator<Option> >::_M_realloc_insert<Option>(__gnu_cxx::__normal_iterator<Option*, std::vector<Option, std::all\r\nocator<Option> > >, Option&&) (in /usr/lib64/ceph/libceph-common.so.2)\r\n| ->06.41% (876,960B) 0x57B7BBD: ??? (in /usr/lib64/ceph/libceph-common.so.2)\r\n|   ->06.41% (876,960B) 0x57BEFD5: ??? (in /usr/lib64/ceph/libceph-common.so.2)\r\n|     ->06.41% (876,960B) 0x400FAB9: call_init.part.0 (in /lib64/ld-2.26.so)\r\n|       ->06.41% (876,960B) 0x400FBC5: _dl_init (in /lib64/ld-2.26.so)\r\n|         ->06.41% (876,960B) 0x4000ED9: ??? (in /lib64/ld-2.26.so)\r\n|           \r\n->02.63% (360,000B) 0x5A92D1D: std::vector<EventCenter::FileEvent, std::allocator<EventCenter::FileEvent> >::_M_default_append(unsigned long) (in /usr/lib64/ceph/libceph-comm\r\non.so.2)\r\n| ->02.63% (360,000B) 0x5A90A9E: EventCenter::init(int, unsigned int, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&) (in /usr/lib64/ceph/libceph-common.so.2)\r\n|   ->02.63% (360,000B) 0x5A96EAC: NetworkStack::NetworkStack(ceph::common::CephContext*, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&) (in /usr/lib64/ceph/libceph-common.so.2)\r\n|     ->02.63% (360,000B) 0x5A94498: PosixNetworkStack::PosixNetworkStack(ceph::common::CephContext*, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&) (in /usr/lib64/ceph/libceph-common.so.2)\r\n|       ->02.63% (360,000B) 0x5A95BC0: NetworkStack::create(ceph::common::CephContext*, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&) (in /usr/lib64/ceph/libceph-common.so.2)\r\n|         ->02.63% (360,000B) 0x5A42D1F: AsyncMessenger::AsyncMessenger(ceph::common::CephContext*, entity_name_t, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, unsigned long) (in /usr/lib64/ceph/libceph-common.so.2)\r\n|           ->02.63% (360,000B) 0x5A2B8B6: Messenger::create(ceph::common::CephContext*, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, entity_name_t, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, unsigned long, unsigned long) (in /usr/lib64/ceph/libceph-common.so.2)\r\n|             ->02.63% (360,000B) 0x5A2BDA0: Messenger::create_client_messenger(ceph::common::CephContext*, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) (in /usr/lib64/ceph/libceph-common.so.2)\r\n|               ->02.63% (360,000B) 0x5AF3925: MonClient::get_monmap_and_config() (in /usr/lib64/ceph/libceph-common.so.2)\r\n|                 ->02.63% (360,000B) 0x4ED37DB: ??? (in /usr/lib64/librados.so.2.0.0)\r\n|                   ->02.63% (360,000B) 0x4E68BFE: rados_connect (in /usr/lib64/librados.so.2.0.0)\r\n|                     ->02.63% (360,000B) 0x400999: main (rados-connect.c:25)\r\n</pre>\r\n",
+   "private_notes": false,
+   "updated_on": "2020-05-25T10:55:16Z",
+   "user": {
+    "id": 1082,
+    "name": "David Disseldorp"
+   }
+  },
+  {
+   "created_on": "2020-05-26T00:23:41Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "category_id",
+     "new_value": null,
+     "old_value": "4",
+     "property": "attr"
+    }
+   ],
+   "id": 166669,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2020-05-26T00:23:41Z",
+   "user": {
+    "id": 2566,
+    "name": "Brad Hubbard"
+   }
+  },
+  {
+   "created_on": "2020-05-26T15:11:42Z",
+   "details": [],
+   "id": 166696,
+   "notes": "David Disseldorp wrote:\r\n> I've tested with in-memory logging disabled via the client ceph.conf:\r\n> \r\n> [...]\r\n> \r\n> For some reason the logging backend still consumes ~10M of heap memory:\r\n> [...]\r\n\r\nIt looks like Patrick did some work a while ago on reducing the heap consumption of the logging backend via a747aeac13daf3dba43343120659e802cb569f6b .",
+   "private_notes": false,
+   "updated_on": "2020-05-26T15:11:42Z",
+   "user": {
+    "id": 1082,
+    "name": "David Disseldorp"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "librados: significant memory consumption",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2020-05-26T15:11:42Z"
+}

@@ -1,0 +1,185 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 13065,
+  "name": "Laura Flores"
+ },
+ "closed_on": null,
+ "created_on": "2023-09-20T22:04:41Z",
+ "custom_fields": [
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": "53609"
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "Ref: https://bugzilla.redhat.com/show_bug.cgi?id=2238396\r\n\r\nDescription of problem:\r\nThe label provided by the \"ceph health details\" command when a POOL_NEAR_FULL warn raises is in discordance with what we have documented, with the label used in the Prometheus alert and with the syntax rules used for other alerts in the \"ceph health detail\" command.\r\n\r\nThe definition of the alert is in:\r\nhttps://github.com/ceph/ceph/blob/a45ade8c157bae3b18d6cd0162c8073a3716a653/src/osd/OSDMap.cc#L7152\r\n\r\n- It does not follow the same syntax rules other alerts follow in the same file.\r\n- It does not match with documentation says:\r\nhttps://docs.ceph.com/en/quincy/rados/operations/health-checks/#pool-near-full\r\n- It does not match with the label used in prometheus alerts:\r\nhttps://github.com/ceph/ceph/blob/55e13ffde7e8bf1622cad8b16695acf0116fafc1/monitoring/ceph-mixin/prometheus_alerts.libsonnet#L618\r\n\r\nHow reproducible:\r\n1 fill up of a pool\r\n2. get the result of the \"ceph health detail\" command.Example:\r\nExample: \r\nAlert triggered in sysdig UI:\r\n__name__='ceph_health_detail', _sysdig_custom_metric='true', _sysdig_datasource='agent', agent_id='457203', agent_tag_cluster='mzoned18', agent_tag_cluster_type='acadia', host_hostname='dal1-qz2-sr2-rk036-s47', host_mac='3c:ec:ef:fc:68:d2', instance='localhost:9283', job='acadia-node-exporter', kube_cluster_name='mzoned18', name='POOL_NEARFULL', severity='HEALTH_WARN'\r\n\r\n\r\n\r\nActual results:\r\nlook the \"name='POOL_NEARFULL'\" must be \"name='POOL_NEAR_FULL'\r\n\r\nExpected results:\r\nlook the \"name='POOL_NEAR_FULL'\" must be returned\r\n\r\nAdditional info:\r\nIt is a cosmetic change, but it contributes to confuse users about the results expected.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 62911,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2023-09-20T22:04:53Z",
+   "details": [
+    {
+     "name": "tag_list",
+     "new_value": "low-hanging-fruit",
+     "old_value": "",
+     "property": "attr"
+    }
+   ],
+   "id": 246729,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2023-09-20T22:04:53Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2023-09-20T22:11:18Z",
+   "details": [],
+   "id": 246730,
+   "notes": "The prometheus alert should be changed to POOL_NEARFULL instead of changing ceph warning to POOL_NEAR_FULL\r\n\r\n<pre>\r\n        {\r\n          alert: 'CephPoolNearFull',\r\n          'for': '5m',\r\n          expr: 'ceph_health_detail{name=\"POOL_NEAR_FULL\"} > 0',                   <-------------- should be POOL_NEARFULL\r\n          labels: { severity: 'warning', type: 'ceph_default' },\r\n          annotations: {\r\n            summary: 'One or more Ceph pools are nearly full%(cluster)s' % $.MultiClusterSummary(),\r\n            description: \"A pool has exceeded the warning (percent full) threshold, or OSDs supporting the pool have reached the NEARFULL threshold. Writes may continue, but you are at risk of the pool going read-only if more capacity isn't made available. Determine the affected pool with 'ceph df detail', looking at QUOTA BYTES and STORED. Increase the pool's quota, or add capacity to the cluster first then increase the pool's quota (e.g. ceph osd pool set quota <pool_name> max_bytes <bytes>). Also ensure that the balancer is active.\",\r\n          },\r\n        },\r\n      ],\r\n    },\r\n</pre>",
+   "private_notes": false,
+   "updated_on": "2023-09-20T22:11:18Z",
+   "user": {
+    "id": 6060,
+    "name": "Prashant D"
+   }
+  },
+  {
+   "created_on": "2023-09-20T22:13:55Z",
+   "details": [],
+   "id": 246731,
+   "notes": "Claiming this issue for the time being for Grace Hopper Open Source Day!",
+   "private_notes": false,
+   "updated_on": "2023-09-20T22:13:55Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2023-09-20T22:14:21Z",
+   "details": [],
+   "id": 246732,
+   "notes": "Prashant D wrote:\r\n> The prometheus alert should be changed to POOL_NEARFULL instead of changing ceph warning to POOL_NEAR_FULL\r\n> \r\n> [...]\r\n\r\nAgreed",
+   "private_notes": false,
+   "updated_on": "2023-09-20T22:14:21Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2023-10-09T15:20:48Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "13",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 247888,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2023-10-09T15:20:48Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2023-12-15T18:44:20Z",
+   "details": [
+    {
+     "name": "21",
+     "new_value": "53609",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 251784,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2023-12-15T18:44:20Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 13,
+  "is_closed": false,
+  "name": "Fix Under Review"
+ },
+ "subject": "Label used for Ceph health alert POOL_NEARFULL is in discordance with documentation and Ceph alerts",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 4,
+  "name": "Cleanup"
+ },
+ "updated_on": "2023-12-15T18:44:20Z"
+}

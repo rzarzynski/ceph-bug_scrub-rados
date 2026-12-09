@@ -1,0 +1,352 @@
+{
+ "assigned_to": {
+  "id": 10204,
+  "name": "Ronen Friedman"
+ },
+ "attachments": [],
+ "author": {
+  "id": 14902,
+  "name": "Ke Xiao"
+ },
+ "closed_on": null,
+ "created_on": "2024-06-25T02:03:17Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "594"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": [
+    "rados"
+   ]
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "We have encountered an issue with Ceph where a specific PG is showing `inconsistent` and `scrub` errors, and we have been unable to resolve it using multiple methods.\r\n\r\n#### Cluster Details\r\n\r\n- **Ceph Version**: 13.2.10\r\n- **Cluster Size**: 92 hosts, 1171 OSDs\r\n\r\n#### Problem Description\r\n\r\nIn the past, we have been able to repair inconsistent PGs using the `ceph pg repair` command. For those that could not be repaired this way, running `ceph-osd -i <osd.id> --flush-journal` on the respective OSD node usually resolved the issue.\r\n\r\nHowever, this time, despite trying multiple methods, we have been unsuccessful.\r\n\r\n#### Affected PG\r\n\r\n- **PG ID**: 8.30f\r\n- **Pool Type**: Erasure-coded\r\n- **Size**: 7\r\n- **Min Size**: 5\r\n\r\n#### OSD Distribution for PG 8.30f\r\n\r\n```plaintext\r\nosdmap e464944 pg 8.30f (8.30f) -> up [1029,149,1100,1013,466,493,253] acting [1029,149,1100,1013,466,493,253]\r\n```\r\n\r\n#### Steps Taken\r\n\r\n1. **Flush Journal on OSD 1029**\r\n   ```bash\r\n   ceph-osd -i 1029 --flush-journal\r\n   ```\r\n   Result: No effect.\r\n\r\n2. **Repair Using `ceph-objectstore-tool` on OSD 1029**\r\n   ```bash\r\n   ceph-objectstore-tool --data-path /var/lib/ceph/osd/ceph-1029 --pgid 8.30f --op repair\r\n   ```\r\n   Result: No effect.\r\n\r\n3. **Flush Journal on All Relevant OSDs**\r\n   ```plaintext\r\n   ceph-osd -i <osd.id> --flush-journal\r\n   [1029, 149, 1100, 1013, 466, 493, 253]\r\n   ```\r\n   Result: No effect.\r\n\r\n4. **Inspecting Logs on OSD 149**\r\n   Found 9 deep-scrub errors:\r\n   ```plaintext\r\n      2024-06-14 22:51:41.481 7fce0daf3700 -1 log_channel(cluster) log [ERR] : 8.30f shard 149(1) soid 8:f0cd270a:::f657f446-44f2-4095-bb60-1ba855024eac.301332833.52784_fcbf3f8984d24ee49fb0c551f885e652_eTc4FlfO_2_0027.ts:head : candidate had a read error\r\n      2024-06-14 22:55:30.591 7fce0daf3700 -1 log_channel(cluster) log [ERR] : 8.30f shard 149(1) soid 8:f0cd28f9:::f657f446-44f2-4095-bb60-1ba855024eac.301280474.1780_a63974bda43e844eb8770927cd35e898_Rbe3u4Lq_3_0327.ts:head : candidate had a read error\r\n      2024-06-14 22:55:30.591 7fce0daf3700 -1 log_channel(cluster) log [ERR] : 8.30f shard 149(1) soid 8:f0cd2900:::f657f446-44f2-4095-bb60-1ba855024eac.301279899.15829_c71d7af15c7a4d7dacfc348ebcf59170_ExlMvs6B_4_1282.ts:head : candidate had a read error\r\n      2024-06-14 22:55:35.731 7fce0daf3700 -1 log_channel(cluster) log [ERR] : 8.30f shard 149(1) soid 8:f0cd2917:::f657f446-44f2-4095-bb60-1ba855024eac.408917314.4448_31a0c36505274142bac32111de9f06fc_De4MDYDw_2_0375.ts:head : candidate had a read error\r\n      2024-06-14 22:55:40.805 7fce0daf3700 -1 log_channel(cluster) log [ERR] : 8.30f shard 149(1) soid 8:f0cd291d:::f657f446-44f2-4095-bb60-1ba855024eac.310784196.8354_74086138f7e02d43941a69d196decb53_nuQTQoYA_2_0179.ts:head : candidate had a read error\r\n      2024-06-15 09:21:09.986 7fce0daf3700 -1 log_channel(cluster) log [ERR] : 8.30f shard 149(1) soid 8:f0ce96da:::f657f446-44f2-4095-bb60-1ba855024eac.393501404.9991_55e38450ff184d46b35ff21a556cc512_aXxlrQy6_3_0273.ts:head : candidate had a read error\r\n      2024-06-15 09:21:40.598 7fce0daf3700 -1 log_channel(cluster) log [ERR] : 8.30f shard 149(1) soid 8:f0ce9722:::f657f446-44f2-4095-bb60-1ba855024eac.91545090.340877_a2e45ce20d584a639549c06ee7394e45_gpmYW5l1_2_113055.ts:head : candidate had a read error\r\n      2024-06-15 09:21:55.904 7fce0daf3700 -1 log_channel(cluster) log [ERR] : 8.30f shard 149(1) soid 8:f0ce974d:::f657f446-44f2-4095-bb60-1ba855024eac.172149530.9428_57c133e2c6934103969196d93e06ad64_depOw34t_4_0516.ts:head : candidate had a read error\r\n      2024-06-15 09:22:01.012 7fce0daf3700 -1 log_channel(cluster) log [ERR] : 8.30f shard 149(1) soid 8:f0ce9762:::f657f446-44f2-4095-bb60-1ba855024eac.91548147.65620_e31f00b3b52a4100baba69df4066c6fa_YMCrQKh0_2_0001.ts:head : candidate had a read error\r\n      2024-06-15 19:30:45.652 7fce0daf3700 -1 log_channel(cluster) log [ERR] : 8.30fs0 deep-scrub 0 missing, 9 inconsistent objects\r\n      2024-06-15 19:30:45.652 7fce0daf3700 -1 log_channel(cluster) log [ERR] : 8.30f deep-scrub 9 errors\r\n   ```\r\n\r\n5. **Repair Using `ceph-objectstore-tool` on OSD 149**\r\n   ```bash\r\n   ceph-objectstore-tool --data-path /var/lib/ceph/osd/ceph-149 --pgid 8.30f --op repair\r\n   ```\r\n   Result: Errors still present.\r\n\r\n6. **Attempted Retrieval of One of the 9 Objects**\r\n   Still seeing errors in logs.\r\n\r\n7. **Removing OSD 149 from the Cluster**\r\n   After removing, the map updated to:\r\n   ```plaintext\r\n   osdmap e464945 pg 8.30f (8.30f) -> up [1029,150,1100,1013,466,493,253] acting [1029,150,1100,1013,466,493,253]\r\n   ```\r\n\r\n8. **Retrieving an Object Again**\r\n   ```bash\r\n   rados -p xxx get xxx.ts xxx.ts\r\n   ```\r\n   Result: No errors in logs.\r\n\r\n   Hypothesis: The errors will disappear after the next deep-scrub.\r\n\r\n9. **Attempting to Trigger a Scrub**\r\n   - Executed multiple `pg scrub` and `pg repair` commands.\r\n   - Set `osd_max_scrubs` to 0 for other OSDs and 10 for OSD 1029.\r\n   - Cluster flags set to `noscrub,nodeep-scrub`.\r\n\r\n   Result: PG 8.30f still does not enter deep-scrub state.\r\n\r\n### Request for Assistance\r\n\r\nWe have exhausted multiple approaches and are unable to trigger a successful scrub for PG 8.30f. We are seeking guidance on how to proceed further.\r\n\r\nThank you for your assistance.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 66661,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2024-06-25T07:16:05Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "38",
+     "property": "attr"
+    }
+   ],
+   "id": 266663,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-06-25T07:16:05Z",
+   "user": {
+    "id": 2881,
+    "name": "Igor Fedotov"
+   }
+  },
+  {
+   "created_on": "2024-06-25T19:29:28Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": "10204",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 266825,
+   "notes": "Hi @rfriedma, would you mind taking a look?",
+   "private_notes": false,
+   "updated_on": "2024-06-25T19:29:28Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2024-07-01T09:28:20Z",
+   "details": [],
+   "id": 267345,
+   "notes": "I set the cluster to no-scrub, and after this PG entered the deep-scrub state, it returned to healthy state after the scrub was completed.\"",
+   "private_notes": false,
+   "updated_on": "2024-07-01T09:28:20Z",
+   "user": {
+    "id": 14902,
+    "name": "Ke Xiao"
+   }
+  },
+  {
+   "created_on": "2024-07-01T09:28:48Z",
+   "details": [
+    {
+     "name": "done_ratio",
+     "new_value": "100",
+     "old_value": "0",
+     "property": "attr"
+    }
+   ],
+   "id": 267346,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-07-01T09:28:48Z",
+   "user": {
+    "id": 14902,
+    "name": "Ke Xiao"
+   }
+  },
+  {
+   "created_on": "2024-07-01T18:18:06Z",
+   "details": [
+    {
+     "name": "done_ratio",
+     "new_value": "0",
+     "old_value": "100",
+     "property": "attr"
+    }
+   ],
+   "id": 267445,
+   "notes": "The % done field is for the assignee.",
+   "private_notes": false,
+   "updated_on": "2024-07-01T18:18:06Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2024-07-01T18:19:11Z",
+   "details": [],
+   "id": 267446,
+   "notes": "@rfriedma have you had a chance to look at this? We're writing from bug scrub.",
+   "private_notes": false,
+   "updated_on": "2024-07-01T18:19:11Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2024-07-08T19:01:59Z",
+   "details": [],
+   "id": 268071,
+   "notes": "scrub note: pinging @rfriedma.",
+   "private_notes": false,
+   "updated_on": "2024-07-08T19:01:59Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2024-07-09T13:54:27Z",
+   "details": [],
+   "id": 268165,
+   "notes": "\r\nA few notes:\r\n- regarding point 9 in the description:\r\n  setting the max concurrent scrubs to 0 for any of the replicas that are part of a PG's active set - prevents that PG from being scrubbed;\r\n  Thus - a failure to scrub at (9) is the expected result.\r\n- I assume 'setting nodeep-scrub & noscrub' is a not what was meant?\r\n- I would like to see the log (with debug level 20) for the PG's Primary OSD, when a deep-scrub or repair command was/is tried.\r\n\r\nBasically - it seems that there were hardware issues with one of the OSDs, and that was handled correctly. And when a deep-scrub was forced (note #4 above) - it worked. But indeed I'd like to understand why the previous repair commands did not work - and I'll need the logs for that.\r\nRonen \r\n\r\n\r\n",
+   "private_notes": false,
+   "updated_on": "2024-07-09T13:54:27Z",
+   "user": {
+    "id": 10204,
+    "name": "Ronen Friedman"
+   }
+  },
+  {
+   "created_on": "2024-07-11T02:29:49Z",
+   "details": [],
+   "id": 268328,
+   "notes": "Ronen Friedman wrote in #note-8:\r\n> A few notes:\r\n> - regarding point 9 in the description:\r\n>   setting the max concurrent scrubs to 0 for any of the replicas that are part of a PG's active set - prevents that PG from being scrubbed;\r\n>   Thus - a failure to scrub at (9) is the expected result.\r\n> - I assume 'setting nodeep-scrub & noscrub' is a not what was meant?\r\n> - I would like to see the log (with debug level 20) for the PG's Primary OSD, when a deep-scrub or repair command was/is tried.\r\n> \r\n> Basically - it seems that there were hardware issues with one of the OSDs, and that was handled correctly. And when a deep-scrub was forced (note #4 above) - it worked. But indeed I'd like to understand why the previous repair commands did not work - and I'll need the logs for that.\r\n> Ronen\r\n\r\n\r\n\r\n1. I'm sorry, but the logs have been cleaned up as they exceeded the retention period.\r\n2. However, the issue is indeed resolved. I believe our assumption was correct; there might have been data loss on the second replica, which caused the PG inconsistency. After deleting the second replica, the data was forcibly recovered, and the scrub check eliminated the errors.\r\n3. I would like to understand if the scrub mechanism for PGs includes queuing and waiting mechanisms, and how to view these mechanisms.\r\n\r\nPS: I suggest that the official documentation provide commands to check the scrub progress. Currently, I export the object list of the PG, query the current scrubbed PG, and then check its position in the entire object list.",
+   "private_notes": false,
+   "updated_on": "2024-07-11T02:29:49Z",
+   "user": {
+    "id": 14902,
+    "name": "Ke Xiao"
+   }
+  },
+  {
+   "created_on": "2024-07-15T18:22:04Z",
+   "details": [],
+   "id": 268826,
+   "notes": "scrub note: mentioning @rfriedma.",
+   "private_notes": false,
+   "updated_on": "2024-07-15T18:22:04Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2024-07-15T18:23:38Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "11",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 268828,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-07-15T18:23:38Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2024-07-25T14:06:38Z",
+   "details": [],
+   "id": 270276,
+   "notes": "Ke Xiao wrote in #note-9:\r\n..\r\n> \r\n> 1. I'm sorry, but the logs have been cleaned up as they exceeded the retention period.\r\n> 2. However, the issue is indeed resolved. I believe our assumption was correct; there might have been data loss on the second replica, which caused the PG inconsistency. After deleting the second replica, the data was forcibly recovered, and the scrub check eliminated the errors.\r\n> 3. I would like to understand if the scrub mechanism for PGs includes queuing and waiting mechanisms, and how to view these mechanisms.\r\n\r\nplease elaborate - what types of queuing are you referring to? I'd be happy to point you to the right documentation, or try to explain any\r\nspecific questions you have.\r\n\r\n> PS: I suggest that the official documentation provide commands to check the scrub progress. Currently, I export the object list of the PG, query the current scrubbed PG, and then check its position in the entire object list.\r\n\r\n'pg dump pgs' shows the number of objects scrubbed, and is updated during the scrub.\r\n\r\n",
+   "private_notes": false,
+   "updated_on": "2024-07-25T14:06:38Z",
+   "user": {
+    "id": 10204,
+    "name": "Ronen Friedman"
+   }
+  },
+  {
+   "created_on": "2024-07-29T17:49:36Z",
+   "details": [],
+   "id": 270539,
+   "notes": "scrub note: NMI already set.",
+   "private_notes": false,
+   "updated_on": "2024-07-29T17:49:36Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2024-08-05T19:13:22Z",
+   "details": [],
+   "id": 271369,
+   "notes": "Still need more info from @Ke Xiao",
+   "private_notes": false,
+   "updated_on": "2024-08-05T19:13:22Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2024-08-06T03:33:27Z",
+   "details": [],
+   "id": 271439,
+   "notes": "Laura Flores wrote in #note-14:\r\n> Still need more info from @Ke Xiao\r\n\r\nI'm sorry\uff0cthe log files was deleted because out of time. \r\nthis issue can be closed.\r\nThe problem had been resoled and wish the ceph become more better!",
+   "private_notes": false,
+   "updated_on": "2024-08-06T03:33:27Z",
+   "user": {
+    "id": 14902,
+    "name": "Ke Xiao"
+   }
+  },
+  {
+   "created_on": "2024-08-12T19:38:23Z",
+   "details": [],
+   "id": 273732,
+   "notes": "Ke Xiao wrote in #note-15:\n> Laura Flores wrote in #note-14:\n> > Still need more info from @Ke Xiao\n> \n> I'm sorry\uff0cthe log files was deleted because out of time. \n> this issue can be closed.\n> The problem had been resoled and wish the ceph become more better!\n\n\n@Ke Xiao, can you still provide more info on how the problem was resolved? This will help us better understand the issue and a potential future fix.",
+   "private_notes": false,
+   "updated_by": {
+    "id": 13065,
+    "name": "Laura Flores"
+   },
+   "updated_on": "2024-08-12T19:39:56Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 11,
+  "is_closed": false,
+  "name": "Need More Info"
+ },
+ "subject": "Ceph PG has inconsistent and scrub errors; attempts to recover using various methods have failed",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2024-08-12T19:38:23Z"
+}

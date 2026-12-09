@@ -1,0 +1,38 @@
+signature: function: KStore::_do_read_stripe
+signature: function: KStore::Onode
+signature: function: KStore::_do_write
+signature: function: KStore::TransContext
+signature: function: KStore::_write
+signature: function: KStore::Collection
+signature: function: KStore::_txc_add_transaction
+signature: function: ObjectStore::Transaction
+signature: function: KStore::queue_transactions
+signature: function: ObjectStore::Sequencer
+signature: function: ThreadPool::TPHandle
+signature: function: ObjectStore::apply_transactions
+signature: function: ObjectStore::apply_transaction
+signature: function: StoreTest_ManyBigWrite_Test::TestBody
+signature: function: testing::internal::HandleExceptionsInMethodIfSupported
+signature: function: testing::Test
+signature: function: testing::Test::Run
+signature: function: testing::TestInfo::Run
+signature: function: testing::TestCase::Run
+signature: function: testing::internal::UnitTestImpl::RunAllTests
+signature: function: testing::internal::UnitTestImpl
+signature: function: testing::UnitTest::Run
+query: KStore::_do_read_stripe
+found: 43520: Bug #43520 (In Progress): segfault in kstore's pending stripes
+found: 39665: Bug #39665 (Resolved): kstore: memory may leak on KStore::_do_read_stripe
+excerpt: 39665: On testing kstore, we found that memory leaks when execute read ops. The root cause is when execute read ops, the in-flight stripes will be cached in memory, but won't be cleared. Actually, there is no need to cache the in-flight stripes on read process, we can just discard it on read ops. The appen
+found: 39661: Bug #39661 (New): kstore: memory may leak on KStore::_do_read_stripe
+excerpt: 39661: On testing kstore, we found that memory leaks when execute read ops. The root cause is when execute read ops, the in-flight stripes will be cached in memory, but won't be cleared. The appendix is the related heap dump file.
+found: 21063: Bug #21063 (Closed): rados/objectstore/objectstore.yaml fails in "ceph_test_objectstore --gtest_filter=-*/2" (jewel v10.2.10 integration testing)
+excerpt: 21063: Test description: rados/objectstore/objectstore.yaml Log excerpts: <pre> 2017-08-22T11:35:57.006 INFO:teuthology.orchestra.run.smithi143.stdout:test/objectstore/store_test.cc:310: Failure 2017-08-22T11:35:57.008 INFO:teuthology.orchestra.run.smithi143.stdout:Expected: (m[SKIP_STEP]) >= (3u), actual:
+found: 18002: Bug #18002 (Resolved): kstore failed in rados run
+excerpt: 18002: Run: http://pulpito.front.sepia.ceph.com/yuriw-2016-11-22_22:33:48-rados-wip-yuri-testing2_2016_11_21-distro-basic-smithi/ Job: 570369 Logs: http://qa-proxy.ceph.com/teuthology/yuriw-2016-11-22_22:33:48-rados-wip-yuri-testing2_2016_11_21-distro-basic-smithi/570369/teuthology.log <pre> 2016-11-22T22:
+found: 16124: Bug #16124 (Can't reproduce): kstore segv in _do_read_stripe
+excerpt: 16124: <pre> ceph version 10.2.0-1719-g7e4a700 (7e4a700766f36813dd90a04ce2670b909ccaa65a) 1: (()+0x595352) [0x7fcad32b9352] 2: (()+0x10340) [0x7fcad11e3340] 3: (ceph::buffer::ptr::ptr(ceph::buffer::ptr const&)+0x1b) [0x7fcad3303bcb] 4: (std::list<ceph::buffer::ptr, std::allocator<ceph::buffer::ptr> >::oper
+found: 14633: Bug #14633 (Can't reproduce): (KStore) "(Segmentation fault)" in rados-jewel-distro-basic-smithi
+excerpt: 14633: Run: http://pulpito.ceph.com/teuthology-2016-02-01_22:00:12-rados-jewel-distro-basic-smithi/ Job: 2081 Logs: http://qa-proxy.ceph.com/teuthology/teuthology-2016-02-01_22:00:12-rados-jewel-distro-basic-smithi/2081/teuthology.log <pre> 2016-02-03T06:36:40.736 INFO:teuthology.orchestra.run.smithi028.st
+found: 13897: Bug #13897 (Resolved): (jewel) rados/objectstore/objectstore.yaml common/Mutex.cc: 105: FAILED assert(r == 0)
+excerpt: 13897: <pre> 2015-11-26T17:52:53.906 INFO:teuthology.orchestra.run.target181169.stderr:common/Mutex.cc: In function 'void Mutex::Lock(bool)' thread 7fc3137fe700 time 2015-11-26 17:52:53.836454 2015-11-26T17:52:53.906 INFO:teuthology.orchestra.run.target181169.stderr:common/Mutex.cc: 105: FAILED assert(r ==

@@ -1,0 +1,263 @@
+{
+ "attachments": [
+  {
+   "author": {
+    "id": 1302,
+    "name": "Christina Meno"
+   },
+   "content_type": "text/x-python",
+   "content_url": "https://tracker.ceph.com/attachments/download/1431/ceph.py",
+   "created_on": "2014-09-26T11:18:36Z",
+   "description": "",
+   "filename": "ceph.py",
+   "filesize": 20985,
+   "id": 1431
+  }
+ ],
+ "author": {
+  "id": 1302,
+  "name": "Christina Meno"
+ },
+ "category": {
+  "id": 111,
+  "name": "Administration/Usability"
+ },
+ "closed_on": null,
+ "created_on": "2014-09-26T11:18:36Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Development"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "Monitor"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "<pre>\r\nubuntu@vpm115:~$ sudo python ceph.py \r\n['{\"prefix\": \"osd crush add-bucket\", \"type\": \"host\", \"name\": \"a7e06cd2-45a8-11e4-bf78-5254003aa6a0\", \"format\": \"json\"}'] to mon\r\n{'versions': {'osd_map': 53, 'pg_summary': '405c0c5d6700b861d74286f50516a4f9', 'mds_map': 1, 'mon_status': 36, 'health': '103c8b9adfecfbe6fba778fd6335e327', 'mon_map': 1, 'config': 'f60a9b20ef912e78e656c8da65ca8158'}, 'error_status': '', 'results': [None], 'fsid': 12345, 'error': False}\r\n['{\"prefix\": \"osd crush add\", \"args\": [\"host=a7e06cd2-45a8-11e4-bf78-5254003aa6a0\"], \"id\": \"1\", \"weight\": 0.0, \"format\": \"json\"}'] to mon\r\n{'versions': {'osd_map': 53, 'pg_summary': '405c0c5d6700b861d74286f50516a4f9', 'mds_map': 1, 'mon_status': 36, 'health': '103c8b9adfecfbe6fba778fd6335e327', 'mon_map': 1, 'config': 'f60a9b20ef912e78e656c8da65ca8158'}, 'error_status': '(22) Invalid argument', 'results': [], 'fsid': 12345, 'error': True}\r\n</pre>\r\n\r\ncranking the mon log gives:\r\n2014-09-26 18:12:20.401645 7ff2d9256700 -1 bad boost::get: key id is not type long",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 9606,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2014-09-27T04:27:43Z",
+   "details": [],
+   "id": 41955,
+   "notes": "ceph.in \"uses ceph_argparse\":https://github.com/ceph/ceph/blob/giant/src/ceph.in#L67 to validate the arguments client side you could use the same to avoid that until this is fixed ?",
+   "private_notes": false,
+   "updated_on": "2014-09-27T04:27:43Z",
+   "user": {
+    "id": 789,
+    "name": "Lo\u00efc Dachary"
+   }
+  },
+  {
+   "created_on": "2014-09-29T15:46:28Z",
+   "details": [],
+   "id": 42048,
+   "notes": "This may be easier if/when ceph_argparse gets made into a proper Python package; I hear there is renewed interest in that",
+   "private_notes": false,
+   "updated_on": "2014-09-29T15:46:28Z",
+   "user": {
+    "id": 425,
+    "name": "Dan Mick"
+   }
+  },
+  {
+   "created_on": "2014-10-07T16:33:38Z",
+   "details": [
+    {
+     "name": "subject",
+     "new_value": "mon: ambiguous error_status returned to user when type is wrong in a command",
+     "old_value": "ambiguous error_status when type is wrong in a rados command",
+     "property": "attr"
+    },
+    {
+     "name": "category_id",
+     "new_value": "3",
+     "old_value": null,
+     "property": "attr"
+    },
+    {
+     "name": "status_id",
+     "new_value": "12",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "1",
+     "new_value": "Development",
+     "old_value": "other",
+     "property": "cf"
+    }
+   ],
+   "id": 42748,
+   "notes": "regardless of this being properly parsed on the client or not, the monitor should not rely on client argument validation (which it clearly does not) and should spit out a helpful error (which it clearly does not).\r\n\r\nThis however needs to be done on a per-command basis and is not high on the priority list.  Also setting this as low-hanging-fruit hoping that someone will get to it before then :)",
+   "private_notes": false,
+   "updated_on": "2014-10-07T16:33:38Z",
+   "user": {
+    "id": 461,
+    "name": "Joao Eduardo Luis"
+   }
+  },
+  {
+   "created_on": "2017-06-11T18:54:59Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "category_id",
+     "new_value": "111",
+     "old_value": "3",
+     "property": "attr"
+    },
+    {
+     "name": "19",
+     "new_value": "Monitor",
+     "old_value": null,
+     "property": "cf"
+    }
+   ],
+   "id": 92544,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2017-06-11T18:54:59Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  },
+  {
+   "created_on": "2019-12-05T21:35:12Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "1",
+     "old_value": "12",
+     "property": "attr"
+    }
+   ],
+   "id": 153256,
+   "notes": null,
+   "private_notes": false,
+   "updated_on": "2019-12-05T21:35:12Z",
+   "user": {
+    "id": 3452,
+    "name": "Patrick Donnelly"
+   }
+  },
+  {
+   "created_on": "2022-07-20T23:54:49Z",
+   "details": [
+    {
+     "name": "tag_list",
+     "new_value": "low-hanging-fruit",
+     "old_value": "",
+     "property": "attr"
+    }
+   ],
+   "id": 220947,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2022-07-20T23:54:49Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "mon: ambiguous error_status returned to user when type is wrong in a command",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2022-07-20T23:54:49Z"
+}

@@ -1,0 +1,123 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 5,
+  "name": "Greg Farnum"
+ },
+ "category": {
+  "id": 111,
+  "name": "Administration/Usability"
+ },
+ "closed_on": null,
+ "created_on": "2018-04-09T22:24:44Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "MonClient",
+    "OSD"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": null
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "Last week I was looking at an LRC OSD which was having trouble, and it wasn't clear why.\r\n\r\nThe cause ended up being that the ceph.conf had wrong (old) monitor IPs in it, and so the OSD couldn't talk to a cluster at all. But debugging it was far more difficult than it should have been:\r\n1) the admin socket didn't have all the usual commands available, because the OSD hadn't fully booted yet! So I couldn't run the \"status\" command (or anything else) to get any indication of the problem.\r\n2)) the logs did not have any complaints about lacking a monitor connection, even when I turned them up\r\n\r\nI just had to guess based on seeing the msgr connection faults and that the OSD *had* gone through load_pgs that the monitor connection was the problem, but even then I expected it to be a keyring problem. :o\r\n\r\nWe should make sure that the OSD always has enough of an admin socket running to identify the general state of its start-up, of its connection to the monitor cluster, etc.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 23616,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2018-04-09T22:25:06Z",
+   "details": [
+    {
+     "name": "description",
+     "new_value": "Last week I was looking at an LRC OSD which was having trouble, and it wasn't clear why.\r\n\r\nThe cause ended up being that the ceph.conf had wrong (old) monitor IPs in it, and so the OSD couldn't talk to a cluster at all. But debugging it was far more difficult than it should have been:\r\n1) the admin socket didn't have all the usual commands available, because the OSD hadn't fully booted yet! So I couldn't run the \"status\" command (or anything else) to get any indication of the problem.\r\n2)) the logs did not have any complaints about lacking a monitor connection, even when I turned them up\r\n\r\nI just had to guess based on seeing the msgr connection faults and that the OSD *had* gone through load_pgs that the monitor connection was the problem, but even then I expected it to be a keyring problem. :o\r\n\r\nWe should make sure that the OSD always has enough of an admin socket running to identify the general state of its start-up, of its connection to the monitor cluster, etc.",
+     "old_value": "Last week I was looking at an LRC OSD which was having trouble, and it wasn't clear why.\r\n\r\nThe cause ended up being that the ceph.conf had wrong (old) monitor IPs in it, and so the OSD couldn't talk to a cluster at all. But debugging it was far more difficult than it should have been:\r\n*) the admin socket didn't have all the usual commands available, because the OSD hadn't fully booted yet! So I couldn't run the \"status\" command (or anything else) to get any indication of the problem.\r\n*) the logs did not have any complaints about lacking a monitor connection, even when I turned them up\r\n\r\nI just had to guess based on seeing the msgr connection faults and that the OSD *had* gone through load_pgs that the monitor connection was the problem, but even then I expected it to be a keyring problem. :o\r\n\r\nWe should make sure that the OSD always has enough of an admin socket running to identify the general state of its start-up, of its connection to the monitor cluster, etc.",
+     "property": "attr"
+    }
+   ],
+   "id": 110710,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2018-04-09T22:25:06Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": "2018-04-09",
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "osd: admin socket should help debug status at all times",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 2,
+  "name": "Feature"
+ },
+ "updated_on": "2018-04-09T22:25:06Z"
+}

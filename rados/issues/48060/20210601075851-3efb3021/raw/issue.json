@@ -1,0 +1,327 @@
+{
+ "attachments": [
+  {
+   "author": {
+    "id": 11923,
+    "name": "Hannes Tamme"
+   },
+   "content_type": "text/x-log",
+   "content_url": "https://tracker.ceph.com/attachments/download/5219/trimmed_ceph-osd.22.log",
+   "created_on": "2020-11-02T05:16:09Z",
+   "description": "",
+   "filename": "trimmed_ceph-osd.22.log",
+   "filesize": 343008,
+   "id": 5219
+  },
+  {
+   "author": {
+    "id": 11923,
+    "name": "Hannes Tamme"
+   },
+   "content_type": "text/x-log",
+   "content_url": "https://tracker.ceph.com/attachments/download/5220/trimmed_ceph-osd.34.log",
+   "created_on": "2020-11-02T05:16:10Z",
+   "description": "",
+   "filename": "trimmed_ceph-osd.34.log",
+   "filesize": 298325,
+   "id": 5220
+  },
+  {
+   "author": {
+    "id": 11923,
+    "name": "Hannes Tamme"
+   },
+   "content_type": "text/x-log",
+   "content_url": "https://tracker.ceph.com/attachments/download/5221/trimmed_ceph-osd.43.log",
+   "created_on": "2020-11-02T05:16:15Z",
+   "description": "",
+   "filename": "trimmed_ceph-osd.43.log",
+   "filesize": 339293,
+   "id": 5221
+  }
+ ],
+ "author": {
+  "id": 11923,
+  "name": "Hannes Tamme"
+ },
+ "closed_on": null,
+ "created_on": "2020-11-01T16:09:45Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "other"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "1 - critical"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "We have data LOSS in our EC pool k4m2. \r\nPool is used for RBD volumes. 15 RBD volumes have broken objects.\r\nBroken object contains shards with different versions. ALL osd are UP and IN. No SMART errors.\r\nNetwork latency between components is not more than 0.2 ms (10-40 Gbit bonded network interfaces).\r\nOSD hosts have more than 20G of RAM per OSD and more than 4 dedicated cores per osd.  \r\nThis is a production system. \r\n\r\nroot@osd-host:~# uname -a \r\nLinux osd-host 5.4.0-42-generic #46~18.04.1-Ubuntu SMP Fri Jul 10 07:21:24 UTC 2020 x86_64 x86_64 x86_64 GNU/Linux\r\n\r\nroot@ik01:~# ceph version \r\nceph version 15.2.5 (2c93eff00150f0cc5f106a559557a58d3d7b6f1f) octopus (stable)\r\n\r\nroot@ik01:~# apt-cache policy ceph \r\nceph:\r\n  Installed: 15.2.5-1bionic\r\n  Candidate: 15.2.5-1bionic\r\n  Version table:\r\n *** 15.2.5-1bionic 1001\r\n       1001 https://download.ceph.com/debian-octopus bionic/main amd64 Packages\r\n\r\n\r\nroot@mon-host:~# ceph osd dump | grep cinder-data\r\npool 30 'cinder-data' erasure profile k4m2 size 6 min_size 5 crush_rule 4 object_hash rjenkins pg_num 512 pgp_num 512 autoscale_mode warn last_change 377788 flags hashpspool,ec_overwrites,selfmanaged_snaps stripe_width 16384 application rbd\r\n\r\nroot@mon-host:~# ceph osd erasure-code-profile get k4m2\r\ncrush-device-class=ssd\r\ncrush-failure-domain=host\r\ncrush-root=default\r\njerasure-per-chunk-alignment=false\r\nk=4\r\nm=2\r\nplugin=jerasure\r\ntechnique=reed_sol_van\r\nw=8\r\n\r\nroot@mon-host:~# ceph health detail\r\npg 30.e6 is stuck undersized for 44h, current state active+recovery_unfound+undersized+degraded+remapped, last acting [45,2147483647,6,2147483647,42,22]\r\n\r\nroot@ik01:~# ceph pg 30.e6 list_unfound| egrep '(rbd|need|have)'\r\n            \"oid\": \"rbd_data.29.4ed8dede74eb6f.0000000000000224\",\r\n            \"need\": \"364963'36484992\",\r\n            \"have\": \"0'0\",\r\n\r\nWe dumped out (with ceph-objectstore-tool) all shards from  0 to 5  and found that they have different versions:\r\n\r\n        \"version\": \"363510'36481974\",\r\n        \"version\": \"364963'36484992\",\r\n        \"version\": \"364963'36484992\",\r\n        \"version\": \"364963'36484992\",\r\n        \"version\": \"363579'36482218\",\r\n        \"version\": \"359913'36472321\",\r\n        \"version\": \"359913'36472321\",\r\n        \r\nWe found more than 6 osd's that contained missing object pieces.\r\nSo we rebooted all OSD, one at a time. No extra healthy shards where found. \r\n\r\nIs there any commands to \"glue\" broken pieces together and put them back in?\r\nIn our test system we tray to put wrong shard version in and the result was:\r\n '/build/ceph-15.2.5/src/osd/osd_types.cc: 5698: FAILED ceph_assert(clone_size.count(clone))' \r\n\r\nCurrently IO operation hags when we tray to do some IO with broken objects (rbd import/export or rados get/put).\r\n\r\nWe have aprox. 12 hours before we accept permanent data loss with following command:\r\nroot@mon-host:~#  ceph pg 30.e6 mark_unfound_lost delete\r\n\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "fixed_version": {
+  "id": 599,
+  "name": "v15.2.5"
+ },
+ "id": 48060,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2020-11-02T05:18:11Z",
+   "details": [
+    {
+     "name": "5219",
+     "new_value": "trimmed_ceph-osd.22.log",
+     "old_value": null,
+     "property": "attachment"
+    },
+    {
+     "name": "5220",
+     "new_value": "trimmed_ceph-osd.34.log",
+     "old_value": null,
+     "property": "attachment"
+    },
+    {
+     "name": "5221",
+     "new_value": "trimmed_ceph-osd.43.log",
+     "old_value": null,
+     "property": "attachment"
+    }
+   ],
+   "id": 178334,
+   "notes": "We accepted data loss and executing command:\r\n\r\nroot@ik01:~#  ceph pg 30.17 mark_unfound_lost delete\r\npg has 1 objects unfound and apparently lost marking\r\n\r\nNow we have tree down OSD's with (and they won't start) \r\n/build/ceph-15.2.5/src/osd/osd_types.cc: 5698: FAILED ceph_assert(clone_size.count(clone))'\r\n\r\nI attached tree crashed OSD logs.\r\n\r\nCurrently our production Ceph cluster is down.",
+   "private_notes": false,
+   "updated_on": "2020-11-02T05:18:11Z",
+   "user": {
+    "id": 11923,
+    "name": "Hannes Tamme"
+   }
+  },
+  {
+   "created_on": "2020-11-02T06:04:12Z",
+   "details": [],
+   "id": 178339,
+   "notes": "When osd.22, osd.34 and osd.43 was down ceph -w give  us endless lines of:\r\n\r\n2020-11-02T07:18:00.464219+0200 osd.45 [WRN] slow request osd_op(client.1590808960.0:3265229 30.e6s0 30.d3bbf4e6 (undecoded) ondisk+retry+write+known_if_redirected e379620) initiated 2020-11-02T07:08:28.561045+0200 currently delayed\r\n\r\nWhen I leave osd.34 down I can start osd.22 and osd.34\r\n\r\nAlso we have NEW unfound object:\r\n    pg 30.14e has 1 unfound objects\r\n\r\n\r\nWe added following flags noscrub,nodeep-scrub since we are recovering. \r\nCurrent situation is that we have 1 down OSD and no scrubbing.\r\n\r\n",
+   "private_notes": false,
+   "updated_on": "2020-11-02T06:04:12Z",
+   "user": {
+    "id": 11923,
+    "name": "Hannes Tamme"
+   }
+  },
+  {
+   "created_on": "2020-11-02T19:26:06Z",
+   "details": [],
+   "id": 178387,
+   "notes": "During the day unfound object list grows. Current state is:\r\n[ERR] PG_DAMAGED: Possible data damage: 5 pgs recovery_unfound\r\n    pg 30.44 is active+recovery_unfound+undersized+degraded+remapped, acting [2,42,44,2147483647,22,26], 2 unfound\r\n    pg 30.cd is active+recovery_unfound+undersized+degraded+remapped, acting [42,26,2147483647,20,44,2147483647], 2 unfound\r\n    pg 30.e6 is active+recovery_unfound+undersized+degraded+remapped, acting [45,2147483647,6,2147483647,42,22], 15 unfound\r\n    pg 30.ff is active+recovery_unfound+undersized+degraded+remapped, acting [41,44,2147483647,42,35,2147483647], 3 unfound\r\n    pg 30.14e is active+recovery_unfound+undersized+degraded+remapped, acting [0,22,19,2147483647,2147483647,18], 1 unfound\r\n",
+   "private_notes": false,
+   "updated_on": "2020-11-02T19:26:06Z",
+   "user": {
+    "id": 11923,
+    "name": "Hannes Tamme"
+   }
+  },
+  {
+   "created_on": "2020-11-03T07:45:39Z",
+   "details": [],
+   "id": 178411,
+   "notes": "osd.22 crashed every minute with '/build/ceph-15.2.5/src/osd/osd_types.cc: 5698: FAILED ceph_assert(clone_size.count(clone))':\r\n2020-11-03T00:15:17.927+0200 7fbafff30700 -1 *** Caught signal (Aborted) **\r\n...\r\n2020-11-03T08:49:08.561+0200 7f8336f31700 -1 *** Caught signal (Aborted) **\r\n2020-11-03T08:49:51.750+0200 7fe801b14700 -1 *** Caught signal (Aborted) **\r\n\r\n\r\nwe desiced to remove all PG from osd.22:\r\nroot@ik01:~/pg# ceph osd crush reweight osd.22 0\r\n\r\nsince PG 30.17 one object was marked unfound delete but still existed in OSD, we decided to delete it:\r\nexported objects:\r\nroot@ik08:~/pg2# ceph-objectstore-tool --data-path /var/lib/ceph/osd/ceph-22  --pgid 30.17s2 '{\"oid\":\"rbd_data.29.041c376b8b4567.0000000000000203\",\"key\":\"\",\"snapid\":78053,\"hash\":3343369239,\"max\":0,\"pool\":30,\"namespace\":\"\",\"shard_id\":2,\"max\":0}'  get-bytes > snapid_78053_rbd_data.29.041c376b8b4567.0000000000000203\r\n\r\nroot@ik08:~/pg2# ceph-objectstore-tool --data-path /var/lib/ceph/osd/ceph-22  --pgid 30.17s2 '{\"oid\":\"rbd_data.29.041c376b8b4567.0000000000000203\",\"key\":\"\",\"snapid\":-2,\"hash\":3343369239,\"max\":0,\"pool\":30,\"namespace\":\"\",\"shard_id\":2,\"max\":0}'  get-bytes > snapid_2_rbd_data.29.041c376b8b4567.0000000000000203 \r\n\r\ndeleted_objects:\r\nroot@ik08:~/pg2# ceph-objectstore-tool --data-path /var/lib/ceph/osd/ceph-22  --pgid 30.17s2 '{\"oid\":\"rbd_data.29.041c376b8b4567.0000000000000203\",\"key\":\"\",\"snapid\":-2,\"hash\":3343369239,\"max\":0,\"pool\":30,\"namespace\":\"\",\"shard_id\":2,\"max\":0}'  remove                                                          \r\nremove 2#30:e823e2e3:::rbd_data.29.041c376b8b4567.0000000000000203:head#\r\n\r\nroot@ik08:~/pg2# ceph-objectstore-tool --data-path /var/lib/ceph/osd/ceph-22  --pgid 30.17s2 '{\"oid\":\"rbd_data.29.041c376b8b4567.0000000000000203\",\"key\":\"\",\"snapid\":78053,\"hash\":3343369239,\"max\":0,\"pool\":30,\"namespace\":\"\",\"shard_id\":2,\"max\":0}'  remove                                                              \r\nremove 2#30:e823e2e3:::rbd_data.29.041c376b8b4567.0000000000000203:130e5#\r\n\r\nnow osd.22 is up but it seems to have 4 PG permanently:\r\nroot@ik01:~/pg# ceph osd  df  | grep ^22\r\n22    ssd        0   1.00000  3.5 TiB  1.6 TiB  1.6 TiB   19 MiB   2.6 GiB  1.9 TiB  46.22  1.01    4      up\r\n\r\nunfoud deleted PG is stuck undersized without any aparent reason:\r\n    pg 30.17 is stuck undersized for 12m, current state active+undersized+remapped+backfilling, last acting [2147483647,2147483647,22,44,26,42]\r\n    \r\nclient I/0 seems to flow:\r\n  io:\r\n    client:   3.2 MiB/s rd, 5.8 MiB/s wr, 1.28k op/s rd, 431 op/s wr\r\n",
+   "private_notes": false,
+   "updated_on": "2020-11-03T07:45:39Z",
+   "user": {
+    "id": 11923,
+    "name": "Hannes Tamme"
+   }
+  },
+  {
+   "created_on": "2020-11-26T10:34:18Z",
+   "details": [],
+   "id": 180133,
+   "notes": "We ended up decommissioning ceph. For unlucky 'incomplete PG' googlers - here are steps how to migrate openstack VM storage away from ceph RBD (normal retype hangs).\r\n\r\n\r\n#find broken object location inside RBD image\r\nfor pref in $(rbd info cinder-metadata/volume-dd4c799a-8eae-4d0b-8411-1b82928a5568  | awk '/pref/ {print $2}');do  for pg in 30.14e 30.44 30.cd 30.ff 30.e6;do ceph pg $pg list_unfound | grep $pref; done;done\r\n                \"oid\": \"rbd_data.29.e1844759adea3d.00000000000263f9\",\r\necho $((16#263f9))\r\n156665\r\n      \r\n#make non-thin volume space\r\ndd if=/dev/zero of=/gpfs/space/cloud/backup/_volume-dd4c799a-8eae-4d0b-8411-1b82928a5568 iflag=fullblock bs=1G count=2048\r\n\r\n#stop I/O and map rbd image\r\nnova stop ea504c59-feb9-4570-83cc-8d5f69192889\r\nrbd-nbd map cinder-metadata/volume-dd4c799a-8eae-4d0b-8411-1b82928a5568\r\n\r\n#prevent accidentally reading broken object \r\necho 0 >  /sys/devices/virtual/block/nbd2/queue/read_ahead_kb\r\n\r\n#dump out everything you can\r\ndd if=/dev/nbd2 of=/gpfs/space/cloud/backup/_volume-dd4c799a-8eae-4d0b-8411-1b82928a5568 bs=4M count=156665\r\ndd if=/dev/nbd2 of=/gpfs/space/cloud/backup/_volume-dd4c799a-8eae-4d0b-8411-1b82928a5568 skip=156666 seek=156666 bs=4M\r\n\r\n#map as block device\r\nqemu-nbd --connect=/dev/nbd2 -f raw /gpfs/space/cloud/backup/_volume-dd4c799a-8eae-4d0b-8411-1b82928a5568\r\n\r\n#hope for best and fix volume filesystem\r\ne2fsck -y /dev/nbd2\r\ne2fsck 1.44.1 (24-Mar-2018)\r\n/dev/nbd2: clean, 278075/134217728 files, 462958482/536870912 blocks\r\nqemu-nbd --disconnect /dev/nbd2 \r\n/dev/nbd2 disconnected\r\nmount -o loop  /gpfs/space/cloud/backup/_volume-dd4c799a-8eae-4d0b-8411-1b82928a5568 /mnt/dd4c799a-8eae-4d0b-8411-1b82928a5568\r\nls /mnt/dd4c799a-8eae-4d0b-8411-1b82928a5568/lost+found/\r\numount /mnt/dd4c799a-8eae-4d0b-8411-1b82928a5568\r\n\r\n#move volume to correct place if needed\r\n/gpfs/space/cloud/backup/_volume-dd4c799a-8eae-4d0b-8411-1b82928a5568 /gpfs/space/cloud/openstack/cinder/volumes/volume-dd4c799a-8eae-4d0b-8411-1b82928a5568\r\n\r\n#update openstack cinder database for VM new storage location/driver (record old DB values if needed)\r\nselect * from cinder.volumes where id='dd4c799a-8eae-4d0b-8411-1b82928a5568'\\G\r\nupdate cinder.volumes set cluster_name='ceph@prod#prod', host='ik02@prod#prod', volume_type_id='5f84ccb5-78aa-4237-b46f-0174b39b269c', status = 'in-use' where id='dd4c799a-8eae-4d0b-8411-1b82928a5568' limit 1;\r\n\r\nselect * from cinder.volume_attachment where volume_id='dd4c799a-8eae-4d0b-8411-1b82928a5568' and deleted='0'\\G\r\nselect * from nova.block_device_mapping where volume_id='dd4c799a-8eae-4d0b-8411-1b82928a5568' and deleted_at is NULL\\G                            \r\n\r\nupdate nova.block_device_mapping set connection_info='{\"driver_volume_type\": \"gpfs\", \"data\": {\"name\": \"volume-dd4c799a-8eae-4d0b-8411-1b82928a5568\", \"device_path\": \"/gpfs/space/cloud/openstack/cinder/volumes/volume-dd4c799a-8eae-4d0b-8411-1b82928a5568\", \"qos_specs\": null, \"access_mode\": \"rw\", \"encrypted\": false}, \"connector\": {\"platform\": \"x86_64\", \"os_type\": \"linux\", \"ip\": \"172.29.236.217\", \"host\": \"hypervisor-hostname\", \"multipath\": false, \"initiator\": \"iqn.1993-08.org.debian:01:1b82928a5568\", \"do_local_attach\": false, \"system uuid\": \"00000000-0000-0000-0000-1b82928a5568\"}, \"serial\": \"dd4c799a-8eae-4d0b-8411-1b82928a5568\"}' where deleted_at is NULL and volume_id='dd4c799a-8eae-4d0b-8411-1b82928a5568' limit 1;\r\n\r\n#start VM \r\nnova reboot --hard ea504c59-feb9-4570-83cc-8d5f69192889\r\n\r\n#monitor ceph cluster IO to make sure that ceph storage is not used any more (wait ~30 seconds)\r\nrbd perf image iotop",
+   "private_notes": false,
+   "updated_on": "2020-11-26T10:34:18Z",
+   "user": {
+    "id": 11923,
+    "name": "Hannes Tamme"
+   }
+  },
+  {
+   "created_on": "2020-11-26T12:31:55Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "category_id",
+     "new_value": null,
+     "old_value": "2",
+     "property": "attr"
+    }
+   ],
+   "id": 180168,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2020-11-26T12:31:55Z",
+   "user": {
+    "id": 2290,
+    "name": "Mykola Golub"
+   }
+  },
+  {
+   "created_on": "2021-06-01T07:58:51Z",
+   "details": [],
+   "id": 196215,
+   "notes": "I have had exactly the same issue with my cluster - https://tracker.ceph.com/issues/51024 while not even having any disks or host being lost.\r\n",
+   "private_notes": false,
+   "updated_on": "2021-06-01T07:58:51Z",
+   "user": {
+    "id": 10803,
+    "name": "Jeremi A"
+   }
+  },
+  {
+   "created_on": "2021-06-04T22:59:25Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "51024",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 196553,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2021-06-04T22:59:25Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  },
+  {
+   "created_on": "2024-10-14T14:30:11Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "56764",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 278587,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-10-14T14:30:11Z",
+   "user": {
+    "id": 13092,
+    "name": "Matan Breizman"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "relations": [
+  {
+   "delay": null,
+   "id": 12612,
+   "issue_id": 51024,
+   "issue_to_id": 48060,
+   "relation_type": "relates"
+  },
+  {
+   "delay": null,
+   "id": 20462,
+   "issue_id": 48060,
+   "issue_to_id": 56764,
+   "relation_type": "relates"
+  }
+ ],
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "data loss in EC pool",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2021-06-01T07:58:51Z"
+}

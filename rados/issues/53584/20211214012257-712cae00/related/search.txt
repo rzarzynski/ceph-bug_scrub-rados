@@ -1,0 +1,35 @@
+signature: assert: pop.data.length() == sinfo.aligned_logical_offset_to_chunk_offset( after_progress.data_recovered_to - op.recovery_progress.data_recovered_to)
+signature: function: ECBackend::continue_recovery_op
+signature: function: ECBackend::RecoveryOp
+signature: function: ECBackend::handle_recovery_read_complete
+signature: function: OnRecoveryReadComplete::finish
+signature: function: ECBackend::read_result_t
+signature: function: ECBackend::complete_read_op
+signature: function: ECBackend::ReadOp
+signature: function: ECBackend::handle_sub_read_reply
+signature: function: ZTracer::Trace
+signature: function: ECBackend::_handle_message
+signature: function: PGBackend::handle_message
+signature: function: PrimaryLogPG::do_request
+signature: function: ThreadPool::TPHandle
+signature: function: OSD::dequeue_op
+signature: function: OSD::ShardedOpWQ::_process
+signature: function: ShardedThreadPool::shardedthreadpool_worker
+signature: function: ShardedThreadPool::WorkThreadSharded::entry
+query: pop.data.length() sinfo.aligned_logical_offset_to_chunk_offset( after_progress.data_recovered_to op.recovery_progress.data_recovered_to)
+found: 69231: Bug #69231 (New): osd & Erasure Code
+excerpt: 69231: "I modified the erasure code configuration, which led to the OSD failing to start. What should I do?" ceph version 17.2.5 (98318ae89f1a893a6ded3a640405cdbb33e08757) quincy (stable) 1: /lib64/libpthread.so.0(+0x12ce0) [0x7efe93263ce0] 2: gsignal() 3: abort() 4: (ceph::__ceph_assert_fail(char const*, 
+found: 64333: Bug #64333 (Resolved): PG autoscaler tuning => catastrophic ceph cluster crash
+excerpt: 64333: Posting this report on behalf of a Ceph user. They will followup if there are any questions. --- After deploying some monitoring on the Ceph cluster nodes we finally started the benchmark suite on Friday 2024-01-26 afternoon. While doing so, we did a quick review of the Ceph pool settings, for the s
+found: 59831: Bug #59831 (New): crash: void ECBackend::continue_recovery_op(ECBackend::RecoveryOp&, RecoveryMessages*): assert(pop.data.length() == sinfo.aligned_logical_offset_to_chunk_offset( after_progress.data_recovered_to - op.recovery_progress.data_recovered_to))
+excerpt: 59831: http://telemetry.front.sepia.ceph.com:4000/d/jByk5HaMz/crash-spec-x-ray?orgId=1&var-sig_v2=9142b126ec0e6395147219ea2491c7ff242089468db66b588f9b7aef16759c8f Assert condition: pop.data.length() == sinfo.aligned_logical_offset_to_chunk_offset( after_progress.data_recovered_to - op.recovery_progress.dat
+found: 41923: Bug #41923 (Can't reproduce): 3 different ceph-osd asserts caused by enabling auto-scaler
+excerpt: 41923: Change config osd_pool_default_pg_autoscale_mode to "on" Saw these 4 core dumps on 3 different sub-tests. ../qa/runstandalone.sh "osd-scrub-repair.sh TEST_XXXXXXXX" <pre> TEST_corrupt_scrub_erasure_overwrites /home/dzafman/ceph/src/osd/ECBackend.cc: 641: FAILED ceph_assert(pop.data.length() == sinfo
+found: 36411: Bug #36411 (Closed): OSD crash starting recovery/backfill with EC pool
+excerpt: 36411: We have one pg on a 4+2 EC pool in which the OSDs will crash with the following error, on reaching an active set of min_size. (extract with osd debug level 20) <pre> -5> 2018-10-09 16:37:42.240012 7fd40984f700 20 osd.190 pg_epoch: 710815 pg[70.82ds2( v 710815'704747 (586066'698574,710815'704747] loc
+found: 10042: Bug #10042 (Duplicate): OSD crash doing object recovery with EC pool
+excerpt: 10042: We observed one OSD crash with the following assertion failure: <pre> 0> 2014-11-07 22:17:55.349141 7f59a6b0d700 -1 osd/ECBackend.cc: In function 'void ECBackend::continue_recovery_op(ECBackend::Re coveryOp&, RecoveryMessages*)' thread 7f59a6b0d700 time 2014-11-07 22:17:55.305306 osd/ECBackend.cc: 5
+found: 9150: Bug #9150 (Can't reproduce): osd/ECBackend.cc: 529: FAILED assert(pop.data.length() == sinfo.aligned_logical_offset_to_chunk_offset( after_progress.data_recovered_to - op.recovery_progress.data_recovered_to))
+excerpt: 9150: <pre> -26> 2014-08-14 21:54:50.429079 7f232f5f6700 5 -- op tracker -- , seq: 35842, time: 2014-08-14 21:54:50.429075, event: reached_pg, op: MOSDECSubOpReadReply(1.ds0 616 ECSubReadReply(tid=2536, attrs_read=0)) -25> 2014-08-14 21:54:50.429087 7f232f5f6700 10 osd.3 pg_epoch: 616 pg[1.ds0( v 613'272 
+found: 8643: Bug #8643 (Closed): 0.80.1: OSD crash: osd/ECBackend.cc: 529: FAILED assert(pop.data.length() == sinfo.aligned_logical_offset_to_chunk_offset( after_progress.data_recovered_to - op.recovery_progress.data_recovered_to))
+excerpt: 8643: OSD (0.80.1) crashed and became unusable ever since due to similar crash soon after restart: <pre> -1> 2014-06-23 08:34:07.440615 7fecc3d85700 0 osd.3 38905 crush map has features 2578087936000, adjusting msgr requires for mons 0> 2014-06-23 08:34:07.540053 7fecbe57a700 -1 osd/ECBackend.cc: In funct

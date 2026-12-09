@@ -1,0 +1,196 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 3392,
+  "name": "Eric Choi"
+ },
+ "closed_on": null,
+ "created_on": "2017-06-19T19:16:07Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "532"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": null
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "Creating a tracker ticket following suggestion from mailing list:\r\n\r\n\"\r\n  We've been having this ongoing problem with threads timing out on the\r\nOSDs.  Typically we'll see the OSD become unresponsive for about a minute,\r\nas threads from other OSDs time out.  The timeouts don't seem to be\r\ncorrelated to high load.  We turned up the logs to 10/10 for part of a day\r\nto catch some of these in progress, and saw the pattern below in the logs\r\nseveral times (grepping for individual threads involved in the time outs).\r\n\r\nWe are using Jewel 10.2.7.\r\n\r\n*Logs:*\r\n\r\n2017-06-12 18:45:12.530698 7f82ebfa8700 10 osd.30 pg_epoch: 5484 pg[10.6d2(\r\nv 5484'12967030 (5469'12963946,5484'12967030] local-les=5476 n=419 ec=593\r\nles/c/f 5476/5476/0 5474/5475/5455) [27,16,30] r=2 lpr=5475\r\npi=4780-5474/109 luod=0'0 lua=5484'12967019 crt=5484'12967027 lcod\r\n5484'12967028 active] add_log_entry 5484'12967030 (0'0) modify\r\n10:4b771c01:::0b405695-e5a7-467f-bb88-37ce8153f1ef.1270728618.3834_filter0634p1mdw1-11203-593EE138-2E:head\r\nby client.1274027169.0:3107075054 2017-06-12 18:45:12.523899\r\n\r\n2017-06-12 18:45:12.530718 7f82ebfa8700 10 osd.30 pg_epoch: 5484 pg[10.6d2(\r\nv 5484'12967030 (5469'12963946,5484'12967030] local-les=5476 n=419 ec=593\r\nles/c/f 5476/5476/0 5474/5475/5455) [27,16,30] r=2 lpr=5475\r\npi=4780-5474/109 luod=0'0 lua=5484'12967019 crt=5484'12967028 lcod\r\n5484'12967028 active] append_log: trimming to 5484'12967028 entries\r\n5484'12967028 (5484'12967026) delete\r\n10:4b796a74:::0b405695-e5a7-467f-bb88-37ce8153f1ef.1270728618.3834_filter0469p1mdw1-21390-593EE137-57:head\r\nby client.1274027164.0:3183456083 2017-06-12 18:45:12.491741\r\n\r\n2017-06-12 18:45:12.530754 7f82ebfa8700  5 write_log with: dirty_to: 0'0,\r\ndirty_from: 4294967295'18446744073709551615, dirty_divergent_priors: false,\r\ndivergent_priors: 0, writeout_from: 5484'12967030, trimmed:\r\n\r\n2017-06-12 18:45:28.171843 7f82dc503700  1 heartbeat_map is_healthy\r\n'OSD::osd_op_tp thread 0x7f82ebfa8700' had timed out after 15\r\n\r\n2017-06-12 18:45:28.171877 7f82dc402700  1 heartbeat_map is_healthy\r\n'OSD::osd_op_tp thread 0x7f82ebfa8700' had timed out after 15\r\n\r\n2017-06-12 18:45:28.174900 7f82d8887700  1 heartbeat_map is_healthy\r\n'OSD::osd_op_tp thread 0x7f82ebfa8700' had timed out after 15\r\n\r\n2017-06-12 18:45:28.174979 7f82d8786700  1 heartbeat_map is_healthy\r\n'OSD::osd_op_tp thread 0x7f82ebfa8700' had timed out after 15\r\n\r\n2017-06-12 18:45:28.248499 7f82df05e700  1 heartbeat_map is_healthy\r\n'OSD::osd_op_tp thread 0x7f82ebfa8700' had timed out after 15\r\n\r\n2017-06-12 18:45:28.248651 7f82df967700  1 heartbeat_map is_healthy\r\n'OSD::osd_op_tp thread 0x7f82ebfa8700' had timed out after 15\r\n\r\n2017-06-12 18:45:28.261044 7f82d8483700  1 heartbeat_map is_healthy\r\n'OSD::osd_op_tp thread 0x7f82ebfa8700' had timed out after 15\r\n\r\n\r\n*Metrics:*\r\nOSD Disk IO Wait spikes from 2ms to 1s, CPU Procs Blocked spikes from 0 to\r\n16, IO In progress spikes from 0 to hundreds, IO Time Weighted, IO Time\r\nspike.  Average Queue Size on the device spikes.  One minute later, Write\r\nTime, Reads, and Read Time spike briefly.\r\n\r\nAny thoughts on what may be causing this behavior?\r\n\r\n--Tyler\r\n\r\n\"\r\n\r\nTo clarify, this is a RGW cluster. When this happens, we do see latency spikes in RGW as well.  We are using blind bucket set up for this zone with index_type = 1.  Our main use case is with many small objects (400K objects / min, each payload about 100 KB).  The pattern is that we do insert / read / and delete in a relatively short time window repeatedly (<30 ms).\r\n\r\nThis happens repeatedly during high traffic time.  Any other information that will help debugging?\r\n\r\n\r\n\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 20343,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2017-06-19T22:25:24Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "10",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 93367,
+   "notes": "That IO pattern may just be killing the OSD on its own, but I'm not sure what RGW is turning it into or if there's stuff like metadata logging that needs to get zapped first.",
+   "private_notes": false,
+   "updated_on": "2017-06-19T22:25:24Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  },
+  {
+   "created_on": "2017-06-20T00:34:11Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "1",
+     "old_value": "10",
+     "property": "attr"
+    }
+   ],
+   "id": 93372,
+   "notes": "This could be filestore splitting directories into multiple subdirectories when there are many objects, then merging them when you delete objects, then splitting again with a new set of uploads. Have you tried setting filestore_merge_threshold = -10 (or negative whatever value you've got set now) to prevent directory merging?\r\n\r\nYou can inspect the directory structure beneath certain pgs at different times in your workload to see if the tree is getting deeper and shallower for a given PG.",
+   "private_notes": false,
+   "updated_on": "2017-06-20T00:34:11Z",
+   "user": {
+    "id": 58,
+    "name": "Josh Durgin"
+   }
+  },
+  {
+   "created_on": "2017-06-20T17:32:22Z",
+   "details": [],
+   "id": 93434,
+   "notes": "We looked through the mon logs and we can't really find any splitting (or merging) pg states in there.  Do we need to up the log level there?\r\n\r\nAlso wouldn't this be just resulting in performance degradation rather than the thread lock ups that we see?  In general our performance seems okay (other than the occasional lock ups)\r\n\r\n\r\n",
+   "private_notes": false,
+   "updated_on": "2017-06-20T17:32:22Z",
+   "user": {
+    "id": 3392,
+    "name": "Eric Choi"
+   }
+  },
+  {
+   "created_on": "2017-06-20T18:15:40Z",
+   "details": [],
+   "id": 93441,
+   "notes": "The filestore-level splitting and merging isn't in the logs - the best way to tell is examining a pg's directory - e.g. run tree on them. Thread timeouts like that are a symptom of something going slowly, such as this.",
+   "private_notes": false,
+   "updated_on": "2017-06-20T18:15:40Z",
+   "user": {
+    "id": 58,
+    "name": "Josh Durgin"
+   }
+  },
+  {
+   "created_on": "2017-07-12T15:46:19Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 95001,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2017-07-12T15:46:19Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": "2017-06-19",
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "Jewel: OSD Thread time outs in XFS",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2017-07-12T15:46:19Z"
+}

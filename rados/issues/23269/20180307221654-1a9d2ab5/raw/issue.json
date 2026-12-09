@@ -1,0 +1,160 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 716,
+  "name": "David Zafman"
+ },
+ "closed_on": null,
+ "created_on": "2018-03-07T21:29:56Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": null
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "\r\nThis crash occurred because log_weirdness() called osd->clog->error() probably out of init() -> load_pgs() -> read_state().\r\n\r\n<pre>\r\n2018-03-06 16:19:07.413 7f0a38ee4700 20 filestore(/home/dzafman/ceph/build/dev/osd1) sync_entry(4039): woke after 5.001077\r\n2018-03-06 16:19:07.413 7f0a38ee4700 10 journal commit_start max_applied_seq 98, open_ops 0\r\n2018-03-06 16:19:07.413 7f0a38ee4700 10 journal commit_start blocked, all open_ops have completed\r\n2018-03-06 16:19:07.413 7f0a38ee4700 10 journal commit_start committing 98, still blocked\r\n2018-03-06 16:19:07.413 7f0a38ee4700 10 journal commit_start\r\n2018-03-06 16:19:07.413 7f0a38ee4700 15 filestore(/home/dzafman/ceph/build/dev/osd1) sync_entry(4070): committing 98\r\n2018-03-06 16:19:07.413 7f0a38ee4700 10 journal commit_started committing 98, unblocking\r\n2018-03-06 16:19:07.413 7f0a38ee4700 20 filestore dbobjectmap: seq is 2\r\n2018-03-06 16:19:07.413 7f0a38ee4700 15 genericfilestorebackend(/home/dzafman/ceph/build/dev/osd1) syncfs: doing a full sync (syncfs(2) if possible)\r\n2018-03-06 16:19:07.417 7f0a31ed6700 10 monclient: tick\r\n2018-03-06 16:19:07.417 7f0a31ed6700 10 monclient: _check_auth_rotating have uptodate secrets (they expire after 2018-03-06 16:18:37.420105)\r\n2018-03-06 16:19:07.417 7f0a31ed6700 10 log_client  log_queue is 1 last_log 2 sent 0 num 1 unsent 2 sending 2\r\n2018-03-06 16:19:07.417 7f0a31ed6700 -1 /home/dzafman/ceph/src/common/LogClient.cc: In function 'Message* LogClient::_get_mon_log_message()' thread 7f0a31ed6700 time 2018-03-06 16:19:07.420182\r\n/home/dzafman/ceph/src/common/LogClient.cc: 292: FAILED assert(num_unsent <= log_queue.size())\r\n\r\n ceph version 13.0.1-2394-g485c784 (485c784c8f3f91e64c58f52dca852e43e99cb48e) mimic (dev)\r\n 1: (ceph::__ceph_assert_fail(char const*, char const*, int, char const*)+0x102) [0x7f0a507f61d2]\r\n 2: (LogClient::_get_mon_log_message()+0xdd5) [0x7f0a507b4965]\r\n 3: (LogClient::get_mon_log_message(bool)+0x43) [0x7f0a507b4a43]\r\n 4: (MonClient::send_log(bool)+0x1c) [0x7f0a5084859c]\r\n 5: (MonClient::tick()+0x612) [0x7f0a50852882]\r\n 6: (Context::complete(int)+0x9) [0x563605744579]\r\n 7: (SafeTimer::timer_thread()+0x20f) [0x7f0a507f2a3f]\r\n 8: (SafeTimerThread::entry()+0xd) [0x7f0a507f407d]\r\n 9: (()+0x76ba) [0x7f0a4f3106ba]\r\n 10: (clone()+0x6d) [0x7f0a4e59a82d]\r\n</pre>",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 23269,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2018-03-07T21:30:11Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "23242",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 108724,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2018-03-07T21:30:11Z",
+   "user": {
+    "id": 716,
+    "name": "David Zafman"
+   }
+  },
+  {
+   "created_on": "2018-03-07T22:16:54Z",
+   "details": [
+    {
+     "name": "description",
+     "new_value": "\r\nThis crash occurred because log_weirdness() called osd->clog->error() probably out of init() -> load_pgs() -> read_state().\r\n\r\n<pre>\r\n2018-03-06 16:19:07.413 7f0a38ee4700 20 filestore(/home/dzafman/ceph/build/dev/osd1) sync_entry(4039): woke after 5.001077\r\n2018-03-06 16:19:07.413 7f0a38ee4700 10 journal commit_start max_applied_seq 98, open_ops 0\r\n2018-03-06 16:19:07.413 7f0a38ee4700 10 journal commit_start blocked, all open_ops have completed\r\n2018-03-06 16:19:07.413 7f0a38ee4700 10 journal commit_start committing 98, still blocked\r\n2018-03-06 16:19:07.413 7f0a38ee4700 10 journal commit_start\r\n2018-03-06 16:19:07.413 7f0a38ee4700 15 filestore(/home/dzafman/ceph/build/dev/osd1) sync_entry(4070): committing 98\r\n2018-03-06 16:19:07.413 7f0a38ee4700 10 journal commit_started committing 98, unblocking\r\n2018-03-06 16:19:07.413 7f0a38ee4700 20 filestore dbobjectmap: seq is 2\r\n2018-03-06 16:19:07.413 7f0a38ee4700 15 genericfilestorebackend(/home/dzafman/ceph/build/dev/osd1) syncfs: doing a full sync (syncfs(2) if possible)\r\n2018-03-06 16:19:07.417 7f0a31ed6700 10 monclient: tick\r\n2018-03-06 16:19:07.417 7f0a31ed6700 10 monclient: _check_auth_rotating have uptodate secrets (they expire after 2018-03-06 16:18:37.420105)\r\n2018-03-06 16:19:07.417 7f0a31ed6700 10 log_client  log_queue is 1 last_log 2 sent 0 num 1 unsent 2 sending 2\r\n2018-03-06 16:19:07.417 7f0a31ed6700 -1 /home/dzafman/ceph/src/common/LogClient.cc: In function 'Message* LogClient::_get_mon_log_message()' thread 7f0a31ed6700 time 2018-03-06 16:19:07.420182\r\n/home/dzafman/ceph/src/common/LogClient.cc: 292: FAILED assert(num_unsent <= log_queue.size())\r\n\r\n ceph version 13.0.1-2394-g485c784 (485c784c8f3f91e64c58f52dca852e43e99cb48e) mimic (dev)\r\n 1: (ceph::__ceph_assert_fail(char const*, char const*, int, char const*)+0x102) [0x7f0a507f61d2]\r\n 2: (LogClient::_get_mon_log_message()+0xdd5) [0x7f0a507b4965]\r\n 3: (LogClient::get_mon_log_message(bool)+0x43) [0x7f0a507b4a43]\r\n 4: (MonClient::send_log(bool)+0x1c) [0x7f0a5084859c]\r\n 5: (MonClient::tick()+0x612) [0x7f0a50852882]\r\n 6: (Context::complete(int)+0x9) [0x563605744579]\r\n 7: (SafeTimer::timer_thread()+0x20f) [0x7f0a507f2a3f]\r\n 8: (SafeTimerThread::entry()+0xd) [0x7f0a507f407d]\r\n 9: (()+0x76ba) [0x7f0a4f3106ba]\r\n 10: (clone()+0x6d) [0x7f0a4e59a82d]\r\n</pre>",
+     "old_value": "\r\nThis crash occurred because log_weirdness() called osd->clog->error() probably out of init() -> load_pgs() -> read_state().\r\n\r\n2018-03-06 16:19:07.413 7f0a38ee4700 20 filestore(/home/dzafman/ceph/build/dev/osd1) sync_entry(4039): woke after 5.001077\r\n2018-03-06 16:19:07.413 7f0a38ee4700 10 journal commit_start max_applied_seq 98, open_ops 0\r\n2018-03-06 16:19:07.413 7f0a38ee4700 10 journal commit_start blocked, all open_ops have completed\r\n2018-03-06 16:19:07.413 7f0a38ee4700 10 journal commit_start committing 98, still blocked\r\n2018-03-06 16:19:07.413 7f0a38ee4700 10 journal commit_start\r\n2018-03-06 16:19:07.413 7f0a38ee4700 15 filestore(/home/dzafman/ceph/build/dev/osd1) sync_entry(4070): committing 98\r\n2018-03-06 16:19:07.413 7f0a38ee4700 10 journal commit_started committing 98, unblocking\r\n2018-03-06 16:19:07.413 7f0a38ee4700 20 filestore dbobjectmap: seq is 2\r\n2018-03-06 16:19:07.413 7f0a38ee4700 15 genericfilestorebackend(/home/dzafman/ceph/build/dev/osd1) syncfs: doing a full sync (syncfs(2) if possible)\r\n2018-03-06 16:19:07.417 7f0a31ed6700 10 monclient: tick\r\n2018-03-06 16:19:07.417 7f0a31ed6700 10 monclient: _check_auth_rotating have uptodate secrets (they expire after 2018-03-06 16:18:37.420105)\r\n2018-03-06 16:19:07.417 7f0a31ed6700 10 log_client  log_queue is 1 last_log 2 sent 0 num 1 unsent 2 sending 2\r\n2018-03-06 16:19:07.417 7f0a31ed6700 -1 /home/dzafman/ceph/src/common/LogClient.cc: In function 'Message* LogClient::_get_mon_log_message()' thread 7f0a31ed6700 time 2018-03-06 16:19:07.420182\r\n/home/dzafman/ceph/src/common/LogClient.cc: 292: FAILED assert(num_unsent <= log_queue.size())\r\n\r\n ceph version 13.0.1-2394-g485c784 (485c784c8f3f91e64c58f52dca852e43e99cb48e) mimic (dev)\r\n 1: (ceph::__ceph_assert_fail(char const*, char const*, int, char const*)+0x102) [0x7f0a507f61d2]\r\n 2: (LogClient::_get_mon_log_message()+0xdd5) [0x7f0a507b4965]\r\n 3: (LogClient::get_mon_log_message(bool)+0x43) [0x7f0a507b4a43]\r\n 4: (MonClient::send_log(bool)+0x1c) [0x7f0a5084859c]\r\n 5: (MonClient::tick()+0x612) [0x7f0a50852882]\r\n 6: (Context::complete(int)+0x9) [0x563605744579]\r\n 7: (SafeTimer::timer_thread()+0x20f) [0x7f0a507f2a3f]\r\n 8: (SafeTimerThread::entry()+0xd) [0x7f0a507f407d]\r\n 9: (()+0x76ba) [0x7f0a4f3106ba]\r\n 10: (clone()+0x6d) [0x7f0a4e59a82d]",
+     "property": "attr"
+    }
+   ],
+   "id": 108726,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2018-03-07T22:16:54Z",
+   "user": {
+    "id": 716,
+    "name": "David Zafman"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "relations": [
+  {
+   "delay": null,
+   "id": 4693,
+   "issue_id": 23242,
+   "issue_to_id": 23269,
+   "relation_type": "relates"
+  }
+ ],
+ "start_date": "2018-03-07",
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "Early use of clog in OSD startup crashes OSD",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2018-03-07T22:16:54Z"
+}

@@ -1,0 +1,289 @@
+{
+ "assigned_to": {
+  "id": 13516,
+  "name": "Nitzan Mordechai"
+ },
+ "attachments": [],
+ "author": {
+  "id": 1441,
+  "name": "Venky Shankar"
+ },
+ "closed_on": null,
+ "created_on": "2025-07-14T09:22:45Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Q/A"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "Monitor"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": ""
+  }
+ ],
+ "description": "Seen in fs suite\r\n\r\n- https://pulpito.ceph.com/yuriw-2025-06-30_19:30:22-fs-squid-release-distro-default-smithi/8359658/\r\n\r\n<pre>\r\n<error>\r\n  <unique>0xe5538</unique>\r\n  <tid>1</tid>\r\n  <threadname>ceph-mon</threadname>\r\n  <kind>Leak_StillReachable</kind>\r\n  <xwhat>\r\n    <text>8 bytes in 1 blocks are still reachable in loss record 2 of 180</text>\r\n    <leakedbytes>8</leakedbytes>\r\n    <leakedblocks>1</leakedblocks>\r\n  </xwhat>\r\n  <stack>\r\n    <frame>\r\n      <ip>0x484A2F3</ip>\r\n      <obj>/usr/libexec/valgrind/vgpreload_memcheck-amd64-linux.so</obj>\r\n      <fn>operator new[](unsigned long)</fn>\r\n    </frame>\r\n    <frame>\r\n      <ip>0x7574E5</ip>\r\n      <obj>/usr/bin/ceph-mon</obj>\r\n      <fn>rocksdb::ObjectLibrary::AddFactoryEntry(char const*, std::unique_ptr&lt;rocksdb::ObjectLibrary::Entry, std::default_delete&lt;rocksdb::ObjectLibrary::Entry&gt; &gt;&amp;&amp;)</fn>\r\n      <dir>/usr/include/c++/11/ext</dir>\r\n      <file>new_allocator.h</file>\r\n      <line>127</line>\r\n    </frame>\r\n    <frame>\r\n      <ip>0x335AA6</ip>\r\n      <obj>/usr/bin/ceph-mon</obj>\r\n      <fn>UnknownInlinedFun</fn>\r\n      <dir>./obj-x86_64-linux-gnu/src/rocksdb/./src/rocksdb/include/rocksdb/utilities</dir>\r\n      <file>object_registry.h</file>\r\n      <line>256</line>\r\n    </frame>\r\n    <frame>\r\n      <ip>0x335AA6</ip>\r\n      <obj>/usr/bin/ceph-mon</obj>\r\n      <fn>__static_initialization_and_destruction_0(int, int) [clone .constprop.62]</fn>\r\n      <dir>./obj-x86_64-linux-gnu/src/rocksdb/./src/rocksdb/env</dir>\r\n      <file>fs_posix.cc</file>\r\n      <line>1283</line>\r\n    </frame>\r\n    <frame>\r\n      <ip>0x358B9F</ip>\r\n      <obj>/usr/bin/ceph-mon</obj>\r\n      <fn>_sub_I_65535_0.0</fn>\r\n    </frame>\r\n</pre>\r\n\r\nSeems similar to https://tracker.ceph.com/issues/61774 (for which the change has been merged a while ago).",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "fixed_version": {
+  "id": 695,
+  "name": "v21.0.0"
+ },
+ "id": 72106,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2025-07-14T17:42:15Z",
+   "details": [],
+   "id": 306755,
+   "notes": "Bump up.",
+   "private_notes": false,
+   "updated_on": "2025-07-14T17:42:15Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2025-07-21T18:20:55Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": "13516",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 313365,
+   "notes": "Hey @nmordech can you take a look? Writing from bug scrub.",
+   "private_notes": false,
+   "updated_on": "2025-07-21T18:20:55Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2025-07-29T23:19:47Z",
+   "details": [],
+   "id": 314406,
+   "notes": "Bump up.",
+   "private_notes": false,
+   "updated_on": "2025-07-29T23:19:47Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2025-08-04T19:07:02Z",
+   "details": [],
+   "id": 316071,
+   "notes": "Bump up",
+   "private_notes": false,
+   "updated_on": "2025-08-04T19:07:02Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2025-09-20T21:35:56Z",
+   "details": [],
+   "id": 320909,
+   "notes": "tentacle:\r\n\r\nhttps://pulpito.ceph.com/jcollin-2025-08-25_01:37:11-fs-wip-jcollin-testing-20250824.075829-tentacle-distro-default-smithi/8462192/\r\nhttps://pulpito.ceph.com/jcollin-2025-08-25_01:37:11-fs-wip-jcollin-testing-20250824.075829-tentacle-distro-default-smithi/8462285/",
+   "private_notes": false,
+   "updated_on": "2025-09-20T21:35:56Z",
+   "user": {
+    "id": 13606,
+    "name": "Dhairya Parmar"
+   }
+  },
+  {
+   "created_on": "2025-09-22T17:44:11Z",
+   "details": [],
+   "id": 321096,
+   "notes": "@nmordech, would you mind taking a look when you're back?",
+   "private_notes": false,
+   "updated_on": "2025-09-22T17:44:11Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2025-09-25T14:49:08Z",
+   "details": [],
+   "id": 321676,
+   "notes": "mds.f is getting error:\n<pre>\n   -12> 2025-07-01T14:10:52.083+0000 11e4b640 10 mds.0.log _trim_expired_segments waiting for expiry LogSegment(1/0x400000~400030 events=1)\n   -11> 2025-07-01T14:10:52.131+0000 e244640 10 monclient: tick\n   -10> 2025-07-01T14:10:52.131+0000 e244640 10 monclient: _check_auth_tickets\n    -9> 2025-07-01T14:10:52.131+0000 e244640 10 monclient: _check_auth_rotating have uptodate secrets (they expire after 2025-07-01T14:10:22.133677+0000)\n    -8> 2025-07-01T14:10:52.327+0000 d242640  1 -- [v2:172.21.15.172:6832/565193436,v1:172.21.15.172:6833/565193436] <== mon.1 v2:172.21.15.172:3300/0 1692 ==== mdsmap(e 8) ==== 237+0+0 (secure 0 0 0) 0x814a1d0 con 0x8129840\n    -7> 2025-07-01T14:10:52.327+0000 d242640  1 mds.f Updating MDS map to version 8 from mon.1\n    -6> 2025-07-01T14:10:52.327+0000 d242640 10 mds.f      my compat compat={},rocompat={},incompat={1=base v0.20,2=client writeable ranges,3=default file layouts on dirs,4=dir inode in separate object,5=mds uses versioned encoding,6=dirfrag is stored in omap,7=mds uses inline data,8=no anchor table,9=file layout v2,10=snaprealm v2,11=minor log segments,12=quiesce subvolumes}\n    -5> 2025-07-01T14:10:52.327+0000 d242640 10 mds.f  mdsmap compat compat={},rocompat={},incompat={7=mds uses inline data}\n    -4> 2025-07-01T14:10:52.327+0000 d242640 10 mds.f my gid is 4285\n    -3> 2025-07-01T14:10:52.327+0000 d242640 10 mds.f map says I am mds.-1.-1 state null\n    -2> 2025-07-01T14:10:52.327+0000 d242640 10 mds.f msgr says I am [v2:172.21.15.172:6832/565193436,v1:172.21.15.172:6833/565193436]\n    -1> 2025-07-01T14:10:52.327+0000 d242640  1 mds.f Map removed me [mds.f{0:4285} state up:active seq 4 addr [v2:172.21.15.172:6832/565193436,v1:172.21.15.172:6833/565193436] compat {c=[1],r=[1],i=[1fff]}] from cluster; respawning! See cluster/monitor logs for details.\n     0> 2025-07-01T14:10:52.335+0000 d242640  1 mds.f respawn!\n--- logging levels ---\n   0/ 5 none\n   0/ 1 lockdep\n   0/ 1 context\n   1/ 1 crush\n  20/20 mds\n  20/20 mds_balancer\n   1/ 5 mds_locker\n   1/ 5 mds_log\n   1/ 5 mds_log_expire\n   1/ 5 mds_migrator\n   3/ 5 mds_quiesce\n   0/ 1 buffer\n   0/ 1 timer\n   0/ 1 filer\n   0/ 1 striper\n   0/ 1 objecter\n   0/ 5 rados\n   0/ 5 rbd\n   0/ 5 rbd_mirror\n   0/ 5 rbd_replay\n   0/ 5 rbd_pwl\n   0/ 5 journaler\n   0/ 5 objectcacher\n   0/ 5 immutable_obj_cache\n   0/ 5 client\n   1/ 5 osd\n   0/ 5 optracker\n   0/ 5 objclass\n   1/ 3 filestore\n   1/ 3 journal\n   1/ 1 ms\n   1/ 5 mon\n   0/10 monc\n   1/ 5 paxos\n   0/ 5 tp\n   1/ 5 auth\n   1/ 5 crypto\n   1/ 1 finisher\n   1/ 1 reserver\n   1/ 5 heartbeatmap\n   1/ 5 perfcounter\n   1/ 5 rgw\n   1/ 5 rgw_sync\n   1/ 5 rgw_datacache\n   1/ 5 rgw_access\n   1/ 5 rgw_dbstore\n   1/ 5 rgw_flight\n   1/ 5 rgw_lifecycle\n   1/ 5 rgw_notification\n   1/ 5 javaclient\n   1/ 5 asok\n   1/ 1 throttle\n   0/ 0 refs\n   1/ 5 compressor\n   1/ 5 bluestore\n   1/ 5 bluefs\n   1/ 3 bdev\n   1/ 5 kstore\n   4/ 5 rocksdb\n   1/ 5 fuse\n   2/ 5 mgr\n   1/ 5 mgrc\n   1/ 5 dpdk\n   1/ 5 eventtrace\n   1/ 5 prioritycache\n   0/ 5 test\n   0/ 5 cephfs_mirror\n   0/ 5 cephsqlite\n   0/ 5 crimson_interrupt\n   0/ 5 seastore\n   0/ 5 seastore_onode\n   0/ 5 seastore_odata\n   0/ 5 seastore_omap\n   0/ 5 seastore_tm\n   0/ 5 seastore_t\n   0/ 5 seastore_cleaner\n   0/ 5 seastore_epm\n   0/ 5 seastore_lba\n   0/ 5 seastore_fixedkv_tree\n   0/ 5 seastore_cache\n   0/ 5 seastore_journal\n   0/ 5 seastore_device\n   0/ 5 seastore_backref\n   0/ 5 alienstore\n   1/ 5 mclock\n   0/ 5 cyanstore\n   1/ 5 ceph_exporter\n   1/ 5 memstore\n   1/ 5 trace\n  -2/-2 (syslog threshold)\n  -1/-1 (stderr threshold)\n--- pthread ID / name mapping for recent threads ---\n  6b81c00 / ceph-mds\n  9a3b640 / msgr-worker-0\n  a23c640 / msgr-worker-1\n  aa3d640 / msgr-worker-2\n  b23e640 / admin_socket, ms_dispatch\n  ca41640 / io_context_pool\n  d242640 / ms_dispatch\n  e244640 / safe_timer\n  ea45640 / safe_timer\n  f246640 / mds-beacon\n  fa47640 / safe_timer\n  1164a640 / mds-cache-trim\n  11e4b640 / mds-log-trim\n  1264c640 / mds-rank-progr\n  12e4d640 / mds-pq-fin\n  13e4f640 / mds-rank-fin\n  14650640 / mds-log-submit\n  15251640 / mds-metrics\n  15a52640 / mds-ping\n  16253640 / mds-q-agt\n  16a54640 / mds-q-db\n  max_recent     10000\n  max_new         1000\n  log_file /var/log/ceph/ceph-mds.f.log\n--- end dump of recent events ---\n</pre>\n\nthat is causing early exit, and to see some possible leaks in valgrind for monitors \\ osds \\ and mds\nlets check with mds first",
+   "private_notes": false,
+   "updated_by": {
+    "id": 13516,
+    "name": "Nitzan Mordechai"
+   },
+   "updated_on": "2025-09-25T14:49:55Z",
+   "user": {
+    "id": 13516,
+    "name": "Nitzan Mordechai"
+   }
+  },
+  {
+   "created_on": "2025-09-29T12:56:59Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "2",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 321918,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2025-09-29T12:56:59Z",
+   "user": {
+    "id": 13516,
+    "name": "Nitzan Mordechai"
+   }
+  },
+  {
+   "created_on": "2025-10-20T18:41:42Z",
+   "details": [],
+   "id": 323570,
+   "notes": "Bump up.",
+   "private_notes": false,
+   "updated_on": "2025-10-20T18:41:42Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2026-01-19T11:06:18Z",
+   "details": [],
+   "id": 330247,
+   "notes": "tentacle:\nhttps://pulpito.ceph.com/jcollin-2025-11-07_09:24:32-fs-wip-jcollin-testing-20251107.050937-tentacle-distro-default-smithi/8587902\nhttps://pulpito.ceph.com/jcollin-2025-11-07_09:24:32-fs-wip-jcollin-testing-20251107.050937-tentacle-distro-default-smithi/8587988",
+   "private_notes": false,
+   "updated_by": {
+    "id": 13310,
+    "name": "Neeraj Pratap Singh"
+   },
+   "updated_on": "2026-01-19T11:06:55Z",
+   "user": {
+    "id": 13310,
+    "name": "Neeraj Pratap Singh"
+   }
+  },
+  {
+   "created_on": "2026-01-26T19:53:25Z",
+   "details": [],
+   "id": 330992,
+   "notes": "Hmm, we do have clauses for @AddFactoryEntry@ in the @qa/valgrind.supp@ but we haven't added anything recently, so there should be no diff between tentacle and main.\r\n\r\n<pre>\r\n$ git blame origin/tentacle qa/valgrind.supp | grep AddFactoryEntry\r\nfe644c795ac0 (Laura Flores       2024-07-18 10:52:58 -0500 470)         fun:_ZN7rocksdb13ObjectLibrary15AddFactoryEntryEPKcOSt10unique_ptrINS0_5EntryESt14default_deleteIS4_EE\r\nfe644c795ac0 (Laura Flores       2024-07-18 10:52:58 -0500 528)         rocksdb ObjectLibrary AddFactoryEntry centos 9 leak\r\nfe644c795ac0 (Laura Flores       2024-07-18 10:52:58 -0500 538)         fun:_ZN7rocksdb13ObjectLibrary15AddFactoryEntryEPKcOSt10unique_ptrINS0_5EntryESt14default_deleteIS4_EE\r\nfe644c795ac0 (Laura Flores       2024-07-18 10:52:58 -0500 558)         fun:_ZN7rocksdb13ObjectLibrary15AddFactoryEntryEPKcOSt10unique_ptrINS0_5EntryESt14default_deleteIS4_EE\r\n$ git blame origin/main qa/valgrind.supp | grep AddFactoryEntry \r\nfe644c795ac0 (Laura Flores       2024-07-18 10:52:58 -0500 470)         fun:_ZN7rocksdb13ObjectLibrary15AddFactoryEntryEPKcOSt10unique_ptrINS0_5EntryESt14default_deleteIS4_EE\r\nfe644c795ac0 (Laura Flores       2024-07-18 10:52:58 -0500 528)         rocksdb ObjectLibrary AddFactoryEntry centos 9 leak\r\nfe644c795ac0 (Laura Flores       2024-07-18 10:52:58 -0500 538)         fun:_ZN7rocksdb13ObjectLibrary15AddFactoryEntryEPKcOSt10unique_ptrINS0_5EntryESt14default_deleteIS4_EE\r\nfe644c795ac0 (Laura Flores       2024-07-18 10:52:58 -0500 558)         fun:_ZN7rocksdb13ObjectLibrary15AddFactoryEntryEPKcOSt10unique_ptrINS0_5EntryESt14default_deleteIS4_EE\r\n</pre>\r\n\r\nLikely a new subvariant of a known problem.",
+   "private_notes": false,
+   "updated_on": "2026-01-26T19:53:25Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2026-01-26T19:54:09Z",
+   "details": [],
+   "id": 330993,
+   "notes": "Nitzan Mordechai wrote in #note-7:\r\n> mds.f is getting error:\r\n> [...]\r\n> \r\n> that is causing early exit, and to see some possible leaks in valgrind for monitors \\ osds \\ and mds\r\n> lets check with mds first\r\n\r\n@nmordech did you find that this issue is in any way related? We don't see this in the rados suite anymore (which is what https://tracker.ceph.com/issues/61774 was fixing). From what I see, this is either a variant of the same issue in the fs suite, in which case we need to add another valgrind suppression entry, or it's related to that MDS breakage.\r\n\r\nWDYT?",
+   "private_notes": false,
+   "updated_on": "2026-01-26T19:54:09Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 2,
+  "is_closed": false,
+  "name": "In Progress"
+ },
+ "subject": "qa: valgrind error: Leak_StillReachable operator new[](unsigned long) rocksdb::ObjectLibrary::AddFactoryEntry",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2026-01-26T19:54:09Z"
+}

@@ -1,0 +1,13 @@
+2023-06-19T12:05:35Z Ilya Dryomov: project: 9 -> 36
+2023-06-19T12:05:35Z Ilya Dryomov: subject: extblkdev: preload extblkdev plugins -> Failed preloading extblkdev plugins, libcap depedency isn't specified?
+2023-06-19T12:05:35Z Ilya Dryomov: priority: Normal -> High
+2023-06-19T12:05:35Z Ilya Dryomov: commented: Rongqi Sun wrote: > Not sure which version should be assigned. Definitely not RBD, I'm moving this to RADOS as the pictures don't make the source of the error clear but OSDs definitely fail to start.
+2023-06-21T09:01:10Z Radoslaw Zarzynski: commented: As as workaround maybe you could set @osd_extblkdev_plugins@ to empty.
+2023-06-21T09:08:40Z Radoslaw Zarzynski: status: New -> Need More Info
+2023-06-21T09:08:40Z Radoslaw Zarzynski: commented: If the @osd_extblkdev_plugins@ tuning helps, please let us know!
+2023-06-26T18:58:37Z Radoslaw Zarzynski: commented: Last resort: https://github.com/ceph/ceph/pull/52195
+2023-10-12T02:55:42Z Jianyun Cheng: commented: Radoslaw Zarzynski wrote: > If the @osd_extblkdev_plugins@ tuning helps, please let us know! I had the same issue. Setting @osd_extblkdev_plugins@ to empty doesn't help. I'm using centos 8 and @libcap...
+2023-10-23T17:12:53Z Radoslaw Zarzynski: commented: Hi Jianyun! It's really weird that emptying the configurable doesn't help. Would it be possible to have an OSD's log with verbosity bumped up (@debug_osd=20@)? Regards, Radek
+2024-01-20T04:28:31Z Ben Hines: commented: Radoslaw Zarzynski wrote: > Would it be possible to have an OSD's log with verbosity bumped > up (@debug_osd=20@)? > We are seeing the same issue. setting debug_osd=20 does not add much more informati...
+2024-01-20T04:39:56Z Ben Hines: commented: Ben Hines wrote: > Radoslaw Zarzynski wrote: > > > Would it be possible to have an OSD's log with verbosity bumped > > up (@debug_osd=20@)? > > > > We are seeing the same issue. setting debug_osd=20 d...
+2024-01-29T18:52:19Z Radoslaw Zarzynski: commented: Long shot: if a library upgrade helps, this might be a problem with a dependency of the plugin. How about debugging running osd with @LD_DEBUG=libs@? (https://bnikolic.co.uk/blog/linux-ld-debug.html)

@@ -1,0 +1,205 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 1082,
+  "name": "David Disseldorp"
+ },
+ "category": {
+  "id": 119,
+  "name": "Tiering"
+ },
+ "closed_on": null,
+ "created_on": "2018-01-12T00:55:06Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "545"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": null
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "Environment is a Luminous cache-tiered deployment with some of the hot-tier OSDs converted to bluestore. The remaining OSDs remain filestore.\r\n\r\nOSDs are segfaulting in:\r\n 9927 int PrimaryLogPG::find_object_context(const hobject_t& oid,\r\n 9928                                       ObjectContextRef *pobc,\r\n 9929                                       bool can_create,\r\n 9930                                       bool map_snapid_to_clone,\r\n 9931                                       hobject_t *pmissing)\r\n...\r\n10131   // clone\r\n10132   dout(20) << \"find_object_context  \" << soid\r\n10133            << \" snapset \" << obc->ssc->snapset\r\n10134            << \" legacy_snaps \" << obc->obs.oi.legacy_snaps\r\n10135            << dendl;\r\n10136   snapid_t first, last;\r\n10137   if (obc->ssc->snapset.is_legacy()) {\r\n10138     first = obc->obs.oi.legacy_snaps.back();\r\n10139     last = obc->obs.oi.legacy_snaps.front();\r\n10140   } else {\r\n10141     auto p = obc->ssc->snapset.clone_snaps.find(soid.snap);\r\n10142     assert(p != obc->ssc->snapset.clone_snaps.end());\r\n10143     first = p->second.back();     <------------- here\r\n10144     last = p->second.front();\r\n10145   }\r\n\r\nThe clone_snaps map has a single entry for soid.snap, but the vector is strangely empty, leading to the segfault above.\r\n\r\n(gdb) p ((struct ObjectContext *)0x55678130e100)->ssc->snapset->clones\r\n$3 = std::vector of length 1, capacity 1 = {{val = 65215}}\r\n(gdb) p soid.snap\r\n$19 = {val = 65215}\r\n(gdb) p ((struct ObjectContext *)0x55678130e100)->ssc->snapset->clone_snaps\r\n$2 = std::map with 1 element = {[{val = 65215}] = std::vector of length 0, capacity 0}\r\n\r\nI'm currently investigating PrimaryLogPG::make_writeable() as a possible culprit for the bogus clone_snaps content, but figured I'd ask the upstream brains trust before diving deeper.\r\n\r\nThis code path appears to have been recently changed via:\r\ncommit 7f90c723949eebba9b9233ffdf3ea54efaca46aa\r\nAuthor: Sage Weil <sage@redhat.com>\r\nDate:   Wed Feb 22 14:35:20 2017 -0600\r\n\r\n    osd: store clone list in SnapSet",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 22672,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2018-01-12T14:54:42Z",
+   "details": [],
+   "id": 104753,
+   "notes": "to detect this case during scrub, I'm currently testing the following change:\r\n-https://github.com/ddiss/ceph/commit/1dddff11a7859e2c7af6a338152d4a3e1ae35ff4-\r\n\r\nmake that: https://github.com/ddiss/ceph/commit/7e70f52be6e5eff82b790fba89fac24074d7d62e",
+   "private_notes": false,
+   "updated_on": "2018-01-12T14:54:42Z",
+   "user": {
+    "id": 1082,
+    "name": "David Disseldorp"
+   }
+  },
+  {
+   "created_on": "2018-01-12T22:23:35Z",
+   "details": [],
+   "id": 104769,
+   "notes": "That looks like a good way to investigate. We've seen a few reports of issues with cache tier snapshots since that rewrite, but there hasn't been anything conclusive yet and it hasn't appeared in our regular testing. :/",
+   "private_notes": false,
+   "updated_on": "2018-01-12T22:23:35Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  },
+  {
+   "created_on": "2018-01-12T22:25:08Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "subject",
+     "new_value": "OSDs frequently segfault in PrimaryLogPG::find_object_context() with empty clone_snaps vector on tier pool",
+     "old_value": "OSDs frequently segfault in PrimaryLogPG::find_object_context() with empty clone_snaps vector",
+     "property": "attr"
+    },
+    {
+     "name": "category_id",
+     "new_value": "119",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 104770,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2018-01-12T22:25:08Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  },
+  {
+   "created_on": "2018-01-14T22:46:13Z",
+   "details": [],
+   "id": 104783,
+   "notes": "To (relatively) stabilise the frequently crashing OSDs, we've added an early -ENOENT return to PrimaryLogPG::find_object_context() on detection of an empty snapset.clone_snaps list. We've also dropped the assert in SnapMapper::get_snaps(). Root cause analysis and snapset metadata repair investigations are still ongoing.",
+   "private_notes": false,
+   "updated_on": "2018-01-14T22:46:13Z",
+   "user": {
+    "id": 1082,
+    "name": "David Disseldorp"
+   }
+  },
+  {
+   "created_on": "2018-01-17T14:51:23Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "18",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 105003,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2018-01-17T14:51:23Z",
+   "user": {
+    "id": 461,
+    "name": "Joao Eduardo Luis"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": "2018-01-12",
+ "status": {
+  "id": 18,
+  "is_closed": false,
+  "name": "Triaged"
+ },
+ "subject": "OSDs frequently segfault in PrimaryLogPG::find_object_context() with empty clone_snaps vector on tier pool",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2018-01-17T14:51:23Z"
+}

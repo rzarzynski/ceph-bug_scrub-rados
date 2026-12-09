@@ -1,0 +1,151 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 10102,
+  "name": "Manuel Rios"
+ },
+ "closed_on": null,
+ "created_on": "2020-06-27T16:20:24Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "2 - major"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "587"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "Hi Dev,\r\n\r\nDue sharding / s3 bugs we synced the bucket of customer to new ones.\r\n\r\nOnce we tryed to delete we're unable to do it.\r\n\r\nThen we listed all objects using rados -p POOL ls of the s3 pool with grep :\r\n\r\n\r\nThat ID is the marker of the bucket to be deleted.\r\nPreviusly to use that option we tryed radosgw-admin bucket rm --bypass-gc --inconsistent-index etc...\r\n\r\n\r\n<pre>\r\nrados -p default.rgw.buckets.data ls | grep 48efb8c3-693c-4fe0-bbe4-fdc16f590a82.3886182.62\r\n</pre>\r\n\r\nThis query, return us a 3 millions objects including _shadows and _multiparts from the bucket.\r\n\r\nOnce finished we piped each string returned like :\r\n\r\n<pre>\r\n48efb8c3-693c-4fe0-bbe4-fdc16f590a82.3886182.62__shadow_MBS-5b1d33ba-e366-4781-a434-5ab42599b1f8/CBB_USUARI-HP/CBB_DiskImage/Disk_00000000-0000-0000-0000-000000000000/Volume_NTFS_00000000-0000-0000-0000-000000000001$/20191113152201/6.cbrevision.kwesRK89yEq0gQ__udNiZDhOiftYXUo\r\n</pre>\r\nto \r\n<pre>\r\nrados -p default.rgw.buckets.data rm 48efb8c3-693c-4fe0-bbe4-fdc16f590a82.3886182.62__shadow_MBS-5b1d33ba-e366-4781-a434-5ab42599b1f8/CBB_USUARI-HP/CBB_DiskImage/Disk_00000000-0000-0000-0000-000000000000/Volume_NTFS_00000000-0000-0000-0000-000000000001$/20191113152201/6.cbrevision.kwesRK89yEq0gQ__udNiZDhOiftYXUo\r\n</pre>\r\n\r\nAnd we're getting :\r\n\r\n<pre>\r\nerror removing default.rgw.buckets.data>48efb8c3-693c-4fe0-bbe4-fdc16f590a82.3886182.62__shadow_MBS-5b1d33ba-e366-4781-a434-5ab42599b1f8/CBB_USUARI-HP/CBB_DiskImage/Disk_00000000-0000-0000-0000-000000000000/Volume_NTFS_00000000-0000-0000-0000-000000000001$/20191113152201/6.cbrevision.kwesRK89yEq0gQ__udNiZDhOiftYXUo: (2) No such file or directory\r\n</pre>\r\n\r\nThis happened in the 99% of files.\r\n\r\nWe think is something related to parse the string at some level, but we're unable to debug it and cleanup.\r\n\r\nActually this case waste near 100TB of objects unable to be deleted.\r\n\r\nRegards\r\nManuel",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 46242,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2020-07-08T21:17:36Z",
+   "details": [],
+   "id": 170017,
+   "notes": "Can you verify the object name is passed to 'rados rm' correctly by enclosing it in single quotes?\r\n\r\nIs it possible rgw garbage collected the object between the time you listed it and tried to remove it?",
+   "private_notes": false,
+   "updated_on": "2020-07-08T21:17:36Z",
+   "user": {
+    "id": 58,
+    "name": "Josh Durgin"
+   }
+  },
+  {
+   "created_on": "2020-07-13T05:04:49Z",
+   "details": [],
+   "id": 170363,
+   "notes": "Hi Josh,\r\n\r\nObject still exist:\r\n\r\nJust done your test and failed with single quotes -> https://gyazo.com/a04fcf5b52216048016c8c9974e0ed6d\r\n\r\nDo you want to check online? I can share my screen over bluejeans.\r\n\r\nRegards\r\n",
+   "private_notes": false,
+   "updated_on": "2020-07-13T05:04:49Z",
+   "user": {
+    "id": 10102,
+    "name": "Manuel Rios"
+   }
+  },
+  {
+   "created_on": "2020-07-20T17:39:47Z",
+   "details": [],
+   "id": 171231,
+   "notes": "I think first you should verify the correct name as Josh suggested with `rados stat` command.\r\n\r\nFor example I did try to create the object with the same name, then stat and rm and it works.\r\n\r\n<pre>\r\n[root@dell-per630-13 ~]# rados -p us-east.rgw.log put 48efb8c3-693c-4fe0-bbe4-fdc16f590a82.3886182.62__shadow_MBS-5b1d33ba-e366-4781-a434-5ab42599b1f8/CBB_USUARI-HP/CBB_DiskImage/Disk_00000000-0000-0000-0000-000000000000/Volume_NTFS_00000000-0000-0000-0000-000000000001$/20191113152201/6.cbrevision.kwesRK89yEq0gQ__udNiZDhOiftYXUo anaconda-ks.cfg\r\n\r\n[root@dell-per630-13 ~]# rados -p us-east.rgw.log stat 48efb8c3-693c-4fe0-bbe4-fdc16f590a82.3886182.62__shadow_MBS-5b1d33ba-e366-4781-a434-5ab42599b1f8/CBB_USUARI-HP/CBB_DiskImage/Disk_00000000-0000-0000-0000-000000000000/Volume_NTFS_00000000-0000-0000-0000-000000000001$/20191113152201/6.cbrevision.kwesRK89yEq0gQ__udNiZDhOiftYXUo\r\nus-east.rgw.log/48efb8c3-693c-4fe0-bbe4-fdc16f590a82.3886182.62__shadow_MBS-5b1d33ba-e366-4781-a434-5ab42599b1f8/CBB_USUARI-HP/CBB_DiskImage/Disk_00000000-0000-0000-0000-000000000000/Volume_NTFS_00000000-0000-0000-0000-000000000001$/20191113152201/6.cbrevision.kwesRK89yEq0gQ__udNiZDhOiftYXUo mtime 2020-07-20T13:37:35.000000-0400, size 1409\r\n\r\n\r\n[root@dell-per630-13 ~]# rados -p us-east.rgw.log rm 48efb8c3-693c-4fe0-bbe4-fdc16f590a82.3886182.62__shadow_MBS-5b1d33ba-e366-4781-a434-5ab42599b1f8/CBB_USUARI-HP/CBB_DiskImage/Disk_00000000-0000-0000-0000-000000000000/Volume_NTFS_00000000-0000-0000-0000-000000000001$/20191113152201/6.cbrevision.kwesRK89yEq0gQ__udNiZDhOiftYXUo\r\n\r\n[root@dell-per630-13 ~]# rados -p us-east.rgw.log stat 48efb8c3-693c-4fe0-bbe4-fdc16f590a82.3886182.62__shadow_MBS-5b1d33ba-e366-4781-a434-5ab42599b1f8/CBB_USUARI-HP/CBB_DiskImage/Disk_00000000-0000-0000-0000-000000000000/Volume_NTFS_00000000-0000-0000-0000-000000000001$/20191113152201/6.cbrevision.kwesRK89yEq0gQ__udNiZDhOiftYXUo\r\n error stat-ing us-east.rgw.log/48efb8c3-693c-4fe0-bbe4-fdc16f590a82.3886182.62__shadow_MBS-5b1d33ba-e366-4781-a434-5ab42599b1f8/CBB_USUARI-HP/CBB_DiskImage/Disk_00000000-0000-0000-0000-000000000000/Volume_NTFS_00000000-0000-0000-0000-000000000001$/20191113152201/6.cbrevision.kwesRK89yEq0gQ__udNiZDhOiftYXUo: (2) No such file or directory\r\n</pre>",
+   "private_notes": false,
+   "updated_on": "2020-07-20T17:39:47Z",
+   "user": {
+    "id": 2370,
+    "name": "Vikhyat Umrao"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "rados -p default.rgw.buckets.data returning over millions objects No such file or directory",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2020-07-20T17:39:47Z"
+}

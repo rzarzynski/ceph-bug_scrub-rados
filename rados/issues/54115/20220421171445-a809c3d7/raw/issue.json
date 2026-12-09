@@ -1,0 +1,216 @@
+{
+ "assigned_to": {
+  "id": 13516,
+  "name": "Nitzan Mordechai"
+ },
+ "attachments": [],
+ "author": {
+  "id": 6060,
+  "name": "Prashant D"
+ },
+ "category": {
+  "id": 111,
+  "name": "Administration/Usability"
+ },
+ "closed_on": null,
+ "created_on": "2022-02-02T14:04:30Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "OSD"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": "45267"
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "Even after all PGs are active+clean, we see some OSDs consuming high amount memory. From dump_mempools, osd_pglog consuming most of the memory. With default value of osd_min_pg_log_entries=3000 and osd_max_pg_log_entries=3000, we see OSDs consuming more than osd_memory_target=8GB (RSS size was more than 12GB).\r\n\r\nAfter changing the osd_min_pg_log_entries and osd_max_pg_log_entries to 500, osd_pglog usage reduced from 11GB to 800MB.\r\n<pre>\r\n$ cat ../mempools_before/osd.123.dump_mempools.before\r\n{\r\n    \"mempool\": {\r\n        \"by_pool\": {\r\n            \"osd_pglog\": {\r\n\r\n                \"items\": 692435,\r\n                \"bytes\": 11393916042\r\n            },\r\n            \"osdmap\": {\r\n                \"items\": 252349,\r\n                \"bytes\": 6828016\r\n\r\n        \"total\": {\r\n            \"items\": 40362928,\r\n            \"bytes\": 12948787040\r\n        }\r\n    }\r\n}\r\n---\r\n$ cat osd.123.dump_mempools.after \r\n{\r\n    \"mempool\": {\r\n        \"by_pool\": {\r\n            \"osd_pglog\": {\r\n                \"items\": 450645,\r\n                \"bytes\": 824858061\r\n            },\r\n            \"osdmap\": {\r\n                \"items\": 252349,\r\n                \"bytes\": 6828016\r\n            },\r\n\r\n        },\r\n        \"total\": {\r\n            \"items\": 40837967,\r\n            \"bytes\": 2455247161\r\n        }\r\n    }\r\n}\r\n---\r\n</pre>\r\n\r\nWe could not ascertain a way from the osd debug logs to know whether specific pg_log entry/entries is/were big in size and occupying most of the memory area.\r\n\r\nThe improvement is needed to log pglog size in osd log (for debug_osd=20) if it's exceeding defined new config variable osd_warn_on_max_pglog_size (default to 128 MB ?).  \r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 54115,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2022-02-02T14:07:57Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "category_id",
+     "new_value": "111",
+     "old_value": null,
+     "property": "attr"
+    },
+    {
+     "name": "19",
+     "new_value": "OSD",
+     "old_value": null,
+     "property": "cf"
+    }
+   ],
+   "id": 209655,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2022-02-02T14:07:57Z",
+   "user": {
+    "id": 6060,
+    "name": "Prashant D"
+   }
+  },
+  {
+   "created_on": "2022-02-02T14:09:48Z",
+   "details": [
+    {
+     "name": "description",
+     "new_value": "Even after all PGs are active+clean, we see some OSDs consuming high amount memory. From dump_mempools, osd_pglog consuming most of the memory. With default value of osd_min_pg_log_entries=3000 and osd_max_pg_log_entries=3000, we see OSDs consuming more than osd_memory_target=8GB (RSS size was more than 12GB).\r\n\r\nAfter changing the osd_min_pg_log_entries and osd_max_pg_log_entries to 500, osd_pglog usage reduced from 11GB to 800MB.\r\n<pre>\r\n$ cat ../mempools_before/osd.123.dump_mempools.before\r\n{\r\n    \"mempool\": {\r\n        \"by_pool\": {\r\n            \"osd_pglog\": {\r\n\r\n                \"items\": 692435,\r\n                \"bytes\": 11393916042\r\n            },\r\n            \"osdmap\": {\r\n                \"items\": 252349,\r\n                \"bytes\": 6828016\r\n\r\n        \"total\": {\r\n            \"items\": 40362928,\r\n            \"bytes\": 12948787040\r\n        }\r\n    }\r\n}\r\n---\r\n$ cat osd.123.dump_mempools.after \r\n{\r\n    \"mempool\": {\r\n        \"by_pool\": {\r\n            \"osd_pglog\": {\r\n                \"items\": 450645,\r\n                \"bytes\": 824858061\r\n            },\r\n            \"osdmap\": {\r\n                \"items\": 252349,\r\n                \"bytes\": 6828016\r\n            },\r\n\r\n        },\r\n        \"total\": {\r\n            \"items\": 40837967,\r\n            \"bytes\": 2455247161\r\n        }\r\n    }\r\n}\r\n---\r\n</pre>\r\n\r\nWe could not ascertain a way from the osd debug logs to know whether specific pg_log entry/entries is/were big in size and occupying most of the memory area.\r\n\r\nThe improvement is needed to log pglog size in osd log (for debug_osd=20) if it's exceeding defined new config variable osd_warn_on_max_pglog_size (default to 128 MB ?).  \r\n",
+     "old_value": "Even after all PGs are active+clean, we see some OSDs consuming high amount memory. From dump_mempools, osd_pglog consuming most of the memory. With default value of osd_min_pg_log_entries=3000 and osd_max_pg_log_entries=3000, we see OSDs consuming more than osd_memory_target=8GB (RSS size was more than 12GB).\r\n\r\nAfter changing the osd_min_pg_log_entries and osd_max_pg_log_entries to 500, osd_pglog usage reduced from 11GB to 800MB.\r\n$ cat ../mempools_before/osd.123.dump_mempools.before\r\n{\r\n    \"mempool\": {\r\n        \"by_pool\": {\r\n            \"osd_pglog\": {\r\n                \"items\": 692435,\r\n                \"bytes\": 11393916042\r\n            },\r\n            \"osdmap\": {\r\n                \"items\": 252349,\r\n                \"bytes\": 6828016\r\n\r\n        \"total\": {\r\n            \"items\": 40362928,\r\n            \"bytes\": 12948787040\r\n        }\r\n    }\r\n}\r\n---\r\n$ cat osd.123.dump_mempools.after \r\n{\r\n    \"mempool\": {\r\n        \"by_pool\": {\r\n            \"osd_pglog\": {\r\n                \"items\": 450645,\r\n                \"bytes\": 824858061\r\n            },\r\n            \"osdmap\": {\r\n                \"items\": 252349,\r\n                \"bytes\": 6828016\r\n            },\r\n\r\n        },\r\n        \"total\": {\r\n            \"items\": 40837967,\r\n            \"bytes\": 2455247161\r\n        }\r\n    }\r\n}\r\n---\r\n\r\nWe could not ascertain a way from the osd debug logs to know whether specific pg_log entry/entries is/were big in size and occupying most of the memory area.\r\n\r\nThe improvement is needed to log pglog size in osd log (for debug_osd=20) if it's exceeding defined new config variable osd_warn_on_max_pglog_size (default to 128 MB ?).  \r\n",
+     "property": "attr"
+    }
+   ],
+   "id": 209656,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2022-02-02T14:09:48Z",
+   "user": {
+    "id": 6060,
+    "name": "Prashant D"
+   }
+  },
+  {
+   "created_on": "2022-03-10T22:53:15Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "53729",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 211767,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2022-03-10T22:53:15Z",
+   "user": {
+    "id": 864,
+    "name": "Dan van der Ster"
+   }
+  },
+  {
+   "created_on": "2022-04-21T17:14:45Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "2",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "assigned_to_id",
+     "new_value": "13516",
+     "old_value": null,
+     "property": "attr"
+    },
+    {
+     "name": "21",
+     "new_value": "45267",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 215025,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2022-04-21T17:14:45Z",
+   "user": {
+    "id": 2370,
+    "name": "Vikhyat Umrao"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "relations": [
+  {
+   "delay": null,
+   "id": 14090,
+   "issue_id": 54115,
+   "issue_to_id": 53729,
+   "relation_type": "relates"
+  }
+ ],
+ "start_date": null,
+ "status": {
+  "id": 2,
+  "is_closed": false,
+  "name": "In Progress"
+ },
+ "subject": "Log pglog entry size in OSD log if it exceeds certain size limit",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 2,
+  "name": "Feature"
+ },
+ "updated_on": "2022-04-21T17:14:45Z"
+}

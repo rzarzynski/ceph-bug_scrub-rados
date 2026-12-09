@@ -1,0 +1,1 @@
+When a node hosting a MON + colocated OSDs is disconnected from both cluster and public networks for several hours and then reconnected, the returning node issues/uses a stale rotating service key (secret_id=4). Peer OSDs reject the authorizer and log could not find secret_id=4. This appears to be a recovery/cleanup issue (auth/session/key-rotation convergence and/or log noise).

@@ -1,0 +1,29 @@
+signature: function: PG::check_past_interval_bounds
+signature: function: PG::RecoveryState::GetInfo::GetInfo
+signature: function: PG::RecoveryState::GetInfo
+signature: function: PG::RecoveryState::Peering
+signature: function: PG::RecoveryState::Primary
+signature: function: PG::RecoveryState::Started
+signature: function: PG::RecoveryState::RecoveryMachine
+signature: function: PG::RecoveryState::Initial
+signature: function: PG::RecoveryState::Start
+signature: function: PG::handle_create
+signature: function: PG::RecoveryCtx
+signature: function: OSD::handle_pg_peering_evt
+signature: function: PG::CephPeeringEvt
+signature: function: OSD::handle_pg_notify
+signature: function: OSD::dispatch_op
+signature: function: OSD::_dispatch
+signature: function: DispatchQueue::entry
+signature: function: DispatchQueue::DispatchThread::entry
+query: PG::check_past_interval_bounds
+found: 49689: Bug #49689 (Resolved): osd/PeeringState.cc: ceph_abort_msg("past_interval start interval mismatch") start
+excerpt: 49689: <pre> 2021-03-09T02:06:34.259 INFO:tasks.ceph.osd.1.smithi180.stderr:2021-03-09T02:06:34.258+0000 7fd53172a700 -1 log_channel(cluster) log [ERR] : 3.2s0 past_intervals [218,272) start interval does not contain the required bound [195,272) start 2021-03-09T02:06:34.260 INFO:tasks.ceph.osd.1.smithi180
+found: 35955: Bug #35955 (Resolved): ceph-objectstore-tool past_intervals broken
+excerpt: 35955: <pre> 2018-09-12 13:57:55.604 7fba7575c700 -1 osd.1 pg_epoch: 638 pg[2.4( v 18'8 (0'0,18'8] local-lis/les=482/483 n=5 ec=15/15 lis/c 482/482 les/c/f 483/483/0 628/628/628) [2,0] r=-1 lpr=637 pi=[584,628)/1 crt=18'8 lcod 0'0 unknown mbc={}] 2.4 past_intervals [584,628) start interval does not contain
+found: 25017: Bug #25017 (Duplicate): log [ERR] : 1.3 past_intervals [182,196) start interval does not contain the required bound [162,196) start
+excerpt: 25017: <pre> 2018-07-18T20:24:17.852 INFO:tasks.ceph.osd.2.smithi024.stderr:/home/jenkins-build/build/workspace/ceph-dev-new-build/ARCH/x86_64/AVAILABLE_ARCH/x86_64/AVAILABLE_DIST/centos7/DIST/centos7/MACHINE_SIZE/huge/release/14.0.0-1419-g1e45c21/rpm/el7/BUILD/ceph-14.0.0-141 9-g1e45c21/src/osd/PG.cc: In 
+found: 24866: Bug #24866 (Resolved): FAILED assert(0 == "past_interval start interval mismatch") in check_past_interval_bounds()
+excerpt: 24866: <pre> 2018-06-26T18:42:05.440 INFO:tasks.ceph.osd.0.smithi198.stderr:/build/ceph-14.0.0-834-gf206106/src/osd/PG.cc: In function 'void PG::check_past_interval_bounds() const' thread 7fc1664b0700 time 2018-06-26 18:42:05.448270 2018-06-26T18:42:05.440 INFO:tasks.ceph.osd.0.smithi198.stderr:/build/ceph
+found: 20167: Bug #20167 (Resolved): osd/PG.cc: 806: FAILED assert(past_intervals.empty())
+excerpt: 20167: <pre> -2> 2017-06-02 13:35:41.966528 7fed8da4c700 -1 log_channel(cluster) log [ERR] : 4.37e62 required past_interval bounds are empty [38671,36979) but past_intervals is not: ([36971,36978] intervals=([36971,36978] acting 3959,4347,4791)) -1> 2017-06-02 13:35:41.966544 7fed8da4c700 -1 osd.3959 pg_ep

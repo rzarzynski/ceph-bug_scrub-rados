@@ -1,0 +1,231 @@
+{
+ "attachments": [
+  {
+   "author": {
+    "id": 10344,
+    "name": "chunsong feng"
+   },
+   "content_type": "application/x-rar-compressed",
+   "content_url": "https://tracker.ceph.com/attachments/download/4587/eal_repeat_error.rar",
+   "created_on": "2019-11-18T07:14:07Z",
+   "description": "",
+   "filename": "eal_repeat_error.rar",
+   "filesize": 129988,
+   "id": 4587
+  }
+ ],
+ "author": {
+  "id": 10344,
+  "name": "chunsong feng"
+ },
+ "closed_on": null,
+ "created_on": "2019-11-18T07:14:13Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "2 - major"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": "31877"
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "Libceph-common.so does not specify a link attribute containing the dpdk library, \r\ndpdk global variables and functions will have a copy in libceph-common.so and the application.\r\nIt will cause the dpdk initialization to be abnormal\uff1a\r\n\r\nEAL: No available hugepages reported in hugepages-32768kB\r\nEAL: No available hugepages reported in hugepages-64kB\r\nEAL: No available hugepages reported in hugepages-1048576kB\r\nEAL: Probing VFIO support...\r\nEAL: VFIO support initialized\r\n[New Thread 0xffffb339dad0 (LWP 653944)]\r\n[New Thread 0xffffb2b9cad0 (LWP 653945)]\r\nEAL: Error - exiting with code: 1\r\n  Cause: No Ethernet ports - bye\r\n\r\n$16 = (struct vfio_config (*)[64]) 0xffffbf589700 <vfio_cfgs>\r\n(gdb) p *vfio_cfgs\r\n$17 = {vfio_enabled = 1, vfio_container_fd = 9, vfio_active_groups = 0, vfio_iommu_type = 0x0, vfio_groups = {{group_num = -1,\r\n      fd = -1, devices = 0} <repeats 64 times>}, mem_maps = {lock = {sl = {locked = 0}, user = -1, count = 0}, n_maps = 0,\r\n    maps = {{addr = 0, iova = 0, len = 0} <repeats 256 times>}}}\r\n(gdb) c\r\nContinuing.\r\n[New Thread 0xffffb339dad0 (LWP 653241)]\r\n[New Thread 0xffffb2b9cad0 (LWP 653242)]\r\n[Switching to Thread 0xffffb339dad0 (LWP 653241)]\r\n\r\nThread 6 \"msgr-worker-0\" hit Breakpoint 7, rte_exit (exit_code=1, format=0xffffb71afb38 \"No Ethernet ports - bye\\n\")\r\n    at /home/chunsong/ceph/src/spdk/dpdk/lib/librte_eal/linux/eal/eal_debug.c:71\r\n71      {\r\n(gdb) p *vfio_cfgs\r\n$18 = {vfio_enabled = 0, vfio_container_fd = 0, vfio_active_groups = 0, vfio_iommu_type = 0x0, vfio_groups = {{group_num = 0,\r\n      fd = 0, devices = 0} <repeats 64 times>}, mem_maps = {lock = {sl = {locked = 0}, user = 0, count = 0}, n_maps = 0,\r\n    maps = {{addr = 0, iova = 0, len = 0} <repeats 256 times>}}}\r\n(gdb) p &vfio_cfgs\r\n$19 = (struct vfio_config (*)[64]) 0xaaaaaad22220 <vfio_cfgs>\r\n\r\n(gdb) info breakpoints\r\nNum     Type           Disp Enb Address            What\r\n1       hw watchpoint  keep y                      vfio_cfgs[0].vfio_enabled\r\n2       breakpoint     keep y   <MULTIPLE>\r\n        breakpoint already hit 1 time\r\n2.1                         y     0x0000aaaaaab98398 in rte_vfio_enable\r\n                                                   at /home/chunsong/ceph/src/spdk/dpdk/lib/librte_eal/linux/eal/eal_vfio.c:961\r\n2.2                         y     0x0000ffffb7050680 in rte_vfio_enable\r\n                                                   at /home/chunsong/ceph/src/spdk/dpdk/lib/librte_eal/linux/eal/eal_vfio.c:961\r\n3       breakpoint     keep y   <MULTIPLE>\r\n3.1                         y     0x0000aaaaaab98550 in rte_vfio_enable\r\n                                                   at /home/chunsong/ceph/src/spdk/dpdk/lib/librte_eal/linux/eal/eal_vfio.c:1008\r\n3.2                         y     0x0000ffffb7050838 in rte_vfio_enable\r\n                                                   at /home/chunsong/ceph/src/spdk/dpdk/lib/librte_eal/linux/eal/eal_vfio.c:1008",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 42861,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2019-11-25T22:10:45Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 152666,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2019-11-25T22:10:45Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  },
+  {
+   "created_on": "2019-12-09T03:35:40Z",
+   "details": [],
+   "id": 153840,
+   "notes": "The dpdk library initializes the EAL using constructors and global\r\nvariables, and cannot be re-initialized. Both test application and\r\nlibceph-common.so have a DPDK constructor that causes repeated\r\ninitialization. Link the ceph-common static library so that there\r\nis only one constructor in test application.",
+   "private_notes": false,
+   "updated_on": "2019-12-09T03:35:40Z",
+   "user": {
+    "id": 10344,
+    "name": "chunsong feng"
+   }
+  },
+  {
+   "created_on": "2020-01-06T08:00:29Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "13",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "21",
+     "new_value": "31877",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 154964,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2020-01-06T08:00:29Z",
+   "user": {
+    "id": 2317,
+    "name": "Kefu Chai"
+   }
+  },
+  {
+   "created_on": "2020-08-18T02:28:13Z",
+   "details": [],
+   "id": 173088,
+   "notes": "The common_async_dpdk library depends on the dpdk rte_eal.a file. If the static library is used, the dependency is transferred to libceph-common. By default, libceph-common uses the PUBLIC keyword, the keyword PUBLIC determines that both the libceph-common application and libceph-common link to dpdk rte_eal.a. As a result, the global variable in dpdk rte_eal.a has two copies. Change common_async_dpdk to a shared library and use PRIVATE to link to dpdk rte_eal.a. The keyword PRIVATE determines that only common_async_dpdk link to dpdk rte_eal.a.",
+   "private_notes": false,
+   "updated_on": "2020-08-18T02:28:13Z",
+   "user": {
+    "id": 10344,
+    "name": "chunsong feng"
+   }
+  },
+  {
+   "created_on": "2020-08-19T06:52:34Z",
+   "details": [],
+   "id": 173245,
+   "notes": "The common_async_dpdk library depends on the dpdk rte_eal.a file. If the static library is used, the dependency is transferred to libceph-common. By default, libceph-common uses the PUBLIC keyword, the keyword PUBLIC determines that both the libceph-common application and libceph-common link to dpdk rte_eal.a. As a result, the global variable in dpdk rte_eal.a has two copies.\r\nThe DPDK asynchronous message module provides both static and shared libraries.let libcommon.a link to static libraries and libceph-common.so link to dynamic libraries. This method solves the problem that two copies exist when ceph-common is used.\r\ndiff --git a/src/CMakeLists.txt b/src/CMakeLists.txt\r\nindex 86b4e0a..3fd06fa 100644\r\n--- a/src/CMakeLists.txt\r\n+++ b/src/CMakeLists.txt\r\n@@ -437,10 +437,6 @@ if(HAVE_QATZIP)\r\n   list(APPEND ceph_common_deps ${QATZIP_LIBRARIES})\r\n endif()\r\n\r\n-if(WITH_DPDK)\r\n-  list(APPEND ceph_common_deps common_async_dpdk)\r\n-endif()\r\n-\r\n if(WIN32)\r\n   list(APPEND ceph_common_deps ws2_32 mswsock bcrypt)\r\n   list(APPEND ceph_common_deps dlfcn_win32)\r\n@@ -465,6 +461,12 @@ target_link_libraries(common ${ceph_common_deps})\r\n\r\n add_library(ceph-common SHARED ${ceph_common_objs})\r\n target_link_libraries(ceph-common ${ceph_common_deps})\r\n+\r\n+if(WITH_DPDK)\r\n+  target_link_libraries(common common_async_dpdk_static)\r\n+  target_link_libraries(ceph-common common_async_dpdk)\r\n+endif()\r\n+\r\n # appease dpkg-shlibdeps\r\n set_target_properties(ceph-common PROPERTIES\r\n   SOVERSION 2\r\ndiff --git a/src/msg/CMakeLists.txt b/src/msg/CMakeLists.txt\r\nindex fada39b..7578884 100644\r\n--- a/src/msg/CMakeLists.txt\r\n+++ b/src/msg/CMakeLists.txt\r\n@@ -55,11 +55,45 @@ if(WITH_DPDK)\r\n     async/dpdk/TCP.cc\r\n     async/dpdk/UserspaceEvent.cc\r\n     async/dpdk/ethernet.cc)\r\n-  add_library(common_async_dpdk STATIC\r\n+  add_library(common_async_dpdk_static STATIC\r\n+    ${async_dpdk_srcs})\r\n+  target_link_libraries(common_async_dpdk_static PRIVATE\r\n+    dpdk::dpdk)\r\n+\r\n+  add_library(common_async_dpdk SHARED\r\n     ${async_dpdk_srcs})\r\n   target_link_libraries(common_async_dpdk PRIVATE\r\n     dpdk::dpdk)\r\n   # Stack.cc includes DPDKStack.h, which includes rte_config.h indirectly\r\n   target_include_directories(common-msg-objs PRIVATE\r\n     $<TARGET_PROPERTY:dpdk::dpdk,INTERFACE_INCLUDE_DIRECTORIES>)\r\n+  # appease dpkg-shlibdeps\r\n+  set_target_properties(common_async_dpdk PROPERTIES\r\n+    SOVERSION 1\r\n+    SKIP_RPATH TRUE)\r\n+  if(NOT APPLE AND NOT FREEBSD)\r\n+    # Apple uses Mach-O, not ELF. so this option does not apply to APPLE.\r\n+    #\r\n+    # prefer the local symbol definitions when binding references to global\r\n+    # symbols. otherwise we could reference the symbols defined by the application\r\n+    # with the same name, instead of using the one defined in libcommon_async_dpdk.\r\n+    # in other words, we require libcommon_async_dpdk to use local symbols, even if redefined\r\n+    # in application\".\r\n+    set_property(\r\n+      TARGET common_async_dpdk\r\n+      APPEND APPEND_STRING\r\n+      PROPERTY LINK_FLAGS \"-Wl,-Bsymbolic -Wl,-Bsymbolic-functions\")\r\n+  endif()\r\n+\r\n+  if(MINGW)\r\n+    install(\r\n+      TARGETS common_async_dpdk\r\n+      RUNTIME\r\n+      DESTINATION ${CEPH_INSTALL_PKGLIBDIR})\r\n+  else()\r\n+    install(\r\n+      TARGETS common_async_dpdk\r\n+      LIBRARY\r\n+      DESTINATION ${CEPH_INSTALL_PKGLIBDIR})\r\n+  endif()\r\n endif(WITH_DPDK)\r\n",
+   "private_notes": false,
+   "updated_on": "2020-08-19T06:52:34Z",
+   "user": {
+    "id": 10344,
+    "name": "chunsong feng"
+   }
+  },
+  {
+   "created_on": "2021-10-14T12:49:25Z",
+   "details": [],
+   "id": 204298,
+   "notes": "link with static lib ,can't find ethernet port\r\n[root@ceph1 aarch64-openEuler-linux-gnu]# cat ./src/test/msgr/CMakeFiles/ceph_test_async_networkstack.dir/link.txt\r\n/usr/bin/c++ rdynamic -pie CMakeFiles/ceph_test_async_networkstack.dir/test_async_networkstack.cc.o ../CMakeFiles/unit-main.dir/unit.cc.o -o ../../../bin/ceph_test_async_networkstack -Wl,-rpath,/home/rpmbuild/BUILD/ceph-17.0.0-8082-gedae9200104/aarch64-openEuler-linux-gnu/lib: ../../../lib/libglobal.a /usr/lib64/libcrypto.so /usr/lib64/libblkid.so -ldl ../../../lib/libgmock_main.a ../../../lib/libgmock.a ../../../lib/libgtest.a -lpthread -ldl ../../../lib/libceph-common.so.2 /usr/lib64/libcrypto.so /usr/lib64/libblkid.so ../../../lib/libjson_spirit.a ../../../lib/libcommon_utf8.a ../../../lib/liberasure_code.a -ldl ../../../lib/libcrc32.a ../../../lib/libarch.a ../../../boost/lib/libboost_thread.a ../../../boost/lib/libboost_chrono.a ../../../boost/lib/libboost_atomic.a ../../../boost/lib/libboost_system.a ../../../boost/lib/libboost_random.a ../../../boost/lib/libboost_program_options.a ../../../boost/lib/libboost_date_time.a ../../../boost/lib/libboost_iostreams.a ../../../boost/lib/libboost_regex.a /usr/local/lib64/libfmt.a /usr/lib64/libudev.so /usr/lib64/libibverbs.so /usr/lib64/librdmacm.so /usr/lib64/libz.so ../../../lib/libcommon_async_dpdk.a /usr/lib64/librte_bus_pci.a /usr/lib64/librte_bus_vdev.a /usr/lib64/librte_cfgfile.a /usr/lib64/librte_cmdline.a /usr/lib64/librte_eal.a /usr/lib64/librte_ethdev.a /usr/lib64/librte_hash.a /usr/lib64/librte_kvargs.a /usr/lib64/librte_mbuf.a /usr/lib64/librte_mempool.a /usr/lib64/librte_mempool_ring.a /usr/lib64/librte_net.a /usr/lib64/librte_pmd_hns3.a /usr/lib64/librte_pmd_hinic.a /usr/lib64/librte_pmd_af_packet.a /usr/lib64/librte_pmd_bnxt.a /usr/lib64/librte_pmd_bond.a /usr/lib64/librte_pmd_cxgbe.a /usr/lib64/librte_pmd_e1000.a /usr/lib64/librte_pmd_ena.a /usr/lib64/librte_pmd_enic.a /usr/lib64/librte_pmd_i40e.a /usr/lib64/librte_pmd_ixgbe.a /usr/lib64/librte_pmd_nfp.a /usr/lib64/librte_pmd_qede.a /usr/lib64/librte_pmd_ring.a /usr/lib64/librte_pmd_vmxnet3_uio.a /usr/lib64/librte_pci.a /usr/lib64/librte_ring.a /usr/lib64/librte_timer.a -lnuma /usr/lib64/librt.so -lresolv -lpthread\r\n[root@ceph1 aarch64-openEuler-linux-gnu]# cd bin/\r\n[root@ceph1 bin]# CEPH_CONF=/home/ceph.conf ./ceph_test_async_networkstack\r\n[==========] Running 12 tests from 1 test suite.\r\n[---------] Global test environment set-up.\r\n[----------] 12 tests from NetworkStack/NetworkWorkerTest\r\n[ RUN ] NetworkStack/NetworkWorkerTest.SimpleTest/0\r\nSetUp start set up dpdk\r\nEAL: Detected 128 lcore(s)\r\nEAL: Detected 4 NUMA nodes\r\nEAL: Multi-process socket /var/run/dpdk/rte_client.admin/mp_socket\r\nEAL: Selected IOVA mode 'VA'\r\nEAL: Probing VFIO support...\r\nEAL: VFIO support initialized\r\nEAL: Error - exiting with code: 1\r\nCause: 2021-10-14T20:01:30.610+0800 fffcd2fddb40 2 Event(0xaaad49450188 nevent=5000 time_id=1).set_owner center_id=0 owner=281461336693568No Ethernet ports - bye",
+   "private_notes": false,
+   "updated_on": "2021-10-14T12:49:25Z",
+   "user": {
+    "id": 10344,
+    "name": "chunsong feng"
+   }
+  },
+  {
+   "created_on": "2021-10-14T12:49:45Z",
+   "details": [],
+   "id": 204299,
+   "notes": "link with shared libs,it can find ethernet,and test passed.\r\n[root@ceph1 aarch64-openEuler-linux-gnu]# cat ./src/test/msgr/CMakeFiles/ceph_test_async_networkstack.dir/link.txt\r\n/usr/bin/c++ -rdynamic -pie CMakeFiles/ceph_test_async_networkstack.dir/test_async_networkstack.cc.o ../CMakeFiles/unit-main.dir/unit.cc.o -o ../../../bin/ceph_test_async_networkstack -Wl,-rpath,/home/rpmbuild/BUILD/ceph-17.0.0-8082-gedae9200104/aarch64-openEuler-linux-gnu/lib: ../../../lib/libglobal.a /usr/lib64/libcrypto.so /usr/lib64/libblkid.so -ldl ../../../lib/libgmock_main.a ../../../lib/libgmock.a ../../../lib/libgtest.a -lpthread -ldl ../../../lib/libceph-common.so.2 /usr/lib64/libcrypto.so /usr/lib64/libblkid.so ../../../lib/libjson_spirit.a ../../../lib/libcommon_utf8.a ../../../lib/liberasure_code.a -ldl ../../../lib/libcrc32.a ../../../lib/libarch.a ../../../boost/lib/libboost_thread.a ../../../boost/lib/libboost_chrono.a ../../../boost/lib/libboost_atomic.a ../../../boost/lib/libboost_system.a ../../../boost/lib/libboost_random.a ../../../boost/lib/libboost_program_options.a ../../../boost/lib/libboost_date_time.a ../../../boost/lib/libboost_iostreams.a ../../../boost/lib/libboost_regex.a /usr/local/lib64/libfmt.a /usr/lib64/libudev.so /usr/lib64/libibverbs.so /usr/lib64/librdmacm.so /usr/lib64/libz.so ../../../lib/libcommon_async_dpdk.a /usr/lib64/librte_bus_pci.so /usr/lib64/librte_bus_vdev.so /usr/lib64/librte_cfgfile.so /usr/lib64/librte_cmdline.so /usr/lib64/librte_eal.so /usr/lib64/librte_ethdev.so /usr/lib64/librte_hash.so /usr/lib64/librte_kvargs.so /usr/lib64/librte_mbuf.so /usr/lib64/librte_mempool.so /usr/lib64/librte_mempool_ring.so /usr/lib64/librte_net.so /usr/lib64/librte_pmd_hns3.so /usr/lib64/librte_pmd_hinic.so /usr/lib64/librte_pmd_af_packet.so /usr/lib64/librte_pmd_bnxt.so /usr/lib64/librte_pmd_bond.so /usr/lib64/librte_pmd_cxgbe.so /usr/lib64/librte_pmd_e1000.so /usr/lib64/librte_pmd_ena.so /usr/lib64/librte_pmd_enic.so /usr/lib64/librte_pmd_i40e.so /usr/lib64/librte_pmd_ixgbe.so /usr/lib64/librte_pmd_nfp.so /usr/lib64/librte_pmd_qede.so /usr/lib64/librte_pmd_ring.so /usr/lib64/librte_pmd_vmxnet3_uio.so /usr/lib64/librte_pci.so /usr/lib64/librte_ring.so /usr/lib64/librte_timer.so -lnuma /usr/lib64/librt.so -lresolv -lpthread\r\n\r\n[root@ceph1 bin]# CEPH_CONF=/home/ceph.conf ./ceph_test_async_networkstack\r\n[==========] Running 12 tests from 1 test suite.\r\n[----------] Global test environment set-up.\r\n[----------] 12 tests from NetworkStack/NetworkWorkerTest\r\n[ RUN ] NetworkStack/NetworkWorkerTest.SimpleTest/0\r\nSetUp start set up dpdk\r\nEAL: Detected 128 lcore(s)\r\nEAL: Detected 4 NUMA nodes\r\nEAL: Multi-process socket /var/run/dpdk/rte_client.admin/mp_socket\r\nEAL: Selected IOVA mode 'PA'\r\nEAL: Probing VFIO support...\r\nEAL: VFIO support initialized\r\nEAL: PCI device 0000:05:00.0 on NUMA socket 0\r\nEAL: probe driver: 19e5:1822 net_hinic\r\nEAL: PCI device 0000:06:00.0 on NUMA socket 0\r\nEAL: probe driver: 19e5:1822 net_hinic\r\nEAL: PCI device 0000:07:00.0 on NUMA socket 0\r\nEAL: probe driver: 19e5:1822 net_hinic\r\nEAL: PCI device 0000:08:00.0 on NUMA socket 0\r\nEAL: probe driver: 19e5:1822 net_hinic\r\nEAL: PCI device 0000:7d:00.0 on NUMA socket 0\r\nEAL: probe driver: 19e5:a222 net_hns3\r\nEAL: PCI device 0000:7d:00.1 on NUMA socket 0\r\nEAL: probe driver: 19e5:a221 net_hns3\r\nEAL: PCI device 0000:7d:00.2 on NUMA socket 0\r\nEAL: probe driver: 19e5:a222 net_hns3\r\nEAL: PCI device 0000:7d:00.3 on NUMA socket 0\r\nEAL: probe driver: 19e5:a221 net_hns3\r\nEAL: PCI device 0000:7d:01.0 on NUMA socket 0\r\nEAL: probe driver: 19e5:a22f net_hns3_vf\r\nEAL: PCI device 0000:7d:01.1 on NUMA socket 0\r\nEAL: probe driver: 19e5:a22f net_hns3_vf\r\nEAL: PCI device 0000:7d:01.2 on NUMA socket 0\r\nEAL: probe driver: 19e5:a22f net_hns3_vf\r\nEAL: using IOMMU type 8 (No-IOMMU)\r\nEAL: PCI device 0000:7d:01.3 on NUMA socket 0\r\nEAL: probe driver: 19e5:a22f net_hns3_vf\r\nEAL: PCI device 0000:7d:02.6 on NUMA socket 0\r\nEAL: probe driver: 19e5:a22f net_hns3_vf\r\nEAL: PCI device 0000:7d:02.7 on NUMA socket 0\r\nEAL: probe driver: 19e5:a22f net_hns3_vf\r\nEAL: PCI device 0000:7d:03.0 on NUMA socket 0\r\nEAL: probe driver: 19e5:a22f net_hns3_vf\r\nEAL: PCI device 0000:7d:03.1 on NUMA socket 0\r\nEAL: probe driver: 19e5:a22f net_hns3_vf\r\nEAL: PCI device 0000:bd:00.0 on NUMA socket 2\r\nEAL: probe driver: 19e5:a222 net_hns3\r\nEAL: PCI device 0000:bd:00.1 on NUMA socket 2\r\nEAL: probe driver: 19e5:a221 net_hns3\r\nEAL: PCI device 0000:bd:00.2 on NUMA socket 2\r\nEAL: probe driver: 19e5:a222 net_hns3\r\nEAL: PCI device 0000:bd:00.3 on NUMA socket 2\r\nEAL: probe driver: 19e5:a221 net_hns3\r\n2021-10-14T19:52:54.314+0800 fffc8afddb30 2 Event(0xaaae018934e8 nevent=5000 time_id=1).set_owner center_id=0 owner=281460128734000\r\n2021-10-14T19:52:54.314+0800 fffc8a7cdb30 2 Event(0xaaae0189a648 nevent=5000 time_id=1).set_owner center_id=1 owner=281460120279856\r\n2021-10-14T19:52:54.314+0800 fffc8a7cdb30 10 stack operator() starting\r\n2021-10-14T19:52:54.314+0800 fffc8afddb30 10 stack operator() starting\r\n2021-10-14T19:52:54.314+0800 fffc8afddb30 1 dpdk init_port_start LRO is off\r\n2021-10-14T19:52:54.314+0800 fffc8afddb30 1 dpdk init_port_start RX checksum offload supported\r\n2021-10-14T19:52:54.314+0800 fffc8afddb30 1 dpdk init_port_start TX ip checksum offload supported\r\n2021-10-14T19:52:54.314+0800 fffc8afddb30 1 dpdk init_port_start TX TCP checksum offload supported\r\n2021-10-14T19:52:54.314+0800 fffc8afddb30 1 dpdk init_port_start Port 0 init ...\r\n2021-10-14T19:52:54.314+0800 fffc8afddb30 1 dpdk init_port_start done.\r\n\r\n",
+   "private_notes": false,
+   "updated_on": "2021-10-14T12:49:45Z",
+   "user": {
+    "id": 10344,
+    "name": "chunsong feng"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 13,
+  "is_closed": false,
+  "name": "Fix Under Review"
+ },
+ "subject": "Libceph-common.so needs to use private link attribute when including dpdk static library",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2021-10-14T12:49:45Z"
+}

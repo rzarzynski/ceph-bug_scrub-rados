@@ -1,0 +1,198 @@
+{
+ "attachments": [
+  {
+   "author": {
+    "id": 1215,
+    "name": "Michael Jones"
+   },
+   "content_type": "text/x-log",
+   "content_url": "https://tracker.ceph.com/attachments/download/3929/ceph-mon.mimir.log",
+   "created_on": "2019-01-28T03:33:23Z",
+   "description": "",
+   "filename": "ceph-mon.mimir.log",
+   "filesize": 546751,
+   "id": 3929
+  },
+  {
+   "author": {
+    "id": 1215,
+    "name": "Michael Jones"
+   },
+   "content_type": "text/plain",
+   "content_url": "https://tracker.ceph.com/attachments/download/3935/ceph.conf",
+   "created_on": "2019-01-30T18:22:27Z",
+   "description": "",
+   "filename": "ceph.conf",
+   "filesize": 953,
+   "id": 3935
+  }
+ ],
+ "author": {
+  "id": 1215,
+  "name": "Michael Jones"
+ },
+ "closed_on": null,
+ "created_on": "2019-01-28T03:34:49Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "Monitor"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "TL;DR; -- the bug is that \"ceph -s\" hangs indefinitely. It should report failure eventually.\r\n\r\n\r\nI have a 3 node cluster, with 3 MONs, 3 MDSs, and 3 MGRs, and a handful of OSDs.\r\n\r\nOne of my nodes has a single SSD drive that stores the operating system, and then a handful of drives that are dedicated entirely to running OSDs.\r\n\r\nThat machine had a sudden SSD failure. It's still \"online\" in the sense that I can ping it, and attempting to ssh into it results in a password prompt (but can't login, sadly), but the backing storage for the operating system is hosed.\r\n\r\nI haven't yet had an opportunity to get to the machine to perform maintenance so it's still \"online\" such.\r\n\r\nWhat I've noticed, however, that's directly pertinent to Ceph, is that I'm completely unable to interact with my cluster.\r\n\r\nAs said in the subject, \"ceph -s\" hangs indefinitely.\r\n\r\nmimir /var/log/ceph # ceph -s\r\n2019-01-27 21:16:38.450 7f0d1249e700  0 monclient(hunting): authenticate timed out after 300\r\n2019-01-27 21:21:38.451 7f0d1249e700  0 monclient(hunting): authenticate timed out after 300\r\n2019-01-27 21:26:38.452 7f0d1249e700  0 monclient(hunting): authenticate timed out after 300\r\n\r\n\r\nmimir /var/log/ceph # cat ceph.log\r\n2019-01-27 21:05:46.222549 mon.mimir mon.1 [fda8:941:2491:1699:60fa:e622:8345:2162]:6789/0 1 : cluster [INF] mon.mimir calling monitor election\r\n2019-01-27 21:05:46.264136 mon.fenrir mon.0 [fda8:941:2491:1699:b45:a2e6:1383:2b98]:6789/0 35971 : cluster [INF] mon.fenrir calling monitor election\r\n2019-01-27 21:05:51.304989 mon.fenrir mon.0 [fda8:941:2491:1699:b45:a2e6:1383:2b98]:6789/0 35972 : cluster [INF] mon.fenrir is new leader, mons fenrir,mimir in quorum (ranks 0,1)\r\n2019-01-27 21:05:51.351559 mon.fenrir mon.0 [fda8:941:2491:1699:b45:a2e6:1383:2b98]:6789/0 35977 : cluster [WRN] overall HEALTH_WARN 1 filesystem is degraded; insufficient standby MDS daemons available; 1 MDSs report slow metadata IOs; 7 osds down; Reduced data availability: 1349 pgs inactive, 67 pgs down; Degraded data redundancy: 655258/1360358 objects degraded (48.168%), 314 pgs degraded, 314 pgs undersized; 1/3 mons down, quorum fenrir,mimir\r\n\r\n\r\nAnd I've attached ceph-mon.mimir.log\r\n\r\n\r\nPlease provide instructions on getting better debug information.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 38057,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2019-01-29T21:31:38Z",
+   "details": [],
+   "id": 128268,
+   "notes": "I'll be performing maintenance on this machine soon.\r\n\r\nThis'll be the only chance anyone gets to get more debugging information out of it.",
+   "private_notes": false,
+   "updated_on": "2019-01-29T21:31:38Z",
+   "user": {
+    "id": 1215,
+    "name": "Michael Jones"
+   }
+  },
+  {
+   "created_on": "2019-01-30T15:37:26Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "19",
+     "new_value": "Monitor",
+     "old_value": null,
+     "property": "cf"
+    }
+   ],
+   "id": 128372,
+   "notes": "Is the dead node the one that isn't in quorum?\r\nWhat's the ceph.conf on the client that can't complete \"ceph -s\"?\r\n\r\nI think there are two possibilities here:\r\n1) the client you're trying to query the cluster from doesn't only has the now-busted monitor listed in its config, so it can't fall back to trying the others and just hangs.\r\n2) The busted monitor is still limping along enough to try and join the quorum, but fails its writes so can't complete an election, but is for some reason not timing out and suiciding.",
+   "private_notes": false,
+   "updated_on": "2019-01-30T15:37:26Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  },
+  {
+   "created_on": "2019-01-30T18:25:46Z",
+   "details": [
+    {
+     "name": "3935",
+     "new_value": "ceph.conf",
+     "old_value": null,
+     "property": "attachment"
+    }
+   ],
+   "id": 128474,
+   "notes": "The node that had the failed SSD is \"hoenir\"\r\nThe node that I'm trying to use ceph commands from is \"mimir\".\r\n\r\nI've attached mimir's ceph.conf. The ceph.conf is identically on all 3 nodes.\r\n\r\nI imagine that the node with the failed SSD is the one that isn't in the quorum. If you have any commands that you'd like me to run to find out, i'd be happy to.\r\n\r\nI believe that #2 is the more likely.",
+   "private_notes": false,
+   "updated_on": "2019-01-30T18:25:46Z",
+   "user": {
+    "id": 1215,
+    "name": "Michael Jones"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": "2019-01-28",
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "\"ceph -s\" hangs indefinitely when a machine running a monitor has failed storage.",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2019-01-30T18:25:46Z"
+}

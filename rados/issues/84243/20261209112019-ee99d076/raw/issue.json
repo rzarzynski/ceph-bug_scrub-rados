@@ -1,0 +1,125 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 14635,
+  "name": "Adam Lyon-Jones"
+ },
+ "closed_on": null,
+ "created_on": "2026-12-09T09:27:36Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": ""
+  }
+ ],
+ "description": "h3. Summary\r\n\r\n`rados/thrash-erasure-code` jobs that combine `workloads/rados-bench` with a wide EC profile (k=8 m=6 here) can fail. radosbench creates a new pool while the thrasher has fewer than k OSDs marked in. The new pool's PGs can never place k shards, so they stay `creating+incomplete` indefinitely. `wait_for_recovery` times out, the daemon watchdog kills the cluster, and the radosbench task then fails with `MaxWhileTries` after 4800s.\r\n\r\nThis is a QA configuration gap, not an OSD bug. The thrashers in this suite use `min_in: 4`, which is lower than k for several of the profiles the suite now runs.\r\n\r\nh3. Details\r\n\r\nhttps://qa-proxy.ceph.com/teuthology/skanta-2026-11-22_04:34:40-rados-wip-bharath20-testing-20261121.130433-main-distro-default-trial/781122/\r\n\r\nrados/thrash-erasure-code/{ceph clusters/fixed-4 erasure-code/{ec_optimizations/on/{balance_reads/balance_reads_off num_zones/1/{1 profile/isa-k=8-m=6-technique=cauchy} on} fast/fast} mon_election/connectivity msgr-failures/fastclose objectstore/{bluestore/{alloc$/{stupid} base mem$/{low} onode-segment$/{none} write$/{random/{compr$/{yes$/{lz4}} random}}}} pool-migration$/{none-1} rados recovery-overrides/{more-async-recovery} supported-random-distro/{rocky_10} thrashers/default thrashosds-health workloads/rados-bench}\r\n\r\n| Time (UTC) | Event | Where |\r\n|---|---|---|\r\n| 07:25:12 | Last `making progress, resetting timeout` from ceph_manager | teuthology.log:12783379 |\r\n| 07:25:13\u201315 | radosbench creates `unique_pool_4` (pool 7, 16 PGs, profile isa k=8 m=6, min_size 8) | teuthology.log:12785431, 12793395 |\r\n| 07:25:16 | pgmap: 16 PGs `creating+incomplete`; PG_AVAILABILITY raised | ceph.log:14026, 14027 |\r\n| 07:30 \u2192 end | osdmap `16 total, 16 up, 7 in` | ceph.log:14754 onward |\r\n| 07:25:16\u201307:45:18 | 319 consecutive `no progress seen, keeping timeout for now` | teuthology.log \u2026 13820652 |\r\n| 07:45:18 | `dumping pgs not recovered yet`: exactly 7.0\u20137.f, all `creating+incomplete`, 0 unfound / degraded / missing | teuthology.log:13820666\u201313820712 |\r\n| 07:45:19 | `AssertionError: wait_for_recovery: failed before timeout expired` | teuthology.log:13820723 |\r\n| 07:45:21 | `daemon_watchdog: OSDThrasher failed`, cluster killed | teuthology.log:13822839 |\r\n| later | radosbench `MaxWhileTries` (800 tries / 4800s) | teuthology.log:13827226 |\r\n\r\nWith 7 OSDs in and a 14-shard profile (`crush-failure-domain: osd`), CRUSH can't map even k=8 shards for the new pool. osd.0 logs `For position 4: failed to fill position 4` (remote/trial013/log/ceph-osd.0.log.gz:227810903). The PGs therefore never leave `creating+incomplete`, whatever recovery does.\r\n\r\nThe cluster reported transient `OBJECT_UNFOUND` earlier in the run (05:59\u201306:42, peak 18908). It cleared for the last time at 06:42:04 (ceph.log:6899) and never came back. No PG ever entered `recovery_unfound` or `backfill_unfound`, and there are no \"unfound and apparently lost\" messages. This is not #82013.\r\n\r\nh3. Cause\r\n\r\nPR #71826 (\"qa: restructure erasure code tests with pool-config separation\", merged 2026-10-27, `169a0fb3a86`) turned `rados/thrash-erasure-code` into a matrix of `erasure-code/` profiles \u00d7 workloads:\r\n\r\n- Before #71826, k=8 m=6 appeared only in `workloads/ec-rados-plugin=jerasure-k=8-m=6-crush`. That workload creates its pool once, at the start, with all OSDs in. The old `workloads/ec-radosbench.yaml` did not use `use-pool-config`, so its pools used the default narrow profile.\r\n- After #71826, `workloads/rados-bench.yaml` sets `use-pool-config: true`. Each of its five sequential `unique_pool` creations uses the selected profile, which can be `isa-k=8-m=6`, `jerasure-k=8-m=6-crush`, `isa-k=10-m=4` or a k=6 profile. The fifth pool is created more than an hour into thrashing.\r\n- `qa/suites/rados/thrash-erasure-code/thrashers/*.yaml` still set `min_in: 4`. `thrash-erasure-code-big` uses `min_in: 8`, and its `num_zones/2` facet overrides it to 10.\r\n\r\nIf the thrasher has 7 or fewer OSDs in when a k=8 pool is created, the job fails. The failure is intermittent because it depends on the in-count at pool-creation time. k=10 and k=6 profiles are exposed in the same way.\r\n\r\nh3. Claude suggested fix\r\n\r\nKeep enough OSDs in for the widest profile a job can select, either:\r\n\r\n- give each profile yaml a `thrashosds: min_in` override of at least k+1 (k+m to keep new pools at full width), as `thrash-erasure-code-big/.../num_zones/2/2.yaml` already does; or\r\n- raise `min_in` in `thrash-erasure-code/thrashers/*.yaml` to cover the widest profile in `qa/erasure-code` (k=10 m=4 needs 11; 14 for full width).\r\n\r\nWith `fixed-4` (16 OSDs), the per-profile override keeps more thrashing for narrow profiles.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 84243,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2026-12-09T11:20:19Z",
+   "details": [],
+   "id": 391290,
+   "notes": "/a/skanta-2026-11-22_04:34:40-rados-wip-bharath20-testing-20261121.130433-main-distro-default-trial/781122",
+   "private_notes": false,
+   "updated_on": "2026-12-09T11:20:19Z",
+   "user": {
+    "id": 15787,
+    "name": "Tom Sollers"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "rados/thrash-erasure-code: wait_for_recovery times out because a pool created mid-thrash with fewer OSDs in than k stays creating+incomplete (rados-bench + wide EC profiles, min_in 4)",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2026-12-09T11:20:19Z"
+}

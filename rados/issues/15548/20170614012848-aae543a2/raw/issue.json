@@ -1,0 +1,152 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 864,
+  "name": "Dan van der Ster"
+ },
+ "category": {
+  "id": 114,
+  "name": "Scrub/Repair"
+ },
+ "closed_on": null,
+ "created_on": "2016-04-20T11:25:07Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Community (user)"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "512"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "OSD"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": null
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "We deleted a pool and now have 122 ops blocked (on that pool), mostly related to scrubs that were ongoing when the pool was deleted.\r\nThe ops seem to be blocked forever, but we have yet tried restarting the daemons.\r\n\r\nEverything is running v10.1.2:\r\n\r\n<pre>\r\n# ceph daemon osd.416 version\r\n{\"version\":\"10.1.2\"}\r\n</pre>\r\n\r\nHere are some examples -- mostly scrub related, a few pg_scan:\r\n\r\n<pre>\r\n        {\r\n            \"description\": \"replica scrub(pg: 3.29cs8,from:0'0,to:9502'22028,epoch:11989,start:3:394324fd::::0,end:3:394332b5::::0,chunky:1,deep:1,seed:4294967295,version:6)\",\r\n            \"initiated_at\": \"2016-04-20 12:05:37.081236\",\r\n            \"age\": 3778.346564,\r\n            \"duration\": 3778.346589,\r\n            \"type_data\": [\r\n                \"no flag points reached\",\r\n                [\r\n                    {\r\n                        \"time\": \"2016-04-20 12:05:37.081236\",\r\n                        \"event\": \"initiated\"\r\n                    }\r\n                ]\r\n            ]\r\n        }\r\n</pre>\r\n\r\n\r\nNote that this PG has been deleted from the OSD:\r\n\r\n\r\n<pre>\r\n# ls /var/lib/ceph/osd/ceph-416/current/ | grep 3.29\r\n#\r\n</pre>\r\n\r\nHere are more examples:\r\n\r\n<pre>\r\n        {\r\n            \"description\": \"osd_sub_op(unknown.0.0:0 3.11cs1 MIN [scrub-reserve] v 0'0 snapset=0=[]:[])\",\r\n            \"initiated_at\": \"2016-04-20 12:05:39.159059\",\r\n            \"age\": 4056.589068,\r\n            \"duration\": 4056.589100,\r\n            \"type_data\": [\r\n                \"no flag points reached\",\r\n                [\r\n                    {\r\n                        \"time\": \"2016-04-20 12:05:39.159059\",\r\n                        \"event\": \"initiated\"\r\n                    }\r\n                ]\r\n            ]\r\n        }\r\n</pre>\r\n<pre>\r\n        {\r\n            \"description\": \"pg_scan(get_digest 3.f14s4 MIN-MIN e 11989\\/11989)\",\r\n            \"initiated_at\": \"2016-04-20 12:05:41.972286\",\r\n            \"age\": 4224.109025,\r\n            \"duration\": 4224.109046,\r\n            \"type_data\": [\r\n                \"no flag points reached\",\r\n                [\r\n                    {\r\n                        \"time\": \"2016-04-20 12:05:41.972286\",\r\n                        \"event\": \"initiated\"\r\n                    }\r\n                ]\r\n            ]\r\n        }\r\n</pre>\r\n<pre>\r\n        {\r\n            \"description\": \"MOSDECSubOpReadReply(3.5a9s0 11989 ECSubReadReply(tid=49006, attrs_read=0))\",\r\n            \"initiated_at\": \"2016-04-20 12:05:36.610882\",\r\n            \"age\": 4229.379564,\r\n            \"duration\": 4229.379585,\r\n            \"type_data\": [\r\n                \"no flag points reached\",\r\n                [\r\n                    {\r\n                        \"time\": \"2016-04-20 12:05:36.610882\",\r\n                        \"event\": \"initiated\"\r\n                    }\r\n                ]\r\n            ]\r\n        }\r\n</pre>\r\n<pre>\r\n        {\r\n            \"description\": \"MOSDECSubOpRead(3.851s5 11989 ECSubRead(tid=6309, to_read={3:8a13e8a6:::1103272512@lxc2cert5.33704982462.0000000000000006:head=1048576,1048576,0}, attrs_to_read=))\",\r\n            \"initiated_at\": \"2016-04-20 12:05:36.481340\",\r\n            \"age\": 4231.033958,\r\n            \"duration\": 4231.033986,\r\n            \"type_data\": [\r\n                \"no flag points reached\",\r\n                [\r\n                    {\r\n                        \"time\": \"2016-04-20 12:05:36.481340\",\r\n                        \"event\": \"initiated\"\r\n                    }\r\n                ]\r\n            ]\r\n        }\r\n</pre>",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 15548,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2017-06-14T01:28:48Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "category_id",
+     "new_value": "114",
+     "old_value": "2",
+     "property": "attr"
+    },
+    {
+     "name": "19",
+     "new_value": "OSD",
+     "old_value": null,
+     "property": "cf"
+    }
+   ],
+   "id": 92735,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2017-06-14T01:28:48Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": "2016-04-20",
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "scrub ops block forever after pool deletion",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2017-06-14T01:28:48Z"
+}

@@ -1,0 +1,11 @@
+2019-04-04T16:52:25Z David Zafman: commented: Please find a stack trace in the osd log. Is there an assert that would look like this? /build/ceph-13.2.5-g######/src/.../.....: ##: FAILED ceph_assert(..... Or a segmentation fault / abort?
+2019-04-04T17:17:43Z Casey Bodley: project: 10 -> 1
+2019-04-05T06:48:52Z Iain Buclaw: commented: David Zafman wrote: > Please find a stack trace in the osd log. Is there an assert that would look like this? > > /build/ceph-13.2.5-g######/src/.../.....: ##: FAILED ceph_assert(..... > > Or a segmen...
+2019-04-05T07:40:52Z Iain Buclaw: commented: <pre> # ceph pg deep-scrub 51.177 instructing pg 51.177 on osd.9 to deep-scrub </pre> ceph -w logs: <pre> 2019-04-05 07:12:01.200548 osd.9 [ERR] 51.177 shard 0 51:eedfc6f8::4653376157940334334:47:head...
+2019-04-05T08:36:08Z Iain Buclaw: commented: Another PG. <pre> # rados list-inconsistent-obj 51.1fa | jq .inconsistents[].object { "name": "169", "nspace": "", "locator": "193061343227287063", "snap": "head", "version": 4309859 } { "name": "169"...
+2019-04-05T11:07:39Z Iain Buclaw: commented: The fix so far is switching the osd back to filestore.
+2019-04-15T21:12:24Z Greg Farnum: project: 1 -> 38
+2019-04-25T14:26:00Z Neha Ojha: project: 38 -> 36
+2019-08-29T03:26:10Z David Zafman: relation duplicated:  -> 39115
+2019-08-29T15:40:33Z David Zafman: subject: Draining filestore osd, removing, and adding new bluestore osd causes many PGs mapped to bluestore to go inconsistent -> Draining filestore osd, removing, and adding new bluestore osd causes OSDs to crash
+2019-12-20T00:48:58Z David Zafman: relation relates:  -> 43174

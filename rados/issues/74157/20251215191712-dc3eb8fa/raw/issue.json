@@ -1,0 +1,132 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 4613,
+  "name": "Adam Kupczyk"
+ },
+ "closed_on": null,
+ "created_on": "2025-12-09T08:53:45Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": ""
+  }
+ ],
+ "description": "Technically found on tentacle, but root cause is common to ceph versions.\r\n\r\n*code:*\r\n@  mymsg=\"this is a test log message $$.$(date)\"\r\n  ceph log \"$mymsg\"\r\n  ceph log last | grep \"$mymsg\"\r\n@\r\n\r\n*ceph log:*\r\n2025-12-05T23:51:08.667887+0000 client.admin (client.6276) 0 : cluster [INF] this is a test log message 42828.Fri Dec  5 11:51:07 PM UTC 2025\r\n2025-12-05T23:51:09.392197+0000 mon.c (mon.2) 759 : cluster [DBG] scrub ok on 0,1,2: ScrubResult(keys {auth=34,config=2,health=13,kv=9,logm=42} crc {auth=348151874,config=692619927,health=2358046931,kv=3824416526,logm=3390656354})\r\n\r\n*teuthology log:*\r\n2025-12-05T23:51:07.573 INFO:tasks.workunit.client.0.smithi008.stderr:/home/ubuntu/cephtest/clone.client.0/qa/workunits/cephtool/test.sh:774: test_mon_misc:  ceph log 'this is a test log message 42828.Fri Dec  5 11:51:07 PM UTC 2025'\r\n2025-12-05T23:51:09.455 INFO:tasks.workunit.client.0.smithi008.stderr:/home/ubuntu/cephtest/clone.client.0/qa/workunits/cephtool/test.sh:775: test_mon_misc:  ceph log last\r\n\r\n\r\nThe test failed because last message was not the one inserted by the test but one about scrub.\r\nIt can happen randomly at any time.\r\n\r\nRecommendation: do not fix this bug. Keep this tracker open.\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 74157,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2025-12-15T19:17:12Z",
+   "details": [
+    {
+     "name": "tag_list",
+     "new_value": "test-failure",
+     "old_value": "",
+     "property": "attr"
+    }
+   ],
+   "id": 329226,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2025-12-15T19:17:12Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "cephtool/test.sh: test_mon_misc: ceph log last",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2025-12-15T19:17:12Z"
+}

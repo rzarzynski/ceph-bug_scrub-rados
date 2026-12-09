@@ -1,0 +1,198 @@
+{
+ "attachments": [
+  {
+   "author": {
+    "id": 8088,
+    "name": "Greg Smith"
+   },
+   "content_type": "application/gzip",
+   "content_url": "https://tracker.ceph.com/attachments/download/3815/ceph-osd.0.log.1.gz",
+   "created_on": "2018-11-19T10:31:13Z",
+   "description": "",
+   "filename": "ceph-osd.0.log.1.gz",
+   "filesize": 54776,
+   "id": 3815
+  }
+ ],
+ "author": {
+  "id": 8088,
+  "name": "Greg Smith"
+ },
+ "category": {
+  "id": 114,
+  "name": "Scrub/Repair"
+ },
+ "closed_on": null,
+ "created_on": "2018-11-19T10:31:21Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Support"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "2 - major"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "557"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": [
+    "fs"
+   ]
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "Monitor",
+    "OSD",
+    "BlueStore"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "We have many Ceph mimic 13.2.1 installed with a similar configuration on ubuntu, but on one of them we get inconsistent objects on a daily basis.\r\nThey are repaired after a few hours (after we run: ceph pg repair).\r\nThis is a part of the log on the OSD node:\r\n/var/log/ceph/ceph-osd.0.log.1.gz:171-2018-11-18 07:28:54.966 7f9392ab6700  0 log_channel(cluster) log [DBG] : 2.5c scrub starts\r\n/var/log/ceph/ceph-osd.0.log.1.gz:172-2018-11-18 07:28:54.978 7f9392ab6700  0 log_channel(cluster) log [DBG] : 2.5c scrub ok\r\n/var/log/ceph/ceph-osd.0.log.1.gz:173-2018-11-18 07:29:19.968 7f9392ab6700  0 log_channel(cluster) log [DBG] : 1.16a deep-scrub starts\r\n/var/log/ceph/ceph-osd.0.log.1.gz:174-2018-11-18 07:29:48.062 7f93b0d2c700  0 -- 192.168.32.103:6800/3967491 >> 192.168.32.31:6800/1342180418 conn(0x564831f7d100 :6800 s=STATE_ACCEPTING_WAIT_CONNECT_MSG_AUTH pg\r\ns=0 cs=0 l=1).handle_connect_msg: challenging authorizer\r\n/var/log/ceph/ceph-osd.0.log.1.gz:175-2018-11-18 07:38:41.728 7f93b0d2c700  0 -- 192.168.32.103:6802/3967491 >> 192.168.32.102:6802/2026 conn(0x56483922a300 :6802 s=STATE_ACCEPTING_WAIT_CONNECT_MSG_AUTH pgs=0 c\r\ns=0 l=0).handle_connect_msg: challenging authorizer\r\n/var/log/ceph/ceph-osd.0.log.1.gz:176-2018-11-18 07:38:41.728 7f93b0d2c700  0 -- 192.168.32.103:6802/3967491 >> 192.168.32.102:6802/2026 conn(0x56484e7fea00 :-1 s=STATE_ACCEPTING_WAIT_CONNECT_MSG_AUTH pgs=1890 \r\ncs=7 l=0).handle_connect_msg: challenging authorizer\r\n/var/log/ceph/ceph-osd.0.log.1.gz:177-2018-11-18 07:38:42.500 7f93afd2a700  0 -- 192.168.32.103:6802/3967491 >> 192.168.32.104:6803/2049 conn(0x564831f7a000 :6802 s=STATE_ACCEPTING_WAIT_CONNECT_MSG_AUTH pgs=0 c\r\ns=0 l=0).handle_connect_msg: challenging authorizer\r\n/var/log/ceph/ceph-osd.0.log.1.gz:178-2018-11-18 07:38:42.504 7f93afd2a700  0 -- 192.168.32.103:6802/3967491 >> 192.168.32.104:6803/2049 conn(0x56484e83f500 :6802 s=STATE_ACCEPTING_WAIT_CONNECT_MSG_AUTH pgs=201\r\n4 cs=5 l=0).handle_connect_msg: challenging authorizer\r\n/var/log/ceph/ceph-osd.0.log.1.gz:179-2018-11-18 07:40:43.138 7f9392ab6700 -1 bluestore(/var/lib/ceph/osd/ceph-0) _verify_csum bad crc32c/0x1000 checksum at blob offset 0x11000, got 0x6706be76, expected 0xaa94f\r\n4ee, device location [0x9c29ff31000~1000], logical extent 0x191000~1000, object 0#1:56dd4516:::100003aec89.0000088e:head#\r\n/var/log/ceph/ceph-osd.0.log.1.gz:180:2018-11-18 07:40:43.198 7f9392ab6700 -1 log_channel(cluster) log [ERR] : 1.16as0 shard 0(0): soid 1:56dd4516:::100003aec89.0000088e:head candidate had a read error\r\n/var/log/ceph/ceph-osd.0.log.1.gz:181-2018-11-18 07:41:38.574 7f93b052b700  0 -- 192.168.32.103:6802/3967491 >> 192.168.32.101:6801/2283 conn(0x564831f7c300 :6802 s=STATE_ACCEPTING_WAIT_CONNECT_MSG_AUTH pgs=0 c\r\ns=0 l=0).handle_connect_msg: challenging authorizer\r\n/var/log/ceph/ceph-osd.0.log.1.gz:182-2018-11-18 07:41:38.574 7f93b052b700  0 -- 192.168.32.103:6802/3967491 >> 192.168.32.101:6801/2283 conn(0x56484e7fc700 :-1 s=STATE_ACCEPTING_WAIT_CONNECT_MSG_AUTH pgs=1797 \r\ncs=5 l=0).handle_connect_msg: challenging authorizer\r\n/var/log/ceph/ceph-osd.0.log.1.gz:183-2018-11-18 07:44:48.065 7f93afd2a700  0 -- 192.168.32.103:6800/3967491 >> 192.168.32.31:6800/1342180418 conn(0x564831f7ca00 :6800 s=STATE_ACCEPTING_WAIT_CONNECT_MSG_AUTH pg\r\ns=0 cs=0 l=1).handle_connect_msg: challenging authorizer\r\n/var/log/ceph/ceph-osd.0.log.1.gz:184:2018-11-18 07:44:57.338 7f9392ab6700 -1 log_channel(cluster) log [ERR] : 1.16as0 deep-scrub 0 missing, 1 inconsistent objects\r\n/var/log/ceph/ceph-osd.0.log.1.gz:185:2018-11-18 07:44:57.338 7f9392ab6700 -1 log_channel(cluster) log [ERR] : 1.16a deep-scrub 1 errors\r\n/var/log/ceph/ceph-osd.0.log.1.gz:186-2018-11-18 07:45:53.118 7f9392ab6700  0 log_channel(cluster) log [DBG] : 2.c5 deep-scrub starts\r\n/var/log/ceph/ceph-osd.0.log.1.gz:187-2018-11-18 07:45:53.166 7f9392ab6700  0 log_channel(cluster) log [DBG] : 2.c5 deep-scrub ok\r\n/var/log/ceph/ceph-osd.0.log.1.gz:188-2018-11-18 07:56:31.252 7f9392ab6700  0 log_channel(cluster) log [DBG] : 1.165 scrub starts\r\n/var/log/ceph/ceph-osd.0.log.1.gz:189-2018-11-18 07:57:16.584 7f9392ab6700  0 log_channel(cluster) log [DBG] : 1.165 scrub ok\r\n\r\nThis is the part in the SYSLOG:\r\n/var/log/syslog.1:Nov 18 07:40:43 osd1103 ceph-osd[3967491]: 2018-11-18 07:40:43.138 7f9392ab6700 -1 bluestore(/var/lib/ceph/osd/ceph-0) _verify_csum bad crc32c/0x1000 checksum at blob offset 0x11000, got 0x6706be76, expected 0xaa94f4ee, device location [0x9c29ff31000~1000], logical extent 0x191000~1000, object 0#1:56dd4516:::100003aec89.0000088e:head#\r\n/var/log/syslog.1:Nov 18 07:40:43 osd1103 ceph-osd[3967491]: 2018-11-18 07:40:43.198 7f9392ab6700 -1 log_channel(cluster) log [ERR] : 1.16as0 shard 0(0): soid 1:56dd4516:::100003aec89.0000088e:head candidate had a read error\r\n\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "fixed_version": {
+  "id": 557,
+  "name": "v13.2.1"
+ },
+ "id": 37326,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2018-11-19T22:48:31Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "11",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 124786,
+   "notes": "Is this happening on the same disk all the time, or the same node? If so, that suggests a piece of hardware (e.g. controller, disk, memory) going bad.",
+   "private_notes": false,
+   "updated_on": "2018-11-19T22:48:31Z",
+   "user": {
+    "id": 58,
+    "name": "Josh Durgin"
+   }
+  },
+  {
+   "created_on": "2018-11-21T07:19:39Z",
+   "details": [],
+   "id": 124912,
+   "notes": "It happens on different disks, even on different host nodes.",
+   "private_notes": false,
+   "updated_on": "2018-11-21T07:19:39Z",
+   "user": {
+    "id": 8088,
+    "name": "Greg Smith"
+   }
+  },
+  {
+   "created_on": "2018-11-25T09:56:24Z",
+   "details": [],
+   "id": 125093,
+   "notes": "Anyone has any idea?",
+   "private_notes": false,
+   "updated_on": "2018-11-25T09:56:24Z",
+   "user": {
+    "id": 8088,
+    "name": "Greg Smith"
+   }
+  },
+  {
+   "created_on": "2018-12-12T22:19:45Z",
+   "details": [],
+   "id": 126081,
+   "notes": "The ceph-users list may be able to help debug this faster - it could be many things in the hw/sw stack.",
+   "private_notes": false,
+   "updated_on": "2018-12-12T22:19:45Z",
+   "user": {
+    "id": 58,
+    "name": "Josh Durgin"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": "2018-11-19",
+ "status": {
+  "id": 11,
+  "is_closed": false,
+  "name": "Need More Info"
+ },
+ "subject": "Daily inconsistent objects",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2018-12-12T22:19:45Z"
+}

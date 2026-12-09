@@ -1,0 +1,214 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 11164,
+  "name": "KOT MATPOCKuH"
+ },
+ "closed_on": null,
+ "created_on": "2020-04-23T12:08:13Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "1"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "1 - critical"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "567",
+    "582"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "OSD"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "After a network troubles I got 1 pg in a state recovery_unfound\r\nI tried to solve this problem using command:\r\n\r\n<pre>\r\nceph pg 2.f8 mark_unfound_lost revert\r\n</pre>\r\n\r\nAnd in about one hour after connectivity was restored I got crash for OSD.12:\r\n<pre>\r\n ceph version 13.2.4 (b10be4d44915a4d78a8e06aa31919e74927b142e) mimic (stable)\r\n 1: (()+0x911e70) [0x564d0067fe70]\r\n 2: (()+0xf5d0) [0x7f1272dad5d0]\r\n 3: (gsignal()+0x37) [0x7f1271dce2c7]\r\n 4: (abort()+0x148) [0x7f1271dcf9b8]\r\n 5: (ceph::__ceph_assert_fail(char const*, char const*, int, char const*)+0x242) [0x7f12762252b2]\r\n 6: (()+0x25a337) [0x7f1276225337]\r\n 7: (PrimaryLogPG::hit_set_trim(std::unique_ptr<PrimaryLogPG::OpContext, std::default_delete<PrimaryLogPG::OpContext> >&, unsigned int)+0x930) [0x564d002ab480]\r\n 8: (PrimaryLogPG::hit_set_persist()+0xa0c) [0x564d002afafc]\r\n 9: (PrimaryLogPG::do_op(boost::intrusive_ptr<OpRequest>&)+0x2989) [0x564d002c5f09]\r\n 10: (PrimaryLogPG::do_request(boost::intrusive_ptr<OpRequest>&, ThreadPool::TPHandle&)+0xc99) [0x564d002cac09]\r\n 11: (OSD::dequeue_op(boost::intrusive_ptr<PG>, boost::intrusive_ptr<OpRequest>, ThreadPool::TPHandle&)+0x1b7) [0x564d00124c87]\r\n 12: (PGOpItem::run(OSD*, OSDShard*, boost::intrusive_ptr<PG>&, ThreadPool::TPHandle&)+0x62) [0x564d0039d8c2]\r\n 13: (OSD::ShardedOpWQ::_process(unsigned int, ceph::heartbeat_handle_d*)+0x592) [0x564d00144ae2]\r\n 14: (ShardedThreadPool::shardedthreadpool_worker(unsigned int)+0x3d3) [0x7f127622aec3]\r\n 15: (ShardedThreadPool::WorkThreadSharded::entry()+0x10) [0x7f127622bab0]\r\n 16: (()+0x7dd5) [0x7f1272da5dd5]\r\n 17: (clone()+0x6d) [0x7f1271e95f6d]\r\n</pre>\r\n\r\nCrashes for this OSD was repeated many times.\r\nI tried to:\r\n - deep-scrub for all PG's on this OSD;\r\n - ceph-bluestore-tool fsck --deep yes for this OSD;\r\n - upgrade ceph on this node from 13.2.4 to 13.2.9.\r\n\r\nAfter this I tried to flush PG's from cache poll using:\r\n<pre>\r\nrados -p vms-cache cache-try-flush-evict-all\r\n</pre>\r\n\r\nAnd got a crash for OSD.13 on another node.\r\nAdditionally both OSD's crashes in a seconds after start (from ~5 second to <60 seconds).\r\n\r\nI set:\r\n<pre>\r\nceph osd tier cache-mode vms-cache forward --yes-i-really-mean-it\r\n</pre>\r\n\r\nAnd decreased target_max_bytes.\r\nAfter this change in about one hour OSD stopped to crash, and for last ~30 minutes works properly.\r\nBut I think, when I continue to flush PG's from cache pool, OSD can crash again.\r\n\r\nI collected a log output of both OSD's and uploaded log using ceph-post-file:\r\nceph-post-file: 900533d2-8558-11ea-ad44-00144fca4038\r\nceph-post-file: d45082b8-8558-11ea-ad44-00144fca4038\r\n\r\nMy problem can duplicate:\r\nBug #19185\r\nBug #40388",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 45202,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2020-04-23T12:30:00Z",
+   "details": [],
+   "id": 163885,
+   "notes": "After a hour of work both OSD's continued to crash every several seconds",
+   "private_notes": false,
+   "updated_on": "2020-04-23T12:30:00Z",
+   "user": {
+    "id": 11164,
+    "name": "KOT MATPOCKuH"
+   }
+  },
+  {
+   "created_on": "2020-04-25T18:24:08Z",
+   "details": [],
+   "id": 164160,
+   "notes": "I'm got a crash for another OSD on 4rd node, and last lines in log are not related to PG 2.f8:\r\n<pre>\r\n    -2> 2020-04-24 10:30:25.570 7f698f680700  5 -- 192.168.128.1:6807/813546 >>\r\n192.168.128.3:6802/12438 conn(0x555fe4d00000 :6807 s=STATE_OPEN_MESSAGE_READ_FOO\r\nTER_AND_DISPATCH pgs=13277 cs=1 l=0). rx osd.14 seq 614 0x555fe51a0960 pg_info((\r\nquery:41109 sent:41109 2.107( v 30124'28156278 (6953'28153233,30124'28156278] lo\r\ncal-lis/les=41108/41109 n=4 ec=66/66 lis/c 41108/41106 les/c/f 41109/41107/201 4\r\n1108/41108/5501))=([41106,41107] intervals=([41106,41107] acting 10,14,17)) epoc\r\nh 41109) v5\r\n    -1> 2020-04-24 10:30:25.570 7f698f680700  1 -- 192.168.128.1:6807/813546 <==\r\n osd.14 192.168.128.3:6802/12438 614 ==== pg_info((query:41109 sent:41109 2.107(\r\n v 30124'28156278 (6953'28153233,30124'28156278] local-lis/les=41108/41109 n=4 e\r\nc=66/66 lis/c 41108/41106 les/c/f 41109/41107/201 41108/41108/5501))=([41106,411\r\n07] intervals=([41106,41107] acting 10,14,17)) epoch 41109) v5 ==== 1185+0+0 (22\r\n18552892 0 0) 0x555fe51a0960 con 0x555fe4d00000\r\n     0> 2020-04-24 10:30:25.605 7f6971b54700 -1 *** Caught signal (Aborted) **\r\n in thread 7f6971b54700 thread_name:tp_osd_tp\r\n\r\n ceph version 13.2.4 (b10be4d44915a4d78a8e06aa31919e74927b142e) mimic (stable)\r\n 1: (()+0x911e70) [0x555fc1861e70]\r\n 2: (()+0xf5d0) [0x7f69946e55d0]\r\n 3: (gsignal()+0x37) [0x7f69937062c7]\r\n 4: (abort()+0x148) [0x7f69937079b8]\r\n 5: (ceph::__ceph_assert_fail(char const*, char const*, int, char const*)+0x242)\r\n [0x7f6997b5d2b2]\r\n 6: (()+0x25a337) [0x7f6997b5d337]\r\n 7: (PrimaryLogPG::hit_set_trim(std::unique_ptr<PrimaryLogPG::OpContext, std::de\r\nfault_delete<PrimaryLogPG::OpContext> >&, unsigned int)+0x930) [0x555fc148d480]\r\n 8: (PrimaryLogPG::hit_set_persist()+0xa0c) [0x555fc1491afc]\r\n 9: (PrimaryLogPG::do_op(boost::intrusive_ptr<OpRequest>&)+0x2989) [0x555fc14a7f\r\n09]\r\n 10: (PrimaryLogPG::do_request(boost::intrusive_ptr<OpRequest>&, ThreadPool::TPH\r\nandle&)+0xc99) [0x555fc14acc09]\r\n 11: (OSD::dequeue_op(boost::intrusive_ptr<PG>, boost::intrusive_ptr<OpRequest>,\r\n ThreadPool::TPHandle&)+0x1b7) [0x555fc1306c87]\r\n 12: (PGOpItem::run(OSD*, OSDShard*, boost::intrusive_ptr<PG>&, ThreadPool::TPHa\r\nndle&)+0x62) [0x555fc157f8c2]\r\n 13: (OSD::ShardedOpWQ::_process(unsigned int, ceph::heartbeat_handle_d*)+0x592)\r\n [0x555fc1326ae2]\r\n 14: (ShardedThreadPool::shardedthreadpool_worker(unsigned int)+0x3d3) [0x7f6997\r\nb62ec3]\r\n 15: (ShardedThreadPool::WorkThreadSharded::entry()+0x10) [0x7f6997b63ab0]\r\n 16: (()+0x7dd5) [0x7f69946dddd5]\r\n 17: (clone()+0x6d) [0x7f69937cdf6d]\r\n</pre>",
+   "private_notes": false,
+   "updated_on": "2020-04-25T18:24:08Z",
+   "user": {
+    "id": 11164,
+    "name": "KOT MATPOCKuH"
+   }
+  },
+  {
+   "created_on": "2021-09-09T23:09:17Z",
+   "details": [],
+   "id": 202887,
+   "notes": "I got the same assert for 14.2.22 when the scenario is replayed\r\n\r\n1. make rbd pool write-back cache layer\r\n2. restart few osds\r\n3. unfound objects can be spotted\r\n4. mark_unfound_lost revert is applied\r\n5. cluster is healthly for some short period of time\r\n6. osds die, the pg affected had missing objects of cache layer hit_set_list. \r\n7. affected osds can't be restarted, they die with the same assert like above. \r\n\r\n\r\n\r\n ",
+   "private_notes": false,
+   "updated_on": "2021-09-09T23:09:17Z",
+   "user": {
+    "id": 1548,
+    "name": "Pawel Stefanski"
+   }
+  },
+  {
+   "created_on": "2021-09-17T21:58:26Z",
+   "details": [],
+   "id": 203211,
+   "notes": "Is this reproducible on octopus or pacific, which are not EOL?",
+   "private_notes": false,
+   "updated_on": "2021-09-17T21:58:26Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  },
+  {
+   "created_on": "2021-10-03T18:41:04Z",
+   "details": [],
+   "id": 203843,
+   "notes": "We face the same issue with simultaneously four OSD down events at 4 different hosts and inability to restart them all together at the same time. Coredump trace is similar to reported in this BUG#\r\nIt is possible to start 3 of them, but only in specific combination. When we start the last remaining OSD all other three OSDs are crashing in 20-30 seconds with similar coredumps.\r\n\r\nceph version 14.2.22 (ca74598065096e6fcbd8433c8779a2be0c889351) nautilus (stable)\r\n(ceph::__ceph_abort(char const*, int, char const*, std::string const&)+0xdd) [0x55efc7f34a12]\r\n(BlueStore::ExtentMap::allocate_spanning_blob_id()+0x102) [0x55efc8493472]\r\n(BlueStore::ExtentMap::reshard(KeyValueDB*, std::shared_ptr<KeyValueDB::TransactionImpl>)+0x14b5) [0x55efc8494945]\r\n(BlueStore::_record_onode(boost::intrusive_ptr<BlueStore::Onode>&, std::shared_ptr<KeyValueDB::TransactionImpl>&)+0xb7) [0x55efc8496227]\r\n(BlueStore::_txc_write_nodes(BlueStore::TransContext*, std::shared_ptr<KeyValueDB::TransactionImpl>)+0x87) [0x55efc8497d57]\r\n(BlueStore::queue_transactions(boost::intrusive_ptr<ObjectStore::CollectionImpl>&, std::vector<ObjectStore::Transaction, std::allocator<ObjectStore::Transaction> >&, boost::intrusive_ptr<TrackedOp>, ThreadPool::TPHandle*)+0x3bc) [0x55efc84a62ac]\r\n(non-virtual thunk to PrimaryLogPG::queue_transactions(std::vector<ObjectStore::Transaction, std::allocator<ObjectStore::Transaction> >&, boost::intrusive_ptr<OpRequest>)+0x54) [0x55efc820fa24]\r\n(ECBackend::handle_sub_write(pg_shard_t, boost::intrusive_ptr<OpRequest>, ECSubWrite&, ZTracer::Trace const&)+0xb10) [0x55efc8328130]\r\n(ECBackend::_handle_message(boost::intrusive_ptr<OpRequest>)+0x2f6) [0x55efc833c3c6]\r\n(PGBackend::handle_message(boost::intrusive_ptr<OpRequest>)+0x4a) [0x55efc822631a]\r\n(PrimaryLogPG::do_request(boost::intrusive_ptr<OpRequest>&, ThreadPool::TPHandle&)+0x5b3) [0x55efc81d4683]\r\n(OSD::dequeue_op(boost::intrusive_ptr<PG>, boost::intrusive_ptr<OpRequest>, ThreadPool::TPHandle&)+0x362) [0x55efc8015882]\r\n(PGOpItem::run(OSD*, OSDShard*, boost::intrusive_ptr<PG>&, ThreadPool::TPHandle&)+0x62) [0x55efc82a5272]\r\n(OSD::ShardedOpWQ::_process(unsigned int, ceph::heartbeat_handle_d*)+0x90f) [0x55efc8030d1f]\r\n(ShardedThreadPool::shardedthreadpool_worker(unsigned int)+0x5b6) [0x55efc85ef006]\r\n(ShardedThreadPool::WorkThreadSharded::entry()+0x10) [0x55efc85f1b20]\r\n(()+0x7ea5) [0x7f66d9080ea5]\r\n(clone()+0x6d) [0x7f66d7f439fd]\r\n0> 2021-10-03 20:04:34.781 7f66b7445700 -1 *** Caught signal (Aborted) **\r\nin thread 7f66b7445700 thread_name:tp_osd_tp\r\n\r\nI guess this problem is not CEPH version related and can occur with multiple CEPH releases. We still not able to make the entire pool available to use.",
+   "private_notes": false,
+   "updated_on": "2021-10-03T18:41:04Z",
+   "user": {
+    "id": 4748,
+    "name": "Dmitry Smirnov"
+   }
+  },
+  {
+   "created_on": "2021-10-04T15:47:17Z",
+   "details": [],
+   "id": 203870,
+   "notes": "Dmitry Smirnov wrote:\r\n> We face the same issue with simultaneously four OSD down events at 4 different hosts and inability to restart them all together at the same time. Coredump trace is similar to reported in this BUG#\r\n> It is possible to start 3 of them, but only in specific combination. When we start the last remaining OSD all other three OSDs are crashing in 20-30 seconds with similar coredumps.\r\n> \r\n> ceph version 14.2.22 (ca74598065096e6fcbd8433c8779a2be0c889351) nautilus (stable)\r\n> (ceph::__ceph_abort(char const*, int, char const*, std::string const&)+0xdd) [0x55efc7f34a12]\r\n> (BlueStore::ExtentMap::allocate_spanning_blob_id()+0x102) [0x55efc8493472]\r\n> (BlueStore::ExtentMap::reshard(KeyValueDB*, std::shared_ptr<KeyValueDB::TransactionImpl>)+0x14b5) [0x55efc8494945]\r\n> (BlueStore::_record_onode(boost::intrusive_ptr<BlueStore::Onode>&, std::shared_ptr<KeyValueDB::TransactionImpl>&)+0xb7) [0x55efc8496227]\r\n> (BlueStore::_txc_write_nodes(BlueStore::TransContext*, std::shared_ptr<KeyValueDB::TransactionImpl>)+0x87) [0x55efc8497d57]\r\n> (BlueStore::queue_transactions(boost::intrusive_ptr<ObjectStore::CollectionImpl>&, std::vector<ObjectStore::Transaction, std::allocator<ObjectStore::Transaction> >&, boost::intrusive_ptr<TrackedOp>, ThreadPool::TPHandle*)+0x3bc) [0x55efc84a62ac]\r\n> (non-virtual thunk to PrimaryLogPG::queue_transactions(std::vector<ObjectStore::Transaction, std::allocator<ObjectStore::Transaction> >&, boost::intrusive_ptr<OpRequest>)+0x54) [0x55efc820fa24]\r\n> (ECBackend::handle_sub_write(pg_shard_t, boost::intrusive_ptr<OpRequest>, ECSubWrite&, ZTracer::Trace const&)+0xb10) [0x55efc8328130]\r\n> (ECBackend::_handle_message(boost::intrusive_ptr<OpRequest>)+0x2f6) [0x55efc833c3c6]\r\n> (PGBackend::handle_message(boost::intrusive_ptr<OpRequest>)+0x4a) [0x55efc822631a]\r\n> (PrimaryLogPG::do_request(boost::intrusive_ptr<OpRequest>&, ThreadPool::TPHandle&)+0x5b3) [0x55efc81d4683]\r\n> (OSD::dequeue_op(boost::intrusive_ptr<PG>, boost::intrusive_ptr<OpRequest>, ThreadPool::TPHandle&)+0x362) [0x55efc8015882]\r\n> (PGOpItem::run(OSD*, OSDShard*, boost::intrusive_ptr<PG>&, ThreadPool::TPHandle&)+0x62) [0x55efc82a5272]\r\n> (OSD::ShardedOpWQ::_process(unsigned int, ceph::heartbeat_handle_d*)+0x90f) [0x55efc8030d1f]\r\n> (ShardedThreadPool::shardedthreadpool_worker(unsigned int)+0x5b6) [0x55efc85ef006]\r\n> (ShardedThreadPool::WorkThreadSharded::entry()+0x10) [0x55efc85f1b20]\r\n> (()+0x7ea5) [0x7f66d9080ea5]\r\n> (clone()+0x6d) [0x7f66d7f439fd]\r\n> 0> 2021-10-03 20:04:34.781 7f66b7445700 -1 *** Caught signal (Aborted) **\r\n> in thread 7f66b7445700 thread_name:tp_osd_tp\r\n> \r\n> I guess this problem is not CEPH version related and can occur with multiple CEPH releases. We still not able to make the entire pool available to use.\r\n\r\nHey Dmitry,\r\nI'm not sure why you're saying this is the same coredump as in the original post. Backtrace you provided looks pretty different to me. Is it always like that?\r\nIf so could you please set debug-bluestore to 20 and collect/share the relevant OSD log.\r\n\r\n\r\n\r\n\r\n\r\n",
+   "private_notes": false,
+   "updated_on": "2021-10-04T15:47:17Z",
+   "user": {
+    "id": 2881,
+    "name": "Igor Fedotov"
+   }
+  },
+  {
+   "created_on": "2021-10-04T15:50:13Z",
+   "details": [],
+   "id": 203871,
+   "notes": "Igor Fedotov wrote:\r\n> Dmitry Smirnov wrote:\r\n> \r\n> Hey Dmitry,\r\n> I'm not sure why you're saying this is the same coredump as in the original post. Backtrace you provided looks pretty different to me. Is it always like that?\r\n> If so could you please set debug-bluestore to 20 and collect/share the relevant OSD log.\r\n\r\n\r\nI would rather bet that your issue is a duplicate of https://tracker.ceph.com/issues/48216\r\n\r\n",
+   "private_notes": false,
+   "updated_on": "2021-10-04T15:50:13Z",
+   "user": {
+    "id": 2881,
+    "name": "Igor Fedotov"
+   }
+  },
+  {
+   "created_on": "2021-10-08T21:06:48Z",
+   "details": [],
+   "id": 204119,
+   "notes": "All evidences pointing to a firmware bug persisting in dozens of used Hitachi 12TB (HGST model HUH721212AL5200) HDDs till firmware version NS09. DELL released a bugfix which solves the following condition, but we had no clue about that:\r\n\r\n- Fix potential stale data condition where data from a sequential write stream does not invalidate previous overlapping read data in cache.\r\n\r\nWe managed to get affected EC pool back to a working state, but 2 of 1024 PGs contains corrupted/inconsistent data, those two remained with lesser EC shards then K factor. One PG has 3 out of 4+2 EC scheme, second PG only 2 and those cannot be reconstructed.",
+   "private_notes": false,
+   "updated_on": "2021-10-08T21:06:48Z",
+   "user": {
+    "id": 4748,
+    "name": "Dmitry Smirnov"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "Repeatedly OSD crashes in PrimaryLogPG::hit_set_trim()",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2021-10-08T21:06:48Z"
+}

@@ -1,0 +1,176 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 5,
+  "name": "Greg Farnum"
+ },
+ "category": {
+  "id": 111,
+  "name": "Administration/Usability"
+ },
+ "closed_on": null,
+ "created_on": "2017-04-19T21:09:25Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "Monitor",
+    "OSD"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": null
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "A question came up on the mailing list about whether PGs go degraded on CRUSH map changes, and how to distinguish that from actually loss of redundancy. A reply came in:\r\n> The PG just counts as degraded in both scenarios, but if you look at the objects in the degraded PGs (visible in ceph status) some of them are degraded objects and others are misplaced objects.  Degraded objects have less than your replica size of copies, like what happens when you lose an OSD.  When you change the CRUSH map you get misplaced objects.  The PG will have which OSDs it will end up on and the acting OSDs that it's currently on.  The acting OSDs will remain the authority for the PG until the new OSDs have a full up to date copy of the PG.  At that point the old OSDs will clean up their copy.  You should always be serving from your full replica size of OSDs when adding storage and making changes to your CRUSH map.\r\n\r\nI did not think it was correct. It is. At a quick skim, we go PG_STATE_DEGRADED whenever it is not located in the correct places, or any of the replicas have missing objects. We additionally go PG_STATE_UNDERSIZED if there are not enough replicas. There is no explicit relationship between those and PG_STATE_REMAPPED.\r\n\r\nSo, not only is there no clear relationship between the possible states, they are *different* than the representations we use for reporting degraded versus misplaced objects! We should clear that up so it makes some kind of coherent sense.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 19697,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2017-06-17T05:43:35Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "category_id",
+     "new_value": "111",
+     "old_value": "2",
+     "property": "attr"
+    },
+    {
+     "name": "19",
+     "new_value": "Monitor",
+     "old_value": null,
+     "property": "cf"
+    },
+    {
+     "name": "19",
+     "new_value": "OSD",
+     "old_value": null,
+     "property": "cf"
+    }
+   ],
+   "id": 93061,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2017-06-17T05:43:35Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  },
+  {
+   "created_on": "2017-06-17T05:43:48Z",
+   "details": [
+    {
+     "name": "subject",
+     "new_value": "make PG state names intelligible",
+     "old_value": "make PG states intelligible",
+     "property": "attr"
+    }
+   ],
+   "id": 93062,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2017-06-17T05:43:48Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": "2017-04-19",
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "make PG state names intelligible",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2017-06-17T05:43:48Z"
+}

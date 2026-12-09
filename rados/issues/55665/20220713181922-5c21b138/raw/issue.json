@@ -1,0 +1,249 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 13267,
+  "name": "jianwei zhang"
+ },
+ "closed_on": null,
+ "created_on": "2022-05-16T03:11:19Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "607"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": [
+    "rados"
+   ]
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "OSD"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": "46273"
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "The first issue is described at https://tracker.ceph.com/issues/55067\r\n\r\nProblem Description:\r\n\r\n<pre><code class=\"text\">\r\nWhen a node is actively shut down for operation and maintenance,\r\nthe osd/mon/mds process on it will automatically exit,\r\nHowever, after the ceph-mon process exits, other mons still need to pass the lease timeout to trigger the election.\r\nosd_fast_shutdown(true)\r\nosd_fast_shutdown_notify_mon(true)\r\nosd_mon_shutdown_timeout(5s) Wait time needs to be greater than mon timeout election time?\r\n</code></pre>\r\n\r\n\r\n<pre><code class=\"text\">\r\nosd_fast_fail_on_connection_refused :\r\nimmediately mark OSDs as down once they refuse to accept connections\r\nIs this parameter to be recognized by other osd immediately after the osd process crashes?\r\n</code></pre>\r\n\r\n\r\n<pre><code class=\"text\">\r\ncommit 75074524fe15afff1374a6006628adab4f7abf7b\r\nAuthor: Piotr Da\u0142ek <git@predictor.org.pl>\r\nDate:   Sun May 22 13:08:48 2016 +0200\r\n\r\n    OSD: Implement ms_handle_refused\r\n\r\n    Added implementation of ms_handle_refused in OSD code, so it sends\r\n    MOSDFailure message in case the peer connection fails with ECONNREFUSED\r\n    *and* it is known to be up and new option \"osd fast fail on connection\r\n    refused\" which enables or disables new behavior.\r\n\r\n    Signed-off-by: Piotr Da\u0142ek <git@predictor.org.pl>\r\n</code></pre>\r\n\r\n\r\n\r\n<pre><code class=\"text\">\r\nosd_fast_fail_on_connection_refused\r\n\r\nIf this option is enabled, crashed OSDs are marked down immediately by connected peers and MONs (assuming that the crashed OSD host survives). Disable it to restore old behavior, at the expense of possible long I/O stalls when OSDs crash in the middle of I/O operations.\r\n</code></pre>\r\n\r\n\r\n\r\n\r\nShould we limit it?\r\n\r\n<pre><code class=\"text\">\r\nWhen a lot of osd processes exit,\r\nThe partner osd of these exited osd will receive ECONNREFUSED,\r\nThen immediately report the target osd_failure to mon\r\n\r\nmon has only one processing thread\r\nWhen a large number of osd_failures occupy the processing thread,\r\nmon failed to complete the election (collect timeout/lease timeout/accept timeout...)\r\nThe whole cluster is not working\r\n</code></pre>\r\n\r\n<pre><code class=\"text\">\r\nosd-osd heartbeat timeout\r\n\r\nit will add to pending_failure queue\r\n\r\nosd::tick thread osd_mon_report_interval(5s) send osd_failure to mon\r\nIn this way, it will not put a huge pressure on mon in an instant.\r\n</code></pre>\r\n\r\n\r\n\r\nI think we should also use failure_pending queue like send_failures to avoid one osd sending target osd to mon multiple times osd_failure\r\n\r\nAlthough this cannot fundamentally solve the problem that many osds send target osd osd_failure to mon at the same time,\r\nBut at least it can reduce the pressure of mon\r\n\r\n<pre><code class=\"text\">\r\nvoid OSD::send_failures() {\r\n    ceph_assert(ceph_mutex_is_locked(map_lock));\r\n    ceph_assert(ceph_mutex_is_locked(mon_report_lock));\r\n    std::lock_guard l(heartbeat_lock);\r\n    utime_t now = ceph_clock_now();\r\n    const auto osdmap = get_osdmap();\r\n    while (!failure_queue.empty()) {\r\n        int osd = failure_queue.begin()->first;\r\n        if (!failure_pending.count(osd)) {\r\n            int failed_for = (int)(double)(now - failure_queue.begin()->second);\r\n            monc->send_mon_message(\r\n                new MOSDFailure(monc->get_fsid(), osd, osdmap->get_addrs(osd), failed_for, osdmap->get_epoch()));\r\n            failure_pending[osd] = make_pair(failure_queue.begin()->second, osdmap->get_addrs(osd));\r\n        }\r\n        failure_queue.erase(osd);\r\n    }\r\n}\r\n</code></pre>\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 55665,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2022-05-16T03:12:43Z",
+   "details": [],
+   "id": 216221,
+   "notes": "My test result:\r\n\r\n<pre><code class=\"text\">\r\n# cat osd_debug_osd_failure2.diff \r\ndiff --git a/src/common/legacy_config_opts.h b/src/common/legacy_config_opts.h\r\nindex b9bf29f05b..6729263de2 100644\r\n--- a/src/common/legacy_config_opts.h\r\n+++ b/src/common/legacy_config_opts.h\r\n@@ -757,6 +757,7 @@ OPTION(osd_op_log_threshold, OPT_INT) // how many op log messages to show in one\r\n OPTION(osd_backoff_on_unfound, OPT_BOOL)   // object unfound\r\n OPTION(osd_backoff_on_degraded, OPT_BOOL) // [mainly for debug?] object unreadable/writeable\r\n OPTION(osd_backoff_on_peering, OPT_BOOL)  // [debug] pg peering\r\n+OPTION(osd_debug_osd_failure, OPT_BOOL) // count osd send osd_failure to mon messages\r\n OPTION(osd_debug_crash_on_ignored_backoff, OPT_BOOL) // crash osd if client ignores a backoff; useful for debugging\r\n OPTION(osd_debug_inject_dispatch_delay_probability, OPT_DOUBLE)\r\n OPTION(osd_debug_inject_dispatch_delay_duration, OPT_DOUBLE)\r\ndiff --git a/src/common/options.cc b/src/common/options.cc\r\nindex 1fddfc6836..4558f768fe 100644\r\n--- a/src/common/options.cc\r\n+++ b/src/common/options.cc\r\n@@ -3487,6 +3487,10 @@ std::vector<Option> get_global_options() {\r\n     .set_default(false)\r\n     .set_description(\"Turn up debug levels during shutdown\"),\r\n\r\n+    Option(\"osd_debug_osd_failure\", Option::TYPE_BOOL, Option::LEVEL_DEV)\r\n+    .set_default(true)\r\n+    .set_description(\"print log when osd send osd_failures to mon\"),\r\n+\r\n     Option(\"osd_debug_crash_on_ignored_backoff\", Option::TYPE_BOOL, Option::LEVEL_DEV)\r\n     .set_default(false)\r\n     .set_description(\"\"),\r\ndiff --git a/src/osd/OSD.cc b/src/osd/OSD.cc\r\nindex b7216826ce..18f4bbc84b 100644\r\n--- a/src/osd/OSD.cc\r\n+++ b/src/osd/OSD.cc\r\n@@ -6215,15 +6215,20 @@ bool OSD::ms_handle_refused(Connection *con)\r\n       if (id >= 0 && osdmap->is_up(id)) {\r\n     // I'm cheating mon heartbeat grace logic, because we know it's not going\r\n     // to respawn alone. +1 so we won't hit any boundary case.\r\n-    monc->send_mon_message(\r\n-      new MOSDFailure(\r\n+    MOSDFailure *m = new MOSDFailure(\r\n         monc->get_fsid(),\r\n         id,\r\n         osdmap->get_addrs(id),\r\n         cct->_conf->osd_heartbeat_grace + 1,\r\n         osdmap->get_epoch(),\r\n         MOSDFailure::FLAG_IMMEDIATE | MOSDFailure::FLAG_FAILED\r\n-        ));\r\n+        );\r\n+\r\n+    if (cct->_conf->osd_debug_osd_failure)\r\n+      dout(0) << __func__ << \" con=\" << con << \" session=\" << session\r\n+          << \" MOSDFailure(FLAG_IMMEDIATE|FLAG_FAILED)=\" << *m << dendl;\r\n+\r\n+    monc->send_mon_message(m);\r\n       }\r\n     }\r\n   }\r\n@@ -6697,13 +6702,19 @@ void OSD::send_failures()\r\n     int osd = failure_queue.begin()->first;\r\n     if (!failure_pending.count(osd)) {\r\n       int failed_for = (int)(double)(now - failure_queue.begin()->second);\r\n-      monc->send_mon_message(\r\n-    new MOSDFailure(\r\n+\r\n+      MOSDFailure *m = new MOSDFailure(\r\n       monc->get_fsid(),\r\n       osd,\r\n       osdmap->get_addrs(osd),\r\n       failed_for,\r\n-      osdmap->get_epoch()));\r\n+      osdmap->get_epoch());\r\n+\r\n+      if (cct->_conf->osd_debug_osd_failure)\r\n+    dout(0) << __func__ << \" MOSDFailure(FLAG_FAILED)=\" << *m << dendl;\r\n+\r\n+      monc->send_mon_message(m);\r\n+\r\n       failure_pending[osd] = make_pair(failure_queue.begin()->second,\r\n                        osdmap->get_addrs(osd));\r\n     }\r\n@@ -6715,6 +6726,10 @@ void OSD::send_still_alive(epoch_t epoch, int osd, const entity_addrvec_t &addrs\r\n {\r\n   MOSDFailure *m = new MOSDFailure(monc->get_fsid(), osd, addrs, 0, epoch,\r\n                    MOSDFailure::FLAG_ALIVE);\r\n+\r\n+  if (cct->_conf->osd_debug_osd_failure)\r\n+    dout(0) << __func__ << \" MOSDFailure(FLAG_ALIVE)=\" << *m << dendl;\r\n+\r\n   monc->send_mon_message(m);\r\n }\r\n</code></pre>\r\n\r\n\r\n<pre><code class=\"text\">\r\nosd_fast_fail_on_connection_refused = true\r\nreboot node2\r\n[root@node1 bak-osd-zjw]# grep 2022-05-13T14:2 ceph-osd.*.log|grep MOSDFailure|wc -l\r\n109150\r\n[root@node3 bak-osd-zjw]# grep 2022-05-13T14:2 ceph-osd.*.log|grep MOSDFailure|wc -l\r\n94852\r\n\r\nreboot node2\r\n[root@node1 bak-osd-zjw-2]# grep 2022-05-13T14:4 ceph-osd.*.log|grep MOSDFailure|wc -l\r\n89249\r\n[root@node3 bak-osd-zjw-2]# grep 2022-05-13T14:4 ceph-osd.*.log|grep MOSDFailure|wc -l\r\n78628\r\n\r\nosd_fast_fail_on_connection_refused = false\r\nreboot node1\r\n[root@node2 bak-osd-zjw-3]# grep 2022-05-13T15:2. ceph-osd.*.log|grep MOSDFailure|wc -l\r\n1386\r\n[root@node3 bak-osd-zjw-3]# grep 2022-05-13T15:2. ceph-osd.*.log|grep MOSDFailure|wc -l\r\n808\r\n</code></pre>\r\n\r\n<pre><code class=\"text\">\r\nComparing the test results, we can see\r\nosd_fast_fail_on_connection_refused = true Report osd_failure 160,000 to 200,000 times to mon\r\nosd_fast_fail_on_connection_refused = false Report osd_failure 2000 times to mon\r\n100 times difference\r\n</code></pre>",
+   "private_notes": false,
+   "updated_on": "2022-05-16T03:12:43Z",
+   "user": {
+    "id": 13267,
+    "name": "jianwei zhang"
+   }
+  },
+  {
+   "created_on": "2022-05-16T04:09:48Z",
+   "details": [],
+   "id": 216222,
+   "notes": "For scenarios where a single node has both mon and osd, and the number of osd on a single node is large, or the mon election timeout period is shortened",
+   "private_notes": false,
+   "updated_on": "2022-05-16T04:09:48Z",
+   "user": {
+    "id": 13267,
+    "name": "jianwei zhang"
+   }
+  },
+  {
+   "created_on": "2022-05-16T06:30:54Z",
+   "details": [],
+   "id": 216230,
+   "notes": "pull_request: https://github.com/ceph/ceph/pull/46273",
+   "private_notes": false,
+   "updated_on": "2022-05-16T06:30:54Z",
+   "user": {
+    "id": 13267,
+    "name": "jianwei zhang"
+   }
+  },
+  {
+   "created_on": "2022-05-17T09:15:04Z",
+   "details": [],
+   "id": 216321,
+   "notes": "<pre><code class=\"text\">\r\nProblem:\r\nhardware environment: 3 nodes, 98 * 3 = 294 OSDs, 3mon, 3mgr\r\nFor osd_fast_fail_on_connection_refused=true/false,\r\nComparison of the number of failures sent\r\n\r\nosd_fast_fail_on_connection_refused = true\r\nreboot node2\r\n[node1]# grep 2022-05-13T14:2 ceph-osd.*.log|grep osd_failure|wc -l\r\n109150\r\n[node3]# grep 2022-05-13T14:2 ceph-osd.*.log|grep osd_failure|wc -l\r\n94852\r\n\r\nosd_fast_fail_on_connection_refused = false\r\nreboot node1\r\n[node2]# grep 2022-05-13T15:2. ceph-osd.*.log|grep osd_failure|wc -l\r\n1386\r\n[node3]# grep 2022-05-13T15:2. ceph-osd.*.log|grep osd_failure|wc -l\r\n808\r\n\r\nComparing the test results, we can see\r\nosd_fast_fail_on_connection_refused = true Report osd_failure 160,000 to 200,000 times to mon\r\nosd_fast_fail_on_connection_refused = false Report osd_failure 2000 times to mon\r\n100 times difference\r\n\r\nosd_fast_fail_on_connection_refused = true, It can lead to mon's constant elections.\r\n\r\nSolution:\r\nwhen osd_fast_fail_on_connection_refused is true,\r\nwe need to limit the number of osd_failure that send the same osd\r\n\r\nadd osd_debug_osd_failure option for debug osd_failure log\r\n\r\nReuse the existing failure_pending queue\r\n\r\nWhen the connection refused osd_failure has been sent, it records in the failure_pending,\r\nand the osd-osd heartbeat timeout osd_failure will no longer be sent.\r\n\r\nWhen the osd-osd heartbeat timeout osd_failure has been sent,\r\nbut the connection refused osd_failure has not been sent,\r\nthe connection refused osd_failure will be sent again\r\nand overwrite the existing osd-osd heartbeat timeout osd_failure in the failure_pending.\r\n\r\nFix : https://tracker.ceph.com/issues/55665\r\n</code></pre>\r\n",
+   "private_notes": false,
+   "updated_on": "2022-05-17T09:15:04Z",
+   "user": {
+    "id": 13267,
+    "name": "jianwei zhang"
+   }
+  },
+  {
+   "created_on": "2022-05-18T17:43:54Z",
+   "details": [
+    {
+     "name": "2",
+     "new_value": "quincy,pacific",
+     "old_value": "",
+     "property": "cf"
+    },
+    {
+     "name": "21",
+     "new_value": "46273",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 216423,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2022-05-18T17:43:54Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2022-05-18T17:44:10Z",
+   "details": [
+    {
+     "name": "2",
+     "new_value": "",
+     "old_value": "quincy,pacific",
+     "property": "cf"
+    }
+   ],
+   "id": 216424,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2022-05-18T17:44:10Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2022-07-04T21:39:29Z",
+   "details": [
+    {
+     "name": "fixed_version_id",
+     "new_value": null,
+     "old_value": "640",
+     "property": "attr"
+    }
+   ],
+   "id": 219709,
+   "notes": null,
+   "private_notes": false,
+   "updated_on": "2022-07-04T21:39:29Z",
+   "user": {
+    "id": 1296,
+    "name": "Ilya Dryomov"
+   }
+  },
+  {
+   "created_on": "2022-07-13T18:19:22Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "13",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 220328,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2022-07-13T18:19:22Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 13,
+  "is_closed": false,
+  "name": "Fix Under Review"
+ },
+ "subject": "osd: osd_fast_fail_on_connection_refused will cause the mon to continuously elect",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2022-07-13T18:19:22Z"
+}

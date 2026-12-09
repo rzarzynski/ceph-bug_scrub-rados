@@ -1,0 +1,172 @@
+{
+ "attachments": [
+  {
+   "author": {
+    "id": 3588,
+    "name": "Vaibhav Bhembre"
+   },
+   "content_type": "text/plain",
+   "content_url": "https://tracker.ceph.com/attachments/download/3420/slow_rados_object_osd_log.txt",
+   "created_on": "2018-04-20T17:28:55Z",
+   "description": "",
+   "filename": "slow_rados_object_osd_log.txt",
+   "filesize": 8778,
+   "id": 3420
+  }
+ ],
+ "author": {
+  "id": 3588,
+  "name": "Vaibhav Bhembre"
+ },
+ "closed_on": null,
+ "created_on": "2018-04-20T17:30:37Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Community (user)"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "544"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": null
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "We have observed that queries have been slow for some RADOS objects while others on the same OSD respond much quickly. We found this issue when trying to perform _radosgw-admin bucket stats_ and saw the response was always slow for a few buckets. Diving in we first felt that the OMAP extraction was the bottleneck  but then saw even _rados stat_ commands observe a similar hit. We did a comparison against 2 objects (which are bucket index shards for the same bucket) that were placed on same OSD and saw operations for one object being consistently slower than the other.\r\n\r\nWe can see the objects map to same primary OSD that will be used for _rados stat_. \r\n\r\n<pre>\r\n# ceph osd map rgw.buckets.index .dir.76bcb3c5-9015-4817-8e0b-9ec86fa9a561.963088.1.10\r\nosdmap e48499 pool 'rgw.buckets.index' (79) object '.dir.76bcb3c5-9015-4817-8e0b-9ec86fa9a561.963088.1.10' -> pg 79.29d01df9 (79.1f9) -> up ([15,3,7], p15) acting ([15,3,7], p15)\r\n\r\n# ceph osd map rgw.buckets.index .dir.76bcb3c5-9015-4817-8e0b-9ec86fa9a561.963088.1.26\r\nosdmap e48499 pool 'rgw.buckets.index' (79) object '.dir.76bcb3c5-9015-4817-8e0b-9ec86fa9a561.963088.1.26' -> pg 79.f7b2d653 (79.253) -> up ([15,4,23], p15) acting ([15,4,23], p15)\r\n</pre>\r\n\r\nThe time taken for first object when doing op like _rados stat_ is signficantly higher.\r\n<pre>\r\n# time rados -p rgw.buckets.index stat .dir.76bcb3c5-9015-4817-8e0b-9ec86fa9a561.963088.1.10\r\nrgw.buckets.index/.dir.76bcb3c5-9015-4817-8e0b-9ec86fa9a561.963088.1.10 mtime 2018-01-09 10:26:16.000000, size 0\r\n\r\nreal\t0m1.274s\r\nuser\t0m0.029s\r\nsys\t0m0.000s\r\n\r\n# time rados -p rgw.buckets.index stat .dir.76bcb3c5-9015-4817-8e0b-9ec86fa9a561.963088.1.26\r\nrgw.buckets.index/.dir.76bcb3c5-9015-4817-8e0b-9ec86fa9a561.963088.1.26 mtime 2017-12-12 11:16:39.000000, size 0\r\n\r\nreal\t0m0.029s\r\nuser\t0m0.022s\r\nsys\t0m0.006s\r\n\r\n</pre>\r\n\r\nWe tried increasing _debug_osd_ and _debug_filestore_ to see if anything stood out, but could not identify the cause as such. The logs from one of such runs is attached.\r\n\r\nLet me know if there's any other information I can provide to help.\r\n\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 23811,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2018-04-20T20:47:00Z",
+   "details": [],
+   "id": 111612,
+   "notes": "We are still debugging this. On a further look, it looks like all objects on that PG (aka _79.1f9_) show similar slowness. The PG is not being scrubbed and no-deepscrub has been applied to the cluster since quite some time. Is there a reason why a single PG would undergo slowness on same OSD while others won't?\r\n\r\n",
+   "private_notes": false,
+   "updated_on": "2018-04-20T20:47:00Z",
+   "user": {
+    "id": 3588,
+    "name": "Vaibhav Bhembre"
+   }
+  },
+  {
+   "created_on": "2018-05-17T18:29:12Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "10",
+     "property": "attr"
+    }
+   ],
+   "id": 113477,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2018-05-17T18:29:12Z",
+   "user": {
+    "id": 2436,
+    "name": "Orit Wasserman"
+   }
+  },
+  {
+   "created_on": "2018-05-25T03:30:42Z",
+   "details": [],
+   "id": 114054,
+   "notes": "<pre>\r\n# cat ceph-osd.15.log | grep '0x7f28a6c84400'\r\n2018-04-20 16:35:50.262536 7f28828b9700 15 osd.15 48489 enqueue_op 0x7f28a6c84400 prio 63 cost 0 latency 0.000005 epoch 48489 osd_op(client.3997533.0:1 79.1f9 79.29d01df9 (undecoded) ondisk+read+known_if_redirected e48489) v8\r\n2018-04-20 16:35:50.262542 7f28828b9700 20 osd.15 op_wq(1) _enqueue 79.1f9 PGQueueable(0x7f28a6c84400 prio 63 cost 0 e48489)\r\n2018-04-20 16:35:53.775399 7f2808e09700 20 osd.15 op_wq(1) _process 79.1f9 item PGQueueable(0x7f28a6c84400 prio 63 cost 0 e48489) queued\r\n2018-04-20 16:35:53.775409 7f2808e09700 30 osd.15 op_wq(1) _process 79.1f9 to_process PGQueueable(0x7f28a6c84400 prio 63 cost 0 e48489) waiting_for_pg=0\r\n</pre>\r\n\r\nit seems that there is a long latency(3.5s) between OSD::enqueue_op and OSD::dequeue_op. is the shard of op_wq which contains PG 79.1f9 particularly busy?",
+   "private_notes": false,
+   "updated_on": "2018-05-25T03:30:42Z",
+   "user": {
+    "id": 3750,
+    "name": "Chang Liu"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": "2018-04-20",
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "RADOS stat slow for some objects on same OSD ",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2018-05-25T03:30:42Z"
+}

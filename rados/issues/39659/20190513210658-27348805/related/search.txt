@@ -1,0 +1,14 @@
+signature: assert: info.history.same_interval_since != 0
+query: info.history.same_interval_since
+found: 81120: Bug #81120 (New): Localized replica read hangs after an up-set-only interval change: OSD silently discards it, kernel client does not resend
+excerpt: 81120: A read sent to a non-primary replica (read_from_replica=localize) is dropped by that OSD when the PG enters a new interval in which only the up set changed, and the kernel client never resends it. The read stays in osdc until an unrelated acting-set change or a session reset. Seen in production duri
+found: 78921: Bug #78921 (Backporting): Split op reads with force_osd set sometimes issue to OSD not in acting set leading to misdirect warning
+excerpt: 78921: Seen in: https://pulpito-ng.ceph.com/runs/cjames-2026-07-30_10:37:37-rados-main-distro-default-trial/jobs/413144 *Timeline* *1. Initial read — Objecter side (sub-op sent with FORCE_OSD=1 to OSD 4)* The split read for _trial13849812-323_ is issued by Objecter. __calc_target_ picks OSD 4 as the target
+found: 58496: Bug #58496 (Resolved): osd/PeeringState: FAILED ceph_assert(!acting_recovery_backfill.empty())
+excerpt: 58496: /a/yuriw-2023-01-12_20:11:41-rados-main-distro-default-smithi/7138659 <pre><code class="text"> 2023-01-13T14:56:19.348 INFO:tasks.ceph.osd.4.smithi120.stderr:/build/ceph-18.0.0-1762-gcb17f286/src/osd/PeeringState.cc: In function 'void PeeringState::update_calc_stats()' thread 7fc997d11700 time 2023-
+found: 57628: Bug #57628 (In Progress): osd:PeeringState.cc: FAILED ceph_assert(info.history.same_interval_since != 0)
+excerpt: 57628: /a/yuriw-2022-09-09_14:59:25-rados-wip-yuri2-testing-2022-09-06-1007-pacific-distro-default-smithi/7022809 <pre><code class="text"> 2022-09-09T20:41:28.514 INFO:tasks.ceph.osd.4.smithi134.stderr:/home/jenkins-build/build/workspace/ceph-dev-new-build/ARCH/x86_64/AVAILABLE_ARCH/x86_64/AVAILABLE_DIST/c
+found: 45991: Bug #45991 (Resolved): PG merge: FAILED ceph_assert(info.history.same_interval_since != 0)
+excerpt: 45991: http://qa-proxy.ceph.com/teuthology/xxg-2020-06-13_00:34:59-rados:thrash-wip-nautilus-nnnn-distro-basic-smithi/5143185/ full call stack: @2020-06-13 03:43:36.682 7f035a25e700 -1 /home/jenkins-build/build/workspace/ceph-dev-new-build/ARCH/x86_64/AVAILABLE_ARCH/x86_64/AVAILABLE_DIST/centos7/DIST/cento
+found: 38294: Bug #38294 (Resolved): osd/PG.cc: 6141: FAILED ceph_assert(info.history.same_interval_since != 0) during upgrade
+excerpt: 38294: <pre> 2019-02-13T11:18:31.075 INFO:tasks.ceph.osd.7.smithi053.stderr:/build/ceph-14.0.1-2906-gec352ea/src/osd/PG.cc: In function 'void PG::start_peering_interval(OSDMapRef, const std::vector<int>&, int, const std::vector<int>&, int, ObjectStore::Transaction*)' thread 7f8638607700 time 2019-02-13 11:

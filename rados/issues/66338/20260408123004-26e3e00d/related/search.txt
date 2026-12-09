@@ -1,0 +1,29 @@
+signature: abort: hit suicide timeout
+signature: function: HeartbeatMap::_check
+signature: function: OSD::handle_osd_ping
+signature: function: OSD::heartbeat_dispatch
+signature: function: ProtocolV2::handle_message
+signature: function: ProtocolV2::run_continuation
+signature: function: AsyncConnection::process
+signature: function: EventCenter::process_events
+signature: function: OSD::ShardedOpWQ::_process
+signature: function: ShardedThreadPool::shardedthreadpool_worker
+query: hit suicide timeout HeartbeatMap::_check
+found: 57531: Bug #57531 (Need More Info): Mutipule zombie processes, and more and more
+excerpt: 57531: Trying to repeat BUG#57411 on octopus version(15.2.17, cephadm, docker20.10) ************************************************************* [root@ceph120 ~]# ps aux | grep " Z " ceph 3274 0.0 0.0 0 0 ? Z Sep12 0:00 [ssh] <defunct> ceph 3275 0.0 0.0 0 0 ? Z Sep12 0:00 [ssh] <defunct> ceph 3284 0.0 0.0
+found: 41923: Bug #41923 (Can't reproduce): 3 different ceph-osd asserts caused by enabling auto-scaler
+excerpt: 41923: Change config osd_pool_default_pg_autoscale_mode to "on" Saw these 4 core dumps on 3 different sub-tests. ../qa/runstandalone.sh "osd-scrub-repair.sh TEST_XXXXXXXX" <pre> TEST_corrupt_scrub_erasure_overwrites /home/dzafman/ceph/src/osd/ECBackend.cc: 641: FAILED ceph_assert(pop.data.length() == sinfo
+found: 36172: Bug #36172 (New): osd: hit suicide timeout
+excerpt: 36172: ceph version 0.94.9-9.el7cp A osd-drive died some days agoo and after a restart today again with the same error: = osd.115 10.24.53.152:6807/15666 566 ==== osd_ping(you_died e15168 stamp 2018-09-25 08:55:11.163988) v2 ==== 47+0+0 (923195720 0 0) 0x2ce00f600 con 0x2b95a42c0 -2> 2018-09-25 08:55:12.98
+found: 24835: Bug #24835 (Can't reproduce): osd daemon spontaneous segfault
+excerpt: 24835: We experience spontaneous segmentation faults of osd daemons in our mimic production cluster: <pre> Jul 9 14:54:13 ceph-osd-a-02 ceph-osd[34879]: *** Caught signal (Segmentation fault) ** Jul 9 14:54:13 ceph-osd-a-02 kernel: [1211417.797932] show_signal_msg: 5 callbacks suppressed Jul 9 14:54:13 cep
+found: 20981: Bug #20981 (Can't reproduce): ./run_seed_to_range.sh errored out
+excerpt: 20981: <pre> 2017-08-10T21:53:13.678 INFO:teuthology.orchestra.run.smithi198.stderr:2017-08-10 21:36:29.150437 7f65edd72e00 5 ceph_test_objectstore_state give collection hint, number of objects per collection: 0 2017-08-10T21:53:13.698 INFO:teuthology.orchestra.run.smithi198.stderr:2017-08-10 21:36:29.1504
+found: 20103: Support #20103 (Closed): ceph osd down
+excerpt: 20103: *env* system:centos7.1.1503 x64 kernel:3.10.0-229.el7.x86_64 ceph version:0.94.10 *error system log: /var/log/messages* May 22 22:17:33 wx-ceph-p70-219 bash: common/HeartbeatMap.cc: In function 'bool ceph::HeartbeatMap::_check(ceph::heartbeat_handle_d*, const char*, time_t)' thread 7fb4dfceb700 time
+found: 17180: Bug #17180 (Closed): Osd restarts intermittently while running ceph FS IO
+excerpt: 17180: When running vd bench from client using cephFS on few osds(not same osd always) this is happening. client logs:- [ 505.680367] libceph: osd10 10.242.43.100:6816 socket closed (con state CONNECTING) [ 505.744420] libceph: osd16 10.242.43.100:6824 socket closed (con state CONNECTING) [ 547.086427] lib
+found: 15412: Bug #15412 (Won't Fix): msg/simple: deadlock in delayed delivery
+excerpt: 15412: <pre> #0 pthread_cond_wait@@GLIBC_2.3.2 () at ../nptl/sysdeps/unix/sysv/linux/x86_64/pthread_cond_wait.S:185 #1 0x00007f9dc807f50f in Wait (mutex=..., this=0x7f9dd2bc7e18) at ./common/Cond.h:56 #2 Pipe::DelayedDelivery::stop_fast_dispatching (this=0x7f9dd2bc7d40) at msg/simple/Pipe.cc:249 #3 0x00007
+found: 14711: Bug #14711 (Can't reproduce): OSD crashes with Suicide timeout due to timeout on FileStore::op_tp thread
+excerpt: 14711: Doing migrations from Ubuntu 14.04 to RHEL 7.1. - First cluster was migrated successfully and it is running RHEL-7.1 having RHCS-1.3.1 - In second cluster, Have migrated all 5 mons and approx 20 OSD nodes out of 30 nodes successfully to RHEL-7.1 and have upstream ceph firefly 0.80.10 which and later

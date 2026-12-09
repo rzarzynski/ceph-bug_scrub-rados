@@ -1,0 +1,160 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 5,
+  "name": "Greg Farnum"
+ },
+ "closed_on": null,
+ "created_on": "2013-10-16T10:13:41Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Development"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "OSD"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "Right now, we keep the full pg log in memory. Each of these entries contains the name of the object involved, which means user naming patterns dramatically alter the OSD's memory usage. In #5700 we had reports of OSDs taking 1.8GB of RAM on startup with 600 PGs (which we haven't seen elsewhere), but that works out to ~1KB/log entry, which is definitely excessive.\r\n\r\nTo deal with this, we can stop storing the full pg_log_entry in memory and just keep a map or list of osd_reqid_t's. Individual log entries (or the whole thing) can be loaded on-demand when replayed ops come through or the PG has to peer.\r\n\r\nThis will reduce memory consumption and make it more predictable based on PG counts and total log sizes, at the cost of any necessary log accesses becoming more expensive (most especially, peering). Changes will need to be tested before merging for serious costs.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 6570,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2013-10-23T02:10:26Z",
+   "details": [],
+   "id": 28823,
+   "notes": "Is there any danger for increasing peering time? It would be awesome to make this feature configurable since some people wants to not grow osd` RSS during rebalance and some wants just to reduce peering impact by any means.",
+   "private_notes": false,
+   "updated_on": "2013-10-23T02:10:26Z",
+   "user": {
+    "id": 499,
+    "name": "Andrey Korolyov"
+   }
+  },
+  {
+   "created_on": "2013-10-23T07:43:50Z",
+   "details": [],
+   "id": 28826,
+   "notes": "Thank your for taking care of this. This is really a huge problem for us. \r\n\r\nI don't quite understand your statement \"user naming patterns dramatically alter the OSD's memory usage\". We only have three pools, their names are really normal like \"kvm-images\". All pools only contain rbd images, which are named using a uuid (36 characters), which also seems quite normal.\r\n\r\nI have no idea how these logs are used, but why not keep the last version in memory and the rest on disk only?\r\n",
+   "private_notes": false,
+   "updated_on": "2013-10-23T07:43:50Z",
+   "user": {
+    "id": 748,
+    "name": "Corin Langosch"
+   }
+  },
+  {
+   "created_on": "2019-01-07T22:34:15Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "category_id",
+     "new_value": null,
+     "old_value": "2",
+     "property": "attr"
+    },
+    {
+     "name": "19",
+     "new_value": "OSD",
+     "old_value": null,
+     "property": "cf"
+    }
+   ],
+   "id": 126968,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2019-01-07T22:34:15Z",
+   "user": {
+    "id": 3452,
+    "name": "Patrick Donnelly"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": "2013-10-16",
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "osd: do not keep full pg log entries in memory",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 7,
+  "name": "Enhancement"
+ },
+ "updated_on": "2019-01-07T22:34:15Z"
+}

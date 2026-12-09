@@ -1,0 +1,20 @@
+signature: function: OSD::mkfs
+signature: function: ObjectStore::mkfs
+signature: function: BlueStore::mkfs
+query: OSD::mkfs ObjectStore::mkfs
+found: 65242: Bug #65242 (New): vstart start test cluster failed
+excerpt: 65242: [root@node16 build]# MON=1 OSD=2 RGW=1 MGR=1 ../src/vstart.sh -d -n -X --without-dashboard ** going verbose ** ../src/vstart.sh: line 1549: ss: command not found rm -f core* hostname node16 ../src/vstart.sh: line 1586: ifconfig: command not found ip 127.0.0.1 port 40253 NOTE: hostname resolves to lo
+found: 55319: Bug #55319 (Can't reproduce): qa/suites/orch/cephadm/osds: Failure to create osd due to ceph-volume lvm batch failure
+excerpt: 55319: Failure that is reported <pre> Command failed on smithi152 with status 22: 'sudo /home/ubuntu/cephtest/cephadm --image docker.io/ceph/daemon-base:latest-pacific shell -c /etc/ceph/ceph.conf -k /etc/ceph/ceph.client.admin.keyring --fsid 29c90c2a-baf1-11ec-8c38-001a4aab830c -- ceph orch daemon add osd
+found: 54019: Bug #54019 (Resolved): OSD::mkfs: ObjectStore::mkfs failed with error (5) Input/output error
+excerpt: 54019: When upgrading to rook 1.8.3 (ceph 16.2.7) we experience issue's with the OSD initialization; basically only +/- 50% of the raw devices are actually picked up by ceph, i.e. get an OSD instance. All others are eventually ignored. It seems that the first osd-(prepare) run fails but leaves the osd setu
+found: 53827: Bug #53827 (Can't reproduce): cephadm exited with error code when creating osd: Input/Output error. Faulty NVME?
+excerpt: 53827: /a/yuriw-2022-01-06_15:57:04-rados-wip-yuri6-testing-2022-01-05-1255-distro-default-smithi/6599513 *Teuthology Log:* <pre> 2022-01-07T02:41:59.965 INFO:teuthology.orchestra.run.smithi039.stderr:2022-01-07T02:41:59.964+0000 7f76bcff9700 1 -- 172.21.15.39:0/4064618770 <== mgr.14164 v2:172.21.15.39:680
+found: 51034: Bug #51034 (Closed): osd: failed to initialize OSD in Rook
+excerpt: 51034: I tried to create Rook/Ceph cluster that consists of some OSDs. However, some OSDs failed to be initialized. Although this problem happened in Rook, I suspect it's a Ceph's problem. OSD initialization failed in `ceph-volume --log-path /var/log/ceph/<osd specific dir> raw prepare --bluestore --data /
+found: 49815: Bug #49815 (Resolved): BlueRocksEnv::GetChildren may pass trailing slashes to BlueFS readdir
+excerpt: 49815: ceph-osd --mkfs fails with RocksDB 6.15.5. This seems to be that the trailing / in the directory lookup leads to db being there but db/ not being found. I found this on nautilus while debugging #46847, so we might consider a backport :) <pre> [...] 2021-03-15 14:39:51.222 7f69e07b8b80 10 bluefs _rea
+found: 47208: Bug #47208 (Closed): ceph-osd Failed to create bluestore
+excerpt: 47208: --- begin dump of recent events --- -47> 2020-08-31 11:41:02.120 fffebf2f2c50 5 asok(0xaaabb9604800) register_command assert hook 0xaaabb95b6c20 -46> 2020-08-31 11:41:02.120 fffebf2f2c50 5 asok(0xaaabb9604800) register_command abort hook 0xaaabb95b6c20 -45> 2020-08-31 11:41:02.120 fffebf2f2c50 5 aso
+found: 47010: Bug #47010 (Resolved): 'ceph-volume raw prepare' fails to prepare because ceph-osd cannot acquire lock on device
+excerpt: 47010: 'ceph-volume raw' fails to prepare the osd because the ceph-osd cannot acquire a lock on it. Error example: <pre> [2020-08-13 09:02:59,953][ceph_volume.main][INFO ] Running command: ceph-volume --log-path /var/log/ceph/set1-data-0-db956 raw prepare --bluestore --data /dev/xvdc [2020-08-13 09:02:59,9

@@ -1,0 +1,160 @@
+{
+ "attachments": [
+  {
+   "author": {
+    "id": 4376,
+    "name": "Nokia ceph-users"
+   },
+   "content_type": "text/plain",
+   "content_url": "https://tracker.ceph.com/attachments/download/3353/ceph.conf",
+   "created_on": "2018-03-15T05:20:16Z",
+   "description": "",
+   "filename": "ceph.conf",
+   "filesize": 3078,
+   "id": 3353
+  }
+ ],
+ "author": {
+  "id": 4376,
+  "name": "Nokia ceph-users"
+ },
+ "closed_on": null,
+ "created_on": "2018-03-15T05:34:22Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "2 - major"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "550"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": null
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "we are having a 5 node cluster with 5 mons and 120 OSDs equally distributed. \r\n\r\nAs part of our resiliency test we made cluster network of one node down. OSDs of that node are not down immediately, it flapping. OSDs which marked down are booting back up. it is taking too much time for all OSDs to go down and during this entire period, ceph is not able to write anything.\r\n\r\nThis issue is faced only in Luminous.\r\n\r\nAttaching ceph.conf",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 23371,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2018-04-09T17:36:13Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 110601,
+   "notes": "You tested this on a version prior to luminous and the behavior has *changed*?\r\n\r\nThis must be a result of some change to heartbeating and how it handles cluster versus public network results, but I don't think any of that has changed in several years...",
+   "private_notes": false,
+   "updated_on": "2018-04-09T17:36:13Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  },
+  {
+   "created_on": "2018-05-22T07:00:54Z",
+   "details": [],
+   "id": 113731,
+   "notes": "we have not observed this behavior in kraken.\r\n\r\nwhen ever the Cluster interface is made down, few OSDs which goes down complaints to mon saying 'log_channel(cluster) log [DBG] : map e88934 wrongly marked me down at e88934'. So active mon boots that OSD back.\r\n\r\n\r\ncn6.chn6us1c1.cdn ~# ceph daemon /var/run/ceph/ceph-osd.9.asok config show | grep heart\r\n    \"debug_heartbeatmap\": \"0/0\",\r\n    \"heartbeat_file\": \"\",\r\n    \"heartbeat_inject_failure\": \"0\",\r\n    \"heartbeat_interval\": \"5\",\r\n    \"mon_osd_adjust_heartbeat_grace\": \"false\",\r\n    \"osd_heartbeat_addr\": \"-\",\r\n    \"osd_heartbeat_grace\": \"25\",\r\n    \"osd_heartbeat_interval\": \"6\",\r\n    \"osd_heartbeat_min_healthy_ratio\": \"0.330000\",\r\n    \"osd_heartbeat_min_peers\": \"10\",\r\n    \"osd_heartbeat_min_size\": \"2000\",\r\n    \"osd_heartbeat_use_min_delay_socket\": \"false\",\r\n    \"osd_mon_heartbeat_interval\": \"30\",\r\n    \"rbd_mirror_leader_heartbeat_interval\": \"5\",\r\n    \"rbd_mirror_leader_max_missed_heartbeats\": \"2\",\r\n\r\nCan we change any of the heartbeat parameter to come out if this issue??",
+   "private_notes": false,
+   "updated_on": "2018-05-22T07:00:54Z",
+   "user": {
+    "id": 4376,
+    "name": "Nokia ceph-users"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": "2018-03-15",
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "OSDs flaps when cluster network is made down",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2018-05-22T07:00:54Z"
+}

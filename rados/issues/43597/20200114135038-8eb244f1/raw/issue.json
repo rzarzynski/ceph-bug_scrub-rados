@@ -1,0 +1,125 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 3,
+  "name": "Sage Weil"
+ },
+ "closed_on": null,
+ "created_on": "2020-01-14T13:36:38Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "<pre>\r\n(gdb) bt\r\n#0  0x00007f541f1599f3 in futex_wait_cancelable (private=<optimized out>, expected=0, futex_word=0x5607978c1604) at ../sysdeps/unix/sysv/linux/futex-internal.h:88\r\n#1  __pthread_cond_wait_common (abstime=0x0, mutex=0x5607978c1548, cond=0x5607978c15d8) at pthread_cond_wait.c:502\r\n#2  __pthread_cond_wait (cond=0x5607978c15d8, mutex=0x5607978c1548) at pthread_cond_wait.c:655\r\n#3  0x00007f541e83086c in std::condition_variable::wait(std::unique_lock<std::mutex>&) () from /usr/lib/x86_64-linux-gnu/libstdc++.so.6\r\n#4  0x000056078d844268 in std::condition_variable::wait<OSDShard::wait_min_pg_epoch(epoch_t)::<lambda()> > (__p=..., __lock=..., this=0x5607978c15d8) at ./src/osd/OSD.cc:9993\r\n#5  OSDShard::wait_min_pg_epoch(unsigned int) () at ./src/osd/OSD.cc:9987\r\n#6  0x000056078d8445f7 in OSD::<lambda(int)>::operator() (__closure=0x5607978bfaf8, r=<optimized out>) at ./src/osd/OSDMap.h:670\r\n#7  LambdaContext<OSD::_preboot(unsigned int, unsigned int)::{lambda(int)#9}>::finish(int) () at ./src/include/Context.h:129\r\n#8  0x000056078d869b89 in Context::complete (this=0x5607978bfaf0, r=<optimized out>) at ./src/include/Context.h:77\r\n#9  0x000056078de101ad in Finisher::finisher_thread_entry() () at ./src/common/Finisher.cc:66\r\n#10 0x00007f541f1536db in start_thread (arg=0x7f5415c56700) at pthread_create.c:463\r\n#11 0x00007f541def388f in clone () at ../sysdeps/unix/sysv/linux/x86_64/clone.S:95\r\n(gdb) f 5\r\n#5  OSDShard::wait_min_pg_epoch(unsigned int) () at ./src/osd/OSD.cc:9987\r\n9987    ./src/osd/OSD.cc: No such file or directory.\r\n(gdb) p need\r\n$2 = 326\r\n</pre>\r\nmeanwhile, hte osd is at epcoh 5000 or something.\r\n\r\n/a/sage-2020-01-12_21:37:03-rados-wip-sage-testing-2020-01-12-0621-distro-basic-smithi/4660838\r\n\r\n\r\n\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 43597,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2020-01-14T13:50:38Z",
+   "details": [],
+   "id": 155715,
+   "notes": "1.c\r\n<pre>\r\n2020-01-14T06:17:28.100+0000 7f53fa219700 20 osd.1 646 advance_pg 1.4 is merge target, sources are 1.c\r\n2020-01-14T06:17:28.100+0000 7f53fa219700 10 osd.1 pg_epoch: 621 pg[1.4( empty local-lis/les=313/314 n=0 ec=15/15 lis/c=313/313 les/c/f=314/314/0 sis=620) [3,4]/[3,4,2] r=-1 lpr=620 pi=[313,620)/6 crt=0'0 mlcod 0'0 remapped NOTIFY mbc={}] merge_from from {1.c=0x560799640000} split_bits 3\r\n2020-01-14T06:17:28.116+0000 7f540ba3c700 20 osd.1:4.identify_splits_and_merges identify_splits_and_merges slot 1.c has no pg and waiting_for_split \r\n2020-01-14T06:17:28.120+0000 7f540ba3c700 20 osd.1:4.consume_map consume_map 1.c\r\n2020-01-14T06:17:28.120+0000 7f540ba3c700 20 osd.1:4.consume_map consume_map  1.c empty, pruning\r\n</pre>\r\n1.10\r\n<pre>\r\n2020-01-14T06:17:28.088+0000 7f53fc21d700 10 osd.1 pg_epoch: 605 pg[1.0( empty local-lis/les=305/306 n=0 ec=15/15 lis/c=305/305 les/c/f=306/306/0 sis=604) [2,0]/[2,0,6] r=-1 lpr=604 pi=[305,604)/3 crt=0'0 mlcod 0'0 remapped NOTIFY mbc={}] merge_from from {1.10=0x56079cc28000} split_bits 4\r\n2020-01-14T06:17:28.096+0000 7f540ba3c700 20 osd.1:0.identify_splits_and_merges identify_splits_and_merges slot 1.10 has no pg and waiting_for_split \r\n2020-01-14T06:17:28.096+0000 7f540ba3c700 20 osd.1:0.consume_map consume_map 1.10\r\n2020-01-14T06:17:28.096+0000 7f540ba3c700 20 osd.1:0.consume_map consume_map  1.10 empty, pruning\r\n</pre>\r\n1.14\r\n<pre>\r\n2020-01-14T06:17:28.076+0000 7f53fe221700 10 osd.1 pg_epoch: 569 pg[1.4( empty local-lis/les=313/314 n=0 ec=15/15 lis/c=313/313 les/c/f=314/314/0 sis=568) [3,6]/[3,6,2] r=-1 lpr=568 pi=[313,568)/5 crt=0'0 mlcod 0'0 remapped NOTIFY mbc={}] merge_from from {1.14=0x56079cc2b400} split_bits 4\r\n2020-01-14T06:17:28.096+0000 7f540ba3c700 20 osd.1:4.identify_splits_and_merges identify_splits_and_merges slot 1.14 has no pg and waiting_for_split \r\n2020-01-14T06:17:28.096+0000 7f540ba3c700 20 osd.1:4.consume_map consume_map 1.14\r\n2020-01-14T06:17:28.096+0000 7f540ba3c700 20 osd.1:4.consume_map consume_map  1.14 empty, pruning\r\n</pre>\r\n1.13\r\n<pre>\r\n2020-01-14T06:17:28.076+0000 7f53faa1a700 10 osd.1 pg_epoch: 573 pg[1.13( empty local-lis/les=317/318 n=0 ec=534/15 lis/c=317/317 les/c/f=318/318/0 sis=572) [6,0]/[6,0,5] r=-1 lpr=572 pi=[317,572)/3 crt=0'0 mlcod 0'0 remapped NOTIFY mbc={}] cancel_recovery\r\n2020-01-14T06:17:28.076+0000 7f53faa1a700 10 osd.1 pg_epoch: 573 pg[1.13( empty local-lis/les=317/318 n=0 ec=534/15 lis/c=317/317 les/c/f=318/318/0 sis=572) [6,0]/[6,0,5] r=-1 lpr=572 pi=[317,572)/3 crt=0'0 mlcod 0'0 remapped NOTIFY mbc={}] clear_recovery_state\r\n2020-01-14T06:17:28.076+0000 7f53faa1a700 10 osd.1:3._detach_pg 1.13 0x56079cd9e000\r\n2020-01-14T06:17:28.076+0000 7f53faa1a700 10 osd.1 606 add_merge_waiter added merge_waiter 1.13 for 1.3, have 1/1\r\n2020-01-14T06:17:28.076+0000 7f53faa1a700 20 osd.1 606 advance_pg 1.3 is merge target, sources are 1.13\r\n2020-01-14T06:17:28.076+0000 7f53faa1a700 10 osd.1 pg_epoch: 573 pg[1.3( empty local-lis/les=317/318 n=0 ec=15/15 lis/c=317/317 les/c/f=318/318/0 sis=572) [6,0]/[6,0,5] r=-1 lpr=572 pi=[317,572)/2 crt=0'0 mlcod 0'0 remapped NOTIFY mbc={}] merge_from from {1.13=0x56079cd9e000} split_bits 4\r\n2020-01-14T06:17:28.096+0000 7f540ba3c700 20 osd.1:3.identify_splits_and_merges identify_splits_and_merges slot 1.13 has no pg and waiting_for_split \r\n2020-01-14T06:17:28.096+0000 7f540ba3c700 20 osd.1:3.consume_map consume_map 1.13\r\n2020-01-14T06:17:28.096+0000 7f540ba3c700 20 osd.1:3.consume_map consume_map  1.13 empty, pruning\r\n</pre>",
+   "private_notes": false,
+   "updated_on": "2020-01-14T13:50:38Z",
+   "user": {
+    "id": 3,
+    "name": "Sage Weil"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "stuck waiting for pg to advance to epoch",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2020-01-14T13:50:38Z"
+}

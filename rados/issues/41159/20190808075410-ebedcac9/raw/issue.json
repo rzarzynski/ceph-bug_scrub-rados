@@ -1,0 +1,116 @@
+{
+ "assigned_to": {
+  "id": 716,
+  "name": "David Zafman"
+ },
+ "attachments": [],
+ "author": {
+  "id": 716,
+  "name": "David Zafman"
+ },
+ "closed_on": null,
+ "created_on": "2019-08-08T07:54:10Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "\r\nAdding the code below to src/test/common/test_tableformatter.cc dumps core upon flush(). \r\n\r\n<pre>\r\nTEST(tableformatter, singlecolumn)\r\n{\r\n  std::stringstream sout;\r\n  TableFormatter formatter;\r\n  formatter.dump_int(\"int\", 1);\r\n  formatter.dump_int(\"int\", 2);\r\n  formatter.flush(sout);\r\n\r\n  std::string cmp = \"\"\r\n  \"+------+\\n\"\r\n  \"| int  |\\n\"\r\n  \"+------+\\n\"\r\n  \"| 1    |\\n\"\r\n  \"+------+\\n\"\r\n  \"| 2    |\\n\"\r\n  \"+------+\\n\";\r\n  EXPECT_EQ(cmp, sout.str());\r\n}\r\n</pre>\r\n\r\n<pre>\r\n$ bin/unittest_tableformatter\r\nRunning main() from gmock_main.cc\r\n[==========] Running 1 test from 1 test suite.\r\n[----------] Global test environment set-up.\r\n[----------] 1 test from tableformatter\r\n[ RUN      ] tableformatter.singlecolumn\r\nSegmentation fault (core dumped)\r\n</pre>\r\n\r\n<pre>\r\nRunning main() from gmock_main.cc\r\n[==========] Running 1 test from 1 test suite.\r\n[----------] Global test environment set-up.\r\n[----------] 1 test from tableformatter\r\n[ RUN      ] tableformatter.singlecolumn\r\n\r\nProgram received signal SIGSEGV, Segmentation fault.\r\n__memmove_avx_unaligned_erms () at ../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S:315\r\n315     ../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S: No such file or directory.\r\n(gdb) bt\r\n#0  __memmove_avx_unaligned_erms () at ../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S:315\r\n#1  0x00007fffed2110bd in std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >::_M_assign(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&) () from /usr/lib/x86_64-linux-gnu/libstdc++.so.6\r\n#2  0x00007fffed21142a in std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >::operator=(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&) () from /usr/lib/x86_64-linux-gnu/libstdc++.so.6\r\n#3  0x00007fffee92b4e0 in ceph::TableFormatter::flush (this=0x7fffffffd7e0, os=...) at /home/dzafman/ceph/src/common/Formatter.cc:618\r\n#4  0x00005555555dea8e in tableformatter_singlecolumn_Test::TestBody (this=0x555555887af0) at /home/dzafman/ceph/src/test/common/test_tableformatter.cc:16\r\n#5  0x0000555555627db3 in testing::internal::HandleSehExceptionsInMethodIfSupported<testing::Test, void> (object=0x555555887af0, method=&virtual testing::Test::TestBody(),\r\n    location=0x55555563c3db \"the test body\") at /home/dzafman/ceph/src/googletest/googletest/src/gtest.cc:2439\r\n#6  0x0000555555621117 in testing::internal::HandleExceptionsInMethodIfSupported<testing::Test, void> (object=0x555555887af0, method=&virtual testing::Test::TestBody(),\r\n    location=0x55555563c3db \"the test body\") at /home/dzafman/ceph/src/googletest/googletest/src/gtest.cc:2475\r\n#7  0x00005555555fdfe6 in testing::Test::Run (this=0x555555887af0) at /home/dzafman/ceph/src/googletest/googletest/src/gtest.cc:2514\r\n#8  0x00005555555fe965 in testing::TestInfo::Run (this=0x5555558e07e0) at /home/dzafman/ceph/src/googletest/googletest/src/gtest.cc:2690\r\n#9  0x00005555555ff071 in testing::TestSuite::Run (this=0x5555558de160) at /home/dzafman/ceph/src/googletest/googletest/src/gtest.cc:2822\r\n#10 0x000055555560aae9 in testing::internal::UnitTestImpl::RunAllTests (this=0x5555558c77c0) at /home/dzafman/ceph/src/googletest/googletest/src/gtest.cc:5332\r\n#11 0x00005555556291d4 in testing::internal::HandleSehExceptionsInMethodIfSupported<testing::internal::UnitTestImpl, bool> (object=0x5555558c77c0,\r\n    method=(bool (testing::internal::UnitTestImpl::*)(testing::internal::UnitTestImpl * const)) 0x55555560a6d0 <testing::internal::UnitTestImpl::RunAllTests()>,\r\n    location=0x55555563ce18 \"auxiliary test code (environments or event listeners)\") at /home/dzafman/ceph/src/googletest/googletest/src/gtest.cc:2439\r\n#12 0x0000555555622237 in testing::internal::HandleExceptionsInMethodIfSupported<testing::internal::UnitTestImpl, bool> (object=0x5555558c77c0,\r\n    method=(bool (testing::internal::UnitTestImpl::*)(testing::internal::UnitTestImpl * const)) 0x55555560a6d0 <testing::internal::UnitTestImpl::RunAllTests()>,\r\n    location=0x55555563ce18 \"auxiliary test code (environments or event listeners)\") at /home/dzafman/ceph/src/googletest/googletest/src/gtest.cc:2475\r\n#13 0x00005555556093d7 in testing::UnitTest::Run (this=0x55555586d4e0 <testing::UnitTest::GetInstance()::instance>)\r\n    at /home/dzafman/ceph/src/googletest/googletest/src/gtest.cc:4920\r\n#14 0x00005555555e0de9 in RUN_ALL_TESTS () at /home/dzafman/ceph/src/googletest/googletest/include/gtest/gtest.h:2472\r\n#15 0x00005555555e0d77 in main (argc=1, argv=0x7fffffffdf58) at /home/dzafman/ceph/src/googletest/googlemock/src/gmock_main.cc:63\r\n</pre>\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 41159,
+ "is_private": false,
+ "journals": [],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": "2019-08-08",
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "TableFormatter doesn't work for a single column",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2019-08-08T07:54:10Z"
+}

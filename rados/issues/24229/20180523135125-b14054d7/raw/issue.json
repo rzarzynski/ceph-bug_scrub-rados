@@ -1,0 +1,146 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 5293,
+  "name": "Stan K"
+ },
+ "closed_on": null,
+ "created_on": "2018-05-22T14:35:33Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "1"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "551"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": null
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "libradosstriper remove() call on nonexistent objects returns zero instead of ENOENT.\r\n\r\nTested on luminous 12.2.5-1xenial:\r\n<pre>\r\n# rados --striper -p storage rm nonExistentObject\r\n\r\n2018-05-22 17:02:38.791471 7fc0d6a34f80  1 librados: starting msgr at -\r\n2018-05-22 17:02:38.791514 7fc0d6a34f80  1 librados: starting objecter\r\n2018-05-22 17:02:38.792257 7fc0d6a34f80  1 librados: setting wanted keys\r\n2018-05-22 17:02:38.792270 7fc0d6a34f80  1 librados: calling monclient init\r\n2018-05-22 17:02:38.797673 7fc0d6a34f80  1 librados: init done\r\n2018-05-22 17:02:38.797711 7fc0d6a34f80 10 librados: wait_for_osdmap waiting\r\n2018-05-22 17:02:38.800244 7fc0d6a34f80 10 librados: wait_for_osdmap done waiting\r\n2018-05-22 17:02:38.800783 7fc0d6a34f80 10 librados: call oid=nonExistentObject.0000000000000000 nspace=\r\n2018-05-22 17:02:38.830822 7fc0d6a34f80 10 librados: Objecter returned from call r=0\r\n2018-05-22 17:02:38.830908 7fc0d6a34f80 10 libradosstriper: RadosStriperImpl : Aio_remove starting for nonExistentObject\r\n2018-05-22 17:02:38.831323 7fc0d6a34f80 10 librados: getxattr oid=nonExistentObject.0000000000000000 nspace=\r\n2018-05-22 17:02:38.832755 7fc0d6a34f80 10 librados: Objecter returned from getxattr r=-61\r\n2018-05-22 17:02:38.832836 7fc0d6a34f80 10 librados: stat oid=nonExistentObject.0000000000000000 nspace=\r\n2018-05-22 17:02:38.833723 7fc0d6a34f80 10 librados: Objecter returned from stat r=0\r\n2018-05-22 17:02:38.833780 7fc0d6a34f80 10 librados: stat oid=nonExistentObject.0000000000000001 nspace=\r\n2018-05-22 17:02:38.837756 7fc0d6a34f80 10 librados: Objecter returned from stat r=-2\r\n2018-05-22 17:02:38.837792 7fc0d6a34f80 10 libradosstriper: RadosStriperImpl : striper_remove_aio_req_complete called for nonExistentObject\r\n2018-05-22 17:02:38.837825 7fc0d6a34f80 10 librados: delete oid=nonExistentObject.0000000000000000 nspace=\r\n2018-05-22 17:02:38.861567 7fc0d6a34f80 10 librados: Objecter returned from delete r=0\r\n2018-05-22 17:02:38.861730 7fc0d6a34f80 10 librados: watch_flush enter\r\n2018-05-22 17:02:38.862073 7fc0d6a34f80 10 librados: watch_flush exit\r\n2018-05-22 17:02:38.864484 7fc0d6a34f80  1 librados: shutdown\r\n</pre>\r\n\r\nJudging from this log I can make an assumption, that new empty object is created on exclusive lock acquisition happening on line 998 of RadosStriperImpl.cc, after which it gets successfully deleted.\r\nUnfortunately I was unable find proof of that deeper in the code.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 24229,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2018-05-23T13:51:25Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "category_id",
+     "new_value": null,
+     "old_value": "121",
+     "property": "attr"
+    },
+    {
+     "name": "status_id",
+     "new_value": "18",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 113852,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2018-05-23T13:51:25Z",
+   "user": {
+    "id": 3,
+    "name": "Sage Weil"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": "2018-05-22",
+ "status": {
+  "id": 18,
+  "is_closed": false,
+  "name": "Triaged"
+ },
+ "subject": "Libradosstriper successfully removes nonexistent objects instead of returning ENOENT",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2018-05-23T13:51:25Z"
+}

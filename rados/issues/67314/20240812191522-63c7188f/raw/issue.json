@@ -1,0 +1,175 @@
+{
+ "assigned_to": {
+  "id": 2321,
+  "name": "Radoslaw Zarzynski"
+ },
+ "attachments": [],
+ "author": {
+  "id": 14966,
+  "name": "Dale Smith"
+ },
+ "category": {
+  "id": 113,
+  "name": "Correctness/Safety"
+ },
+ "closed_on": null,
+ "created_on": "2024-08-02T05:00:53Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Community (user)"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "631"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "OSD"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "After upgrading from Luminous to Nautilus(v14.2.22) we encountered an occasional lock-up of ceph-osd processes with 100% CPU usage. For symptoms and impact, see https://lists.ceph.io/hyperkitty/list/ceph-users@ceph.io/thread/Z5VM2BS4PWYLZVI4JKRS7PBB46GV52ZF/\r\n\r\nWe isolated this to our collectd monitoring behaviour which calls @ceph perf dump@ and then @ceph perf reset osd@ for every OSD and every sample.\r\n\r\nI was able to reproduce the bug after about 30 minutes with two terminals running a tight loop against a single OSD with the same commands.\r\n<pre><code class=\"shell\">\r\nwhile true; do date; /usr/bin/ceph daemon osd.26 perf dump -f json > /dev/null; done\r\n</code></pre>\r\nand\r\n<pre><code class=\"shell\">\r\nwhile true; do date; /usr/bin/ceph daemon osd.26 perf reset osd; done\r\n</code></pre>\r\n</pre>\r\n(I have not replicated this in @main@, but the relevant code does not appear to be changed since Nautilus.)\r\n\r\nTaking a core dump of the stuck OSD we found it was locked up in a tight loop that was the subject of another bug report: https://tracker.ceph.com/issues/25211\r\n\r\n<pre><code class=\"shell\">\r\n$ gdb /usr/bin/ceph-osd core.24548\r\n\r\n(gdb) threads\r\n...\r\n7 Thread 0x7fc691003700 (LWP 24643) PerfCounters::perf_counter_data_any_d::read_avg (this=0xf6e4e80) at /build/ceph-14.2.22/src/common/perf_counters.h:209\r\n...\r\n\r\n(gdb) thread 7\r\n(gdb) bt\r\n#0  PerfCounters::perf_counter_data_any_d::read_avg (this=0xf6e4e80) at /build/ceph-14.2.22/src/common/perf_counters.h:209\r\n#1  PerfCounters::dump_formatted_generic (this=0x29978b20, f=f@entry=0x2996f500, schema=schema@entry=false, histograms=histograms@entry=false, counter=\"\") at /build/ceph-14.2.22/src/common/perf_counters.cc:420\r\n#2  0x0000000001044dc5 in PerfCountersCollectionImpl::dump_formatted_generic (this=0xad78a60, f=0x2996f500, schema=false, histograms=false, logger=\"\", counter=\"\") at /build/ceph-14.2.22/src/common/perf_counters.cc:137\r\n#3  0x0000000001047254 in PerfCountersCollectionImpl::dump_formatted (counter=\"\", logger=\"\", schema=false, f=<optimized out>, this=0xad78a60) at /build/ceph-14.2.22/src/common/perf_counters.h:325\r\n#4  PerfCountersCollection::dump_formatted (this=0xad78a30, f=<optimized out>, schema=<optimized out>, logger=\"\", counter=\"\") at /build/ceph-14.2.22/src/common/perf_counters_collection.cc:40\r\n#5  0x0000000000f2e966 in CephContext::do_command (this=0xae16000, command=..., cmdmap=std::map with 2 elements = {...}, format=..., out=0x7fc691000420) at /build/ceph-14.2.22/src/common/ceph_context.cc:479\r\n#6  0x0000000000f334e4 in CephContextHook::call (this=<optimized out>, command=..., cmdmap=..., format=..., out=...) at /build/ceph-14.2.22/src/common/ceph_context.cc:449\r\n#7  0x0000000000f0d2ba in AdminSocket::execute_command (this=this@entry=0xad6aa80, cmd=\"{\\\"prefix\\\": \\\"perf dump\\\", \\\"format\\\": \\\"json-pretty\\\"}\", out=...) at /build/ceph-14.2.22/src/common/admin_socket.cc:417\r\n#8  0x0000000000f0e0c1 in AdminSocket::do_accept (this=this@entry=0xad6aa80) at /build/ceph-14.2.22/src/common/admin_socket.cc:343\r\n#9  0x0000000000f0ec78 in AdminSocket::entry (this=0xad6aa80) at /build/ceph-14.2.22/src/common/admin_socket.cc:243\r\n#10 0x000000000165ad6f in execute_native_thread_routine ()\r\n#11 0x00007fc696b456ba in start_thread (arg=0x7fc691003700) at pthread_create.c:333\r\n#12 0x00007fc69614c48d in clone () at ../sysdeps/unix/sysv/linux/x86_64/clone.S:109\r\n\r\n(gdb) print avgcount\r\n$1 = {<std::__atomic_base<unsigned long>> = {static _S_alignment = 8, _M_i = 30103}, static is_always_lock_free = true}\r\n(gdb) print avgcount2\r\n$2 = {<std::__atomic_base<unsigned long>> = {static _S_alignment = 8, _M_i = 30102}, static is_always_lock_free = true}\r\n</code></pre>\r\n\r\nHere, we can see that @avgcount@ is 30103 and @avgcount2@ is 30102. And from the code, we can see the below loop will only exit if they are equal.\r\n\r\nFrom https://github.com/ceph/ceph/blob/v14.2.22/src/common/perf_counters.h#L204:\r\n<pre><code class=\"cpp\">\r\n    // read <sum, count> safely by making sure the post- and pre-count\r\n    // are identical; in other words the whole loop needs to be run\r\n    // without any intervening calls to inc, set, or tinc.\r\n    pair<uint64_t,uint64_t> read_avg() const {\r\n      uint64_t sum, count;\r\n      do {\r\n\tcount = avgcount2;\r\n\tsum = u64;\r\n      } while (avgcount != count);\r\n      return make_pair(sum, count);\r\n    }\r\n</code></pre>\r\n\r\n\r\nThe various increment functions will always complete and won't cause this for long, even if they are interleaved. However, the @reset@ function has an absolute value set for these, and there are at least two ways it could be interleaved to produce the problem.\r\n\r\nFunction _reset_ from https://github.com/ceph/ceph/blob/v14.2.22/src/common/perf_counters.h#L189:\r\n<pre><code class=\"cpp\">\r\n    void reset()\r\n    {\r\n      if (type != PERFCOUNTER_U64) {\r\n\t    u64 = 0;\r\n\t    avgcount = 0;\r\n\t    avgcount2 = 0;\r\n      }\r\n      if (histogram) {\r\n        histogram->reset();\r\n      }\r\n    }\r\n</code></pre>\r\n\r\nIf the reset() is interleaved with an inc() thread.\r\n<pre>\r\nBefore:\r\n    data.avgcount = 100\r\n    data.avgcount2 = 100\r\n    data.u64 = 99\r\n\r\nThread pre-emption inc() vs reset():\r\n\r\n     thread1 : inc(v)           |    thread2: reset()\r\n                                |\r\n                                |    u64 = 0;\r\n                                |    avgcount = 0;\r\n     data.avgcount++;           |    \r\n     data.u64 += amt;           |\r\n     data.avgcount2++;          |    \r\n                                |    avgcount2 = 0;\r\n                                | \r\n                                \\/    \r\nAfter:\r\n    data.avgcount = 1\r\n    data.avgcount2 = 0\r\n    data.u64 = 1\r\n</pre>\r\n\r\n\r\nIf the inc() is interleaved by the reset() thread.\r\n<pre>\r\nBefore:\r\n    data.avgcount = 100\r\n    data.avgcount2 = 100\r\n    data.u64 = 99\r\n\r\nThread pre-emption inc() vs reset():\r\n\r\n     thread1 : inc(v)           |    thread2: reset()\r\n                                |\r\n     data.avgcount++;           |    \r\n                                |    u64 = 0;\r\n                                |    avgcount = 0;\r\n                                |    avgcount2 = 0;\r\n     data.u64 += amt;           |\r\n     data.avgcount2++;          |    \r\n                                | \r\n                               \\/    \r\n\r\nAfter:\r\n    data.avgcount = 0\r\n    data.avgcount2 = 1\r\n    data.u64 = 1 or 0\r\n</pre>\r\n\r\nWith these values now out of sync, the increments continue just fine. The only affected function is @read_avg@ which can never exit.\r\n\r\nThere are several options to resolve this, and tradeoffs to consider. I'll post a few changes below, but project maintainers will be better placed to understand the design decisions and drawbacks of each.\r\n\r\nIncidentally, it appears that the values are likely to only ever be 1 away from each other. Prior to this bugfix, the loop *may* have exited if it was interleaved with an @inc@ operation (as @avgcount@ would be increased first, resulting in them matching for a short time): https://tracker.ceph.com/issues/25211\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 67314,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2024-08-02T05:17:49Z",
+   "details": [],
+   "id": 271124,
+   "notes": "I can think of four possibilities to reducing the occurrence, or resolving this lock-up. Feedback greatly appreciated!\r\n\r\n\r\n*Option 1:* Introduce locking to @reset@ and all increment operations, this links the two individual atomic values so they are both accessed together. This would solve the race condition as only one thread would enter the critical path and update the variables at a time.\r\n\r\nHowever, this would introduce locking on the increment operations, which might impact performance of the OSD with a lot of counters being incremented. Perhaps these are best left with no locks when counters are incremented, and only incur the performance penalty during a reset operation.\r\n\r\n\r\n*Option 2:* Change the @reset()@ function to loop, copying the way @read_avg@ works. This would try to ensure when we set one value to zero, both are set to zero. If either was incremented then we were interleaved with an @inc@ operation and we should try to set them to zero again.\r\n\r\nThis feels like a good solution, but it may end up solving only one interleaving possibility.\r\n\r\nExample fix:\r\n<pre><code class=\"cpp\">\r\n$ git diff\r\ndiff --git a/src/common/perf_counters.h b/src/common/perf_counters.h\r\nindex 7087040fc91..c8b10fa8cbd 100644\r\n--- a/src/common/perf_counters.h\r\n+++ b/src/common/perf_counters.h\r\n@@ -189,9 +189,14 @@ public:\r\n     void reset()\r\n     {\r\n       if (type != PERFCOUNTER_U64) {\r\n-           u64 = 0;\r\n-           avgcount = 0;\r\n-           avgcount2 = 0;\r\n+        // write all values safely by making sure the post- and pre-count\r\n+        // are zeroed; in other words the whole loop needs to be run\r\n+        // without any intervening calls to inc, set, or tinc.\r\n+        do {\r\n+          avgcount = 0;\r\n+          u64 = 0;\r\n+          avgcount2 = 0;\r\n+        } while (avgcount != 0 || avgcount2 != 0);\r\n       }\r\n       if (histogram) {\r\n         histogram->reset();\r\n</code></pre>\r\n\r\nThis should solve one case where @reset@ is preempted by @inc@ - we detect this and loop again. It does not solve the case where @inc@ is preempted by @reset@ however:\r\n<pre>\r\n     thread1 : inc(v)           |    thread2: reset()\r\n                                |\r\n     data.avgcount++;           |\r\n                                |    sum = 0\r\n                                |    avgcount = 0;\r\n                                |    avgcount2 = 0;\r\n                                |    # avgcount and avgcount2 are both zero. Success!\r\n     data.u64 += amt;           |\r\n     data.avgcount2++;          |    \r\n                                | \r\n                               \\/    \r\n// Here, the state results in:\r\ndata.avgcount = 0\r\ndata.avgcount2 = 1\r\ndata.u64 = 1 or 0\r\n</pre>\r\n\r\n\r\n*Option 3:* Remove the reset() function, or advise against its use. Perhaps there is not a lot of regular use of this function, as it appears to be present for some time (and it does mean our collectd is throwing away the data for any other systems, once it's been read). Not using @reset()@ isn't a big deal for most modern metrics systems like Prometheus. When counter values reset to zero the @rate()@ function seamlessly handles this. See https://www.robustperception.io/how-does-a-prometheus-counter-work/\r\n\r\n\r\n*Option 4:* Change the @read_avg@ function to limit the number of retry loops it performs. Only re-trying ~100 times would remove the actual lockup, even if the sync between the @avgcount@ and @avgcount2@ is lost. If these values are out of sync, it's never obvious which is the accurate one that matches the value for @u32@ , so picking either or using max(avgcount, avgcount2) may be reasonable. Combining this with Option 2 would improve things further.\r\n\r\n",
+   "private_notes": false,
+   "updated_on": "2024-08-02T05:17:49Z",
+   "user": {
+    "id": 14966,
+    "name": "Dale Smith"
+   }
+  },
+  {
+   "created_on": "2024-08-05T19:14:34Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": "2321",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 271370,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-08-05T19:14:34Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2024-08-12T19:15:22Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "2",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 273700,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-08-12T19:15:22Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 2,
+  "is_closed": false,
+  "name": "In Progress"
+ },
+ "subject": "osd lockup in PerfCounters",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2024-08-12T19:15:22Z"
+}

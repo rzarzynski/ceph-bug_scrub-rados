@@ -1,0 +1,178 @@
+{
+ "assigned_to": {
+  "id": 10217,
+  "name": "Kamoltat (Junior) Sirivadhna"
+ },
+ "attachments": [],
+ "author": {
+  "id": 10217,
+  "name": "Kamoltat (Junior) Sirivadhna"
+ },
+ "category": {
+  "id": 220,
+  "name": "Stretch Clusters"
+ },
+ "closed_on": null,
+ "created_on": "2026-10-09T20:20:59Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": ""
+  }
+ ],
+ "description": "*Goal*\r\nAdd an optional preferred-site mode for stretch clusters so users can choose which site should survive a network split, while still allowing the other site to take over if the preferred site is no longer healthy enough.\r\n\r\n*Problem Statement*\r\nToday, stretch mode uses the connectivity election strategy. During a split between the two data sites, the side with the better connectivity score wins.\r\n\r\nUsers currently have no supported way to define one site as preferred. User might prefer a site over another due to primary/secondary deployment or they simply have applications running only in the primary site and not in the secondary.\r\nSome users prefer one site more than the other granted they are both somewhat healthy during network partition.\r\nThis would support preferred/secondary-site deployments while preserving automatic failover.\r\n\r\n*Scope*\r\nAdd an optional preferred-site mode for stretch clusters.\r\n\r\nKeep the existing connectivity-score behavior as the default mode.\r\n\r\nIn preferred mode, prefer the configured site when it is sufficiently healthy.\r\n\r\nSite health should consider:\r\n\r\nA minimum percentage of the site being available, initially targeting around 70%.\r\n\r\nEnough MONs are available to form a valid quorum.\r\n\r\nEnough OSD/data availability exists to safely continue operation.\r\n\r\nIf the preferred site does not meet the health requirements, allow the other site to take over.\r\n\r\nDo not rely on MON rank or small connectivity-score differences to determine preference.\r\n\r\n*Not in Scope*\r\nSupporting preferred more in 3 AZ or more sites.\r\n\r\n*Dependencies*\r\nCluster must be in Stretch Mode.\r\n\r\n*Users*\r\nThis is intended for users running stretch mode who need deterministic site preference during a network partition.\r\n\r\n*Typical use cases include:*\r\n\r\nprimary/secondary data-center deployments.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 81597,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2026-10-09T20:21:15Z",
+   "details": [
+    {
+     "name": "category_id",
+     "new_value": "220",
+     "old_value": null,
+     "property": "attr"
+    },
+    {
+     "name": "assigned_to_id",
+     "new_value": "10217",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 375154,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-10-09T20:21:15Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2026-10-15T19:47:49Z",
+   "details": [],
+   "id": 376293,
+   "notes": "scrub: bump",
+   "private_notes": false,
+   "updated_on": "2026-10-15T19:47:49Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2026-10-21T20:11:53Z",
+   "details": [],
+   "id": 377197,
+   "notes": "bump",
+   "private_notes": false,
+   "updated_on": "2026-10-21T20:11:53Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2026-10-29T20:15:15Z",
+   "details": [],
+   "id": 381006,
+   "notes": "bump",
+   "private_notes": false,
+   "updated_on": "2026-10-29T20:15:15Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2026-11-05T21:25:07Z",
+   "details": [],
+   "id": 383408,
+   "notes": "Bump up.",
+   "private_notes": false,
+   "updated_on": "2026-11-05T21:25:07Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "Stretch Mode: Add Preferred Mode in monitor election",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 2,
+  "name": "Feature"
+ },
+ "updated_on": "2026-11-05T21:25:07Z"
+}

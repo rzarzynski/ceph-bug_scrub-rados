@@ -1,0 +1,265 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 13065,
+  "name": "Laura Flores"
+ },
+ "closed_on": null,
+ "created_on": "2026-10-19T21:57:17Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": "umbrella,tentacle"
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": ""
+  }
+ ],
+ "description": "description: rados/singleton/{all/rebuild-mondb mon_election/classic msgr-failures/few\r\n    msgr/async-v1only objectstore/{bluestore/{alloc$/{btree} base mem$/{normal-2} onode-segment$/{512K}\r\n    write$/{v2/{compr$/{yes$/{snappy}} v2}}}} rados supported-random-distro$/{centos_9.stream}}\r\n\r\n\r\n/a/yuriw-2026-10-14_23:12:40-rados-tentacle-release-distro-default-trial/639320\r\n<pre>\r\n2026-10-15T04:18:44.870 INFO:tasks.ceph.osd.2.trial038.stderr:2026-10-15T04:18:44.869+0000 7f6eabc63900 -1 osd.2 17 log_to_monitors true\r\n2026-10-15T04:18:45.855 INFO:tasks.ceph.osd.2.trial038.stderr:2026-10-15T04:18:45.854+0000 7f6ea319c640 -1 osd.2 17 set_numa_affinity unable to identify public interface '' numa node: (2) No such file or directory \r\n2026-10-15T04:18:49.233 DEBUG:teuthology.orchestra.run.trial038:> sudo adjust-ulimits ceph-coverage /home/ubuntu/cephtest/archive/coverage timeout 0 ceph --cluster ceph --admin-daemon /var/run/ceph/ceph-osd.2.asok dump_ops_in_flight\r\n2026-10-15T04:18:49.308 INFO:teuthology.orchestra.run.trial038.stdout:{\r\n2026-10-15T04:18:49.309 INFO:teuthology.orchestra.run.trial038.stdout:    \"ops\": [],\r\n2026-10-15T04:18:49.309 INFO:teuthology.orchestra.run.trial038.stdout:    \"num_ops\": 0\r\n2026-10-15T04:18:49.309 INFO:teuthology.orchestra.run.trial038.stdout:}\r\n2026-10-15T04:18:49.314 INFO:teuthology.task.full_sequential:In full_sequential, running task radosbench...\r\n2026-10-15T04:18:49.315 INFO:tasks.radosbench:Beginning radosbench...\r\n2026-10-15T04:18:49.315 INFO:tasks.ceph.ceph_manager.ceph:creating pool_name unique_pool_1\r\n2026-10-15T04:18:49.315 DEBUG:teuthology.orchestra.run.trial038:> sudo adjust-ulimits ceph-coverage /home/ubuntu/cephtest/archive/coverage timeout 120 ceph --cluster ceph osd pool create unique_pool_1 16\r\n2026-10-15T04:18:49.862 INFO:teuthology.orchestra.run.trial038.stderr:pool 'unique_pool_1' created\r\n2026-10-15T04:18:49.876 DEBUG:teuthology.orchestra.run.trial038:> sudo adjust-ulimits ceph-coverage /home/ubuntu/cephtest/archive/coverage timeout 120 ceph --cluster ceph osd pool application enable unique_pool_1 rados --yes-i-really-mean-it || true\r\n2026-10-15T04:18:50.864 INFO:teuthology.orchestra.run.trial038.stderr:enabled application 'rados' on pool 'unique_pool_1'\r\n2026-10-15T04:18:51.878 DEBUG:teuthology.orchestra.run.trial038:> /bin/sh -c 'adjust-ulimits ceph-coverage /home/ubuntu/cephtest/archive/coverage rados --no-log-to-stderr --name=client.0 --pool=unique_pool_1 bench --concurrent-ios=16 --object-size=65536 --block-size=65536 30 write'\r\n2026-10-15T04:18:51.881 INFO:tasks.radosbench:joining radosbench (timing out after 1200s)\r\n2026-10-15T04:18:51.881 INFO:teuthology.orchestra.run:waiting for 1200\r\n2026-10-15T04:18:51.916 INFO:tasks.radosbench.radosbench.0.trial038.stderr:failed to fetch mon config (--no-mon-config to skip)\r\n2026-10-15T04:18:51.916 DEBUG:teuthology.orchestra.run:got remote process result: 1\r\n2026-10-15T04:18:51.916 ERROR:teuthology.run_tasks:Saw exception from tasks.\r\nTraceback (most recent call last):\r\n</pre>\r\n\r\nAt almost the same time in mon.a:\r\n<pre>\r\n2026-10-15T04:18:51.914+0000 7f29fa1b8640 10 cephx server client.0: handle_request get_auth_session_key for client.0\r\n2026-10-15T04:18:51.914+0000 7f29fa1b8640 20 cephx keyserverdata: get_auth: client.0\r\n2026-10-15T04:18:51.914+0000 7f29fa1b8640 30 cephx keyserverdata: get_auth: searching extra secrets\r\n2026-10-15T04:18:51.914+0000 7f29fa1b8640  0 cephx server client.0: couldn't find entity name: client.0\r\n2026-10-15T04:18:51.914+0000 7f29fa1b8640  2 mon.a@0(leader) e1 send_reply 0x56379f30f560 0x56379f53d680 auth_reply(proto 2 -13 (13) Permission denied)\r\n2026-10-15T04:18:51.914+0000 7f29fa1b8640  1 -- v1:10.20.193.38:6789/0 --> v1:10.20.193.38:0/1280676592 -- auth_reply(proto 2 -13 (13) Permission denied) -- 0x56379f53d680 con 0x56379f455800\r\n2026-10-15T04:18:51.914+0000 7f29fa1b8640  1 mon.a@0(leader).auth v6 stopping due to failed auth ((13) Permission denied): MonSession(client.? v1:10.20.193.38:0/1280676592 is open , features 0x3f07fffffffdffff (squid))\r\n</pre>",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 81913,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2026-10-19T21:57:37Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "79946",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 376744,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-10-19T21:57:37Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-10-19T21:58:37Z",
+   "details": [
+    {
+     "name": "description",
+     "new_value": "description: rados/singleton/{all/rebuild-mondb mon_election/classic msgr-failures/few\r\n    msgr/async-v1only objectstore/{bluestore/{alloc$/{btree} base mem$/{normal-2} onode-segment$/{512K}\r\n    write$/{v2/{compr$/{yes$/{snappy}} v2}}}} rados supported-random-distro$/{centos_9.stream}}\r\n\r\n\r\n/a/yuriw-2026-10-14_23:12:40-rados-tentacle-release-distro-default-trial/639320\r\n<pre>\r\n2026-10-15T04:18:44.870 INFO:tasks.ceph.osd.2.trial038.stderr:2026-10-15T04:18:44.869+0000 7f6eabc63900 -1 osd.2 17 log_to_monitors true\r\n2026-10-15T04:18:45.855 INFO:tasks.ceph.osd.2.trial038.stderr:2026-10-15T04:18:45.854+0000 7f6ea319c640 -1 osd.2 17 set_numa_affinity unable to identify public interface '' numa node: (2) No such file or directory \r\n2026-10-15T04:18:49.233 DEBUG:teuthology.orchestra.run.trial038:> sudo adjust-ulimits ceph-coverage /home/ubuntu/cephtest/archive/coverage timeout 0 ceph --cluster ceph --admin-daemon /var/run/ceph/ceph-osd.2.asok dump_ops_in_flight\r\n2026-10-15T04:18:49.308 INFO:teuthology.orchestra.run.trial038.stdout:{\r\n2026-10-15T04:18:49.309 INFO:teuthology.orchestra.run.trial038.stdout:    \"ops\": [],\r\n2026-10-15T04:18:49.309 INFO:teuthology.orchestra.run.trial038.stdout:    \"num_ops\": 0\r\n2026-10-15T04:18:49.309 INFO:teuthology.orchestra.run.trial038.stdout:}\r\n2026-10-15T04:18:49.314 INFO:teuthology.task.full_sequential:In full_sequential, running task radosbench...\r\n2026-10-15T04:18:49.315 INFO:tasks.radosbench:Beginning radosbench...\r\n2026-10-15T04:18:49.315 INFO:tasks.ceph.ceph_manager.ceph:creating pool_name unique_pool_1\r\n2026-10-15T04:18:49.315 DEBUG:teuthology.orchestra.run.trial038:> sudo adjust-ulimits ceph-coverage /home/ubuntu/cephtest/archive/coverage timeout 120 ceph --cluster ceph osd pool create unique_pool_1 16\r\n2026-10-15T04:18:49.862 INFO:teuthology.orchestra.run.trial038.stderr:pool 'unique_pool_1' created\r\n2026-10-15T04:18:49.876 DEBUG:teuthology.orchestra.run.trial038:> sudo adjust-ulimits ceph-coverage /home/ubuntu/cephtest/archive/coverage timeout 120 ceph --cluster ceph osd pool application enable unique_pool_1 rados --yes-i-really-mean-it || true\r\n2026-10-15T04:18:50.864 INFO:teuthology.orchestra.run.trial038.stderr:enabled application 'rados' on pool 'unique_pool_1'\r\n2026-10-15T04:18:51.878 DEBUG:teuthology.orchestra.run.trial038:> /bin/sh -c 'adjust-ulimits ceph-coverage /home/ubuntu/cephtest/archive/coverage rados --no-log-to-stderr --name=client.0 --pool=unique_pool_1 bench --concurrent-ios=16 --object-size=65536 --block-size=65536 30 write'\r\n2026-10-15T04:18:51.881 INFO:tasks.radosbench:joining radosbench (timing out after 1200s)\r\n2026-10-15T04:18:51.881 INFO:teuthology.orchestra.run:waiting for 1200\r\n2026-10-15T04:18:51.916 INFO:tasks.radosbench.radosbench.0.trial038.stderr:failed to fetch mon config (--no-mon-config to skip)\r\n2026-10-15T04:18:51.916 DEBUG:teuthology.orchestra.run:got remote process result: 1\r\n2026-10-15T04:18:51.916 ERROR:teuthology.run_tasks:Saw exception from tasks.\r\nTraceback (most recent call last):\r\n</pre>\r\n\r\nAt almost the same time in mon.a:\r\n<pre>\r\n2026-10-15T04:18:51.914+0000 7f29fa1b8640 10 cephx server client.0: handle_request get_auth_session_key for client.0\r\n2026-10-15T04:18:51.914+0000 7f29fa1b8640 20 cephx keyserverdata: get_auth: client.0\r\n2026-10-15T04:18:51.914+0000 7f29fa1b8640 30 cephx keyserverdata: get_auth: searching extra secrets\r\n2026-10-15T04:18:51.914+0000 7f29fa1b8640  0 cephx server client.0: couldn't find entity name: client.0\r\n2026-10-15T04:18:51.914+0000 7f29fa1b8640  2 mon.a@0(leader) e1 send_reply 0x56379f30f560 0x56379f53d680 auth_reply(proto 2 -13 (13) Permission denied)\r\n2026-10-15T04:18:51.914+0000 7f29fa1b8640  1 -- v1:10.20.193.38:6789/0 --> v1:10.20.193.38:0/1280676592 -- auth_reply(proto 2 -13 (13) Permission denied) -- 0x56379f53d680 con 0x56379f455800\r\n2026-10-15T04:18:51.914+0000 7f29fa1b8640  1 mon.a@0(leader).auth v6 stopping due to failed auth ((13) Permission denied): MonSession(client.? v1:10.20.193.38:0/1280676592 is open , features 0x3f07fffffffdffff (squid))\r\n</pre>",
+     "old_value": "/a/yuriw-2026-10-14_23:12:40-rados-tentacle-release-distro-default-trial/639320\r\n<pre>\r\n2026-10-15T04:18:44.870 INFO:tasks.ceph.osd.2.trial038.stderr:2026-10-15T04:18:44.869+0000 7f6eabc63900 -1 osd.2 17 log_to_monitors true\r\n2026-10-15T04:18:45.855 INFO:tasks.ceph.osd.2.trial038.stderr:2026-10-15T04:18:45.854+0000 7f6ea319c640 -1 osd.2 17 set_numa_affinity unable to identify public interface '' numa node: (2) No such file or directory \r\n2026-10-15T04:18:49.233 DEBUG:teuthology.orchestra.run.trial038:> sudo adjust-ulimits ceph-coverage /home/ubuntu/cephtest/archive/coverage timeout 0 ceph --cluster ceph --admin-daemon /var/run/ceph/ceph-osd.2.asok dump_ops_in_flight\r\n2026-10-15T04:18:49.308 INFO:teuthology.orchestra.run.trial038.stdout:{\r\n2026-10-15T04:18:49.309 INFO:teuthology.orchestra.run.trial038.stdout:    \"ops\": [],\r\n2026-10-15T04:18:49.309 INFO:teuthology.orchestra.run.trial038.stdout:    \"num_ops\": 0\r\n2026-10-15T04:18:49.309 INFO:teuthology.orchestra.run.trial038.stdout:}\r\n2026-10-15T04:18:49.314 INFO:teuthology.task.full_sequential:In full_sequential, running task radosbench...\r\n2026-10-15T04:18:49.315 INFO:tasks.radosbench:Beginning radosbench...\r\n2026-10-15T04:18:49.315 INFO:tasks.ceph.ceph_manager.ceph:creating pool_name unique_pool_1\r\n2026-10-15T04:18:49.315 DEBUG:teuthology.orchestra.run.trial038:> sudo adjust-ulimits ceph-coverage /home/ubuntu/cephtest/archive/coverage timeout 120 ceph --cluster ceph osd pool create unique_pool_1 16\r\n2026-10-15T04:18:49.862 INFO:teuthology.orchestra.run.trial038.stderr:pool 'unique_pool_1' created\r\n2026-10-15T04:18:49.876 DEBUG:teuthology.orchestra.run.trial038:> sudo adjust-ulimits ceph-coverage /home/ubuntu/cephtest/archive/coverage timeout 120 ceph --cluster ceph osd pool application enable unique_pool_1 rados --yes-i-really-mean-it || true\r\n2026-10-15T04:18:50.864 INFO:teuthology.orchestra.run.trial038.stderr:enabled application 'rados' on pool 'unique_pool_1'\r\n2026-10-15T04:18:51.878 DEBUG:teuthology.orchestra.run.trial038:> /bin/sh -c 'adjust-ulimits ceph-coverage /home/ubuntu/cephtest/archive/coverage rados --no-log-to-stderr --name=client.0 --pool=unique_pool_1 bench --concurrent-ios=16 --object-size=65536 --block-size=65536 30 write'\r\n2026-10-15T04:18:51.881 INFO:tasks.radosbench:joining radosbench (timing out after 1200s)\r\n2026-10-15T04:18:51.881 INFO:teuthology.orchestra.run:waiting for 1200\r\n2026-10-15T04:18:51.916 INFO:tasks.radosbench.radosbench.0.trial038.stderr:failed to fetch mon config (--no-mon-config to skip)\r\n2026-10-15T04:18:51.916 DEBUG:teuthology.orchestra.run:got remote process result: 1\r\n2026-10-15T04:18:51.916 ERROR:teuthology.run_tasks:Saw exception from tasks.\r\nTraceback (most recent call last):\r\n</pre>\r\n\r\nAt almost the same time in mon.a:\r\n<pre>\r\n2026-10-15T04:18:51.914+0000 7f29fa1b8640 10 cephx server client.0: handle_request get_auth_session_key for client.0\r\n2026-10-15T04:18:51.914+0000 7f29fa1b8640 20 cephx keyserverdata: get_auth: client.0\r\n2026-10-15T04:18:51.914+0000 7f29fa1b8640 30 cephx keyserverdata: get_auth: searching extra secrets\r\n2026-10-15T04:18:51.914+0000 7f29fa1b8640  0 cephx server client.0: couldn't find entity name: client.0\r\n2026-10-15T04:18:51.914+0000 7f29fa1b8640  2 mon.a@0(leader) e1 send_reply 0x56379f30f560 0x56379f53d680 auth_reply(proto 2 -13 (13) Permission denied)\r\n2026-10-15T04:18:51.914+0000 7f29fa1b8640  1 -- v1:10.20.193.38:6789/0 --> v1:10.20.193.38:0/1280676592 -- auth_reply(proto 2 -13 (13) Permission denied) -- 0x56379f53d680 con 0x56379f455800\r\n2026-10-15T04:18:51.914+0000 7f29fa1b8640  1 mon.a@0(leader).auth v6 stopping due to failed auth ((13) Permission denied): MonSession(client.? v1:10.20.193.38:0/1280676592 is open , features 0x3f07fffffffdffff (squid))\r\n</pre>",
+     "property": "attr"
+    }
+   ],
+   "id": 376745,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-10-19T21:58:37Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-10-20T19:24:52Z",
+   "details": [],
+   "id": 376885,
+   "notes": "/a/yuriw-2026-10-16_15:50:03-rados-tentacle-release-distro-default-trial/646808",
+   "private_notes": false,
+   "updated_on": "2026-10-20T19:24:52Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-10-21T09:40:09Z",
+   "details": [],
+   "id": 376987,
+   "notes": "It looks like the known test issue we haven't merged backport for. Pulling https://github.com/ceph/ceph/pull/72041 should help.",
+   "private_notes": false,
+   "updated_on": "2026-10-21T09:40:09Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2026-10-21T19:23:33Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "13",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 377136,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-10-21T19:23:33Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2026-10-27T15:31:05Z",
+   "details": [],
+   "id": 380120,
+   "notes": "/a/skanta-2026-10-18_03:25:53-rados-wip-bharath31-testing-20261017.231147-umbrella-distro-default-trial/651699\r\n/a/skanta-2026-10-19_06:43:59-rados-wip-bharath31-testing-20261017.231147-umbrella-distro-default-trial/656982",
+   "private_notes": false,
+   "updated_on": "2026-10-27T15:31:05Z",
+   "user": {
+    "id": 15787,
+    "name": "Tom Sollers"
+   }
+  },
+  {
+   "created_on": "2026-10-28T20:00:52Z",
+   "details": [],
+   "id": 380673,
+   "notes": "Umbrella still misses the backport:\r\n\r\n<pre>\r\n$ git branch --contains db4a016e6aa67e7c5581bed29ea4d846926cb4af origin/umbrella\r\n$ echo $?\r\n0\r\n</pre>",
+   "private_notes": false,
+   "updated_on": "2026-10-28T20:00:52Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2026-10-28T20:02:08Z",
+   "details": [
+    {
+     "name": "duplicates",
+     "new_value": "79946",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 380675,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-10-28T20:02:08Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2026-11-05T21:23:35Z",
+   "details": [],
+   "id": 383402,
+   "notes": "Pinged Nitzan on slack\r\n",
+   "private_notes": false,
+   "updated_on": "2026-11-05T21:23:35Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "relations": [
+  {
+   "delay": null,
+   "id": 26516,
+   "issue_id": 79946,
+   "issue_to_id": 81913,
+   "relation_type": "relates"
+  },
+  {
+   "delay": null,
+   "id": 26667,
+   "issue_id": 81913,
+   "issue_to_id": 79946,
+   "relation_type": "duplicates"
+  }
+ ],
+ "start_date": null,
+ "status": {
+  "id": 13,
+  "is_closed": false,
+  "name": "Fix Under Review"
+ },
+ "subject": "cephx: \"Permission denied\" during request for auth_session_key for client.0",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2026-11-05T21:23:35Z"
+}

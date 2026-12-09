@@ -1,0 +1,197 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 4644,
+  "name": "Anthony D'Atri"
+ },
+ "closed_on": null,
+ "created_on": "2026-11-30T00:03:41Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": "74587"
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": ""
+  }
+ ],
+ "description": "In the OSD capability grammar, @all@ is a synonym for @*@: @wildcard = (lit('*') | lit(\"all\"))@ (@src/osd/OSDCap.cc:450@), used for @tag@ keys and values (:461-462). Nothing requires a word boundary after @all@, so a value that begins with @all@ matches the wildcard and the parse fails on the rest of the word.\r\n\r\nOn Reef 18.2.8:\r\n\r\n<pre>\r\n# ceph auth add client.ctl mon 'allow r' osd 'allow rw tag cephfs data=myfs'\r\nadded key for client.ctl\r\n# ceph auth add client.test mon 'allow r' osd 'allow rw tag cephfs data=allfs'\r\nError EINVAL: osd capability parse failed, stopped at 'fs' of 'allow rw tag cephfs data=allfs'\r\n</pre>\r\n\r\nMain has the same grammar (checked at 823744a3b1b). @ceph fs authorize@ builds its OSD cap from the file system name (@src/mon/AuthMonitor.cc:2002-2004@), and @mon_auth_validate_all_caps@ defaults to true, so it is likely to refuse any file system whose name begins with @all@, such as @allfs@ or @alldata@. I haven't tried that path, because it needs a file system with such a name.\r\n\r\nFound while writing https://github.com/ceph/ceph/pull/74485 (#83682).",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 83684,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2026-11-30T00:03:42Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "83682",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 388733,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-11-30T00:03:42Z",
+   "user": {
+    "id": 4644,
+    "name": "Anthony D'Atri"
+   }
+  },
+  {
+   "created_on": "2026-11-30T22:16:39Z",
+   "details": [],
+   "id": 389077,
+   "notes": "Opened a PR: https://github.com/ceph/ceph/pull/74587. It makes the parser treat all as the wildcard only when it is a whole word, so data=allfs is read as a literal value, and the osdcap unit tests pass.",
+   "private_notes": false,
+   "updated_on": "2026-11-30T22:16:39Z",
+   "user": {
+    "id": 16466,
+    "name": "Abraham  Perez"
+   }
+  },
+  {
+   "created_on": "2026-12-07T20:25:16Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "2",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "21",
+     "new_value": "74587",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 390667,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-12-07T20:25:16Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2026-12-07T20:27:09Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "13",
+     "old_value": "2",
+     "property": "attr"
+    }
+   ],
+   "id": 390669,
+   "notes": "The PR is reviewable (not a draft), switching to @Fix Under Review@.",
+   "private_notes": false,
+   "updated_on": "2026-12-07T20:27:09Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "relations": [
+  {
+   "delay": null,
+   "id": 27300,
+   "issue_id": 83682,
+   "issue_to_id": 83684,
+   "relation_type": "relates"
+  }
+ ],
+ "start_date": null,
+ "status": {
+  "id": 13,
+  "is_closed": false,
+  "name": "Fix Under Review"
+ },
+ "subject": "OSD cap parser rejects a tag value that begins with all, such as data=allfs",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2026-12-07T20:27:09Z"
+}

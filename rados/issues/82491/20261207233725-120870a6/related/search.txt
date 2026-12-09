@@ -1,0 +1,11 @@
+signature: function: CrushWrapper::get_rule_weight_osd_map
+signature: function: PGMap::get_rules_avail
+query: CrushWrapper::get_rule_weight_osd_map
+found: 79806: Feature #79806 (New): mon: add per-pool health warning when a pool spans OSDs with different min_alloc_size
+excerpt: 79806: Follow-up to the review discussion in https://github.com/ceph/ceph/pull/70622. The BLUESTORE_LEGACY_MIN_ALLOC_SIZE warning (PR #70622) flags individual OSDs whose BlueStore allocation unit is larger than the one a newly deployed OSD would get. However, as pointed out during review, the real impact b
+found: 38624: Bug #38624 (Duplicate): crush: get_rule_weight_osd_map does not handle multi-take rules
+excerpt: 38624: CrushWrapper::get_rule_weight_osd_map() does not handle multi-take rules well. for example, a take 1 (primary) and take 2 (replicas) will miscalculate the usage ratio, leading to a misleading MAX AVAIL in 'ceph df'. That calculation should also take the pool size into account, since a rule might be 
+found: 36361: Bug #36361 (Need More Info): upmap balancer: crash in calc_pg_upmaps if there's a destroyed osd in the tree
+excerpt: 36361: If there is a "destroyed" osd in the crush tree, calc_pg_upmaps will crash: <pre> 2018-10-09 15:47:17.800180 7f0637355700 4 mgr[balancer] pools ['cinder-critical', 'volumes', 'test', 'images'] 2018-10-09 15:47:18.050334 7f0637355700 -1 *** Caught signal (Segmentation fault) ** in thread 7f0637355700
+found: 19818: Bug #19818 (Duplicate): crush: get_rule_weight_osd_map does not factor in pool size, rule
+excerpt: 19818: The get_rule_weight_osd_map assumes that every osd reachable by the TAKE ops are used once. This isn't true in general, as a rule might do something like take root choose 2 osd take otheroot choose 1 osd It isn't strictly a function of the rule, either, as a rule for a 3x pool might do take dc1 take

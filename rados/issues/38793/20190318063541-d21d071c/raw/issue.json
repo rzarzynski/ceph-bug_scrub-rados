@@ -1,0 +1,118 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 4597,
+  "name": "hongpeng lu"
+ },
+ "category": {
+  "id": 118,
+  "name": "Snapshots"
+ },
+ "closed_on": null,
+ "created_on": "2019-03-18T06:35:41Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "543"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "I did some test on rbd snap, and found data inconsistent.\r\n\r\ncluster status:\r\n<pre><code class=\"text\">\r\n[root@CNSZ035541 ~]# ceph -s\r\n    cluster 06cbb412-6367-44ea-9b51-a2befc383c39\r\n     health HEALTH_ERR\r\n            100 pgs inconsistent\r\n            197733 scrub errors\r\n     monmap e1: 1 mons at {CNSZ035541=10.25.89.11:6789/0}\r\n            election epoch 6, quorum 0 CNSZ035541\r\n     osdmap e4014: 4 osds: 4 up, 4 in\r\n            flags sortbitwise,require_jewel_osds\r\n      pgmap v147712: 100 pgs, 1 pools, 1018 GB data, 490 kobjects\r\n            1563 GB used, 2880 GB / 4444 GB avail\r\n                  99 active+clean+inconsistent\r\n                   1 active+clean+scrubbing+deep+inconsistent\r\n</code></pre>\r\n\r\n<pre><code class=\"text\">\r\n[root@CNSZ035541 ~]# rados list-inconsistent-obj 3.0 --format=json-pretty  |more\r\n{\r\n    \"epoch\": 3854,\r\n    \"inconsistents\": [\r\n        {\r\n            \"object\": {\r\n                \"name\": \"rbd_data.b6d62ae8944a.0000000000001817\",\r\n                \"nspace\": \"\",\r\n                \"locator\": \"\",\r\n                \"snap\": 16,\r\n                \"version\": 94601\r\n            },\r\n            \"errors\": [\r\n                \"data_digest_mismatch\"\r\n            ],\r\n            \"union_shard_errors\": [],\r\n            \"selected_object_info\": \"3:019b0426:::rbd_data.b6d62ae8944a.0000000000001817:10(3870'97928 client.46821.0:11972536 [10,f,c,b,a,\r\n9,8,7,6,5,4] dirty|omap_digest s 4108288 uv 94601 od ffffffff alloc_hint [0 0])\",\r\n            \"shards\": [\r\n                {\r\n                    \"osd\": 0,\r\n                    \"errors\": [],\r\n                    \"size\": 4108288,\r\n                    \"omap_digest\": \"0xffffffff\",\r\n                    \"data_digest\": \"0x5d9ba027\"\r\n                },\r\n                {\r\n                    \"osd\": 1,\r\n                    \"errors\": [],\r\n                    \"size\": 4108288,\r\n                    \"omap_digest\": \"0xffffffff\",\r\n                    \"data_digest\": \"0xb26dd237\"\r\n                },\r\n                {\r\n                    \"osd\": 2,\r\n                    \"errors\": [],\r\n                    \"size\": 4108288,\r\n                    \"omap_digest\": \"0xffffffff\",\r\n                    \"data_digest\": \"0x0fc905ed\"\r\n                }\r\n            ]\r\n        },\r\n</code></pre>\r\n\r\n\r\nhere is my test script.\r\n<pre><code class=\"text\">\r\n#!/bin/sh\r\nj=0\r\nwhile [ $j -lt 1 ]\r\ndo\r\n    for i in `seq 100 100000`\r\n    do\r\n       \r\n          rbd snap create rbdtest/rbdimg@snap${i};\r\n          date>>snapfuxian_record\r\n          echo \"create rbdtest/rbdimg@snap${i}\">>snapfuxian_record\r\n          sleep 5;\r\n          if [ $(expr $i % 10) -eq 0 ];then\r\n                start=$(expr $i - 9);\r\n                end=$(expr $i - 2);\r\n                echo \"start:${start},end: ${end}\"\r\n                for k in `seq $start $end`\r\n                do\r\n                    echo $k\r\n                    rbd snap rm rbdtest/rbdimg@snap${k};\r\n                    date >>snapfuxian_record\r\n                    echo \"rm rbdtest/rbdimg@snap${k}\">>snapfuxian_record\r\n                    sleep 3\r\n                done\r\n                \r\n          fi\r\n    done\r\n    ((j++))\r\ndone\r\n\r\n</code></pre>\r\n\r\n\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 38793,
+ "is_private": false,
+ "journals": [],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": "2019-03-18",
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "data inconsistent",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2019-03-18T06:35:41Z"
+}

@@ -1,0 +1,210 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 10196,
+  "name": "Vandeir Eduardo"
+ },
+ "closed_on": null,
+ "created_on": "2019-07-03T13:31:04Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "573"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "When using any rbd command on a client machine, for example, \"rbd ls poolname\", those messages are always displayed:\r\n\r\n2019-07-03 10:12:06.595 7f5165661700 -1 set_mon_vals failed to set cluster_network = 10.1.2.0/24: Configuration option 'cluster_network' may not be modified at runtime\r\n2019-07-03 10:12:06.595 7f5165661700 -1 set_mon_vals failed to set public_network = 10.1.1.0/24: Configuration option 'public_network' may not be modified at runtime\r\n2019-07-03 10:12:06.599 7f5164e60700 -1 set_mon_vals failed to set cluster_network = 10.1.2.0/24: Configuration option 'cluster_network' may not be modified at runtime\r\n2019-07-03 10:12:06.599 7f5164e60700 -1 set_mon_vals failed to set public_network = 10.1.1.0/24: Configuration option 'public_network' may not be modified at runtime\r\n\r\nAfter this, the normal output of the command (rbd names), is displayed.\r\n\r\nIf I run the same command on a ceph node, those \"warning/informational??\" messages are not displayed.\r\n\r\nI only found something similar to this behavior on this thread: https://www.spinics.net/lists/ceph-devel/msg42656.html\r\n\r\nAlready tried commands: \"ceph config rm global cluster_network\" and \"ceph config rm global public_network\" without success.\r\n\r\nI remember, at some point in cluster configuration, that I used the command \"ceph config assimilate-conf ...\"\r\n\r\nClient machine ceph.conf:\r\n[global]\r\nfsid = xxxxxxxxxxxxxxxxxxxxxxxxxxx\r\nmon_host = [v2:10.1.1.41:3300/0,v1:10.1.1.41:6789/0] [v2:10.1.1.42:3300/0,v1:10.1.1.42:6789/0] [v2:10.1.1.43:3300/0,v1:10.1.1.43:6789/0]\r\nauth_client_required = cephx\r\n\r\nCeph nodes ceph.conf:\r\nfsid = xxxxxxxxxxxxxxxxxxxxxxxxxxx\r\nmon_initial_members = ceph2a,ceph2b,ceph2c\r\nmon_host = 10.1.1.41,10.1.1.42,10.1.1.43\r\nauth_cluster_required = cephx\r\nauth_service_required = cephx\r\nauth_client_required = cephx\r\npublic_network = 10.1.1.0/24\r\ncluster_network = 10.1.2.0/24\r\n\r\nrbd_default_features = layering,striping,exclusive-lock,object-map,fast-diff\r\nosd_pool_default_size = 2\r\nosd_pool_default_min_size = 1\r\n\r\nosd_objectstore = bluestore\r\nosd_memory_target = 2147483648\r\n\r\n[osd]\r\nosd_scrub_chunk_min = 1\r\nosd_scrub_chunk_max = 1\r\nosd_scrub_sleep = 0.1\r\nosd_scrub_begin_hour = 23\r\nosd_scrub_end_hour = 7\r\n\r\n[mon]\r\nmon_osd_down_out_subtree_limit = host\r\n\r\nOutput of \"ceph config dump\":\r\nWHO    MASK LEVEL    OPTION                         VALUE       RO \r\nglobal      advanced auth_client_required           cephx       *  \r\nglobal      advanced auth_cluster_required          cephx       *  \r\nglobal      advanced auth_service_required          cephx       *  \r\nglobal      advanced cluster_network                10.1.2.0/24 *  \r\nglobal      basic    osd_memory_target              2147483648     \r\nglobal      advanced osd_objectstore                bluestore   *  \r\nglobal      advanced osd_pool_default_min_size      1              \r\nglobal      advanced osd_pool_default_size          2              \r\nglobal      advanced public_network                 10.1.1.0/24 *  \r\nglobal      advanced rbd_default_features           31             \r\n  mon       advanced mon_osd_down_out_subtree_limit host           \r\n  osd       advanced osd_scrub_begin_hour           23             \r\n  osd       advanced osd_scrub_chunk_max            1              \r\n  osd       advanced osd_scrub_chunk_min            1              \r\n  osd       advanced osd_scrub_end_hour             7              \r\n  osd       advanced osd_scrub_sleep                0.100000       \r\n\r\nCeph version:\r\nceph version 14.2.1 (d555a9489eb35f84f2e1ef49b77e19da9d113972) nautilus (stable)\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 40649,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2019-07-04T17:49:24Z",
+   "details": [],
+   "id": 140108,
+   "notes": "As described by Manuel Rios in https://tracker.ceph.com/issues/40282 , the workaround is include configs:\r\n\r\npublic_network = 10.1.1.0/24\r\ncluster_network = 10.1.2.0/24\r\n\r\nalso into ceph.conf on client machines.",
+   "private_notes": false,
+   "updated_on": "2019-07-04T17:49:24Z",
+   "user": {
+    "id": 10196,
+    "name": "Vandeir Eduardo"
+   }
+  },
+  {
+   "created_on": "2019-07-04T17:59:27Z",
+   "details": [],
+   "id": 140109,
+   "notes": "Anyway, I generated the ceph.conf file used on client machines using the command \"ceph config generate-minimal-conf\".\r\n\r\nThe configs public_network e cluster_network are not included by the command.\r\n\r\nIf the correct configuration on client machines should include those configs, I think the command to generate de minimal config should have included them.",
+   "private_notes": false,
+   "updated_on": "2019-07-04T17:59:27Z",
+   "user": {
+    "id": 10196,
+    "name": "Vandeir Eduardo"
+   }
+  },
+  {
+   "created_on": "2019-07-15T21:08:00Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 140773,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2019-07-15T21:08:00Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  },
+  {
+   "created_on": "2020-01-10T21:07:24Z",
+   "details": [],
+   "id": 155437,
+   "notes": "This also happened to me during an upgrade from Luminous to Nautilus.\r\n\r\nThe cluster/public networks were not defined when I ran \r\n\r\nceph config generate-minimal-conf\r\nand\r\nceph config assimilate-conf \r\n\r\nNow I have global read only settings in the central config database producing messages with every ceph command:\r\n\r\n-----\r\n\r\n-1 set_mon_vals failed to set cluster_network = 10.192.80.0/24: Configuration option 'cluster_network' may not be modified at runtime\r\n-1 set_mon_vals failed to set public_network = 10.192.80.0/24: Configuration option 'public_network' may not be modified at runtime\r\n\r\n-----\r\n\r\n# ceph config dump | grep network\r\nglobal      advanced cluster_network                  10.192.80.0/24                                         *  \r\nglobal      advanced public_network                   10.192.80.0/24                                         *  \r\n\r\n-----\r\n\r\nThere doesn't seem to be a way to remove these settings.",
+   "private_notes": false,
+   "updated_on": "2020-01-10T21:07:24Z",
+   "user": {
+    "id": 10603,
+    "name": "Frank Ritchie"
+   }
+  },
+  {
+   "created_on": "2020-01-14T21:28:24Z",
+   "details": [],
+   "id": 155740,
+   "notes": "FYI, I was able to remove the config settings with:\r\n\r\n$ ceph config rm <who> <what>\r\n\r\nfollowed by\r\n\r\n$ ceph config key rm <key>",
+   "private_notes": false,
+   "updated_on": "2020-01-14T21:28:24Z",
+   "user": {
+    "id": 10603,
+    "name": "Frank Ritchie"
+   }
+  },
+  {
+   "created_on": "2020-01-16T11:02:12Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "40282",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 155915,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2020-01-16T11:02:12Z",
+   "user": {
+    "id": 2544,
+    "name": "Nathan Cutler"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "relations": [
+  {
+   "delay": null,
+   "id": 9124,
+   "issue_id": 40649,
+   "issue_to_id": 40282,
+   "relation_type": "relates"
+  }
+ ],
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "set_mon_vals failed to set cluster_network = 10.1.2.0/24: Configuration option 'cluster_network' may not be modified at runtime",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2020-01-14T21:28:24Z"
+}

@@ -1,0 +1,9 @@
+2020-03-12T14:32:24Z Abhishek Lekshmanan: commented: around 20s were taken to just list contents of the pool which is what happened in the debug logs, what time is taken for `rados -p .rgw.root ls`?
+2020-03-17T19:44:36Z Serg Protsun: commented: Abhishek Lekshmanan wrote: > around 20s were taken to just list contents of the pool which is what happened in the debug logs, what time is taken for `rados -p .rgw.root ls`? It takes 20-30 seconds fo...
+2020-03-17T19:51:17Z Serg Protsun: commented: For other pools, it takes just a fraction of time to list objects with <pre> rados -p <pool> ls </pre>
+2020-04-09T14:30:47Z Casey Bodley: project: 10 -> 36
+2020-04-09T14:30:47Z Casey Bodley: subject: Some radosgw-admin commands are slow after deleting a zone -> pool listings are slow after deleting objects
+2020-04-09T14:30:47Z Casey Bodley: commented: radosgw-admin commands are just listing the pool, and the performance degradation happens with 'rados ls' too - moving this to RADOS
+2020-04-09T15:51:03Z Igor Fedotov: commented: I think this is a known issue with slow [omap] listing caused by RocksDB fragmentation. There was a bunch of improvements in Nautilus including data prefetching during reading. Wondering what's the Ce...
+2020-06-29T08:53:20Z Paul Emmerich: commented: This was on the latest nautilus release at the time, the DB should have been on SSD but I don't remember. But good pointer about that, thanks. I guess the deletion triggered *a lot* of changes
+2020-10-06T20:37:54Z Serg Protsun: commented: We compacted OSDs from time to time and it helped at some time. We then moved .rgw.root pool just to SSD drives (it was on HDD with nvme for DB+WAL) and it improved performance pretty much. @$ time ra...

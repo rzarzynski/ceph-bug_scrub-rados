@@ -1,0 +1,357 @@
+{
+ "assigned_to": {
+  "id": 10217,
+  "name": "Kamoltat (Junior) Sirivadhna"
+ },
+ "attachments": [],
+ "author": {
+  "id": 1441,
+  "name": "Venky Shankar"
+ },
+ "closed_on": null,
+ "created_on": "2026-03-26T13:06:19Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": ""
+  }
+ ],
+ "description": "- https://pulpito.ceph.com/yuriw-2026-03-23_14:35:00-fs-wip-rocky10-branch-of-the-day-2026-03-22-1774160434-tentacle-distro-default-trial/117815/\r\n\r\nThis was seen in a fs suite test jobs with rocky10. From @./remote/trial195/log/ceph-mon.c.log.gz@:\r\n\r\n<pre>\r\n    -8> 2026-03-23T17:33:35.284+0000 7f319c5236c0  1 -- [v2:10.20.193.195:3301/0,v1:10.20.193.195:6790/0] >> [v2:10.20.193.195:3301/0,v1:10.20.193.195:6790/0] conn(0x5589460c7800 msgr2=0x55894620f000 unknown :-1 s=STATE_NONE l=0).mark_down\r\n    -7> 2026-03-23T17:33:35.284+0000 7f3194d146c0  1 -- [v2:10.20.193.195:3301/0,v1:10.20.193.195:6790/0] reap_dead start\r\n    -6> 2026-03-23T17:33:35.284+0000 7f3194d146c0  1 -- [v2:10.20.193.195:3301/0,v1:10.20.193.195:6790/0] reap_dead start\r\n    -5> 2026-03-23T17:33:35.284+0000 7f3194d146c0  1 -- [v2:10.20.193.195:3301/0,v1:10.20.193.195:6790/0] reap_dead start\r\n    -4> 2026-03-23T17:33:35.284+0000 7f3194d146c0  1 -- [v2:10.20.193.195:3301/0,v1:10.20.193.195:6790/0] reap_dead start\r\n    -3> 2026-03-23T17:33:35.284+0000 7f3194d146c0  1 -- [v2:10.20.193.195:3301/0,v1:10.20.193.195:6790/0] reap_dead start\r\n    -2> 2026-03-23T17:33:35.284+0000 7f3194d146c0  1 -- [v2:10.20.193.195:3301/0,v1:10.20.193.195:6790/0] reap_dead start\r\n    -1> 2026-03-23T17:33:35.284+0000 7f319df80dc0  1 -- [v2:10.20.193.195:3301/0,v1:10.20.193.195:6790/0] shutdown_connections\r\n     0> 2026-03-23T17:33:35.285+0000 7f319ad206c0 -1 *** Caught signal (Segmentation fault) **\r\n in thread 7f319ad206c0 thread_name:msgr-worker-2\r\n\r\n ceph version 20.2.0-836-g5b42e1f9 (5b42e1f9d53b242e1771a9a4a0ece415b5d0e99a) tentacle (stable - RelWithDebInfo)\r\n 1: /lib64/libc.so.6(+0x41000) [0x7f319ec69000]\r\n 2: [0x5589475fb1a8]\r\n</pre>\r\n\r\nThat isn't the full backtrace. But there is a ceph-mon coredump: @./remote/trial195/coredump/1774287215.17713.core.gz@\r\n\r\n<pre>\r\nfile 1774287215.17713.core\r\n1774287215.17713.core: ELF 64-bit LSB core file, x86-64, version 1 (SYSV), SVR4-style, from 'ceph-mon -f --cluster ceph -i c', real uid: 0, effective uid: 0, real gid: 0, effective gid: 0, execfn: '/bin/ceph-mon', platform: 'x86_64'\r\n</pre>",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 75738,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2026-03-26T15:47:25Z",
+   "details": [],
+   "id": 338009,
+   "notes": "checking the coredump:\n<pre>\n[root@817036d6da44 ~]# gdb ceph-mon -c 1774287215.17713.core \nGNU gdb (Rocky Linux) 16.3-2.el10\nCopyright (C) 2024 Free Software Foundation, Inc.\nLicense GPLv3+: GNU GPL version 3 or later <http://gnu.org/licenses/gpl.html>\nThis is free software: you are free to change and redistribute it.\nThere is NO WARRANTY, to the extent permitted by law.\nType \"show copying\" and \"show warranty\" for details.\nThis GDB was configured as \"x86_64-redhat-linux-gnu\".\nType \"show configuration\" for configuration details.\nFor bug reporting instructions, please see:\n<https://www.gnu.org/software/gdb/bugs/>.\nFind the GDB manual and other documentation resources online at:\n    <http://www.gnu.org/software/gdb/documentation/>.\n\nFor help, type \"help\".\nType \"apropos word\" to search for commands related to \"word\"...\nReading symbols from ceph-mon...\nReading symbols from .gnu_debugdata for /root/ceph-mon...\n(No debugging symbols found in .gnu_debugdata for /root/ceph-mon)\n\nwarning: Can't open file /usr/lib64/libssh.so.4.10.1 during file-backed mapping note processing\n\nwarning: File /usr/lib64/libcurl.so.4.8.0 doesn't match build-id from core-file during file-backed mapping processing\n\nwarning: exec file is newer than core file.\n[New LWP 17775]\n[New LWP 17716]\n[New LWP 17713]\n[New LWP 17718]\n[New LWP 17721]\n[New LWP 17720]\n[New LWP 17724]\n[New LWP 17770]\n[New LWP 17725]\n[New LWP 17773]\n[New LWP 17774]\n[New LWP 17771]\n[New LWP 17797]\n[New LWP 17798]\n[New LWP 17776]\n\nwarning: Build-id of /lib64/libcurl.so.4 does not match core file.\n\nwarning: Could not load shared library symbols for 2 libraries, e.g. /lib64/libcurl.so.4.\nUse the \"info sharedlibrary\" command to see the complete listing.\nDo you need \"set solib-search-path\" or \"set sysroot\"?\n[Thread debugging using libthread_db enabled]\nUsing host libthread_db library \"/lib64/libthread_db.so.1\".\nCore was generated by `/bin/ceph-mon -f --cluster ceph -i c'.\nProgram terminated with signal SIGSEGV, Segmentation fault.\n#0  __pthread_kill_implementation (threadid=<optimized out>, signo=signo@entry=11, no_tid=no_tid@entry=0) at pthread_kill.c:44\n44\t      return INTERNAL_SYSCALL_ERROR_P (ret) ? INTERNAL_SYSCALL_ERRNO (ret) : 0;\n[Current thread is 1 (Thread 0x7f319ad206c0 (LWP 17775))]\nMissing rpms, try: dnf --enablerepo='*debug*' install librados2-debuginfo-20.2.0-836.g5b42e1f9.el10.x86_64 gperftools-libs-debuginfo-2.15-4.el10_0.x86_64 snappy-debuginfo-1.1.10-7.el10.x86_64 lz4-libs-debuginfo-1.9.4-8.el10.x86_64 zlib-ng-compat-debuginfo-2.2.3-3.el10_1.x86_64 libstdc++-debuginfo-14.3.1-2.1.el10.x86_64 libgcc-debuginfo-14.3.1-2.1.el10.x86_64 libblkid-debuginfo-2.40.2-15.el10_1.x86_64 openssl-libs-debuginfo-3.5.1-7.el10_1.x86_64 systemd-libs-debuginfo-257-13.el10.rocky.0.1.x86_64 libibverbs-debuginfo-57.0-2.el10.x86_64 librdmacm-debuginfo-57.0-2.el10.x86_64 thrift-debuginfo-0.20.0-4.el10_1.x86_64 libunwind-debuginfo-1.8.0-4.el10_0.x86_64 libcap-debuginfo-2.69-7.el10.x86_64 libnl3-debuginfo-3.11.0-1.el10.x86_64 libnghttp2-debuginfo-1.64.0-2.el10.x86_64 libidn2-debuginfo-2.3.7-3.el10.x86_64 libpsl-debuginfo-0.21.5-6.el10.x86_64 krb5-libs-debuginfo-1.21.3-8.el10_0.x86_64 openldap-debuginfo-2.6.9-1.el10.x86_64 libbrotli-debuginfo-1.1.0-7.el10_1.x86_64 libunistring-debuginfo-1.1-10.el10.x86_64 libcom_err-debuginfo-1.47.1-4.el10.x86_64 keyutils-libs-debuginfo-1.6.3-5.el10.x86_64 libevent-debuginfo-2.1.12-16.el10.x86_64 cyrus-sasl-lib-debuginfo-2.1.28-29.el10.x86_64 libselinux-debuginfo-3.9-1.el10.x86_64 libxcrypt-debuginfo-4.4.36-10.el10.x86_64 pcre2-debuginfo-10.44-1.el10.3.x86_64 lttng-ust-debuginfo-2.13.7-5.el10.x86_64\nMissing file(s), try: dnf --enablerepo='*debug*' install /usr/lib/.build-id/e1/c6680a8d6071a295c5bb9ad9316748c7c58c2d /usr/lib/debug/.build-id/e1/c6680a8d6071a295c5bb9ad9316748c7c58c2d.debug\nMissing file(s), try: dnf --enablerepo='*debug*' install /usr/lib/.build-id/ad/985b6bc5c2097cea67102ec834adfe4931d491 /usr/lib/debug/.build-id/ad/985b6bc5c2097cea67102ec834adfe4931d491.debug\n(gdb) bt\n#0  __pthread_kill_implementation (threadid=<optimized out>, signo=signo@entry=11, no_tid=no_tid@entry=0) at pthread_kill.c:44\n#1  0x00007f319ecbeff3 in __pthread_kill_internal (threadid=<optimized out>, signo=11) at pthread_kill.c:78\n#2  0x00007f319ec68f56 in __GI_raise (sig=11) at ../sysdeps/posix/raise.c:26\n#3  0x000055892654e158 in handle_oneshot_fatal_signal(int) ()\n#4  <signal handler called>\n#5  0x00005589475fb1a8 in ?? ()\n#6  0x00005589263012f3 in Monitor::handle_auth_request(Connection*, AuthConnectionMeta*, bool, unsigned int, ceph::buffer::v15_2_0::list const&, ceph::buffer::v15_2_0::list*) ()\n#7  0x00007f319fad29d2 in ProtocolV2::_handle_auth_request(ceph::buffer::v15_2_0::list&, bool) () from /usr/lib64/ceph/libceph-common.so.2\n#8  0x00007f319fada097 in ProtocolV2::handle_auth_request(ceph::buffer::v15_2_0::list&) () from /usr/lib64/ceph/libceph-common.so.2\n#9  0x00007f319fac6019 in ProtocolV2::run_continuation(Ct<ProtocolV2>&) () from /usr/lib64/ceph/libceph-common.so.2\n#10 0x00007f319fa9c4ab in AsyncConnection::process() () from /usr/lib64/ceph/libceph-common.so.2\n#11 0x00007f319fae40f7 in EventCenter::process_events(unsigned int, std::chrono::duration<unsigned long, std::ratio<1l, 1000000000l> >*) () from /usr/lib64/ceph/libceph-common.so.2\n#12 0x00007f319faebb7e in std::_Function_handler<void (), NetworkStack::add_thread(Worker*)::{lambda()#1}>::_M_invoke(std::_Any_data const&) [clone .lto_priv.0] () from /usr/lib64/ceph/libceph-common.so.2\n#13 0x00007f319eeee124 in execute_native_thread_routine () from /lib64/libstdc++.so.6\n#14 0x00007f319ecbd128 in start_thread (arg=<optimized out>) at pthread_create.c:448\n#15 0x00007f319ed2dafc in clone3 () at ../sysdeps/unix/sysv/linux/x86_64/clone3.S:78\n(gdb) \n</pre>",
+   "private_notes": false,
+   "updated_by": {
+    "id": 13065,
+    "name": "Laura Flores"
+   },
+   "updated_on": "2026-04-07T19:32:33Z",
+   "user": {
+    "id": 13516,
+    "name": "Nitzan Mordechai"
+   }
+  },
+  {
+   "created_on": "2026-03-26T16:03:26Z",
+   "details": [],
+   "id": 338016,
+   "notes": "<pre>\n(gdb) f 6\n#6  0x00005589475fb1a8 in ?? ()\n(gdb) list\n6574\t    // set up partial session\n6575\t    s = new MonSession(con);\n6576\t    s->auth_handler = auth_handler.release();\n6577\t    con->set_priv(RefCountedPtr{s, false});\n6578\t\n6579\t    r = s->auth_handler->start_session(\n6580\t      entity_name,\n6581\t      con->peer_global_id,\n6582\t      is_new_global_id,\n6583\t      reply,\n(gdb) info locals\nNo symbol table info available.\n(gdb) \n\n\n(gdb) f 7\n#7  0x00005589263012f3 in Monitor::handle_auth_request (this=0x558946f29a00, con=0x5589479f7800, auth_meta=<optimized out>, more=<optimized out>, auth_method=2, payload=..., reply=0x7f319ad1bcd0) at /usr/src/debug/ceph-20.2.0-836.g5b42e1f9.el10.x86_64/src/mon/Monitor.cc:6579\n6579\t    r = s->auth_handler->start_session(\n(gdb) p ((Monitor*)0x558946f29a00)->stopping\nThere is no member or method named stopping.\n(gdb) p *s\n$1 = {<ceph::common::RefCountedObject> = {_vptr.RefCountedObject = 0x0, nref = std::atomic<unsigned long> = { 0 }, cct = 0x55894618a000}, con = {px = 0x5589479f7800}, con_type = 0, con_features = 0, name = {_type = 0 '\\000', _num = 0, static TYPE_MON = 1, static TYPE_MDS = 2, static TYPE_OSD = 4, static TYPE_CLIENT = 8, static TYPE_MGR = 16, static NEW = -1}, addrs = {\n    v = std::vector of length 0, capacity 0}, socket_addr = {static TYPE_DEFAULT = entity_addr_t::TYPE_MSGR2, type = 0, nonce = 0, u = {sa = {sa_family = 0, sa_data = '\\000' <repeats 13 times>}, sin = {sin_family = 0, sin_port = 0, sin_addr = {s_addr = 0}, sin_zero = \"\\000\\000\\000\\000\\000\\000\\000\"}, sin6 = {sin6_family = 0, sin6_port = 0, sin6_flowinfo = 0, sin6_addr = {\n          __in6_u = {__u6_addr8 = '\\000' <repeats 15 times>, __u6_addr16 = {0, 0, 0, 0, 0, 0, 0, 0}, __u6_addr32 = {0, 0, 0, 0}}}, sin6_scope_id = 0}}}, session_timeout = {tv = {tv_sec = 0, tv_nsec = 0}}, closed = false, item = {_item = 0x5589473d98c0, _prev = 0x0, _next = 0x0, _list = 0x0}, routed_request_tids = std::set with 0 elements, caps = {text = \"\", \n    grants = std::vector of length 0, capacity 0}, validated_stretch_connection = false, authenticated = false, sub_map = std::map with 0 elements, osd_epoch = 0, auth_handler = 0x5589475fb900, entity_name = {type = 0, id = \"\", type_id = \"\"}, global_id = 0, global_id_status = global_id_status_t::NONE, proxy_con = {px = 0x0}, proxy_tid = 0, remote_host = \"\", \n  last_config = std::map with 0 elements, any_config = false}\n(gdb) \n\n\nIt looks like a race condition during shut-down process using signal 15 -\n - _vptr.RefCountedObject = 0x0\n - nref = std::atomic<unsigned long> = { 0 }\n</pre>\n\n",
+   "private_notes": false,
+   "updated_by": {
+    "id": 13065,
+    "name": "Laura Flores"
+   },
+   "updated_on": "2026-04-07T19:32:53Z",
+   "user": {
+    "id": 13516,
+    "name": "Nitzan Mordechai"
+   }
+  },
+  {
+   "created_on": "2026-03-29T12:19:12Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "2",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 338243,
+   "notes": "That is shutdown race conndition where the connections closed while workers still using them and that is causing the segfault, checking if its specificly connected to rocky10 (its not supposed to be)",
+   "private_notes": false,
+   "updated_on": "2026-03-29T12:19:12Z",
+   "user": {
+    "id": 13516,
+    "name": "Nitzan Mordechai"
+   }
+  },
+  {
+   "created_on": "2026-03-30T08:12:36Z",
+   "details": [],
+   "id": 338288,
+   "notes": "I was not able to recreate the exact seg fault with tentacle-release, but I was able to get a different flavor that proves this is not Rocky10 only related:\r\n/a/nmordech-2026-03-29_13:07:38-fs:thrash:workloads-tentacle-release-distro-default-trial/124388/remote/trial197/log/ceph-mon.c.log.gz \r\n\r\n   -14> 2026-03-29T13:16:57.308+0000 7fa981f9e640  1 --2- [v2:10.20.193.197:3301/0,v1:10.20.193.197:6790/0] >> [v2:10.20.193.121:3300/0,v1:10.20.193.121:6789/0] conn(0x557e5051c800 0x557e4f7a4580 unknown :-1 s=STANDBY pgs=7 cs=0 l=0 rev1=1 crypto rx=0 tx=0 comp rx=0 tx=0).stop\r\n   -13> 2026-03-29T13:16:57.308+0000 7fa97c793640 10 mon.c@2(shutdown) e1 ms_handle_reset 0x557e5051c400 v2:10.20.193.197:3300/0\r\n   -12> 2026-03-29T13:16:57.308+0000 7fa97c793640 10 mon.c@2(shutdown) e1 ms_handle_reset 0x557e5051c800 v2:10.20.193.121:3300/0\r\n   -11> 2026-03-29T13:16:57.308+0000 7fa981f9e640  1 --2- [v2:10.20.193.197:3301/0,v1:10.20.193.197:6790/0] >> 10.20.193.197:0/1156162409 conn(0x557e506aa800 0x557e509e8b00 secure :-1 s=CLOSED pgs=1 cs=0 l=1 rev1=1 crypto rx=0x557e50abd650 tx=0x557e50e2e660 comp rx=0 tx=0).stop\r\n   -10> 2026-03-29T13:16:57.308+0000 7fa981f9e640  1 --2- [v2:10.20.193.197:3301/0,v1:10.20.193.197:6790/0] >> [v2:10.20.193.197:6810/3298415113,v1:10.20.193.197:6811/3298415113] conn(0x557e506ab000 0x557e50720580 unknown :-1 s=CLOSED pgs=2 cs=0 l=1 rev1=1 crypto rx=0 tx=0 comp rx=0 tx=0).stop\r\n    -9> 2026-03-29T13:16:57.308+0000 7fa981f9e640  1 --2- [v2:10.20.193.197:3301/0,v1:10.20.193.197:6790/0] >> [v2:10.20.193.121:6802/3643783644,v1:10.20.193.121:6804/3643783644] conn(0x557e506ab400 0x557e50723180 unknown :-1 s=CLOSED pgs=3 cs=0 l=1 rev1=1 crypto rx=0 tx=0 comp rx=0 tx=0).stop\r\n    -8> 2026-03-29T13:16:57.308+0000 7fa981f9e640  1 --2- [v2:10.20.193.197:3301/0,v1:10.20.193.197:6790/0] >> 10.20.193.197:0/1885329479 conn(0x557e506abc00 0x557e509eb700 unknown :-1 s=CLOSED pgs=1 cs=0 l=1 rev1=1 crypto rx=0 tx=0 comp rx=0 tx=0).stop\r\n    -7> 2026-03-29T13:16:57.308+0000 7fa981f9e640  1 --2- [v2:10.20.193.197:3301/0,v1:10.20.193.197:6790/0] >> 10.20.193.197:0/3679948438 conn(0x557e509f4c00 0x557e50721080 secure :-1 s=CLOSED pgs=4 cs=0 l=1 rev1=1 crypto rx=0x557e50abcb40 tx=0x557e50d1aa80 comp rx=0 tx=0).stop\r\n    -6> 2026-03-29T13:16:57.308+0000 7fa981f9e640  1 --2- [v2:10.20.193.197:3301/0,v1:10.20.193.197:6790/0] >> 10.20.193.197:0/2226304327 conn(0x557e50a6f000 0x557e50721b80 unknown :-1 s=CLOSED pgs=1 cs=0 l=1 rev1=1 crypto rx=0 tx=0 comp rx=0 tx=0).stop\r\n    -5> 2026-03-29T13:16:57.308+0000 7fa981f9e640  1 --2- [v2:10.20.193.197:3301/0,v1:10.20.193.197:6790/0] >> [v2:10.20.193.197:6818/3208503268,v1:10.20.193.197:6819/3208503268] conn(0x557e50b43800 0x557e509e9600 unknown :-1 s=CLOSED pgs=1 cs=0 l=1 rev1=1 crypto rx=0 tx=0 comp rx=0 tx=0).stop\r\n    -4> 2026-03-29T13:16:57.308+0000 7fa981f9e640  1 --2- [v2:10.20.193.197:3301/0,v1:10.20.193.197:6790/0] >> [v2:10.20.193.197:6834/2383703376,v1:10.20.193.197:6835/2383703376] conn(0x557e50b43c00 0x557e4f7a5600 unknown :-1 s=CLOSED pgs=2 cs=0 l=1 rev1=1 crypto rx=0 tx=0 comp rx=0 tx=0).stop\r\n    -3> 2026-03-29T13:16:57.308+0000 7fa981f9e640  1 --2- [v2:10.20.193.197:3301/0,v1:10.20.193.197:6790/0] >> [v2:10.20.193.197:6838/3580253724,v1:10.20.193.197:6839/3580253724] conn(0x557e51080000 0x557e50720b00 unknown :-1 s=CLOSED pgs=1 cs=0 l=1 rev1=1 crypto rx=0 tx=0 comp rx=0 tx=0).stop\r\n    -2> 2026-03-29T13:16:57.308+0000 7fa981f9e640  1 -- [v2:10.20.193.197:3301/0,v1:10.20.193.197:6790/0] >> [v2:10.20.193.197:3301/0,v1:10.20.193.197:6790/0] conn(0x557e4f617800 msgr2=0x557e4f761000 unknown :-1 s=STATE_NONE l=0).mark_down\r\n    -1> 2026-03-29T13:16:57.308+0000 7fa9847d8d80  1 -- [v2:10.20.193.197:3301/0,v1:10.20.193.197:6790/0] shutdown_connections \r\n     0> 2026-03-29T13:16:57.308+0000 7fa97a78f640 -1 *** Caught signal (Segmentation fault) **\r\n in thread 7fa97a78f640 thread_name:msgr-worker-0\r\n\r\n ceph version 20.2.0-721-g5bb32787 (5bb3278730741031382ca9c3dc9d221a942e06a2) tentacle (stable - RelWithDebInfo)\r\n 1: /lib64/libc.so.6(+0x3fc30) [0x7fa983e3fc30]\r\n 2: (vtable for rocksdb::WriteBatch+0x10) [0x557e4eac20e8]\r\n NOTE: a copy of the executable, or `objdump -rdS <executable>` is needed to interpret this.\r\n\r\n--- logging levels ---\r\n   0/ 5 none\r\n   0/ 1 lockdep\r\n   0/ 1 context\r\n\r\n\r\n\r\nthe teuthology log shows before the segfault:\r\n2026-03-29T13:16:49.935 INFO:tasks.mds_thrash.fs.[cephfs]:starting mds_do_thrash for fs cephfs\r\n2026-03-29T13:16:49.935 ERROR:tasks.mds_thrash.fs.[cephfs]:exception:\r\nTraceback (most recent call last):\r\n  File \"/home/teuthworker/src/git.ceph.com_ceph-c_5bb3278730741031382ca9c3dc9d221a942e06a2/qa/tasks/mds_thrash.py\", line 121, in _run\r\n    self.do_thrash()\r\n  File \"/home/teuthworker/src/git.ceph.com_ceph-c_5bb3278730741031382ca9c3dc9d221a942e06a2/qa/tasks/mds_thrash.py\", line 233, in do_thrash\r\n    delay = random.randrange(0.0, self.max_thrash_delay)\r\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\r\n  File \"/usr/lib/python3.12/random.py\", line 301, in randrange\r\n    istart = _index(start)\r\n             ^^^^^^^^^^^^^\r\nTypeError: 'float' object cannot be interpreted as an integer\r\n\r\n\r\nthen the cluster shutdown, and we are forcing shutdown, the monitor can hit that error during shutdown\r\n",
+   "private_notes": false,
+   "updated_on": "2026-03-30T08:12:36Z",
+   "user": {
+    "id": 13516,
+    "name": "Nitzan Mordechai"
+   }
+  },
+  {
+   "created_on": "2026-04-07T19:34:09Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "75834",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 339317,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-04-07T19:34:09Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2026-04-07T19:34:48Z",
+   "details": [],
+   "id": 339319,
+   "notes": "Investigating whether this is related to https://tracker.ceph.com/issues/75834\r\n",
+   "private_notes": false,
+   "updated_on": "2026-04-07T19:34:48Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2026-04-07T23:08:14Z",
+   "details": [],
+   "id": 339326,
+   "notes": "After discussion with Prashant it seems like they are unrelated, removing this tracking as related.",
+   "private_notes": false,
+   "updated_on": "2026-04-07T23:08:14Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2026-04-07T23:10:11Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": null,
+     "old_value": "75834",
+     "property": "relation"
+    }
+   ],
+   "id": 339327,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-04-07T23:10:11Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2026-04-13T18:20:52Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": "10217",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 340328,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-04-13T18:20:52Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2026-04-13T18:21:07Z",
+   "details": [],
+   "id": 340329,
+   "notes": "taking a look",
+   "private_notes": false,
+   "updated_on": "2026-04-13T18:21:07Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2026-04-20T18:34:18Z",
+   "details": [],
+   "id": 341192,
+   "notes": "Bump up",
+   "private_notes": false,
+   "updated_on": "2026-04-20T18:34:18Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-04-27T18:03:57Z",
+   "details": [],
+   "id": 342068,
+   "notes": "Will to re-run and see if it reproduces.",
+   "private_notes": false,
+   "updated_on": "2026-04-27T18:03:57Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2026-05-06T19:51:39Z",
+   "details": [],
+   "id": 343006,
+   "notes": "bump up",
+   "private_notes": false,
+   "updated_on": "2026-05-06T19:51:39Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2026-05-11T18:34:24Z",
+   "details": [],
+   "id": 343519,
+   "notes": "scrub: still need to re-run",
+   "private_notes": false,
+   "updated_on": "2026-05-11T18:34:24Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2026-05-19T17:08:40Z",
+   "details": [],
+   "id": 346272,
+   "notes": "https://pulpito-ng.ceph.com/runs/ksirivad-2026-05-19_16:58:23-fs-tentacle-distro-default-trial",
+   "private_notes": false,
+   "updated_on": "2026-05-19T17:08:40Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2026-05-27T15:24:03Z",
+   "details": [],
+   "id": 347013,
+   "notes": "Kamoltat (Junior) Sirivadhna wrote in #note-15:\r\n> https://pulpito-ng.ceph.com/runs/ksirivad-2026-05-19_16:58:23-fs-tentacle-distro-default-trial\r\n\r\nI spot-checked a couple of these failures (all jobs failed on the run), but they failed from https://tracker.ceph.com/issues/64502, which is a different issue.\r\n\r\nIt's worth going through the rest to see if any else failed from the ceph-mon segfault.",
+   "private_notes": false,
+   "updated_on": "2026-05-27T15:24:03Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-06-01T19:34:46Z",
+   "details": [],
+   "id": 347582,
+   "notes": "issue is blocked by https://tracker.ceph.com/issues/64502",
+   "private_notes": false,
+   "updated_on": "2026-06-01T19:34:46Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 2,
+  "is_closed": false,
+  "name": "In Progress"
+ },
+ "subject": "ceph-mon segfault (probably during shutdown)",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2026-06-01T19:34:46Z"
+}

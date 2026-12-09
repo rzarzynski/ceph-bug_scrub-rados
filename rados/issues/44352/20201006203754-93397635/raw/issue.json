@@ -1,0 +1,210 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 2199,
+  "name": "Paul Emmerich"
+ },
+ "closed_on": null,
+ "created_on": "2020-02-28T12:56:01Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "I'm seeing a weird problem on a system where the following was done:\r\n\r\n* multi-site setup with two zones\r\n* primary went offline (sync status was fully synced)\r\n* secondary was made master and default\r\n* primary was deleted\r\n\r\nEverything's working fine, but some radosgw-admin commands are slow. radosgw startup is also slower than usual.\r\n\r\nThese commands are slow to respond:\r\n\r\n<pre>\r\nradosgw-admin zone list\r\nradosgw-admin zonegroup list\r\nradosgw-admin realm list\r\nradosgw-admin user list\r\n</pre>\r\n\r\nThey all take almost exactly one minute to complete, indicating some kind of timeout.\r\nIt's working perfectly fine except for the slowness for some commands.\r\n\r\nIt doesn't affect all commands, for example, getting the default realm/zonegroup/zone with \"get\" instead of \"list\" is as fast as usual.\r\n\r\n\r\nHere's what it looks like with debug logging for rgw\r\n\r\n\r\n<pre>\r\n$ radosgw-admin zone list --debug-rgw=30/30\r\n2020-02-28 12:50:03.765 7fd109ff3700  2 RGWDataChangesLog::ChangesRenewThread: start\r\n2020-02-28 12:50:03.765 7fd1097f2700 20 reqs_thread_entry: start\r\n2020-02-28 12:50:25.764 7fd109ff3700  2 RGWDataChangesLog::ChangesRenewThread: start\r\n2020-02-28 12:50:47.764 7fd109ff3700  2 RGWDataChangesLog::ChangesRenewThread: start\r\n2020-02-28 12:51:06.307 7fd12a56d9c0 20 RGWRados::pool_iterate: got zonegroup_info.a3463f9f-2a47-4afc-b794-f8fac1904bd3\r\n2020-02-28 12:51:06.307 7fd12a56d9c0 20 RGWRados::pool_iterate: got periods.355a1244-2ed9-430a-91a7-50ea6b0a0287.1\r\n2020-02-28 12:51:06.307 7fd12a56d9c0 20 RGWRados::pool_iterate: got default.zone.f779b461-23be-4400-8e80-aac8be7aebb7\r\n2020-02-28 12:51:06.307 7fd12a56d9c0 20 RGWRados::pool_iterate: got default.zone.35493e32-0bac-4cbd-8524-f5f266e9b70d\r\n2020-02-28 12:51:06.307 7fd12a56d9c0 20 RGWRados::pool_iterate: got period_config.f779b461-23be-4400-8e80-aac8be7aebb7\r\n2020-02-28 12:51:06.307 7fd12a56d9c0 20 RGWRados::pool_iterate: got zonegroups_names.XXXX\r\n2020-02-28 12:51:06.307 7fd12a56d9c0 20 RGWRados::pool_iterate: got periods.27ab57cf-1845-4485-bcbd-e83972cd898f.4\r\n2020-02-28 12:51:06.307 7fd12a56d9c0 20 RGWRados::pool_iterate: got default.zonegroup.35493e32-0bac-4cbd-8524-f5f266e9b70d\r\n2020-02-28 12:51:06.307 7fd12a56d9c0 20 RGWRados::pool_iterate: got zone_info.9a745fce-1fd4-4ff5-ba70-311aa8932d98\r\n2020-02-28 12:51:06.307 7fd12a56d9c0 20 RGWRados::pool_iterate: got periods.27ab57cf-1845-4485-bcbd-e83972cd898f.latest_epoch\r\n2020-02-28 12:51:06.307 7fd12a56d9c0 20 RGWRados::pool_iterate: got realms_names.XXXXX\r\n2020-02-28 12:51:06.307 7fd12a56d9c0 20 RGWRados::pool_iterate: got realms.0354ca1d-3ec8-426e-a6bf-8455c53a5971\r\n2020-02-28 12:51:06.307 7fd12a56d9c0 20 RGWRados::pool_iterate: got default.realm\r\n2020-02-28 12:51:06.307 7fd12a56d9c0 20 RGWRados::pool_iterate: got period_config.0354ca1d-3ec8-426e-a6bf-8455c53a5971\r\n2020-02-28 12:51:06.307 7fd12a56d9c0 20 RGWRados::pool_iterate: got default.zone.0354ca1d-3ec8-426e-a6bf-8455c53a5971\r\n2020-02-28 12:51:06.307 7fd12a56d9c0 20 RGWRados::pool_iterate: got default.zonegroup.0354ca1d-3ec8-426e-a6bf-8455c53a5971\r\n2020-02-28 12:51:06.307 7fd12a56d9c0 20 RGWRados::pool_iterate: got periods.f779b461-23be-4400-8e80-aac8be7aebb7:staging\r\n2020-02-28 12:51:06.307 7fd12a56d9c0 20 RGWRados::pool_iterate: got periods.355a1244-2ed9-430a-91a7-50ea6b0a0287.latest_epoch\r\n2020-02-28 12:51:06.307 7fd12a56d9c0 20 RGWRados::pool_iterate: got default.zonegroup.f779b461-23be-4400-8e80-aac8be7aebb7\r\n2020-02-28 12:51:06.307 7fd12a56d9c0 20 RGWRados::pool_iterate: got periods.27ab57cf-1845-4485-bcbd-e83972cd898f.3\r\n2020-02-28 12:51:06.307 7fd12a56d9c0 20 RGWRados::pool_iterate: got realms.0354ca1d-3ec8-426e-a6bf-8455c53a5971.control\r\n2020-02-28 12:51:06.307 7fd12a56d9c0 20 RGWRados::pool_iterate: got periods.0354ca1d-3ec8-426e-a6bf-8455c53a5971:staging\r\n2020-02-28 12:51:06.307 7fd12a56d9c0 20 RGWRados::pool_iterate: got period_config.35493e32-0bac-4cbd-8524-f5f266e9b70d\r\n2020-02-28 12:51:06.307 7fd12a56d9c0 20 RGWRados::pool_iterate: got period_config.e716690f-2b87-4432-aed0-24e4bb24f96e\r\n2020-02-28 12:51:06.307 7fd12a56d9c0 20 RGWRados::pool_iterate: got periods.27ab57cf-1845-4485-bcbd-e83972cd898f.2\r\n2020-02-28 12:51:06.307 7fd12a56d9c0 20 RGWRados::pool_iterate: got periods.27ab57cf-1845-4485-bcbd-e83972cd898f.1\r\n2020-02-28 12:51:06.307 7fd12a56d9c0 20 RGWRados::pool_iterate: got periods.27ab57cf-1845-4485-bcbd-e83972cd898f.5\r\n2020-02-28 12:51:06.307 7fd12a56d9c0 20 RGWRados::pool_iterate: got zonegroup_info.da0c964c-6029-48cc-bfe6-4a32aaff2f34\r\n2020-02-28 12:51:06.307 7fd12a56d9c0 20 RGWRados::pool_iterate: got zone_names.XXXX\r\n2020-02-28 12:51:06.307 7fd12a56d9c0 20 RGWRados::pool_iterate: got periods.35493e32-0bac-4cbd-8524-f5f266e9b70d:staging\r\n2020-02-28 12:51:06.307 7fd12a56d9c0 20 rados->read ofs=0 len=0\r\n2020-02-28 12:51:06.311 7fd12a56d9c0 20 rados_obj.operate() r=0 bl.length=46\r\n2020-02-28 12:51:06.311 7fd12a56d9c0 20 rados->read ofs=0 len=0\r\n{\r\n    \"default_info\": \"9a745fce-1fd4-4ff5-ba70-311aa8932d98\",\r\n    \"zones\": [\r\n        \"XXXX\"\r\n    ]\r\n}\r\n2020-02-28 12:51:06.311 7fd12a56d9c0 20 rados_obj.operate() r=0 bl.length=107\r\n2020-02-28 12:51:06.311 7fd12a56d9c0 20 rados->read ofs=0 len=0\r\n2020-02-28 12:51:06.311 7fd12a56d9c0 20 rados_obj.operate() r=0 bl.length=46\r\n</pre>\r\n\r\n\r\nI've also encountered the following unusual warnings in the radosgw log:\r\n\r\n<pre>\r\nFeb 27 18:36:28 XXX radosgw[189536]: 2020-02-27 18:36:28.220 7fb4c7d92700 -1 rgw realm watcher: RGWRealmWatcher::handle_error oid=realms.35493e32-0bac-4cbd-8524-f5f266e9b70d.control err=-107\r\nFeb 27 18:36:28 XXX radosgw[189536]: 2020-02-27 18:36:28.220 7fb5eafd8700 -1 RGWWatcher::handle_error cookie 94472282110976 err (107) Transport endpoint is not connected\r\nFeb 27 18:36:28 XXX radosgw[189536]: 2020-02-27 18:36:28.220 7fb4c7d92700 -1 rgw realm watcher: RGWRealmWatcher::handle_error oid=realms.35493e32-0bac-4cbd-8524-f5f266e9b70d.control err=-107\r\nFeb 27 18:36:28 XXX radosgw[189536]: 2020-02-27 18:36:28.220 7fb5eafd8700 -1 RGWWatcher::handle_error cookie 94472282110976 err (107) Transport endpoint is not connected\r\n</pre>\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 44352,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2020-03-12T14:32:24Z",
+   "details": [],
+   "id": 160898,
+   "notes": "around 20s were taken to just list contents of the pool which is what happened in the debug logs, what time is taken for `rados -p .rgw.root ls`?",
+   "private_notes": false,
+   "updated_on": "2020-03-12T14:32:24Z",
+   "user": {
+    "id": 1914,
+    "name": "Abhishek Lekshmanan"
+   }
+  },
+  {
+   "created_on": "2020-03-17T19:44:36Z",
+   "details": [],
+   "id": 161189,
+   "notes": "Abhishek Lekshmanan wrote:\r\n> around 20s were taken to just list contents of the pool which is what happened in the debug logs, what time is taken for `rados -p .rgw.root ls`?\r\n\r\n\r\n It takes 20-30 seconds for it to complete:\r\n\r\n<pre>\r\n$ time rados  -p .rgw.root ls >/dev/null\r\n\r\nreal    0m26.534s\r\nuser    0m0.065s\r\nsys     0m0.058s\r\n</pre>",
+   "private_notes": false,
+   "updated_on": "2020-03-17T19:44:36Z",
+   "user": {
+    "id": 10978,
+    "name": "Serg Protsun"
+   }
+  },
+  {
+   "created_on": "2020-03-17T19:51:17Z",
+   "details": [],
+   "id": 161190,
+   "notes": " For other pools, it takes just a fraction of time to list objects with \r\n\r\n<pre>\r\nrados -p <pool> ls\r\n</pre>",
+   "private_notes": false,
+   "updated_on": "2020-03-17T19:51:17Z",
+   "user": {
+    "id": 10978,
+    "name": "Serg Protsun"
+   }
+  },
+  {
+   "created_on": "2020-04-09T14:30:47Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "10",
+     "property": "attr"
+    },
+    {
+     "name": "subject",
+     "new_value": "pool listings are slow after deleting objects",
+     "old_value": "Some radosgw-admin commands are slow after deleting a zone",
+     "property": "attr"
+    }
+   ],
+   "id": 162947,
+   "notes": "radosgw-admin commands are just listing the pool, and the performance degradation happens with 'rados ls' too - moving this to RADOS",
+   "private_notes": false,
+   "updated_on": "2020-04-09T14:30:47Z",
+   "user": {
+    "id": 2735,
+    "name": "Casey Bodley"
+   }
+  },
+  {
+   "created_on": "2020-04-09T15:51:03Z",
+   "details": [],
+   "id": 162950,
+   "notes": "I think this is a known issue with slow [omap] listing caused by RocksDB fragmentation.\r\nThere was a bunch of improvements in Nautilus including data prefetching during reading. \r\nWondering what's the Ceph release for the cluster in question? Do OSDs use fast standalone DB device for underlying BlueStore if any?\r\n\r\nManual DB compaction can be a temporary workaround to move DB performance back to regular numbers.\r\n",
+   "private_notes": false,
+   "updated_on": "2020-04-09T15:51:03Z",
+   "user": {
+    "id": 2881,
+    "name": "Igor Fedotov"
+   }
+  },
+  {
+   "created_on": "2020-06-29T08:53:20Z",
+   "details": [],
+   "id": 169214,
+   "notes": "This was on the latest nautilus release at the time, the DB should have been on SSD but I don't remember. But good pointer about that, thanks. I guess the deletion triggered *a lot* of changes",
+   "private_notes": false,
+   "updated_on": "2020-06-29T08:53:20Z",
+   "user": {
+    "id": 2199,
+    "name": "Paul Emmerich"
+   }
+  },
+  {
+   "created_on": "2020-10-06T20:37:54Z",
+   "details": [],
+   "id": 176837,
+   "notes": " We compacted OSDs from time to time and it helped at some time. We then moved .rgw.root pool just to SSD drives (it was on HDD with nvme for DB+WAL) and it improved performance pretty much.\r\n\r\n @$ time rados  -p .rgw.root ls > /dev/null\r\n\r\nreal    0m0.140s\r\nuser    0m0.078s\r\nsys     0m0.026s\r\n\r\n$ time radosgw-admin user list  > /dev/null\r\n\r\nreal    0m0.360s\r\nuser    0m0.108s\r\nsys     0m0.080s\r\n@\r\n\r\n",
+   "private_notes": false,
+   "updated_on": "2020-10-06T20:37:54Z",
+   "user": {
+    "id": 10978,
+    "name": "Serg Protsun"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "pool listings are slow after deleting objects",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2020-10-06T20:37:54Z"
+}

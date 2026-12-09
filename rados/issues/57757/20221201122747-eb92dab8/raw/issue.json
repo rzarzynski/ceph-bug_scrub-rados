@@ -1,0 +1,441 @@
+{
+ "assigned_to": {
+  "id": 13516,
+  "name": "Nitzan Mordechai"
+ },
+ "attachments": [],
+ "author": {
+  "id": 13065,
+  "name": "Laura Flores"
+ },
+ "closed_on": null,
+ "created_on": "2022-10-03T21:59:10Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "587"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": "49174"
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "/a/yuriw-2022-09-29_16:44:24-rados-wip-lflores-testing-distro-default-smithi/7048173/remote/smithi133/crash/posted/2022-09-29T23:32:11.008544Z_f3f12160-378c-4631-a08e-53563a23d684/meta\r\n<pre><code class=\"text\">\r\n{\r\n    \"crash_id\": \"2022-09-29T23:32:11.008544Z_f3f12160-378c-4631-a08e-53563a23d684\",\r\n    \"timestamp\": \"2022-09-29T23:32:11.008544Z\",\r\n    \"process_name\": \"ceph-osd\",\r\n    \"entity_name\": \"osd.9\",\r\n    \"ceph_version\": \"18.0.0-131-gb2711ca9\",\r\n    \"utsname_hostname\": \"smithi133\",\r\n    \"utsname_sysname\": \"Linux\",\r\n    \"utsname_release\": \"5.4.0-126-generic\",\r\n    \"utsname_version\": \"#142-Ubuntu SMP Fri Aug 26 12:12:57 UTC 2022\",\r\n    \"utsname_machine\": \"x86_64\",\r\n    \"os_name\": \"Ubuntu\",\r\n    \"os_id\": \"ubuntu\",\r\n    \"os_version_id\": \"20.04\",\r\n    \"os_version\": \"20.04.5 LTS (Focal Fossa)\",\r\n    \"backtrace\": [\r\n        \"/lib/x86_64-linux-gnu/libpthread.so.0(+0x14420) [0x7f06c745d420]\",\r\n        \"gsignal()\",\r\n        \"abort()\",\r\n        \"ceph-osd(+0xd0d130) [0x55b3c6c14130]\",\r\n        \"(__cxxabiv1::__terminate(void (*)())+0xc) [0x55b3c7e4770c]\",\r\n        \"ceph-osd(+0x1f40777) [0x55b3c7e47777]\",\r\n        \"ceph-osd(+0x1f408d9) [0x55b3c7e478d9]\",\r\n        \"ceph-osd(+0xce37c1) [0x55b3c6bea7c1]\",\r\n        \"(ECUtil::decode(ECUtil::stripe_info_t const&, std::shared_ptr<ceph::ErasureCodeInterface>&, std::map<int, ceph::buffer::v15_2_0::list, std::less<int>, std::allocator<std::pair<int const, ceph::buffer::v15_2_0::list> > >&, std::map<int, ceph::buffer::v15_2_0::list*, std::less<int>, std::allocator<std::pair<int const, ceph::buffer::v15_2_0::list*> > >&)+0x49b) [0x55b3c6f831cb]\",\r\n        \"(ECBackend::handle_recovery_read_complete(hobject_t const&, boost::tuples::tuple<unsigned long, unsigned long, std::map<pg_shard_t, ceph::buffer::v15_2_0::list, std::less<pg_shard_t>, std::allocator<std::pair<pg_shard_t const, ceph::buffer::v15_2_0::list> > >, boost::tuples::null_type, boost::tuples::null_type, boost::tuples::null_type, boost::tuples::null_type, boost::tuples::null_type, boost::tuples::null_type, boost::tuples::null_type>&, std::optional<std::map<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, ceph::buffer::v15_2_0::list, std::less<void>, std::allocator<std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const, ceph::buffer::v15_2_0::list> > > >, RecoveryMessages*)+0x431) [0x55b3c70db3e1]\",\r\n        \"(OnRecoveryReadComplete::finish(std::pair<RecoveryMessages*, ECBackend::read_result_t&>&)+0x71) [0x55b3c7100981]\",\r\n        \"(ECBackend::complete_read_op(ECBackend::ReadOp&, RecoveryMessages*)+0x8d) [0x55b3c70cc9ad]\",\r\n        \"(ECBackend::handle_sub_read_reply(pg_shard_t, ECSubReadReply&, RecoveryMessages*, ZTracer::Trace const&)+0xdc2) [0x55b3c70e4032]\",\r\n        \"(ECBackend::_handle_message(boost::intrusive_ptr<OpRequest>)+0x2d4) [0x55b3c70e4894]\",\r\n        \"(PGBackend::handle_message(boost::intrusive_ptr<OpRequest>)+0x56) [0x55b3c6e9c726]\",\r\n        \"(PrimaryLogPG::do_request(boost::intrusive_ptr<OpRequest>&, ThreadPool::TPHandle&)+0x4d2) [0x55b3c6e38682]\",\r\n        \"(OSD::dequeue_op(boost::intrusive_ptr<PG>, boost::intrusive_ptr<OpRequest>, ThreadPool::TPHandle&)+0x1c0) [0x55b3c6c93860]\",\r\n        \"(ceph::osd::scheduler::PGOpItem::run(OSD*, OSDShard*, boost::intrusive_ptr<PG>&, ThreadPool::TPHandle&)+0x69) [0x55b3c6f87629]\",\r\n        \"(OSD::ShardedOpWQ::_process(unsigned int, ceph::heartbeat_handle_d*)+0xb28) [0x55b3c6cacf38]\",\r\n        \"(ShardedThreadPool::shardedthreadpool_worker(unsigned int)+0x434) [0x55b3c73d7f14]\",\r\n        \"(ShardedThreadPool::WorkThreadSharded::entry()+0x14) [0x55b3c73db004]\",\r\n        \"/lib/x86_64-linux-gnu/libpthread.so.0(+0x8609) [0x7f06c7451609]\",\r\n        \"clone()\"\r\n    ]\r\n}\r\n</code></pre>\r\n\r\nTeuthology log:\r\n<pre><code class=\"text\">\r\n2022-09-29T23:32:10.984 INFO:tasks.ceph.osd.8.smithi133.stderr:2022-09-29T23:32:10.978+0000 7fe938179700 -1 received  signal: Hangup from /usr/bin/python3 /usr/bin/daemon-helper kill ceph-osd -f --cluster ceph -i 8  (PID: 26823) UID: 0\r\n2022-09-29T23:32:10.992 INFO:tasks.ceph.osd.9.smithi133.stderr:terminate called after throwing an instance of 'ceph::buffer::v15_2_0::end_of_buffer'\r\n2022-09-29T23:32:10.993 INFO:tasks.ceph.osd.9.smithi133.stderr:  what():  End of buffer [buffer:2]\r\n2022-09-29T23:32:10.993 INFO:tasks.ceph.osd.9.smithi133.stderr:*** Caught signal (Aborted) **\r\n2022-09-29T23:32:10.993 INFO:tasks.ceph.osd.9.smithi133.stderr: in thread 7f06a5796700 thread_name:tp_osd_tp\r\n2022-09-29T23:32:11.006 INFO:teuthology.orchestra.run.smithi012.stdout:{\r\n2022-09-29T23:32:11.006 INFO:teuthology.orchestra.run.smithi012.stdout:    \"ops\": [],\r\n2022-09-29T23:32:11.006 INFO:teuthology.orchestra.run.smithi012.stdout:    \"num_ops\": 0\r\n2022-09-29T23:32:11.006 INFO:teuthology.orchestra.run.smithi012.stdout:}\r\n2022-09-29T23:32:11.010 INFO:tasks.ceph.osd.9.smithi133.stderr: ceph version 18.0.0-131-gb2711ca9 (b2711ca9ca68627a0666c08c8c65c3a27a2da3f2) quincy (dev)\r\n2022-09-29T23:32:11.010 INFO:tasks.ceph.osd.9.smithi133.stderr: 1: /lib/x86_64-linux-gnu/libpthread.so.0(+0x14420) [0x7f06c745d420]\r\n2022-09-29T23:32:11.011 INFO:tasks.ceph.osd.9.smithi133.stderr: 2: gsignal()\r\n2022-09-29T23:32:11.011 INFO:tasks.ceph.osd.9.smithi133.stderr: 3: abort()\r\n2022-09-29T23:32:11.011 INFO:tasks.ceph.osd.9.smithi133.stderr: 4: ceph-osd(+0xd0d130) [0x55b3c6c14130]\r\n2022-09-29T23:32:11.011 INFO:tasks.ceph.osd.9.smithi133.stderr: 5: (__cxxabiv1::__terminate(void (*)())+0xc) [0x55b3c7e4770c]\r\n2022-09-29T23:32:11.012 INFO:tasks.ceph.osd.9.smithi133.stderr: 6: ceph-osd(+0x1f40777) [0x55b3c7e47777]\r\n2022-09-29T23:32:11.012 INFO:tasks.ceph.osd.9.smithi133.stderr: 7: ceph-osd(+0x1f408d9) [0x55b3c7e478d9]\r\n2022-09-29T23:32:11.012 INFO:tasks.ceph.osd.9.smithi133.stderr: 8: ceph-osd(+0xce37c1) [0x55b3c6bea7c1]\r\n2022-09-29T23:32:11.012 INFO:tasks.ceph.osd.9.smithi133.stderr: 9: (ECUtil::decode(ECUtil::stripe_info_t const&, std::shared_ptr<ceph::ErasureCodeInterface>&, std::map<int, ceph::buffer::v15_2_0::list, std::less<int>, std::allocator<std::pair<int const, ceph::buffer::v15_2_0::list> > >&, std::map<int, ceph::buffer::v15_2_0::list*, std::less<int>, std::allocator<std::pair<int const, ceph::buffer::v15_2_0::list*> > >&)+0x49b) [0x55b3c6f831cb]\r\n2022-09-29T23:32:11.013 INFO:tasks.ceph.osd.9.smithi133.stderr: 10: (ECBackend::handle_recovery_read_complete(hobject_t const&, boost::tuples::tuple<unsigned long, unsigned long, std::map<pg_shard_t, ceph::buffer::v15_2_0::list, std::less<pg_shard_t>, std::allocator<std::pair<pg_shard_t const, ceph::buffer::v15_2_0::list> > >, boost::tuples::null_type, boost::tuples::null_type, boost::tuples::null_type, boost::tuples::null_type, boost::tuples::null_type, boost::tuples::null_type, boost::tuples::null_type>&, std::optional<std::map<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, ceph::buffer::v15_2_0::list, std::less<void>, std::allocator<std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const, ceph::buffer::v15_2_0::list> > > >, RecoveryMessages*)+0x431) [0x55b3c70db3e1]\r\n2022-09-29T23:32:11.013 INFO:tasks.ceph.osd.9.smithi133.stderr: 11: (OnRecoveryReadComplete::finish(std::pair<RecoveryMessages*, ECBackend::read_result_t&>&)+0x71) [0x55b3c7100981]\r\n2022-09-29T23:32:11.013 INFO:tasks.ceph.osd.9.smithi133.stderr: 12: (ECBackend::complete_read_op(ECBackend::ReadOp&, RecoveryMessages*)+0x8d) [0x55b3c70cc9ad]\r\n2022-09-29T23:32:11.013 INFO:tasks.ceph.osd.9.smithi133.stderr: 13: (ECBackend::handle_sub_read_reply(pg_shard_t, ECSubReadReply&, RecoveryMessages*, ZTracer::Trace const&)+0xdc2) [0x55b3c70e4032]\r\n2022-09-29T23:32:11.014 INFO:tasks.ceph.osd.9.smithi133.stderr: 14: (ECBackend::_handle_message(boost::intrusive_ptr<OpRequest>)+0x2d4) [0x55b3c70e4894]\r\n2022-09-29T23:32:11.014 INFO:tasks.ceph.osd.9.smithi133.stderr: 15: (PGBackend::handle_message(boost::intrusive_ptr<OpRequest>)+0x56) [0x55b3c6e9c726]\r\n2022-09-29T23:32:11.014 INFO:tasks.ceph.osd.9.smithi133.stderr: 16: (PrimaryLogPG::do_request(boost::intrusive_ptr<OpRequest>&, ThreadPool::TPHandle&)+0x4d2) [0x55b3c6e38682]\r\n2022-09-29T23:32:11.014 INFO:tasks.ceph.osd.9.smithi133.stderr: 17: (OSD::dequeue_op(boost::intrusive_ptr<PG>, boost::intrusive_ptr<OpRequest>, ThreadPool::TPHandle&)+0x1c0) [0x55b3c6c93860]\r\n2022-09-29T23:32:11.015 INFO:tasks.ceph.osd.9.smithi133.stderr: 18: (ceph::osd::scheduler::PGOpItem::run(OSD*, OSDShard*, boost::intrusive_ptr<PG>&, ThreadPool::TPHandle&)+0x69) [0x55b3c6f87629]\r\n2022-09-29T23:32:11.015 INFO:tasks.ceph.osd.9.smithi133.stderr: 19: (OSD::ShardedOpWQ::_process(unsigned int, ceph::heartbeat_handle_d*)+0xb28) [0x55b3c6cacf38]\r\n2022-09-29T23:32:11.015 INFO:tasks.ceph.osd.9.smithi133.stderr: 20: (ShardedThreadPool::shardedthreadpool_worker(unsigned int)+0x434) [0x55b3c73d7f14]\r\n2022-09-29T23:32:11.015 INFO:tasks.ceph.osd.9.smithi133.stderr: 21: (ShardedThreadPool::WorkThreadSharded::entry()+0x14) [0x55b3c73db004]\r\n2022-09-29T23:32:11.015 INFO:tasks.ceph.osd.9.smithi133.stderr: 22: /lib/x86_64-linux-gnu/libpthread.so.0(+0x8609) [0x7f06c7451609]\r\n2022-09-29T23:32:11.016 INFO:tasks.ceph.osd.9.smithi133.stderr: 23: clone()\r\n</code></pre>\r\n\r\n\r\nFound a very similar instance of this crash tracked in Telemetry. The affected version there is v14.2.19.\r\nhttp://telemetry.front.sepia.ceph.com:4000/d/jByk5HaMz/crash-spec-x-ray?var-sig_v2=ab549128220593a3ca9e0e5dacabaa9ffae5833e27ebd2cb413eeb3c1ac669ee&orgId=1\r\n\r\nThere were a few other crashes that looked similar (link pasted below), but the one above is the closest to the crash logged in Teuthology. All versions are 14:\r\nhttp://telemetry.front.sepia.ceph.com:4000/d/Nvj6XTaMk/spec-search?orgId=1&var-substr_1=ECUtil::decode&var-substr_2=ECBackend::handle_recovery_read_complete&var-substr_3=OSD::dequeue_op&var-majors_affected=&var-minors_affected=&var-assert_function=&var-assert_condition=&var-total_results=4&var-sig_v1=&var-sig_v2=&var-daemons=&var-daemons=ceph-osd&var-only_new_fingerprints=false&var-status_description=All&var-only_open=false",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 57757,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2022-10-03T22:01:39Z",
+   "details": [
+    {
+     "name": "9",
+     "new_value": "587",
+     "old_value": null,
+     "property": "cf"
+    }
+   ],
+   "id": 226992,
+   "notes": "Put affected version as \"14.2.9\" since there is no option for \"14.2.19\".",
+   "private_notes": false,
+   "updated_on": "2022-10-03T22:01:39Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2022-10-05T18:25:22Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": "13516",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 227049,
+   "notes": "There is a coredump on the teuhtology node (@/ceph/teuthology-archive/yuriw-2022-09-29_16:44:24-rados-wip-lflores-testing-distro-default-smithi/7048173/remote/smithi133/coredump@). Might be worth taking a look / asking Brad Hubbard.",
+   "private_notes": false,
+   "updated_on": "2022-10-05T18:25:22Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2022-10-27T10:36:59Z",
+   "details": [],
+   "id": 227819,
+   "notes": "The coredump from branch wip-lflores-testing, I was not able to create docker image since this branch is no longer available.\r\ni'll try to recreate it with main and see if i can reproduce it",
+   "private_notes": false,
+   "updated_on": "2022-10-27T10:36:59Z",
+   "user": {
+    "id": 13516,
+    "name": "Nitzan Mordechai"
+   }
+  },
+  {
+   "created_on": "2022-10-27T15:32:53Z",
+   "details": [],
+   "id": 227841,
+   "notes": "@Nitzan, here is the branch if you'd like to rebuild it on ci: https://github.com/ljflores/ceph/commits/wip-lflores-testing\r\n\r\nIt is based on main though, so you would probably be able to get the same results on the main branch.",
+   "private_notes": false,
+   "updated_on": "2022-10-27T15:32:53Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2022-10-27T16:50:17Z",
+   "details": [],
+   "id": 227843,
+   "notes": "@Laura, thanks for that! i'll try first with main as you suggested",
+   "private_notes": false,
+   "updated_on": "2022-10-27T16:50:17Z",
+   "user": {
+    "id": 13516,
+    "name": "Nitzan Mordechai"
+   }
+  },
+  {
+   "created_on": "2022-10-31T12:41:28Z",
+   "details": [],
+   "id": 227892,
+   "notes": "<pre>\r\n2022-09-29T23:32:10.982+0000 7f06a5796700 20 osd.9 pg_epoch: 480 pg[3.cs0( v 477'1140 lc 444'1131 (0'0,477'1140] local-lis/les=476/477 n=9 ec=25/25 lis/c=476/394 les/c/f=477/409/0 sis=476) [9,3,11,7,4,2]p9(0) r=0 lpr=477 pi=[394,476)/1 crt=477'1140 mlcod 444'1131 active+recovering rops=1 m=1 mbc={0={(0+1)=1},1={(0+1)=1},2={(0+1)=1},3={(0+1)=1},4={(0+1)=1},5={(0+1)=1}} trimq=[13d~1,14d~1,15c~1,15e~2,164~1,167~1,16b~1,172~1] ps=[139~1,14c~1,151~1,158~1,15b~1]] handle_sub_read_reply Complete: ReadOp(tid=706, to_read={3:307edc38:::smithi01231941-9:head=read_request_t(to_read=[3145728,1048576,0], need={}, want_attrs=0)}, complete={3:307edc38:::smithi01231941-9:head=read_result_t(r=0, errors={}, noattrs, returned=(3145728, 1048576, [0(0),262144, 1(1),258048, 3(3),258048, 5(2),258048, 6(4),258048, 11(5),258048]))}, priority=127, obj_to_source={3:307edc38:::smithi01231941-9:head=0(0),1(1),3(3),5(2),6(4),11(5)}, source_to_obj={0(0)=3:307edc38:::smithi01231941-9:head,1(1)=3:307edc38:::smithi01231941-9:head,3(3)=3:307edc38:::smithi01231941-9:head,5(2)=3:307edc38:::smithi01231941-9:head,6(4)=3:307edc38:::smithi01231941-9:head,11(5)=3:307edc38:::smithi01231941-9:head}, in_progress=)\r\n\r\n</pre>\r\nThis one doesn't look right, shard 0 returned with wrong length. unlike other shards, that what i think causing the decode function to fail. it supposed to return with 258048, but it returned with the requested length instead (262144) we can see in it on OSD.0 output:\r\n<pre>\r\n2022-09-29T23:32:10.711+0000 7f80cd27f700 10 osd.0 479 dequeue_op 0x55e331e43500 prio 127 cost 0 latency 0.000160 MOSDECSubOpWrite(3.1ds4 479/466 ECSubWrite(tid=2480, reqid=client.4590.0:4651, at_version=0'0, trim_to=0'0, roll_forward_to=479'644)) v2 pg pg[3.1ds4( v 479'644 (0'0,479'644] local-lis/les=466/467 \r\nn=7 ec=393/25 lis/c=466/466 les/c/f=467/467/0 sis=466) [8,11,7,4,0,3]p11(1) r=4 lpr=466 luod=0'0 crt=479'641 mlcod 479'641 active mbc={} ps=[139~1,13d~1,14c~2,151~1,158~1,15b~2,15e~2,164~1,167~1,16b~1,172~1]]\r\n2022-09-29T23:32:10.711+0000 7f80d1a88700 20 osd.0 pg_epoch: 479 pg[3.cs0( v 452'1140 (0'0,452'1140] local-lis/les=394/395 n=10 ec=25/25 lis/c=394/394 les/c/f=395/409/0 sis=476) [9,3,11,7,4,2]p9(0) r=-1 lpr=476 pi=[394,476)/1 luod=0'0 crt=452'1140 lcod 446'1136 mlcod 0'0 active mbc={} ps=[135~1,139~1,13c~1,142\r\n~1,149~1,14c~1,14e~1,150~3,158~1,15b~1]] handle_sub_read read request=262144 r=262144 len=262144\r\n</pre>\r\n\r\nunlike other shards that returned with correct length:\r\n<pre>\r\n2022-09-29T23:32:10.610+0000 7f38d8e41700 20 osd.6 pg_epoch: 479 pg[3.cs4( v 450'1138 (0'0,450'1138] local-lis/les=394/395 n=10 ec=25/25 lis/c=394/394 les/c/f=395/409/0 sis=476) [9,3,11,7,4,2]p9(0) r=-1 lpr=476 pi=[394,476)/1 luod=0'0 crt=450'1138 lcod 452'1140 mlcod 0'0 active mbc={} ps=[135~1,139~1,13c~1,142~1,149~1,14c~1,14e~1,150~3,158~1,15b~1]] handle_sub_read read request=262144 r=258048 len=258048\r\n</pre>\r\n\r\n",
+   "private_notes": false,
+   "updated_on": "2022-10-31T12:41:28Z",
+   "user": {
+    "id": 13516,
+    "name": "Nitzan Mordechai"
+   }
+  },
+  {
+   "created_on": "2022-11-03T15:23:52Z",
+   "details": [],
+   "id": 227957,
+   "notes": "Perhaps there is somewhere that the length should be getting updated, but it not?",
+   "private_notes": false,
+   "updated_on": "2022-11-03T15:23:52Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2022-11-03T15:31:17Z",
+   "details": [],
+   "id": 227958,
+   "notes": "The output Nitzan pasted is from printing ECBackend::read_result_t:\r\n\r\nsrc/osd/ECBackend.cc\r\n<pre><code class=\"cpp\">\r\nostream &operator<<(ostream &lhs, const ECBackend::read_result_t &rhs)\r\n{\r\n  lhs << \"read_result_t(r=\" << rhs.r\r\n      << \", errors=\" << rhs.errors;\r\n  if (rhs.attrs) {\r\n    lhs << \", attrs=\" << *(rhs.attrs);\r\n  } else {\r\n    lhs << \", noattrs\";\r\n  }\r\n  return lhs << \", returned=\" << rhs.returned << \")\";\r\n}\r\n</code></pre>\r\n\r\nAnd from the function `handle_sub_read`:\r\n\r\nsrc/osd/ECBackend.cc\r\n<pre><code class=\"cpp\">\r\nvoid ECBackend::handle_sub_read(\r\n  pg_shard_t from,\r\n  const ECSubRead &op,\r\n  ECSubReadReply *reply,\r\n  const ZTracer::Trace &trace)\r\n{\r\n\r\n...\r\n\r\n      if (r < 0) {\r\n        // if we are doing fast reads, it's possible for one of the shard\r\n        // reads to cross paths with another update and get a (harmless)\r\n        // ENOENT.  Suppress the message to the cluster log in that case.\r\n        if (r == -ENOENT && get_parent()->get_pool().fast_read) {\r\n          dout(5) << __func__ << \": Error \" << r\r\n                  << \" reading \" << i->first << \", fast read, probably ok\"\r\n                  << dendl;\r\n        } else {\r\n          get_parent()->clog_error() << \"Error \" << r\r\n                                     << \" reading object \"\r\n                                     << i->first;\r\n          dout(5) << __func__ << \": Error \" << r\r\n                  << \" reading \" << i->first << dendl;\r\n        }\r\n        goto error;\r\n      } else {\r\n        dout(20) << __func__ << \" read request=\" << j->get<1>() << \" r=\" << r << \" len=\" << bl.length() << dendl;\r\n        reply->buffers_read[i->first].push_back(\r\n          make_pair(\r\n            j->get<0>(),\r\n            bl)\r\n          );\r\n      }\r\n\r\n...\r\n\r\n  reply->from = get_parent()->whoami_shard();\r\n  reply->tid = op.tid;\r\n}\r\n</code></pre>\r\n",
+   "private_notes": false,
+   "updated_on": "2022-11-03T15:31:17Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2022-11-03T20:56:33Z",
+   "details": [],
+   "id": 227963,
+   "notes": "By the way, I have the coredump saved on the teuthology node under /home/lflores/tracker_57757.",
+   "private_notes": false,
+   "updated_on": "2022-11-03T20:56:33Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2022-11-04T06:10:27Z",
+   "details": [],
+   "id": 227971,
+   "notes": "Laura, are you able to use GDB with debuginfo on that coredump file?",
+   "private_notes": false,
+   "updated_on": "2022-11-04T06:10:27Z",
+   "user": {
+    "id": 13516,
+    "name": "Nitzan Mordechai"
+   }
+  },
+  {
+   "created_on": "2022-11-04T17:48:10Z",
+   "details": [],
+   "id": 227994,
+   "notes": "No luck yet, but I'm trying to set up the right debug environment. So far, gdb is only giving me question marks, but I'm sure it's because I don't have a debug package installed properly or something.",
+   "private_notes": false,
+   "updated_on": "2022-11-04T17:48:10Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2022-11-04T19:21:25Z",
+   "details": [],
+   "id": 227995,
+   "notes": "@Brad do you have any tips on how to load the correct debug symbols for the above coredump? After running the `ceph-debug-docker.sh` script to set up an ubuntu focal environment based on the main branch, I run:\r\n\r\n<pre><code class=\"text\">\r\nroot@b7a54ac4ed27:~# gdb /usr/bin/ceph-osd /teuthology/yuriw-2022-09-29_16:44:24-rados-wip-lflores-testing-distro-default-smithi/7048173/remote/smithi133/coredump/1664494331.37862.core\r\nGNU gdb (Ubuntu 9.2-0ubuntu1~20.04.1) 9.2\r\nCopyright (C) 2020 Free Software Foundation, Inc.\r\nLicense GPLv3+: GNU GPL version 3 or later <http://gnu.org/licenses/gpl.html>\r\nThis is free software: you are free to change and redistribute it.\r\nThere is NO WARRANTY, to the extent permitted by law.\r\nType \"show copying\" and \"show warranty\" for details.\r\nThis GDB was configured as \"x86_64-linux-gnu\".\r\nType \"show configuration\" for configuration details.\r\nFor bug reporting instructions, please see:\r\n<http://www.gnu.org/software/gdb/bugs/>.\r\nFind the GDB manual and other documentation resources online at:\r\n    <http://www.gnu.org/software/gdb/documentation/>.\r\n\r\nFor help, type \"help\".\r\nType \"apropos word\" to search for commands related to \"word\"...\r\nReading symbols from /usr/bin/ceph-osd...\r\nReading symbols from /usr/lib/debug/.build-id/d8/da6662fcecf34c749539f01c4002f19b5db27d.debug...\r\n\r\nwarning: exec file is newer than core file.\r\n[New LWP 38723]\r\n[New LWP 37880]\r\n[New LWP 37866]\r\n[New LWP 37887]\r\n[New LWP 37862]\r\n[New LWP 37865]\r\n[New LWP 37878]\r\n[New LWP 37952]\r\n[New LWP 37871]\r\n[New LWP 37953]\r\n[New LWP 37883]\r\n[New LWP 37960]\r\n[New LWP 38693]\r\n[New LWP 37900]\r\n[New LWP 38696]\r\n[New LWP 37961]\r\n[New LWP 38700]\r\n[New LWP 37955]\r\n[New LWP 37879]\r\n[New LWP 38697]\r\n[New LWP 37962]\r\n[New LWP 37954]\r\n[New LWP 38698]\r\n[New LWP 38710]\r\n[New LWP 37913]\r\n[New LWP 38699]\r\n[New LWP 38706]\r\n[New LWP 37949]\r\n[New LWP 38731]\r\n[New LWP 38712]\r\n[New LWP 38702]\r\n[New LWP 38701]\r\n[New LWP 38327]\r\n[New LWP 38707]\r\n[New LWP 38704]\r\n[New LWP 37863]\r\n[New LWP 38694]\r\n[New LWP 37950]\r\n[New LWP 38711]\r\n[New LWP 38705]\r\n[New LWP 38708]\r\n[New LWP 38511]\r\n[New LWP 38719]\r\n[New LWP 37951]\r\n[New LWP 38709]\r\n[New LWP 38714]\r\n[New LWP 38722]\r\n[New LWP 38732]\r\n[New LWP 38703]\r\n[New LWP 38717]\r\n[New LWP 38715]\r\n[New LWP 38716]\r\n[New LWP 38729]\r\n[New LWP 37867]\r\n[New LWP 38718]\r\n[New LWP 38326]\r\n[New LWP 38726]\r\n[New LWP 37872]\r\n[New LWP 38727]\r\n[New LWP 38721]\r\n[New LWP 38734]\r\n[New LWP 38733]\r\n[New LWP 38510]\r\n[New LWP 38724]\r\n[New LWP 38713]\r\n[New LWP 38728]\r\n[New LWP 38692]\r\n[New LWP 38730]\r\n[New LWP 38695]\r\n[New LWP 38735]\r\n[New LWP 38725]\r\n[New LWP 38720]\r\n[New LWP 37884]\r\n--Type <RET> for more, q to quit, c to continue without paging--\r\nCore was generated by `ceph-osd -f --cluster ceph -i 9'.\r\nProgram terminated with signal SIGABRT, Aborted.\r\n#0  0x00007f06c745d2ab in ?? ()\r\n[Current thread is 1 (LWP 38723)]\r\n(gdb) bt\r\n#0  0x00007f06c745d2ab in ?? ()\r\n#1  0x0000000000001000 in ?? ()\r\n#2  0x0000000000000000 in ?? ()\r\n</code></pre>\r\n\r\nMaybe I'm missing something obvious? It's certainly not detecting the right debug symbols.",
+   "private_notes": false,
+   "updated_on": "2022-11-04T19:21:25Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2022-11-06T05:47:36Z",
+   "details": [],
+   "id": 228000,
+   "notes": "@brad, maybe it's a good candidate for another blog for upstream core dump analysis that you talked about (ubuntu 20.04)",
+   "private_notes": false,
+   "updated_on": "2022-11-06T05:47:36Z",
+   "user": {
+    "id": 13516,
+    "name": "Nitzan Mordechai"
+   }
+  },
+  {
+   "created_on": "2022-11-07T15:16:55Z",
+   "details": [],
+   "id": 228028,
+   "notes": "According to Brad, the build needs to be as close to the test branch that originally experienced the crash as possible. I'm rebuilding the branch here: https://shaman.ceph.com/builds/ceph/wip-lflores-testing/51b60d63060a1ab939a826e4a67f0324a9099e5a/\r\n\r\nAlso, Brad wrote a helpful blog post on debugging an ubuntu 20.04 coredump here that we can use: https://source.redhat.com/personal_blogs/debugging_a_ceph_osd_coredump_on_ubuntu_2004",
+   "private_notes": false,
+   "updated_on": "2022-11-07T15:16:55Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2022-11-07T18:02:25Z",
+   "details": [],
+   "id": 228039,
+   "notes": "Got it to detect the right symbols with the new build!\r\n\r\nI will attempt to analyze this coredump at a deeper level, and will post updates here.\r\n\r\nBrad's tutorial helped a lot: https://source.redhat.com/personal_blogs/debugging_a_ceph_osd_coredump_on_ubuntu_2004\r\n\r\n<pre><code class=\"text\">\r\n(gdb) bt\r\n#0  raise (sig=<optimized out>) at ../sysdeps/unix/sysv/linux/raise.c:50\r\n#1  0x000055b3c738179a in reraise_fatal (signum=6) at ./src/global/signal_handler.cc:88\r\n#2  handle_oneshot_fatal_signal (signum=6) at ./src/global/signal_handler.cc:363\r\n#3  <signal handler called>\r\n#4  __GI_raise (sig=sig@entry=6) at ../sysdeps/unix/sysv/linux/raise.c:50\r\n#5  0x00007f06c70bd859 in __GI_abort () at abort.c:79\r\n#6  0x000055b3c6c14130 in __gnu_cxx::__verbose_terminate_handler() [clone .cold] () at /usr/include/c++/11/bits/allocator.h:162\r\n#7  0x000055b3c7e4770c in __cxxabiv1::__terminate(void (*)()) ()\r\n#8  0x000055b3c7e47777 in std::terminate() ()\r\n#9  0x000055b3c7e478d9 in __cxa_throw ()\r\n#10 0x000055b3c6bea7c1 in ceph::buffer::v15_2_0::list::substr_of (this=<optimized out>, other=..., off=off@entry=258048, len=len@entry=4096) at ./src/common/buffer.cc:1502\r\n#11 0x000055b3c6f831cb in ECUtil::decode (sinfo=..., ec_impl=warning: RTTI symbol not found for class 'std::_Sp_counted_ptr<ErasureCodeJerasure*, (__gnu_cxx::_Lock_policy)2>'\r\nwarning: RTTI symbol not found for class 'std::_Sp_counted_ptr<ErasureCodeJerasure*, (__gnu_cxx::_Lock_policy)2>'\r\nstd::shared_ptr<class ceph::ErasureCodeInterface> (use count 3, weak count 0) = {...}, Python Exception <class 'gdb.error'> Attempt to extract a component of a value that is not a struct/class/union.: \r\nto_decode=std::map with 6 elements, Python Exception <class 'gdb.error'> Attempt to extract a component of a value that is not a struct/class/union.: \r\nout=std::map with 6 elements)\r\n    at /usr/include/c++/11/bits/stl_tree.h:350\r\n#12 0x000055b3c70db3e1 in ECBackend::handle_recovery_read_complete (this=0x55b3dd4ac600, hoid=..., to_read=..., attrs=\r\n    std::optional<class std::map<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, ceph::buffer::v15_2_0::list, std::less<void>, std::allocator<std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const, ceph::buffer::v15_2_0::list> > >> [no contained value], m=0x7f06a57925a0) at ./src/osd/ECBackend.cc:464\r\n#13 0x000055b3c7100981 in OnRecoveryReadComplete::finish (this=0x55b3dfcf0c60, in=...) at /usr/include/c++/11/ext/aligned_buffer.h:72\r\n#14 0x000055b3c70cc9ad in GenContext<std::pair<RecoveryMessages*, ECBackend::read_result_t&>&>::complete<std::pair<RecoveryMessages*, ECBackend::read_result_t&>&> (t={...}, this=0x55b3dfcf0c60) at ./src/include/Context.h:52\r\n#15 ECBackend::complete_read_op (this=this@entry=0x55b3dd4ac600, rop=..., m=m@entry=0x7f06a57925a0) at ./src/osd/ECBackend.cc:1351\r\n#16 0x000055b3c70e4032 in ECBackend::handle_sub_read_reply (this=<optimized out>, from=..., op=..., m=0x7f06a57925a0, trace=...) at ./src/osd/ECBackend.cc:1334\r\n#17 0x000055b3c70e4894 in ECBackend::_handle_message (this=0x55b3dd4ac600, _op=...) at ./src/osd/ECBackend.cc:858\r\n#18 0x000055b3c6e9c726 in PGBackend::handle_message (this=this@entry=0x55b3dd4ac600, op=...) at /usr/include/c++/11/bits/atomic_base.h:377\r\n#19 0x000055b3c6e38682 in PrimaryLogPG::do_request (this=0x55b3e1e3b000, op=..., handle=...) at ./obj-x86_64-linux-gnu/boost/include/boost/smart_ptr/scoped_ptr.hpp:103\r\n#20 0x000055b3c6c93860 in OSD::dequeue_op (this=this@entry=0x55b3c9698000, pg=..., op=..., handle=...) at ./obj-x86_64-linux-gnu/boost/include/boost/smart_ptr/intrusive_ptr.hpp:197\r\n#21 0x000055b3c6f87629 in ceph::osd::scheduler::PGOpItem::run (this=<optimized out>, osd=0x55b3c9698000, sdata=<optimized out>, pg=..., handle=...) at ./src/osd/PG.h:853\r\n#22 0x000055b3c6cacf38 in ceph::osd::scheduler::OpSchedulerItem::run (handle=..., pg=..., sdata=<optimized out>, osd=<optimized out>, this=0x7f06a5792bc0) at /usr/include/c++/11/bits/unique_ptr.h:421\r\n#23 OSD::ShardedOpWQ::_process (this=0x55b3c9698f10, thread_index=<optimized out>, hb=<optimized out>) at ./src/osd/OSD.cc:10822\r\n#24 0x000055b3c73d7f14 in ShardedThreadPool::shardedthreadpool_worker (this=0x55b3c9698a58, thread_index=4) at ./src/common/WorkQueue.cc:313\r\n#25 0x000055b3c73db004 in ShardedThreadPool::WorkThreadSharded::entry (this=<optimized out>) at ./src/common/WorkQueue.h:643\r\n#26 0x00007f06c7451609 in start_thread (arg=<optimized out>) at pthread_create.c:477\r\n#27 0x00007f06c71ba133 in clone () at ../sysdeps/unix/sysv/linux/x86_64/clone.S:95\r\n</code></pre>\r\n",
+   "private_notes": false,
+   "updated_on": "2022-11-07T18:02:25Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2022-11-07T19:12:04Z",
+   "details": [],
+   "id": 228054,
+   "notes": "Looking at frame 12, I can see that the incorrect length (262144) for shard 0 is evident in the local variable \"from\". Specifically, `from[shard 0]._len`:\r\n<pre><code class=\"text\">\r\n(gdb) f 12\r\n#12 0x000055b3c70db3e1 in ECBackend::handle_recovery_read_complete (this=0x55b3dd4ac600, hoid=..., to_read=..., \r\n    attrs=std::optional<std::map<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, ceph::buffer::v15_2_0::list, std::less<void>, std::allocator<std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const, ceph::buffer::v15_2_0::list> > >> [no contained value], m=0x7f06a57925a0) at ./src/osd/ECBackend.cc:464\r\n464\t  r = ECUtil::decode(sinfo, ec_impl, from, target);\r\n(gdb) info locals\r\n...\r\n...\r\nfrom = std::map with 6 elements = {[0] = {_buffers = {_root = {next = 0x55b3c96aecc0}, _tail = 0x55b3c96aecc0}, _carriage = 0x55b3c8663a40 <ceph::buffer::v15_2_0::list::always_empty_bptr>, _len = 262144, _num = 1, \r\n    static always_empty_bptr = {<ceph::buffer::v15_2_0::ptr_hook> = {next = 0x0}, <ceph::buffer::v15_2_0::ptr> = {_raw = 0x0, _off = 0, _len = 0}, <No data fields>}}, [1] = {_buffers = {_root = {next = 0x55b3c96aeb40}, \r\n      _tail = 0x55b3c96aeb40}, _carriage = 0x55b3c8663a40 <ceph::buffer::v15_2_0::list::always_empty_bptr>, _len = 258048, _num = 1, static always_empty_bptr = {<ceph::buffer::v15_2_0::ptr_hook> = {\r\n        next = 0x0}, <ceph::buffer::v15_2_0::ptr> = {_raw = 0x0, _off = 0, _len = 0}, <No data fields>}}, [2] = {_buffers = {_root = {next = 0x55b3ce772d00}, _tail = 0x55b3ce772d00}, \r\n    _carriage = 0x55b3c8663a40 <ceph::buffer::v15_2_0::list::always_empty_bptr>, _len = 258048, _num = 1, static always_empty_bptr = {<ceph::buffer::v15_2_0::ptr_hook> = {next = 0x0}, <ceph::buffer::v15_2_0::ptr> = {_raw = 0x0, \r\n        _off = 0, _len = 0}, <No data fields>}}, [3] = {_buffers = {_root = {next = 0x55b3cd6581a0}, _tail = 0x55b3cd6581a0}, _carriage = 0x55b3c8663a40 <ceph::buffer::v15_2_0::list::always_empty_bptr>, _len = 258048, _num = 1, \r\n    static always_empty_bptr = {<ceph::buffer::v15_2_0::ptr_hook> = {next = 0x0}, <ceph::buffer::v15_2_0::ptr> = {_raw = 0x0, _off = 0, _len = 0}, <No data fields>}}, [4] = {_buffers = {_root = {next = 0x55b3c96ae0c0}, \r\n      _tail = 0x55b3c96ae0c0}, _carriage = 0x55b3c8663a40 <ceph::buffer::v15_2_0::list::always_empty_bptr>, _len = 258048, _num = 1, static always_empty_bptr = {<ceph::buffer::v15_2_0::ptr_hook> = {\r\n        next = 0x0}, <ceph::buffer::v15_2_0::ptr> = {_raw = 0x0, _off = 0, _len = 0}, <No data fields>}}, [5] = {_buffers = {_root = {next = 0x55b3c96aefe0}, _tail = 0x55b3c96aefe0}, \r\n    _carriage = 0x55b3c8663a40 <ceph::buffer::v15_2_0::list::always_empty_bptr>, _len = 258048, _num = 1, static always_empty_bptr = {<ceph::buffer::v15_2_0::ptr_hook> = {next = 0x0}, <ceph::buffer::v15_2_0::ptr> = {_raw = 0x0, \r\n        _off = 0, _len = 0}, <No data fields>}}}\r\n</code></pre>\r\n\r\nBack in the \"op\" argument, still in frame 12, shard 0 has the correct length (258048) recorded in op.returned_data[shard 0]._len:\r\n<pre><code class=\"text\">\r\nop = @0x55b3ca83fca0: {hoid = {static POOL_META = -1, static POOL_TEMP_START = -2, oid = {name = \"smithi01231941-9\"}, snap = {val = 18446744073709551614}, hash = 473660940, max = false, nibblewise_key_cache = 3236410305, \r\n    hash_reverse_bits = 813620280, pool = 3, nspace = \"\", key = \"\"}, v = {version = 1132, epoch = 444, __pad = 0}, missing_on = std::set with 6 elements = {[0] = {static NO_OSD = 2147483647, osd = 2, shard = {id = 5 '\\005', \r\n        static NO_SHARD = {id = -1 '\\377', static NO_SHARD = <same as static member of an already seen type>}}}, [1] = {static NO_OSD = 2147483647, osd = 3, shard = {id = 1 '\\001', static NO_SHARD = {id = -1 '\\377', \r\n          static NO_SHARD = <same as static member of an already seen type>}}}, [2] = {static NO_OSD = 2147483647, osd = 4, shard = {id = 4 '\\004', static NO_SHARD = {id = -1 '\\377', \r\n          static NO_SHARD = <same as static member of an already seen type>}}}, [3] = {static NO_OSD = 2147483647, osd = 7, shard = {id = 3 '\\003', static NO_SHARD = {id = -1 '\\377', \r\n          static NO_SHARD = <same as static member of an already seen type>}}}, [4] = {static NO_OSD = 2147483647, osd = 9, shard = {id = 0 '\\000', static NO_SHARD = {id = -1 '\\377', \r\n          static NO_SHARD = <same as static member of an already seen type>}}}, [5] = {static NO_OSD = 2147483647, osd = 11, shard = {id = 2 '\\002', static NO_SHARD = {id = -1 '\\377', \r\n          static NO_SHARD = <same as static member of an already seen type>}}}}, missing_on_shards = std::set with 6 elements = {[0] = {id = 0 '\\000', static NO_SHARD = {id = -1 '\\377', \r\n        static NO_SHARD = <same as static member of an already seen type>}}, [1] = {id = 1 '\\001', static NO_SHARD = {id = -1 '\\377', static NO_SHARD = <same as static member of an already seen type>}}, [2] = {id = 2 '\\002', \r\n      static NO_SHARD = {id = -1 '\\377', static NO_SHARD = <same as static member of an already seen type>}}, [3] = {id = 3 '\\003', static NO_SHARD = {id = -1 '\\377', static NO_SHARD = <same as static member of an already seen type>}}, \r\n    [4] = {id = 4 '\\004', static NO_SHARD = {id = -1 '\\377', static NO_SHARD = <same as static member of an already seen type>}}, [5] = {id = 5 '\\005', static NO_SHARD = {id = -1 '\\377', \r\n        static NO_SHARD = <same as static member of an already seen type>}}}, recovery_info = {soid = {static POOL_META = -1, static POOL_TEMP_START = -2, oid = {name = \"smithi01231941-9\"}, snap = {val = 18446744073709551614}, \r\n      hash = 473660940, max = false, nibblewise_key_cache = 3236410305, hash_reverse_bits = 813620280, pool = 3, nspace = \"\", key = \"\"}, version = {version = 1132, epoch = 444, __pad = 0}, size = 6733824, oi = {soid = {\r\n        static POOL_META = -1, static POOL_TEMP_START = -2, oid = {name = \"smithi01231941-9\"}, snap = {val = 18446744073709551614}, hash = 473660940, max = false, nibblewise_key_cache = 3236410305, hash_reverse_bits = 813620280, \r\n        pool = 3, nspace = \"\", key = \"\"}, version = {version = 1140, epoch = 452, __pad = 0}, prior_version = {version = 1132, epoch = 444, __pad = 0}, user_version = 725, last_reqid = {name = {_type = 8 '\\b', _num = 4590, \r\n          static TYPE_MON = 1, static TYPE_MDS = 2, static TYPE_OSD = 4, static TYPE_CLIENT = 8, static TYPE_MGR = 16, static NEW = -1}, tid = 4337, inc = 0}, size = 6733824, mtime = {tv = {tv_sec = 1664494275, tv_nsec = 93437093}}, \r\n      local_mtime = {tv = {tv_sec = 1664494277, tv_nsec = 411591785}}, flags = (object_info_t::FLAG_DIRTY | object_info_t::FLAG_DATA_DIGEST), truncate_seq = 0, truncate_size = 0, watchers = std::map with 0 elements, \r\n      data_digest = 3568415875, omap_digest = 4294967295, expected_object_size = 0, expected_write_size = 0, alloc_hint_flags = 0, manifest = {type = 0 '\\000', redirect_target = {static POOL_META = -1, static POOL_TEMP_START = -2, \r\n          oid = {name = \"\"}, snap = {val = 0}, hash = 0, max = false, nibblewise_key_cache = 0, hash_reverse_bits = 0, pool = -9223372036854775808, nspace = \"\", key = \"\"}, chunk_map = std::map with 0 elements}}, ss = {seq = {val = 0}, \r\n      snaps = std::vector of length 0, capacity 0, clones = std::vector of length 0, capacity 0, clone_overlap = std::map with 0 elements, clone_size = std::map with 0 elements, clone_snaps = std::map with 0 elements}, copy_subset = {\r\n      _size = 0, m = std::map with 0 elements}, clone_subset = std::map with 0 elements, object_exist = true}, recovery_progress = {data_recovered_to = 3145728, omap_recovered_to = \"\", first = false, data_complete = false, \r\n    omap_complete = true, error = false}, state = ECBackend::RecoveryOp::READING, returned_data = std::map with 6 elements = {[0] = {_buffers = {_root = {next = 0x55b3c96af140}, _tail = 0x55b3e0a7db40}, \r\n      _carriage = 0x55b3c8663a40 <ceph::buffer::v15_2_0::list::always_empty_bptr>, _len = 258048, _num = 63, static always_empty_bptr = {<ceph::buffer::v15_2_0::ptr_hook> = {next = 0x0}, <ceph::buffer::v15_2_0::ptr> = {_raw = 0x0, \r\n          _off = 0, _len = 0}, <No data fields>}}, [1] = {_buffers = {_root = {next = 0x55b3c96af240}, _tail = 0x55b3e0a7d1e0}, _carriage = 0x55b3c8663a40 <ceph::buffer::v15_2_0::list::always_empty_bptr>, _len = 258048, _num = 63, \r\n      static always_empty_bptr = {<ceph::buffer::v15_2_0::ptr_hook> = {next = 0x0}, <ceph::buffer::v15_2_0::ptr> = {_raw = 0x0, _off = 0, _len = 0}, <No data fields>}}, [2] = {_buffers = {_root = {next = 0x55b3c96af620}, \r\n        _tail = 0x55b3e0a7da40}, _carriage = 0x55b3c8663a40 <ceph::buffer::v15_2_0::list::always_empty_bptr>, _len = 258048, _num = 63, static always_empty_bptr = {<ceph::buffer::v15_2_0::ptr_hook> = {\r\n          next = 0x0}, <ceph::buffer::v15_2_0::ptr> = {_raw = 0x0, _off = 0, _len = 0}, <No data fields>}}, [3] = {_buffers = {_root = {next = 0x55b3c96af440}, _tail = 0x55b3e0a7c380}, \r\n      _carriage = 0x55b3c8663a40 <ceph::buffer::v15_2_0::list::always_empty_bptr>, _len = 258048, _num = 63, static always_empty_bptr = {<ceph::buffer::v15_2_0::ptr_hook> = {next = 0x0}, <ceph::buffer::v15_2_0::ptr> = {_raw = 0x0, \r\n          _off = 0, _len = 0}, <No data fields>}}, [4] = {_buffers = {_root = {next = 0x55b3c96aee80}, _tail = 0x55b3e0a7ca40}, _carriage = 0x55b3c8663a40 <ceph::buffer::v15_2_0::list::always_empty_bptr>, _len = 258048, _num = 63, \r\n      static always_empty_bptr = {<ceph::buffer::v15_2_0::ptr_hook> = {next = 0x0}, <ceph::buffer::v15_2_0::ptr> = {_raw = 0x0, _off = 0, _len = 0}, <No data fields>}}, [5] = {_buffers = {_root = {next = 0x55b3c96af2e0}, \r\n        _tail = 0x55b3e0a7cb60}, _carriage = 0x55b3c8663a40 <ceph::buffer::v15_2_0::list::always_empty_bptr>, _len = 258048, _num = 63, static always_empty_bptr = {<ceph::buffer::v15_2_0::ptr_hook> = {\r\n          next = 0x0}, <ceph::buffer::v15_2_0::ptr> = {_raw = 0x0, _off = 0, _len = 0}, <No data fields>}}}, xattrs = std::map with 4 elements = {[\"_\"] = {_buffers = {_root = {next = 0x55b3e1c18f60}, _tail = 0x55b3e1c18f60}, \r\n      _carriage = 0x55b3e1c18f60, _len = 271, _num = 1, static always_empty_bptr = {<ceph::buffer::v15_2_0::ptr_hook> = {next = 0x0}, <ceph::buffer::v15_2_0::ptr> = {_raw = 0x0, _off = 0, _len = 0}, <No data fields>}}, [\"__header\"] = {\r\n      _buffers = {_root = {next = 0x55b3e5d260a0}, _tail = 0x55b3e5d260a0}, _carriage = 0x55b3e5d260a0, _len = 58, _num = 1, static always_empty_bptr = {<ceph::buffer::v15_2_0::ptr_hook> = {next = 0x0}, <ceph::buffer::v15_2_0::ptr> = {\r\n          _raw = 0x0, _off = 0, _len = 0}, <No data fields>}}, [\"hinfo_key\"] = {_buffers = {_root = {next = 0x55b3ec20a940}, _tail = 0x55b3ec20a940}, _carriage = 0x55b3ec20a940, _len = 42, _num = 1, \r\n      static always_empty_bptr = {<ceph::buffer::v15_2_0::ptr_hook> = {next = 0x0}, <ceph::buffer::v15_2_0::ptr> = {_raw = 0x0, _off = 0, _len = 0}, <No data fields>}}, [\"snapset\"] = {_buffers = {_root = {next = 0x55b3e3198820}, \r\n        _tail = 0x55b3e3198820}, _carriage = 0x55b3e3198820, _len = 235, _num = 1, static always_empty_bptr = {<ceph::buffer::v15_2_0::ptr_hook> = {next = 0x0}, <ceph::buffer::v15_2_0::ptr> = {_raw = 0x0, _off = 0, \r\n          _len = 0}, <No data fields>}}}, hinfo = warning: RTTI symbol not found for class 'std::_Sp_counted_deleter<ECUtil::HashInfo*, SharedPtrRegistry<hobject_t, ECUtil::HashInfo, std::less<hobject_t> >::OnRemoval, std::allocator<void>, (__gnu_cxx::_Lock_policy)2>'\r\nwarning: RTTI symbol not found for class 'std::_Sp_counted_deleter<ECUtil::HashInfo*, SharedPtrRegistry<hobject_t, ECUtil::HashInfo, std::less<hobject_t> >::OnRemoval, std::allocator<void>, (__gnu_cxx::_Lock_policy)2>'\r\nstd::shared_ptr<ECUtil::HashInfo> (use count 1, weak count 1) = {get() = 0x55b3ec8d9380}, obc = std::shared_ptr<ObjectContext> (use count 2, weak count 1) = {get() = 0x55b3dfd3fb80}, \r\n  waiting_on_pushes = std::set with 0 elements, extent_requested = {first = 3145728, second = 1048576}}\r\n</code></pre>\r\n\r\nThis is the piece of code that leads up to the decode failure, on line 464 in ECBackend::handle_recovery_read_complete. From the coredump, we see that `RecoveryOp &op` has the right shard length stored. `from` should have the correct length after this line: `from[i->first.shard] = std::move(i->second);`, but something happened in the std::move() function to cause it to get the wrong length.\r\n<pre><code class=\"cpp\">\r\nvoid ECBackend::handle_recovery_read_complete(\r\n  const hobject_t &hoid,\r\n  boost::tuple<uint64_t, uint64_t, map<pg_shard_t, bufferlist> > &to_read,\r\n  std::optional<map<string, bufferlist, less<>> > attrs,\r\n  RecoveryMessages *m)\r\n{\r\n  dout(10) << __func__ << \": returned \" << hoid << \" \"\r\n           << \"(\" << to_read.get<0>()\r\n           << \", \" << to_read.get<1>()\r\n           << \", \" << to_read.get<2>()\r\n           << \")\"\r\n           << dendl;\r\n  ceph_assert(recovery_ops.count(hoid));\r\n  RecoveryOp &op = recovery_ops[hoid];\r\n  ceph_assert(op.returned_data.empty());\r\n  map<int, bufferlist*> target;\r\n  for (set<shard_id_t>::iterator i = op.missing_on_shards.begin();\r\n       i != op.missing_on_shards.end();\r\n       ++i) {\r\n    target[*i] = &(op.returned_data[*i]);\r\n  }\r\n  map<int, bufferlist> from;\r\n  for(map<pg_shard_t, bufferlist>::iterator i = to_read.get<2>().begin();\r\n      i != to_read.get<2>().end();\r\n      ++i) {\r\n    from[i->first.shard] = std::move(i->second);\r\n  }\r\n  dout(10) << __func__ << \": \" << from << dendl;\r\n  int r;\r\n  r = ECUtil::decode(sinfo, ec_impl, from, target);\r\n</code></pre>\r\n\r\nFrom what I can tell, we need to make sure that `from[shard i]._len` == `op.returned_data[shard i]._len` after std::move() is performed.",
+   "private_notes": false,
+   "updated_on": "2022-11-07T19:12:04Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2022-11-07T19:27:22Z",
+   "details": [],
+   "id": 228056,
+   "notes": "@Nitzan, what do you think about this analysis? Or are there any other frames/locals you'd like me to check?",
+   "private_notes": false,
+   "updated_on": "2022-11-07T19:27:22Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2022-11-07T19:30:01Z",
+   "details": [],
+   "id": 228057,
+   "notes": "Also to note, we can see information about argument `to_read` here:\r\n\r\n<pre><code class=\"text\">\r\n(gdb) info args\r\nthis = 0x55b3dd4ac600\r\nhoid = @0x55b3dfcf0c70: {static POOL_META = -1, static POOL_TEMP_START = -2, oid = {name = \"smithi01231941-9\"}, snap = {val = 18446744073709551614}, hash = 473660940, max = false, nibblewise_key_cache = 3236410305, \r\n  hash_reverse_bits = 813620280, pool = 3, nspace = \"\", key = \"\"}\r\nto_read = @0x55b3dce02420: {<boost::tuples::cons<unsigned long, boost::tuples::cons<unsigned long, boost::tuples::cons<std::map<pg_shard_t, ceph::buffer::v15_2_0::list, std::less<pg_shard_t>, std::allocator<std::pair<pg_shard_t const, ceph::buffer::v15_2_0::list> > >, boost::tuples::null_type> > >> = {head = 3145728, tail = {head = 1048576, tail = {head = std::map with 6 elements = {[{static NO_OSD = 2147483647, osd = 0, shard = {id = 0 '\\000', static NO_SHARD = {\r\n                id = -1 '\\377', static NO_SHARD = <same as static member of an already seen type>}}}] = {_buffers = {_root = {next = 0x55b3ca68d568}, _tail = 0x55b3ca68d568}, \r\n            _carriage = 0x55b3c8663a40 <ceph::buffer::v15_2_0::list::always_empty_bptr>, _len = 0, _num = 0, static always_empty_bptr = {<ceph::buffer::v15_2_0::ptr_hook> = {next = 0x0}, <ceph::buffer::v15_2_0::ptr> = {_raw = 0x0, \r\n                _off = 0, _len = 0}, <No data fields>}}, [{static NO_OSD = 2147483647, osd = 1, shard = {id = 1 '\\001', static NO_SHARD = {id = -1 '\\377', static NO_SHARD = <same as static member of an already seen type>}}}] = {\r\n            _buffers = {_root = {next = 0x55b3cdb015b8}, _tail = 0x55b3cdb015b8}, _carriage = 0x55b3c8663a40 <ceph::buffer::v15_2_0::list::always_empty_bptr>, _len = 0, _num = 0, \r\n            static always_empty_bptr = {<ceph::buffer::v15_2_0::ptr_hook> = {next = 0x0}, <ceph::buffer::v15_2_0::ptr> = {_raw = 0x0, _off = 0, _len = 0}, <No data fields>}}, [{static NO_OSD = 2147483647, osd = 3, shard = {\r\n              id = 3 '\\003', static NO_SHARD = {id = -1 '\\377', static NO_SHARD = <same as static member of an already seen type>}}}] = {_buffers = {_root = {next = 0x55b3e24ce848}, _tail = 0x55b3e24ce848}, \r\n            _carriage = 0x55b3c8663a40 <ceph::buffer::v15_2_0::list::always_empty_bptr>, _len = 0, _num = 0, static always_empty_bptr = {<ceph::buffer::v15_2_0::ptr_hook> = {next = 0x0}, <ceph::buffer::v15_2_0::ptr> = {_raw = 0x0, \r\n                _off = 0, _len = 0}, <No data fields>}}, [{static NO_OSD = 2147483647, osd = 5, shard = {id = 2 '\\002', static NO_SHARD = {id = -1 '\\377', static NO_SHARD = <same as static member of an already seen type>}}}] = {\r\n            _buffers = {_root = {next = 0x55b3e2d70348}, _tail = 0x55b3e2d70348}, _carriage = 0x55b3c8663a40 <ceph::buffer::v15_2_0::list::always_empty_bptr>, _len = 0, _num = 0, \r\n            static always_empty_bptr = {<ceph::buffer::v15_2_0::ptr_hook> = {next = 0x0}, <ceph::buffer::v15_2_0::ptr> = {_raw = 0x0, _off = 0, _len = 0}, <No data fields>}}, [{static NO_OSD = 2147483647, osd = 6, shard = {\r\n              id = 4 '\\004', static NO_SHARD = {id = -1 '\\377', static NO_SHARD = <same as static member of an already seen type>}}}] = {_buffers = {_root = {next = 0x55b3e24cf108}, _tail = 0x55b3e24cf108}, \r\n            _carriage = 0x55b3c8663a40 <ceph::buffer::v15_2_0::list::always_empty_bptr>, _len = 0, _num = 0, static always_empty_bptr = {<ceph::buffer::v15_2_0::ptr_hook> = {next = 0x0}, <ceph::buffer::v15_2_0::ptr> = {_raw = 0x0, \r\n                _off = 0, _len = 0}, <No data fields>}}, [{static NO_OSD = 2147483647, osd = 11, shard = {id = 5 '\\005', static NO_SHARD = {id = -1 '\\377', static NO_SHARD = <same as static member of an already seen type>}}}] = {\r\n            _buffers = {_root = {next = 0x55b3e2d71338}, _tail = 0x55b3e2d71338}, _carriage = 0x55b3c8663a40 <ceph::buffer::v15_2_0::list::always_empty_bptr>, _len = 0, _num = 0, \r\n            static always_empty_bptr = {<ceph::buffer::v15_2_0::ptr_hook> = {next = 0x0}, <ceph::buffer::v15_2_0::ptr> = {_raw = 0x0, _off = 0, _len = 0}, <No data fields>}}}}}}, <No data fields>}\r\nattrs = std::optional<std::map<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, ceph::buffer::v15_2_0::list, std::less<void>, std::allocator<std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const, ceph::buffer::v15_2_0::list> > >> [no contained value]\r\nm = 0x7f06a57925a0\r\n</code></pre>\r\n\r\nThis is relevant in that `to_read.get<2>[shard i]->second` is used to move shards in `from`. This is where the length mismatch occurred.\r\n",
+   "private_notes": false,
+   "updated_on": "2022-11-07T19:30:01Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2022-11-08T00:07:53Z",
+   "details": [],
+   "id": 228060,
+   "notes": "Brad and I did some more debugging today.\r\n\r\nHere is the end of the log associated with the coredump:\r\n<pre><code class=\"text\">\r\n2022-09-29 23:32:10.982902 thread: 0x7f06a5796700 priority: 20 subsystem: 24 osd.9 pg_epoch: 480 pg[3.cs0( v 477'1140 lc 444'1131 (0'0,477'1140] local-lis/les=476/477 n=9 ec=25/25 lis/c=476/394 les/c/f=477/409/0 sis=476) [9,3,11,7,4,2]p9(0) r=0 lpr=477 pi=[394,476)/1 crt=477'1140 mlcod 444'1131 active+recovering rops=1 m=1 mbc={0={(0+1)=1},1={(0+1)=1},2={(0+1)=1},3={(0+1)=1},4={(0+1)=1},5={(0+1)=1}} trimq=[13d~1,14d~1,15c~1,15e~2,164~1,167~1,16b~1,172~1] ps=[139~1,14c~1,151~1,158~1,15b~1]] handle_sub_read_reply Complete: ReadOp(tid=706, to_read={3:307edc38:::smithi01231941-9:head=read_request_t(to_read=[3145728,1048576,0], need={}, want_attrs=0)}, complete={3:307edc38:::smithi01231941-9:head=read_result_t(r=0, errors={}, noattrs, returned=(3145728, 1048576, [0(0),262144, 1(1),258048, 3(3),258048, 5(2),258048, 6(4),258048, 11(5),258048]))}, priority=127, obj_to_source={3:307edc38:::smithi01231941-9:head=0(0),1(1),3(3),5(2),6(4),11(5)}, source_to_obj={0(0)=3:307edc38:::smithi01231941-9:head,1(1)=3:307edc38:::smithi01231941-9:head,3(3)=3:307edc38:::smithi01231941-9:head,5(2)=3:307edc38:::smithi01231941-9:head,6(4)=3:307edc38:::smithi01231941-9:head,11(5)=3:307edc38:::smithi01231941-9:head}, in_progress=)\r\n2022-09-29 23:32:10.982902 thread: 0x7f06a5796700 priority: 10 subsystem: 24 osd.9 pg_epoch: 480 pg[3.cs0( v 477'1140 lc 444'1131 (0'0,477'1140] local-lis/les=476/477 n=9 ec=25/25 lis/c=476/394 les/c/f=477/409/0 sis=476) [9,3,11,7,4,2]p9(0) r=0 lpr=477 pi=[394,476)/1 crt=477'1140 mlcod 444'1131 active+recovering rops=1 m=1 mbc={0={(0+1)=1},1={(0+1)=1},2={(0+1)=1},3={(0+1)=1},4={(0+1)=1},5={(0+1)=1}} trimq=[13d~1,14d~1,15c~1,15e~2,164~1,167~1,16b~1,172~1] ps=[139~1,14c~1,151~1,158~1,15b~1]] handle_recovery_read_complete: returned 3:307edc38:::smithi01231941-9:head (3145728, 1048576, [0(0),262144, 1(1),258048, 3(3),258048, 5(2),258048, 6(4),258048, 11(5),258048])\r\n2022-09-29 23:32:10.982902 thread: 0x7f06a5796700 priority: 10 subsystem: 24 osd.9 pg_epoch: 480 pg[3.cs0( v 477'1140 lc 444'1131 (0'0,477'1140] local-lis/les=476/477 n=9 ec=25/25 lis/c=476/394 les/c/f=477/409/0 sis=476) [9,3,11,7,4,2]p9(0) r=0 lpr=477 pi=[394,476)/1 crt=477'1140 mlcod 444'1131 active+recovering rops=1 m=1 mbc={0={(0+1)=1},1={(0+1)=1},2={(0+1)=1},3={(0+1)=1},4={(0+1)=1},5={(0+1)=1}} trimq=[13d~1,14d~1,15c~1,15e~2,164~1,167~1,16b~1,172~1] ps=[139~1,14c~1,151~1,158~1,15b~1]] handle_recovery_read_complete: [0,262144, 1,258048, 2,258048, 3,258048, 4,258048, 5,258048]\r\n2022-09-29 23:32:10.986902 thread: 0x7f06b77ba700 priority: 20 subsystem: 49 bluestore.MempoolThread(0x55b3c96c0b38) _resize_shards cache_size: 2845415832 kv_alloc: 1207959552 kv_used: 3310864 kv_onode_alloc: 234881024 kv_onode_used: 5699008 meta_alloc: 1140850688 meta_used: 3512567 data_alloc: 218103808 data_used: 12607488\r\n2022-09-29 23:32:10.990902 thread: 0x7f06a078c700 priority: 20 subsystem: 24 osd.9 op_wq(6) _process 3.es5 to_process <OpSchedulerItem(3.es5 PGPeeringEvent(epoch_sent: 480 epoch_requested: 480 NullEvt) prio 255 cost 10 e480)> waiting <> waiting_peering {}\r\n2022-09-29 23:32:10.990902 thread: 0x7f06a078c700 priority: 20 subsystem: 24 osd.9 op_wq(6) _process OpSchedulerItem(3.es5 PGPeeringEvent(epoch_sent: 480 epoch_requested: 480 NullEvt) prio 255 cost 10 e480) pg 0x55b3e1512000\r\n2022-09-29 23:32:10.990902 thread: 0x7f06a078c700 priority: 10 subsystem: 24 osd.9 pg_epoch: 480 pg[3.es5( v 477'406 (477'406,477'406] local-lis/les=478/479 n=7 ec=25/25 lis/c=478/478 les/c/f=479/479/0 sis=480 pruub=15.075696945s) [7,4,6,11,0,9]p4(1) r=5 lpr=480 pi=[478,480)/1 crt=477'406 lcod 477'407 mlcod 0'0 unknown NOTIFY pruub 230.607772827s@ mbc={} ps=[139~1,13d~1,14c~2,151~1,158~1,15b~2,15e~2,164~1,167~1,16b~1,172~1]] do_peering_event: epoch_sent: 480 epoch_requested: 480 NullEvt\r\n2022-09-29 23:32:10.990902 thread: 0x7f06a078c700 priority: 10 subsystem: 24 log is not dirty\r\n2022-09-29 23:32:10.990902 thread: 0x7f06a078c700 priority: 20 subsystem: 24 osd.9 op_wq(6) _process empty q, waiting\r\n2022-09-29 23:32:10.990902 thread: 0x7f06a4794700 priority: 20 subsystem: 24 osd.9 op_wq(6) _process empty q, waiting\r\n2022-09-29 23:32:11.002902 thread: 0x7f06a5796700 priority: -1 subsystem: 0 *** Caught signal (Aborted) **\r\n in thread 7f06a5796700 thread_name:tp_osd_tp\r\n\r\n ceph version 18.0.0-131-gb2711ca9 (b2711ca9ca68627a0666c08c8c65c3a27a2da3f2) quincy (dev)\r\n 1: /lib/x86_64-linux-gnu/libpthread.so.0(+0x14420) [0x7f06c745d420]\r\n 2: gsignal()\r\n 3: abort()\r\n 4: ceph-osd(+0xd0d130) [0x55b3c6c14130]\r\n 5: (__cxxabiv1::__terminate(void (*)())+0xc) [0x55b3c7e4770c]\r\n 6: ceph-osd(+0x1f40777) [0x55b3c7e47777]\r\n 7: ceph-osd(+0x1f408d9) [0x55b3c7e478d9]\r\n 8: ceph-osd(+0xce37c1) [0x55b3c6bea7c1]\r\n 9: (ECUtil::decode(ECUtil::stripe_info_t const&, std::shared_ptr<ceph::ErasureCodeInterface>&, std::map<int, ceph::buffer::v15_2_0::list, std::less<int>, std::allocator<std::pair<int const, ceph::buffer::v15_2_0::list> > >&, std::map<int, ceph::buffer::v15_2_0::list*, std::less<int>, std::allocator<std::pair<int const, ceph::buffer::v15_2_0::list*> > >&)+0x49b) [0x55b3c6f831cb]\r\n 10: (ECBackend::handle_recovery_read_complete(hobject_t const&, boost::tuples::tuple<unsigned long, unsigned long, std::map<pg_shard_t, ceph::buffer::v15_2_0::list, std::less<pg_shard_t>, std::allocator<std::pair<pg_shard_t const, ceph::buffer::v15_2_0::list> > >, boost::tuples::null_type, boost::tuples::null_type, boost::tuples::null_type, boost::tuples::null_type, boost::tuples::null_type, boost::tuples::null_type, boost::tuples::null_type>&, std::optional<std::map<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, ceph::buffer::v15_2_0::list, std::less<void>, std::allocator<std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const, ceph::buffer::v15_2_0::list> > > >, RecoveryMessages*)+0x431) [0x55b3c70db3e1]\r\n 11: (OnRecoveryReadComplete::finish(std::pair<RecoveryMessages*, ECBackend::read_result_t&>&)+0x71) [0x55b3c7100981]\r\n 12: (ECBackend::complete_read_op(ECBackend::ReadOp&, RecoveryMessages*)+0x8d) [0x55b3c70cc9ad]\r\n 13: (ECBackend::handle_sub_read_reply(pg_shard_t, ECSubReadReply&, RecoveryMessages*, ZTracer::Trace const&)+0xdc2) [0x55b3c70e4032]\r\n 14: (ECBackend::_handle_message(boost::intrusive_ptr<OpRequest>)+0x2d4) [0x55b3c70e4894]\r\n 15: (PGBackend::handle_message(boost::intrusive_ptr<OpRequest>)+0x56) [0x55b3c6e9c726]\r\n 16: (PrimaryLogPG::do_request(boost::intrusive_ptr<OpRequest>&, ThreadPool::TPHandle&)+0x4d2) [0x55b3c6e38682]\r\n 17: (OSD::dequeue_op(boost::intrusive_ptr<PG>, boost::intrusive_ptr<OpRequest>, ThreadPool::TPHandle&)+0x1c0) [0x55b3c6c93860]\r\n 18: (ceph::osd::scheduler::PGOpItem::run(OSD*, OSDShard*, boost::intrusive_ptr<PG>&, ThreadPool::TPHandle&)+0x69) [0x55b3c6f87629]\r\n 19: (OSD::ShardedOpWQ::_process(unsigned int, ceph::heartbeat_handle_d*)+0xb28) [0x55b3c6cacf38]\r\n 20: (ShardedThreadPool::shardedthreadpool_worker(unsigned int)+0x434) [0x55b3c73d7f14]\r\n 21: (ShardedThreadPool::WorkThreadSharded::entry()+0x14) [0x55b3c73db004]\r\n 22: /lib/x86_64-linux-gnu/libpthread.so.0(+0x8609) [0x7f06c7451609]\r\n 23: clone()\r\n</code></pre>\r\n\r\nRight here is the last record of that bad value for shard 0, which was in `handle_recovery_read_complete`:\r\n<pre><code class=\"text\">\r\n2022-09-29 23:32:10.982902 thread: 0x7f06a5796700 priority: 10 subsystem: 24 osd.9 pg_epoch: 480 pg[3.cs0( v 477'1140 lc 444'1131 (0'0,477'1140] local-lis/les=476/477 n=9 ec=25/25 lis/c=476/394 les/c/f=477/409/0 sis=476) [9,3,11,7,4,2]p9(0) r=0 lpr=477 pi=[394,476)/1 crt=477'1140 mlcod 444'1131 active+recovering rops=1 m=1 mbc={0={(0+1)=1},1={(0+1)=1},2={(0+1)=1},3={(0+1)=1},4={(0+1)=1},5={(0+1)=1}} trimq=[13d~1,14d~1,15c~1,15e~2,164~1,167~1,16b~1,172~1] ps=[139~1,14c~1,151~1,158~1,15b~1]] handle_recovery_read_complete: [0,262144, 1,258048, 2,258048, 3,258048, 4,258048, 5,258048]\r\n</code></pre>\r\n\r\nRight above that, the bad value is also present in `handle_sub_read_reply`. We will need to trace where this bad value is first populated. At the moment, `handle_sub_read_reply` is the earliest spot we can confirm.\r\n<pre><code class=\"text\">\r\n2022-09-29 23:32:10.982902 thread: 0x7f06a5796700 priority: 20 subsystem: 24 osd.9 pg_epoch: 480 pg[3.cs0( v 477'1140 lc 444'1131 (0'0,477'1140] local-lis/les=476/477 n=9 ec=25/25 lis/c=476/394 les/c/f=477/409/0 sis=476) [9,3,11,7,4,2]p9(0) r=0 lpr=477 pi=[394,476)/1 crt=477'1140 mlcod 444'1131 active+recovering rops=1 m=1 mbc={0={(0+1)=1},1={(0+1)=1},2={(0+1)=1},3={(0+1)=1},4={(0+1)=1},5={(0+1)=1}} trimq=[13d~1,14d~1,15c~1,15e~2,164~1,167~1,16b~1,172~1] ps=[139~1,14c~1,151~1,158~1,15b~1]] handle_sub_read_reply Complete: ReadOp(tid=706, to_read={3:307edc38:::smithi01231941-9:head=read_request_t(to_read=[3145728,1048576,0], need={}, want_attrs=0)}, complete={3:307edc38:::smithi01231941-9:head=read_result_t(r=0, errors={}, noattrs, returned=(3145728, 1048576, [0(0),262144, 1(1),258048, 3(3),258048, 5(2),258048, 6(4),258048, 11(5),258048]))}, priority=127, obj_to_source={3:307edc38:::smithi01231941-9:head=0(0),1(1),3(3),5(2),6(4),11(5)}, source_to_obj={0(0)=3:307edc38:::smithi01231941-9:head,1(1)=3:307edc38:::smithi01231941-9:head,3(3)=3:307edc38:::smithi01231941-9:head,5(2)=3:307edc38:::smithi01231941-9:head,6(4)=3:307edc38:::smithi01231941-9:head,11(5)=3:307edc38:::smithi01231941-9:head}, in_progress=)\r\n</code></pre>\r\n\r\n\r\n",
+   "private_notes": false,
+   "updated_on": "2022-11-08T00:07:53Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2022-11-08T05:44:36Z",
+   "details": [],
+   "id": 228065,
+   "notes": "@Laura, thanks for confirm that in the coredump, yes, shard0 also showing that when it get the chunk from bluestore:\r\n<pre>\r\n2022-09-29T23:32:10.711+0000 7f80d1a88700 10 osd.0 479 dequeue_op 0x55e32cfef200 prio 127 cost 0 latency 0.100360 MOSDECSubOpRead(3.cs0 479/476 ECSubRead(tid=706, to_read={3:307edc38:::smithi01231941-9:head=786432,262144,0}, subchunks={3:307edc38:::smithi01231941-9:head=[0,1]}, attrs_to_read=)) v3 pg pg[3.cs0(\r\n v 452'1140 (0'0,452'1140] local-lis/les=394/395 n=10 ec=25/25 lis/c=394/394 les/c/f=395/409/0 sis=476) [9,3,11,7,4,2]p9(0) r=-1 lpr=476 pi=[394,476)/1 luod=0'0 crt=452'1140 lcod 446'1136 mlcod 0'0 active mbc={} ps=[135~1,139~1,13c~1,142~1,149~1,14c~1,14e~1,150~3,158~1,15b~1]]\r\n2022-09-29T23:32:10.711+0000 7f80cda80700 20 osd.0 op_wq(4) _process empty q, waiting\r\n2022-09-29T23:32:10.711+0000 7f80f0345700 15 osd.0 479 enqueue_op 0x55e331e43500 prio 127 type 108 cost 0 latency 0.000078 epoch 479 MOSDECSubOpWrite(3.1ds4 479/466 ECSubWrite(tid=2480, reqid=client.4590.0:4651, at_version=0'0, trim_to=0'0, roll_forward_to=479'644)) v2\r\n2022-09-29T23:32:10.711+0000 7f80f0345700 20 osd.0 op_wq(5) _enqueue OpSchedulerItem(3.1ds4 PGOpItem(op=MOSDECSubOpWrite(3.1ds4 479/466 ECSubWrite(tid=2480, reqid=client.4590.0:4651, at_version=0'0, trim_to=0'0, roll_forward_to=479'644)) v2) prio 127 cost 0 e479)\r\n2022-09-29T23:32:10.711+0000 7f80d1a88700 10 osd.0 pg_epoch: 479 pg[3.cs0( v 452'1140 (0'0,452'1140] local-lis/les=394/395 n=10 ec=25/25 lis/c=394/394 les/c/f=395/409/0 sis=476) [9,3,11,7,4,2]p9(0) r=-1 lpr=476 pi=[394,476)/1 luod=0'0 crt=452'1140 lcod 446'1136 mlcod 0'0 active mbc={} ps=[135~1,139~1,13c~1,142\r\n~1,149~1,14c~1,14e~1,150~3,158~1,15b~1]] _handle_message: MOSDECSubOpRead(3.cs0 479/476 ECSubRead(tid=706, to_read={3:307edc38:::smithi01231941-9:head=786432,262144,0}, subchunks={3:307edc38:::smithi01231941-9:head=[0,1]}, attrs_to_read=)) v3\r\n2022-09-29T23:32:10.711+0000 7f80d1a88700 15 bluestore(/var/lib/ceph/osd/ceph-0) read 3.cs0_head 0#3:307edc38:::smithi01231941-9:head# 0xc0000~40000\r\n2022-09-29T23:32:10.711+0000 7f80d1a88700 20 _pin 0x55e32aa94000   0#3:307edc38:::smithi01231941-9:head# pinned\r\n2022-09-29T23:32:10.711+0000 7f80d1a88700 20 bluestore(/var/lib/ceph/osd/ceph-0) _do_read 0xc0000~40000 size 0x19b000 (1683456)\r\n2022-09-29T23:32:10.711+0000 7f80d1a88700 20 bluestore(/var/lib/ceph/osd/ceph-0) _do_read defaulting to buffered read\r\n2022-09-29T23:32:10.711+0000 7f80cd27f700 20 osd.0 op_wq(5) _process 3.1ds4 to_process <> waiting <> waiting_peering {}\r\n2022-09-29T23:32:10.711+0000 7f80cd27f700 20 osd.0 op_wq(5) _process OpSchedulerItem(3.1ds4 PGOpItem(op=MOSDECSubOpWrite(3.1ds4 479/466 ECSubWrite(tid=2480, reqid=client.4590.0:4651, at_version=0'0, trim_to=0'0, roll_forward_to=479'644)) v2) prio 127 cost 0 e479) queued\r\n2022-09-29T23:32:10.711+0000 7f80d1a88700 20 bluestore(/var/lib/ceph/osd/ceph-0) _read_cache  blob Blob(0x55e3324c6d90 blob([0x5e00000~10000] csum crc32c/0x1000) use_tracker(0x10*0x1000 0x[1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000]) SharedBlob(0x55e3324c6e00 sbid 0x0)) need 0x0~10000 cache has 0x[0~10000]\r\n2022-09-29T23:32:10.711+0000 7f80d1a88700 20 bluestore(/var/lib/ceph/osd/ceph-0) _read_cache  blob Blob(0x55e3324c6e70 blob([0x5e10000~10000] csum crc32c/0x1000) use_tracker(0x10*0x1000 0x[1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000]) SharedBlob(0x55e3324c6ee0 sbid 0x0)) need 0x0~10000 cache has 0x[0~10000]\r\n2022-09-29T23:32:10.711+0000 7f80cd27f700 20 osd.0 op_wq(5) _process 3.1ds4 to_process <OpSchedulerItem(3.1ds4 PGOpItem(op=MOSDECSubOpWrite(3.1ds4 479/466 ECSubWrite(tid=2480, reqid=client.4590.0:4651, at_version=0'0, trim_to=0'0, roll_forward_to=479'644)) v2) prio 127 cost 0 e479)> waiting <> waiting_peering {}\r\n2022-09-29T23:32:10.711+0000 7f80cd27f700 20 osd.0 op_wq(5) _process OpSchedulerItem(3.1ds4 PGOpItem(op=MOSDECSubOpWrite(3.1ds4 479/466 ECSubWrite(tid=2480, reqid=client.4590.0:4651, at_version=0'0, trim_to=0'0, roll_forward_to=479'644)) v2) prio 127 cost 0 e479) pg 0x55e331bb4000\r\n2022-09-29T23:32:10.711+0000 7f80d1a88700 20 bluestore(/var/lib/ceph/osd/ceph-0) _read_cache  blob Blob(0x55e3324c6f50 blob([0x5e20000~10000] csum crc32c/0x1000) use_tracker(0x10*0x1000 0x[1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000]) SharedBlob(0x55e332d23f10 sbid 0x0)) need 0x0~10000 cache has 0x[0~10000]\r\n2022-09-29T23:32:10.711+0000 7f80d1a88700 20 bluestore(/var/lib/ceph/osd/ceph-0) _read_cache  blob Blob(0x55e332d23dc0 blob([0x5e30000~10000] csum crc32c/0x1000) use_tracker(0x10*0x1000 0x[1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000,1000]) SharedBlob(0x55e3321c0070 sbid 0x0)) need 0x0~10000 cache has 0x[0~10000]\r\n2022-09-29T23:32:10.711+0000 7f80d1287700 20 osd.0 op_wq(5) _process empty q, waiting\r\n2022-09-29T23:32:10.711+0000 7f80d1a88700 20 _unpin 0x55e32aa94000   0#3:307edc38:::smithi01231941-9:head# unpinned\r\n2022-09-29T23:32:10.711+0000 7f80d1a88700 10 bluestore(/var/lib/ceph/osd/ceph-0) read 3.cs0_head 0#3:307edc38:::smithi01231941-9:head# 0xc0000~40000 = 262144\r\n</pre>\r\n\r\nAll the rest of the shards showing \"correct\" length of 258048 as i mention early.\r\nThe interesting thing is how we got that chunk size, that I am not sure yet. We can see that the chunk was recovered before (the osd thrashed during the test)\r\n",
+   "private_notes": false,
+   "updated_on": "2022-11-08T05:44:36Z",
+   "user": {
+    "id": 13516,
+    "name": "Nitzan Mordechai"
+   }
+  },
+  {
+   "created_on": "2022-11-08T14:08:12Z",
+   "details": [],
+   "id": 228079,
+   "notes": "after rechecking the logs it looks like we are taking 2 different versions of smithi01231941-9:head\r\nAll chunks with size 258048\r\n<pre>\r\n2022-09-29T23:32:10.610+0000 7fb2decfb700 10 osd.5 pg_epoch: 479 pg[3.cs2( v 450'1138 (0'0,450'1138] local-lis/les=394/395 n=9 ec=25/25 lis/c=394/394 les/c/f=395/409/0 sis=476) [9,3,11,7,4,2]p9(0) r=-1 lpr=477 pi=[394,476)/1 luod=0'0 crt=450'1138 lcod 0'0 mlcod 0'0 active mbc={} ps=[135~1,139~1,13c~1,142~1,149\r\n~1,14c~1,14e~1,150~3,158~1,15b~1]] _handle_message: MOSDECSubOpRead(3.cs2 479/476 ECSubRead(tid=706, to_read={3:307edc38:::smithi01231941-9:head=786432,262144,0}, subchunks={3:307edc38:::smithi01231941-9:head=[0,1]}, attrs_to_read=)) v3\r\n</pre>\r\nthe chunk with size 262144 (osd.0)\r\n<pre>\r\n2022-09-29T23:32:10.711+0000 7f80d1a88700 10 osd.0 pg_epoch: 479 pg[3.cs0( v 452'1140 (0'0,452'1140] local-lis/les=394/395 n=10 ec=25/25 lis/c=394/394 les/c/f=395/409/0 sis=476) [9,3,11,7,4,2]p9(0) r=-1 lpr=476 pi=[394,476)/1 luod=0'0 crt=452'1140 lcod 446'1136 mlcod 0'0 active mbc={} ps=[135~1,139~1,13c~1,142\r\n~1,149~1,14c~1,14e~1,150~3,158~1,15b~1]] _handle_message: MOSDECSubOpRead(3.cs0 479/476 ECSubRead(tid=706, to_read={3:307edc38:::smithi01231941-9:head=786432,262144,0}, subchunks={3:307edc38:::smithi01231941-9:head=[0,1]}, attrs_to_read=)) v3\r\n</pre>\r\n\r\nwe got that after we got shards 1,2,3,4,5 but in_progress=0(0), between that time to the replay from shard0 we had peering (probably update of the object)\r\n<pre>\r\n -28> 2022-09-29T23:32:10.982+0000 7f06a5796700 10 osd.9 pg_epoch: 480 pg[3.cs0( v 477'1140 lc 444'1131 (0'0,477'1140] local-lis/les=476/477 n=9 ec=25/25 lis/c=476/394 les/c/f=477/409/0 sis=476) [9,3,11,7,4,2]p9(0) r=0 lpr=477 pi=[394,476)/1 crt=477'1140 mlcod 444'1131 active+recovering rops=1 m=1 mbc={0={(0\r\n   -27> 2022-09-29T23:32:10.982+0000 7f06a5796700 10 osd.9 480 dequeue_op 0x55b3d31a1b00 finish\r\n   -26> 2022-09-29T23:32:10.982+0000 7f06a5796700 20 osd.9 op_wq(4) _process 3.cs0 to_process <> waiting <> waiting_peering {}\r\n   -25> 2022-09-29T23:32:10.982+0000 7f06a5796700 20 osd.9 op_wq(4) _process OpSchedulerItem(3.cs0 PGOpItem(op=MOSDECSubOpReadReply(3.cs0 479/476 ECSubReadReply(tid=706, attrs_read=0)) v2) prio 127 cost 0 e479) queued\r\n   -24> 2022-09-29T23:32:10.982+0000 7f06a5796700 20 osd.9 op_wq(4) _process 3.cs0 to_process <OpSchedulerItem(3.cs0 PGOpItem(op=MOSDECSubOpReadReply(3.cs0 479/476 ECSubReadReply(tid=706, attrs_read=0)) v2) prio 127 cost 0 e479)> waiting <> waiting_peering {}\r\n   -23> 2022-09-29T23:32:10.982+0000 7f06a5796700 20 osd.9 op_wq(4) _process OpSchedulerItem(3.cs0 PGOpItem(op=MOSDECSubOpReadReply(3.cs0 479/476 ECSubReadReply(tid=706, attrs_read=0)) v2) prio 127 cost 0 e479) pg 0x55b3e1e3b000\r\n   -22> 2022-09-29T23:32:10.982+0000 7f06a5796700 10 osd.9 480 dequeue_op 0x55b3dd0fc600 prio 127 cost 0 latency 0.272652 MOSDECSubOpReadReply(3.cs0 479/476 ECSubReadReply(tid=706, attrs_read=0)) v2 pg pg[3.cs0( v 477'1140 lc 444'1131 (0'0,477'1140] local-lis/les=476/477 n=9 ec=25/25 lis/c=476/394 les/c/f=477/\r\n\r\n</pre>\r\nthat I think caused the different",
+   "private_notes": false,
+   "updated_on": "2022-11-08T14:08:12Z",
+   "user": {
+    "id": 13516,
+    "name": "Nitzan Mordechai"
+   }
+  },
+  {
+   "created_on": "2022-11-10T08:44:20Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "2",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 228141,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2022-11-10T08:44:20Z",
+   "user": {
+    "id": 13516,
+    "name": "Nitzan Mordechai"
+   }
+  },
+  {
+   "created_on": "2022-11-16T19:00:07Z",
+   "details": [],
+   "id": 228267,
+   "notes": "Discussed during the RADOS Team Meeting on 15 Nov.\r\nLinking the Nitzan's gist: https://gist.github.com/NitzanMordhai/8e1d64fcaa782868cbf68b668eabd4a1.",
+   "private_notes": false,
+   "updated_on": "2022-11-16T19:00:07Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2022-12-01T12:27:48Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "13",
+     "old_value": "2",
+     "property": "attr"
+    },
+    {
+     "name": "21",
+     "new_value": "49174",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 228671,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2022-12-01T12:27:48Z",
+   "user": {
+    "id": 13516,
+    "name": "Nitzan Mordechai"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 13,
+  "is_closed": false,
+  "name": "Fix Under Review"
+ },
+ "subject": "ECUtil: terminate called after throwing an instance of 'ceph::buffer::v15_2_0::end_of_buffer'",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2022-12-01T12:27:47Z"
+}

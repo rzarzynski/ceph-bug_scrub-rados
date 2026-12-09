@@ -1,0 +1,118 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 3345,
+  "name": "Yi Li"
+ },
+ "closed_on": null,
+ "created_on": "2020-09-24T09:14:20Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Community (user)"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "1 - critical"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "594"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "1:Version\uff1a mimic 13.2.9-0.el7.aarch64.rpm\r\n\r\n2: coredump gbd info \r\n(gdb) bt \r\n#0 now (this=0x30) at /usr/src/debug/ceph-13.2.9/src/log/LogClock.h:95 \r\n#1 ceph::logging::Log::create_entry (this=0x0, level=level@entry=11, subsys=subsys@entry=20, \r\nexpected_size=expected_size@entry=0xffff683f39e0 <ObjectCacher::flusher_entry()::_log_exp_length>) \r\nat /usr/src/debug/ceph-13.2.9/src/log/Log.cc:264 \r\n#2 0x0000ffff682d2e5c in ObjectCacher::flusher_entry (this=0xfffd840024a0) \r\nat /usr/src/debug/ceph-13.2.9/src/osdc/ObjectCacher.cc:1920 \r\n#3 0x0000ffff682e4b70 in ObjectCacher::FlusherThread::entry (this=<optimized out>) \r\nat /usr/src/debug/ceph-13.2.9/src/osdc/ObjectCacher.h:433 \r\n#4 0x0000ffffb1701c48 in start_thread () from /lib64/libpthread.so.0 \r\n#5 0x0000ffffb160c680 in thread_start () from /lib64/libc.so.6 \r\n(gdb) frame 1 \r\n#1 ceph::logging::Log::create_entry (this=0x0, level=level@entry=11, subsys=subsys@entry=20, \r\nexpected_size=expected_size@entry=0xffff683f39e0 <ObjectCacher::flusher_entry()::_log_exp_length>) \r\nat /usr/src/debug/ceph-13.2.9/src/log/Log.cc:264 \r\n264 return new(ptr) Entry(clock.now(), \r\n(gdb) list \r\n259 if (true) { \r\n260 ANNOTATE_BENIGN_RACE_SIZED(expected_size, sizeof(*expected_size), \r\n261 \"Log hint\"); \r\n262 size_t size = __atomic_load_n(expected_size, __ATOMIC_RELAXED); \r\n263 void *ptr = ::operator new(sizeof(Entry) + size); \r\n264 return new(ptr) Entry(clock.now(), \r\n265 pthread_self(), level, subsys, \r\n266 reinterpret_cast<char*>(ptr) + sizeof(Entry), size, expected_size); \r\n267 } else { \r\n268 // kludge for perf testing \r\n(gdb) p clock \r\nCannot access memory at address 0x30 \r\n(gdb) ",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "fixed_version": {
+  "id": 597,
+  "name": "v13.2.11"
+ },
+ "id": 47626,
+ "is_private": false,
+ "journals": [],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "process will crash by invalidate pointer",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2020-09-24T09:14:20Z"
+}

@@ -1,0 +1,221 @@
+{
+ "assigned_to": {
+  "id": 2317,
+  "name": "Kefu Chai"
+ },
+ "attachments": [],
+ "author": {
+  "id": 10217,
+  "name": "Kamoltat (Junior) Sirivadhna"
+ },
+ "category": {
+  "id": 220,
+  "name": "Stretch Clusters"
+ },
+ "closed_on": null,
+ "created_on": "2024-08-07T19:26:43Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": "user-dev"
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": ""
+  }
+ ],
+ "description": "I have converted a (test) 3 node replicated cluster (2 storage nodes, 1 node with monitor only, min_size=2, size=4) setup to a \"stretch mode\" setup [1]. That works as expected.\r\n\r\nCRUSH rule (adjusted to work with 1 host and 2 OSDs per device class per data center only)\r\n\r\nrule stretch_rule {\r\n    id 5\r\n    type replicated\r\n    step take dc1\r\n    step choose firstn 0 type host\r\n    step chooseleaf firstn 2 type osd\r\n    step emit\r\n    step take dc2\r\n    step choose firstn 0 type host\r\n    step chooseleaf firstn 2 type osd\r\n    step emit\r\n}\r\n\r\nWhen stretch rules with device classes are used things don't work as expected anymore. Example crush rule:\r\n\r\n\r\nrule stretch_rule_ssd {\r\n    id 4\r\n    type replicated\r\n    step take dc1 class ssd\r\n    step choose firstn 0 type host\r\n    step chooseleaf firstn 2 type osd\r\n    step emit\r\n    step take dc2 class ssd\r\n    step choose firstn 0 type host\r\n    step chooseleaf firstn 2 type osd\r\n    step emit\r\n}\r\n\r\nA similar crush rule for hdd exists. When I change the crush_rule for one of the pools to use stretch_rule_ssd the PGs on OSDs with device class ssd become inactive as soon as one of the data centers goes offline (and \"degraded stretched mode\" has been activated, and only 1 bucket, data center, is needed for peering). I don't understand why. Another issue with this is that as soon as the datacenter is online again, the recovery will never finish by itself and a \"ceph osd force_healthy_stretch_mode --yes-i-really-mean-it\" is needed to get HEALTH_OK. The force_healthy_stretch_mode command is _not_ needed when no crush rule that uses device classes is used.\r\n\r\n[1]: https://docs.ceph.com/en/latest/rados/operations/stretch-mode/\r\n\r\nI brought this up in this Ceph user ML thread: https://lists.ceph.io/hyperkitty/list/ceph-users@ceph.io/thread/PVYFRJMNS4HOAM5LWHBQDARSXTKS42ZG/\r\n\r\nI have repeated the steps I did before to confirm it was not a glitch of some kind, but it is not. Stretch mode does not work for pools that use a CRUSH rule that uses device classes.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 67414,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2024-08-07T19:26:43Z",
+   "details": [
+    {
+     "name": "copied_from",
+     "new_value": "64817",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 271825,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-08-07T19:26:43Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2024-08-07T19:27:07Z",
+   "details": [
+    {
+     "name": "subject",
+     "new_value": "[RFE] [Stretch mode] supports the use of CRUSH rule with device classes",
+     "old_value": "Stretch mode supports the use of CRUSH rule with device classes",
+     "property": "attr"
+    }
+   ],
+   "id": 271826,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-08-07T19:27:07Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2026-07-28T06:08:40Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "78741",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 357602,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-07-28T06:08:40Z",
+   "user": {
+    "id": 2317,
+    "name": "Kefu Chai"
+   }
+  },
+  {
+   "created_on": "2026-07-28T06:16:19Z",
+   "details": [],
+   "id": 357607,
+   "notes": "Hi Kamoltat, are you still working on this?\r\n\r\nSome of our customers want stretch mode with device-class rules. If you aren't on it, I'd like to take it.\r\n\r\nIt looks smaller than it did in 2024, because it can stay on the monitor side. @trigger_degraded_stretch_mode()@ already loops per pool, so it can resolve the surviving zone through that pool's own rule and record zone1~ssd rather than zone1. Existing OSDs then compare shadow against shadow, so there's no OSD change and no require_osd_release gate.\r\n\r\nI have a prototype and a standalone test that loses a zone, checks the PGs go active, and then recover without force_healthy_stretch_mode. Both symptoms in #64817 reproduce without the change and are gone with it. It handles one class per zone; I still refuse rules that name two classes for the same zone.\r\n\r\nI also opened #78741 to refuse such rules outright, for stable branches.\r\n\r\nWhat do you think?",
+   "private_notes": false,
+   "updated_on": "2026-07-28T06:16:19Z",
+   "user": {
+    "id": 2317,
+    "name": "Kefu Chai"
+   }
+  },
+  {
+   "created_on": "2026-08-04T20:12:57Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": "2317",
+     "old_value": "10217",
+     "property": "attr"
+    }
+   ],
+   "id": 359068,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-08-04T20:12:57Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2026-08-04T20:13:13Z",
+   "details": [],
+   "id": 359069,
+   "notes": "re-assigned to @kefu ",
+   "private_notes": false,
+   "updated_on": "2026-08-04T20:13:13Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  }
+ ],
+ "priority": {
+  "id": 3,
+  "name": "Low"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "relations": [
+  {
+   "delay": null,
+   "id": 25085,
+   "issue_id": 67414,
+   "issue_to_id": 78741,
+   "relation_type": "relates"
+  },
+  {
+   "delay": null,
+   "id": 19957,
+   "issue_id": 64817,
+   "issue_to_id": 67414,
+   "relation_type": "copied_to"
+  }
+ ],
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "[RFE] [Stretch mode] supports the use of CRUSH rule with device classes",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 2,
+  "name": "Feature"
+ },
+ "updated_on": "2026-08-04T20:13:13Z"
+}

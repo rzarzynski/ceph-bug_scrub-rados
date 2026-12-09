@@ -1,0 +1,253 @@
+{
+ "assigned_to": {
+  "id": 14637,
+  "name": "Alex Ainscow"
+ },
+ "attachments": [],
+ "author": {
+  "id": 14637,
+  "name": "Alex Ainscow"
+ },
+ "closed_on": null,
+ "created_on": "2026-11-10T10:47:31Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Q/A"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": "73724"
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": "scrubbed-2026-12-07"
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": ""
+  }
+ ],
+ "description": "<pre>\r\nIn https://github.com/ceph/ceph/pull/72643 (pools over zones), a split read with OPERATION_LOCALIZE_READS reads its\r\ndata from shards in the client's zone, and once require_osd_release is past umbrella it takes the internal version\r\nfrom the shards it reads (InternalVersionStrategy::FromParticipatingShards). But SplitOp::init_read() still sets\r\nprimary_required when the caller asks for the object's version (orig_op->objver), and librados asks for it on every\r\nread unless the IoCtx has set_no_version_on_read(true) (IoCtxImpl::operate_read passes get_objver_for_read()). So\r\neach such read also sends the reference sub-read to the primary, which for a pool over zones is in the other zone for\r\nabout half the PGs: one cross-zone round trip per read.\r\n\r\nSeen when LibRadosSplitOpZoneStats.LocalizeReadsStaysInZone1/3 and Zone1MultiChunkDataSubReadsStayInZone1/3\r\n(src/test/librados/split_op_cxx.cc) expect no sub-read in the other zone: one per read went there, in both jobs of\r\nhttps://pulpito.ceph.com/aainscow-2026-11-10_08:48:40-rados:singleton-wip-aainscow-stretch-qa-261109i-distro-default-smithi/\r\n\r\nPossible fix: under FromParticipatingShards, return the object's version from the participating shards, as the\r\ninternal version already is, so a plain read needs the primary only for non-read ops; the two tests then expect\r\nno sub-read in the other zone. To check first: with FastEC, a data shard that the latest partial write skipped\r\nkeeps an older object_info, so its user version may be stale; the version may have to come from a shard in the\r\nclient's zone that every write updates.\r\n</pre>\r\n\r\nRaised by Claude Code (https://claude.com/claude-code).",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 82981,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2026-11-10T12:05:14Z",
+   "details": [
+    {
+     "name": "21",
+     "new_value": "73724",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 384246,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-11-10T12:05:14Z",
+   "user": {
+    "id": 14637,
+    "name": "Alex Ainscow"
+   }
+  },
+  {
+   "created_on": "2026-11-11T21:21:46Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "2",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 384863,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-11-11T21:21:46Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-11-27T07:55:01Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "83639",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 388398,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-11-27T07:55:01Z",
+   "user": {
+    "id": 14637,
+    "name": "Alex Ainscow"
+   }
+  },
+  {
+   "created_on": "2026-11-27T08:11:08Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "83640",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 388401,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-11-27T08:11:08Z",
+   "user": {
+    "id": 14637,
+    "name": "Alex Ainscow"
+   }
+  },
+  {
+   "created_on": "2026-12-03T21:57:37Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "13",
+     "old_value": "2",
+     "property": "attr"
+    },
+    {
+     "name": "31",
+     "new_value": "scrubbed-2026-12-03",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 389951,
+   "notes": "Bug scrub: PR 73724 is open: the issue could be Fix Under Review",
+   "private_notes": false,
+   "updated_on": "2026-12-03T21:57:37Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-12-07T20:21:03Z",
+   "details": [
+    {
+     "name": "31",
+     "new_value": "scrubbed-2026-12-07",
+     "old_value": "scrubbed-2026-12-03",
+     "property": "cf"
+    }
+   ],
+   "id": 390661,
+   "notes": "Bug scrub: It is a bug with a fix, but its Backport field is empty: it should name the releases that need the fix, or say none do. Who should fix it: Alex Ainscow, as it is assigned to them",
+   "private_notes": false,
+   "updated_on": "2026-12-07T20:21:03Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "relations": [
+  {
+   "delay": null,
+   "id": 27274,
+   "issue_id": 82981,
+   "issue_to_id": 83639,
+   "relation_type": "relates"
+  },
+  {
+   "delay": null,
+   "id": 27275,
+   "issue_id": 82981,
+   "issue_to_id": 83640,
+   "relation_type": "relates"
+  }
+ ],
+ "start_date": null,
+ "status": {
+  "id": 13,
+  "is_closed": false,
+  "name": "Fix Under Review"
+ },
+ "subject": "osdc: a localized split read still sends a sub-read to the primary for the object version, in the other zone for a pool over zones",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2026-12-07T20:21:03Z"
+}

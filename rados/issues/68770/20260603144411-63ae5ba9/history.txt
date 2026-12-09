@@ -1,0 +1,43 @@
+2024-11-04T19:06:17Z Laura Flores: commented: @amathuri is this test failing from hanging on a unit test like in this previous issue? https://tracker.ceph.com/issues/53855 Let's monitor for reoccurrences.
+2024-11-07T05:03:50Z Aishwarya Mathuria: commented: @lflores no I don't think it is the same issue. There are a few slow ops because the test is thrashing. But I see this for one of the PGs: <pre> "scrub_schedule": "scrubbing for 2742s" </pre> I'm look...
+2024-11-13T18:08:35Z Laura Flores: status: New -> In Progress
+2024-11-18T19:12:58Z Radoslaw Zarzynski: commented: Bump up.
+2024-12-02T23:18:40Z Laura Flores: assigned to: (none) -> 12136
+2024-12-09T19:38:28Z Laura Flores: commented: Bump up
+2024-12-16T19:39:06Z Radoslaw Zarzynski: commented: scrub note: bump up.
+2025-04-09T14:48:58Z Naveen Naidu: commented: /a/yuriw-2025-04-07_23:30:53-rados-wip-yuri5-testing-2025-04-07-1354-reef-distro-default-smithi/8229040
+2025-04-09T14:49:13Z Naveen Naidu: Backport: (none) -> reef
+2025-04-14T19:17:04Z Radoslaw Zarzynski: commented: Pinging @amathuri.
+2025-09-24T22:28:17Z Laura Flores: commented: /a/skanta-2025-09-18_23:59:11-rados-wip-bharath4-testing-2025-09-18-1250-distro-default-smithi/8510804
+2025-09-29T19:38:37Z Laura Flores: commented: Are the pgs who are getting scrubbed making any progress? If so, we may consider increasing the timeout. If not, there could be a deeper issue.
+2025-10-20T18:38:11Z Radoslaw Zarzynski: commented: @amathuri: ping.
+2025-10-23T10:17:23Z Aishwarya Mathuria: commented: I took a look at the logs and this issue seems to be popping up in the osd_stale_reads test. When deep-scrubs are initiated, we see that osd.1 is unable to communicate with osd.0 and osd.2 and also th...
+2025-10-23T14:56:40Z Matan Breizman: commented: Seems to happen on a Crimson OSD as well (2 failed jobs) - can help to omit any relation to the OSD layer if this is the same issue: https://pulpito.ceph.com/matan-2025-10-22_14:29:14-crimson-rados-ex...
+2025-11-04T18:27:17Z Laura Flores: commented: Bump up
+2025-11-11T09:48:07Z Matan Breizman: commented: Matan Breizman wrote in #note-15: > Seems to happen on a Crimson OSD as well (2 failed jobs) - can help to omit any relation to the OSD layer if this is the same issue: > > https://pulpito.ceph.com/ma...
+2025-11-11T14:51:33Z Matan Breizman: relation relates:  -> 73791
+2025-11-11T20:00:15Z Radoslaw Zarzynski: commented: @matan: can it by related to this snippet? <pre><code class="cpp"> static uint32_t crc32_netstring(const uint32_t orig_crc, std::string_view data) { // XXX: This function MUST be compliant with the bu...
+2025-11-13T06:27:19Z Aishwarya Mathuria: commented: @rzarzynski comparing the logs here, crimson vs classic: In crimson: teuthology.log: <pre> 2025-10-22T17:50:03.788 ERROR:teuthology.contextutil:Saw exception from nested tasks Traceback (most recent c...
+2025-11-17T19:08:58Z Radoslaw Zarzynski: commented: ACK, bump up.
+2025-11-24T21:02:21Z Laura Flores: commented: Scrub note: bump up
+2025-12-01T19:37:30Z Laura Flores: commented: @amathuri any update on this one?
+2025-12-08T19:03:16Z Radoslaw Zarzynski: commented: Pinged.
+2025-12-15T16:33:16Z Aishwarya Mathuria: commented: I haven't found a reproducer for this issue. I'm taking a look at the code around stats update post-scrub since the common issue in the 2 classic failures here was `last_scrub_stamp` not being updated...
+2025-12-15T18:43:39Z Radoslaw Zarzynski: commented: ACK from bug scrub.
+2026-01-08T21:09:17Z Laura Flores: commented: @amathuri any updates? Writing from bug scrub.
+2026-01-12T18:42:05Z Laura Flores: commented: Scrub note: @amathuri have you had any luck on a reproducer or on adding more log lines? If not, we can perhaps discuss it at the RADOS call.
+2026-01-16T10:03:07Z Aishwarya Mathuria: commented: @lflores I am still working on this. I've added a few more logs that could help in case this happens again. I'll raise a PR for that soon. I think once the old logs are available again I can bring it ...
+2026-01-26T19:55:58Z Laura Flores: commented: Scrub note: bump up
+2026-02-26T20:58:45Z Laura Flores: commented: /a/nmordech-2026-02-25_11:36:23-rados-wip-rocky10-branch-of-the-day-2026-02-24-1771941190-distro-default-trial/70026 <pre> 2026-02-25T13:10:55.382 INFO:tasks.ceph:pgid 2.4 last_scrub_stamp 2026-02-25T...
+2026-03-02T18:49:55Z Radoslaw Zarzynski: commented: @amathuri: is this being worked on?
+2026-03-09T18:42:17Z Radoslaw Zarzynski: commented: Bump up.
+2026-03-16T19:03:43Z Radoslaw Zarzynski: commented: Bump up for next week.
+2026-03-31T19:14:53Z Kamoltat (Junior) Sirivadhna: commented: Continue to monitor since no reproduction since 1 month
+2026-04-08T12:29:34Z Konstantin Shalygin: Backport: reef -> (none)
+2026-05-05T19:57:45Z Laura Flores: commented: /a/nmordech-2026-04-29_15:16:37-rados-wip-nmordech-testing-20260429.100618-distro-default-trial/185415
+2026-05-07T21:14:09Z Laura Flores: Backport: (none) -> tentacle
+2026-05-07T21:14:09Z Laura Flores: commented: /a/skanta-2026-05-05_10:12:40-rados-wip-bharath13-testing-2026-05-05-1001-tentacle-distro-default-trial/193655
+2026-05-11T18:04:34Z Laura Flores: commented: @amathuri do you have an update on the PR with more debug info?
+2026-05-19T18:57:39Z Laura Flores: commented: @amathuri ping
+2026-06-03T14:44:11Z Aishwarya Mathuria: commented: I think the trigger is that ceph_test_osd_stale_read fences an OSD (blackhole + osd down); mon later marks it out. The default ceph task still runs end-of-test scrub verification. As I mentioned befor...
+2026-08-04T19:46:33Z Laura Flores: relation relates:  -> 78983

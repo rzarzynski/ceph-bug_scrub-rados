@@ -1,0 +1,232 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 13158,
+  "name": "zhipeng li"
+ },
+ "closed_on": null,
+ "created_on": "2023-09-25T09:20:44Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "553"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": "53643"
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "test RGW with cosbench with 4k files,\r\n\r\nget osd slow ops info as bellow:\r\nceph daemon osd.14 dump_historic_slow_ops |grep dura\r\n            \"duration\": 15.016597959,\r\n            \"duration\": 15.019391707,\r\n            \"duration\": 14.823621810000001,\r\n            \"duration\": 14.826146726999999,\r\n            \"duration\": 13.366448235,\r\n            \"duration\": 13.119884395,\r\n            \"duration\": 13.122062842,\r\n            \"duration\": 11.476077675999999,\r\n            \"duration\": 10.016261663,\r\n            \"duration\": 4294967295.4891562,\r\n            \"duration\": 4294967295.489171,\r\n            \"duration\": 4294967295.4829359,\r\n            \"duration\": 4294967295.2711391\r\nshow detail info \r\n{\r\n            \"description\": \"osd_op(client.13240035.0:240243317 10.13 10:c9c7d664:::6d4f3da9-b06d-42a0-b9d3-b7a4d20b55f7.5520.7_object-1m1840:head [getxattrs,stat,read 0~4000] snapc 0=[] ondisk+read+known_if_redirected e3130)\",\r\n            \"initiated_at\": \"2023-09-22 13:44:08.514075\",\r\n            \"age\": 245817.01734406501,\r\n            \"duration\": 4294967295.489171,\r\n            \"type_data\": {\r\n                \"flag_point\": \"started\",\r\n                \"client_info\": {\r\n                    \"client\": \"client.13240035\",\r\n                    \"client_addr\": \"10.10.52.81:0/191604539\",\r\n                    \"tid\": 240243317\r\n                },\r\n                \"events\": [\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.514075\",\r\n                        \"event\": \"initiated\"\r\n                    },\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.514075\",\r\n                        \"event\": \"header_read\"\r\n                    },\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.514071\",\r\n                        \"event\": \"throttled\"\r\n                    },\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.514077\",\r\n                        \"event\": \"all_read\"\r\n                    },\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.514078\",\r\n                        \"event\": \"dispatched\"\r\n                    },\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.514081\",\r\n                        \"event\": \"queued_for_pg\"\r\n                    },\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.002997\",\r\n                        \"event\": \"reached_pg\"\r\n                    },\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.003145\",\r\n                        \"event\": \"started\"\r\n                    },\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.003246\",\r\n                        \"event\": \"done\"\r\n                    }\r\n                    \r\n                ]\r\n            }\r\n        },\r\n        {\r\n            \"description\": \"osd_op(client.13245211.0:260000668 9.1c 9:3cc78a1c:::.dir.6d4f3da9-b06d-42a0-b9d3-b7a4d20b55f7.5520.3.157:head [call rgw.guard_bucket_resharding,call rgw.bucket_complete_op] snapc 0=[] ondisk+write+known_if_redirected e3130)\",\r\n            \"initiated_at\": \"2023-09-22 13:44:08.517542\",\r\n            \"age\": 245817.01387675601,\r\n            \"duration\": 4294967295.4829359,\r\n            \"type_data\": {\r\n                \"flag_point\": \"commit sent; apply or cleanup\",\r\n                \"client_info\": {\r\n                    \"client\": \"client.13245211\",\r\n                    \"client_addr\": \"10.10.52.77:0/1529571248\",\r\n                    \"tid\": 260000668\r\n                },\r\n                \"events\": [\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.517542\",\r\n                        \"event\": \"initiated\"\r\n                    },\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.517542\",\r\n                        \"event\": \"header_read\"\r\n                    },\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.517534\",\r\n                        \"event\": \"throttled\"\r\n                    },\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.517545\",\r\n                        \"event\": \"all_read\"\r\n                    },\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.517546\",\r\n                        \"event\": \"dispatched\"\r\n                    },\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.517548\",\r\n                        \"event\": \"queued_for_pg\"\r\n                    },\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.517567\",\r\n                        \"event\": \"reached_pg\"\r\n                    },\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.517612\",\r\n                        \"event\": \"started\"\r\n                    },\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.517797\",\r\n                        \"event\": \"waiting for subops from 25,35\"\r\n                    },\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.000211\",\r\n                        \"event\": \"op_commit\"\r\n                    },\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.000378\",\r\n                        \"event\": \"sub_op_commit_rec\"\r\n                    },\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.000434\",\r\n                        \"event\": \"sub_op_commit_rec\"\r\n                    },\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.000467\",\r\n                        \"event\": \"commit_sent\"\r\n                    },\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.000478\",\r\n                        \"event\": \"done\"\r\n                    }\r\n                ]\r\n            }\r\n        },",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 62965,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2023-09-25T17:59:40Z",
+   "details": [
+    {
+     "name": "description",
+     "new_value": "test RGW with cosbench with 4k files,\r\n\r\nget osd slow ops info as bellow:\r\nceph daemon osd.14 dump_historic_slow_ops |grep dura\r\n            \"duration\": 15.016597959,\r\n            \"duration\": 15.019391707,\r\n            \"duration\": 14.823621810000001,\r\n            \"duration\": 14.826146726999999,\r\n            \"duration\": 13.366448235,\r\n            \"duration\": 13.119884395,\r\n            \"duration\": 13.122062842,\r\n            \"duration\": 11.476077675999999,\r\n            \"duration\": 10.016261663,\r\n            \"duration\": 4294967295.4891562,\r\n            \"duration\": 4294967295.489171,\r\n            \"duration\": 4294967295.4829359,\r\n            \"duration\": 4294967295.2711391\r\nshow detail info \r\n<pre>\r\n{\r\n            \"description\": \"osd_op(client.13240035.0:240243317 10.13 10:c9c7d664:::6d4f3da9-b06d-42a0-b9d3-b7a4d20b55f7.5520.7_object-1m1840:head [getxattrs,stat,read 0~4000] snapc 0=[] ondisk+read+known_if_redirected e3130)\",\r\n            \"initiated_at\": \"2023-09-22 13:44:08.514075\",\r\n            \"age\": 245817.01734406501,\r\n            \"duration\": 4294967295.489171,\r\n            \"type_data\": {\r\n                \"flag_point\": \"started\",\r\n                \"client_info\": {\r\n                    \"client\": \"client.13240035\",\r\n                    \"client_addr\": \"10.10.52.81:0/191604539\",\r\n                    \"tid\": 240243317\r\n                },\r\n                \"events\": [\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.514075\",\r\n                        \"event\": \"initiated\"\r\n                    },\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.514075\",\r\n                        \"event\": \"header_read\"\r\n                    },\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.514071\",\r\n                        \"event\": \"throttled\"\r\n                    },\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.514077\",\r\n                        \"event\": \"all_read\"\r\n                    },\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.514078\",\r\n                        \"event\": \"dispatched\"\r\n                    },\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.514081\",\r\n                        \"event\": \"queued_for_pg\"\r\n                    },\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.002997\",\r\n                        \"event\": \"reached_pg\"\r\n                    },\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.003145\",\r\n                        \"event\": \"started\"\r\n                    },\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.003246\",\r\n                        \"event\": \"done\"\r\n                    }\r\n                    \r\n                ]\r\n            }\r\n        },\r\n        {\r\n            \"description\": \"osd_op(client.13245211.0:260000668 9.1c 9:3cc78a1c:::.dir.6d4f3da9-b06d-42a0-b9d3-b7a4d20b55f7.5520.3.157:head [call rgw.guard_bucket_resharding,call rgw.bucket_complete_op] snapc 0=[] ondisk+write+known_if_redirected e3130)\",\r\n            \"initiated_at\": \"2023-09-22 13:44:08.517542\",\r\n            \"age\": 245817.01387675601,\r\n            \"duration\": 4294967295.4829359,\r\n            \"type_data\": {\r\n                \"flag_point\": \"commit sent; apply or cleanup\",\r\n                \"client_info\": {\r\n                    \"client\": \"client.13245211\",\r\n                    \"client_addr\": \"10.10.52.77:0/1529571248\",\r\n                    \"tid\": 260000668\r\n                },\r\n                \"events\": [\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.517542\",\r\n                        \"event\": \"initiated\"\r\n                    },\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.517542\",\r\n                        \"event\": \"header_read\"\r\n                    },\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.517534\",\r\n                        \"event\": \"throttled\"\r\n                    },\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.517545\",\r\n                        \"event\": \"all_read\"\r\n                    },\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.517546\",\r\n                        \"event\": \"dispatched\"\r\n                    },\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.517548\",\r\n                        \"event\": \"queued_for_pg\"\r\n                    },\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.517567\",\r\n                        \"event\": \"reached_pg\"\r\n                    },\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.517612\",\r\n                        \"event\": \"started\"\r\n                    },\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.517797\",\r\n                        \"event\": \"waiting for subops from 25,35\"\r\n                    },\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.000211\",\r\n                        \"event\": \"op_commit\"\r\n                    },\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.000378\",\r\n                        \"event\": \"sub_op_commit_rec\"\r\n                    },\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.000434\",\r\n                        \"event\": \"sub_op_commit_rec\"\r\n                    },\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.000467\",\r\n                        \"event\": \"commit_sent\"\r\n                    },\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.000478\",\r\n                        \"event\": \"done\"\r\n                    }\r\n                ]\r\n            }\r\n        },\r\n</pre>",
+     "old_value": "test RGW with cosbench with 4k files,\r\n\r\nget osd slow ops info as bellow:\r\nceph daemon osd.14 dump_historic_slow_ops |grep dura\r\n            \"duration\": 15.016597959,\r\n            \"duration\": 15.019391707,\r\n            \"duration\": 14.823621810000001,\r\n            \"duration\": 14.826146726999999,\r\n            \"duration\": 13.366448235,\r\n            \"duration\": 13.119884395,\r\n            \"duration\": 13.122062842,\r\n            \"duration\": 11.476077675999999,\r\n            \"duration\": 10.016261663,\r\n            \"duration\": 4294967295.4891562,\r\n            \"duration\": 4294967295.489171,\r\n            \"duration\": 4294967295.4829359,\r\n            \"duration\": 4294967295.2711391\r\nshow detail info \r\n{\r\n            \"description\": \"osd_op(client.13240035.0:240243317 10.13 10:c9c7d664:::6d4f3da9-b06d-42a0-b9d3-b7a4d20b55f7.5520.7_object-1m1840:head [getxattrs,stat,read 0~4000] snapc 0=[] ondisk+read+known_if_redirected e3130)\",\r\n            \"initiated_at\": \"2023-09-22 13:44:08.514075\",\r\n            \"age\": 245817.01734406501,\r\n            \"duration\": 4294967295.489171,\r\n            \"type_data\": {\r\n                \"flag_point\": \"started\",\r\n                \"client_info\": {\r\n                    \"client\": \"client.13240035\",\r\n                    \"client_addr\": \"10.10.52.81:0/191604539\",\r\n                    \"tid\": 240243317\r\n                },\r\n                \"events\": [\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.514075\",\r\n                        \"event\": \"initiated\"\r\n                    },\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.514075\",\r\n                        \"event\": \"header_read\"\r\n                    },\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.514071\",\r\n                        \"event\": \"throttled\"\r\n                    },\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.514077\",\r\n                        \"event\": \"all_read\"\r\n                    },\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.514078\",\r\n                        \"event\": \"dispatched\"\r\n                    },\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.514081\",\r\n                        \"event\": \"queued_for_pg\"\r\n                    },\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.002997\",\r\n                        \"event\": \"reached_pg\"\r\n                    },\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.003145\",\r\n                        \"event\": \"started\"\r\n                    },\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.003246\",\r\n                        \"event\": \"done\"\r\n                    }\r\n                    \r\n                ]\r\n            }\r\n        },\r\n        {\r\n            \"description\": \"osd_op(client.13245211.0:260000668 9.1c 9:3cc78a1c:::.dir.6d4f3da9-b06d-42a0-b9d3-b7a4d20b55f7.5520.3.157:head [call rgw.guard_bucket_resharding,call rgw.bucket_complete_op] snapc 0=[] ondisk+write+known_if_redirected e3130)\",\r\n            \"initiated_at\": \"2023-09-22 13:44:08.517542\",\r\n            \"age\": 245817.01387675601,\r\n            \"duration\": 4294967295.4829359,\r\n            \"type_data\": {\r\n                \"flag_point\": \"commit sent; apply or cleanup\",\r\n                \"client_info\": {\r\n                    \"client\": \"client.13245211\",\r\n                    \"client_addr\": \"10.10.52.77:0/1529571248\",\r\n                    \"tid\": 260000668\r\n                },\r\n                \"events\": [\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.517542\",\r\n                        \"event\": \"initiated\"\r\n                    },\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.517542\",\r\n                        \"event\": \"header_read\"\r\n                    },\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.517534\",\r\n                        \"event\": \"throttled\"\r\n                    },\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.517545\",\r\n                        \"event\": \"all_read\"\r\n                    },\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.517546\",\r\n                        \"event\": \"dispatched\"\r\n                    },\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.517548\",\r\n                        \"event\": \"queued_for_pg\"\r\n                    },\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.517567\",\r\n                        \"event\": \"reached_pg\"\r\n                    },\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.517612\",\r\n                        \"event\": \"started\"\r\n                    },\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.517797\",\r\n                        \"event\": \"waiting for subops from 25,35\"\r\n                    },\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.000211\",\r\n                        \"event\": \"op_commit\"\r\n                    },\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.000378\",\r\n                        \"event\": \"sub_op_commit_rec\"\r\n                    },\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.000434\",\r\n                        \"event\": \"sub_op_commit_rec\"\r\n                    },\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.000467\",\r\n                        \"event\": \"commit_sent\"\r\n                    },\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.000478\",\r\n                        \"event\": \"done\"\r\n                    }\r\n                ]\r\n            }\r\n        },",
+     "property": "attr"
+    }
+   ],
+   "id": 247019,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2023-09-25T17:59:40Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  },
+  {
+   "created_on": "2023-09-25T18:02:41Z",
+   "details": [
+    {
+     "name": "description",
+     "new_value": "test RGW with cosbench with 4k files,\r\n\r\nget osd slow ops info as bellow:\r\nceph daemon osd.14 dump_historic_slow_ops |grep dura\r\n            \"duration\": 15.016597959,\r\n            \"duration\": 15.019391707,\r\n            \"duration\": 14.823621810000001,\r\n            \"duration\": 14.826146726999999,\r\n            \"duration\": 13.366448235,\r\n            \"duration\": 13.119884395,\r\n            \"duration\": 13.122062842,\r\n            \"duration\": 11.476077675999999,\r\n            \"duration\": 10.016261663,\r\n            \"duration\": 4294967295.4891562,\r\n            \"duration\": 4294967295.489171,\r\n            \"duration\": 4294967295.4829359,\r\n            \"duration\": 4294967295.2711391\r\nshow detail info \r\n{\r\n            \"description\": \"osd_op(client.13240035.0:240243317 10.13 10:c9c7d664:::6d4f3da9-b06d-42a0-b9d3-b7a4d20b55f7.5520.7_object-1m1840:head [getxattrs,stat,read 0~4000] snapc 0=[] ondisk+read+known_if_redirected e3130)\",\r\n            \"initiated_at\": \"2023-09-22 13:44:08.514075\",\r\n            \"age\": 245817.01734406501,\r\n            \"duration\": 4294967295.489171,\r\n            \"type_data\": {\r\n                \"flag_point\": \"started\",\r\n                \"client_info\": {\r\n                    \"client\": \"client.13240035\",\r\n                    \"client_addr\": \"10.10.52.81:0/191604539\",\r\n                    \"tid\": 240243317\r\n                },\r\n                \"events\": [\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.514075\",\r\n                        \"event\": \"initiated\"\r\n                    },\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.514075\",\r\n                        \"event\": \"header_read\"\r\n                    },\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.514071\",\r\n                        \"event\": \"throttled\"\r\n                    },\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.514077\",\r\n                        \"event\": \"all_read\"\r\n                    },\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.514078\",\r\n                        \"event\": \"dispatched\"\r\n                    },\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.514081\",\r\n                        \"event\": \"queued_for_pg\"\r\n                    },\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.002997\",\r\n                        \"event\": \"reached_pg\"\r\n                    },\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.003145\",\r\n                        \"event\": \"started\"\r\n                    },\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.003246\",\r\n                        \"event\": \"done\"\r\n                    }\r\n                    \r\n                ]\r\n            }\r\n        },\r\n        {\r\n            \"description\": \"osd_op(client.13245211.0:260000668 9.1c 9:3cc78a1c:::.dir.6d4f3da9-b06d-42a0-b9d3-b7a4d20b55f7.5520.3.157:head [call rgw.guard_bucket_resharding,call rgw.bucket_complete_op] snapc 0=[] ondisk+write+known_if_redirected e3130)\",\r\n            \"initiated_at\": \"2023-09-22 13:44:08.517542\",\r\n            \"age\": 245817.01387675601,\r\n            \"duration\": 4294967295.4829359,\r\n            \"type_data\": {\r\n                \"flag_point\": \"commit sent; apply or cleanup\",\r\n                \"client_info\": {\r\n                    \"client\": \"client.13245211\",\r\n                    \"client_addr\": \"10.10.52.77:0/1529571248\",\r\n                    \"tid\": 260000668\r\n                },\r\n                \"events\": [\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.517542\",\r\n                        \"event\": \"initiated\"\r\n                    },\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.517542\",\r\n                        \"event\": \"header_read\"\r\n                    },\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.517534\",\r\n                        \"event\": \"throttled\"\r\n                    },\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.517545\",\r\n                        \"event\": \"all_read\"\r\n                    },\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.517546\",\r\n                        \"event\": \"dispatched\"\r\n                    },\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.517548\",\r\n                        \"event\": \"queued_for_pg\"\r\n                    },\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.517567\",\r\n                        \"event\": \"reached_pg\"\r\n                    },\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.517612\",\r\n                        \"event\": \"started\"\r\n                    },\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.517797\",\r\n                        \"event\": \"waiting for subops from 25,35\"\r\n                    },\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.000211\",\r\n                        \"event\": \"op_commit\"\r\n                    },\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.000378\",\r\n                        \"event\": \"sub_op_commit_rec\"\r\n                    },\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.000434\",\r\n                        \"event\": \"sub_op_commit_rec\"\r\n                    },\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.000467\",\r\n                        \"event\": \"commit_sent\"\r\n                    },\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.000478\",\r\n                        \"event\": \"done\"\r\n                    }\r\n                ]\r\n            }\r\n        },",
+     "old_value": "test RGW with cosbench with 4k files,\r\n\r\nget osd slow ops info as bellow:\r\nceph daemon osd.14 dump_historic_slow_ops |grep dura\r\n            \"duration\": 15.016597959,\r\n            \"duration\": 15.019391707,\r\n            \"duration\": 14.823621810000001,\r\n            \"duration\": 14.826146726999999,\r\n            \"duration\": 13.366448235,\r\n            \"duration\": 13.119884395,\r\n            \"duration\": 13.122062842,\r\n            \"duration\": 11.476077675999999,\r\n            \"duration\": 10.016261663,\r\n            \"duration\": 4294967295.4891562,\r\n            \"duration\": 4294967295.489171,\r\n            \"duration\": 4294967295.4829359,\r\n            \"duration\": 4294967295.2711391\r\nshow detail info \r\n<pre>\r\n{\r\n            \"description\": \"osd_op(client.13240035.0:240243317 10.13 10:c9c7d664:::6d4f3da9-b06d-42a0-b9d3-b7a4d20b55f7.5520.7_object-1m1840:head [getxattrs,stat,read 0~4000] snapc 0=[] ondisk+read+known_if_redirected e3130)\",\r\n            \"initiated_at\": \"2023-09-22 13:44:08.514075\",\r\n            \"age\": 245817.01734406501,\r\n            \"duration\": 4294967295.489171,\r\n            \"type_data\": {\r\n                \"flag_point\": \"started\",\r\n                \"client_info\": {\r\n                    \"client\": \"client.13240035\",\r\n                    \"client_addr\": \"10.10.52.81:0/191604539\",\r\n                    \"tid\": 240243317\r\n                },\r\n                \"events\": [\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.514075\",\r\n                        \"event\": \"initiated\"\r\n                    },\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.514075\",\r\n                        \"event\": \"header_read\"\r\n                    },\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.514071\",\r\n                        \"event\": \"throttled\"\r\n                    },\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.514077\",\r\n                        \"event\": \"all_read\"\r\n                    },\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.514078\",\r\n                        \"event\": \"dispatched\"\r\n                    },\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.514081\",\r\n                        \"event\": \"queued_for_pg\"\r\n                    },\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.002997\",\r\n                        \"event\": \"reached_pg\"\r\n                    },\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.003145\",\r\n                        \"event\": \"started\"\r\n                    },\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.003246\",\r\n                        \"event\": \"done\"\r\n                    }\r\n                    \r\n                ]\r\n            }\r\n        },\r\n        {\r\n            \"description\": \"osd_op(client.13245211.0:260000668 9.1c 9:3cc78a1c:::.dir.6d4f3da9-b06d-42a0-b9d3-b7a4d20b55f7.5520.3.157:head [call rgw.guard_bucket_resharding,call rgw.bucket_complete_op] snapc 0=[] ondisk+write+known_if_redirected e3130)\",\r\n            \"initiated_at\": \"2023-09-22 13:44:08.517542\",\r\n            \"age\": 245817.01387675601,\r\n            \"duration\": 4294967295.4829359,\r\n            \"type_data\": {\r\n                \"flag_point\": \"commit sent; apply or cleanup\",\r\n                \"client_info\": {\r\n                    \"client\": \"client.13245211\",\r\n                    \"client_addr\": \"10.10.52.77:0/1529571248\",\r\n                    \"tid\": 260000668\r\n                },\r\n                \"events\": [\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.517542\",\r\n                        \"event\": \"initiated\"\r\n                    },\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.517542\",\r\n                        \"event\": \"header_read\"\r\n                    },\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.517534\",\r\n                        \"event\": \"throttled\"\r\n                    },\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.517545\",\r\n                        \"event\": \"all_read\"\r\n                    },\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.517546\",\r\n                        \"event\": \"dispatched\"\r\n                    },\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.517548\",\r\n                        \"event\": \"queued_for_pg\"\r\n                    },\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.517567\",\r\n                        \"event\": \"reached_pg\"\r\n                    },\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.517612\",\r\n                        \"event\": \"started\"\r\n                    },\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.517797\",\r\n                        \"event\": \"waiting for subops from 25,35\"\r\n                    },\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.000211\",\r\n                        \"event\": \"op_commit\"\r\n                    },\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.000378\",\r\n                        \"event\": \"sub_op_commit_rec\"\r\n                    },\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.000434\",\r\n                        \"event\": \"sub_op_commit_rec\"\r\n                    },\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.000467\",\r\n                        \"event\": \"commit_sent\"\r\n                    },\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.000478\",\r\n                        \"event\": \"done\"\r\n                    }\r\n                ]\r\n            }\r\n        },\r\n</pre>",
+     "property": "attr"
+    }
+   ],
+   "id": 247020,
+   "notes": "Is the junky duration\r\n\r\n<pre>\r\n            \"duration\": 4294967295.4829359,\r\n</pre>\r\n\r\nthe problem here? If so, there is was a fix: https://github.com/ceph/ceph/pull/51668.",
+   "private_notes": false,
+   "updated_on": "2023-09-25T18:02:41Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2023-09-25T18:39:01Z",
+   "details": [
+    {
+     "name": "21",
+     "new_value": "53643",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 247025,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2023-09-25T18:39:01Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2023-09-26T01:14:31Z",
+   "details": [],
+   "id": 247037,
+   "notes": "Radoslaw Zarzynski wrote:\r\n> Is the junky duration\r\n> \r\n> [...]\r\n> \r\n> the problem here? If so, there is was a fix: https://github.com/ceph/ceph/pull/51668.\r\n\r\nmaybe not same issue, I post part logs.\r\n\r\n@\r\n\"events\": [\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.514075\",\r\n                        \"event\": \"initiated\"\r\n                    },\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.514075\",\r\n                        \"event\": \"header_read\"\r\n                    },\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.514071\",\r\n                        \"event\": \"throttled\"\r\n                    },\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.514077\",\r\n                        \"event\": \"all_read\"\r\n                    },\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.514078\",\r\n                        \"event\": \"dispatched\"\r\n                    },\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.514081\",\r\n                        \"event\": \"queued_for_pg\"\r\n                    },\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.002997\",\r\n                        \"event\": \"reached_pg\"\r\n                    },\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.003145\",\r\n                        \"event\": \"started\"\r\n                    },\r\n                    {\r\n                        \"time\": \"2023-09-22 13:44:08.003246\",\r\n                        \"event\": \"done\"\r\n                    }\r\n                ]\r\n@\r\n\r\neven queued_for_pg time > reached_pg",
+   "private_notes": false,
+   "updated_on": "2023-09-26T01:14:31Z",
+   "user": {
+    "id": 13158,
+    "name": "zhipeng li"
+   }
+  },
+  {
+   "created_on": "2023-09-26T01:26:27Z",
+   "details": [],
+   "id": 247038,
+   "notes": "maybe we can skip it like this https://github.com/ceph/ceph/pull/53643",
+   "private_notes": false,
+   "updated_on": "2023-09-26T01:26:27Z",
+   "user": {
+    "id": 13158,
+    "name": "zhipeng li"
+   }
+  },
+  {
+   "created_on": "2023-09-26T01:30:00Z",
+   "details": [],
+   "id": 247039,
+   "notes": "zhipeng li wrote:\r\n>  in performance testing ,many small file read latency may  bigger then 1000s for system clock issue.\r\nmaybe we can skip perf noise like this https://github.com/ceph/ceph/pull/53643\r\n\r\n",
+   "private_notes": false,
+   "updated_on": "2023-09-26T01:30:00Z",
+   "user": {
+    "id": 13158,
+    "name": "zhipeng li"
+   }
+  },
+  {
+   "created_on": "2023-09-26T01:31:40Z",
+   "details": [],
+   "id": 247040,
+   "notes": "zhipeng li wrote:\r\n> Radoslaw Zarzynski wrote:\r\n> > Is the junky duration\r\n> > \r\n> > [...]\r\n> > \r\n> > the problem here? If so, there is was a fix: https://github.com/ceph/ceph/pull/51668.\r\n> \r\n> maybe not same issue, I post part logs.\r\n> \r\n> \r\n> \"events\": [\r\n>                     {\r\n>                         \"time\": \"2023-09-22 13:44:08.514075\",\r\n>                         \"event\": \"initiated\"\r\n>                     },\r\n>                     {\r\n>                         \"time\": \"2023-09-22 13:44:08.514075\",\r\n>                         \"event\": \"header_read\"\r\n>                     },\r\n>                     {\r\n>                         \"time\": \"2023-09-22 13:44:08.514071\",\r\n>                         \"event\": \"throttled\"\r\n>                     },\r\n>                     {\r\n>                         \"time\": \"2023-09-22 13:44:08.514077\",\r\n>                         \"event\": \"all_read\"\r\n>                     },\r\n>                     {\r\n>                         \"time\": \"2023-09-22 13:44:08.514078\",\r\n>                         \"event\": \"dispatched\"\r\n>                     },\r\n>                     {\r\n>                         \"time\": \"2023-09-22 13:44:08.514081\",\r\n>                         \"event\": \"queued_for_pg\"\r\n>                     },\r\n>                     {\r\n>                         \"time\": \"2023-09-22 13:44:08.002997\",\r\n>                         \"event\": \"reached_pg\"\r\n>                     },\r\n>                     {\r\n>                         \"time\": \"2023-09-22 13:44:08.003145\",\r\n>                         \"event\": \"started\"\r\n>                     },\r\n>                     {\r\n>                         \"time\": \"2023-09-22 13:44:08.003246\",\r\n>                         \"event\": \"done\"\r\n>                     }\r\n>                 ]\r\n> \r\n> \r\n> even queued_for_pg time > reached_pg\r\n\r\n",
+   "private_notes": false,
+   "updated_on": "2023-09-26T01:31:40Z",
+   "user": {
+    "id": 13158,
+    "name": "zhipeng li"
+   }
+  },
+  {
+   "created_on": "2023-09-26T08:49:20Z",
+   "details": [],
+   "id": 247052,
+   "notes": "Radoslaw Zarzynski wrote:\r\n> Is the junky duration\r\n> \r\n> [...]\r\n> \r\n> the problem here? If so, there is was a fix: https://github.com/ceph/ceph/pull/51668.\r\n\r\nnot op tracker issue",
+   "private_notes": false,
+   "updated_on": "2023-09-26T08:49:20Z",
+   "user": {
+    "id": 13158,
+    "name": "zhipeng li"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "osd perf error",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2023-09-26T08:49:20Z"
+}

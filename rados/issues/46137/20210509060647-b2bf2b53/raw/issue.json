@@ -1,0 +1,154 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 11127,
+  "name": "Prayank Saxena"
+ },
+ "closed_on": null,
+ "created_on": "2020-06-22T09:07:31Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "2 - major"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "560"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": [
+    "ceph-disk"
+   ]
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "My ceph cluster consist of 5 Mon and 58 DN with 1302 total osd's (HDD's) with 12.2.8 Luminous (stable) version and Filestore \r\n\r\nWe have large store.db size across 5 MON nodes size 18GiB > threshold value of 15GiB\r\nOn Friday we have increased mon_data-size_warn from 15GiB to 30GiB and restarted the Mon service in rolling fashion, since restart store.db size reduced to around 2GiB earch and we are getting below logs in /var/log/ceph/ceph.log in Monitor node:\r\n\r\n2020-06-22 11:59:01.538165 mon.nvmbd1cgy130d00 mon.0 10.137.78.218:6789/0 332447 : cluster [INF] osd.385 marked down after no beacon for 300.784393 seconds\r\n2020-06-22 11:59:01.538222 mon.nvmbd1cgy130d00 mon.0 10.137.78.218:6789/0 332448 : cluster [INF] osd.405 marked down after no beacon for 300.959673 seconds\r\n2020-06-22 11:59:01.538288 mon.nvmbd1cgy130d00 mon.0 10.137.78.218:6789/0 332449 : cluster [INF] osd.510 marked down after no beacon for 300.717532 seconds\r\n2020-06-22 11:59:01.538337 mon.nvmbd1cgy130d00 mon.0 10.137.78.218:6789/0 332450 : cluster [INF] osd.524 marked down after no beacon for 300.784415 seconds\r\n2020-06-22 11:59:01.538385 mon.nvmbd1cgy130d00 mon.0 10.137.78.218:6789/0 332451 : cluster [INF] osd.688 marked down after no beacon for 300.738115 seconds\r\n2020-06-22 11:59:01.538411 mon.nvmbd1cgy130d00 mon.0 10.137.78.218:6789/0 332452 : cluster [INF] osd.715 marked down after no beacon for 300.682862 seconds\r\n2020-06-22 11:59:01.538449 mon.nvmbd1cgy130d00 mon.0 10.137.78.218:6789/0 332453 : cluster [INF] osd.868 marked down after no beacon for 300.771166 seconds\r\n2020-06-22 11:59:01.538506 mon.nvmbd1cgy130d00 mon.0 10.137.78.218:6789/0 332454 : cluster [INF] osd.1091 marked down after no beacon for 300.945268 seconds\r\n2020-06-22 11:59:01.538526 mon.nvmbd1cgy130d00 mon.0 10.137.78.218:6789/0 332455 : cluster [INF] osd.1096 marked down after no beacon for 300.933589 seconds\r\n2020-06-22 11:59:01.538565 mon.nvmbd1cgy130d00 mon.0 10.137.78.218:6789/0 332456 : cluster [INF] osd.1195 marked down after no beacon for 300.763656 seconds\r\n2020-06-22 11:59:01.538593 mon.nvmbd1cgy130d00 mon.0 10.137.78.218:6789/0 332457 : cluster [INF] osd.1252 marked down after no beacon for 300.759198 seconds\r\n2020-06-22 11:59:01.538619 mon.nvmbd1cgy130d00 mon.0 10.137.78.218:6789/0 332458 : cluster [INF] osd.1284 marked down after no beacon for 300.774742 seconds\r\n2020-06-22 11:59:01.538648 mon.nvmbd1cgy130d00 mon.0 10.137.78.218:6789/0 332459 : cluster [INF] osd.1328 marked down after no beacon for 300.784440 seconds\r\n2020-06-22 11:59:01.538673 mon.nvmbd1cgy130d00 mon.0 10.137.78.218:6789/0 332460 : cluster [INF] osd.1355 marked down after no beacon for 300.776401 seconds\r\n\r\n\r\n\r\nleader (10.137.78.218)\r\nJun 21 03:36:05 nvmbd1cgy130d00 ceph-mon: 2020-06-21 03:36:05.831788 7f0760c3d700 -1 mon.nvmbd1cgy130d00@0(leader).osd e1091247 no beacon from osd.182 since 2020-06-21 03:31:04.899937, 300.931732 seconds ago.  marking down\r\nJun 21 03:36:05 nvmbd1cgy130d00 ceph-mon: 2020-06-21 03:36:05.831809 7f0760c3d700 -1 mon.nvmbd1cgy130d00@0(leader).osd e1091247 no beacon from osd.188 since 2020-06-21 03:31:04.809882, 301.021786 seconds ago.  marking down\r\nJun 21 03:36:05 nvmbd1cgy130d00 ceph-mon: 2020-06-21 03:36:05.831833 7f0760c3d700 -1 mon.nvmbd1cgy130d00@0(leader).osd e1091247 no beacon from osd.206 since 2020-06-21 03:31:04.863162, 300.968507 seconds ago.  marking down\r\nJun 21 03:36:05 nvmbd1cgy130d00 ceph-mon: 2020-06-21 03:36:05.831866 7f0760c3d700 -1 mon.nvmbd1cgy130d00@0(leader).osd e1091247 no beacon from osd.282 since 2020-06-21 03:31:04.825000, 301.006669 seconds ago.  marking down\r\n\r\n\r\nBelow is the ceph.conf detail of Mon node\r\n# Please do not change this file directly since it is managed by Ansible and will be overwritten\r\n\r\n[global]\r\n  auth cluster required = cephx\r\n  auth service required = cephx\r\n  auth client required = cephx\r\n\r\n  mon_initial_members = NVMBD1CGK190D00,nvmbd1cgy050d00,nvmbd1cgy070d00,nvmbd1cgy090d00,nvmbd1cgy130d00\r\n  mon addr = 10.137.81.13:6789/0,10.137.78.226:6789/0,10.137.78.232:6789/0,10.137.78.228:6789/0,10.137.78.218:6789/0\r\n\r\n\r\n  cephx require signatures = False # Kernel RBD does NOT support signatures!\r\n  cephx cluster require signatures = True\r\n  cephx service require signatures = False\r\n  fsid = 1a26e029-3734-4b0e-b86e-ca2778d0c990\r\n  max open files = 131072\r\n  osd pool default pg num = 128\r\n  osd pool default pgp num = 128\r\n  osd pool default size = 3\r\n  osd pool default min size = 1\r\n  osd pool default crush rule = 0\r\n  # Disable in-memory logs\r\n#  debug_lockdep = 0/0\r\n#  debug_context = 0/0\r\n#  debug_crush = 0/0\r\n#  debug_buffer = 0/0\r\n#  debug_timer = 0/0\r\n#  debug_filer = 0/0\r\n#  debug_objecter = 0/0\r\n#  debug_rados = 0/0\r\n#  debug_rbd = 0/0\r\n#  debug_journaler = 0/0\r\n#  debug_objectcatcher = 0/0\r\n#  debug_client = 0/0\r\n#  debug_osd = 0/0\r\n#  debug_optracker = 0/0\r\n#  debug_objclass = 0/0\r\n#  debug_filestore = 0/0\r\n#  debug_journal = 0/0\r\n#  debug_ms = 0/5\r\n#  debug_monc = 0/0\r\n#  debug_tp = 0/0\r\n#  debug_auth = 1/5\r\n#  debug_finisher = 0/0\r\n#  debug_heartbeatmap = 1/5\r\n#  debug_perfcounter = 0/0\r\n#  debug_asok = 0/0\r\n#  debug_throttle = 0/0\r\n#  debug_mon = 1/5\r\n#  debug_paxos = 1/5\r\n#  debug_rgw = 0/0\r\n#  debug_none = 0/0\r\n#  debug_mds = 0/0\r\n#  debug_mds_balancer = 0/0\r\n#  debug_mds_locker = 0/0\r\n#  debug_mds_log = 0/0\r\n#  debug_mds_log_expire = 0/0\r\n#  debug_mds_migrator = 0/0\r\n#  debug_striper = 0/1\r\n#  debug_rbd_replay = 0/0\r\n#  debug_objectcacher = 0/0\r\n#  debug_keyvaluestore = 0/0\r\n#  debug_crypto = 0/0\r\n#  debug_civetweb = 0/0\r\n#  debug_javaclient = 0/0\r\n#  debug_xio = 0/0\r\n  log_file = /home/ceph/logs/$cluster-$name.log\r\n\r\n[client]\r\n  rbd cache = true\r\n  rbd cache writethrough until flush = true\r\n  rbd concurrent management ops = 20\r\n  admin socket = /var/run/ceph/rbd-clients/$cluster-$type.$id.$pid.$cctid.asok # must be writable by QEMU and allowed by SELinux or AppArmor\r\n  log file = /var/log/rbd-clients/qemu-guest-$pid.log # must be writable by QEMU and allowed by SELinux or AppArmor\r\n  rbd default map options = rw\r\n  rbd default features = 3 # sum features digits\r\n  rbd default format = 2\r\n\r\n[mon]\r\n  mon data size warn = 32212254720\r\n  mon warn on legacy crush tunables = false\r\n  mon osd down out interval = 600\r\n  mon osd min down reporters = 24\r\n  mon clock drift allowed = 0.15\r\n  mon clock drift warn backoff = 30\r\n  mon osd full ratio = 0.95\r\n  mon osd nearfull ratio = 0.9\r\n  mon osd report timeout = 300\r\n  mon pg warn max per osd = 0\r\n  mon osd allow primary affinity = true\r\n  mon pg warn max object skew = 10\r\n  mon osd adjust heartbeat grace = false\r\n  mon osd adjust down out interval = false\r\n  mon compact on start = false\r\n\r\n  [mon.nvmbd1cgy050d00]\r\n    host = nvmbd1cgy050d00\r\n    mon addr = 10.137.78.226\r\n  [mon.nvmbd1cgy070d00]\r\n    host = nvmbd1cgy070d00\r\n    mon addr = 10.137.78.232\r\n  [mon.nvmbd1cgy090d00]\r\n    host = nvmbd1cgy090d00\r\n    mon addr = 10.137.78.228\r\n  [mon.nvmbd1cgy130d00]\r\n    host = nvmbd1cgy130d00\r\n    mon addr = 10.137.78.218\r\n [mon.NVMBD1CGK190D00]\r\n    host = NVMBD1CGK190D00\r\n    mon addr = 10.137.81.13\r\n\r\n[osd]\r\n  osd mkfs type = xfs\r\n  osd mkfs options xfs = -f -i size=2048\r\n  osd mount options xfs = noatime,largeio,inode64,swalloc\r\n  osd journal size = 10240\r\n  cluster_network = 192.168.228.0/26,192.168.211.0/24\r\n  public_network = 10.137.78.0/23,10.137.81.0/24\r\n  osd mon heartbeat interval = 120\r\n  # Performance tuning\r\n  filestore merge threshold = 40\r\n  filestore split multiple = 8\r\n  osd enable_op_tracker = true\r\n  osd max scrubs = 1\r\n  osd scrub thread suicide timeout = 300\r\n  filestore op thread suicide timeout = 300\r\n  osd op thread suicide timeout = 300\r\n  keyvaluestore op thread suicide timeout = 300\r\n  osd op threads = 16\r\n  osd disk threads = 8\r\n  # Recovery tuning\r\n  osd recovery max active = 5\r\n  osd max backfills = 2\r\n  osd backfill full ratio = 0.87\r\n  osd recovery op priority = 2\r\n  osd recovery max chunk = 1048576\r\n  osd recovery threads = 1\r\n  osd objectstore = filestore\r\n  osd crush update on start = true\r\n  # Deep scrub impact\r\n  osd scrub sleep = 0.1\r\n  osd disk thread ioprio class = idle\r\n  osd disk thread ioprio priority = 0\r\n  osd scrub chunk max = 5\r\n  osd deep scrub stride = 1048576\r\n  osd heartbeat grace = 120\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 46137,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2020-06-22T09:12:43Z",
+   "details": [],
+   "id": 168705,
+   "notes": "Every few mins multiple osd's are going down and coming back up which is causing recovery of data, This is occurring every few mins and formed a loop, can anyone help me understand why i am facing this issue and is there any solution to resolve this issue?",
+   "private_notes": false,
+   "updated_on": "2020-06-22T09:12:43Z",
+   "user": {
+    "id": 11127,
+    "name": "Prayank Saxena"
+   }
+  },
+  {
+   "created_on": "2021-05-09T06:06:47Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "category_id",
+     "new_value": null,
+     "old_value": "3",
+     "property": "attr"
+    }
+   ],
+   "id": 194505,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2021-05-09T06:06:47Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "Monitor leader is marking multiple osd's down ",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2021-05-09T06:06:47Z"
+}

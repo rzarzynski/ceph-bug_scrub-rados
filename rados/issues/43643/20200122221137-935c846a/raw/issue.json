@@ -1,0 +1,184 @@
+{
+ "attachments": [
+  {
+   "author": {
+    "id": 8101,
+    "name": "\u4f1f \u5b8b"
+   },
+   "content_type": null,
+   "content_url": "https://tracker.ceph.com/attachments/download/4668/crushmap_decompiled_20200117src",
+   "created_on": "2020-01-17T04:27:49Z",
+   "description": "",
+   "filename": "crushmap_decompiled_20200117src",
+   "filesize": 2961,
+   "id": 4668
+  }
+ ],
+ "author": {
+  "id": 8101,
+  "name": "\u4f1f \u5b8b"
+ },
+ "closed_on": null,
+ "created_on": "2020-01-17T04:25:01Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "Error ENOTSUP: Some osds belong to multiple subtrees: [0, 1, 2, 3, 4, 5, 6, 7, 8]\r\n\r\nverison:ceph 12.2.11\r\n\r\nI did not find overlapping osd.\r\n\r\ncrush map info:\r\n\r\n# begin crush map\r\ntunable choose_local_tries 0\r\ntunable choose_local_fallback_tries 0\r\ntunable choose_total_tries 50\r\ntunable chooseleaf_descend_once 1\r\ntunable chooseleaf_vary_r 1\r\ntunable chooseleaf_stable 1\r\ntunable straw_calc_version 1\r\ntunable allowed_bucket_algs 54\r\n\r\n# devices\r\ndevice 0 osd.0 class hdd\r\ndevice 1 osd.1 class hdd\r\ndevice 2 osd.2 class hdd\r\ndevice 3 osd.3 class hdd\r\ndevice 4 osd.4 class hdd\r\ndevice 5 osd.5 class hdd\r\ndevice 6 osd.6 class hdd\r\ndevice 7 osd.7 class hdd\r\ndevice 8 osd.8 class hdd\r\n\r\n# types\r\ntype 0 osd\r\ntype 1 host\r\ntype 2 chassis\r\ntype 3 rack\r\ntype 4 row\r\ntype 5 pdu\r\ntype 6 pod\r\ntype 7 room\r\ntype 8 datacenter\r\ntype 9 region\r\ntype 10 root\r\n\r\n# buckets\r\nhost rookosd01 {\r\n\tid -3\t\t# do not change unnecessarily\r\n\tid -4 class hdd\t\t# do not change unnecessarily\r\n\t# weight 2.700\r\n\talg straw2\r\n\thash 0\t# rjenkins1\r\n\titem osd.3 weight 0.900\r\n\titem osd.2 weight 0.900\r\n\titem osd.6 weight 0.900\r\n}\r\nhost rookosd02 {\r\n\tid -5\t\t# do not change unnecessarily\r\n\tid -6 class hdd\t\t# do not change unnecessarily\r\n\t# weight 2.700\r\n\talg straw2\r\n\thash 0\t# rjenkins1\r\n\titem osd.0 weight 0.900\r\n\titem osd.4 weight 0.900\r\n\titem osd.7 weight 0.900\r\n}\r\nhost rookosd03 {\r\n\tid -7\t\t# do not change unnecessarily\r\n\tid -8 class hdd\t\t# do not change unnecessarily\r\n\t# weight 2.700\r\n\talg straw2\r\n\thash 0\t# rjenkins1\r\n\titem osd.1 weight 0.900\r\n\titem osd.5 weight 0.900\r\n\titem osd.8 weight 0.900\r\n}\r\nroot default {\r\n\tid -1\t\t# do not change unnecessarily\r\n\tid -2 class hdd\t\t# do not change unnecessarily\r\n\t# weight 8.100\r\n\talg straw2\r\n\thash 0\t# rjenkins1\r\n\titem rookosd01 weight 2.700\r\n\titem rookosd02 weight 2.700\r\n\titem rookosd03 weight 2.700\r\n}\r\n\r\n# rules\r\nrule replicated_ruleset {\r\n\tid 0\r\n\ttype replicated\r\n\tmin_size 1\r\n\tmax_size 10\r\n\tstep take default\r\n\tstep chooseleaf firstn 0 type host\r\n\tstep emit\r\n}\r\nrule k8s-data {\r\n\tid 1\r\n\ttype replicated\r\n\tmin_size 1\r\n\tmax_size 10\r\n\tstep take default\r\n\tstep chooseleaf firstn 0 type host\r\n\tstep emit\r\n}\r\nrule nova.vms {\r\n\tid 2\r\n\ttype replicated\r\n\tmin_size 1\r\n\tmax_size 10\r\n\tstep take default\r\n\tstep chooseleaf firstn 0 type host\r\n\tstep emit\r\n}\r\nrule replicated_sas {\r\n\tid 3\r\n\ttype replicated\r\n\tmin_size 1\r\n\tmax_size 10\r\n\tstep take default class hdd\r\n\tstep chooseleaf firstn 0 type host\r\n\tstep emit\r\n}\r\nrule test {\r\n\tid 4\r\n\ttype replicated\r\n\tmin_size 1\r\n\tmax_size 10\r\n\tstep take default class hdd\r\n\tstep chooseleaf firstn 0 type host\r\n\tstep emit\r\n}\r\n\r\n# choose_args\r\nchoose_args 18446744073709551615 {\r\n  {\r\n    bucket_id -1\r\n    weight_set [\r\n      [ 2.762 2.723 2.615 ]\r\n    ]\r\n  }\r\n  {\r\n    bucket_id -2\r\n    weight_set [\r\n      [ 2.762 2.723 2.615 ]\r\n    ]\r\n  }\r\n  {\r\n    bucket_id -3\r\n    weight_set [\r\n      [ 0.904 0.997 0.861 ]\r\n    ]\r\n  }\r\n  {\r\n    bucket_id -4\r\n    weight_set [\r\n      [ 0.904 0.997 0.861 ]\r\n    ]\r\n  }\r\n  {\r\n    bucket_id -5\r\n    weight_set [\r\n      [ 0.997 1.033 0.694 ]\r\n    ]\r\n  }\r\n  {\r\n    bucket_id -6\r\n    weight_set [\r\n      [ 0.997 1.033 0.694 ]\r\n    ]\r\n  }\r\n  {\r\n    bucket_id -7\r\n    weight_set [\r\n      [ 0.896 0.934 0.785 ]\r\n    ]\r\n  }\r\n  {\r\n    bucket_id -8\r\n    weight_set [\r\n      [ 0.896 0.934 0.785 ]\r\n    ]\r\n  }\r\n}\r\n\r\n# end crush map",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 43643,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2020-01-17T04:28:09Z",
+   "details": [
+    {
+     "name": "4668",
+     "new_value": "crushmap_decompiled_20200117src",
+     "old_value": null,
+     "property": "attachment"
+    }
+   ],
+   "id": 156063,
+   "notes": "crush map dump file.",
+   "private_notes": false,
+   "updated_on": "2020-01-17T04:28:09Z",
+   "user": {
+    "id": 8101,
+    "name": "\u4f1f \u5b8b"
+   }
+  },
+  {
+   "created_on": "2020-01-20T22:10:06Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 156343,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2020-01-20T22:10:06Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  },
+  {
+   "created_on": "2020-01-22T22:11:37Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "11",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 156600,
+   "notes": "When are you seeing this error? Any related logs will be helpful.",
+   "private_notes": false,
+   "updated_on": "2020-01-22T22:11:37Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 11,
+  "is_closed": false,
+  "name": "Need More Info"
+ },
+ "subject": "Error ENOTSUP: Some osds belong to multiple subtrees: [0, 1, 2, 3, 4, 5, 6, 7, 8]",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2020-01-22T22:11:37Z"
+}

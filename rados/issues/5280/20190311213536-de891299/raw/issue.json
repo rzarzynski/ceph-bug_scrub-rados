@@ -1,0 +1,167 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 57,
+  "name": "Samuel Just"
+ },
+ "closed_on": null,
+ "created_on": "2013-06-07T14:25:51Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "other"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "OSD"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "A client at epoch e should not have to wait for an osd to catch up to epoch e unless the mapping changed in epoch e.  Generally a message should be tagged with the earliest valid epoch.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 5280,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2013-06-07T14:26:12Z",
+   "details": [
+    {
+     "name": "fixed_version_id",
+     "new_value": null,
+     "old_value": "160",
+     "property": "attr"
+    }
+   ],
+   "id": 23163,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2013-06-07T14:26:12Z",
+   "user": {
+    "id": 57,
+    "name": "Samuel Just"
+   }
+  },
+  {
+   "created_on": "2013-07-03T22:02:02Z",
+   "details": [],
+   "id": 24201,
+   "notes": "i started coding this up for the objecter but realized it doesn't really help.. when we initiate a io we calculate the target for our current map, but we don't know what same_primary_since has been (nor do we want to search backwards in time to find out).  we can track it going forward, but that only helps for requests that keep getting retried because the cluster is thrashing or something.  and the cost is an extra table lookup for the pg_t -> PGMapping.  if we have gobs of ios in flight and the pg mapping stays alive then *maybe* that is a win, but... usually not.\r\n\r\non the osd side, the map epochs are tagged with the pg's map.  and in general we are aggressively sharing incrementals already, so the target of any msgs should already have seen the map it needs.  before doing anything we should instrument how often the osds are waitlisting messages due to an osdmap to see if this actually ever happens....",
+   "private_notes": false,
+   "updated_on": "2013-07-03T22:02:02Z",
+   "user": {
+    "id": 3,
+    "name": "Sage Weil"
+   }
+  },
+  {
+   "created_on": "2013-07-04T19:52:52Z",
+   "details": [],
+   "id": 24213,
+   "notes": "Couldn't we pretty easily on the client side just keep track of the last map which changed the osd states or the pg_temp mapping? That's barely any calculation to keep track of and probably covers the common cases.\r\n\r\nThumbs up for instrumenting to get more information on this (and on when we are, in general, going to the monitors for maps). Do we have any tickets for this?",
+   "private_notes": false,
+   "updated_on": "2013-07-04T19:52:52Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  },
+  {
+   "created_on": "2019-03-11T21:35:36Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "19",
+     "new_value": "OSD",
+     "old_value": null,
+     "property": "cf"
+    }
+   ],
+   "id": 131568,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2019-03-11T21:35:36Z",
+   "user": {
+    "id": 3452,
+    "name": "Patrick Donnelly"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": "2013-06-07",
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "osd/client: messages should be tagged with the earliest sane map",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 2,
+  "name": "Feature"
+ },
+ "updated_on": "2019-03-11T21:35:36Z"
+}

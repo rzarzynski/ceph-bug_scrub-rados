@@ -1,0 +1,158 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 11202,
+  "name": "Prashant Tambe"
+ },
+ "closed_on": null,
+ "created_on": "2020-10-22T19:08:59Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Community (user)"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "2 - major"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "600"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": [
+    "ceph-ansible"
+   ]
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "Tried pool creation using ceph-ansibles-4.0 and replication pool failed with following error :   \r\nBuild : Nautilus 14.2.12 (2f3caa3b8b3d5c5f2719a1e9d8e7deea5ae1a5c6) nautilus (stable)\r\n\r\n\r\n2020-10-22 12:21:11,473 p=16321 u=root |  TASK [create replicated pool] **************************************************\r\n2020-10-22 12:21:11,475 p=16321 u=root |  Thursday 22 October 2020  12:21:11 +0000 (0:00:00.457)       0:00:04.033 ******\r\n2020-10-22 12:21:12,156 p=16321 u=root |  FAILED - RETRYING: create replicated pool (3 retries left).\r\n2020-10-22 12:21:17,618 p=16321 u=root |  FAILED - RETRYING: create replicated pool (2 retries left).\r\n2020-10-22 12:21:23,124 p=16321 u=root |  FAILED - RETRYING: create replicated pool (1 retries left).\r\n2020-10-22 12:21:28,642 p=16321 u=root |  fatal: [host-01]: FAILED! => changed=true\r\n  attempts: 3\r\n  cmd:\r\n  - ceph\r\n  - osd\r\n  - pool\r\n  - create\r\n  - rgw-pool-2\r\n  - '64'\r\n  - replicated\r\n  delta: '0:00:00.348942'\r\n  end: '2020-10-22 07:21:28.598618'\r\n  msg: non-zero return code\r\n  rc: 1\r\n  start: '2020-10-22 07:21:28.249676'\r\n  stderr: 'Error EPERM: For better initial performance on pools expected to store a large number of objects, consider supplying the expected_num_objects parameter when creating the pool. Pass --yes-i-really-mean-it to ignore it'\r\n  stderr_lines: <omitted>\r\n  stdout: ''\r\n  stdout_lines: <omitted>\r\n\r\n\r\nNote : I am not getting this error on Nautilus 14.2.11 build (f7fdb2f52131f54b891a2ec99d8205561242cdaf) nautilus (stable)",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "fixed_version": {
+  "id": 600,
+  "name": "v14.2.12"
+ },
+ "id": 47952,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2020-10-22T19:52:23Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "category_id",
+     "new_value": null,
+     "old_value": "86",
+     "property": "attr"
+    }
+   ],
+   "id": 177761,
+   "notes": "14.2.12 introduced the following change in https://github.com/ceph/ceph/pull/37474, which is probably the case you are hitting.\r\n\r\n<pre> \r\n   if (has_filestore_osd &&\r\n        expected_num_objects == 0 &&\r\n        cct->_conf->filestore_merge_threshold < 0) {\r\n      int osds = osdmap.get_num_osds();\r\n      bool sure = false;\r\n      cmd_getval(cct, cmdmap, \"yes_i_really_mean_it\", sure);\r\n      if (!sure && osds && (pg_num >= 1024 || pg_num / osds >= 100)) {\r\n        ss << \"For better initial performance on pools expected to store a \"\r\n           << \"large number of objects, consider supplying the \"\r\n           << \"expected_num_objects parameter when creating the pool.\"\r\n           << \" Pass --yes-i-really-mean-it to ignore it\";\r\n        err = -EPERM;\r\n        goto reply;\r\n      }\r\n    }\r\n</pre>\r\n\r\nYou can ignore this recommendation by passing --yes-i-really-mean-it to pool create.",
+   "private_notes": false,
+   "updated_on": "2020-10-22T19:52:23Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  },
+  {
+   "created_on": "2020-10-27T21:06:29Z",
+   "details": [],
+   "id": 178108,
+   "notes": "Neha Ojha wrote:\r\n> 14.2.12 introduced the following change in https://github.com/ceph/ceph/pull/37474, which is probably the case you are hitting.\r\n> \r\n> [...]\r\n> \r\n> You can ignore this recommendation by passing --yes-i-really-mean-it to pool create.\r\n\r\nThanks for the reply Neha! But option \"--yes-i-really-mean-it\" is not working with 'ceph osd pool create' command. Is there any other way to ignore this ?",
+   "private_notes": false,
+   "updated_on": "2020-10-27T21:06:29Z",
+   "user": {
+    "id": 11202,
+    "name": "Prashant Tambe"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "Replicated pool creation fails Nautilus 14.2.12 build when cluster runs with filestore OSDs",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2020-10-27T21:06:29Z"
+}

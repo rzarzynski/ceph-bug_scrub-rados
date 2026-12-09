@@ -1,0 +1,194 @@
+{
+ "attachments": [
+  {
+   "author": {
+    "id": 6996,
+    "name": "Debashis Mondal"
+   },
+   "content_type": "text/plain",
+   "content_url": "https://tracker.ceph.com/attachments/download/3265/Negative_value_handling.txt",
+   "created_on": "2018-02-26T05:07:31Z",
+   "description": "",
+   "filename": "Negative_value_handling.txt",
+   "filesize": 1153,
+   "id": 3265
+  },
+  {
+   "author": {
+    "id": 6996,
+    "name": "Debashis Mondal"
+   },
+   "content_type": "text/plain",
+   "content_url": "https://tracker.ceph.com/attachments/download/3266/osd_heartbeat_interval.txt",
+   "created_on": "2018-02-26T05:07:51Z",
+   "description": "",
+   "filename": "osd_heartbeat_interval.txt",
+   "filesize": 1993,
+   "id": 3266
+  }
+ ],
+ "author": {
+  "id": 6996,
+  "name": "Debashis Mondal"
+ },
+ "category": {
+  "id": 111,
+  "name": "Administration/Usability"
+ },
+ "closed_on": null,
+ "created_on": "2018-02-26T05:07:55Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": null
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "Execution Steps:\r\n-------------------\r\n1.  Set negative value for parameter \"osd_heartbeat_interval\" in ceph.conf\r\n2. Check the applied configuration via below command\r\n    #ceph daemon /var/run/ceph/ceph-mon.*.asok config show\r\n\r\nObservation:\r\n-------------\r\nAs per Error handling and data validation of ceph, it is observed that if any wrong value is set in configuration regarding any particular field within config file, it will either take the default configuration value or throw warning/error. This is the expected behaviour.\r\n\r\nBut in case of setting negative value for some fields, the setting gets reflected within giving any error/warning.\r\n\r\nUnable to perform Ceph OSD Heartbeat Operation (Thread::osd_srv_heartbt), while \"osd heartbeat interval\" is set to 0.\r\n\r\nPerform Ceph OSD Heartbeat Operation (Thread::osd_srv_heartbt) continuously without any delay, while \"osd heartbeat interval\" is set to any negative value (Eg: -1 is set here).\r\n\r\nRemark: \r\n-------------\r\nWe have also observed this behavior for some other fields. \r\nIt seems that Ceph has this kind of limitation for other fields as well.\r\n\r\nSolution:\r\n------------\r\nThere should be a proper validation of configuration parameters for negative values.\r\n\r\nNote: Please refer attachments for details\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 23132,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2018-02-26T13:11:44Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "9",
+     "property": "attr"
+    }
+   ],
+   "id": 108030,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2018-02-26T13:11:44Z",
+   "user": {
+    "id": 2027,
+    "name": "Jason Dillaman"
+   }
+  },
+  {
+   "created_on": "2018-02-28T22:41:25Z",
+   "details": [
+    {
+     "name": "subject",
+     "new_value": "some config values should be unsigned, to disallow negative values",
+     "old_value": "Error handling is not properly defined on Ceph configuration parameters.",
+     "property": "attr"
+    },
+    {
+     "name": "category_id",
+     "new_value": "111",
+     "old_value": null,
+     "property": "attr"
+    },
+    {
+     "name": "status_id",
+     "new_value": "18",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 108295,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2018-02-28T22:41:25Z",
+   "user": {
+    "id": 58,
+    "name": "Josh Durgin"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": "2018-02-26",
+ "status": {
+  "id": 18,
+  "is_closed": false,
+  "name": "Triaged"
+ },
+ "subject": "some config values should be unsigned, to disallow negative values",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2018-02-28T22:41:25Z"
+}

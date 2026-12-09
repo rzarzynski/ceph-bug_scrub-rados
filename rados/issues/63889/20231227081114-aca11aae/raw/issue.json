@@ -1,0 +1,292 @@
+{
+ "assigned_to": {
+  "id": 13092,
+  "name": "Matan Breizman"
+ },
+ "attachments": [
+  {
+   "author": {
+    "id": 13267,
+    "name": "jianwei zhang"
+   },
+   "content_type": "image/png",
+   "content_url": "https://tracker.ceph.com/attachments/download/6721/osd0-osdmap-change.png",
+   "created_on": "2023-12-26T01:40:40Z",
+   "description": "",
+   "filename": "osd0-osdmap-change.png",
+   "filesize": 366932,
+   "id": 6721,
+   "thumbnail_url": "https://tracker.ceph.com/attachments/thumbnail/6721"
+  }
+ ],
+ "author": {
+  "id": 13267,
+  "name": "jianwei zhang"
+ },
+ "closed_on": null,
+ "created_on": "2023-12-25T09:23:59Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": "2023-12-25"
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "663"
+   ]
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "OSD"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "<pre><code class=\"text\">\r\nOSDMap trimming lower bound is originated from the monitor's `osdmap_first_committed` epoch.\r\nThis value is shared from the monitor to the OSDs through OSDMap messages (MOSDMaps).\r\nIn the scenario where there is no OSDMap related activity, the monitor may have new `osdmap_first_committed` epoch without informing the OSDs about it.\r\nAs a result the OSDSuperblock::cluster_osdmap_trim_lower_bound (mon's `osdmap_first_committed`)\r\nwill remain \"stale\" until the next MOSDMap shared from the monitor. Since the tlb is stale, trim_maps calls won't actually trim any maps.\r\n\r\nTo resolve this scenario, we can enhance the monitor's behavior to share a MOSDMap with the new cluster_osdmap_trim_lower_bound\r\nregardless of any MOSDMap activity.\r\n</code></pre>\r\n\r\n\r\nref-PR: (osd: fix scheduling of OSD::trim_maps is not timely) https://github.com/ceph/ceph/pull/54686 \r\n\r\n\r\nProblem Description\r\n1. ceph -s check HEALTH_OK, and all pg are active+lean\r\n2. ceph report | grep osdmap_, check the latest osdmap epoch is 25307, the oldest osdmap epoch is 24807, the difference between the two is 500 osdmaps\r\n3. ceph tell osd.0 status, view\r\n    - oldest_map is 21594\r\n    - superblock.cluster_osdmap_trim_lower_bound=21594, should be 24807, not as expected\r\n    - newest_map is 25307\r\n    - The difference of `3714` osdmap is not as expected\r\n4. ceph -s --debug_ms=1 > aa 2>&1 show that cluster_osdmap_trim_lower_bound = 24807 of osd_map\r\n\r\n\r\n<pre>\r\n[root@zjw-cmain-dev build]# ceph -s\r\n  cluster:\r\n    id:     713551e4-fec5-453b-ac9e-ae0716d235cb\r\n    health: HEALTH_OK\r\n\r\n  services:\r\n    mon: 1 daemons, quorum a (age 5d)\r\n    mgr: x(active, since 5d)\r\n    osd: 2 osds: 2 up (since 2d), 2 in (since 3d)\r\n         flags noout,nobackfill,norebalance,norecover,noscrub,nodeep-scrub\r\n\r\n  data:\r\n    pools:   2 pools, 256 pgs\r\n    objects: 10.26k objects, 10 GiB\r\n    usage:   10 GiB used, 9.2 TiB / 9.2 TiB avail\r\n    pgs:     256 active+clean\r\n\r\n[root@zjw-cmain-dev build]# ceph osd dump | head\r\nepoch 25307\r\n\r\n[root@zjw-cmain-dev build]# ceph report | grep osdmap_\r\nreport 974124877\r\n    \"osdmap_clean_epochs\": {\r\n    \"osdmap_first_committed\": 24807,\r\n    \"osdmap_last_committed\": 25307,\r\n\r\n25307 - 24807 = 500 epoch osdmap\r\n\r\n[root@zjw-cmain-dev build]# ceph report | jq  .osdmap_clean_epochs\r\nreport 1902116976\r\n{\r\n  \"min_last_epoch_clean\": 25306,\r\n  \"last_epoch_clean\": {\r\n    \"per_pool\": [\r\n      {\r\n        \"poolid\": 1,\r\n        \"floor\": 25307\r\n      },\r\n      {\r\n        \"poolid\": 2,\r\n        \"floor\": 25306\r\n      }\r\n    ]\r\n  },\r\n  \"osd_epochs\": [\r\n    {\r\n      \"id\": 0,\r\n      \"epoch\": 25307\r\n    },\r\n    {\r\n      \"id\": 1,\r\n      \"epoch\": 25307\r\n    }\r\n  ]\r\n}\r\n```\r\n\r\nosd.0.log\r\n```\r\n[root@zjw-cmain-dev build]# tail -n 1000000 out/osd.0.log |grep trim_maps | tail -n  10\r\n2023-12-25T15:23:02.055+0800 7f9d5dfa3700  5 osd.0 25307 trim_maps: min=21594 oldest_map=21594 superblock.cluster_osdmap_trim_lower_bound=21594 service.map_cache.cached_key_lower_bound=25258 \r\n2023-12-25T15:24:04.020+0800 7f9d5dfa3700  5 osd.0 25307 trim_maps: min=21594 oldest_map=21594 superblock.cluster_osdmap_trim_lower_bound=21594 service.map_cache.cached_key_lower_bound=25258 \r\n2023-12-25T15:25:05.060+0800 7f9d5dfa3700  5 osd.0 25307 trim_maps: min=21594 oldest_map=21594 superblock.cluster_osdmap_trim_lower_bound=21594 service.map_cache.cached_key_lower_bound=25258 \r\n2023-12-25T15:26:06.941+0800 7f9d5dfa3700  5 osd.0 25307 trim_maps: min=21594 oldest_map=21594 superblock.cluster_osdmap_trim_lower_bound=21594 service.map_cache.cached_key_lower_bound=25258 \r\n2023-12-25T15:27:08.033+0800 7f9d5dfa3700  5 osd.0 25307 trim_maps: min=21594 oldest_map=21594 superblock.cluster_osdmap_trim_lower_bound=21594 service.map_cache.cached_key_lower_bound=25258 \r\n2023-12-25T15:28:09.170+0800 7f9d5dfa3700  5 osd.0 25307 trim_maps: min=21594 oldest_map=21594 superblock.cluster_osdmap_trim_lower_bound=21594 service.map_cache.cached_key_lower_bound=25258 \r\n2023-12-25T15:29:11.127+0800 7f9d5dfa3700  5 osd.0 25307 trim_maps: min=21594 oldest_map=21594 superblock.cluster_osdmap_trim_lower_bound=21594 service.map_cache.cached_key_lower_bound=25258 \r\n2023-12-25T15:30:12.387+0800 7f9d5dfa3700  5 osd.0 25307 trim_maps: min=21594 oldest_map=21594 superblock.cluster_osdmap_trim_lower_bound=21594 service.map_cache.cached_key_lower_bound=25258 \r\n2023-12-25T15:31:14.312+0800 7f9d5dfa3700  5 osd.0 25307 trim_maps: min=21594 oldest_map=21594 superblock.cluster_osdmap_trim_lower_bound=21594 service.map_cache.cached_key_lower_bound=25258 \r\n2023-12-25T15:32:16.066+0800 7f9d5dfa3700  5 osd.0 25307 trim_maps: min=21594 oldest_map=21594 superblock.cluster_osdmap_trim_lower_bound=21594 service.map_cache.cached_key_lower_bound=25258 \r\n```\r\n\r\n```\r\n[root@zjw-cmain-dev build]# ceph tell osd.0 status\r\n{\r\n    \"cluster_fsid\": \"713551e4-fec5-453b-ac9e-ae0716d235cb\",\r\n    \"osd_fsid\": \"bc068df8-0acb-4164-8262-3813b40ce736\",\r\n    \"whoami\": 0,\r\n    \"state\": \"active\",\r\n    \"maps\": \"[21594~3714]\",\r\n    \"cluster_osdmap_trim_lower_bound\": 21594,\r\n    \"num_pgs\": 128\r\n}\r\n[root@zjw-cmain-dev build]# ceph tell osd.1 status\r\n{\r\n    \"cluster_fsid\": \"713551e4-fec5-453b-ac9e-ae0716d235cb\",\r\n    \"osd_fsid\": \"a62eb046-59cb-40f7-bf63-82c228ef5e30\",\r\n    \"whoami\": 1,\r\n    \"state\": \"active\",\r\n    \"maps\": \"[21594~3714]\",\r\n    \"cluster_osdmap_trim_lower_bound\": 21594,\r\n    \"num_pgs\": 128\r\n}\r\n```\r\n\r\n```\r\n[root@zjw-cmain-dev build]# ceph -s --debug_ms=1 > aa 2>&1\r\n\r\n[root@zjw-cmain-dev build]# grep osdmap aa\r\n2023-12-25T16:10:19.628+0800 7ffb2a3fc700  1 -- 127.0.0.1:0/810641284 --> v2:127.0.0.1:40815/0 -- mon_subscribe({osdmap=0}) v3 -- 0x7ffb24111330 con 0x7ffb240fef90\r\n\r\n[root@zjw-cmain-dev build]# grep osd_map aa\r\n2023-12-25T16:10:19.630+0800 7ffb20ff9700  1 -- 127.0.0.1:0/810641284 <== mon.0 v2:127.0.0.1:40815/0 5 ==== osd_map(25307..25307 src has 24807..25307) v4 ==== 2651+0+0 (crc 0 0 0) 0x7ffb14032bb0 con 0x7ffb240fef90\r\n\r\n\r\nMonitor::handle_subscribe\r\nOSDMonitor::check_osdmap_sub\r\nsub->session->con->send_message(build_latest_full(sub->session->con_features));\r\nOSDMonitor::build_latest_full\r\n\r\nclass MOSDMap final : public Message {\r\n  void print(std::ostream& out) const override {\r\n    out << \"osd_map(\" << get_first() << \"..\" << get_last();\r\n    if (cluster_osdmap_trim_lower_bound || newest_map)\r\n      out << \" src has \" << cluster_osdmap_trim_lower_bound\r\n          << \"..\" << newest_map;\r\n    out << \")\";\r\n  }\r\n};\r\n\r\ncluster_osdmap_trim_lower_bound = 24807\r\nnewest_map = 25307\r\n</pre>\r\n\r\n\r\n\r\nreproduce\r\n<pre>\r\n1. # cat start-cluster.sh\r\n#!/bin/sh\r\nset -x\r\n\r\nrm -rf dev ceph.conf out\r\n\r\nMON=1 MGR=1 OSD=1 FS=0 MDS=0 RGW=0 ../src/vstart.sh -n -l -X -b --msgr2 \\\r\n\t--bluestore-devs /dev/disk/by-id/ata-ST10000NM0196-2AA131_ZA29A049 \\\r\n\t--bluestore-db-devs /dev/disk/by-id/ata-INTEL_SSDSC2KG480G8_BTYG909204YN480BGN-part3 \\\r\n\t--bluestore-wal-devs /dev/disk/by-id/ata-INTEL_SSDSC2KG480G8_BTYG909204YN480BGN-part1\r\n\r\n\r\n2. # ../src/vstart.sh --inc-osd\r\n\r\n3. # crush tree\r\n   osd.0 in root default-root-0\r\n   osd.1 in root default-root-1\r\n\r\n4. # create pool\r\n   create test-pool-0 with default-root-0 root. (single replicas)\r\n   create test-pool-1 with default-root-1 root. (single replicas)\r\n\r\n5. # kill -9 <osd.0.pid>\r\n\r\n6. # change osdmap\r\nfor i in {1..10000}; do\r\n\tceph osd pool application rm \"test-pool-1\" rgw \"abc\"\r\n\tceph osd pool application set \"test-pool-1\" rgw \"abc\" \"efg\"\r\n\tceph osd dump | head -n 1\r\ndone\r\n\r\n7. # record osdmap info\r\n  ceph osd dump | head\r\n  ceph report | grep osdmap\r\n  ceph report | jq .osdmap_clean_epochs\r\n  ceph tell osd.1 status\r\n\r\n8. # start osd.0\r\n  init-ceph start osd.0\r\n\r\n9. # record osdmap info\r\n  ceph tell osd.0 status\r\n  ceph tell osd.1 status\r\n  ceph osd dump | head\r\n  ceph report | grep osdmap\r\n  ceph report | jq .osdmap_clean_epochs\r\n\r\n10. # ceph daemon osd.0 config set debug_osd 20\r\n      ceph daemon osd.1 config set debug_osd 20\r\n      ceph daemon osd.0 config set osd_map_trim_min_interval 60\r\n      ceph daemon osd.1 config set osd_map_trim_min_interval 60\r\n\r\n11. tail -f out/osd.0.log | grep trim_maps\r\n\r\n\r\n\r\n\r\n</pre>\r\n\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 63889,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2023-12-25T09:28:45Z",
+   "details": [],
+   "id": 252046,
+   "notes": "\r\n\r\n# 2023-12-25 ceph osd down osd.1 trigger osdmap change\r\n\r\n\r\nA temporary solution is to down an osd, triggering osdmap changes,\r\nLet mon update cluster_osdmap_trim_lower_bound = first_committed epoch\r\n\r\n\r\nosd.0.log\r\n```\r\n2023-12-25T16:27:34.178+0800 7f9d5dfa3700  5 osd.0 25307 trim_maps: min=21594 oldest_map=21594 superblock.cluster_osdmap_trim_lower_bound=21594 service.map_cache.cached_key_lower_bound=25258 \r\n2023-12-25T16:28:36.027+0800 7f9d5dfa3700  5 osd.0 25307 trim_maps: min=21594 oldest_map=21594 superblock.cluster_osdmap_trim_lower_bound=21594 service.map_cache.cached_key_lower_bound=25258 \r\n2023-12-25T16:29:37.190+0800 7f9d5dfa3700  5 osd.0 25307 trim_maps: min=21594 oldest_map=21594 superblock.cluster_osdmap_trim_lower_bound=21594 service.map_cache.cached_key_lower_bound=25258 \r\n2023-12-25T16:30:02.824+0800 7f9d50d7a700  5 osd.0 25307 trim_maps: min=24807 oldest_map=21594 superblock.cluster_osdmap_trim_lower_bound=24807 service.map_cache.cached_key_lower_bound=25258 \r\n2023-12-25T16:30:04.182+0800 7f9d50d7a700  5 osd.0 25308 trim_maps: min=24807 oldest_map=21609 superblock.cluster_osdmap_trim_lower_bound=24807 service.map_cache.cached_key_lower_bound=25258 \r\n2023-12-25T16:30:06.448+0800 7f9d50d7a700  5 osd.0 25309 trim_maps: min=24807 oldest_map=21624 superblock.cluster_osdmap_trim_lower_bound=24807 service.map_cache.cached_key_lower_bound=25258 \r\n2023-12-25T16:31:08.162+0800 7f9d5dfa3700  5 osd.0 25311 trim_maps: min=24807 oldest_map=21639 superblock.cluster_osdmap_trim_lower_bound=24807 service.map_cache.cached_key_lower_bound=25262 \r\n2023-12-25T16:32:10.047+0800 7f9d5dfa3700  5 osd.0 25311 trim_maps: min=24807 oldest_map=21654 superblock.cluster_osdmap_trim_lower_bound=24807 service.map_cache.cached_key_lower_bound=25262 \r\n2023-12-25T16:33:11.052+0800 7f9d5dfa3700  5 osd.0 25311 trim_maps: min=24807 oldest_map=21669 superblock.cluster_osdmap_trim_lower_bound=24807 service.map_cache.cached_key_lower_bound=25262 \r\n2023-12-25T16:34:12.234+0800 7f9d5dfa3700  5 osd.0 25311 trim_maps: min=24807 oldest_map=21684 superblock.cluster_osdmap_trim_lower_bound=24807 service.map_cache.cached_key_lower_bound=25262 \r\n2023-12-25T16:35:14.175+0800 7f9d5dfa3700  5 osd.0 25311 trim_maps: min=24807 oldest_map=21699 superblock.cluster_osdmap_trim_lower_bound=24807 service.map_cache.cached_key_lower_bound=25262 \r\n```",
+   "private_notes": false,
+   "updated_on": "2023-12-25T09:28:45Z",
+   "user": {
+    "id": 13267,
+    "name": "jianwei zhang"
+   }
+  },
+  {
+   "created_on": "2023-12-26T01:53:05Z",
+   "details": [
+    {
+     "name": "6721",
+     "new_value": "osd0-osdmap-change.png",
+     "old_value": null,
+     "property": "attachment"
+    }
+   ],
+   "id": 252051,
+   "notes": "After 12 hours, observe the number of osdmaps of osd,0:\r\n\r\n<pre>\r\n[root@zjw-cmain-dev build]# ceph daemon osd.0 status\r\n{\r\n    \"cluster_fsid\": \"713551e4-fec5-453b-ac9e-ae0716d235cb\",\r\n    \"osd_fsid\": \"bc068df8-0acb-4164-8262-3813b40ce736\",\r\n    \"whoami\": 0,\r\n    \"state\": \"active\",\r\n    \"maps\": \"[24807~505]\",\r\n    \"cluster_osdmap_trim_lower_bound\": 24807,\r\n    \"num_pgs\": 128\r\n}\r\n\r\n\r\n[root@zjw-cmain-dev build]# ceph report | grep osdmap_\r\nreport 2402830739\r\n    \"osdmap_clean_epochs\": {\r\n    \"osdmap_first_committed\": 24807,\r\n    \"osdmap_last_committed\": 25311,\r\n\r\n\r\n[root@zjw-cmain-dev build]# ceph report | jq .osdmap_clean_epochs\r\nreport 744581619\r\n{\r\n  \"min_last_epoch_clean\": 25309,\r\n  \"last_epoch_clean\": {\r\n    \"per_pool\": [\r\n      {\r\n        \"poolid\": 1,\r\n        \"floor\": 25309\r\n      },\r\n      {\r\n        \"poolid\": 2,\r\n        \"floor\": 25311\r\n      }\r\n    ]\r\n  },\r\n  \"osd_epochs\": [\r\n    {\r\n      \"id\": 0,\r\n      \"epoch\": 25311\r\n    },\r\n    {\r\n      \"id\": 1,\r\n      \"epoch\": 25311\r\n    }\r\n  ]\r\n}\r\n</pre>\r\n\r\n!osd0-osdmap-change.png!\r\n\r\nThe line chart of the picture shows:\r\n- min: Indicates that the OSD::trim_maps function selects the epoch of the minimum boundary.\r\n- superblock.cluster_osdmap_trim_lower_bound: Indicates the maximum osdmap trim boundary of the cluster obtained by osd.0 when receiving the MOSDMap message.\r\n- oldest_map: indicates the oldest osdmap epoch held by osd.0\r\n- Among them, the polylines of min/superblock.cluster_osdmap_trim_lower_bound are completely overlapping\r\n\r\nThe reason why osd.0 min/superblock.cluster_osdmap_trim_lower_bound increased from epoch 21594 to 24807\r\n- Executing ceph osd down osd.1 near this point in epoch 24807 triggered the osdmap change\r\n- osd.0 received the MOSDMap message sent by mon, in which cluster_osdmap_trim_lower_bound was updated to 24807\r\n- So the OSD::trim_maps function of osd.0 got 24807 when getting min\r\n\r\nThe reason why osd.0 oldest_map has a slash change:\r\n- Due to the this pr https://github.com/ceph/ceph/pull/54686, periodic OSD::trim_maps calls are added in OSD::tick to trim osdmap epochs in the [oldest_map,superblock.cluster_osdmap_trim_lower_bound) interval\r\n- Call OSD::trim_maps every 1 minute\r\n- Trim 30 object transactions and 15 osdmaps each time\r\n- So, there is a relatively slow trend of cropping\r\n\r\n\r\nin conclusion:\r\n- Currently even though periodic OSD::trim_maps calls are added to OSD::tick,\r\n- In some scenarios, thousands of osdmaps held by ceph-osd that should be cropped still cannot be cropped in time.\r\n- You can only trigger clipping until the next time osdmap changes.\r\n- The reason:\r\n(1) ceph-osd\u2019s superblock.cluster_osdmap_trim_lower_bound can only rely on the cluster_osdmap_trim_lower_bound parameter carried in the MOSDMap message;\r\n(2) ceph-mon trim osdmap is min_last_epoch_clean reported periodically by ceph-osd through send_beacon, and this report is one-way ceph-osd ==> ceph-mon,\r\n(3) If osdmap has not changed, even if all pg are in active+clean state, and ceph-mon has completed trim osdmap to a new boundary, since we have no change in osdmap epoch after ceph-mon trim osdmap, there is no change in osdmap epoch. It is impossible to notify ceph-osd in time that the current cluster_osdmap_trim_lower_bound has been updated, and ceph-osd is still holding the old osdmap.\r\n\r\nPossible solutions:\r\nAfter ceph-mon completes trim osdmap, update the osdmap epoch and spread it to all ceph-osd through MOSDMap.\r\nAfter ceph-osd obtains the new cluster_osdmap_trim_lower_bound, it trims it periodically.",
+   "private_notes": false,
+   "updated_on": "2023-12-26T01:53:05Z",
+   "user": {
+    "id": 13267,
+    "name": "jianwei zhang"
+   }
+  },
+  {
+   "created_on": "2023-12-26T04:52:14Z",
+   "details": [],
+   "id": 252053,
+   "notes": "Solution 1:\r\n\r\nCan we add a new cluster_osdmap_trim_lower_bound member variable in OSDMap?\r\n\r\nWhenever Mon completes the trimming of OSDMap, \r\nit adds another OSDMap change, that is, cluster_osdmap_trim_lower_bound = get_first_committed() and epoch + 1, \r\nand then passes it to each osd.",
+   "private_notes": false,
+   "updated_on": "2023-12-26T04:52:14Z",
+   "user": {
+    "id": 13267,
+    "name": "jianwei zhang"
+   }
+  },
+  {
+   "created_on": "2023-12-26T05:03:31Z",
+   "details": [],
+   "id": 252054,
+   "notes": "Solution 2:\r\n\r\nRely on MOSDBeacon and MOSDMap message interaction to update the superblock.cluster_osdmap_trim_lower_bound of each ceph-osd\u3002\r\n\r\n(1) When ceph-osd sends_beacon to ceph-mon OSD::send_beacon, add the superblock.cluster_osdmap_trim_lower_bound variable of the current osd to MOSDBeacon and send it to ceph-mon together;\r\n(2) After ceph-mon receives MOSDBeacon, if MOSDBeacon.cluster_osdmap_trim_lower_bound < get_first_committed(), then send an empty MOSDMap to the ceph-osd with the latest cluster_osdmap_trim_lower_bound\r\n(3) After ceph-osd receives MOSDMap, if MOSDMap.cluster_osdmap_trim_lower_bound < superblock.cluster_osdmap_trim_lower_bound, update superblock.cluster_osdmap_trim_lower_bound\r\n(4) In OSD::tick of ceph-osd, you can trim osdmap periodically",
+   "private_notes": false,
+   "updated_on": "2023-12-26T05:03:31Z",
+   "user": {
+    "id": 13267,
+    "name": "jianwei zhang"
+   }
+  },
+  {
+   "created_on": "2023-12-26T08:05:25Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "11",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "assigned_to_id",
+     "new_value": "13092",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 252056,
+   "notes": "jianwei zhang wrote:\r\n> Solution 1:\r\n> Can we add a new cluster_osdmap_trim_lower_bound member variable in OSDMap?\r\n> \r\n> Whenever Mon completes the trimming of OSDMap, \r\n> it adds another OSDMap change, that is, cluster_osdmap_trim_lower_bound = get_first_committed() and epoch + 1, \r\n> and then passes it to each osd.\r\n\r\nIIUC, this is already true, See `OSDMonitor::build_latest_full` or OSDMonitor::build_incremental`OSDMonitor::build_incremental`:\r\n\r\n<pre><code class=\"text\">\r\nm->cluster_osdmap_trim_lower_bound = get_first_committed();\r\n</code></pre>\r\n\r\n> Solution 2:\r\n>\r\n> Rely on MOSDBeacon and MOSDMap message interaction to update the superblock.cluster_osdmap_trim_lower_bound of each ceph-osd\u3002\r\n> ...\r\n> After ceph-osd receives MOSDMap, if MOSDMap.cluster_osdmap_trim_lower_bound < superblock.cluster_osdmap_trim_lower_bound, update superblock.cluster_osdmap_trim_lower_bound\r\n\r\nSee OSD::handle_osd_map:\r\n<pre><code class=\"text\">\r\n  if (superblock.cluster_osdmap_trim_lower_bound < m->cluster_osdmap_trim_lower_bound) {\r\n    superblock.cluster_osdmap_trim_lower_bound = m->cluster_osdmap_trim_lower_bound;\r\n</code></pre>\r\n\r\n\r\nI don't yet fully understand what is the bug here, trimming factors in multiple config options that affect the triggering trim_maps. Some of the key ones are: `osd_beacon_report_interval`, `paxos_service_trim_min` and `mon_min_osdmap_epochs`.\r\nReducing OSD beacon intervals and mon's OSDMap related options will also decrease the \"long time\" of no calls to trim_maps.\r\nPlease try these options and let me know if you still experience any issues.\r\n\r\n",
+   "private_notes": false,
+   "updated_on": "2023-12-26T08:05:25Z",
+   "user": {
+    "id": 13092,
+    "name": "Matan Breizman"
+   }
+  },
+  {
+   "created_on": "2023-12-26T12:17:38Z",
+   "details": [],
+   "id": 252059,
+   "notes": "The BUG is:\r\n\r\n(1) ceph-mon has completed osdmap trim,\r\n(2) But in a scenario where osdmap has not changed for a long time,\r\n         1> ceph-osd cannot receive MOSDMap.cluster_osdmap_trim_lower_bound,\r\n         2> There is no way to update superblock.cluster_osdmap_trim_lower_bound,\r\n         3> Eventually ceph-osd cannot perform OSD::trim_maps",
+   "private_notes": false,
+   "updated_on": "2023-12-26T12:17:38Z",
+   "user": {
+    "id": 13267,
+    "name": "jianwei zhang"
+   }
+  },
+  {
+   "created_on": "2023-12-26T12:26:45Z",
+   "details": [],
+   "id": 252060,
+   "notes": "Hi matan-B,\r\n\r\n\uff081\uff09ceph-mon has completed osdmap trim\r\n\r\n<pre>\r\n# ceph report | grep osdmap_\r\nreport 974124877\r\n    \"osdmap_clean_epochs\": {\r\n    \"osdmap_first_committed\": 24807,\r\n    \"osdmap_last_committed\": 25307,       //25307 - 24807 = 500 osdmaps\r\n</pre>\r\n\r\n\uff082\uff09But in a scenario where osdmap has not changed for a long time,\r\n1> ceph-osd cannot receive MOSDMap.cluster_osdmap_trim_lower_bound,\r\n2> There is no way to update superblock.cluster_osdmap_trim_lower_bound,\r\n3> Eventually ceph-osd cannot perform OSD::trim_maps\r\n\r\n<pre>\r\n[root@zjw-cmain-dev build]# ceph tell osd.0 status\r\n{\r\n    \"cluster_fsid\": \"713551e4-fec5-453b-ac9e-ae0716d235cb\",\r\n    \"osd_fsid\": \"bc068df8-0acb-4164-8262-3813b40ce736\",\r\n    \"whoami\": 0,\r\n    \"state\": \"active\",\r\n    \"maps\": \"[21594~3714]\",\r\n    \"cluster_osdmap_trim_lower_bound\": 21594,     \r\n    \"num_pgs\": 128\r\n}\r\n[root@zjw-cmain-dev build]# ceph tell osd.1 status\r\n{\r\n    \"cluster_fsid\": \"713551e4-fec5-453b-ac9e-ae0716d235cb\",\r\n    \"osd_fsid\": \"a62eb046-59cb-40f7-bf63-82c228ef5e30\",\r\n    \"whoami\": 1,\r\n    \"state\": \"active\",\r\n    \"maps\": \"[21594~3714]\",                    // osd store 3714 osdmaps, more than 500 osdmaps\r\n    \"cluster_osdmap_trim_lower_bound\": 21594,  //but osd superblock.tlb still is 21594, not is 24807\r\n    \"num_pgs\": 128\r\n}\r\n</pre>",
+   "private_notes": false,
+   "updated_on": "2023-12-26T12:26:45Z",
+   "user": {
+    "id": 13267,
+    "name": "jianwei zhang"
+   }
+  },
+  {
+   "created_on": "2023-12-26T17:08:54Z",
+   "details": [
+    {
+     "name": "tracker_id",
+     "new_value": "2",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "status_id",
+     "new_value": "1",
+     "old_value": "11",
+     "property": "attr"
+    },
+    {
+     "name": "priority_id",
+     "new_value": "3",
+     "old_value": "4",
+     "property": "attr"
+    }
+   ],
+   "id": 252070,
+   "notes": "I think that this is more of a RFE than a bug. If I could suggest a rephrase:\r\n\r\n<pre><code class=\"text\">\r\nOSD (trim_maps): Missing periodic MOSDMap updates from monitor\r\n\r\nOSDMap trimming lower bound is originated from the monitor's `osdmap_first_committed` epoch.\r\nThis value is shared from the monitor to the OSDs through OSDMap messages (MOSDMaps).\r\nIn the scenario where there is no OSDMap related activity, the monitor may have new `osdmap_first_committed` epoch without informing the OSDs about it.\r\nAs a result the OSDSuperblock::cluster_osdmap_trim_lower_bound (mon's `osdmap_first_committed`)\r\nwill remain \"stale\" until the next MOSDMap shared from the monitor. Since the tlb is stale, trim_maps calls won't actually trim any maps.\r\n\r\nTo resolve this scenario, we can enhance the monitor's behavior to share a MOSDMap with the new cluster_osdmap_trim_lower_bound\r\nregardless of any MOSDMap activity.\r\n</code></pre>\r\n\r\n\r\nThe way I see it, we can reply to the OSD using with mon's latest map in one of the following options (OSDMonitor::send_latest):\r\n\r\n* Send the latest mon MOSDMap periodically (every _n_ OSD beacons? / ticks?)\r\n\r\n* Add the OSD's local cluster_osdmap_trim_lower_bound to MOSDBeacon to detect \"stale\" ones and share latest accordingly.\r\n\r\n* Re-use MOSDFull logic, once every `osd_mon_report_interval` the OSD asks the monitor for full update if needed (See OSD::send_full_update()).\r\n  (Enhance existing implementation?)\r\n\r\nThank you for the report jianwei. Let me know if I understood correctly.\r\n",
+   "private_notes": false,
+   "updated_on": "2023-12-26T17:08:54Z",
+   "user": {
+    "id": 13092,
+    "name": "Matan Breizman"
+   }
+  },
+  {
+   "created_on": "2023-12-27T02:33:43Z",
+   "details": [],
+   "id": 252079,
+   "notes": "Yes, your understanding is completely correct.\r\n\r\nLet\u2019s think about possible solutions together,\r\nTo completely strengthen the logic related to mon/osd osdmap trim,\r\nAvoid expired osdmaps from occupying a large amount of storage space for a long time.\r\n\r\nThank you",
+   "private_notes": false,
+   "updated_on": "2023-12-27T02:33:43Z",
+   "user": {
+    "id": 13267,
+    "name": "jianwei zhang"
+   }
+  },
+  {
+   "created_on": "2023-12-27T08:11:14Z",
+   "details": [
+    {
+     "name": "subject",
+     "new_value": "OSD (trim_maps): Missing periodic MOSDMap updates from monitor",
+     "old_value": "OSD trim_maps - osdmap not change for a long time and not trigger trim_maps in ceph-osd",
+     "property": "attr"
+    },
+    {
+     "name": "description",
+     "new_value": "<pre><code class=\"text\">\r\nOSDMap trimming lower bound is originated from the monitor's `osdmap_first_committed` epoch.\r\nThis value is shared from the monitor to the OSDs through OSDMap messages (MOSDMaps).\r\nIn the scenario where there is no OSDMap related activity, the monitor may have new `osdmap_first_committed` epoch without informing the OSDs about it.\r\nAs a result the OSDSuperblock::cluster_osdmap_trim_lower_bound (mon's `osdmap_first_committed`)\r\nwill remain \"stale\" until the next MOSDMap shared from the monitor. Since the tlb is stale, trim_maps calls won't actually trim any maps.\r\n\r\nTo resolve this scenario, we can enhance the monitor's behavior to share a MOSDMap with the new cluster_osdmap_trim_lower_bound\r\nregardless of any MOSDMap activity.\r\n</code></pre>\r\n\r\n\r\nref-PR: (osd: fix scheduling of OSD::trim_maps is not timely) https://github.com/ceph/ceph/pull/54686 \r\n\r\n\r\nProblem Description\r\n1. ceph -s check HEALTH_OK, and all pg are active+lean\r\n2. ceph report | grep osdmap_, check the latest osdmap epoch is 25307, the oldest osdmap epoch is 24807, the difference between the two is 500 osdmaps\r\n3. ceph tell osd.0 status, view\r\n    - oldest_map is 21594\r\n    - superblock.cluster_osdmap_trim_lower_bound=21594, should be 24807, not as expected\r\n    - newest_map is 25307\r\n    - The difference of `3714` osdmap is not as expected\r\n4. ceph -s --debug_ms=1 > aa 2>&1 show that cluster_osdmap_trim_lower_bound = 24807 of osd_map\r\n\r\n\r\n<pre>\r\n[root@zjw-cmain-dev build]# ceph -s\r\n  cluster:\r\n    id:     713551e4-fec5-453b-ac9e-ae0716d235cb\r\n    health: HEALTH_OK\r\n\r\n  services:\r\n    mon: 1 daemons, quorum a (age 5d)\r\n    mgr: x(active, since 5d)\r\n    osd: 2 osds: 2 up (since 2d), 2 in (since 3d)\r\n         flags noout,nobackfill,norebalance,norecover,noscrub,nodeep-scrub\r\n\r\n  data:\r\n    pools:   2 pools, 256 pgs\r\n    objects: 10.26k objects, 10 GiB\r\n    usage:   10 GiB used, 9.2 TiB / 9.2 TiB avail\r\n    pgs:     256 active+clean\r\n\r\n[root@zjw-cmain-dev build]# ceph osd dump | head\r\nepoch 25307\r\n\r\n[root@zjw-cmain-dev build]# ceph report | grep osdmap_\r\nreport 974124877\r\n    \"osdmap_clean_epochs\": {\r\n    \"osdmap_first_committed\": 24807,\r\n    \"osdmap_last_committed\": 25307,\r\n\r\n25307 - 24807 = 500 epoch osdmap\r\n\r\n[root@zjw-cmain-dev build]# ceph report | jq  .osdmap_clean_epochs\r\nreport 1902116976\r\n{\r\n  \"min_last_epoch_clean\": 25306,\r\n  \"last_epoch_clean\": {\r\n    \"per_pool\": [\r\n      {\r\n        \"poolid\": 1,\r\n        \"floor\": 25307\r\n      },\r\n      {\r\n        \"poolid\": 2,\r\n        \"floor\": 25306\r\n      }\r\n    ]\r\n  },\r\n  \"osd_epochs\": [\r\n    {\r\n      \"id\": 0,\r\n      \"epoch\": 25307\r\n    },\r\n    {\r\n      \"id\": 1,\r\n      \"epoch\": 25307\r\n    }\r\n  ]\r\n}\r\n```\r\n\r\nosd.0.log\r\n```\r\n[root@zjw-cmain-dev build]# tail -n 1000000 out/osd.0.log |grep trim_maps | tail -n  10\r\n2023-12-25T15:23:02.055+0800 7f9d5dfa3700  5 osd.0 25307 trim_maps: min=21594 oldest_map=21594 superblock.cluster_osdmap_trim_lower_bound=21594 service.map_cache.cached_key_lower_bound=25258 \r\n2023-12-25T15:24:04.020+0800 7f9d5dfa3700  5 osd.0 25307 trim_maps: min=21594 oldest_map=21594 superblock.cluster_osdmap_trim_lower_bound=21594 service.map_cache.cached_key_lower_bound=25258 \r\n2023-12-25T15:25:05.060+0800 7f9d5dfa3700  5 osd.0 25307 trim_maps: min=21594 oldest_map=21594 superblock.cluster_osdmap_trim_lower_bound=21594 service.map_cache.cached_key_lower_bound=25258 \r\n2023-12-25T15:26:06.941+0800 7f9d5dfa3700  5 osd.0 25307 trim_maps: min=21594 oldest_map=21594 superblock.cluster_osdmap_trim_lower_bound=21594 service.map_cache.cached_key_lower_bound=25258 \r\n2023-12-25T15:27:08.033+0800 7f9d5dfa3700  5 osd.0 25307 trim_maps: min=21594 oldest_map=21594 superblock.cluster_osdmap_trim_lower_bound=21594 service.map_cache.cached_key_lower_bound=25258 \r\n2023-12-25T15:28:09.170+0800 7f9d5dfa3700  5 osd.0 25307 trim_maps: min=21594 oldest_map=21594 superblock.cluster_osdmap_trim_lower_bound=21594 service.map_cache.cached_key_lower_bound=25258 \r\n2023-12-25T15:29:11.127+0800 7f9d5dfa3700  5 osd.0 25307 trim_maps: min=21594 oldest_map=21594 superblock.cluster_osdmap_trim_lower_bound=21594 service.map_cache.cached_key_lower_bound=25258 \r\n2023-12-25T15:30:12.387+0800 7f9d5dfa3700  5 osd.0 25307 trim_maps: min=21594 oldest_map=21594 superblock.cluster_osdmap_trim_lower_bound=21594 service.map_cache.cached_key_lower_bound=25258 \r\n2023-12-25T15:31:14.312+0800 7f9d5dfa3700  5 osd.0 25307 trim_maps: min=21594 oldest_map=21594 superblock.cluster_osdmap_trim_lower_bound=21594 service.map_cache.cached_key_lower_bound=25258 \r\n2023-12-25T15:32:16.066+0800 7f9d5dfa3700  5 osd.0 25307 trim_maps: min=21594 oldest_map=21594 superblock.cluster_osdmap_trim_lower_bound=21594 service.map_cache.cached_key_lower_bound=25258 \r\n```\r\n\r\n```\r\n[root@zjw-cmain-dev build]# ceph tell osd.0 status\r\n{\r\n    \"cluster_fsid\": \"713551e4-fec5-453b-ac9e-ae0716d235cb\",\r\n    \"osd_fsid\": \"bc068df8-0acb-4164-8262-3813b40ce736\",\r\n    \"whoami\": 0,\r\n    \"state\": \"active\",\r\n    \"maps\": \"[21594~3714]\",\r\n    \"cluster_osdmap_trim_lower_bound\": 21594,\r\n    \"num_pgs\": 128\r\n}\r\n[root@zjw-cmain-dev build]# ceph tell osd.1 status\r\n{\r\n    \"cluster_fsid\": \"713551e4-fec5-453b-ac9e-ae0716d235cb\",\r\n    \"osd_fsid\": \"a62eb046-59cb-40f7-bf63-82c228ef5e30\",\r\n    \"whoami\": 1,\r\n    \"state\": \"active\",\r\n    \"maps\": \"[21594~3714]\",\r\n    \"cluster_osdmap_trim_lower_bound\": 21594,\r\n    \"num_pgs\": 128\r\n}\r\n```\r\n\r\n```\r\n[root@zjw-cmain-dev build]# ceph -s --debug_ms=1 > aa 2>&1\r\n\r\n[root@zjw-cmain-dev build]# grep osdmap aa\r\n2023-12-25T16:10:19.628+0800 7ffb2a3fc700  1 -- 127.0.0.1:0/810641284 --> v2:127.0.0.1:40815/0 -- mon_subscribe({osdmap=0}) v3 -- 0x7ffb24111330 con 0x7ffb240fef90\r\n\r\n[root@zjw-cmain-dev build]# grep osd_map aa\r\n2023-12-25T16:10:19.630+0800 7ffb20ff9700  1 -- 127.0.0.1:0/810641284 <== mon.0 v2:127.0.0.1:40815/0 5 ==== osd_map(25307..25307 src has 24807..25307) v4 ==== 2651+0+0 (crc 0 0 0) 0x7ffb14032bb0 con 0x7ffb240fef90\r\n\r\n\r\nMonitor::handle_subscribe\r\nOSDMonitor::check_osdmap_sub\r\nsub->session->con->send_message(build_latest_full(sub->session->con_features));\r\nOSDMonitor::build_latest_full\r\n\r\nclass MOSDMap final : public Message {\r\n  void print(std::ostream& out) const override {\r\n    out << \"osd_map(\" << get_first() << \"..\" << get_last();\r\n    if (cluster_osdmap_trim_lower_bound || newest_map)\r\n      out << \" src has \" << cluster_osdmap_trim_lower_bound\r\n          << \"..\" << newest_map;\r\n    out << \")\";\r\n  }\r\n};\r\n\r\ncluster_osdmap_trim_lower_bound = 24807\r\nnewest_map = 25307\r\n</pre>\r\n\r\n\r\n\r\nreproduce\r\n<pre>\r\n1. # cat start-cluster.sh\r\n#!/bin/sh\r\nset -x\r\n\r\nrm -rf dev ceph.conf out\r\n\r\nMON=1 MGR=1 OSD=1 FS=0 MDS=0 RGW=0 ../src/vstart.sh -n -l -X -b --msgr2 \\\r\n\t--bluestore-devs /dev/disk/by-id/ata-ST10000NM0196-2AA131_ZA29A049 \\\r\n\t--bluestore-db-devs /dev/disk/by-id/ata-INTEL_SSDSC2KG480G8_BTYG909204YN480BGN-part3 \\\r\n\t--bluestore-wal-devs /dev/disk/by-id/ata-INTEL_SSDSC2KG480G8_BTYG909204YN480BGN-part1\r\n\r\n\r\n2. # ../src/vstart.sh --inc-osd\r\n\r\n3. # crush tree\r\n   osd.0 in root default-root-0\r\n   osd.1 in root default-root-1\r\n\r\n4. # create pool\r\n   create test-pool-0 with default-root-0 root. (single replicas)\r\n   create test-pool-1 with default-root-1 root. (single replicas)\r\n\r\n5. # kill -9 <osd.0.pid>\r\n\r\n6. # change osdmap\r\nfor i in {1..10000}; do\r\n\tceph osd pool application rm \"test-pool-1\" rgw \"abc\"\r\n\tceph osd pool application set \"test-pool-1\" rgw \"abc\" \"efg\"\r\n\tceph osd dump | head -n 1\r\ndone\r\n\r\n7. # record osdmap info\r\n  ceph osd dump | head\r\n  ceph report | grep osdmap\r\n  ceph report | jq .osdmap_clean_epochs\r\n  ceph tell osd.1 status\r\n\r\n8. # start osd.0\r\n  init-ceph start osd.0\r\n\r\n9. # record osdmap info\r\n  ceph tell osd.0 status\r\n  ceph tell osd.1 status\r\n  ceph osd dump | head\r\n  ceph report | grep osdmap\r\n  ceph report | jq .osdmap_clean_epochs\r\n\r\n10. # ceph daemon osd.0 config set debug_osd 20\r\n      ceph daemon osd.1 config set debug_osd 20\r\n      ceph daemon osd.0 config set osd_map_trim_min_interval 60\r\n      ceph daemon osd.1 config set osd_map_trim_min_interval 60\r\n\r\n11. tail -f out/osd.0.log | grep trim_maps\r\n\r\n\r\n\r\n\r\n</pre>\r\n\r\n",
+     "old_value": "ref-PR: (osd: fix scheduling of OSD::trim_maps is not timely) https://github.com/ceph/ceph/pull/54686 \r\n\r\n\r\nProblem Description\r\n1. ceph -s check HEALTH_OK, and all pg are active+lean\r\n2. ceph report | grep osdmap_, check the latest osdmap epoch is 25307, the oldest osdmap epoch is 24807, the difference between the two is 500 osdmaps\r\n3. ceph tell osd.0 status, view\r\n    - oldest_map is 21594\r\n    - superblock.cluster_osdmap_trim_lower_bound=21594, should be 24807, not as expected\r\n    - newest_map is 25307\r\n    - The difference of `3714` osdmap is not as expected\r\n4. ceph -s --debug_ms=1 > aa 2>&1 show that cluster_osdmap_trim_lower_bound = 24807 of osd_map\r\n\r\n\r\n<pre>\r\n[root@zjw-cmain-dev build]# ceph -s\r\n  cluster:\r\n    id:     713551e4-fec5-453b-ac9e-ae0716d235cb\r\n    health: HEALTH_OK\r\n\r\n  services:\r\n    mon: 1 daemons, quorum a (age 5d)\r\n    mgr: x(active, since 5d)\r\n    osd: 2 osds: 2 up (since 2d), 2 in (since 3d)\r\n         flags noout,nobackfill,norebalance,norecover,noscrub,nodeep-scrub\r\n\r\n  data:\r\n    pools:   2 pools, 256 pgs\r\n    objects: 10.26k objects, 10 GiB\r\n    usage:   10 GiB used, 9.2 TiB / 9.2 TiB avail\r\n    pgs:     256 active+clean\r\n\r\n[root@zjw-cmain-dev build]# ceph osd dump | head\r\nepoch 25307\r\n\r\n[root@zjw-cmain-dev build]# ceph report | grep osdmap_\r\nreport 974124877\r\n    \"osdmap_clean_epochs\": {\r\n    \"osdmap_first_committed\": 24807,\r\n    \"osdmap_last_committed\": 25307,\r\n\r\n25307 - 24807 = 500 epoch osdmap\r\n\r\n[root@zjw-cmain-dev build]# ceph report | jq  .osdmap_clean_epochs\r\nreport 1902116976\r\n{\r\n  \"min_last_epoch_clean\": 25306,\r\n  \"last_epoch_clean\": {\r\n    \"per_pool\": [\r\n      {\r\n        \"poolid\": 1,\r\n        \"floor\": 25307\r\n      },\r\n      {\r\n        \"poolid\": 2,\r\n        \"floor\": 25306\r\n      }\r\n    ]\r\n  },\r\n  \"osd_epochs\": [\r\n    {\r\n      \"id\": 0,\r\n      \"epoch\": 25307\r\n    },\r\n    {\r\n      \"id\": 1,\r\n      \"epoch\": 25307\r\n    }\r\n  ]\r\n}\r\n```\r\n\r\nosd.0.log\r\n```\r\n[root@zjw-cmain-dev build]# tail -n 1000000 out/osd.0.log |grep trim_maps | tail -n  10\r\n2023-12-25T15:23:02.055+0800 7f9d5dfa3700  5 osd.0 25307 trim_maps: min=21594 oldest_map=21594 superblock.cluster_osdmap_trim_lower_bound=21594 service.map_cache.cached_key_lower_bound=25258 \r\n2023-12-25T15:24:04.020+0800 7f9d5dfa3700  5 osd.0 25307 trim_maps: min=21594 oldest_map=21594 superblock.cluster_osdmap_trim_lower_bound=21594 service.map_cache.cached_key_lower_bound=25258 \r\n2023-12-25T15:25:05.060+0800 7f9d5dfa3700  5 osd.0 25307 trim_maps: min=21594 oldest_map=21594 superblock.cluster_osdmap_trim_lower_bound=21594 service.map_cache.cached_key_lower_bound=25258 \r\n2023-12-25T15:26:06.941+0800 7f9d5dfa3700  5 osd.0 25307 trim_maps: min=21594 oldest_map=21594 superblock.cluster_osdmap_trim_lower_bound=21594 service.map_cache.cached_key_lower_bound=25258 \r\n2023-12-25T15:27:08.033+0800 7f9d5dfa3700  5 osd.0 25307 trim_maps: min=21594 oldest_map=21594 superblock.cluster_osdmap_trim_lower_bound=21594 service.map_cache.cached_key_lower_bound=25258 \r\n2023-12-25T15:28:09.170+0800 7f9d5dfa3700  5 osd.0 25307 trim_maps: min=21594 oldest_map=21594 superblock.cluster_osdmap_trim_lower_bound=21594 service.map_cache.cached_key_lower_bound=25258 \r\n2023-12-25T15:29:11.127+0800 7f9d5dfa3700  5 osd.0 25307 trim_maps: min=21594 oldest_map=21594 superblock.cluster_osdmap_trim_lower_bound=21594 service.map_cache.cached_key_lower_bound=25258 \r\n2023-12-25T15:30:12.387+0800 7f9d5dfa3700  5 osd.0 25307 trim_maps: min=21594 oldest_map=21594 superblock.cluster_osdmap_trim_lower_bound=21594 service.map_cache.cached_key_lower_bound=25258 \r\n2023-12-25T15:31:14.312+0800 7f9d5dfa3700  5 osd.0 25307 trim_maps: min=21594 oldest_map=21594 superblock.cluster_osdmap_trim_lower_bound=21594 service.map_cache.cached_key_lower_bound=25258 \r\n2023-12-25T15:32:16.066+0800 7f9d5dfa3700  5 osd.0 25307 trim_maps: min=21594 oldest_map=21594 superblock.cluster_osdmap_trim_lower_bound=21594 service.map_cache.cached_key_lower_bound=25258 \r\n```\r\n\r\n```\r\n[root@zjw-cmain-dev build]# ceph tell osd.0 status\r\n{\r\n    \"cluster_fsid\": \"713551e4-fec5-453b-ac9e-ae0716d235cb\",\r\n    \"osd_fsid\": \"bc068df8-0acb-4164-8262-3813b40ce736\",\r\n    \"whoami\": 0,\r\n    \"state\": \"active\",\r\n    \"maps\": \"[21594~3714]\",\r\n    \"cluster_osdmap_trim_lower_bound\": 21594,\r\n    \"num_pgs\": 128\r\n}\r\n[root@zjw-cmain-dev build]# ceph tell osd.1 status\r\n{\r\n    \"cluster_fsid\": \"713551e4-fec5-453b-ac9e-ae0716d235cb\",\r\n    \"osd_fsid\": \"a62eb046-59cb-40f7-bf63-82c228ef5e30\",\r\n    \"whoami\": 1,\r\n    \"state\": \"active\",\r\n    \"maps\": \"[21594~3714]\",\r\n    \"cluster_osdmap_trim_lower_bound\": 21594,\r\n    \"num_pgs\": 128\r\n}\r\n```\r\n\r\n```\r\n[root@zjw-cmain-dev build]# ceph -s --debug_ms=1 > aa 2>&1\r\n\r\n[root@zjw-cmain-dev build]# grep osdmap aa\r\n2023-12-25T16:10:19.628+0800 7ffb2a3fc700  1 -- 127.0.0.1:0/810641284 --> v2:127.0.0.1:40815/0 -- mon_subscribe({osdmap=0}) v3 -- 0x7ffb24111330 con 0x7ffb240fef90\r\n\r\n[root@zjw-cmain-dev build]# grep osd_map aa\r\n2023-12-25T16:10:19.630+0800 7ffb20ff9700  1 -- 127.0.0.1:0/810641284 <== mon.0 v2:127.0.0.1:40815/0 5 ==== osd_map(25307..25307 src has 24807..25307) v4 ==== 2651+0+0 (crc 0 0 0) 0x7ffb14032bb0 con 0x7ffb240fef90\r\n\r\n\r\nMonitor::handle_subscribe\r\nOSDMonitor::check_osdmap_sub\r\nsub->session->con->send_message(build_latest_full(sub->session->con_features));\r\nOSDMonitor::build_latest_full\r\n\r\nclass MOSDMap final : public Message {\r\n  void print(std::ostream& out) const override {\r\n    out << \"osd_map(\" << get_first() << \"..\" << get_last();\r\n    if (cluster_osdmap_trim_lower_bound || newest_map)\r\n      out << \" src has \" << cluster_osdmap_trim_lower_bound\r\n          << \"..\" << newest_map;\r\n    out << \")\";\r\n  }\r\n};\r\n\r\ncluster_osdmap_trim_lower_bound = 24807\r\nnewest_map = 25307\r\n</pre>\r\n\r\n\r\n\r\nreproduce\r\n<pre>\r\n1. # cat start-cluster.sh\r\n#!/bin/sh\r\nset -x\r\n\r\nrm -rf dev ceph.conf out\r\n\r\nMON=1 MGR=1 OSD=1 FS=0 MDS=0 RGW=0 ../src/vstart.sh -n -l -X -b --msgr2 \\\r\n\t--bluestore-devs /dev/disk/by-id/ata-ST10000NM0196-2AA131_ZA29A049 \\\r\n\t--bluestore-db-devs /dev/disk/by-id/ata-INTEL_SSDSC2KG480G8_BTYG909204YN480BGN-part3 \\\r\n\t--bluestore-wal-devs /dev/disk/by-id/ata-INTEL_SSDSC2KG480G8_BTYG909204YN480BGN-part1\r\n\r\n\r\n2. # ../src/vstart.sh --inc-osd\r\n\r\n3. # crush tree\r\n   osd.0 in root default-root-0\r\n   osd.1 in root default-root-1\r\n\r\n4. # create pool\r\n   create test-pool-0 with default-root-0 root. (single replicas)\r\n   create test-pool-1 with default-root-1 root. (single replicas)\r\n\r\n5. # kill -9 <osd.0.pid>\r\n\r\n6. # change osdmap\r\nfor i in {1..10000}; do\r\n\tceph osd pool application rm \"test-pool-1\" rgw \"abc\"\r\n\tceph osd pool application set \"test-pool-1\" rgw \"abc\" \"efg\"\r\n\tceph osd dump | head -n 1\r\ndone\r\n\r\n7. # record osdmap info\r\n  ceph osd dump | head\r\n  ceph report | grep osdmap\r\n  ceph report | jq .osdmap_clean_epochs\r\n  ceph tell osd.1 status\r\n\r\n8. # start osd.0\r\n  init-ceph start osd.0\r\n\r\n9. # record osdmap info\r\n  ceph tell osd.0 status\r\n  ceph tell osd.1 status\r\n  ceph osd dump | head\r\n  ceph report | grep osdmap\r\n  ceph report | jq .osdmap_clean_epochs\r\n\r\n10. # ceph daemon osd.0 config set debug_osd 20\r\n      ceph daemon osd.1 config set debug_osd 20\r\n      ceph daemon osd.0 config set osd_map_trim_min_interval 60\r\n      ceph daemon osd.1 config set osd_map_trim_min_interval 60\r\n\r\n11. tail -f out/osd.0.log | grep trim_maps\r\n\r\n\r\n\r\n\r\n</pre>\r\n\r\n",
+     "property": "attr"
+    }
+   ],
+   "id": 252083,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2023-12-27T08:11:14Z",
+   "user": {
+    "id": 13092,
+    "name": "Matan Breizman"
+   }
+  }
+ ],
+ "priority": {
+  "id": 3,
+  "name": "Low"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "OSD (trim_maps): Missing periodic MOSDMap updates from monitor",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 2,
+  "name": "Feature"
+ },
+ "updated_on": "2023-12-27T08:11:14Z"
+}

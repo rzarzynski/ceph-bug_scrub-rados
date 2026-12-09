@@ -1,0 +1,1 @@
+drop.ceph.com is only reachable through IPv4 because of a lack of a IPv6 DNS record (AAAA). For IPv6 only clusters this makes it a bit harder to upload files with ceph-post-file tool. Please add a AAAA record.

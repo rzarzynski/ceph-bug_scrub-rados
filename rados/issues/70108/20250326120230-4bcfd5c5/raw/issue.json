@@ -1,0 +1,205 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 2735,
+  "name": "Casey Bodley"
+ },
+ "closed_on": null,
+ "created_on": "2025-02-20T21:18:17Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": "omap rocksdb DeleteRange"
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "use of DeleteRange was effectively disabled in 2020 with https://github.com/ceph/ceph/pull/33439:\r\n> Existing results show cpu and latency issues when DeleteRange is invoked for all objects\r\n\r\nsince then, https://github.com/ceph/ceph/pull/45904 merged:\r\n> Limits RocksDB omap Seek operations to the relevant key range of the object's omap. This prevents RocksDB from unnecessarily iterating over delete range tombstones in irrelevant omap CF shards. Avoids extreme performance degradation commonly caused by tombstones generated from RGW bucket resharding cleanup\r\n\r\nto me, this sounds like enough motivation to revisit the change from https://github.com/ceph/ceph/pull/33439. how can we validate whether those cpu/latency issues are resolved?\r\n\r\nrgw still relies on rocksdb for efficient bulk deletion of omap keys, both for replication log trimming (@cls_rgw_bilog_trim()@ and @cls_log_trim()@) and for the deletion of rados objects that contain omap keys. performance issues around those object deletes recently resurfaced in rgw bug https://tracker.ceph.com/issues/69910",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 70108,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2025-02-20T21:18:51Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "69910",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 288108,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2025-02-20T21:18:51Z",
+   "user": {
+    "id": 2735,
+    "name": "Casey Bodley"
+   }
+  },
+  {
+   "created_on": "2025-02-21T16:43:50Z",
+   "details": [],
+   "id": 288127,
+   "notes": "A couple of side notes about ranged deletes:\n1. AFAIK OSDs deployed with no DB sharding (pre-Pacific?) still lack that sharding after upgrade to Quincy/Reef. Hence they still don't benefit from https://github.com/ceph/ceph/pull/45904 and subsequent improvements on bounded listings/removals. Which is a potential source of slowness.\n\n2. Curious if there is a way to provide a hint on amount of entries when issuing deleted range op from a client? May be there are some cases when this is known in advance? This would allow some optimization in RocksDBTransactionImpl::rm_range_keys and bypass one-by-one listing there hence making the removal faster.",
+   "private_notes": false,
+   "updated_by": {
+    "id": 2881,
+    "name": "Igor Fedotov"
+   },
+   "updated_on": "2025-02-21T16:44:14Z",
+   "user": {
+    "id": 2881,
+    "name": "Igor Fedotov"
+   }
+  },
+  {
+   "created_on": "2025-02-24T15:59:06Z",
+   "details": [],
+   "id": 288304,
+   "notes": "thanks Igor,\r\n\r\nIgor Fedotov wrote in #note-2:\r\n> A couple of side notes about ranged deletes:\r\n> 1. AFAIK OSDs deployed with no DB sharding (pre-Pacific?) still lack that sharding after upgrade to Quincy/Reef. Hence they still don't benefit from https://github.com/ceph/ceph/pull/45904 and subsequent improvements on bounded listings/removals. Which is a potential source of slowness.\r\n\r\nin @RocksDBStore::RocksDBTransactionImpl::rmkeys_by_prefix()@, i'm guessing that the unsharded case corresponds to the use of @db->default_cf@, and @db->cf_handles@ for the sharded case? perhaps we could preserve the old default for the former\r\n\r\n> 2. Curious if there is a way to provide a hint on amount of entries when issuing deleted range op from a client? May be there are some cases when this is known in advance? This would allow some optimization in RocksDBTransactionImpl::rm_range_keys and bypass one-by-one listing there hence making the removal faster.\r\n\r\ngenerally the clients (librados, objecter, cls) don't know how many omap entries exist - the only way to learn the key count is by listing them all",
+   "private_notes": false,
+   "updated_on": "2025-02-24T15:59:06Z",
+   "user": {
+    "id": 2735,
+    "name": "Casey Bodley"
+   }
+  },
+  {
+   "created_on": "2025-03-03T19:42:00Z",
+   "details": [],
+   "id": 289213,
+   "notes": "There is some discussion in this PR: https://github.com/ceph/ceph/pull/61760.",
+   "private_notes": false,
+   "updated_on": "2025-03-03T19:42:00Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2025-03-10T19:12:16Z",
+   "details": [],
+   "id": 289841,
+   "notes": "We'll need Mark Nelson's testing to be conclusive.",
+   "private_notes": false,
+   "updated_on": "2025-03-10T19:12:16Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2025-03-26T12:02:30Z",
+   "details": [],
+   "id": 291590,
+   "notes": "FYI, we have tested deleterange() for resharding a bucket with ~100M objects (versoined - ~400M index entries) to reshard from 1049 to 1999, and we didn't observe the crazy read/write after the reshard was completed when the old shards wanted to be deleted.",
+   "private_notes": false,
+   "updated_on": "2025-03-26T12:02:30Z",
+   "user": {
+    "id": 10724,
+    "name": "Seena Fallah"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "relations": [
+  {
+   "delay": null,
+   "id": 21106,
+   "issue_id": 69910,
+   "issue_to_id": 70108,
+   "relation_type": "relates"
+  }
+ ],
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "rocksdb: reenable DeleteRange via rocksdb_delete_range_threshold",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2025-03-26T12:02:30Z"
+}

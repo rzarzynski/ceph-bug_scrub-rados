@@ -1,0 +1,17 @@
+signature: assert: clone_size.count(clone)
+signature: function: SnapSet::get_clone_bytes
+signature: function: PrimaryLogPG::add_object_context_to_pg_stat
+signature: function: PrimaryLogPG::recover_backfill
+signature: function: ThreadPool::TPHandle
+signature: function: PrimaryLogPG::start_recovery_ops
+signature: function: OSD::do_recovery
+signature: function: OSD::ShardedOpWQ::_process
+signature: function: ShardedThreadPool::shardedthreadpool_worker
+signature: function: ShardedThreadPool::WorkThreadSharded::entry
+query: clone_size.count(clone)
+found: 56764: Bug #56764 (In Progress): crash: uint64_t SnapSet::get_clone_bytes(snapid_t) const: assert(clone_size.count(clone))
+excerpt: 56764: http://telemetry.front.sepia.ceph.com:4000/d/jByk5HaMz/crash-spec-x-ray?orgId=1&var-sig_v2=3969752632dfdff2c710083acffa91d1d630d438c3aa6e9184b3c32a1f5afd3c Assert condition: clone_size.count(clone) Assert function: uint64_t SnapSet::get_clone_bytes(snapid_t) const Sanitized backtrace: <pre> SnapSet:
+found: 48060: Bug #48060 (New): data loss in EC pool
+excerpt: 48060: We have data LOSS in our EC pool k4m2. Pool is used for RBD volumes. 15 RBD volumes have broken objects. Broken object contains shards with different versions. ALL osd are UP and IN. No SMART errors. Network latency between components is not more than 0.2 ms (10-40 Gbit bonded network interfaces). O
+found: 12954: Bug #12954 (Resolved): osd/osd_types.cc: 4074: FAILED assert(clone_size.count(clone))
+excerpt: 12954: From Chris Taylor on ceps-users mailing list ------ Fellow Ceph Users, I have 3 OSD nodes and 3 MONs on separate servers. Our storage was near full on some OSD so we added additional drives, almost doubling our space. Since then we are getting OSDs that are respawning. We added additional RAM to the

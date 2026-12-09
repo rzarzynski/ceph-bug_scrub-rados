@@ -1,0 +1,129 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 9809,
+  "name": "Janek Bevendorff"
+ },
+ "closed_on": null,
+ "created_on": "2022-12-20T09:17:05Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "2 - major"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "653"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "OSD"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "This was brought up in #46285 already, but the issue has been marked as rejected.\r\n\r\nWhen I run @ceph device scrape-health-metrics HGST_HUH721010AL5200_7JKMZYKG@ to collect SMART metrics for a device and then list them via @ceph device get-health-metrics HGST_HUH721010AL5200_7JKMZYKG@, I only get\r\n\r\n<pre>\r\n{\r\n    \"20221220-090607\": {\r\n        \"dev\": \"/dev/sdd\",\r\n        \"error\": \"smartctl failed\",\r\n        \"nvme_smart_health_information_add_log_error\": \"nvme returned an error: sudo: exit status: 1\",\r\n        \"nvme_smart_health_information_add_log_error_code\": -22,\r\n        \"nvme_vendor\": \"hgst\",\r\n        \"smartctl_error_code\": -22,\r\n        \"smartctl_output\": \"smartctl returned an error (1): stderr:\\nsudo: exit status: 1\\nstdout:\\n\"\r\n    }\r\n}\r\n</pre>\r\n\r\nThe device is NOT an NVMe drive, it's an SAS-attached spinning disk. The same happens for ALL other (SAS) devices in our cluster. In fact, it's been doing that from day one when the device health feature came out and I have only been waiting for this to be fixed eventually, but the issue is still there.\r\n\r\nI am running the latest Pacific release and smartmontools 7.1.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 58316,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2022-12-20T09:23:07Z",
+   "details": [],
+   "id": 229591,
+   "notes": "BTW this is the output of @smartctl -a --json@ on the device:\r\n\r\n<pre>\r\n{\r\n  \"json_format_version\": [\r\n    1,\r\n    0\r\n  ],\r\n  \"smartctl\": {\r\n    \"version\": [\r\n      7,\r\n      1\r\n    ],\r\n    \"svn_revision\": \"5022\",\r\n    \"platform_info\": \"x86_64-linux-5.4.0-135-generic\",\r\n    \"build_info\": \"(local build)\",\r\n    \"argv\": [\r\n      \"smartctl\",\r\n      \"-a\",\r\n      \"--json\",\r\n      \"/dev/disk/by-path/pci-0000:02:00.0-scsi-0:0:3:0\"\r\n    ],\r\n    \"exit_status\": 0\r\n  },\r\n  \"device\": {\r\n    \"name\": \"/dev/disk/by-path/pci-0000:02:00.0-scsi-0:0:3:0\",\r\n    \"info_name\": \"/dev/disk/by-path/pci-0000:02:00.0-scsi-0:0:3:0\",\r\n    \"type\": \"scsi\",\r\n    \"protocol\": \"SCSI\"\r\n  },\r\n  \"vendor\": \"HGST\",\r\n  \"product\": \"HUH721010AL5200\",\r\n  \"model_name\": \"HGST HUH721010AL5200\",\r\n  \"revision\": \"LS21\",\r\n  \"scsi_version\": \"SPC-4\",\r\n  \"user_capacity\": {\r\n    \"blocks\": 19134414848,\r\n    \"bytes\": 9796820402176\r\n  },\r\n  \"logical_block_size\": 512,\r\n  \"physical_block_size\": 4096,\r\n  \"rotation_rate\": 7200,\r\n  \"form_factor\": {\r\n    \"scsi_value\": 2,\r\n    \"name\": \"3.5 inches\"\r\n  },\r\n  \"serial_number\": \"7JKMZYKG\",\r\n  \"device_type\": {\r\n    \"scsi_value\": 0,\r\n    \"name\": \"disk\"\r\n  },\r\n  \"local_time\": {\r\n    \"time_t\": 1671527999,\r\n    \"asctime\": \"Tue Dec 20 10:19:59 2022 CET\"\r\n  },\r\n  \"smart_status\": {\r\n    \"passed\": true\r\n  },\r\n  \"temperature\": {\r\n    \"current\": 30,\r\n    \"drive_trip\": 50\r\n  },\r\n  \"scsi_grown_defect_list\": 608,\r\n  \"scsi_error_counter_log\": {\r\n    \"read\": {\r\n      \"errors_corrected_by_eccfast\": 0,\r\n      \"errors_corrected_by_eccdelayed\": 2602945,\r\n      \"errors_corrected_by_rereads_rewrites\": 0,\r\n      \"total_errors_corrected\": 3435317,\r\n      \"correction_algorithm_invocations\": 54429661,\r\n      \"gigabytes_processed\": \"386635.708\",\r\n      \"total_uncorrected_errors\": 13\r\n    },\r\n    \"write\": {\r\n      \"errors_corrected_by_eccfast\": 0,\r\n      \"errors_corrected_by_eccdelayed\": 0,\r\n      \"errors_corrected_by_rereads_rewrites\": 0,\r\n      \"total_errors_corrected\": 0,\r\n      \"correction_algorithm_invocations\": 665823,\r\n      \"gigabytes_processed\": \"15771.422\",\r\n      \"total_uncorrected_errors\": 0\r\n    },\r\n    \"verify\": {\r\n      \"errors_corrected_by_eccfast\": 0,\r\n      \"errors_corrected_by_eccdelayed\": 0,\r\n      \"errors_corrected_by_rereads_rewrites\": 0,\r\n      \"total_errors_corrected\": 0,\r\n      \"correction_algorithm_invocations\": 2357059,\r\n      \"gigabytes_processed\": \"0.275\",\r\n      \"total_uncorrected_errors\": 0\r\n    }\r\n  }\r\n}\r\n</pre>\r\n\r\nI understand that this is not what you would expect from a normal ATA drive, but there are still health metrics. The devicehealth module should still be able to use them or at least show a proper error message of why this data is unsupported.",
+   "private_notes": false,
+   "updated_on": "2022-12-20T09:23:07Z",
+   "user": {
+    "id": 9809,
+    "name": "Janek Bevendorff"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "Ceph health metric Scraping still broken",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2022-12-20T09:23:07Z"
+}

@@ -1,0 +1,211 @@
+{
+ "assigned_to": {
+  "id": 955,
+  "name": "jianpeng ma"
+ },
+ "attachments": [],
+ "author": {
+  "id": 955,
+  "name": "jianpeng ma"
+ },
+ "category": {
+  "id": 122,
+  "name": "Dev Interfaces"
+ },
+ "closed_on": null,
+ "created_on": "2015-12-17T07:23:45Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "other"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "OSD",
+    "Objecter",
+    "librados"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": null
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "Now in ReplicatedPG::do_osd_ops, for CEPH_OSD_OP_ZERO, there are the following handle:\r\n\r\na)if object din't exist, the op became no-op.\r\nb)if object existed\r\n<pre>\r\n     if (offset + len >= ob.size)\r\n          if (offset >= ob.size)\r\n                 op became no-op\r\n          else\r\n               op became truncate and the ob.size became offset\r\n     else\r\n         zero(offset, len) like normal write opeartions\r\n</pre>\r\n\r\nThose behaviors are ok for rbd. From the native semantics of zero, it write the data(off, len) w/ zero.Make later read data is zero.\r\nFor rbd, we know the object size. If non-exist or smaller, we will append zero data in the end.\r\n\r\nrados has a api: rados_write_op_zero, it use zero as write which don't carry data from client to osd.\r\nBut for a normal object, \r\na)zero a non-exist object don't work\r\nb)zero(offset >= ob.size) don't work(but write(offset >= ob.size can work)\r\nc)zero(offset + len >= ob.size & offset < ob.size) don't work(zero become a truncate and ob.size=offset).Later read(offset, len) don't return any data.\r\n\r\nIn fact, for rbd, zero mean discard. But for rados, zero is a speical write.\r\n\r\n   ",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 14100,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2015-12-17T09:05:18Z",
+   "details": [],
+   "id": 63166,
+   "notes": "jianpeng ma wrote:\r\n> Now in ReplicatedPG::do_osd_ops, for CEPH_OSD_OP_ZERO, there are the following handle:\r\n> \r\n> a)if object din't exist, the op became no-op.\r\n> b)if object existed\r\n>      if (offset + len >= ob.size)\r\n>           if (offset >= ob.size)\r\n>                  op became no-op\r\n>           else\r\n>                op became truncate and the ob.size became offset\r\n>      else\r\n>          zero(offset, len) like normal write opeartions\r\n> \r\n\r\nthis is not like normal write. it's punching hole, fail back to writing zeros when underline FS does not support punching hole.\r\n",
+   "private_notes": false,
+   "updated_on": "2015-12-17T09:05:18Z",
+   "user": {
+    "id": 642,
+    "name": "Zheng Yan"
+   }
+  },
+  {
+   "created_on": "2015-12-17T13:24:59Z",
+   "details": [],
+   "id": 63178,
+   "notes": "Perhaps a simple fix is to add a flag argument to the operation like FLAG_EXTEND_SIZE to cover the non-hole-punchy case?\r\n\r\nI don't think we can/should change the previous rados behavior, but we can cover both.. ",
+   "private_notes": false,
+   "updated_on": "2015-12-17T13:24:59Z",
+   "user": {
+    "id": 3,
+    "name": "Sage Weil"
+   }
+  },
+  {
+   "created_on": "2015-12-17T14:19:23Z",
+   "details": [
+    {
+     "name": "description",
+     "new_value": "Now in ReplicatedPG::do_osd_ops, for CEPH_OSD_OP_ZERO, there are the following handle:\r\n\r\na)if object din't exist, the op became no-op.\r\nb)if object existed\r\n<pre>\r\n     if (offset + len >= ob.size)\r\n          if (offset >= ob.size)\r\n                 op became no-op\r\n          else\r\n               op became truncate and the ob.size became offset\r\n     else\r\n         zero(offset, len) like normal write opeartions\r\n</pre>\r\n\r\nThose behaviors are ok for rbd. From the native semantics of zero, it write the data(off, len) w/ zero.Make later read data is zero.\r\nFor rbd, we know the object size. If non-exist or smaller, we will append zero data in the end.\r\n\r\nrados has a api: rados_write_op_zero, it use zero as write which don't carry data from client to osd.\r\nBut for a normal object, \r\na)zero a non-exist object don't work\r\nb)zero(offset >= ob.size) don't work(but write(offset >= ob.size can work)\r\nc)zero(offset + len >= ob.size & offset < ob.size) don't work(zero become a truncate and ob.size=offset).Later read(offset, len) don't return any data.\r\n\r\nIn fact, for rbd, zero mean discard. But for rados, zero is a speical write.\r\n\r\n   ",
+     "old_value": "Now in ReplicatedPG::do_osd_ops, for CEPH_OSD_OP_ZERO, there are the following handle:\r\n\r\na)if object din't exist, the op became no-op.\r\nb)if object existed\r\n     if (offset + len >= ob.size)\r\n          if (offset >= ob.size)\r\n                 op became no-op\r\n          else\r\n               op became truncate and the ob.size became offset\r\n     else\r\n         zero(offset, len) like normal write opeartions\r\n\r\nThose behaviors are ok for rbd. From the native semantics of zero, it write the data(off, len) w/ zero.Make later read data is zero.\r\nFor rbd, we know the object size. If non-exist or smaller, we will append zero data in the end.\r\n\r\nrados has a api: rados_write_op_zero, it use zero as write which don't carry data from client to osd.\r\nBut for a normal object, \r\na)zero a non-exist object don't work\r\nb)zero(offset >= ob.size) don't work(but write(offset >= ob.size can work)\r\nc)zero(offset + len >= ob.size & offset < ob.size) don't work(zero become a truncate and ob.size=offset).Later read(offset, len) don't return any data.\r\n\r\nIn fact, for rbd, zero mean discard. But for rados, zero is a speical write.\r\n\r\n   ",
+     "property": "attr"
+    }
+   ],
+   "id": 63180,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2015-12-17T14:19:23Z",
+   "user": {
+    "id": 2317,
+    "name": "Kefu Chai"
+   }
+  },
+  {
+   "created_on": "2017-06-14T00:47:07Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "category_id",
+     "new_value": "122",
+     "old_value": null,
+     "property": "attr"
+    },
+    {
+     "name": "19",
+     "new_value": "OSD",
+     "old_value": null,
+     "property": "cf"
+    },
+    {
+     "name": "19",
+     "new_value": "Objecter",
+     "old_value": null,
+     "property": "cf"
+    },
+    {
+     "name": "19",
+     "new_value": "librados",
+     "old_value": null,
+     "property": "cf"
+    }
+   ],
+   "id": 92726,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2017-06-14T00:47:07Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": "2015-12-17",
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "the semantics of CEPH_OSD_OP_ZERO.",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2017-06-14T00:47:07Z"
+}

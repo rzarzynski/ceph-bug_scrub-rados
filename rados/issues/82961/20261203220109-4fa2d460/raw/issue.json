@@ -1,0 +1,202 @@
+{
+ "assigned_to": {
+  "id": 14637,
+  "name": "Alex Ainscow"
+ },
+ "attachments": [],
+ "author": {
+  "id": 14637,
+  "name": "Alex Ainscow"
+ },
+ "closed_on": null,
+ "created_on": "2026-11-09T20:07:06Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": "tentacle"
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": "73730"
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": "scrubbed-2026-12-03"
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": ""
+  }
+ ],
+ "description": "<pre>\r\nSince https://github.com/ceph/ceph/pull/66323 (#73897), a repeer of an erasure coded PG sets a pg_temp of the primary padded with holes to the pool size, for example [1,NONE,NONE]. After peering, the primary asks the monitor to remove that pg_temp.\r\n\r\nIf a second repeer reaches the monitor in the same pending osdmap epoch as that request, it proposes the same pg_temp again and replaces the pending removal. The acting set does not change, so no new interval starts. The PG stays in WaitActingChange, remapped with acting [1,NONE,NONE], until something else changes its mapping.\r\n\r\nThis window lasts until the next proposal. The monitor tick proposes pending pg_temp changes, so the window is at most mon_tick_interval. Teuthology workunits set CEPH_CLI_TEST_DUP_COMMAND, which sends every command twice, so each `ceph pg repeer` in a workunit is two repeers.\r\n\r\nSeen in qa/standalone mon-stretch-pool on a stretch PR merge test, where the two copies of one repeer reached the monitor in the same millisecond:\r\nhttps://pulpito.ceph.com/aainscow-2026-11-06_19:43:29-rados:standalone-wip-aainscow-stretch-poolmig-qa-261106f-distro-default-smithi/724268/\r\n\r\nRecreated deterministically on main (3f6447e3319) by stretching the window with mon_tick_interval 60 and paxos_propose_interval 10, then sending the second repeer 1 s after the first. Two of two jobs stuck with pg_temp 1.0 [1,NONE,NONE]:\r\nhttps://pulpito.ceph.com/aainscow-2026-11-09_09:23:11-rados:standalone-main-distro-default-smithi/\r\n\r\nReplicated pools are not affected, because the second repeer of a replicated PG picks a different OSD and still changes the acting set.\r\n\r\nFix: when the pg_temp a repeer would set matches the current acting set, remove the pg_temp instead. A standalone test, TEST_repeer_twice_on_ec_pool, holds the pending map open and repeers twice in one epoch; it fails on main and passes with the fix:\r\nhttps://pulpito.ceph.com/aainscow-2026-11-09_10:55:43-rados:standalone-wip-aainscow-repeer-twice-261109-distro-default-smithi/\r\nhttps://github.com/ceph/ceph/pull/72643 (pools over zones, not merged yet) carries the same fix, so whichever merges second needs a trivial rebase.\r\n</pre>\r\n\r\nRaised by Claude Code (https://claude.com/claude-code).",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 82961,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2026-11-09T20:07:07Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "73897",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 384061,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-11-09T20:07:07Z",
+   "user": {
+    "id": 14637,
+    "name": "Alex Ainscow"
+   }
+  },
+  {
+   "created_on": "2026-11-10T13:43:01Z",
+   "details": [
+    {
+     "name": "21",
+     "new_value": "73730",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 384298,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-11-10T13:43:01Z",
+   "user": {
+    "id": 14637,
+    "name": "Alex Ainscow"
+   }
+  },
+  {
+   "created_on": "2026-11-11T21:20:35Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "2",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 384861,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-11-11T21:20:35Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-12-03T22:01:09Z",
+   "details": [
+    {
+     "name": "31",
+     "new_value": "scrubbed-2026-12-03",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 389957,
+   "notes": "Bug scrub: PR 73730 is open; in draft mode",
+   "private_notes": false,
+   "updated_on": "2026-12-03T22:01:09Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "relations": [
+  {
+   "delay": null,
+   "id": 26909,
+   "issue_id": 73897,
+   "issue_to_id": 82961,
+   "relation_type": "relates"
+  }
+ ],
+ "start_date": null,
+ "status": {
+  "id": 2,
+  "is_closed": false,
+  "name": "In Progress"
+ },
+ "subject": "mon: a second \"ceph pg repeer\" of an erasure coded PG can leave it waiting for an acting set change forever",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2026-12-03T22:01:09Z"
+}

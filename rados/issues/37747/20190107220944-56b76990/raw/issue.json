@@ -1,0 +1,245 @@
+{
+ "attachments": [
+  {
+   "author": {
+    "id": 7762,
+    "name": "kobi ginon"
+   },
+   "content_type": null,
+   "content_url": "https://tracker.ceph.com/attachments/download/3865/results_bench_18_10min",
+   "created_on": "2018-12-24T10:34:26Z",
+   "description": "this is from jewel - queues summary udrng benchmark test",
+   "filename": "results_bench_18_10min",
+   "filesize": 742043,
+   "id": 3865
+  },
+  {
+   "author": {
+    "id": 7762,
+    "name": "kobi ginon"
+   },
+   "content_type": null,
+   "content_url": "https://tracker.ceph.com/attachments/download/3866/results_bench_19_10min",
+   "created_on": "2018-12-24T10:35:39Z",
+   "description": "this is from luminous - queues summary benchmark test",
+   "filename": "results_bench_19_10min",
+   "filesize": 564578,
+   "id": 3866
+  },
+  {
+   "author": {
+    "id": 7762,
+    "name": "kobi ginon"
+   },
+   "content_type": "application/x-zip-compressed",
+   "content_url": "https://tracker.ceph.com/attachments/download/3868/ceph_osd-sdb.zip",
+   "created_on": "2018-12-25T12:32:47Z",
+   "description": "Log from osd.50 in debug level when the slow requests are happening",
+   "filename": "ceph_osd-sdb.zip",
+   "filesize": 714224,
+   "id": 3868
+  }
+ ],
+ "author": {
+  "id": 7762,
+  "name": "kobi ginon"
+ },
+ "closed_on": null,
+ "created_on": "2018-12-24T10:33:56Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Community (dev)"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "1 - critical"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "551"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": [
+    "rados"
+   ]
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "Hi\r\nwe are seeing a regression in luminous blue store compared to filestore jewels version\r\nwhile the capacity of the cluster goes above 40% .\r\nAn example of the error's showing is:\r\nHEALTH_WARN 7 slow requests are blocked > 32 sec\r\nREQUEST_SLOW 7 slow requests are blocked > 32 sec\r\n    7 ops are blocked > 32.768 sec\r\n    osd.87 has blocked requests > 32.768 sec\r\n\r\nand it fluctuates between different OSD's\r\n\r\nProblem first analysis summary:\r\n - seems that some OSD's are getting much more data then other's during the test to be written to Disk\r\n - The num operations waiting in the queue ramps up for those OSD's reproting slow requests\r\n   for example:   --- overcloud-pl11sriovcompute-41 osd.87     \"num_ops\": 1329\r\n - in jewes version with file store - we could indeed see with the same test ramp up in the queue\r\n   of those OSD's, but they are being clear much faster from the queue and the numbers are around 25% or maybe less\r\n\r\n\r\nWhile we compared the same setup with previous version of jewles we do not see that behavior at that capacity\r\n\r\nDetails of the Blue store setup\r\n###############################\r\n1. HP ProLiant BL460c Gen9\r\n2. ceph version: ceph version 12.2.4 (52085d5249a80c5f5121a76d6288429f35e4e77b) luminous (stable)\r\n3. bluestore\r\n4. number of controllers : 3 , number of computes: 63\r\n5. ceph configuration : Hyper-converged\r\n6. number of OSD's: 120\r\n7. number of pools: 7\r\n8. replicatin factor: 2\r\n9. ceph df - well the issue started at 42% capacity , and we continuted testing so it is now at higher value\r\n[root@overcloud-controller-0 ~]# ceph df\r\nGLOBAL:\r\n    SIZE     AVAIL      RAW USED     %RAW USED\r\n    109T     45086G       67467G         59.94\r\nPOOLS:\r\n    NAME                ID     USED       %USED     MAX AVAIL     OBJECTS\r\n    images              1       8040M      0.07        11104G         1033\r\n    metrics             2        111M         0        11104G        27208\r\n    vms                 4        204G      1.81        11104G        54494\r\n    volumes             5      32911G     74.77        11104G     26470118\r\n    backups             8           0         0        11104G            0\r\n    manila_data         10          0         0        11104G            0\r\n    manila_metadata     11       2246         0        11104G           21\r\n\r\n\r\n10. volumes pool is the Most occupied, so as part of the trial to improove things we enlarged the number of placement groups for this pool\r\nbelow is a dump of number of Pg's for the pools\r\npool 1 'images' replicated size 2 min_size 1 crush_rule 0 object_hash rjenkins pg_num 850 pgp_num 850 last_change 5271 lfor 0/1428 flags hashpspool stripe_\r\nwidth 0 application rbd\r\npool 2 'metrics' replicated size 2 min_size 1 crush_rule 0 object_hash rjenkins pg_num 850 pgp_num 850 last_change 5271 lfor 0/1497 flags hashpspool stripe\r\n_width 0 application rbd\r\npool 4 'vms' replicated size 2 min_size 1 crush_rule 0 object_hash rjenkins pg_num 850 pgp_num 850 last_change 5271 lfor 0/1639 flags hashpspool stripe_wid\r\nth 0 application rbd\r\npool 5 'volumes' replicated size 2 min_size 1 crush_rule 0 object_hash rjenkins pg_num 2600 pgp_num 2600 last_change 5568 lfor 0/5564 flags hashpspool stri\r\npe_width 0 application rbd\r\npool 8 'backups' replicated size 2 min_size 1 crush_rule 0 object_hash rjenkins pg_num 64 pgp_num 64 last_change 5271 flags hashpspool stripe_width 0\r\npool 10 'manila_data' replicated size 2 min_size 1 crush_rule 0 object_hash rjenkins pg_num 64 pgp_num 64 last_change 5271 flags hashpspool stripe_width 0\r\napplication cephfs\r\npool 11 'manila_metadata' replicated size 2 min_size 1 crush_rule 0 object_hash rjenkins pg_num 64 pgp_num 64 last_change 5271 flags hashpspool stripe_widt\r\nh 0 application cephfs\r\n\r\nThe test that has been used by the customer is some IBm benchmark tool , but we could reproduce it with simple rados benchmark\r\nwith write of 8k Objects from all the computes in parallel\r\n\r\nSee Attached file showing the queues and slow requests report during the issue: results_bench_18_10min\r\ntest being run n paralle on all computes for 10 Minutes is: rados -p volumes bench 600 write -b 8192 -t 32\r\n\r\n\r\nThe Comparison setup is:\r\n##########################\r\n\r\n\r\n1. HPE ProLiant DL360 Gen10\r\n2. ceph version: ceph version 10.2.10-17.el7cp (9865b1b203321435cc7128257833dca28bd779aa)\r\n3. filestore\r\n4. number of controllers : 3 , number of computes: 64\r\n5. ceph configuration : Hyper-converged\r\n6. number of OSD's: 128\r\n7. number of pools: 5\r\n8. replicatin factor: 2\r\n9. ceph df - 43% capacity \r\n[root@overcloud-controller-0 ~]# ceph df\r\nGLOBAL:\r\n    SIZE     AVAIL     RAW USED     %RAW USED\r\n    185T      105T       81713G         43.06\r\nPOOLS:\r\n    NAME        ID     USED       %USED     MAX AVAIL     OBJECTS\r\n    metrics     1       1495M         0        35892G      126014\r\n    images      2       1451G      3.89        35892G      419835\r\n    backups     3           0         0        35892G           0\r\n    volumes     4      25900G     41.91        35892G     7109960\r\n    vms         5      13576G     27.44        35892G     3507618\r\n\r\n\r\n10. \r\nbelow is a dump of number of Pg's for the pools\r\npool 1 'metrics' replicated size 2 min_size 1 crush_ruleset 0 object_hash rjenkins pg_num 2688 pgp_num 2688 last_change 543 flags hashpspool stripe_width 0\r\npool 2 'images' replicated size 2 min_size 1 crush_ruleset 0 object_hash rjenkins pg_num 2688 pgp_num 2688 last_change 7110 flags hashpspool stripe_width 0\r\npool 3 'backups' replicated size 2 min_size 1 crush_ruleset 0 object_hash rjenkins pg_num 2688 pgp_num 2688 last_change 547 flags hashpspool stripe_width 0\r\npool 4 'volumes' replicated size 2 min_size 1 crush_ruleset 0 object_hash rjenkins pg_num 2688 pgp_num 2688 last_change 994 flags hashpspool stripe_width 0\r\npool 5 'vms' replicated size 2 min_size 1 crush_ruleset 0 object_hash rjenkins pg_num 2688 pgp_num 2688 last_change 6915 flags hashpspool stripe_width 0\r\n\r\n\r\nThe test that has been used by the customer is some IBm benchmark tool , but we could reproduce it with simple rados benchmark\r\nwith write of 8k Objects from all the computes in parallel\r\n\r\n\r\n\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 37747,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2018-12-24T10:35:09Z",
+   "details": [
+    {
+     "name": "3865",
+     "new_value": "results_bench_18_10min",
+     "old_value": null,
+     "property": "attachment"
+    }
+   ],
+   "id": 126566,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2018-12-24T10:35:09Z",
+   "user": {
+    "id": 7762,
+    "name": "kobi ginon"
+   }
+  },
+  {
+   "created_on": "2018-12-24T10:36:02Z",
+   "details": [
+    {
+     "name": "3866",
+     "new_value": "results_bench_19_10min",
+     "old_value": null,
+     "property": "attachment"
+    }
+   ],
+   "id": 126567,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2018-12-24T10:36:02Z",
+   "user": {
+    "id": 7762,
+    "name": "kobi ginon"
+   }
+  },
+  {
+   "created_on": "2018-12-25T12:33:14Z",
+   "details": [
+    {
+     "name": "3868",
+     "new_value": "ceph_osd-sdb.zip",
+     "old_value": null,
+     "property": "attachment"
+    }
+   ],
+   "id": 126579,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2018-12-25T12:33:14Z",
+   "user": {
+    "id": 7762,
+    "name": "kobi ginon"
+   }
+  },
+  {
+   "created_on": "2018-12-27T11:16:23Z",
+   "details": [],
+   "id": 126609,
+   "notes": "Well we do not see any traffic related to this bug , so just updating to reflect current trials\r\n1. we did tried to enlarge Pg's of the Most busy pool (volumes) to 4096\r\n   Result: Still slow requests\r\n2. we changed the osd configuration to (wpq was the default)\r\n   osd_op_queue = prioritized\r\n   Result: Still slow requests\r\n3. We have tried to change the block.db size to 4% (e.g \r\n   Note: The disks are HDD's and we have let the ceph to put a default value, which is: 1GB\r\n   We could not do it for all OSD's as this setup has 120 OSD's\r\n   So we changed those that shown slow requests, and after recreation and stabilization , the new Ones\r\n   Still showed slow requests.\r\n   BTW: since it is HDD i assumed that the block.db if exists on collocated disk it should not be used, but being kept as an option \r\n   for future use if someone puts in SSD's that can be utilized for that.\r\n\r\n\r\n\r\n\r\n",
+   "private_notes": false,
+   "updated_on": "2018-12-27T11:16:23Z",
+   "user": {
+    "id": 7762,
+    "name": "kobi ginon"
+   }
+  },
+  {
+   "created_on": "2019-01-07T22:09:44Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 126952,
+   "notes": "I've moved this into the RADOS tracker for now, but you will probably get more useful help on the ceph-users mailing list for tuning.",
+   "private_notes": false,
+   "updated_on": "2019-01-07T22:09:44Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": "2018-12-24",
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "slow requests are being show on Luminous version while using bluestore , and cluster capactity goes above 40%",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2019-01-07T22:09:44Z"
+}

@@ -1,0 +1,152 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 7314,
+  "name": "Niklas Hambuechen"
+ },
+ "closed_on": null,
+ "created_on": "2018-05-04T01:47:13Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "549"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": null
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "On 12.2.3, my `ceph-osd` has nondeterministic output. I'm running it s root.\r\n\r\nSometimes it prints \"created object store\", sometimes it doesn't. Is that expected?\r\n\r\n<pre>\r\n[root@node-1:~]# ceph-osd -i 0 --mkfs --osd-uuid 22a6bdf7-d728-4276-b024-62f6f755004d --osd-objectstore bluestore\r\n2018-05-04 01:17:59.301177 7f4eaabafe80 -1 bluestore(/var/lib/ceph/osd/ceph-0) _read_fsid unparsable uuid\r\n2018-05-04 01:18:00.864178 7f4eaabafe80 -1 created object store /var/lib/ceph/osd/ceph-0 for osd.0 fsid 478b062f-a6e4-4ddf-96e0-7cdad91816e4\r\n\r\n[root@node-1:~]# ceph-osd -i 0 --mkfs --osd-uuid 22a6bdf7-d728-4276-b024-62f6f755004d --osd-objectstore bluestore\r\n2018-05-04 01:18:06.395206 7f1d8571ce80 -1 created object store /var/lib/ceph/osd/ceph-0 for osd.0 fsid 478b062f-a6e4-4ddf-96e0-7cdad91816e4\r\n\r\n[root@node-1:~]# ceph-osd -i 0 --mkfs --osd-uuid 22a6bdf7-d728-4276-b024-62f6f755004d --osd-objectstore bluestore\r\n2018-05-04 01:18:11.271088 7f5f356fce80 -1 created object store /var/lib/ceph/osd/ceph-0 for osd.0 fsid 478b062f-a6e4-4ddf-96e0-7cdad91816e4\r\n\r\n[root@node-1:~]# ceph-osd -i 0 --mkfs --osd-uuid 22a6bdf7-d728-4276-b024-62f6f755004d --osd-objectstore bluestore\r\n</pre>\r\n\r\nWhen I pass `--setuser` and `--setgroup`, it also fails nondeterministically:\r\n\r\n<pre>\r\n[root@node-1:~]# ceph-osd -i 0 --mkfs --osd-uuid 22a6bdf7-d728-4276-b024-62f6f755004d --setuser ceph --setgroup ceph --osd-objectstore bluestore\r\n\r\n[root@node-1:~]# ceph-osd -i 0 --mkfs --osd-uuid 22a6bdf7-d728-4276-b024-62f6f755004d --setuser ceph --setgroup ceph --osd-objectstore bluestore\r\n\r\n[root@node-1:~]# ceph-osd -i 0 --mkfs --osd-uuid 22a6bdf7-d728-4276-b024-62f6f755004d --setuser ceph --setgroup ceph --osd-objectstore bluestore\r\n2018-05-04 01:13:58.894723 7fb0953cce80 -1 bluestore(/var/lib/ceph/osd/ceph-0/block) _read_bdev_label failed to open /var/lib/ceph/osd/ceph-0/block: (13) Permission denied\r\n2018-05-04 01:13:58.894735 7fb0953cce80 -1 bluestore(/var/lib/ceph/osd/ceph-0/block) _read_bdev_label failed to open /var/lib/ceph/osd/ceph-0/block: (13) Permission denied\r\n2018-05-04 01:13:58.894742 7fb0953cce80 -1 bluestore(/var/lib/ceph/osd/ceph-0/block) _read_bdev_label failed to open /var/lib/ceph/osd/ceph-0/block: (13) Permission denied\r\n2018-05-04 01:13:58.894750 7fb0953cce80 -1 OSD::mkfs: ObjectStore::mkfs failed with error (13) Permission denied\r\n2018-05-04 01:13:58.894802 7fb0953cce80 -1  ** ERROR: error creating empty object store in /var/lib/ceph/osd/ceph-0: (13) Permission denied\r\n</pre>\r\n\r\nI am not sure whats going on here. Is it a race condition, or maybe something is changing some permissions in the background?",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 24006,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2018-05-04T13:29:59Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "subject",
+     "new_value": "ceph-osd --mkfs has nondeterministic output",
+     "old_value": "ceph-osd has nondeterministic output",
+     "property": "attr"
+    }
+   ],
+   "id": 112626,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2018-05-04T13:29:59Z",
+   "user": {
+    "id": 1235,
+    "name": "John Spray"
+   }
+  },
+  {
+   "created_on": "2018-05-09T21:11:15Z",
+   "details": [],
+   "id": 112953,
+   "notes": "Sounds like we need to flush the log before exiting in ceph-osd.",
+   "private_notes": false,
+   "updated_on": "2018-05-09T21:11:15Z",
+   "user": {
+    "id": 58,
+    "name": "Josh Durgin"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": "2018-05-04",
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "ceph-osd --mkfs has nondeterministic output",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2018-05-09T21:11:15Z"
+}

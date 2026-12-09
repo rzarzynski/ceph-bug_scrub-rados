@@ -1,0 +1,187 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 14872,
+  "name": "Jonathan Bailey"
+ },
+ "closed_on": null,
+ "created_on": "2026-11-18T15:56:07Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": ""
+  }
+ ],
+ "description": "/a/skanta-2026-10-28_03:26:26-rados-wip-bharath28-testing-20261027.075645-squid-distro-default-trial/685220\r\n\r\nDescription: rados/singleton/{all/osd-recovery mon_election/classic msgr-failures/none msgr/async-v1only objectstore/bluestore-hybrid rados supported-random-distro$/{ubuntu_latest}}\r\n\r\nTest issue in rados/singleton/all/osd-recovery, found in squid, but test case is identical in main.\r\n\r\nAI Summary: osd.1 took 29s to stop and blackhole_kill_osd() blocks until it exits, where the test expectation is it happens in under 20 (osd_heartbeat_grace : 20, osd_fast_fail_on_connection_refused: false), so osd.2 is not killed until after the mon has already marked osd.1 down, leaving osd.2 briefly the only up OSD for some PGs, which can then activate under min_size=1. The writes to that PG are stuck once osd.2 goes down, so IOs to those PGs hang consuming all 16 concurrent slots in the bench tool, which will never be freed as osd.2 is not brought back up until after the bench tool finishes, producting deadlock.\r\n\r\n<pre>\r\n2026-10-28T07:42:10.994 DEBUG:tasks.ceph.osd.1:waiting for process to exit\r\n...\r\n2026-10-28T07:42:40.032 INFO:tasks.ceph.osd.1:Stopped\r\n2026-10-28T07:42:40.036 DEBUG:tasks.ceph.osd.2:waiting for process to exit\r\n</pre>\r\n\r\n<pre>\r\n2026-10-28T07:43:28.196 INFO:tasks.osd_recovery:rados -p rbd bench 15 write -b 4096\r\n2026-10-28T07:43:28.202 DEBUG:teuthology.orchestra.run.trial171:> adjust-ulimits ceph-coverage /home/ubuntu/cephtest/archive/coverage rados -p rbd bench 15 write -b 4096\r\n2026-10-28T07:43:28.228 INFO:teuthology.orchestra.run.trial171.stdout:hints = 1\r\n2026-10-28T07:43:28.231 INFO:teuthology.orchestra.run.trial171.stdout:Maintaining 16 concurrent writes of 4096 bytes to objects of size 4096 for up to 15 seconds or 0 objects\r\n2026-10-28T07:43:28.234 INFO:teuthology.orchestra.run.trial171.stdout:Object prefix: benchmark_data_trial171_16168\r\n2026-10-28T07:43:28.237 INFO:teuthology.orchestra.run.trial171.stdout:  sec Cur ops   started  finished  avg MB/s  cur MB/s last lat(s)  avg lat(s)\r\n2026-10-28T07:43:28.239 INFO:teuthology.orchestra.run.trial171.stdout:    0       0         0         0         0         0           -           0\r\n2026-10-28T07:43:29.228 INFO:teuthology.orchestra.run.trial171.stdout:    1      16        60        44  0.171863  0.171875  0.00219096  0.00466749\r\n2026-10-28T07:43:30.228 INFO:teuthology.orchestra.run.trial171.stdout:    2      16        60        44 0.0859318         0           -  0.00466749\r\n2026-10-28T07:43:31.228 INFO:teuthology.orchestra.run.trial171.stdout:    3      16        60        44 0.0572879         0           -  0.00466749\r\n2026-10-28T07:43:32.228 INFO:teuthology.orchestra.run.trial171.stdout:    4      16        60        44 0.0429664         0           -  0.00466749\r\n2026-10-28T07:43:33.228 INFO:teuthology.orchestra.run.trial171.stdout:    5      16        60        44 0.0343733         0           -  0.00466749\r\n...\r\n2026-10-28T13:38:00.430 INFO:teuthology.orchestra.run.trial171.stdout:21271      16        60        44 8.07979e-06         0           -  0.00466749\r\n2026-10-28T13:38:01.430 INFO:teuthology.orchestra.run.trial171.stdout:21272      16        60        44 8.07941e-06         0           -  0.00466749\r\n2026-10-28T13:38:02.430 INFO:teuthology.orchestra.run.trial171.stdout:21273      16        60        44 8.07903e-06         0           -  0.00466749\r\n2026-10-28T13:38:03.430 INFO:teuthology.orchestra.run.trial171.stdout:21274      16        60        44 8.07865e-06         0           -  0.00466749\r\n2026-10-28T13:38:04.430 INFO:teuthology.orchestra.run.trial171.stdout:21275      16        60        44 8.07827e-06         0           -  0.00466749\r\n2026-10-28T13:38:04.900 DEBUG:teuthology.exit:Got signal 15; running 1 handler...\r\n2026-10-28T13:38:04.906 DEBUG:teuthology.task.console_log:Killing console logger for trial171\r\n2026-10-28T13:38:04.910 DEBUG:teuthology.exit:Finished running handlers\r\n</pre>\r\n\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 83287,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2026-11-18T15:57:20Z",
+   "details": [
+    {
+     "name": "9",
+     "new_value": null,
+     "old_value": "721",
+     "property": "cf"
+    }
+   ],
+   "id": 386366,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-11-18T15:57:20Z",
+   "user": {
+    "id": 14872,
+    "name": "Jonathan Bailey"
+   }
+  },
+  {
+   "created_on": "2026-11-18T16:30:27Z",
+   "details": [],
+   "id": 386380,
+   "notes": "/a/skanta-2026-10-28_03:26:26-rados-wip-bharath28-testing-20261027.075645-squid-distro-default-trial/685220",
+   "private_notes": false,
+   "updated_on": "2026-11-18T16:30:27Z",
+   "user": {
+    "id": 14872,
+    "name": "Jonathan Bailey"
+   }
+  },
+  {
+   "created_on": "2026-11-18T20:50:45Z",
+   "details": [
+    {
+     "name": "tag_list",
+     "new_value": "test-failure",
+     "old_value": "",
+     "property": "attr"
+    }
+   ],
+   "id": 386440,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-11-18T20:50:45Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2026-11-25T21:02:54Z",
+   "details": [],
+   "id": 387981,
+   "notes": "keep monitoring for re-occurence",
+   "private_notes": false,
+   "updated_on": "2026-11-25T21:02:54Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2026-12-07T21:53:26Z",
+   "details": [],
+   "id": 390774,
+   "notes": "Monitoring for re-occurence.",
+   "private_notes": false,
+   "updated_on": "2026-12-07T21:53:26Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "rados/singleton/all/osd-recovery: \"rados -p rbd bench 15 write\" hangs indefinitely",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2026-12-07T21:53:26Z"
+}

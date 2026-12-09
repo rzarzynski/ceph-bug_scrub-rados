@@ -1,0 +1,232 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 11620,
+  "name": "Marius Leustean"
+ },
+ "closed_on": null,
+ "created_on": "2021-08-15T08:16:16Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Community (user)"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "596"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": [
+    "ceph-ansible"
+   ]
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "After increasing a pool pg_num from 256 to 512, all osds are down.\r\n\r\nOn startup, they take all of the memory. After stopping the oom-killer and increasing the swap memory, the OSD eventually dies with this stacktrace.\r\n\r\n ceph version 15.2.14 (cd3bb7e87a2f62c1b862ff3fd8b1eec13391a5be) octopus (stable)\r\n 1: (()+0x12b20) [0x7f258613db20]\r\n 2: (pthread_kill()+0x35) [0x7f258613a8d5]\r\n 3: (ceph::HeartbeatMap::_check(ceph::heartbeat_handle_d const*, char const*, unsigned long)+0x258) [0x55f84c76e808]\r\n 4: (ceph::HeartbeatMap::reset_timeout(ceph::heartbeat_handle_d*, unsigned long, unsigned long)+0x262) [0x55f84c76ee52]\r\n 5: (OSD::advance_pg(unsigned int, PG*, ThreadPool::TPHandle&, PeeringCtx&)+0x7a3) [0x55f84c15d613]\r\n 6: (OSD::dequeue_peering_evt(OSDShard*, PG*, std::shared_ptr<PGPeeringEvent>, ThreadPool::TPHandle&)+0xa4) [0x55f84c15f2d4]\r\n 7: (ceph::osd::scheduler::PGPeeringItem::run(OSD*, OSDShard*, boost::intrusive_ptr<PG>&, ThreadPool::TPHandle&)+0x56) [0x55f84c391396]\r\n 8: (OSD::ShardedOpWQ::_process(unsigned int, ceph::heartbeat_handle_d*)+0x12ef) [0x55f84c15217f]\r\n 9: (ShardedThreadPool::shardedthreadpool_worker(unsigned int)+0x5c4) [0x55f84c7906f4]\r\n 10: (ShardedThreadPool::WorkThreadSharded::entry()+0x14) [0x55f84c793354]\r\n 11: (()+0x814a) [0x7f258613314a]\r\n 12: (clone()+0x43) [0x7f2584e63dc3]\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 52261,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2021-08-16T20:18:04Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "category_id",
+     "new_value": null,
+     "old_value": "2",
+     "property": "attr"
+    }
+   ],
+   "id": 201345,
+   "notes": "Can you attach a 'ceph osd dump' and 'ceph pg dump', plus a log of one of the osds starting leading up to the crash with debug_osd=20 debug_bluestore=10 debug_ms=1 set for that osd in ceph.conf?",
+   "private_notes": false,
+   "updated_on": "2021-08-16T20:18:04Z",
+   "user": {
+    "id": 58,
+    "name": "Josh Durgin"
+   }
+  },
+  {
+   "created_on": "2021-08-19T21:08:54Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "11",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 201548,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2021-08-19T21:08:54Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  },
+  {
+   "created_on": "2021-10-21T05:54:26Z",
+   "details": [
+    {
+     "name": "fixed_version_id",
+     "new_value": null,
+     "old_value": "638",
+     "property": "attr"
+    }
+   ],
+   "id": 204650,
+   "notes": null,
+   "private_notes": false,
+   "updated_on": "2021-10-21T05:54:26Z",
+   "user": {
+    "id": 789,
+    "name": "Lo\u00efc Dachary"
+   }
+  },
+  {
+   "created_on": "2021-12-01T18:16:55Z",
+   "details": [],
+   "id": 206867,
+   "notes": "Hi, same issue here on a cluster with ceph 16.2.4-r2 on Gentoo. Moving the cluster with the in-progress PG split to 16.2.6 did unfortunately not change anything. According to the logs, the issue started when the active Auto-PG-Scaler decided to split a RBD pool with 64 PGs to 256 PGs a few days after 2-3 large files were loaded into a volume within the pool. Our cluster is rather small, 4 servers with two 4TB disks and 16GB of RAM each. While attempting to fix, among others we tried activating zram and zswap, with which we could go up to 256GB(!), and even then the OSD daemon would attempt to allocate all that storage (indicating that it's all 0s) until the sytem was out of memory and the OOM-killer stopped the OSD daemon again.\r\n\r\nThe only solution to get the cluster into a usable state again was to remove the problematic PGs from all OSDs, which of course resulted in data loss. Fortunately, we had daily backups of all important files outside the Ceph cluster, so we did not loose much data.\r\n\r\nUnfortunately this incident happened a few weeks back (it's a student project), but if you are interested in any specific logs, I may be able to provide them.",
+   "private_notes": false,
+   "updated_on": "2021-12-01T18:16:55Z",
+   "user": {
+    "id": 13395,
+    "name": "Aldo Briessmann"
+   }
+  },
+  {
+   "created_on": "2021-12-01T18:21:03Z",
+   "details": [],
+   "id": 206868,
+   "notes": "Aldo Briessmann wrote:\r\n> Hi, same issue here on a cluster with ceph 16.2.4-r2 on Gentoo. Moving the cluster with the in-progress PG split to 16.2.6 did unfortunately not change anything. According to the logs, the issue started when the active Auto-PG-Scaler decided to split a RBD pool with 64 PGs to 256 PGs a few days after 2-3 large files were loaded into a volume within the pool. Our cluster is rather small, 4 servers with two 4TB disks and 16GB of RAM each. While attempting to fix, among others we tried activating zram and zswap, with which we could go up to 256GB(!), and even then the OSD daemon would attempt to allocate all that storage (indicating that it's all 0s) until the sytem was out of memory and the OOM-killer stopped the OSD daemon again.\r\n> \r\n> The only solution to get the cluster into a usable state again was to remove the problematic PGs from all OSDs, which of course resulted in data loss. Fortunately, we had daily backups of all important files outside the Ceph cluster, so we did not loose much data.\r\n> \r\n> Unfortunately this incident happened a few weeks back (it's a student project), but if you are interested in any specific logs, I may be able to provide them.\r\n\r\n\r\nWill you be able provide the information requested in https://tracker.ceph.com/issues/52261#note-1? ",
+   "private_notes": false,
+   "updated_on": "2021-12-01T18:21:03Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  },
+  {
+   "created_on": "2022-03-10T22:53:41Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "53729",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 211769,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2022-03-10T22:53:41Z",
+   "user": {
+    "id": 864,
+    "name": "Dan van der Ster"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "relations": [
+  {
+   "delay": null,
+   "id": 14091,
+   "issue_id": 52261,
+   "issue_to_id": 53729,
+   "relation_type": "relates"
+  }
+ ],
+ "start_date": null,
+ "status": {
+  "id": 11,
+  "is_closed": false,
+  "name": "Need More Info"
+ },
+ "subject": "OSD takes all memory and crashes, after pg_num increase",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2021-12-01T18:21:03Z"
+}

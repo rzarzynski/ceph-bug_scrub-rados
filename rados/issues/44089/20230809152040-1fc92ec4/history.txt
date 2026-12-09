@@ -1,0 +1,18 @@
+2020-02-11T22:21:08Z Patrick Donnelly: project: 13 -> 36
+2020-02-11T22:21:08Z Patrick Donnelly: priority: Normal -> High
+2020-02-11T22:21:08Z Patrick Donnelly: Component(RADOS): (none) -> Monitor
+2020-02-11T22:21:33Z Patrick Donnelly: description: <pre> $ ceph config show mds.a client_snapdir --format=json .snap </pre> or <pre> $ bin/ceph config get mds client_snapdir --format=json .snap </pre> A mysterious newline is prepended to the output with --format=json but not without. -> When giving either these commands a specific key to fetch: <pre> $ ceph config show mds.a client_snapdir --format=json .snap </pre> or <pre> $ bin/ceph config get mds client_snapdir --format=json .snap </pre> A mysterious newline is prepended to the output with --format=json but not without.
+2020-02-13T10:27:00Z Kefu Chai: status: New -> Fix Under Review
+2020-02-13T10:27:00Z Kefu Chai: Pull request ID: (none) -> 33255
+2022-01-21T18:55:04Z Neha Ojha: priority: High -> Normal
+2022-07-20T23:33:51Z Laura Flores: status: Fix Under Review -> New
+2022-07-20T23:33:51Z Laura Flores: commented: This would be a good issue for Open Source Day if someone would be willing to take over the closed PR: https://github.com/ceph/ceph/pull/33255
+2022-07-20T23:41:43Z Laura Flores: tag list: (none) -> low-hanging-fruit
+2023-06-26T20:51:54Z Laura Flores: tag list: low-hanging-fruit -> low-hanging-fruit, open-source-day
+2023-06-26T20:51:54Z Laura Flores: fixed version: 569 -> 670
+2023-08-04T12:55:51Z Ilya Dryomov: fixed version: 670 -> (none)
+2023-08-07T12:43:03Z Leonid Usov: assigned to: (none) -> 14408
+2023-08-07T17:16:22Z Patrick Donnelly: description: When giving either these commands a specific key to fetch: <pre> $ ceph config show mds.a client_snapdir --format=json .snap </pre> or <pre> $ bin/ceph config get mds client_snapdir --format=json .snap </pre> A mysterious newline is prepended to the output with --format=json but not without. -> In addition to the json output not working, when giving either these commands a specific key to fetch: <pre> $ ceph config show mds.a client_snapdir --format=json .snap </pre> or <pre> $ bin/ceph config get mds client_snapdir --format=json .snap </pre> A mysterious newline is prepended to the output with --format=json but not without.
+2023-08-08T17:03:05Z Leonid Usov: commented: as for the mysterious newline in front of the json output, here's the root cause from @src/ceph.in:1275@ <pre><code class="python"> # hack: old code printed status line before many json outputs # (osd...
+2023-08-09T06:25:34Z Leonid Usov: Pull request ID: 33255 -> 52882
+2023-08-09T15:20:40Z Leonid Usov: status: New -> Fix Under Review

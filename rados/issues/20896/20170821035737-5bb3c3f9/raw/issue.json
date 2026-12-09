@@ -1,0 +1,255 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 3858,
+  "name": "Xuehan Xu"
+ },
+ "closed_on": null,
+ "created_on": "2017-08-03T14:46:46Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "526"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": null
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "Recently, we find that, under some circumstance, in the cache tier, the \"HEAD\" object's clone_overlap can lose some OPs' modification range if the most recent clone object is not in cache tier.\r\n\r\nSay, there is an object A in the cache tier, and if its most recent clone object is not in cache tier, after doing some writes to A, we can find that the \"ceph-objectstore-tool dump\" show that the \"HEAD\" object's clone_overlap didn't record those writes' modification range.\r\n\r\nWe think that the reason for this should be that, in ReplicatedPG::make_writeable method, when determining whether to record the modification range, there is a condition: \"is_present_clone\". According to the comment \"we need to check whether the most recent clone exists, if it's been evicted, it's not included in the stats\", I think this condition should be used to determine whether to do \"add_interval_usage\", not whether to record the modification range.\r\n\r\nIs this right?",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 20896,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2017-08-03T15:00:51Z",
+   "details": [],
+   "id": 96425,
+   "notes": "I submitted a pr for this: https://github.com/ceph/ceph/pull/16790",
+   "private_notes": false,
+   "updated_on": "2017-08-03T15:00:51Z",
+   "user": {
+    "id": 3858,
+    "name": "Xuehan Xu"
+   }
+  },
+  {
+   "created_on": "2017-08-03T23:31:28Z",
+   "details": [],
+   "id": 96477,
+   "notes": "The reason we are submitting the PR is that, when we do export-diff to an rbd image in a pool with a cache tier pool, if an object of that rbd image is in the cache iter without its most recent clone object, the \"export-diff\" would return a \"diff\" lacking some writes' result, which led to a wrong backup result. How should we fix this problem? I'm sorry I failed to describe this problem comprehensively.",
+   "private_notes": false,
+   "updated_on": "2017-08-03T23:31:28Z",
+   "user": {
+    "id": 3858,
+    "name": "Xuehan Xu"
+   }
+  },
+  {
+   "created_on": "2017-08-03T23:40:54Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "9",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "subject",
+     "new_value": "export_diff relies on clone_overlap, which is lost when cache tier is enabled",
+     "old_value": "clone_overlap loss when cache tier is enabled",
+     "property": "attr"
+    }
+   ],
+   "id": 96478,
+   "notes": "> the reason we are submitting the PR is that, when we do export-diff to an rbd image in a pool with a cache tier pool, if an object of that rbd image is in the cache iter without its most recent clone object, the \"export-diff\" would return a \"diff\" lacking some writes' result, which led to a wrong backup result. How should we fix this problem?",
+   "private_notes": false,
+   "updated_on": "2017-08-03T23:40:54Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  },
+  {
+   "created_on": "2017-08-03T23:52:04Z",
+   "details": [],
+   "id": 96480,
+   "notes": "from irc:\r\n\r\n<joshd>:\r\n> I'd suggest making rbd diff conservative when it's used with cache pools (if necessary, reporting every existing object as fully modified) so it doesn't produce incorrect results\r\n> ...\r\n> I'm not sure if that pr is sufficient\r\n> it wouldn't affect existing incorrect clone_overlaps at least\r\n\r\n<gregsfortytwo1>\r\n> I think we could also probably wire up the rbd tool to issue cache tier flushes and read off the base tier instead",
+   "private_notes": false,
+   "updated_on": "2017-08-03T23:52:04Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  },
+  {
+   "created_on": "2017-08-04T04:54:39Z",
+   "details": [],
+   "id": 96485,
+   "notes": "Hi, grep:-)\r\n\r\nI finally got what you mean in https://github.com/ceph/ceph/pull/16790..\r\n\r\nI agree with you in that \" clone overlap is supposed to be tracking\r\nwhich data is the same on disk\".\r\n\r\nMy thought is that, \"ObjectContext::new_snapset.clones\" is already an\r\nindicator about whether there are clone objects on disk, so, in the\r\nscenario of \"cache tier\", although a clone oid does not corresponds to\r\na \"present clone\" in cache tier, as long as\r\n\"ObjectContext::new_snapset.clones\" is not empty, there must a one\r\nsuch clone object in the base tier. And, as long as\r\n\"ObjectContext::new_snapset.clones\" has a strict \"one-to-one\"\r\ncorrespondence to \"ObjectContext::new_snapset.clone_overlap\", passing\r\nthe condition check \"if (ctx->new_snapset.clones.size() > 0)\" is\r\nenough to make the judgement that the clone object exists.\r\n\r\nSo, if I'm right, passing the condition check \"if\r\n(ctx->new_snapset.clones.size() > 0)\" is already enough for us to do\r\n\"newest_overlap.subtract(ctx->modified_ranges)\", it doesn't have to\r\npass \"is_present_clone\".\r\n\r\nAm I right about this? Or am I missing anything?\r\n\r\nPlease help us, thank you:-)",
+   "private_notes": false,
+   "updated_on": "2017-08-04T04:54:39Z",
+   "user": {
+    "id": 3858,
+    "name": "Xuehan Xu"
+   }
+  },
+  {
+   "created_on": "2017-08-04T07:15:50Z",
+   "details": [],
+   "id": 96487,
+   "notes": "I mean I think it's the condition check \"is_present_clone\" that\r\nprevent the clone overlap to record the client write operations\r\nmodified range when the target \"HEAD\" object exists without its most\r\nrecent clone object, and if I'm right, just move the clone overlap\r\nmodification out of the \"is_present_clone\" condition check block is\r\nenough to solve this case, just like the PR\r\n\"https://github.com/ceph/ceph/pull/16790\", and this fix wouldn't cause\r\nother problems.\r\n\r\nIn our test, this fix solved the problem successfully, however, we\r\ncan't confirm it won't cause new problems yet.\r\n\r\nSo if anyone see this and knows the answer, please help us. Thank you:-)",
+   "private_notes": false,
+   "updated_on": "2017-08-04T07:15:50Z",
+   "user": {
+    "id": 3858,
+    "name": "Xuehan Xu"
+   }
+  },
+  {
+   "created_on": "2017-08-05T15:30:07Z",
+   "details": [],
+   "id": 96547,
+   "notes": "I did another test: I did some writes to an object \"rbd_data.1ebc6238e1f29.0000000000000000\" to raise its \"HEAD\" object to the cache tier, after which I specifically write to its offset 0x40 with 4 bytes random data. Then I used \"ceph-objectstore-tool\" to dump its \"HEAD\" version in the base tier, the result is as follows(before I raise it to cache tier there is three snaps the latest of which is 26):\r\n\r\n{\r\n    \"id\": {\r\n        \"oid\": \"rbd_data.1ebc6238e1f29.0000000000000000\",\r\n        \"key\": \"\",\r\n        \"snapid\": -2,\r\n        \"hash\": 1655893237,\r\n        \"max\": 0,\r\n        \"pool\": 3,\r\n        \"namespace\": \"\",\r\n        \"max\": 0\r\n    },\r\n    \"info\": {\r\n        \"oid\": {\r\n            \"oid\": \"rbd_data.1ebc6238e1f29.0000000000000000\",\r\n            \"key\": \"\",\r\n            \"snapid\": -2,\r\n            \"hash\": 1655893237,\r\n            \"max\": 0,\r\n            \"pool\": 3,\r\n            \"namespace\": \"\"\r\n        },\r\n        \"version\": \"4219'16423\",\r\n        \"prior_version\": \"3978'16310\",\r\n        \"last_reqid\": \"osd.70.4213:2359\",\r\n        \"user_version\": 17205,\r\n        \"size\": 4194304,\r\n        \"mtime\": \"2017-08-03 22:07:34.656122\",\r\n        \"local_mtime\": \"2017-08-05 23:02:33.628734\",\r\n        \"lost\": 0,\r\n        \"flags\": 52,\r\n        \"snaps\": [],\r\n        \"truncate_seq\": 0,\r\n        \"truncate_size\": 0,\r\n        \"data_digest\": 2822203961,\r\n        \"omap_digest\": 4294967295,\r\n        \"watchers\": {}\r\n    },\r\n    \"stat\": {\r\n        \"size\": 4194304,\r\n        \"blksize\": 4096,\r\n        \"blocks\": 8200,\r\n        \"nlink\": 1\r\n    },\r\n    \"SnapSet\": {\r\n        \"snap_context\": {\r\n            \"seq\": 26,\r\n            \"snaps\": [\r\n                26,\r\n                25,\r\n                16\r\n            ]\r\n        },\r\n        \"head_exists\": 1,\r\n        \"clones\": [\r\n            {\r\n                \"snap\": 16,\r\n                \"size\": 4194304,\r\n                \"overlap\": \"[4~4194300]\"\r\n            },\r\n            {\r\n                \"snap\": 25,\r\n                \"size\": 4194304,\r\n                \"overlap\": \"[]\"\r\n            },\r\n            {\r\n                \"snap\": 26,\r\n                \"size\": 4194304,\r\n                \"overlap\": \"[]\"\r\n            }\r\n        ]\r\n    }\r\n}\r\n\r\nAs we can see, its clone_overlap for snap 26 is empty, which means the writes' \"modified range\" is neither recorded in the cache tier nor in the base tier.\r\n\r\nI think maybe we really should move the clone overlap modification out of the IF block which has the condition check \"is_present_clone\". As for now, I can't see any other way to fix this problem.\r\n\r\nAm I right about this?",
+   "private_notes": false,
+   "updated_on": "2017-08-05T15:30:07Z",
+   "user": {
+    "id": 3858,
+    "name": "Xuehan Xu"
+   }
+  },
+  {
+   "created_on": "2017-08-05T15:32:07Z",
+   "details": [],
+   "id": 96548,
+   "notes": "I did another test: I did some writes to an object \"rbd_data.1ebc6238e1f29.0000000000000000\" to raise its \"HEAD\" object to the cache tier, after which I specifically write to its offset 0x40 with 4 bytes random data. Then I used \"ceph-objectstore-tool\" to dump its \"HEAD\" version in the base tier, the result is as follows(before I raise it to cache tier there is three snaps the latest of which is 26):\r\n\r\n<pre>\r\n{\r\n    \"id\": {\r\n        \"oid\": \"rbd_data.1ebc6238e1f29.0000000000000000\",\r\n        \"key\": \"\",\r\n        \"snapid\": -2,\r\n        \"hash\": 1655893237,\r\n        \"max\": 0,\r\n        \"pool\": 3,\r\n        \"namespace\": \"\",\r\n        \"max\": 0\r\n    },\r\n    \"info\": {\r\n        \"oid\": {\r\n            \"oid\": \"rbd_data.1ebc6238e1f29.0000000000000000\",\r\n            \"key\": \"\",\r\n            \"snapid\": -2,\r\n            \"hash\": 1655893237,\r\n            \"max\": 0,\r\n            \"pool\": 3,\r\n            \"namespace\": \"\"\r\n        },\r\n        \"version\": \"4219'16423\",\r\n        \"prior_version\": \"3978'16310\",\r\n        \"last_reqid\": \"osd.70.4213:2359\",\r\n        \"user_version\": 17205,\r\n        \"size\": 4194304,\r\n        \"mtime\": \"2017-08-03 22:07:34.656122\",\r\n        \"local_mtime\": \"2017-08-05 23:02:33.628734\",\r\n        \"lost\": 0,\r\n        \"flags\": 52,\r\n        \"snaps\": [],\r\n        \"truncate_seq\": 0,\r\n        \"truncate_size\": 0,\r\n        \"data_digest\": 2822203961,\r\n        \"omap_digest\": 4294967295,\r\n        \"watchers\": {}\r\n    },\r\n    \"stat\": {\r\n        \"size\": 4194304,\r\n        \"blksize\": 4096,\r\n        \"blocks\": 8200,\r\n        \"nlink\": 1\r\n    },\r\n    \"SnapSet\": {\r\n        \"snap_context\": {\r\n            \"seq\": 26,\r\n            \"snaps\": [\r\n                26,\r\n                25,\r\n                16\r\n            ]\r\n        },\r\n        \"head_exists\": 1,\r\n        \"clones\": [\r\n            {\r\n                \"snap\": 16,\r\n                \"size\": 4194304,\r\n                \"overlap\": \"[4~4194300]\"\r\n            },\r\n            {\r\n                \"snap\": 25,\r\n                \"size\": 4194304,\r\n                \"overlap\": \"[]\"\r\n            },\r\n            {\r\n                \"snap\": 26,\r\n                \"size\": 4194304,\r\n                \"overlap\": \"[]\"\r\n            }\r\n        ]\r\n    }\r\n}\r\n</pre>\r\n\r\nAs we can see, its clone_overlap for snap 26 is empty, which means the writes' \"modified range\" is neither recorded in the cache tier nor in the base tier.\r\n\r\nI think maybe we really should move the clone overlap modification out of the IF block which has the condition check \"is_present_clone\". As for now, I can't see any other way to fix this problem.\r\n\r\nAm I right about this?",
+   "private_notes": false,
+   "updated_on": "2017-08-05T15:32:07Z",
+   "user": {
+    "id": 3858,
+    "name": "Xuehan Xu"
+   }
+  },
+  {
+   "created_on": "2017-08-10T15:49:59Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "9",
+     "property": "attr"
+    }
+   ],
+   "id": 96843,
+   "notes": "Moving this back to RADOS -- changing librbd to force a full object diff if an object exists in the cache tier seems pretty racy. ",
+   "private_notes": false,
+   "updated_on": "2017-08-10T15:49:59Z",
+   "user": {
+    "id": 2027,
+    "name": "Jason Dillaman"
+   }
+  },
+  {
+   "created_on": "2017-08-21T03:57:37Z",
+   "details": [],
+   "id": 97154,
+   "notes": "Hi, everyone.\r\n\r\nI've found that the reason that clone overlap modifications should pass \"is_present_clone\" condition check is to make cache stats right as demonstrated by http://tracker.ceph.com/issues/7964.\r\n\r\nSo I think if I add a similar clone overlap, say cache_clone_overlap, that tracks the disk space usage when it's in cache, leaving the original clone overlap track all the modifications for export-diff to be right, and make the \"copy_get\" operation also copys the object's extensive attributes which are \"object_info\" and \"snapset\", the problem should be solved. Does this sound reasonable to you?\r\n\r\nThank you:-)",
+   "private_notes": false,
+   "updated_on": "2017-08-21T03:57:37Z",
+   "user": {
+    "id": 3858,
+    "name": "Xuehan Xu"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": "2017-08-03",
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "export_diff relies on clone_overlap, which is lost when cache tier is enabled",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2017-08-21T03:57:37Z"
+}

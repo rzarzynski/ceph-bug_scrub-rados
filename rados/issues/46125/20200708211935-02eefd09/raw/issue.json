@@ -1,0 +1,172 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 11384,
+  "name": "Ashish Nagar"
+ },
+ "closed_on": null,
+ "created_on": "2020-06-21T07:13:10Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "587"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "Monitor"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "Hi,\r\n\r\nI have deployed ceph single node cluster.  \r\n\r\nceph version 14.2.9 (581f22da52345dba46ee232b73b990f06029a2a0) nautilus (stable)\r\n\r\nceph mon memory is continuously increasing.\r\n\r\n1. Is there any configuration to limit mon memory?\r\n\r\n2. Are there any kernel level settings? Using Debian buster.\r\n\r\n3. Is this related to any logging / caching which can be limited by some configuration settings?\r\n\r\nThanks for help in advance.  \r\n ",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 46125,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2020-06-21T08:02:46Z",
+   "details": [],
+   "id": 168668,
+   "notes": "Hi,\r\n\r\nI have deployed ceph single node cluster.\r\n\r\nceph version 14.2.9 (581f22da52345dba46ee232b73b990f06029a2a0) nautilus (stable)\r\n\r\nceph mon memory is continuously increasing.\r\n\r\n1. Is there any configuration to limit mon memory?\r\n\r\n2. Are there any kernel level settings? Using Debian buster.\r\n\r\n3. Is this related to any logging / caching which can be limited by some configuration settings?\r\n\r\nThanks for help in advance.\r\n\r\nceph.conf (for reference):\r\n\r\n[global]\r\n# Cluster filesystem ID.\r\nfsid = 71d5dea6-2e29-451f-a356-df330e0ef673\r\n\r\n# MDS related configurations.\r\nmds_session_blacklist_on_evict = false\r\nmds_session_blacklist_on_timeout = false\r\nmds session autoclose = 30\r\n\r\n# The newly created image will only have layering enabled.\r\nrbd_default_features = 1\r\n\r\n# Monitor related configurations.\r\nmon osd full ratio = .95\r\nmon sync trim timeout = 30.0\r\nmon sync heartbeat timeout = 30.0\r\nmon sync heartbeat interval = 5.0\r\nmon sync timeout = 30.0\r\nmon sync max retries = 5\r\nmon sync max payload size = 1045676\r\nmon accept timeout = 10.0\r\nmon client hunt interval = 3.0\r\nmon client ping interval = 10.0\r\nmon allow pool delete = true\r\nmon pg warn min per osd = 0\r\nmon pg warn max per osd = 32768\r\nmon pg warn max object skew = 10000\r\nmon clock drift allowed = 5\r\n\r\n# Ceph Auth related configurations.\r\nauth cluster required = cephx\r\nauth service required = cephx\r\nauth client required = cephx\r\n\r\n# OSD related configurations.\r\nosd journal size = 1024\r\nosd pool default size = 1\r\nosd pool default min size = 1\r\nosd pool default pg num = 4\r\nosd pool default pgp num = 4\r\nosd crush chooseleaf type = 0\r\n\r\n# Maximum OSD allowed.\r\nmon max osd = 10000\r\n\r\n# Enable the bluestore as a object storage backend.\r\nosd objectstore = bluestore\r\n\r\n# Disable bind to MSGR-V2 protocol.\r\nms bind msgr2 = false\r\n\r\n# Set memory for OSD.\r\nosd_memory_target = 1073741824\r\n\r\n# Set memory for MON and MGR.\r\nmon_osd_cache_size = 10\r\nrocksdb_cache_size = 1073741824\r\nmon_osd_cache_size_min = 134217728\r\n\r\nosd_min_pg_log_entries = 10\r\nosd_max_pg_log_entries = 10\r\nosd_pg_log_dups_tracked = 10\r\nosd_pg_log_trim_min = 10\r\n\r\nbluestore_cache_autotune = 0\r\nbluestore_cache_kv_ratio = 0.2\r\nbluestore_cache_meta_ratio = 0.8\r\n\r\nbluestore_rocksdb_options = compression=kNoCompression,max_write_buffer_number=64,min_write_buffer_number_to_merge=32,recycle_log_file_num=64,compaction_style=kCompactionStyleLevel,write_buffer_size=4MB,target_file_size_base=4MB,max_background_compactions=64,level0_file_num_compaction_trigger=64,level0_slowdown_writes_trigger=128,level0_stop_writes_trigger=256,max_bytes_for_level_base=6GB,compaction_threads=32,flusher_threads=8,compaction_readahead_size=2MB\r\n\r\n\r\nms bind ipv6 = false\r\npublic network = 10.30.0.0/16\r\ncluster network = 10.30.0.0/16\r\nmon initial members = px-aaee7abfa2fa\r\n\r\n[mon.px-aaee7abfa2fa]\r\nhost = px-aaee7abfa2fa\r\nmon addr = 10.30.0.154:6789,10.30.0.154:6789\r\n\r\n[mds.px-aaee7abfa2fa]\r\nhost = px-aaee7abfa2fa\r\n\r\n[osd.0]\r\nhost = px-aaee7abfa2fa\r\npublic addr = 10.30.0.154\r\ncluster addr = 10.30.0.154\r\ndevs = /dev/sdb\r\n",
+   "private_notes": false,
+   "updated_on": "2020-06-21T08:02:46Z",
+   "user": {
+    "id": 11384,
+    "name": "Ashish Nagar"
+   }
+  },
+  {
+   "created_on": "2020-06-25T21:09:09Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "11",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 169070,
+   "notes": "Can you try with the default settings for the monitor? What level of memory usage are you seeing exactly?\r\n\r\nThere is a mon_memory_target option, which controls how much memory the monitor uses by adjusting the osdmap cache. It may not help if the memory is used elsewhere though.",
+   "private_notes": false,
+   "updated_on": "2020-06-25T21:09:09Z",
+   "user": {
+    "id": 58,
+    "name": "Josh Durgin"
+   }
+  },
+  {
+   "created_on": "2020-06-26T04:38:28Z",
+   "details": [],
+   "id": 169088,
+   "notes": "I will try with default settings for the monitor. With current config file parameters, the monitor is using 1GB.\r\n\r\nI have not used mon_memory_target.  The default value of this parameters is 2 GB.  can I use low value like 256 MB?  What is the correct value to to set for mon_memory_target? ",
+   "private_notes": false,
+   "updated_on": "2020-06-26T04:38:28Z",
+   "user": {
+    "id": 11384,
+    "name": "Ashish Nagar"
+   }
+  },
+  {
+   "created_on": "2020-07-08T21:19:35Z",
+   "details": [],
+   "id": 170018,
+   "notes": "You can attempt to use a lower target, it's not something we've tested much for the monitors. We expect the monitor to keep within mon_memory_target - since you only saw 1G of a 2G target used, this does not sound like a bug.",
+   "private_notes": false,
+   "updated_on": "2020-07-08T21:19:35Z",
+   "user": {
+    "id": 58,
+    "name": "Josh Durgin"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 11,
+  "is_closed": false,
+  "name": "Need More Info"
+ },
+ "subject": "ceph mon memory increasing",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2020-07-08T21:19:35Z"
+}

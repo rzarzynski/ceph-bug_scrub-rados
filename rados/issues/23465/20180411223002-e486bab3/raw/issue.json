@@ -1,0 +1,218 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 1332,
+  "name": "Yuri Weinstein"
+ },
+ "closed_on": null,
+ "created_on": "2018-03-26T19:42:28Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Q/A"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": [
+    "powercycle"
+   ]
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": null
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "I see latest commit https://github.com/ceph/ceph/commit/c6760eba50860d40e25483c3e4cee772f3ad4468#diff-289c6ff15fd25acee61b31126e02dd06\r\nbut unsure how it can break this.\r\n\r\nRun: http://pulpito.ceph.com/yuriw-2018-03-26_17:15:42-powercycle-wip_master-yuriw_3.24.18-distro-basic-smithi/\r\nJobs: '2325406', '2325404', '2325405'\r\nLogs: yuriw-2018-03-26_17:15:42-powercycle-wip_master-yuriw_3.24.18-distro-basic-smithi/2325406/\r\n\r\n\r\n<pre>\r\n2018-03-26T17:42:37.491 ERROR:teuthology.run_tasks:Manager failed: internal.archive\r\nTraceback (most recent call last):\r\n  File \"/home/teuthworker/src/git.ceph.com_git_teuthology_master/teuthology/run_tasks.py\", line 159, in run_tasks\r\n    suppress = manager.__exit__(*exc_info)\r\n  File \"/usr/lib/python2.7/contextlib.py\", line 24, in __exit__\r\n    self.gen.next()\r\n  File \"/home/teuthworker/src/git.ceph.com_git_teuthology_master/teuthology/task/internal/__init__.py\", line 365, in archive\r\n    fetch_binaries_for_coredumps(path, rem)\r\n  File \"/home/teuthworker/src/git.ceph.com_git_teuthology_master/teuthology/task/internal/__init__.py\", line 312, in fetch_binaries_for_coredumps\r\n    dump_program = dump_out.split(\"from '\")[1].split(' ')[0]\r\nAttributeError: 'tuple' object has no attribute 'split'\r\n\r\n</pre>",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 23465,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2018-03-26T23:27:51Z",
+   "details": [],
+   "id": 109594,
+   "notes": "This isn't related to that suite commit. Run manually, 'file' returns \"remote/smithi150/coredump/1522085413.12350.core: ELF 64-bit LSB core file x86-64, version 1 (SYSV), SVR4-style, from 'ceph-osd -f --cluster ceph -i 1'\" for this core file.\r\n\r\nThe crash appears to be a race during shutdown:\r\n\r\n<pre>\r\n2018-03-26 17:30:13.185 7f1e4ace4700 10 osd.1 pg_epoch: 82 pg[1.1( empty local-lis/les=9/10 n=0 ec=9/9 lis/c 9/9 les/c/f 10/10/0 9/9/9) [0,1] r=1 lpr=10 crt=0'0 active mbc={}] on_shutdown\r\n2018-03-26 17:30:13.185 7f1e4ace4700 10 osd.1 pg_epoch: 82 pg[1.1( empty local-lis/les=9/10 n=0 ec=9/9 lis/c 9/9 les/c/f 10/10/0 9/9/9) [0,1] r=1 lpr=10 DELETING crt=0'0 active mbc={}] cancel_copy_ops\r\n2018-03-26 17:30:13.185 7f1e4ace4700 10 osd.1 pg_epoch: 82 pg[1.1( empty local-lis/les=9/10 n=0 ec=9/9 lis/c 9/9 les/c/f 10/10/0 9/9/9) [0,1] r=1 lpr=10 DELETING crt=0'0 active mbc={}] cancel_flush_ops\r\n2018-03-26 17:30:13.185 7f1e4ace4700 10 osd.1 pg_epoch: 82 pg[1.1( empty local-lis/les=9/10 n=0 ec=9/9 lis/c 9/9 les/c/f 10/10/0 9/9/9) [0,1] r=1 lpr=10 DELETING crt=0'0 active mbc={}] cancel_proxy_ops\r\n2018-03-26 17:30:13.185 7f1e4ace4700 10 osd.1 pg_epoch: 82 pg[1.1( empty local-lis/les=9/10 n=0 ec=9/9 lis/c 9/9 les/c/f 10/10/0 9/9/9) [0,1] r=1 lpr=10 DELETING crt=0'0 active mbc={}] clear_backoffs \r\n2018-03-26 17:30:13.185 7f1e4ace4700 20 osd.1 pg_epoch: 82 pg[1.1( empty local-lis/les=9/10 n=0 ec=9/9 lis/c 9/9 les/c/f 10/10/0 9/9/9) [0,1] r=1 lpr=10 DELETING crt=0'0 active mbc={}] exit NotTrimming\r\n2018-03-26 17:30:13.185 7f1e4ace4700 20 osd.1 pg_epoch: 82 pg[1.1( empty local-lis/les=9/10 n=0 ec=9/9 lis/c 9/9 les/c/f 10/10/0 9/9/9) [0,1] r=1 lpr=10 DELETING crt=0'0 active mbc={}] enter NotTrimming\r\n2018-03-26 17:30:13.185 7f1e4ace4700 10 osd.1 pg_epoch: 82 pg[1.1( empty local-lis/les=9/10 n=0 ec=9/9 lis/c 9/9 les/c/f 10/10/0 9/9/9) [0,1] r=1 lpr=10 DELETING crt=0'0 active mbc={}] on_change\r\n2018-03-26 17:30:13.185 7f1e4ace4700 10 osd.1 pg_epoch: 82 pg[1.1( empty local-lis/les=9/10 n=0 ec=9/9 lis/c 9/9 les/c/f 10/10/0 9/9/9) [0,1] r=1 lpr=10 DELETING crt=0'0 active mbc={}] clear_async_reads\r\n2018-03-26 17:30:13.185 7f1e4ace4700 10 osd.1 pg_epoch: 82 pg[1.1( empty local-lis/les=9/10 n=0 ec=9/9 lis/c 9/9 les/c/f 10/10/0 9/9/9) [0,1] r=1 lpr=10 DELETING crt=0'0 active mbc={}] clear_primary_state\r\n2018-03-26 17:30:13.185 7f1e4ace4700 10 osd.1 pg_epoch: 82 pg[1.1( empty local-lis/les=9/10 n=0 ec=9/9 lis/c 9/9 les/c/f 10/10/0 9/9/9) [0,1] r=1 lpr=10 DELETING crt=0'0 active mbc={}] release_backoffs [1:80000000::::head,1:a0000000::::h\r\nead)\r\n2018-03-26 17:30:13.185 7f1e4ace4700 20 osd.1 pg_epoch: 82 pg[1.1( empty local-lis/les=9/10 n=0 ec=9/9 lis/c 9/9 les/c/f 10/10/0 9/9/9) [0,1] r=1 lpr=10 DELETING crt=0'0 active mbc={}] agent_stop\r\n2018-03-26 17:30:13.185 7f1e4ace4700 10 osd.1 pg_epoch: 82 pg[1.1( empty local-lis/les=9/10 n=0 ec=9/9 lis/c 9/9 les/c/f 10/10/0 9/9/9) [0,1] r=1 lpr=10 DELETING crt=0'0 active mbc={}] cancel_recovery\r\n2018-03-26 17:30:13.185 7f1e4ace4700 10 osd.1 pg_epoch: 82 pg[1.1( empty local-lis/les=9/10 n=0 ec=9/9 lis/c 9/9 les/c/f 10/10/0 9/9/9) [0,1] r=1 lpr=10 DELETING crt=0'0 active mbc={}] clear_recovery_state\r\n2018-03-26 17:30:13.185 7f1e3325f700 20 osd.1 op_wq(6) _process empty q, waiting\r\n2018-03-26 17:30:13.185 7f1e35a64700 20 osd.1 op_wq(1) _process empty q, waiting\r\n2018-03-26 17:30:13.185 7f1e3125b700 20 osd.1 op_wq(2) _process empty q, waiting\r\n2018-03-26 17:30:13.185 7f1e31a5c700 20 osd.1 op_wq(1) _process empty q, waiting\r\n2018-03-26 17:30:13.185 7f1e30a5a700 20 osd.1 op_wq(3) _process empty q, waiting\r\n2018-03-26 17:30:13.185 7f1e3ca72700 -1 /build/ceph-13.0.1-3240-gdcc62bb/src/common/Mutex.cc: In function 'void Mutex::Lock(bool)' thread 7f1e3ca72700 time 2018-03-26 17:30:13.186776\r\n/build/ceph-13.0.1-3240-gdcc62bb/src/common/Mutex.cc: 110: FAILED assert(r == 0)\r\n\r\n ceph version 13.0.1-3240-gdcc62bb (dcc62bb2d0243a458251a2c80b510155ad4bfa5e) mimic (dev)\r\n 1: (ceph::__ceph_assert_fail(char const*, char const*, int, char const*)+0x102) [0x7f1e525ce602]\r\n 2: (()+0x2ce7d7) [0x7f1e525ce7d7]\r\n 3: (Mutex::Lock(bool)+0x1c3) [0x7f1e525a1833]\r\n 4: (TrackedOp::mark_event(char const*, utime_t)+0x69) [0x55b6b71b60a9]\r\n 5: (ReplicatedBackend::op_commit(ReplicatedBackend::InProgressOp*)+0x6d) [0x55b6b720ea0d]\r\n 6: (Context::complete(int)+0x9) [0x55b6b6f77ef9]\r\n 7: (PrimaryLogPG::BlessedContext::finish(int)+0x56) [0x55b6b70f4c66]\r\n 8: (Context::complete(int)+0x9) [0x55b6b6f77ef9]\r\n 9: (Finisher::finisher_thread_entry()+0x1a7) [0x7f1e525ccc67]\r\n 10: (()+0x76ba) [0x7f1e5108d6ba]\r\n 11: (clone()+0x6d) [0x7f1e508b641d]\r\n NOTE: a copy of the executable, or `objdump -rdS <executable>` is needed to interpret this.\r\n</pre>",
+   "private_notes": false,
+   "updated_on": "2018-03-26T23:27:51Z",
+   "user": {
+    "id": 58,
+    "name": "Josh Durgin"
+   }
+  },
+  {
+   "created_on": "2018-03-26T23:38:37Z",
+   "details": [
+    {
+     "name": "subject",
+     "new_value": "\"Mutex.cc: 110: FAILED assert(r == 0)\" (\"AttributeError: 'tuple' object has no attribute 'split'\") in powercycle",
+     "old_value": "\"AttributeError: 'tuple' object has no attribute 'split'\" in powercycle",
+     "property": "attr"
+    }
+   ],
+   "id": 109595,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2018-03-26T23:38:37Z",
+   "user": {
+    "id": 1332,
+    "name": "Yuri Weinstein"
+   }
+  },
+  {
+   "created_on": "2018-04-09T17:14:27Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 110571,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2018-04-09T17:14:27Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  },
+  {
+   "created_on": "2018-04-11T22:30:02Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": null,
+     "old_value": "3",
+     "property": "attr"
+    },
+    {
+     "name": "priority_id",
+     "new_value": "4",
+     "old_value": "6",
+     "property": "attr"
+    }
+   ],
+   "id": 110937,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2018-04-11T22:30:02Z",
+   "user": {
+    "id": 58,
+    "name": "Josh Durgin"
+   }
+  },
+  {
+   "created_on": "2019-03-05T20:48:50Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "38594",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 130715,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2019-03-05T20:48:50Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "relations": [
+  {
+   "delay": null,
+   "id": 6686,
+   "issue_id": 38594,
+   "issue_to_id": 23465,
+   "relation_type": "relates"
+  }
+ ],
+ "start_date": "2018-03-26",
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "\"Mutex.cc: 110: FAILED assert(r == 0)\" (\"AttributeError: 'tuple' object has no attribute 'split'\") in powercycle",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2018-04-11T22:30:02Z"
+}

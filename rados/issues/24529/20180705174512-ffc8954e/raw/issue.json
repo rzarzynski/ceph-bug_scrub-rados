@@ -1,0 +1,136 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 3616,
+  "name": "hikdata hik"
+ },
+ "closed_on": null,
+ "created_on": "2018-06-15T08:39:50Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": null
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "we run rados bench when cluster is warn and clock is not synchronized. on the other hand, we watch io speed from result by \"ceph -s -f json\". At most of time, the speed is normal. Sometimes, the io turns to 0 suddenly.\r\nAfter research and tests, we find the cause. Monitor periodically run PGMonitor::tick() to check whether if pg_map is too old. when master mon's time is in future than other mon, PGMonitor::tick() will wrongly clear pg_map when age > 20s. The age is wrong when ceph_clock_now() smaller than pg_map.stamp. These values' type are utime_t. utime_t is unsigned struct conbimed by 2 unsinged uint32_t number. when ceph_clock_now() is smaller than pg_map.stamp, the result age becomes a very large time. This is why the pg_map be cleared.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "fixed_version": {
+  "id": 547,
+  "name": "v10.2.11"
+ },
+ "id": 24529,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2018-07-05T17:45:12Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "10",
+     "property": "attr"
+    }
+   ],
+   "id": 116259,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2018-07-05T17:45:12Z",
+   "user": {
+    "id": 1914,
+    "name": "Abhishek Lekshmanan"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": "2018-06-15",
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "monitor report empty client io rate when clock not synchronized",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2018-07-05T17:45:12Z"
+}

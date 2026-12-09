@@ -1,0 +1,24 @@
+signature: function: Monitor::_scrub
+signature: function: Monitor::handle_scrub
+signature: function: Monitor::dispatch_op
+signature: function: Monitor::_ms_dispatch
+signature: function: Monitor::ms_dispatch
+signature: function: DispatchQueue::entry
+signature: function: DispatchQueue::DispatchThread::entry
+signature: function: DB::Open
+signature: function: rocksdb::ReadOptions
+signature: function: rocksdb::Slice
+signature: function: rocksdb::Iterator
+query: Monitor::_scrub
+found: 67270: Bug #67270 (Closed): Segmentation fault in mon during scrub op
+excerpt: 67270: /a/yuriw-2024-07-24_13:26:20-rados-wip-yuri13-testing-2024-07-23-1049-squid-distro-default-smithi/7816741 <pre> 2024-07-25T02:14:38.652 INFO:tasks.workunit.client.0.smithi077.stderr:/home/ubuntu/cephtest/clone.client.0/qa/workunits/cephtool/../../standalone/ceph-helpers.sh:1978: expect_failure: retu
+found: 64824: Bug #64824 (Resolved): mon: ceph-16.2.14/src/mon/Monitor.cc: 5661: FAILED ceph_assert(err == 0)
+excerpt: 64824: -1> 2024-03-11T02:29:03.716+0000 7f6600eaf700 -1 /root/rpmbuild/BUILD/ceph-16.2.14/src/mon/Monitor.cc: In function 'bool Monitor::_scrub(ScrubResult*, std::pair<std::__cxx11::basic_string<char>, std::__cxx11::basic_string<char> >*, int*)' thread 7f6600eaf700 time 2024-03-11T02:29:03.716280+0000 /roo
+found: 56878: Bug #56878 (New): crash: MonitorDBStore::get_synchronizer(std::pair<std::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::basic_string<char, std::char_traits<char>, std::allocator<char> > >&, std::set<std::basic_string<char, std::char_traits<char>, s
+excerpt: 56878: http://telemetry.front.sepia.ceph.com:4000/d/jByk5HaMz/crash-spec-x-ray?orgId=1&var-sig_v2=5cacc7785f8a352e3cd86982d41c1caee5b633cf166f222d3844cba509e2fcd8 Sanitized backtrace: <pre> MonitorDBStore::get_synchronizer(std::pair<std::basic_string<char, std::char_traits<char>, std::allocator<char> >, st
+found: 49809: Bug #49809 (Need More Info): 1 out of 3 mon crashed in MonitorDBStore::get_synchronizer
+excerpt: 49809: We experienced a single mon crash (out of 3 mons) - We observed no other issues on the machine or the cluster. I attached the ceph-mon.log to this ticket. ceph crash info: <pre> { "os_version_id": "18.04", "utsname_release": "4.15.0-136-generic", "os_name": "Ubuntu", "entity_name": "mon.ctrl-01", "t
+found: 19601: Cleanup #19601 (Resolved): mon: handle cases where store->get() may return error or empty bl
+excerpt: 19601: These are present in current master (41f0dd1d27b654c2f67a7ea710741fffb9aa5a01) <pre><code class="cpp"> void Monitor::handle_sync_get_chunk(MonOpRequestRef op) [...] store->get(paxos->get_name(), sp.last_committed, bl); // TODO: what if store->get returns error or empty bl? tx->put(paxos->get_name(),
+found: 12701: Tasks #12701 (Resolved): hammer v0.94.4
+excerpt: 12701: h3. Workflow * "Preparing the release":http://ceph.com/docs/master/dev/development-workflow/#preparing-a-new-release *OK* * "Cutting the release":http://ceph.com/docs/master/dev/development-workflow/#cutting-a-new-stable-release ** Loic asks Sage if a point release should be published "OK":https://g

@@ -1,0 +1,28 @@
+signature: function: pg_log_entry_t::LOST_REVERT
+signature: function: ReplicatedBackend::prepare_pull
+signature: function: ReplicatedBackend::RPGHandle
+signature: function: ReplicatedBackend::recover_object
+signature: function: PGBackend::RecoveryHandle
+signature: function: PrimaryLogPG::recover_missing
+signature: function: PrimaryLogPG::recover_primary
+signature: function: ThreadPool::TPHandle
+signature: function: PrimaryLogPG::start_recovery_ops
+signature: function: OSD::do_recovery
+signature: function: OSD::ShardedOpWQ::_process
+signature: function: ShardedThreadPool::shardedthreadpool_worker
+signature: function: ShardedThreadPool::WorkThreadSharded::entry
+query: pg_log_entry_t::LOST_REVERT
+found: 77405: Bug #77405 (Need More Info): Mark unfounded object as LOST_REVERT causes FAILED ceph_assert((recovering.count(obc->obs.oi.soid) || !is_missing_object(obc->obs.oi.soid)) || (it_objects != recovery_state.get_pg_log().get_log().objects.end() && it_objects->second->op == pg_log_entry_t::
+excerpt: 77405: This is being reported for an old version but I've tried tracing any kind of changes in the code related to LOST_REVERT and throughout mark_all_unfound_lost(), recovery_primary(), get_object_context(), create_object_context() I cannot find anything that has been changed recently that indicates that 
+found: 64544: Bug #64544 (New): Scrub stuck and 'pg has invalid (post-split) stat'
+excerpt: 64544: Following an upgrade from Nautilus (14.2.22) to Pacific (16.2.13) with ceph-ansible, we encounter an issue with a cache pool becoming completely stuck. This cluste provides rbd volumes to Openstack instances, all VM are unable to access the cluster anymore after the upgrade, client i/o fall to 0. Al
+found: 62167: Bug #62167 (Fix Under Review): FAILED ceph_assert(attrs || !recovery_state.get_pg_log().get_missing().is_missing(soid) || (it_objects != recovery_state.get_pg_log().get_log().objects.end() && it_objects->second->op == pg_log_entry_t::LOST_REVERT))
+excerpt: 62167: /a/yuriw-2023-07-21_02:03:58-rados-wip-yuri7-testing-2023-07-20-0727-distro-default-smithi/7345890 <pre><code class="text"> 2023-07-21T06:32:12.324 INFO:tasks.ceph.osd.1.smithi039.stderr:/home/jenkins-build/build/workspace/ceph-dev-new-build/ARCH/x86_64/AVAILABLE_ARCH/x86_64/AVAILABLE_DIST/centos9/D
+found: 54509: Bug #54509 (Resolved): FAILED ceph_assert due to issue manifest API to the original object
+excerpt: 54509: 1: (ceph::__ceph_assert_fail(char const*, char const*, int, char const*)+0x152) [0x55f1f3750606] 2: ceph-osd(+0x5bf827) [0x55f1f3750827] 3: (PrimaryLogPG::get_object_context(hobject_t const&, bool, std::map<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, ceph::buffer
+found: 51627: Bug #51627 (Resolved): FAILED ceph_assert(attrs || !recovery_state.get_pg_log().get_missing().is_missing(soid) || (it_objects != recovery_state.get_pg_log().get_log().objects.end() && it_objects->second->op == pg_log_entry_t::LOST_REVERT))
+excerpt: 51627: spotted again, <pre> 2021-07-11T02:43:55.694+0000 7ffa80f0e700 -1 /home/jenkins-build/build/workspace/ceph-dev-new-build/ARCH/x86_64/AVAILABLE_ARCH/x86_64/AVAILABLE_DIST/centos8/DIST/centos8/MACHINE_SIZE/gigantic/release/17.0 .0-5874-g16eb42a1/rpm/el8/BUILD/ceph-17.0.0-5874-g16eb42a1/src/osd/Primary
+found: 50806: Bug #50806 (Resolved): osd/PrimaryLogPG.cc: FAILED ceph_assert(attrs || !recovery_state.get_pg_log().get_missing().is_missing(soid) || (it_objects != recovery_state.get_pg_log().get_log().objects.end() && it_objects->second->op == pg_log_entry_t::LOST_REVERT))
+excerpt: 50806: <pre> 2021-05-13T21:33:56.923 INFO:tasks.ceph.osd.6.smithi165.stderr:/home/jenkins-build/build/workspace/ceph-dev-new-build/ARCH/x86_64/AVAILABLE_ARCH/x86_64/AVAILABLE_DIST/centos8/DIST/centos8/MACHINE_SIZE/gigantic/release/17.0.0-4115-g859d11fe/rpm/el8/BUILD/ceph-17.0.0-4115-g859d11fe/src/osd/Prima
+found: 50192: Bug #50192 (Resolved): FAILED ceph_assert(attrs || !recovery_state.get_pg_log().get_missing().is_missing(soid) || (it_objects != recovery_state.get_pg_log().get_log().objects.end() && it_objects->second->op == pg_log_entry_t::LOST_REVERT))
+excerpt: 50192: <pre> 2021-04-03T12:45:16.005 INFO:tasks.ceph.osd.6.smithi183.stderr:/home/jenkins-build/build/workspace/ceph-dev-new-build/ARCH/x86_64/AVAILABLE_ARCH/x86_64/AVAILABLE_DIST/centos8/DIST/centos8/MACHINE_SIZE/gigantic/release/17.0.0-2788-g0d634484/rpm/el8/BUILD/ceph-17.0.0-2788-g0d634484/src/osd/Prima

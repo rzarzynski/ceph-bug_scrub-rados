@@ -1,0 +1,29 @@
+2023-05-08T12:48:18Z Venky Shankar: project: 13 -> 36
+2023-05-08T12:48:18Z Venky Shankar: category: 94 -> 111
+2023-05-08T17:22:07Z Radoslaw Zarzynski: assigned to: (none) -> 13065
+2023-05-08T17:22:07Z Radoslaw Zarzynski: commented: This a fresh Reef's feature added in https://github.com/ceph/ceph/pull/49178. CCing Laura who was involved here.
+2023-05-08T18:57:13Z Laura Flores: commented: Hello Kevin, thanks for reporting this issue. A few questions: 1. What is the version of your cluster? 2. In what way is your filesystem stuck? Can you provide some logs or log messages that point to ...
+2023-05-08T19:28:54Z Kevin NGUETCHOUANG: commented: Hello Laura thank for answering me. 1. I'm using the reef version. (v18) 2. this is where the problem begins, I don't have any logs, and after 360s, I got the ceph "health_warn 1 MDSs report slow requ...
+2023-05-08T19:36:00Z Laura Flores: commented: Thanks Kevin, "Error EINVAL: osd.* is not in acting set for pg <pgid" helps, as it points me to the area of the code where the problem happens. If you have OSD logs from around the time of the failure...
+2023-05-08T19:43:58Z Kevin NGUETCHOUANG: commented: How can I get the OSD logs ?
+2023-05-08T19:55:54Z Laura Flores: commented: Kevin NGUETCHOUANG wrote: > How can I get the OSD logs ? All ceph logs are available by default under "/var/log/ceph/<your cluster id>". If you saw an error message like "Error EINVAL: osd.0 is not ac...
+2023-05-08T19:59:39Z Kevin NGUETCHOUANG: commented: Ok, for now I have no errors, I will send it when I will face the "not acting set" error again. Can you please look why I/Os stuck ? whild this behavior is the more recurrent one
+2023-05-08T20:02:06Z Laura Flores: commented: It's difficult to say without the logs. Even if there are no errors explicitly presenting themselves, something off about the behavior may be observable in the OSD logs.
+2023-05-08T20:08:12Z Kevin NGUETCHOUANG: attached ceph-client.ceph-exporter.node0-link-1.log
+2023-05-08T20:08:12Z Kevin NGUETCHOUANG: attached ceph-volume.log
+2023-05-08T20:08:12Z Kevin NGUETCHOUANG: commented: This is the only logs I have, I really don't think they contain any valuable information,but may be I'm wrong
+2023-05-08T20:19:20Z Laura Flores: commented: Thanks Kevin. Your osdmap will also be helpful whenever you get a chance. I will need some time to evaluate what's happening here, but will update the tracker with updates. Also, please update the tra...
+2023-05-08T20:27:22Z Kevin NGUETCHOUANG: attached om
+2023-05-08T20:27:22Z Kevin NGUETCHOUANG: commented: this is the map on which I tried to apply the osdmaptool
+2023-05-08T21:05:00Z Laura Flores: commented: Thank you Kevin! I appreciate it.
+2023-05-10T20:54:06Z Laura Flores: commented: Hi Kevin, I am working to reproduce this issue on my end, but I also have some tricks you can try to generate OSD and monitor logs on your end. My guess as to why you don't have OSD or monitor logs is...
+2023-05-16T19:10:27Z Kevin NGUETCHOUANG: commented: Hello Flaura (my shortcut for Flores + Laura), I experienced another malfunction (or not ?) of the read balancer. Based on the source code, the desired repartition of primaries osd can depend on prima...
+2023-05-17T21:26:16Z Laura Flores: commented: Hi Kevin, Yes, the read balancer does take primary affinity into account. I will walk through an example on a vstart cluster, following the steps you provided to reproduce, to demonstrate how the read...
+2023-05-17T22:55:19Z Kevin NGUETCHOUANG: commented: Hello Flaura, thanks for your answer. Indeed your example explains a lot of things, i will try to understand more my own outputs with the debug mode and next time i will get into you with my output if...
+2023-05-25T18:24:23Z Radoslaw Zarzynski: status: New -> Need More Info
+2023-07-27T13:54:38Z Kevin NGUETCHOUANG: commented: Can i have also have the logs enabled (from dout function) for primarylogpg if i set debug_osd to 10 ?
+2023-07-27T14:31:26Z Laura Flores: commented: Hi Kevin, you can use debug_osd=10 to see high level information, and debug_osd=20 to see all the nitty-gritty stuff.
+2023-07-27T14:35:58Z Kevin NGUETCHOUANG: commented: even for the dout ? because it works for ldout functions but with dout i don't see it working
+2023-07-27T14:41:38Z Laura Flores: commented: Pretty sure only ldout is used in the OSDMap code.
+2023-07-27T14:43:48Z Kevin NGUETCHOUANG: commented: Yes, ldout is only used in the OSDMap, I was instead talking of others sources file code; like OSd.cc
+2023-07-27T15:16:14Z Laura Flores: commented: Ah, I see. The majority of the primary balancer is OSDMap code, which is made up of ldout functions. So, all the relevant debug information available is from ldout.

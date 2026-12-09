@@ -1,0 +1,239 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 789,
+  "name": "Lo\u00efc Dachary"
+ },
+ "category": {
+  "id": 111,
+  "name": "Administration/Usability"
+ },
+ "closed_on": null,
+ "created_on": "2017-05-23T09:50:28Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "CRUSH",
+    "ceph cli"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "The weight of an item is displayed with %.3f and looses precision that makes a difference in mapping.\r\n\r\nSteps to reproduce:\r\n\r\n<pre>\r\nbin/crushtool --outfn /tmp/a --build --set-chooseleaf-vary-r 0 --num_osds 5 node straw2 5 root straw2 0 -o /tmp/a\r\nbin/crushtool -i /tmp/a -o /tmp/a --reweight-item osd.0 0.8009\r\nbin/crushtool -i /tmp/a -o /tmp/a --reweight-item osd.1 0.8001\r\nbin/crushtool -d /tmp/a -o /tmp/a.txt\r\nbin/crushtool -c /tmp/a.txt -o /tmp/b\r\n$ bin/crushtool -i /tmp/a --tree\r\nID\tWEIGHT\tTYPE NAME\r\n-2\t4.60098\troot root\r\n-1\t4.60098\t\tnode node0\r\n0\t0.80089\t\t\tosd.0\r\n1\t0.80009\t\t\tosd.1\r\n2\t1.00000\t\t\tosd.2\r\n3\t1.00000\t\t\tosd.3\r\n4\t1.00000\t\t\tosd.4\r\n$ bin/crushtool -i /tmp/b --tree\r\nID\tWEIGHT\tTYPE NAME\r\n-2\t4.60100\troot root\r\n-1\t4.60100\t\tnode node0\r\n0\t0.80099\t\t\tosd.0\r\n1\t0.79999\t\t\tosd.1\r\n2\t1.00000\t\t\tosd.2\r\n3\t1.00000\t\t\tosd.3\r\n4\t1.00000\t\t\tosd.4\r\n$ bin/crushtool -i /tmp/a --show-mappings --test --rule 0 --x 1064 --num-rep 1\r\nCRUSH rule 0 x 1064 [1]\r\n$ bin/crushtool -i /tmp/b --show-mappings --test --rule 0 --x 1064 --num-rep 1\r\nCRUSH rule 0 x 1064 [3]\r\n</pre>\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 20053,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2017-05-23T12:43:12Z",
+   "details": [
+    {
+     "name": "description",
+     "new_value": "The weight of an item is displayed with %.3f and looses precision that makes a difference in mapping.\r\n\r\nSteps to reproduce:\r\n\r\n<pre>\r\nbin/crushtool --outfn /tmp/a --build --set-chooseleaf-vary-r 0 --num_osds 5 node straw2 5 root straw2 0 -o /tmp/a\r\nbin/crushtool -i /tmp/a -o /tmp/a --reweight-item osd.0 0.8009\r\nbin/crushtool -i /tmp/a -o /tmp/a --reweight-item osd.1 0.8001\r\nbin/crushtool -d /tmp/a -o /tmp/a.txt\r\nbin/crushtool -c /tmp/a.txt -o /tmp/b\r\n$ bin/crushtool -i /tmp/a --tree\r\nID\tWEIGHT\tTYPE NAME\r\n-2\t4.60098\troot root\r\n-1\t4.60098\t\tnode node0\r\n0\t0.80089\t\t\tosd.0\r\n1\t0.80009\t\t\tosd.1\r\n2\t1.00000\t\t\tosd.2\r\n3\t1.00000\t\t\tosd.3\r\n4\t1.00000\t\t\tosd.4\r\n$ bin/crushtool -i /tmp/b --tree\r\nID\tWEIGHT\tTYPE NAME\r\n-2\t4.60100\troot root\r\n-1\t4.60100\t\tnode node0\r\n0\t0.80099\t\t\tosd.0\r\n1\t0.79999\t\t\tosd.1\r\n2\t1.00000\t\t\tosd.2\r\n3\t1.00000\t\t\tosd.3\r\n4\t1.00000\t\t\tosd.4\r\n$ bin/crushtool -i /tmp/a --show-mappings --test --rule 0 --x 1064 --num-rep 1\r\nCRUSH rule 0 x 1064 [1]\r\n$ bin/crushtool -i /tmp/b --show-mappings --test --rule 0 --x 1064 --num-rep 1\r\nCRUSH rule 0 x 1064 [3]\r\n</pre>\r\n",
+     "old_value": "The weight of an item is displayed with %.3f and looses precision that makes a difference in mapping.",
+     "property": "attr"
+    }
+   ],
+   "id": 91425,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2017-05-23T12:43:12Z",
+   "user": {
+    "id": 789,
+    "name": "Lo\u00efc Dachary"
+   }
+  },
+  {
+   "created_on": "2017-06-19T15:57:08Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "category_id",
+     "new_value": null,
+     "old_value": "10",
+     "property": "attr"
+    }
+   ],
+   "id": 93248,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2017-06-19T15:57:08Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  },
+  {
+   "created_on": "2017-06-19T15:57:46Z",
+   "details": [
+    {
+     "name": "category_id",
+     "new_value": "111",
+     "old_value": null,
+     "property": "attr"
+    },
+    {
+     "name": "19",
+     "new_value": "CRUSH",
+     "old_value": null,
+     "property": "cf"
+    },
+    {
+     "name": "19",
+     "new_value": "ceph cli",
+     "old_value": null,
+     "property": "cf"
+    }
+   ],
+   "id": 93250,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2017-06-19T15:57:46Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  },
+  {
+   "created_on": "2017-10-16T06:41:53Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "12",
+     "old_value": "2",
+     "property": "attr"
+    },
+    {
+     "name": "assigned_to_id",
+     "new_value": null,
+     "old_value": "789",
+     "property": "attr"
+    }
+   ],
+   "id": 100837,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2017-10-16T06:41:53Z",
+   "user": {
+    "id": 789,
+    "name": "Lo\u00efc Dachary"
+   }
+  },
+  {
+   "created_on": "2019-12-05T21:35:47Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "1",
+     "old_value": "12",
+     "property": "attr"
+    }
+   ],
+   "id": 153320,
+   "notes": null,
+   "private_notes": false,
+   "updated_on": "2019-12-05T21:35:47Z",
+   "user": {
+    "id": 3452,
+    "name": "Patrick Donnelly"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "crush compile / decompile looses precision on weight",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2019-12-05T21:35:47Z"
+}

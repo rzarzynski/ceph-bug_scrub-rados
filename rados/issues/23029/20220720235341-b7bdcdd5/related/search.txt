@@ -1,0 +1,24 @@
+signature: function: OSD::handle_osd_map
+signature: function: OSD::_dispatch
+signature: function: DispatchQueue::entry
+signature: function: DispatchQueue::DispatchThread::entry
+query: OSD::handle_osd_map
+found: 64637: Bug #64637 (New): LeakPossiblyLost in BlueStore::_do_write_small() in osd
+excerpt: 64637: /a/yuriw-2024-02-22_21:33:08-rados-wip-yuri8-testing-2024-02-22-0734-reef-distro-default-smithi/7571350 <pre><code class="text"> <fatal_signal> <tid>72</tid> <threadname>tp_osd_tp</threadname> <signo>6</signo> <signame>SIGABRT</signame> <sicode>-6</sicode> <stack> <frame> <ip>0x54EC54C</ip> <obj>/us
+found: 64347: Bug #64347 (Resolved): src/osd/PG.cc: FAILED ceph_assert(!bad || !cct->_conf->osd_debug_verify_cached_snaps)
+excerpt: 64347: /a/lflores-2024-02-06_20:55:47-rados-wip-yuri4-testing-2024-02-05-0849-distro-default-smithi/7548965 <pre><code class="text"> 2024-02-06T22:42:10.739 INFO:tasks.ceph.ceph_manager.ceph:no progress seen, keeping timeout for now 2024-02-06T22:42:10.739 DEBUG:teuthology.orchestra.run.smithi079:> sudo ad
+found: 63889: Feature #63889 (New): OSD (trim_maps): Missing periodic MOSDMap updates from monitor
+excerpt: 63889: <pre><code class="text"> OSDMap trimming lower bound is originated from the monitor's `osdmap_first_committed` epoch. This value is shared from the monitor to the OSDs through OSDMap messages (MOSDMaps). In the scenario where there is no OSDMap related activity, the monitor may have new `osdmap_firs
+found: 63881: Bug #63881 (Resolved): Inaccurate pg splits/merges and pool deletion/creation on OSD mapgap
+found: 63658: Bug #63658 (Fix Under Review): OSD trim_maps - possible too slow lead to using too much storage space
+excerpt: 63658: current osdmap trim code logic in ceph-osd： 1. osd receives MOSDMap sent from mon or osd, maybe 40 osdmaps, will call OSD::handle_osd_map 2. OSD::handle_osd_map will call OSD::trim_maps for osdmap trim 3. OSD::trim_maps can trim up to 30 (osd_target_transaction_size) osdmap epochs at one time the nu
+found: 63609: Bug #63609 (Fix Under Review): osd acquire map_cache_lock high latency
+excerpt: 63609: <pre> 1 osd, 128 pgs 5 shard-queue/thread, 128/5 = 26 pgs MOSDMap receive 40 epochs osdmap once, store to bluestore, and consume_map for every pg 2023-11-22T13:02:46.218+0800 7ff03b597700 1 -- v2:127.0.0.1:6821/912494 <== mon.0 v2:127.0.0.1:40545/0 7 ==== osd_map(2571..2610 src has 252..2687) v4 ===
+found: 62740: Bug #62740 (Won't Fix): PGAdvanceMap can't handle skip_maps
+excerpt: 62740: From osd.1 logs: See "message skips epochs 922": <pre><code class="text"> DEBUG 2023-09-07 11:24:58,302 [shard 0] osd - OSD::handle_osd_map: do_transaction... INFO 2023-09-07 11:24:59,317 [shard 0] osd - handle_osd_map osd_map(921..921 src has 1..921) v4 INFO 2023-09-07 11:24:59,317 [shard 0] osd - 
+found: 60961: Bug #60961 (New): crash: int64_t BlueFS::_read_random(BlueFS::FileReader*, uint64_t, uint64_t, char*): assert(r == 0)
+excerpt: 60961: http://telemetry.front.sepia.ceph.com:4000/d/jByk5HaMz/crash-spec-x-ray?orgId=1&var-sig_v2=1716595b356e7c26cd4db6055632b6e2a1c1a67198bfa69d4177af575c608bb2 Assert condition: r == 0 Assert function: int64_t BlueFS::_read_random(BlueFS::FileReader*, uint64_t, uint64_t, char*) Sanitized backtrace: <pre
+found: 60954: Bug #60954 (New): crash: virtual void KernelDevice::aio_submit(IOContext*): assert(r == 0)
+excerpt: 60954: http://telemetry.front.sepia.ceph.com:4000/d/jByk5HaMz/crash-spec-x-ray?orgId=1&var-sig_v2=e7da66e154041515669f13d83ae73b6404130a0cbf72509b9e42c44359c1de91 Assert condition: r == 0 Assert function: virtual void KernelDevice::aio_submit(IOContext*) Sanitized backtrace: <pre> KernelDevice::aio_submit(
+found: 60295: Bug #60295 (New): crash: int64_t BlueFS::_read_random(BlueFS::FileReader*, uint64_t, uint64_t, char*): assert(r == 0)
+excerpt: 60295: http://telemetry.front.sepia.ceph.com:4000/d/jByk5HaMz/crash-spec-x-ray?orgId=1&var-sig_v2=acc1b08b920e4e55c42fc0521350e8252b068c2bbd1f06009b737f4789f7cc7e Assert condition: r == 0 Assert function: int64_t BlueFS::_read_random(BlueFS::FileReader*, uint64_t, uint64_t, char*) Sanitized backtrace: <pre

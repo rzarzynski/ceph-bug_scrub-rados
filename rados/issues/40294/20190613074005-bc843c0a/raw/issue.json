@@ -1,0 +1,158 @@
+{
+ "attachments": [
+  {
+   "author": {
+    "id": 10150,
+    "name": "Dominik Csapak"
+   },
+   "content_type": "text/x-csrc",
+   "content_url": "https://tracker.ceph.com/attachments/download/4226/test.c",
+   "created_on": "2019-06-13T07:39:28Z",
+   "description": "",
+   "filename": "test.c",
+   "filesize": 1765,
+   "id": 4226
+  }
+ ],
+ "author": {
+  "id": 10150,
+  "name": "Dominik Csapak"
+ },
+ "closed_on": null,
+ "created_on": "2019-06-12T10:26:04Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "for some commands there is a parameterof type float,\r\ne.g. for 'osd reweight' there is the parameter 'weight' of type float (with a range of 0.0 to 1.0)\r\n\r\nwhen giving such command as json to rados_mon_command\r\ne.g.\r\n\r\n@{ \"prefix\":\"osd reweight\", \"id\":0, \"weight\":0.0 }@\r\n\r\nit works, but\r\n\r\n@{ \"prefix\":\"osd reweight\", \"id\":0, \"weight\": 0 }@\r\n\r\ndoes not\r\n\r\nthis is a problem, since json does not define different types of numbers, so 0.0 and 0 should be treated the same\r\nand some json encoders will convert 0.0 to 0 (e.g. in Perl using JSON::encode_json)",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 40294,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2019-06-12T21:07:34Z",
+   "details": [],
+   "id": 138556,
+   "notes": "What's the failure mode? What version are you running against?",
+   "private_notes": false,
+   "updated_on": "2019-06-12T21:07:34Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  },
+  {
+   "created_on": "2019-06-13T07:40:05Z",
+   "details": [
+    {
+     "name": "4226",
+     "new_value": "test.c",
+     "old_value": null,
+     "property": "attachment"
+    }
+   ],
+   "id": 138581,
+   "notes": "Greg Farnum wrote:\r\n> What's the failure mode? What version are you running against?\r\n\r\nceph version is 14.2.1\r\n\r\ni am not sure what you mean with failure modes, but i have attached a small sample program to \r\nmake it clear what we do\r\n\r\nthat program prints:\r\n\r\n<pre>\r\ncmd successfully exectued\r\nmon_command error: Invalid argument\r\nstatus: bad or missing field 'weight'\r\n</pre>",
+   "private_notes": false,
+   "updated_on": "2019-06-13T07:40:05Z",
+   "user": {
+    "id": 10150,
+    "name": "Dominik Csapak"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": "2019-06-12",
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "librados mon_command json parser int/float type problem",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2019-06-13T07:40:05Z"
+}

@@ -1,0 +1,28 @@
+signature: abort: Unexpected IO error. This may suggest a hardware issue. Please check your kernel log!
+signature: abort: failed to write to db
+signature: function: KernelDevice::_aio_thread
+signature: function: MonitorDBStore::apply_transaction
+signature: function: MonitorDBStore::TransactionRef
+signature: function: Paxos::begin
+signature: function: Paxos::propose_pending
+signature: function: Paxos::trigger_propose
+signature: function: PaxosService::propose_pending
+query: Unexpected error. This may suggest
+found: 72869: Bug #72869 (Backporting): qa: Test failure: test_cephfs_mirror_restart_sync_on_blocklist (tasks.cephfs.test_mirroring.TestMirroring)
+excerpt: 72869: ceph-osd crash in src/blk/kernel/KernelDevice.cc followed by cephfs-mirror test failure <pre> 2025-08-29T00:46:12.343 INFO:tasks.ceph.osd.2.smithi084.stderr:2025-08-29T00:46:12.340+0000 7f74307ae640 -1 bdev(0x5645b299ec00 /var/lib/ceph/osd/ceph-2/block) _aio_thread got r=-28 ((28) No space left on d
+found: 71701: Bug #71701 (Backporting): POOL_NEARFULL warning with fs:mirror (test_peer_commands_with_mirroring_disabled failure)
+excerpt: 71701: - https://pulpito.ceph.com/vshankar-2025-06-16_05:20:32-fs-wip-vshankar-testing-20250604.145504-squid-debug-testing-default-smithi/8330500 Also, another failure where the OSD crashes due to disk limit being hit: https://pulpito.ceph.com/vshankar-2025-06-16_05:20:32-fs-wip-vshankar-testing-20250604.1
+found: 68626: Bug #68626 (Duplicate): _aio_thread got r=-28 ((28) No space left on device)
+excerpt: 68626: Observed on /yuriw-2024-10-16_17:46:23-rados-aclamk-testing-ganymede-2024-10-15-1410-squid-distro-default-smithi/7951826 "rados/mgr/{clusters/{2-node-mgr} debug/mgr mgr_ttl_cache/enable mon_election/connectivity random-objectstore$/{bluestore-hybrid} supported-random-distro$/{ubuntu_latest} tasks/pr
+found: 67931: Bug #67931 (New): ceph-crash fails to post crash entries with an empty meta file
+excerpt: 67931: Basically what the title says. If a crash directory in @/var/lib/ceph/crash@ contains an empty @meta@ file, @ceph-crash@ fails to post the entry. The following can then be found via @journalctl -xeu ceph-crash@ : <pre> Sep 06 10:48:16 ceph-reef-01 ceph-crash[2717]: WARNING:ceph-crash:post /var/lib/c
+found: 65704: Bug #65704 (New): mds+valgrind: beacon thread blocked for 60+ seconds
+excerpt: 65704: This one is really weird and my working theory is that this is related to the quiesce database. Test symptom: <pre> 2024-04-30T08:17:04.679 DEBUG:teuthology.run:Teuthology command: teuthology --owner scheduled_pdonnell@teuthology --name pdonnell-2024-04-30_05:04:19-fs-wip-pdonnell-testing-20240429.2
+found: 61622: Bug #61622 (Duplicate): bdev(0x55fbdb181180 /var/lib/ceph/osd/ceph-0/block) _aio_thread got r=-28 ((28) No space left on device
+excerpt: 61622: https://pulpito.ceph.com/xiubli-2023-06-08_03:32:08-fs:functional-wip-lxb-fscrypt-20230607-0901-distro-default-smithi/7298111/ https://pulpito.ceph.com/xiubli-2023-06-08_03:32:08-fs:functional-wip-lxb-fscrypt-20230607-0901-distro-default-smithi/7298113/ <pre> 2023-06-08T10:29:08.849 INFO:tasks.ceph.
+found: 58191: Bug #58191 (New): [test] rbd-mirror-snapshot-stress-workunit-exclusive-lock workunit failures (ENOSPC?)
+excerpt: 58191: Passing: https://pulpito.ceph.com/dis-2022-12-03_21:27:38-rbd-wip-dis-testing-distro-default-smithi/7102568 https://pulpito.ceph.com/dis-2022-12-06_10:20:40-rbd-wip-dis-testing-distro-default-smithi/7105125 Failing: https://pulpito.ceph.com/dis-2022-12-04_21:00:45-rbd-wip-dis-testing-distro-default-
+found: 56788: Bug #56788 (New): crash: void KernelDevice::_aio_thread(): abort
+excerpt: 56788: http://telemetry.front.sepia.ceph.com:4000/d/jByk5HaMz/crash-spec-x-ray?orgId=1&var-sig_v2=c1fd5f4de1d415baece7e11982350afcdc4bd5d9fcebaf92de8aa1cd60c38f34 Assert condition: abort Assert function: void KernelDevice::_aio_thread() Sanitized backtrace: <pre> pthread_kill() raise() KernelDevice::_aio_t
+found: 54780: Bug #54780 (New): crash: void OSD::handle_osd_map(MOSDMap*): assert(p != added_maps_bl.end())
+excerpt: 54780: http://telemetry.front.sepia.ceph.com:4000/d/jByk5HaMz/crash-spec-x-ray?orgId=1&var-sig_v2=7286bd203800f1a1a572445a412786db047ecffbfa32c775ca0cd0ac17331f49 Assert condition: p != added_maps_bl.end() Assert function: void OSD::handle_osd_map(MOSDMap*) Sanitized backtrace: <pre> KernelDevice::read(uns

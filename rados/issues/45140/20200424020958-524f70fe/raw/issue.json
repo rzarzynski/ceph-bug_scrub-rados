@@ -1,0 +1,135 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 11023,
+  "name": "Mingyuan Liang"
+ },
+ "category": {
+  "id": 119,
+  "name": "Tiering"
+ },
+ "closed_on": null,
+ "created_on": "2020-04-18T07:26:34Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Development"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": [
+    "rados"
+   ]
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "OSD"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "In OSD tiering, when flushing objects from cache pool to base pool, there are two problems can lead to slow request:\r\n1. Before flushing, list_objects first. But, a list_objects mostly only can flush only object to backend in now. Because list_objects operation will take PG lock, this can lead to slow requests.\r\n2. OSD use a map to save the priority of PG pending in cache tier, the PGs in the same priority will be handled one by one. This will lead to disk utils imbalance for base pool osds.\r\n\r\nHow to trigger this Problem:\r\n1.cache tier use ssd, base tier use sata\r\n2.write lots of data to tier, greater to the cache_target_dirty_high_ratio. you can also change it to a small value after writing a large number data to trigger faster\r\n3.use 'ceph -s' to show slow requests, then gcore the slow osd, can find list_objects take the PG lock for a long time. \r\n4.use 'iostat -x 2' to base pool disks, can find that only a few of osds with very high disk utils, others are low utils. ",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 45140,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2020-04-18T08:06:18Z",
+   "details": [],
+   "id": 163523,
+   "notes": "Pull request ID: 34623",
+   "private_notes": false,
+   "updated_on": "2020-04-18T08:06:18Z",
+   "user": {
+    "id": 11023,
+    "name": "Mingyuan Liang"
+   }
+  },
+  {
+   "created_on": "2020-04-24T02:09:58Z",
+   "details": [],
+   "id": 164015,
+   "notes": "https://github.com/ceph/ceph/pull/34623",
+   "private_notes": false,
+   "updated_on": "2020-04-24T02:09:58Z",
+   "user": {
+    "id": 11023,
+    "name": "Mingyuan Liang"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "osd/tiering: flush cache pool may lead to slow write requests",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 7,
+  "name": "Enhancement"
+ },
+ "updated_on": "2020-04-24T02:09:58Z"
+}

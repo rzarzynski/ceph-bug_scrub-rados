@@ -1,0 +1,131 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 3515,
+  "name": "Jeff Layton"
+ },
+ "category": {
+  "id": 123,
+  "name": "Tests"
+ },
+ "closed_on": null,
+ "created_on": "2020-12-07T19:45:56Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": [
+    "fs"
+   ]
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "One of my test runs failed with this:\r\n\r\n<pre>\r\n2020-12-07T16:18:00.235 INFO:teuthology.orchestra.run.gibba018:> sudo logrotate /etc/logrotate.d/ceph-test.conf\r\n2020-12-07T16:18:00.649 DEBUG:teuthology.orchestra.run:got remote process result: 124\r\n2020-12-07T16:18:00.650 INFO:tasks.thrashosds.thrasher:Traceback (most recent call last):\r\n  File \"/home/teuthworker/src/github.com_jtlayton_ceph_k-stock/qa/tasks/ceph_manager.py\", line 115, in wrapper\r\n    return func(self)\r\n  File \"/home/teuthworker/src/github.com_jtlayton_ceph_k-stock/qa/tasks/ceph_manager.py\", line 1201, in _do_thrash\r\n    self.choose_action()()\r\n  File \"/home/teuthworker/src/github.com_jtlayton_ceph_k-stock/qa/tasks/ceph_manager.py\", line 503, in out_osd\r\n    self.ceph_manager.mark_out_osd(osd)\r\n  File \"/home/teuthworker/src/github.com_jtlayton_ceph_k-stock/qa/tasks/ceph_manager.py\", line 2700, in mark_out_osd\r\n    self.raw_cluster_cmd('osd', 'out', str(osd))\r\n  File \"/home/teuthworker/src/github.com_jtlayton_ceph_k-stock/qa/tasks/ceph_manager.py\", line 1354, in raw_cluster_cmd\r\n    'stdout': StringIO()}).stdout.getvalue()\r\n  File \"/home/teuthworker/src/github.com_jtlayton_ceph_k-stock/qa/tasks/ceph_manager.py\", line 1347, in run_cluster_cmd\r\n    return self.controller.run(**kwargs)\r\n  File \"/home/teuthworker/src/git.ceph.com_git_teuthology_master/teuthology/orchestra/remote.py\", line 215, in run\r\n    r = self._runner(client=self.ssh, name=self.shortname, **kwargs)\r\n  File \"/home/teuthworker/src/git.ceph.com_git_teuthology_master/teuthology/orchestra/run.py\", line 446, in run\r\n    r.wait()\r\n  File \"/home/teuthworker/src/git.ceph.com_git_teuthology_master/teuthology/orchestra/run.py\", line 160, in wait\r\n    self._raise_for_status()\r\n  File \"/home/teuthworker/src/git.ceph.com_git_teuthology_master/teuthology/orchestra/run.py\", line 182, in _raise_for_status\r\n    node=self.hostname, label=self.label\r\nteuthology.exceptions.CommandFailedError: Command failed on gibba018 with status 124: 'sudo adjust-ulimits ceph-coverage /home/ubuntu/cephtest/archive/coverage timeout 120 ceph --cluster ceph osd out 2'\r\n\r\n2020-12-07T16:18:00.651 ERROR:tasks.thrashosds.thrasher:exception:\r\nTraceback (most recent call last):\r\n  File \"/home/teuthworker/src/github.com_jtlayton_ceph_k-stock/qa/tasks/ceph_manager.py\", line 1069, in do_thrash\r\n    self._do_thrash()\r\n  File \"/home/teuthworker/src/github.com_jtlayton_ceph_k-stock/qa/tasks/ceph_manager.py\", line 115, in wrapper\r\n    return func(self)\r\n  File \"/home/teuthworker/src/github.com_jtlayton_ceph_k-stock/qa/tasks/ceph_manager.py\", line 1201, in _do_thrash\r\n    self.choose_action()()\r\n  File \"/home/teuthworker/src/github.com_jtlayton_ceph_k-stock/qa/tasks/ceph_manager.py\", line 503, in out_osd\r\n    self.ceph_manager.mark_out_osd(osd)\r\n  File \"/home/teuthworker/src/github.com_jtlayton_ceph_k-stock/qa/tasks/ceph_manager.py\", line 2700, in mark_out_osd\r\n    self.raw_cluster_cmd('osd', 'out', str(osd))\r\n  File \"/home/teuthworker/src/github.com_jtlayton_ceph_k-stock/qa/tasks/ceph_manager.py\", line 1354, in raw_cluster_cmd\r\n    'stdout': StringIO()}).stdout.getvalue()\r\n  File \"/home/teuthworker/src/github.com_jtlayton_ceph_k-stock/qa/tasks/ceph_manager.py\", line 1347, in run_cluster_cmd\r\n    return self.controller.run(**kwargs)\r\n  File \"/home/teuthworker/src/git.ceph.com_git_teuthology_master/teuthology/orchestra/remote.py\", line 215, in run\r\n    r = self._runner(client=self.ssh, name=self.shortname, **kwargs)\r\n  File \"/home/teuthworker/src/git.ceph.com_git_teuthology_master/teuthology/orchestra/run.py\", line 446, in run\r\n    r.wait()\r\n  File \"/home/teuthworker/src/git.ceph.com_git_teuthology_master/teuthology/orchestra/run.py\", line 160, in wait\r\n    self._raise_for_status()\r\n  File \"/home/teuthworker/src/git.ceph.com_git_teuthology_master/teuthology/orchestra/run.py\", line 182, in _raise_for_status\r\n    node=self.hostname, label=self.label\r\nteuthology.exceptions.CommandFailedError: Command failed on gibba018 with status 124: 'sudo adjust-ulimits ceph-coverage /home/ubuntu/cephtest/archive/coverage timeout 120 ceph --cluster ceph osd out 2'\r\n2020-12-07T16:18:00.651 INFO:tasks.thrashosds.thrasher:joining the do_sighup greenlet\r\n2020-12-07T16:18:00.652 INFO:tasks.thrashosds.thrasher:joining the do_optrack_toggle greenlet\r\n2020-12-07T16:18:00.652 INFO:tasks.thrashosds.thrasher:joining the do_dump_ops greenlet\r\n2020-12-07T16:18:00.652 INFO:tasks.thrashosds.thrasher:joining the do_noscrub_toggle greenlet\r\n2020-12-07T16:18:00.652 INFO:tasks.ceph.ceph_manager.ceph:waiting for all up\r\n</pre>\r\n\r\nSee: https://pulpito.ceph.com/jlayton-2020-12-07_15:46:26-fs-master-wip-fscache-iter-basic-gibba/5689758/\r\n\r\nThis is testing against recent master (as of a few days ago), with some patches on top of the qa suite to allow for testing with cephfs + fscache.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 48485,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2021-01-11T18:05:03Z",
+   "details": [],
+   "id": 182356,
+   "notes": "seems related,adding here will verify later\r\n\r\n/ceph/teuthology-archive/yuriw-2021-01-08_16:38:07-rados-wip-yuri4-testing-2021-01-07-1041-octopus-distro-basic-smithi/5766342/teuthology.log",
+   "private_notes": false,
+   "updated_on": "2021-01-11T18:05:03Z",
+   "user": {
+    "id": 10543,
+    "name": "Deepika Upadhyay"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "osd thrasher timeout",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2021-01-11T18:05:03Z"
+}

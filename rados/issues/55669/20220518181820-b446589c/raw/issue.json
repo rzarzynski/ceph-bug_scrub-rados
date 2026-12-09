@@ -1,0 +1,150 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 13267,
+  "name": "jianwei zhang"
+ },
+ "closed_on": null,
+ "created_on": "2022-05-16T08:51:21Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "642"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": [
+    "rados"
+   ]
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "OSD"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": "46279"
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "<pre><code class=\"text\">\r\n    osd: add log for pg peering and activiting complete\r\n    \r\n    This log is added to PeeringState::Active::react(const AllReplicasActivated &evt)\r\n    to pair with the PeeringState::start_peering_interval() log,\r\n    So that under the default log level of debug_osd(1/5),\r\n    the completion of each pg peering can be traced back through ceph-osd.x.log\r\n    \r\n    Because under some exceptions, we need to know clearly\r\n    whether pg has completed peering at the time when the exception occurs,\r\n    and whether it can handle client IO.\r\n    \r\n    Signed-off-by: Jianwei Zhang <jianwei1216@qq.com>\r\n\r\n\r\nPeeringState::start_peering_interval()   ///This is the log of the original pg peering start\r\n{\r\n  psdout(1) << __func__ << \" up \" << oldup << \" -> \" << up\r\n\t    << \", acting \" << oldacting << \" -> \" << acting\r\n\t    << \", acting_primary \" << old_acting_primary << \" -> \"\r\n\t    << new_acting_primary\r\n\t    << \", up_primary \" << old_up_primary << \" -> \" << new_up_primary\r\n\t    << \", role \" << oldrole << \" -> \" << role\r\n\t    << \", features acting \" << acting_features\r\n\t    << \" upacting \" << upacting_features\r\n\t    << dendl;\r\n}\r\n\r\n\r\nPeeringState::Active::react(const AllReplicasActivated &evt)  ///This is the log of the newly added pg peering->activating->active end\r\n{\r\n  psdout(1) << __func__ << \" AllReplicasActivated : Peering->Activating->Active over\"\r\n\t    << \" PG_STATE_ACTIVE=\" << ps->state_test(PG_STATE_ACTIVE)\r\n\t    << \" PG_STATE_WAIT=\" << ps->state_test(PG_STATE_WAIT)\r\n\t    << \" PG_STATE_PEERED=\" << ps->state_test(PG_STATE_PEERED)\r\n\t    << \" last_epoch_started=\" << ps->info.last_epoch_started\r\n\t    <<dendl;\r\n}\r\n\r\n\r\nThe purpose of adding this part of the log: it is convenient to locate the log time from the start to the end of a single pg peering\r\n\r\n</code></pre>\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 55669,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2022-05-16T08:51:47Z",
+   "details": [],
+   "id": 216245,
+   "notes": "https://github.com/ceph/ceph/pull/46279",
+   "private_notes": false,
+   "updated_on": "2022-05-16T08:51:47Z",
+   "user": {
+    "id": 13267,
+    "name": "jianwei zhang"
+   }
+  },
+  {
+   "created_on": "2022-05-18T18:18:20Z",
+   "details": [
+    {
+     "name": "21",
+     "new_value": "46279",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 216433,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2022-05-18T18:18:20Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "osd: add log for pg peering and activiting complete",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2022-05-18T18:18:20Z"
+}

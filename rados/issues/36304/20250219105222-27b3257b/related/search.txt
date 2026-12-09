@@ -1,0 +1,16 @@
+signature: assert: p != pg_slots.end()
+signature: function: OSDShard::register_and_wake_split_child
+signature: function: OSD::_finish_splits
+signature: function: Context::complete
+signature: function: OSD::ShardedOpWQ::_process
+signature: function: ShardedThreadPool::shardedthreadpool_worker
+signature: function: ShardedThreadPool::WorkThreadSharded::entry
+query: pg_slots.end() OSDShard::register_and_wake_split_child
+found: 56770: Bug #56770 (New): crash: void OSDShard::register_and_wake_split_child(PG*): assert(p != pg_slots.end())
+excerpt: 56770: http://telemetry.front.sepia.ceph.com:4000/d/jByk5HaMz/crash-spec-x-ray?orgId=1&var-sig_v2=d9289f1067de7f0cc0e374ff0f760daa4519e04cfa1b7d05fab55e79a19192b3 Assert condition: p != pg_slots.end() Assert function: void OSDShard::register_and_wake_split_child(PG*) Sanitized backtrace: <pre> OSDShard::re
+found: 54589: Bug #54589 (New): OSD crash during node boot
+excerpt: 54589: What I did: - spin up a cluster - write some data to the file system - shut down one node - write some more data to the filesystem - wait for the OSDs on the affected node to be marked `down` and `out` - write even more data to the filesystem - boot up that node again What happened: - One out of the
+found: 52149: Bug #52149 (Duplicate): crash: void OSDShard::register_and_wake_split_child(PG*): assert(p != pg_slots.end())
+excerpt: 52149: http://telemetry.front.sepia.ceph.com:4000/d/jByk5HaMz/crash-spec-x-ray?orgId=1&var-sig_v2=86176dad44ae51d3e7de7eac892f695acedb065563b1a18490481db3635c017a Assert condition: p != pg_slots.end() Assert function: void OSDShard::register_and_wake_split_child(PG*) Sanitized backtrace: <pre> OSDShard::re
+found: 38483: Bug #38483 (Resolved): FAILED ceph_assert(p != pg_slots.end()) in OSDShard::register_and_wake_split_child(PG*)
+excerpt: 38483: <pre> 2019-02-26 03:04:15.748 7fefccfc0700 10 osd.4:7._attach_pg 1.7 0x55aec8689000 2019-02-26 03:04:15.748 7fefccfc0700 20 osd.4:7._wake_pg_slot _wake_pg_slot 1.7 to_process <> waiting <> waiting_peering {} ... 2019-02-26 03:04:15.749 7fefbf7a5700 20 osd.4 572 advance_pg 1.7 is merge target, source

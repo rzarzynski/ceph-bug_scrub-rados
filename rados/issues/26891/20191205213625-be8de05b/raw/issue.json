@@ -1,0 +1,132 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 3,
+  "name": "Sage Weil"
+ },
+ "closed_on": null,
+ "created_on": "2018-08-09T14:00:54Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "\r\n\r\n\r\non backfill target:\r\n- get backfill request, queue RequestBackfillPrio\r\n<pre>\r\n2018-08-09 08:23:50.061 7f4bcfc7d700  1 -- 172.21.15.29:6805/68932 <== osd.6 172.21.15.29:6809/32617 1307 ==== MBackfillReserve(3.1 REQUEST prio: 100 e655/655) v4 ==== 30+0+0 (721037294 0 0) 0x562985bf1600 con 0x5629820a7500\r\n2018-08-09 08:23:50.061 7f4bcfc7d700 15 osd.4 655 enqueue_peering_evt 3.1 epoch_sent: 655 epoch_requested: 655 RequestBackfillPrio: priority 100\r\n2018-08-09 08:23:50.061 7f4bcfc7d700 20 osd.4 op_wq(1) _enqueue OpQueueItem(3.1 PGPeeringEvent(epoch_sent: 655 epoch_requested: 655 RequestBackfillPrio: priority 100) prio 255 cost 10 e655)\r\n</pre>\r\n- backfill finishes, sends pg_backfill(finish ...)\r\n<pre>\r\n2018-08-09 08:23:50.061 7f4bb10e2700 10 osd.4 655 dequeue_op 0x56298189e480 prio 127 cost 0 latency 0.000078 pg_backfill(finish 3.1 e 655/655 lb MAX) v3 pg pg[3.1( v 647'5475 (597'5175,647'5475] lb 3:b8dd2f6d:::smithi14638918-457 ooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo\r\nooooooooooooooooooooooooooooooooooooooooooooooo:head (bitwise) local-lis/les=653/654 n=44 ec=19/19 lis/c 653/555 les/c/f 654/556/0 652/653/433) [6,2,4]/[6,2,3] r=-1 lpr=653 pi=[555,653)/1 luod=0'0 crt=647'5475 active mbc={}]\r\n2018-08-09 08:23:50.061 7f4bb10e2700 20 osd.4 655 share_map osd.6 172.21.15.29:6809/32617 655\r\n2018-08-09 08:23:50.061 7f4bb10e2700 20 osd.4 655 should_share_map osd.6 172.21.15.29:6809/32617 655\r\n2018-08-09 08:23:50.061 7f4bb10e2700 10 osd.4 pg_epoch: 655 pg[3.1( v 647'5475 (597'5175,647'5475] lb 3:b8dd2f6d:::smithi14638918-457 oooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo:head (bitwise) local-lis/les=653/654 n=44 ec=19/\r\n19 lis/c 653/555 les/c/f 654/556/0 652/653/433) [6,2,4]/[6,2,3] r=-1 lpr=653 pi=[555,653)/1 luod=0'0 crt=647'5475 active mbc={}] _handle_message: 0x56298189e480\r\n2018-08-09 08:23:50.061 7f4bb10e2700 10 osd.4 pg_epoch: 655 pg[3.1( v 647'5475 (597'5175,647'5475] lb 3:b8dd2f6d:::smithi14638918-457 oooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo:head (bitwise) local-lis/les=653/654 n=44 ec=19/\r\n19 lis/c 653/555 les/c/f 654/556/0 652/653/433) [6,2,4]/[6,2,3] r=-1 lpr=653 pi=[555,653)/1 luod=0'0 crt=647'5475 active mbc={}] do_backfill pg_backfill(finish 3.1 e 655/655 lb MAX) v3\r\n2018-08-09 08:23:50.061 7f4bb10e2700  1 -- 172.21.15.29:6805/68932 --> 172.21.15.29:6809/32617 -- pg_backfill(finish_ack 3.1 e 655/655 lb MIN) v3 -- 0x562984af0f00 con 0\r\n</pre>\r\n- process resv cancel (from finish??)\r\n<pre>\r\n2018-08-09 08:23:50.061 7f4bb10e2700 20 osd.4 op_wq(1) _process 3.1 to_process <> waiting <> waiting_peering {}\r\n2018-08-09 08:23:50.061 7f4bb10e2700 20 osd.4 op_wq(1) _process OpQueueItem(3.1 PGPeeringEvent(epoch_sent: 655 epoch_requested: 655 RemoteReservationCanceled) prio 255 cost 10 e655) queued\r\n2018-08-09 08:23:50.061 7f4bb10e2700 20 osd.4 op_wq(1) _process 3.1 to_process <OpQueueItem(3.1 PGPeeringEvent(epoch_sent: 655 epoch_requested: 655 RemoteReservationCanceled) prio 255 cost 10 e655)> waiting <> waiting_peering {}\r\n2018-08-09 08:23:50.061 7f4bb10e2700 20 osd.4 op_wq(1) _process OpQueueItem(3.1 PGPeeringEvent(epoch_sent: 655 epoch_requested: 655 RemoteReservationCanceled) prio 255 cost 10 e655) pg 0x562984cc3000\r\n2018-08-09 08:23:50.061 7f4bb10e2700 10 osd.4 pg_epoch: 655 pg[3.1( v 647'5475 (597'5175,647'5475] local-lis/les=653/654 n=49 ec=19/19 lis/c 653/555 les/c/f 654/556/0 652/653/433) [6,2,4]/[6,2,3] r=-1 lpr=653 pi=[555,653)/1 luod=0'0 crt=647'5475 active mbc={}] do_peering_event: epoch_sent: 655 epoch_requested: 655 RemoteReservationCanceled\r\n2018-08-09 08:23:50.061 7f4bb10e2700  5 osd.4 pg_epoch: 655 pg[3.1( v 647'5475 (597'5175,647'5475] local-lis/les=653/654 n=49 ec=19/19 lis/c 653/555 les/c/f 654/556/0 652/653/433) [6,2,4]/[6,2,3] r=-1 lpr=653 pi=[555,653)/1 luod=0'0 crt=647'5475 active mbc={}] exit Started/ReplicaActive/RepRecovering 0.913845 4 0.000087\r\n2018-08-09 08:23:50.061 7f4bb10e2700  5 osd.4 pg_epoch: 655 pg[3.1( v 647'5475 (597'5175,647'5475] local-lis/les=653/654 n=49 ec=19/19 lis/c 653/555 les/c/f 654/556/0 652/653/433) [6,2,4]/[6,2,3] r=-1 lpr=653 pi=[555,653)/1 luod=0'0 crt=647'5475 active mbc={}] enter Started/ReplicaActive/RepNotRecovering\r\n</pre>\r\n- process reservation request\r\n<pre>\r\n2018-08-09 08:23:50.061 7f4bb10e2700 20 osd.4 op_wq(1) _process OpQueueItem(3.1 PGPeeringEvent(epoch_sent: 655 epoch_requested: 655 RequestBackfillPrio: priority 100) prio 255 cost 10 e655) queued\r\n2018-08-09 08:23:50.061 7f4bb10e2700 20 osd.4 op_wq(1) _process 3.1 to_process <OpQueueItem(3.1 PGPeeringEvent(epoch_sent: 655 epoch_requested: 655 RequestBackfillPrio: priority 100) prio 255 cost 10 e655)> waiting <> waiting_peering {}\r\n2018-08-09 08:23:50.061 7f4bb10e2700 20 osd.4 op_wq(1) _process OpQueueItem(3.1 PGPeeringEvent(epoch_sent: 655 epoch_requested: 655 RequestBackfillPrio: priority 100) prio 255 cost 10 e655) pg 0x562984cc3000\r\n2018-08-09 08:23:50.061 7f4bb80f0700 15 osd.4 655 enqueue_peering_evt 2.3 epoch_sent: 654 epoch_requested: 654 RemoteBackfillReserved\r\n2018-08-09 08:23:50.061 7f4bb80f0700 20 osd.4 op_wq(3) _enqueue OpQueueItem(2.3 PGPeeringEvent(epoch_sent: 654 epoch_requested: 654 RemoteBackfillReserved) prio 255 cost 10 e654)\r\n2018-08-09 08:23:50.061 7f4bb10e2700 10 osd.4 pg_epoch: 655 pg[3.1( v 647'5475 (597'5175,647'5475] local-lis/les=653/654 n=49 ec=19/19 lis/c 653/555 les/c/f 654/556/0 652/653/433) [6,2,4]/[6,2,3] r=-1 lpr=653 pi=[555,653)/1 luod=0'0 crt=647'5475 active mbc={}] do_peering_event: epoch_sent: 655 epoch_requested: 655 RequestBackfillPrio: priority 100\r\n2018-08-09 08:23:50.061 7f4bb10e2700  5 osd.4 pg_epoch: 655 pg[3.1( v 647'5475 (597'5175,647'5475] local-lis/les=653/654 n=49 ec=19/19 lis/c 653/555 les/c/f 654/556/0 652/653/433) [6,2,4]/[6,2,3] r=-1 lpr=653 pi=[555,653)/1 luod=0'0 crt=647'5475 active mbc={}] exit Started/ReplicaActive/RepNotRecovering 0.000023 1 0.000023\r\n2018-08-09 08:23:50.061 7f4bb10e2700  5 osd.4 pg_epoch: 655 pg[3.1( v 647'5475 (597'5175,647'5475] local-lis/les=653/654 n=49 ec=19/19 lis/c 653/555 les/c/f 654/556/0 652/653/433) [6,2,4]/[6,2,3] r=-1 lpr=653 pi=[555,653)/1 luod=0'0 crt=647'5475 active mbc={}] enter Started/ReplicaActive/RepWaitBackfillReserved\r\n</pre>\r\n- process RecoveryDone\r\n<pre>\r\n2018-08-09 08:23:50.061 7f4bb10e2700 10 osd.4 pg_epoch: 655 pg[3.1( v 647'5475 (597'5175,647'5475] local-lis/les=653/654 n=49 ec=19/19 lis/c 653/555 les/c/f 654/556/0 652/653/433) [6,2,4]/[6,2,3] r=-1 lpr=653 pi=[555,653)/1 luod=0'0 crt=647'5475 active mbc={}] do_peering_event: epoch_sent: 655 epoch_requested: 655 RequestBackfillPrio: priority 100\r\n2018-08-09 08:23:50.061 7f4bb10e2700  5 osd.4 pg_epoch: 655 pg[3.1( v 647'5475 (597'5175,647'5475] local-lis/les=653/654 n=49 ec=19/19 lis/c 653/555 les/c/f 654/556/0 652/653/433) [6,2,4]/[6,2,3] r=-1 lpr=653 pi=[555,653)/1 luod=0'0 crt=647'5475 active mbc={}] exit Started/ReplicaActive/RepNotRecovering 0.000023 1 0.000023\r\n2018-08-09 08:23:50.061 7f4bb10e2700  5 osd.4 pg_epoch: 655 pg[3.1( v 647'5475 (597'5175,647'5475] local-lis/les=653/654 n=49 ec=19/19 lis/c 653/555 les/c/f 654/556/0 652/653/433) [6,2,4]/[6,2,3] r=-1 lpr=653 pi=[555,653)/1 luod=0'0 crt=647'5475 active mbc={}] enter Started/ReplicaActive/RepWaitBackfillReserved\r\n</pre>\r\n...and somehow, through all of that, don't send a response to the backfill resv request\r\n\r\n\r\n/a/sage-2018-08-08_17:50:08-rados-wip-sage2-testing-2018-08-08-0724-distro-basic-smithi/2882603",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 26891,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2019-12-05T21:36:25Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "1",
+     "old_value": "12",
+     "property": "attr"
+    }
+   ],
+   "id": 153385,
+   "notes": null,
+   "private_notes": false,
+   "updated_on": "2019-12-05T21:36:25Z",
+   "user": {
+    "id": 3452,
+    "name": "Patrick Donnelly"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "backfill reservation deadlock/stall",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2019-12-05T21:36:25Z"
+}

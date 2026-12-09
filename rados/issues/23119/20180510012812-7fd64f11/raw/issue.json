@@ -1,0 +1,442 @@
+{
+ "attachments": [
+  {
+   "author": {
+    "id": 7292,
+    "name": "\u5b8f\u4f1f \u5510"
+   },
+   "content_type": "image/jpeg",
+   "content_url": "https://tracker.ceph.com/attachments/download/3288/centos-bad.jpg",
+   "created_on": "2018-03-02T08:22:43Z",
+   "description": "",
+   "filename": "centos-bad.jpg",
+   "filesize": 463685,
+   "id": 3288,
+   "thumbnail_url": "https://tracker.ceph.com/attachments/thumbnail/3288"
+  },
+  {
+   "author": {
+    "id": 7292,
+    "name": "\u5b8f\u4f1f \u5510"
+   },
+   "content_type": "image/jpeg",
+   "content_url": "https://tracker.ceph.com/attachments/download/3290/ceph%20osd%20crash.jpg",
+   "created_on": "2018-03-04T02:31:29Z",
+   "description": "",
+   "filename": "ceph osd crash.jpg",
+   "filesize": 779244,
+   "id": 3290,
+   "thumbnail_url": "https://tracker.ceph.com/attachments/thumbnail/3290"
+  },
+  {
+   "author": {
+    "id": 7292,
+    "name": "\u5b8f\u4f1f \u5510"
+   },
+   "content_type": "image/jpeg",
+   "content_url": "https://tracker.ceph.com/attachments/download/3293/osd%20crash%20call%20trace.jpg",
+   "created_on": "2018-03-05T02:35:34Z",
+   "description": "",
+   "filename": "osd crash call trace.jpg",
+   "filesize": 518685,
+   "id": 3293,
+   "thumbnail_url": "https://tracker.ceph.com/attachments/thumbnail/3293"
+  }
+ ],
+ "author": {
+  "id": 7292,
+  "name": "\u5b8f\u4f1f \u5510"
+ },
+ "closed_on": null,
+ "created_on": "2018-02-25T08:31:12Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Q/A"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "546"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": [
+    "rbd"
+   ]
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": null
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "Ceph Version: 12.2.2 Luminous Stable\r\n\r\nProblem description:\r\nWe use ceph as the backend storage for OpenStack Glance and Nova. There are four osd pools involved in our configuration, rep_glance, ec_glance, rep_nova, ec_nova. The ec_glance and ec_nova pools are backed on HDDs and configured in Erasure-Coding mode. \r\nThe rep_glance and rep_nova are backed by SSD acting as the cache tiering layer for ec_glance and ec_nova pools respectively.\r\n\r\nWhen uploading a VM image into the OpenStack-Glance backend storage(Ceph cluster), a rbd image named with the UUID of the VM image such as 8fa76be3-4ade-a897-ca86123467c87 and the snapshot for the image named 8fa76be3-4ade-a897-ca86123467c87@snap are generated.\r\n\r\nWhen the Ceph/OpenStack clusters run for about a month, we find that the rbd image is unavailable when launching new VMs, with error information \"no bootable disk\". Moreover, for VMs that have been launch before that, the filesystems in VMs also print error information, such as \"XFS metadata lost...\". \r\nWe export the rbd image and the snapshot for it from the rep_glance and ec_glance pools using the \"rbd export reppool/8fa76be3-4ade-a897-ca86123467c87 rep-image\" and \"rbd export reppool/fa76be3-4ade-a897-ca86123467c87@snap rep-image-snap\" commands, and compares the MD5 checksums of them. (MD5 checksums are generated with \"md5sum -b rep-image\" and \"md5sum -b rep-image-snap\" commands) We find that, the MD5 checksums are NOT matched, and the MD5 checksum of the rbd image 8fa76be3-4ade-a897-ca86123467c87 is consistent with that recorded in OpenStack-Glance, so we infer that the rbd image is not changed. \r\n\r\nBut why the snapshot of the rbd image is changed? Is it read-only?\r\n\r\nThanks very much!",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 23119,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2018-02-26T19:06:35Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "9",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "category_id",
+     "new_value": null,
+     "old_value": "27",
+     "property": "attr"
+    }
+   ],
+   "id": 108050,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2018-02-26T19:06:35Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  },
+  {
+   "created_on": "2018-02-26T19:16:33Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "11",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "4",
+     "new_value": "3 - minor",
+     "old_value": "1 - critical",
+     "property": "cf"
+    }
+   ],
+   "id": 108055,
+   "notes": "Yes, snapshots are read-only so the only thing I can think of is some sort of data corruption on the OSDs. Have you run a deep scrub, are you using cache-tiering or any other non-standard deployment settings?",
+   "private_notes": false,
+   "updated_on": "2018-02-26T19:16:33Z",
+   "user": {
+    "id": 2027,
+    "name": "Jason Dillaman"
+   }
+  },
+  {
+   "created_on": "2018-02-26T21:01:36Z",
+   "details": [],
+   "id": 108080,
+   "notes": "Couldn't this be related to #21639 (snapshots was not created/deleted against data pool)? The reported version here is 12.2.2, where it is fixed, but was this version (and was used by Glance/Nova) at the moment when when the snapshot was created?",
+   "private_notes": false,
+   "updated_on": "2018-02-26T21:01:36Z",
+   "user": {
+    "id": 2290,
+    "name": "Mykola Golub"
+   }
+  },
+  {
+   "created_on": "2018-02-26T21:18:54Z",
+   "details": [],
+   "id": 108082,
+   "notes": "... possible, but it actually does say it's replicated cache tiers in front of EC backends which should rule-out data pools.",
+   "private_notes": false,
+   "updated_on": "2018-02-26T21:18:54Z",
+   "user": {
+    "id": 2027,
+    "name": "Jason Dillaman"
+   }
+  },
+  {
+   "created_on": "2018-02-28T00:30:56Z",
+   "details": [],
+   "id": 108199,
+   "notes": "Jason Dillaman wrote:\r\n> Yes, snapshots are read-only so the only thing I can think of is some sort of data corruption on the OSDs. Have you run a deep scrub, are you using cache-tiering or any other non-standard deployment settings?\r\n\r\nIn part of the OSDs, there exist the following logs:\r\n<pre>\r\n11859: -5389> 2018-02-24 13:24:40.874052 7fe640d8ed005 asok(0x5582f3341c0) register_command dump_scrubs hook 0x5582f32e1a40\r\n11872: -5376> 2018-02-24 13:24:40.874176 7fe640d8ed005 asok(0x5582f3341c0) register_command trigger_scrub hook 0x5582f4f5f0a0\r\n15406: -1842> 2018-02-24 13:24:47.982268 7fe63aae9700 5 -- 10.10.102.6:6814/14234 >> 10.10.102.7:6814/45068 conn(0x5582f99c2000 : -1 s=STATE_OPEN_MESSAGE_READ_FOOTER_AND_DISPATCH pgs=7 cs=1 l=0). rx osd.104 seq 34 0x5582fc410c80 replica scrub(pg: 6.f,from:0'0,to:1010'4962,epoch:1018/1016,start:6:f000000::::head,end:6:f0c7a5b4:::rbd_object_map.1af99d39d3ae5b:0,chunky:1,deep:0,seed:4294967295,version:7) v7\r\n15407: -1841> 2018-02-24 13:24:47.982308 7fe63aae9700 1 -- 10.10.102.6:6814/14234 << osd.104 10.10.102.7:6814/45068 34 ==== replica scrub(pg: 6.f,from:0'0,to:1010'4962,epoch:1018/1016,start:6:f000000::::head,end:6:f0c7a5b4:::rbd_object_map.1af99d39d3ae5b:0,chunky:1,deep:0,seed:4294967295,version:7) v7 ==== 163+0+0 (440793998 0 0) 0x5582fc410c80 con 0x5582f99c2000 \r\n15408: -1840> 2018-02-24 13:24:47.983541 7fe61eaf3700 1 -- 10.10.102.6:6814/14234 --> 10.10.102.7:6814/45068 -- rep_scrubmap(6.f e1018 from shard 103) v1 -- 0x5582fb66d200 con 0\r\n</pre>\r\nIs such log information indicates errors?\r\n\r\nThanks!\r\n",
+   "private_notes": false,
+   "updated_on": "2018-02-28T00:30:56Z",
+   "user": {
+    "id": 7292,
+    "name": "\u5b8f\u4f1f \u5510"
+   }
+  },
+  {
+   "created_on": "2018-02-28T06:57:10Z",
+   "details": [],
+   "id": 108214,
+   "notes": "It looks like your log entries are from in memory log dump. Did you osd crash (could be seen in the log) or did you use `ceph daemon osd.X log dump`? If it crashed, showing the backtrace here might be useful.",
+   "private_notes": false,
+   "updated_on": "2018-02-28T06:57:10Z",
+   "user": {
+    "id": 2290,
+    "name": "Mykola Golub"
+   }
+  },
+  {
+   "created_on": "2018-03-01T00:21:36Z",
+   "details": [],
+   "id": 108297,
+   "notes": "Mykola Golub wrote:\r\n> It looks like your log entries are from in memory log dump. Did you osd crash (could be seen in the log) or did you use `ceph daemon osd.X log dump`? If it crashed, showing the backtrace here might be useful.\r\n\r\nThe logs in #5 is from logging files (such as /var/log/ceph/ceph-osd.104.log-20180225.gz).\r\n\r\nThere are no logs indicating osd crash and the outputs of 'ceph daemon osd.x log dump' are all empty ({}).\r\n",
+   "private_notes": false,
+   "updated_on": "2018-03-01T00:21:36Z",
+   "user": {
+    "id": 7292,
+    "name": "\u5b8f\u4f1f \u5510"
+   }
+  },
+  {
+   "created_on": "2018-03-01T01:57:32Z",
+   "details": [],
+   "id": 108300,
+   "notes": "Jason Dillaman wrote:\r\n> Yes, snapshots are read-only so the only thing I can think of is some sort of data corruption on the OSDs. Have you run a deep scrub, are you using cache-tiering or any other non-standard deployment settings?\r\n\r\n\r\nI exported the image \uff088fa76be3-4ade-a897-ca86123467c87\uff09 and the corresponding snapshot \uff088fa76be3-4ade-a897-ca86123467c87@snap\uff09using the  using the \"rbd export reppool/8fa76be3-4ade-a897-ca86123467c87 rep-image\" and \"rbd export reppool/fa76be3-4ade-a897-ca86123467c87@snap rep-image-snap\" commands, the speeds for downloading the image and the snapshot are significantly different. The time for downloading the snapshot is very very very short. It seams that the sizes of the image and the snapshot are different.",
+   "private_notes": false,
+   "updated_on": "2018-03-01T01:57:32Z",
+   "user": {
+    "id": 7292,
+    "name": "\u5b8f\u4f1f \u5510"
+   }
+  },
+  {
+   "created_on": "2018-03-01T03:14:28Z",
+   "details": [],
+   "id": 108303,
+   "notes": "Can you please run \"rados -p <pool name> listomapvals rbd_header.<image id>\" and provide the output? You can determine the image id by running \"rbd info <pool>/<image-name>\" and using the hexadecimal suffix from the block name prefix. e.g. a block name prefix of \"rbd_data.1012643c9869\" implies that the image-id is \"1012643c9869\" so the command would be \"rados -p <pool name> listomapvals rbd_header.1012643c9869\".",
+   "private_notes": false,
+   "updated_on": "2018-03-01T03:14:28Z",
+   "user": {
+    "id": 2027,
+    "name": "Jason Dillaman"
+   }
+  },
+  {
+   "created_on": "2018-03-02T08:26:16Z",
+   "details": [
+    {
+     "name": "3288",
+     "new_value": "centos-bad.jpg",
+     "old_value": null,
+     "property": "attachment"
+    }
+   ],
+   "id": 108400,
+   "notes": "Jason Dillaman wrote:\r\n> Can you please run \"rados -p <pool name> listomapvals rbd_header.<image id>\" and provide the output? You can determine the image id by running \"rbd info <pool>/<image-name>\" and using the hexadecimal suffix from the block name prefix. e.g. a block name prefix of \"rbd_data.1012643c9869\" implies that the image-id is \"1012643c9869\" so the command would be \"rados -p <pool name> listomapvals rbd_header.1012643c9869\".\r\n\r\nThe attached centos-bad.jpg shows the output of the 'listomapvals' command on an image with inconsistent snapshot.",
+   "private_notes": false,
+   "updated_on": "2018-03-02T08:26:16Z",
+   "user": {
+    "id": 7292,
+    "name": "\u5b8f\u4f1f \u5510"
+   }
+  },
+  {
+   "created_on": "2018-03-02T09:49:20Z",
+   "details": [],
+   "id": 108402,
+   "notes": "> There are no logs indicating osd crash and the outputs of 'ceph daemon osd.x log dump' are all empty ({}).\r\n\r\nThe messages in the log file that start with \"-xyz> \" (e.g. \"-5389> 2018-02-24 13:24:40.874052 ...\" in your case) indicate that they came from the memory log. The memory log is dumped in the file log in two cases:\r\n\r\n1) when a user explicitly runs 'ceph daemon osd.x log dump' (the memory log is dumped to the file and the output of the command is just '{}');\r\n2) when a daemon crashes.\r\n\r\nIf nobody ran 'log dump' command before, then your messages are from the crash, and you just need to scroll down to \"0>\" line to see the crash info (usually a backtrace).",
+   "private_notes": false,
+   "updated_on": "2018-03-02T09:49:20Z",
+   "user": {
+    "id": 2290,
+    "name": "Mykola Golub"
+   }
+  },
+  {
+   "created_on": "2018-03-02T13:56:09Z",
+   "details": [],
+   "id": 108411,
+   "notes": "Both the image HEAD and snapshot \"snap\" show a size of 10GB, so if your exported sizes are different, the export must be throwing an error message at some point.",
+   "private_notes": false,
+   "updated_on": "2018-03-02T13:56:09Z",
+   "user": {
+    "id": 2027,
+    "name": "Jason Dillaman"
+   }
+  },
+  {
+   "created_on": "2018-03-04T02:33:20Z",
+   "details": [
+    {
+     "name": "3290",
+     "new_value": "ceph osd crash.jpg",
+     "old_value": null,
+     "property": "attachment"
+    }
+   ],
+   "id": 108434,
+   "notes": "Mykola Golub wrote:\r\n> > There are no logs indicating osd crash and the outputs of 'ceph daemon osd.x log dump' are all empty ({}).\r\n> \r\n> The messages in the log file that start with \"-xyz> \" (e.g. \"-5389> 2018-02-24 13:24:40.874052 ...\" in your case) indicate that they came from the memory log. The memory log is dumped in the file log in two cases:\r\n> \r\n> 1) when a user explicitly runs 'ceph daemon osd.x log dump' (the memory log is dumped to the file and the output of the command is just '{}');\r\n> 2) when a daemon crashes.\r\n> \r\n> If nobody ran 'log dump' command before, then your messages are from the crash, and you just need to scroll down to \"0>\" line to see the crash info (usually a backtrace).\r\n\r\n\r\nThe log really shows that the osd daemon has aborted and restarted by itself.\r\nThe crashed osd daemon is for cache tiering with a SSD disk as the storage device.\r\n\r\nThe attachment shows the logs about OSD crash.\r\n\r\n",
+   "private_notes": false,
+   "updated_on": "2018-03-04T02:33:20Z",
+   "user": {
+    "id": 7292,
+    "name": "\u5b8f\u4f1f \u5510"
+   }
+  },
+  {
+   "created_on": "2018-03-05T02:36:06Z",
+   "details": [
+    {
+     "name": "3293",
+     "new_value": "osd crash call trace.jpg",
+     "old_value": null,
+     "property": "attachment"
+    }
+   ],
+   "id": 108443,
+   "notes": "\u5b8f\u4f1f \u5510 wrote:\r\n> Mykola Golub wrote:\r\n> > > There are no logs indicating osd crash and the outputs of 'ceph daemon osd.x log dump' are all empty ({}).\r\n> > \r\n> > The messages in the log file that start with \"-xyz> \" (e.g. \"-5389> 2018-02-24 13:24:40.874052 ...\" in your case) indicate that they came from the memory log. The memory log is dumped in the file log in two cases:\r\n> > \r\n> > 1) when a user explicitly runs 'ceph daemon osd.x log dump' (the memory log is dumped to the file and the output of the command is just '{}');\r\n> > 2) when a daemon crashes.\r\n> > \r\n> > If nobody ran 'log dump' command before, then your messages are from the crash, and you just need to scroll down to \"0>\" line to see the crash info (usually a backtrace).\r\n> \r\n> \r\n> The log really shows that the osd daemon has aborted and restarted by itself.\r\n> The crashed osd daemon is for cache tiering with a SSD disk as the storage device.\r\n> \r\n> The attachment shows the logs about OSD crash.\r\n\r\nA full osd crash call trace is show in the attachment.\r\n",
+   "private_notes": false,
+   "updated_on": "2018-03-05T02:36:06Z",
+   "user": {
+    "id": 7292,
+    "name": "\u5b8f\u4f1f \u5510"
+   }
+  },
+  {
+   "created_on": "2018-03-05T03:20:47Z",
+   "details": [],
+   "id": 108446,
+   "notes": "\u5b8f\u4f1f \u5510 wrote:\r\n> \u5b8f\u4f1f \u5510 wrote:\r\n> > Mykola Golub wrote:\r\n> > > > There are no logs indicating osd crash and the outputs of 'ceph daemon osd.x log dump' are all empty ({}).\r\n> > > \r\n> > > The messages in the log file that start with \"-xyz> \" (e.g. \"-5389> 2018-02-24 13:24:40.874052 ...\" in your case) indicate that they came from the memory log. The memory log is dumped in the file log in two cases:\r\n> > > \r\n> > > 1) when a user explicitly runs 'ceph daemon osd.x log dump' (the memory log is dumped to the file and the output of the command is just '{}');\r\n> > > 2) when a daemon crashes.\r\n> > > \r\n> > > If nobody ran 'log dump' command before, then your messages are from the crash, and you just need to scroll down to \"0>\" line to see the crash info (usually a backtrace).\r\n> > \r\n> > \r\n> > The log really shows that the osd daemon has aborted and restarted by itself.\r\n> > The crashed osd daemon is for cache tiering with a SSD disk as the storage device.\r\n> > \r\n> > The attachment shows the logs about OSD crash.\r\n> \r\n> A full osd crash call trace is show in the attachment.\r\n\r\nThe OSD crash is triggered by \"Deleting an image in openstack-glance\". When the OSD process terminates due to crash, it will restart itself immediately.",
+   "private_notes": false,
+   "updated_on": "2018-03-05T03:20:47Z",
+   "user": {
+    "id": 7292,
+    "name": "\u5b8f\u4f1f \u5510"
+   }
+  },
+  {
+   "created_on": "2018-05-02T02:41:44Z",
+   "details": [],
+   "id": 112432,
+   "notes": "More discovery:\r\n\r\nThe snapshot exported from cache tier(rep_glance pool) is an all-zero file (viewed by \"od xxx.snap\"). I removed the cache tier (rep_glance pool) from the base storage pool (ec_pool), and exported the snapshot from the ec_glance pool. In the latter case, the snapshot is consistent with the image.\r\n\r\nFinally, I added the cache tier (rep_glance pool) to the ec_glance base storage pool again, and exported the snapshot from the rep_glance pool again, the snapshot recovered and is consistent with the image.",
+   "private_notes": false,
+   "updated_on": "2018-05-02T02:41:44Z",
+   "user": {
+    "id": 7292,
+    "name": "\u5b8f\u4f1f \u5510"
+   }
+  },
+  {
+   "created_on": "2018-05-02T11:47:18Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "9",
+     "property": "attr"
+    }
+   ],
+   "id": 112458,
+   "notes": "Moving to RADOS since it sounds like it's an issue of corruption on your cache tier.",
+   "private_notes": false,
+   "updated_on": "2018-05-02T11:47:18Z",
+   "user": {
+    "id": 2027,
+    "name": "Jason Dillaman"
+   }
+  },
+  {
+   "created_on": "2018-05-03T01:37:29Z",
+   "details": [],
+   "id": 112515,
+   "notes": "Jason Dillaman wrote:\r\n> Moving to RADOS since it sounds like it's an issue of corruption on your cache tier.\r\n\r\nHow should I do? Can you tell me the detail?",
+   "private_notes": false,
+   "updated_on": "2018-05-03T01:37:29Z",
+   "user": {
+    "id": 7292,
+    "name": "\u5b8f\u4f1f \u5510"
+   }
+  },
+  {
+   "created_on": "2018-05-10T01:28:12Z",
+   "details": [],
+   "id": 112961,
+   "notes": "Jason Dillaman wrote:\r\n> Moving to RADOS since it sounds like it's an issue of corruption on your cache tier.\r\n\r\nI removed the cache tier (SSD), and set glance directly using the storage pool (3-copy replicated pool on HDD). The bug occurred again.",
+   "private_notes": false,
+   "updated_on": "2018-05-10T01:28:12Z",
+   "user": {
+    "id": 7292,
+    "name": "\u5b8f\u4f1f \u5510"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": "2018-02-25",
+ "status": {
+  "id": 11,
+  "is_closed": false,
+  "name": "Need More Info"
+ },
+ "subject": "MD5-checksum of the snapshot for rbd image in Ceph(as OpenStack-Glance backend Storage) doesNOT match that of the rbd image.",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2018-05-10T01:28:12Z"
+}

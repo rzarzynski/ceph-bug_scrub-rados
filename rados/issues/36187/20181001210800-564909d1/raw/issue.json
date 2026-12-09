@@ -1,0 +1,122 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 3611,
+  "name": "Horace Ng"
+ },
+ "closed_on": null,
+ "created_on": "2018-09-26T04:18:29Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": null
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "http://docs.ceph.com/docs/master/rados/operations/crush-map-edits/\r\nThe document entry \"PLACING DIFFERENT POOLS ON DIFFERENT OSDS:\" is a not yet implemented feature for the \"rule ssd-primary\".\r\n\r\nThe ssd-primary is not taking previous emit into consideration, hence a SSD member and a SATA member from the same PG may still store in the same host. \r\n\r\nThe new version of rule using device class also returns the same result.\r\n\r\nrule ssd-primary {\r\nid 2\r\ntype replicated\r\nmin_size 1\r\nmax_size 10\r\nstep take default class ssd\r\nstep chooseleaf firstn 1 type host\r\nstep emit\r\nstep take default class hdd\r\nstep chooseleaf firstn -1 type host\r\nstep emit\r\n}\r\n\r\nMore details on a bug request https://tracker.ceph.com/issues/24264#change-114715 but it has been closed.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 36187,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2018-10-01T21:08:00Z",
+   "details": [
+    {
+     "name": "tracker_id",
+     "new_value": "2",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 121820,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2018-10-01T21:08:00Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": "2018-09-26",
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "Crush rule ssd-primary should take previous emit result into consideration",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 2,
+  "name": "Feature"
+ },
+ "updated_on": "2018-10-01T21:08:00Z"
+}

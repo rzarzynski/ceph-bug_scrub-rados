@@ -1,0 +1,518 @@
+{
+ "assigned_to": {
+  "id": 6060,
+  "name": "Prashant D"
+ },
+ "attachments": [],
+ "author": {
+  "id": 6060,
+  "name": "Prashant D"
+ },
+ "closed_on": null,
+ "created_on": "2022-07-20T13:26:49Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Development"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": "47189"
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": "user-dev"
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "If we define crush rule for stretch mode cluster with multiple take then MAX AVAIL for pools associated with crush rule will report available size equals to available space from single datacenter.\r\n\r\nConsider if we define crush rule stretch_rule as per https://docs.ceph.com/en/latest/rados/operations/stretch-mode/ documentation  \r\n<pre>\r\nrule stretch_rule {\r\n        id 1\r\n        type replicated\r\n        step take DC1\r\n        step chooseleaf firstn 2 type host\r\n        step emit\r\n        step take DC2\r\n        step chooseleaf firstn 2 type host\r\n        step emit\r\n}\r\n\r\nand another crush rule stretch_replicated_rule with similar placement strategy :\r\n\r\nrule stretch_replicated_rule {\r\n        id 2\r\n        type replicated\r\n        step take default\r\n        step choose firstn 0 type datacenter\r\n        step chooseleaf firstn 2 type host\r\n        step emit\r\n}\r\n</pre>\r\n\r\nthen \"MAX AVAIL\" for pools from stretch_rule show incorrect value whereas pools from stretch_replicated_rule shows correct value.\r\n\r\nThe way crush rule stretch_rule is defined, PGMap::get_rule_avail is considering only one datacenter's available size rather than total avail size from both datacenters.\r\n\r\nMore details : \r\n<pre>\r\n$ ceph osd crush rule ls\r\nreplicated_rule\r\nstretch_rule\r\nstretch_replicated_rule\r\n\r\n$ ceph osd crush rule dump stretch_rule\r\n{\r\n    \"rule_id\": 1,\r\n    \"rule_name\": \"stretch_rule\",\r\n    \"type\": 1,\r\n    \"steps\": [\r\n        {\r\n            \"op\": \"take\",\r\n            \"item\": -5,\r\n            \"item_name\": \"DC1\"\r\n        },\r\n        {\r\n            \"op\": \"chooseleaf_firstn\",\r\n            \"num\": 2,\r\n            \"type\": \"host\"\r\n        },\r\n        {\r\n            \"op\": \"emit\"\r\n        },\r\n        {\r\n            \"op\": \"take\",\r\n            \"item\": -6,\r\n            \"item_name\": \"DC2\"\r\n        },\r\n        {\r\n            \"op\": \"chooseleaf_firstn\",\r\n            \"num\": 2,\r\n            \"type\": \"host\"\r\n        },\r\n        {\r\n            \"op\": \"emit\"\r\n        }\r\n    ]\r\n}\r\n\r\n$ ceph osd crush rule dump stretch_replicated_rule\r\n{\r\n    \"rule_id\": 2,\r\n    \"rule_name\": \"stretch_replicated_rule\",\r\n    \"type\": 1,\r\n    \"steps\": [\r\n        {\r\n            \"op\": \"take\",\r\n            \"item\": -1,\r\n            \"item_name\": \"default\"\r\n        },\r\n        {\r\n            \"op\": \"choose_firstn\",\r\n            \"num\": 0,\r\n            \"type\": \"datacenter\"\r\n        },\r\n        {\r\n            \"op\": \"chooseleaf_firstn\",\r\n            \"num\": 2,\r\n            \"type\": \"host\"\r\n        },\r\n        {\r\n            \"op\": \"emit\"\r\n        }\r\n    ]\r\n}\r\n\r\n$ ceph osd pool ls detail\r\npool 1 '.mgr' replicated size 3 min_size 1 crush_rule 0 object_hash rjenkins pg_num 1 pgp_num 1 autoscale_mode on last_change 19 flags hashpspool stripe_width 0 pg_num_max 32 pg_num_min 1 application mgr\r\npool 2 'cephfs.a.meta' replicated size 3 min_size 1 crush_rule 0 object_hash rjenkins pg_num 16 pgp_num 16 autoscale_mode on last_change 88 lfor 0/0/62 flags hashpspool stripe_width 0 pg_autoscale_bias 4 pg_num_min 16 recovery_priority 5 application cephfs\r\npool 3 'cephfs.a.data' replicated size 3 min_size 1 crush_rule 0 object_hash rjenkins pg_num 32 pgp_num 32 autoscale_mode on last_change 64 lfor 0/0/62 flags hashpspool stripe_width 0 application cephfs\r\npool 4 'rbdpool' replicated size 4 min_size 1 crush_rule 0 object_hash rjenkins pg_num 32 pgp_num 32 autoscale_mode on last_change 126 flags hashpspool stripe_width 0\r\npool 5 'rbdtest' replicated size 4 min_size 1 crush_rule 0 object_hash rjenkins pg_num 32 pgp_num 32 autoscale_mode on last_change 139 flags hashpspool,selfmanaged_snaps stripe_width 0 application rbd\r\npool 6 'stretched_rbdpool' replicated size 4 min_size 1 crush_rule 1 object_hash rjenkins pg_num 32 pgp_num 32 autoscale_mode on last_change 130 flags hashpspool stripe_width 0\r\npool 7 'stretched_rbdtest' replicated size 4 min_size 1 crush_rule 1 object_hash rjenkins pg_num 32 pgp_num 32 autoscale_mode on last_change 143 flags hashpspool,selfmanaged_snaps stripe_width 0 application rbd\r\npool 8 'stretched_replicated_rbdpool' replicated size 4 min_size 1 crush_rule 2 object_hash rjenkins pg_num 32 pgp_num 32 autoscale_mode on last_change 134 flags hashpspool stripe_width 0\r\npool 9 'stretched_replicated_rbdtest' replicated size 4 min_size 1 crush_rule 2 object_hash rjenkins pg_num 32 pgp_num 32 autoscale_mode on last_change 147 flags hashpspool,selfmanaged_snaps stripe_width 0 application rbd\r\n\r\n$ ceph df\r\n--- RAW STORAGE ---\r\nCLASS     SIZE    AVAIL     USED  RAW USED  %RAW USED\r\nhdd    1.2 TiB  960 GiB  252 GiB   252 GiB      20.81\r\nTOTAL  1.2 TiB  960 GiB  252 GiB   252 GiB      20.81\r\n \r\n--- POOLS ---\r\nPOOL                          ID  PGS   STORED  OBJECTS     USED  %USED  MAX AVAIL\r\n.mgr                           1    1  1.5 MiB        2  4.5 MiB      0    289 GiB\r\ncephfs.a.meta                  2   16  2.3 KiB       22   96 KiB      0    289 GiB\r\ncephfs.a.data                  3   32      0 B        0      0 B      0    289 GiB\r\nrbdpool                        4   32      0 B        0      0 B      0    216 GiB\r\nrbdtest                        5   32   20 GiB    5.14k   80 GiB   8.46    216 GiB\r\nstretched_rbdpool              6   32      0 B        0      0 B      0    108 GiB\r\nstretched_rbdtest              7   32   20 GiB    5.14k   80 GiB  15.60    108 GiB                  \r\nstretched_replicated_rbdpool   8   32      0 B        0      0 B      0    216 GiB\r\nstretched_replicated_rbdtest   9   32   20 GiB    5.14k   80 GiB   8.46    216 GiB\r\n</pre>\r\n\r\nRefer : https://bugzilla.redhat.com/show_bug.cgi?id=2100920",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "fixed_version": {
+  "id": 684,
+  "name": "v20.0.0"
+ },
+ "id": 56650,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2022-07-20T13:28:01Z",
+   "details": [
+    {
+     "name": "description",
+     "new_value": "If we define crush rule for stretch mode cluster with multiple take then MAX AVAIL for pools associated with crush rule will report available size equals to available space from single datacenter.\r\n\r\nConsider if we define crush rule stretch_rule as per https://docs.ceph.com/en/latest/rados/operations/stretch-mode/ documentation  \r\n<pre>\r\nrule stretch_rule {\r\n        id 1\r\n        type replicated\r\n        step take DC1\r\n        step chooseleaf firstn 2 type host\r\n        step emit\r\n        step take DC2\r\n        step chooseleaf firstn 2 type host\r\n        step emit\r\n}\r\n\r\nand another crush rule stretch_replicated_rule with similar placement strategy :\r\n\r\nrule stretch_replicated_rule {\r\n        id 2\r\n        type replicated\r\n        step take default\r\n        step choose firstn 0 type datacenter\r\n        step chooseleaf firstn 2 type host\r\n        step emit\r\n}\r\n</pre>\r\n\r\nthen \"MAX AVAIL\" for pools from stretch_rule show incorrect value whereas pools from stretch_replicated_rule shows correct value.\r\n\r\nThe way crush rule stretch_rule is defined, PGMap::get_rule_avail is considering only one datacenter's available size rather than total avail size from both datacenters.\r\n\r\nMore details : \r\n<pre>\r\n$ ceph osd crush rule ls\r\nreplicated_rule\r\nstretch_rule\r\nstretch_replicated_rule\r\n\r\n$ ceph osd crush rule dump stretch_rule\r\n{\r\n    \"rule_id\": 1,\r\n    \"rule_name\": \"stretch_rule\",\r\n    \"type\": 1,\r\n    \"steps\": [\r\n        {\r\n            \"op\": \"take\",\r\n            \"item\": -5,\r\n            \"item_name\": \"DC1\"\r\n        },\r\n        {\r\n            \"op\": \"chooseleaf_firstn\",\r\n            \"num\": 2,\r\n            \"type\": \"host\"\r\n        },\r\n        {\r\n            \"op\": \"emit\"\r\n        },\r\n        {\r\n            \"op\": \"take\",\r\n            \"item\": -6,\r\n            \"item_name\": \"DC2\"\r\n        },\r\n        {\r\n            \"op\": \"chooseleaf_firstn\",\r\n            \"num\": 2,\r\n            \"type\": \"host\"\r\n        },\r\n        {\r\n            \"op\": \"emit\"\r\n        }\r\n    ]\r\n}\r\n\r\n$ ceph osd crush rule dump stretch_replicated_rule\r\n{\r\n    \"rule_id\": 2,\r\n    \"rule_name\": \"stretch_replicated_rule\",\r\n    \"type\": 1,\r\n    \"steps\": [\r\n        {\r\n            \"op\": \"take\",\r\n            \"item\": -1,\r\n            \"item_name\": \"default\"\r\n        },\r\n        {\r\n            \"op\": \"choose_firstn\",\r\n            \"num\": 0,\r\n            \"type\": \"datacenter\"\r\n        },\r\n        {\r\n            \"op\": \"chooseleaf_firstn\",\r\n            \"num\": 2,\r\n            \"type\": \"host\"\r\n        },\r\n        {\r\n            \"op\": \"emit\"\r\n        }\r\n    ]\r\n}\r\n\r\n$ ceph osd pool ls detail\r\npool 1 '.mgr' replicated size 3 min_size 1 crush_rule 0 object_hash rjenkins pg_num 1 pgp_num 1 autoscale_mode on last_change 19 flags hashpspool stripe_width 0 pg_num_max 32 pg_num_min 1 application mgr\r\npool 2 'cephfs.a.meta' replicated size 3 min_size 1 crush_rule 0 object_hash rjenkins pg_num 16 pgp_num 16 autoscale_mode on last_change 88 lfor 0/0/62 flags hashpspool stripe_width 0 pg_autoscale_bias 4 pg_num_min 16 recovery_priority 5 application cephfs\r\npool 3 'cephfs.a.data' replicated size 3 min_size 1 crush_rule 0 object_hash rjenkins pg_num 32 pgp_num 32 autoscale_mode on last_change 64 lfor 0/0/62 flags hashpspool stripe_width 0 application cephfs\r\npool 4 'rbdpool' replicated size 4 min_size 1 crush_rule 0 object_hash rjenkins pg_num 32 pgp_num 32 autoscale_mode on last_change 126 flags hashpspool stripe_width 0\r\npool 5 'rbdtest' replicated size 4 min_size 1 crush_rule 0 object_hash rjenkins pg_num 32 pgp_num 32 autoscale_mode on last_change 139 flags hashpspool,selfmanaged_snaps stripe_width 0 application rbd\r\npool 6 'stretched_rbdpool' replicated size 4 min_size 1 crush_rule 1 object_hash rjenkins pg_num 32 pgp_num 32 autoscale_mode on last_change 130 flags hashpspool stripe_width 0\r\npool 7 'stretched_rbdtest' replicated size 4 min_size 1 crush_rule 1 object_hash rjenkins pg_num 32 pgp_num 32 autoscale_mode on last_change 143 flags hashpspool,selfmanaged_snaps stripe_width 0 application rbd\r\npool 8 'stretched_replicated_rbdpool' replicated size 4 min_size 1 crush_rule 2 object_hash rjenkins pg_num 32 pgp_num 32 autoscale_mode on last_change 134 flags hashpspool stripe_width 0\r\npool 9 'stretched_replicated_rbdtest' replicated size 4 min_size 1 crush_rule 2 object_hash rjenkins pg_num 32 pgp_num 32 autoscale_mode on last_change 147 flags hashpspool,selfmanaged_snaps stripe_width 0 application rbd\r\n\r\n$ ceph df\r\n--- RAW STORAGE ---\r\nCLASS     SIZE    AVAIL     USED  RAW USED  %RAW USED\r\nhdd    1.2 TiB  960 GiB  252 GiB   252 GiB      20.81\r\nTOTAL  1.2 TiB  960 GiB  252 GiB   252 GiB      20.81\r\n \r\n--- POOLS ---\r\nPOOL                          ID  PGS   STORED  OBJECTS     USED  %USED  MAX AVAIL\r\n.mgr                           1    1  1.5 MiB        2  4.5 MiB      0    289 GiB\r\ncephfs.a.meta                  2   16  2.3 KiB       22   96 KiB      0    289 GiB\r\ncephfs.a.data                  3   32      0 B        0      0 B      0    289 GiB\r\nrbdpool                        4   32      0 B        0      0 B      0    216 GiB\r\nrbdtest                        5   32   20 GiB    5.14k   80 GiB   8.46    216 GiB\r\nstretched_rbdpool              6   32      0 B        0      0 B      0    108 GiB\r\nstretched_rbdtest              7   32   20 GiB    5.14k   80 GiB  15.60    108 GiB                  \r\nstretched_replicated_rbdpool   8   32      0 B        0      0 B      0    216 GiB\r\nstretched_replicated_rbdtest   9   32   20 GiB    5.14k   80 GiB   8.46    216 GiB\r\n</pre>\r\n\r\nRefer : https://bugzilla.redhat.com/show_bug.cgi?id=2100920",
+     "old_value": "If we define crush rule for stretch mode cluster with multiple take then MAX AVAIL for pools associated with crush rule will report available size equals to available space from single datacenter.\r\n\r\nConsider if we define crush rule stretch_rule as per https://docs.ceph.com/en/latest/rados/operations/stretch-mode/ documentation  \r\n\r\nrule stretch_rule {\r\n        id 1\r\n        type replicated\r\n        step take DC1\r\n        step chooseleaf firstn 2 type host\r\n        step emit\r\n        step take DC2\r\n        step chooseleaf firstn 2 type host\r\n        step emit\r\n}\r\n\r\nand another crush rule stretch_replicated_rule with similar placement strategy :\r\n\r\nrule stretch_replicated_rule {\r\n        id 2\r\n        type replicated\r\n        step take default\r\n        step choose firstn 0 type datacenter\r\n        step chooseleaf firstn 2 type host\r\n        step emit\r\n}\r\n\r\nthen \"MAX AVAIL\" for pools from stretch_rule show incorrect value whereas pools from stretch_replicated_rule shows correct value.\r\n\r\nThe way crush rule stretch_rule is defined, PGMap::get_rule_avail is considering only one datacenter's available size rather than total avail size from both datacenters.\r\n\r\nMore details : \r\n$ ceph osd crush rule ls\r\nreplicated_rule\r\nstretch_rule\r\nstretch_replicated_rule\r\n\r\n$ ceph osd crush rule dump stretch_rule\r\n{\r\n    \"rule_id\": 1,\r\n    \"rule_name\": \"stretch_rule\",\r\n    \"type\": 1,\r\n    \"steps\": [\r\n        {\r\n            \"op\": \"take\",\r\n            \"item\": -5,\r\n            \"item_name\": \"DC1\"\r\n        },\r\n        {\r\n            \"op\": \"chooseleaf_firstn\",\r\n            \"num\": 2,\r\n            \"type\": \"host\"\r\n        },\r\n        {\r\n            \"op\": \"emit\"\r\n        },\r\n        {\r\n            \"op\": \"take\",\r\n            \"item\": -6,\r\n            \"item_name\": \"DC2\"\r\n        },\r\n        {\r\n            \"op\": \"chooseleaf_firstn\",\r\n            \"num\": 2,\r\n            \"type\": \"host\"\r\n        },\r\n        {\r\n            \"op\": \"emit\"\r\n        }\r\n    ]\r\n}\r\n\r\n$ ceph osd crush rule dump stretch_replicated_rule\r\n{\r\n    \"rule_id\": 2,\r\n    \"rule_name\": \"stretch_replicated_rule\",\r\n    \"type\": 1,\r\n    \"steps\": [\r\n        {\r\n            \"op\": \"take\",\r\n            \"item\": -1,\r\n            \"item_name\": \"default\"\r\n        },\r\n        {\r\n            \"op\": \"choose_firstn\",\r\n            \"num\": 0,\r\n            \"type\": \"datacenter\"\r\n        },\r\n        {\r\n            \"op\": \"chooseleaf_firstn\",\r\n            \"num\": 2,\r\n            \"type\": \"host\"\r\n        },\r\n        {\r\n            \"op\": \"emit\"\r\n        }\r\n    ]\r\n}\r\n\r\n$ ceph osd pool ls detail\r\npool 1 '.mgr' replicated size 3 min_size 1 crush_rule 0 object_hash rjenkins pg_num 1 pgp_num 1 autoscale_mode on last_change 19 flags hashpspool stripe_width 0 pg_num_max 32 pg_num_min 1 application mgr\r\npool 2 'cephfs.a.meta' replicated size 3 min_size 1 crush_rule 0 object_hash rjenkins pg_num 16 pgp_num 16 autoscale_mode on last_change 88 lfor 0/0/62 flags hashpspool stripe_width 0 pg_autoscale_bias 4 pg_num_min 16 recovery_priority 5 application cephfs\r\npool 3 'cephfs.a.data' replicated size 3 min_size 1 crush_rule 0 object_hash rjenkins pg_num 32 pgp_num 32 autoscale_mode on last_change 64 lfor 0/0/62 flags hashpspool stripe_width 0 application cephfs\r\npool 4 'rbdpool' replicated size 4 min_size 1 crush_rule 0 object_hash rjenkins pg_num 32 pgp_num 32 autoscale_mode on last_change 126 flags hashpspool stripe_width 0\r\npool 5 'rbdtest' replicated size 4 min_size 1 crush_rule 0 object_hash rjenkins pg_num 32 pgp_num 32 autoscale_mode on last_change 139 flags hashpspool,selfmanaged_snaps stripe_width 0 application rbd\r\npool 6 'stretched_rbdpool' replicated size 4 min_size 1 crush_rule 1 object_hash rjenkins pg_num 32 pgp_num 32 autoscale_mode on last_change 130 flags hashpspool stripe_width 0\r\npool 7 'stretched_rbdtest' replicated size 4 min_size 1 crush_rule 1 object_hash rjenkins pg_num 32 pgp_num 32 autoscale_mode on last_change 143 flags hashpspool,selfmanaged_snaps stripe_width 0 application rbd\r\npool 8 'stretched_replicated_rbdpool' replicated size 4 min_size 1 crush_rule 2 object_hash rjenkins pg_num 32 pgp_num 32 autoscale_mode on last_change 134 flags hashpspool stripe_width 0\r\npool 9 'stretched_replicated_rbdtest' replicated size 4 min_size 1 crush_rule 2 object_hash rjenkins pg_num 32 pgp_num 32 autoscale_mode on last_change 147 flags hashpspool,selfmanaged_snaps stripe_width 0 application rbd\r\n\r\n$ ceph df\r\n--- RAW STORAGE ---\r\nCLASS     SIZE    AVAIL     USED  RAW USED  %RAW USED\r\nhdd    1.2 TiB  960 GiB  252 GiB   252 GiB      20.81\r\nTOTAL  1.2 TiB  960 GiB  252 GiB   252 GiB      20.81\r\n \r\n--- POOLS ---\r\nPOOL                          ID  PGS   STORED  OBJECTS     USED  %USED  MAX AVAIL\r\n.mgr                           1    1  1.5 MiB        2  4.5 MiB      0    289 GiB\r\ncephfs.a.meta                  2   16  2.3 KiB       22   96 KiB      0    289 GiB\r\ncephfs.a.data                  3   32      0 B        0      0 B      0    289 GiB\r\nrbdpool                        4   32      0 B        0      0 B      0    216 GiB\r\nrbdtest                        5   32   20 GiB    5.14k   80 GiB   8.46    216 GiB\r\nstretched_rbdpool              6   32      0 B        0      0 B      0    108 GiB\r\nstretched_rbdtest              7   32   20 GiB    5.14k   80 GiB  15.60    108 GiB                  \r\nstretched_replicated_rbdpool   8   32      0 B        0      0 B      0    216 GiB\r\nstretched_replicated_rbdtest   9   32   20 GiB    5.14k   80 GiB   8.46    216 GiB\r\n\r\nRefer : https://bugzilla.redhat.com/show_bug.cgi?id=2100920",
+     "property": "attr"
+    }
+   ],
+   "id": 220836,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2022-07-20T13:28:01Z",
+   "user": {
+    "id": 6060,
+    "name": "Prashant D"
+   }
+  },
+  {
+   "created_on": "2022-07-20T14:06:18Z",
+   "details": [
+    {
+     "name": "21",
+     "new_value": "47189",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 220839,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2022-07-20T14:06:18Z",
+   "user": {
+    "id": 6060,
+    "name": "Prashant D"
+   }
+  },
+  {
+   "created_on": "2022-07-20T14:07:11Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "13",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 220840,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2022-07-20T14:07:11Z",
+   "user": {
+    "id": 6060,
+    "name": "Prashant D"
+   }
+  },
+  {
+   "created_on": "2022-07-20T14:50:46Z",
+   "details": [],
+   "id": 220842,
+   "notes": "Before applying PR#47189, MAX AVAIL for stretch_rule pools is incorrect :\r\n<pre>\r\n$ ceph osd crush rule ls\r\nreplicated_rule\r\nstretch_rule\r\nstretch_replicated_rule\r\n\r\n$ ceph osd crush rule dump stretch_rule\r\n{\r\n    \"rule_id\": 1,\r\n    \"rule_name\": \"stretch_rule\",\r\n    \"type\": 1,\r\n    \"steps\": [\r\n        {\r\n            \"op\": \"take\",\r\n            \"item\": -5,\r\n            \"item_name\": \"DC1\"\r\n        },\r\n        {\r\n            \"op\": \"chooseleaf_firstn\",\r\n            \"num\": 2,\r\n            \"type\": \"host\"\r\n        },\r\n        {\r\n            \"op\": \"emit\"\r\n        },\r\n        {\r\n            \"op\": \"take\",\r\n            \"item\": -6,\r\n            \"item_name\": \"DC2\"\r\n        },\r\n        {\r\n            \"op\": \"chooseleaf_firstn\",\r\n            \"num\": 2,\r\n            \"type\": \"host\"\r\n        },\r\n        {\r\n            \"op\": \"emit\"\r\n        }\r\n    ]\r\n}\r\n\r\n$ ceph osd crush rule dump stretch_replicated_rule\r\n{\r\n    \"rule_id\": 2,\r\n    \"rule_name\": \"stretch_replicated_rule\",\r\n    \"type\": 1,\r\n    \"steps\": [\r\n        {\r\n            \"op\": \"take\",\r\n            \"item\": -1,\r\n            \"item_name\": \"default\"\r\n        },\r\n        {\r\n            \"op\": \"choose_firstn\",\r\n            \"num\": 0,\r\n            \"type\": \"datacenter\"\r\n        },\r\n        {\r\n            \"op\": \"chooseleaf_firstn\",\r\n            \"num\": 2,\r\n            \"type\": \"host\"\r\n        },\r\n        {\r\n            \"op\": \"emit\"\r\n        }\r\n    ]\r\n}\r\n\r\n$ ceph osd pool ls detail\r\npool 1 '.mgr' replicated size 3 min_size 1 crush_rule 0 object_hash rjenkins pg_num 1 pgp_num 1 autoscale_mode on last_change 19 flags hashpspool stripe_width 0 pg_num_max 32 pg_num_min 1 application mgr\r\npool 2 'cephfs.a.meta' replicated size 3 min_size 1 crush_rule 0 object_hash rjenkins pg_num 16 pgp_num 16 autoscale_mode on last_change 88 lfor 0/0/62 flags hashpspool stripe_width 0 pg_autoscale_bias 4 pg_num_min 16 recovery_priority 5 application cephfs\r\npool 3 'cephfs.a.data' replicated size 3 min_size 1 crush_rule 0 object_hash rjenkins pg_num 32 pgp_num 32 autoscale_mode on last_change 64 lfor 0/0/62 flags hashpspool stripe_width 0 application cephfs\r\npool 4 'rbdpool' replicated size 4 min_size 1 crush_rule 0 object_hash rjenkins pg_num 32 pgp_num 32 autoscale_mode on last_change 126 flags hashpspool stripe_width 0\r\npool 5 'rbdtest' replicated size 4 min_size 1 crush_rule 0 object_hash rjenkins pg_num 32 pgp_num 32 autoscale_mode on last_change 139 flags hashpspool,selfmanaged_snaps stripe_width 0 application rbd\r\npool 6 'stretched_rbdpool' replicated size 4 min_size 1 crush_rule 1 object_hash rjenkins pg_num 32 pgp_num 32 autoscale_mode on last_change 130 flags hashpspool stripe_width 0\r\npool 7 'stretched_rbdtest' replicated size 4 min_size 1 crush_rule 1 object_hash rjenkins pg_num 32 pgp_num 32 autoscale_mode on last_change 143 flags hashpspool,selfmanaged_snaps stripe_width 0 application rbd\r\npool 8 'stretched_replicated_rbdpool' replicated size 4 min_size 1 crush_rule 2 object_hash rjenkins pg_num 32 pgp_num 32 autoscale_mode on last_change 134 flags hashpspool stripe_width 0\r\npool 9 'stretched_replicated_rbdtest' replicated size 4 min_size 1 crush_rule 2 object_hash rjenkins pg_num 32 pgp_num 32 autoscale_mode on last_change 147 flags hashpspool,selfmanaged_snaps stripe_width 0 application rbd\r\n\r\n$ ceph df\r\n--- RAW STORAGE ---\r\nCLASS     SIZE    AVAIL     USED  RAW USED  %RAW USED\r\nhdd    1.2 TiB  960 GiB  252 GiB   252 GiB      20.81\r\nTOTAL  1.2 TiB  960 GiB  252 GiB   252 GiB      20.81\r\n \r\n--- POOLS ---\r\nPOOL                          ID  PGS   STORED  OBJECTS     USED  %USED  MAX AVAIL\r\n.mgr                           1    1  1.5 MiB        2  4.5 MiB      0    289 GiB\r\ncephfs.a.meta                  2   16  2.3 KiB       22   96 KiB      0    289 GiB\r\ncephfs.a.data                  3   32      0 B        0      0 B      0    289 GiB\r\nrbdpool                        4   32      0 B        0      0 B      0    216 GiB\r\nrbdtest                        5   32   20 GiB    5.14k   80 GiB   8.46    216 GiB\r\nstretched_rbdpool              6   32      0 B        0      0 B      0    108 GiB\r\nstretched_rbdtest              7   32   20 GiB    5.14k   80 GiB  15.60    108 GiB                  \r\nstretched_replicated_rbdpool   8   32      0 B        0      0 B      0    216 GiB\r\nstretched_replicated_rbdtest   9   32   20 GiB    5.14k   80 GiB   8.46    216 GiB\r\n\r\n</pre>\r\n\r\nAfter applying PR#47189, MAX AVAIL is correctly shown for stretch_rule pools :\r\n<pre>\r\n$ ceph -s\r\n  cluster:\r\n    id:     3d796a5c-2ad9-4c37-b671-45446254a11b\r\n    health: HEALTH_OK\r\n \r\n  services:\r\n    mon: 1 daemons, quorum a (age 19m)\r\n    mgr: x(active, since 19m)\r\n    mds: 1/1 daemons up\r\n    osd: 12 osds: 12 up (since 18m), 12 in (since 18m)\r\n \r\n  data:\r\n    volumes: 1/1 healthy\r\n    pools:   9 pools, 241 pgs\r\n    objects: 15.43k objects, 60 GiB\r\n    usage:   252 GiB used, 960 GiB / 1.2 TiB avail\r\n    pgs:     241 active+clean\r\n\r\n$ ceph osd crush rule ls\r\nreplicated_rule\r\nstretch_rule\r\nstretch_replicated_rule\r\n\r\n$ ceph osd crush rule dump stretch_rule\r\n{\r\n    \"rule_id\": 1,\r\n    \"rule_name\": \"stretch_rule\",\r\n    \"type\": 1,\r\n    \"steps\": [\r\n        {\r\n            \"op\": \"take\",\r\n            \"item\": -5,\r\n            \"item_name\": \"DC1\"\r\n        },\r\n        {\r\n            \"op\": \"chooseleaf_firstn\",\r\n            \"num\": 2,\r\n            \"type\": \"host\"\r\n        },\r\n        {\r\n            \"op\": \"emit\"\r\n        },\r\n        {\r\n            \"op\": \"take\",\r\n            \"item\": -6,\r\n            \"item_name\": \"DC2\"\r\n        },\r\n        {\r\n            \"op\": \"chooseleaf_firstn\",\r\n            \"num\": 2,\r\n            \"type\": \"host\"\r\n        },\r\n        {\r\n            \"op\": \"emit\"\r\n        }\r\n    ]\r\n}\r\n\r\n$ ceph osd crush rule dump stretch_replicated_rule\r\n{\r\n    \"rule_id\": 2,\r\n    \"rule_name\": \"stretch_replicated_rule\",\r\n    \"type\": 1,\r\n    \"steps\": [\r\n        {\r\n            \"op\": \"take\",\r\n            \"item\": -1,\r\n            \"item_name\": \"default\"\r\n        },\r\n        {\r\n            \"op\": \"choose_firstn\",\r\n            \"num\": 0,\r\n            \"type\": \"datacenter\"\r\n        },\r\n        {\r\n            \"op\": \"chooseleaf_firstn\",\r\n            \"num\": 2,\r\n            \"type\": \"host\"\r\n        },\r\n        {\r\n            \"op\": \"emit\"\r\n        }\r\n    ]\r\n}\r\n\r\n$ ceph osd pool ls detail\r\npool 1 '.mgr' replicated size 3 min_size 1 crush_rule 0 object_hash rjenkins pg_num 1 pgp_num 1 autoscale_mode on last_change 19 flags hashpspool stripe_width 0 pg_num_max 32 pg_num_min 1 application mgr\r\npool 2 'cephfs.a.meta' replicated size 3 min_size 1 crush_rule 0 object_hash rjenkins pg_num 16 pgp_num 16 autoscale_mode on last_change 90 lfor 0/0/62 flags hashpspool stripe_width 0 pg_autoscale_bias 4 pg_num_min 16 recovery_priority 5 application cephfs\r\npool 3 'cephfs.a.data' replicated size 3 min_size 1 crush_rule 0 object_hash rjenkins pg_num 32 pgp_num 32 autoscale_mode on last_change 64 lfor 0/0/62 flags hashpspool stripe_width 0 application cephfs\r\npool 4 'rbdpool' replicated size 4 min_size 1 crush_rule 0 object_hash rjenkins pg_num 32 pgp_num 32 autoscale_mode on last_change 126 flags hashpspool stripe_width 0\r\npool 5 'rbdtest' replicated size 4 min_size 1 crush_rule 0 object_hash rjenkins pg_num 32 pgp_num 32 autoscale_mode on last_change 139 flags hashpspool,selfmanaged_snaps stripe_width 0 application rbd\r\npool 6 'stretched_rbdpool' replicated size 4 min_size 1 crush_rule 1 object_hash rjenkins pg_num 32 pgp_num 32 autoscale_mode on last_change 130 flags hashpspool stripe_width 0\r\npool 7 'stretched_rbdtest' replicated size 4 min_size 1 crush_rule 1 object_hash rjenkins pg_num 32 pgp_num 32 autoscale_mode on last_change 143 flags hashpspool,selfmanaged_snaps stripe_width 0 application rbd\r\npool 8 'stretched_replicated_rbdpool' replicated size 4 min_size 1 crush_rule 2 object_hash rjenkins pg_num 32 pgp_num 32 autoscale_mode on last_change 134 flags hashpspool stripe_width 0\r\npool 9 'stretched_replicated_rbdtest' replicated size 4 min_size 1 crush_rule 2 object_hash rjenkins pg_num 32 pgp_num 32 autoscale_mode on last_change 147 flags hashpspool,selfmanaged_snaps stripe_width 0 application rbd\r\n\r\n$ ceph osd df tree\r\nID   CLASS  WEIGHT   REWEIGHT  SIZE     RAW USE  DATA     OMAP  META     AVAIL    %USE   VAR   PGS  STATUS  TYPE NAME         \r\n -1         1.18301         -  1.2 TiB  252 GiB  240 GiB   0 B  1.8 GiB  960 GiB  20.81  1.00    -          root default      \r\n -5         0.59151         -  606 GiB  127 GiB  121 GiB   0 B  928 MiB  479 GiB  20.90  1.00    -              datacenter DC1\r\n -9         0.19716         -  202 GiB   50 GiB   48 GiB   0 B  440 MiB  152 GiB  24.64  1.18    -                  host osd-0\r\n  0    hdd  0.09859   1.00000  101 GiB   22 GiB   21 GiB   0 B  214 MiB   79 GiB  21.73  1.04   71      up              osd.0 \r\n  3    hdd  0.09859   1.00000  101 GiB   28 GiB   27 GiB   0 B  226 MiB   73 GiB  27.54  1.32   99      up              osd.3 \r\n-10         0.19716         -  202 GiB   36 GiB   34 GiB   0 B  191 MiB  166 GiB  18.05  0.87    -                  host osd-1\r\n  1    hdd  0.09859   1.00000  101 GiB   18 GiB   17 GiB   0 B   95 MiB   83 GiB  17.79  0.86   72      up              osd.1 \r\n  2    hdd  0.09859   1.00000  101 GiB   18 GiB   17 GiB   0 B   96 MiB   83 GiB  18.31  0.88   66      up              osd.2 \r\n-11         0.19716         -  202 GiB   40 GiB   38 GiB   0 B  297 MiB  162 GiB  20.00  0.96    -                  host osd-2\r\n  7    hdd  0.09859   1.00000  101 GiB   24 GiB   23 GiB   0 B  160 MiB   77 GiB  24.16  1.16   80      up              osd.7 \r\n 11    hdd  0.09859   1.00000  101 GiB   16 GiB   15 GiB   0 B  137 MiB   85 GiB  15.85  0.76   70      up              osd.11\r\n -6         0.59151         -  606 GiB  126 GiB  120 GiB   0 B  923 MiB  480 GiB  20.71  1.00    -              datacenter DC2\r\n-12         0.19716         -  202 GiB   46 GiB   44 GiB   0 B  368 MiB  156 GiB  22.64  1.09    -                  host osd-3\r\n  4    hdd  0.09859   1.00000  101 GiB   19 GiB   18 GiB   0 B  199 MiB   82 GiB  18.58  0.89   69      up              osd.4 \r\n  8    hdd  0.09859   1.00000  101 GiB   27 GiB   26 GiB   0 B  169 MiB   74 GiB  26.69  1.28   89      up              osd.8 \r\n-13         0.19716         -  202 GiB   40 GiB   38 GiB   0 B  258 MiB  162 GiB  19.98  0.96    -                  host osd-4\r\n  5    hdd  0.09859   1.00000  101 GiB   20 GiB   19 GiB   0 B  104 MiB   81 GiB  19.70  0.95   74      up              osd.5 \r\n  9    hdd  0.09859   1.00000  101 GiB   20 GiB   19 GiB   0 B  154 MiB   81 GiB  20.25  0.97   78      up              osd.9 \r\n-14         0.19716         -  202 GiB   39 GiB   37 GiB   0 B  297 MiB  163 GiB  19.52  0.94    -                  host osd-5\r\n  6    hdd  0.09859   1.00000  101 GiB   16 GiB   15 GiB   0 B   82 MiB   85 GiB  15.48  0.74   66      up              osd.6 \r\n 10    hdd  0.09859   1.00000  101 GiB   24 GiB   23 GiB   0 B  215 MiB   77 GiB  23.57  1.13   81      up              osd.10\r\n                        TOTAL  1.2 TiB  252 GiB  240 GiB   0 B  1.8 GiB  960 GiB  20.81                                       \r\nMIN/MAX VAR: 0.74/1.32  STDDEV: 3.81\r\n\r\n$ ceph df\r\n--- RAW STORAGE ---\r\nCLASS     SIZE    AVAIL     USED  RAW USED  %RAW USED\r\nhdd    1.2 TiB  960 GiB  252 GiB   252 GiB      20.81\r\nTOTAL  1.2 TiB  960 GiB  252 GiB   252 GiB      20.81\r\n \r\n--- POOLS ---\r\nPOOL                          ID  PGS   STORED  OBJECTS     USED  %USED  MAX AVAIL\r\n.mgr                           1    1  1.5 MiB        2  4.5 MiB      0    289 GiB\r\ncephfs.a.meta                  2   16  2.3 KiB       22   96 KiB      0    289 GiB\r\ncephfs.a.data                  3   32      0 B        0      0 B      0    289 GiB\r\nrbdpool                        4   32      0 B        0      0 B      0    217 GiB\r\nrbdtest                        5   32   20 GiB    5.14k   80 GiB   8.46    217 GiB\r\nstretched_rbdpool              6   32      0 B        0      0 B      0    217 GiB\r\nstretched_rbdtest              7   32   20 GiB    5.14k   80 GiB   8.46    217 GiB\r\nstretched_replicated_rbdpool   8   32      0 B        0      0 B      0    217 GiB\r\nstretched_replicated_rbdtest   9   32   20 GiB    5.13k   80 GiB   8.46    217 GiB\r\n\r\n</pre>",
+   "private_notes": false,
+   "updated_on": "2022-07-20T14:50:46Z",
+   "user": {
+    "id": 6060,
+    "name": "Prashant D"
+   }
+  },
+  {
+   "created_on": "2022-07-20T18:07:22Z",
+   "details": [
+    {
+     "name": "2",
+     "new_value": "pacific,quincy",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 220885,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2022-07-20T18:07:22Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2023-07-11T16:26:02Z",
+   "details": [],
+   "id": 242071,
+   "notes": "A workaround from Prashant:\r\n\r\n<pre>\r\nThe workaround for this issue is instead of defining below stretch_rule for the stretch cluster \r\nrule stretch_rule {\r\n        id 1\r\n        type replicated\r\n        step take DC1\r\n        step chooseleaf firstn 2 type host\r\n        step emit\r\n        step take DC2\r\n        step chooseleaf firstn 2 type host\r\n        step emit\r\n}\r\n\r\ndefine it as :\r\n\r\nrule stretch_rule {\r\n        id 2\r\n        type replicated\r\n        step take default\r\n        step choose firstn 0 type datacenter\r\n        step chooseleaf firstn 2 type host\r\n        step emit\r\n}\r\n</pre>",
+   "private_notes": false,
+   "updated_on": "2023-07-11T16:26:02Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2023-07-25T12:50:11Z",
+   "details": [],
+   "id": 242919,
+   "notes": "Radoslaw Zarzynski wrote:\r\n> A workaround from Prashant:\r\n> \r\n> [...]\r\n\r\nThank you for the workaround! After fixing the issue, will this workaround be the default to define the CRUSH rule for a stretched cluster or should we revert back to the original rule in the documentation?",
+   "private_notes": false,
+   "updated_on": "2023-07-25T12:50:11Z",
+   "user": {
+    "id": 13929,
+    "name": "Sake Paulusma"
+   }
+  },
+  {
+   "created_on": "2023-07-31T18:26:20Z",
+   "details": [],
+   "id": 243324,
+   "notes": "The fix is undergoing extended testing.",
+   "private_notes": false,
+   "updated_on": "2023-07-31T18:26:20Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2024-06-17T13:25:12Z",
+   "details": [],
+   "id": 265767,
+   "notes": "@Radoslaw Zarzynski: How is this fix being tested? It's not merged upstream and the PR has been closed. Is there some way to track progress besides this ticket?",
+   "private_notes": false,
+   "updated_on": "2024-06-17T13:25:12Z",
+   "user": {
+    "id": 3579,
+    "name": "Stefan Kooman"
+   }
+  },
+  {
+   "created_on": "2024-06-17T13:57:33Z",
+   "details": [],
+   "id": 265770,
+   "notes": "I want to add to this that currently (18.2.2) it's possible to have upmaps created that violate the CRUSH policy as suggested in this ticket to use as workaround (stretch_replicated_rule). Apparently the current code that has to validate the upmaps does not detect these violations. See [this issue] for more details https://github.com/TheJJ/ceph-balancer/issues/41#issuecomment-2173349109\r\n\r\nI can reproduce on a test cluster. So feel free to ping me if you need osdmaps to validate the behavior.",
+   "private_notes": false,
+   "updated_on": "2024-06-17T13:57:33Z",
+   "user": {
+    "id": 3579,
+    "name": "Stefan Kooman"
+   }
+  },
+  {
+   "created_on": "2024-06-17T18:06:12Z",
+   "details": [],
+   "id": 265812,
+   "notes": "> @Radoslaw Zarzynski: How is this fix being tested? It's not merged upstream and the PR has been closed. Is there some way to track progress besides this ticket?\r\n\r\nIt's about testing by downstream QA. In the description of the ticket a link to bugzilla is posted. Unfortunately, it requires extra privileges :-(.\r\nAnyway, let's get back to the case.",
+   "private_notes": false,
+   "updated_on": "2024-06-17T18:06:12Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2024-06-20T20:02:36Z",
+   "details": [],
+   "id": 266271,
+   "notes": "06/20/2024 User + Dev Meeting discussion\n\nAs discussed in the dev meeting, we can make the default crush rule for stretch_mode cluster setup to be:\n\nrule stretch_rule {\n        id 2\n        type replicated\n        step take default\n        step choose firstn 0 type datacenter\n        step chooseleaf firstn 2 type host\n        step emit\n}\n\nas a temporary workaround until the CrushWrapper problem is fixed.",
+   "private_notes": false,
+   "updated_by": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   },
+   "updated_on": "2024-06-20T20:03:27Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2024-06-25T20:48:37Z",
+   "details": [],
+   "id": 266839,
+   "notes": "scrub note: this has been discussed during the last dev-user monthly. My recap:\r\n\r\n* it's a corner-case thing with impact limited to a miscalculated metric,\r\n* fixing requires touching crush which seems risky and makes people nervous,\r\n* workarounds are available,\r\n* the downstream QA confirmed the fix rectified the behavior.\r\n\r\nThe action plan: let's have this only in `main`.",
+   "private_notes": false,
+   "updated_on": "2024-06-25T20:48:37Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2024-07-01T18:49:43Z",
+   "details": [],
+   "id": 267470,
+   "notes": "Note from bug scrub: Radek reopened the PR and posted a question for Prashant.",
+   "private_notes": false,
+   "updated_on": "2024-07-01T18:49:43Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2024-07-08T18:47:54Z",
+   "details": [],
+   "id": 268063,
+   "notes": "scrub note: got an update from Prashant: it has **not** been tested for excessive data reshuffling; the coverage will be extended.",
+   "private_notes": false,
+   "updated_on": "2024-07-08T18:47:54Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2024-07-10T22:25:10Z",
+   "details": [
+    {
+     "name": "31",
+     "new_value": "user-dev",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 268306,
+   "notes": "Adding this tag since it was brought up at the User + Dev Meetup. ",
+   "private_notes": false,
+   "updated_on": "2024-07-10T22:25:10Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2024-07-15T18:22:33Z",
+   "details": [],
+   "id": 268827,
+   "notes": "scrub note: bump up.",
+   "private_notes": false,
+   "updated_on": "2024-07-15T18:22:33Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2024-07-22T18:31:18Z",
+   "details": [],
+   "id": 269774,
+   "notes": "scrub note; bump up",
+   "private_notes": false,
+   "updated_on": "2024-07-22T18:31:18Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2024-07-24T14:58:26Z",
+   "details": [
+    {
+     "name": "tag_list",
+     "new_value": "user-dev",
+     "old_value": "",
+     "property": "attr"
+    }
+   ],
+   "id": 270135,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-07-24T14:58:26Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2024-07-29T18:12:37Z",
+   "details": [],
+   "id": 270575,
+   "notes": "https://github.com/ceph/ceph/pull/47189#issuecomment-2256600187",
+   "private_notes": false,
+   "updated_on": "2024-07-29T18:12:37Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2024-08-05T20:05:07Z",
+   "details": [],
+   "id": 271417,
+   "notes": "scrub note: chatted with Prashant on checking whether the fix causes data shuffling.\r\nFirst path of verification is just the testing with large enough amount of data \u2013 this is what the QA do.\r\nSecond is just about using two versions of `osdmaptool` and comparing all the acting sets \u2013\u00a0Prashant will work on that.",
+   "private_notes": false,
+   "updated_on": "2024-08-05T20:05:07Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2024-08-11T15:47:00Z",
+   "details": [
+    {
+     "name": "2",
+     "new_value": "quincy",
+     "old_value": "pacific,quincy",
+     "property": "cf"
+    }
+   ],
+   "id": 272510,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-08-11T15:47:00Z",
+   "user": {
+    "id": 4673,
+    "name": "Konstantin Shalygin"
+   }
+  },
+  {
+   "created_on": "2024-08-12T19:26:42Z",
+   "details": [],
+   "id": 273712,
+   "notes": "bump up.",
+   "private_notes": false,
+   "updated_on": "2024-08-12T19:26:42Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2024-08-13T04:11:07Z",
+   "details": [
+    {
+     "name": "fixed_version_id",
+     "new_value": "684",
+     "old_value": null,
+     "property": "attr"
+    },
+    {
+     "name": "1",
+     "new_value": "Development",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 273752,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-08-13T04:11:07Z",
+   "user": {
+    "id": 4673,
+    "name": "Konstantin Shalygin"
+   }
+  },
+  {
+   "created_on": "2024-08-29T19:56:32Z",
+   "details": [],
+   "id": 275390,
+   "notes": "- osdmap captured from one of the cluster having stretch rule defined with 2 take rule :\r\n\r\n<pre>\r\nrule stretch_rule {\r\n        id 1\r\n        type replicated\r\n        step take DC1\r\n        step chooseleaf firstn 2 type host\r\n        step emit\r\n        step take DC2\r\n        step chooseleaf firstn 2 type host\r\n        step emit\r\n}\r\n\r\n[root@mgmt-0 ~]# ceph osd pool ls detail\r\npool 1 'device_health_metrics' replicated size 3 min_size 2 crush_rule 0 object_hash rjenkins pg_num 1 pgp_num 1 autoscale_mode on last_change 1550 flags hashpspool stripe_width 0 pg_num_max 32 pg_num_min 1 application mgr_devicehealth\r\npool 2 'cephfs_data' replicated size 3 min_size 2 crush_rule 0 object_hash rjenkins pg_num 32 pgp_num 32 autoscale_mode on last_change 1550 flags hashpspool stripe_width 0 application cephfs\r\npool 3 'cephfs_metadata' replicated size 3 min_size 2 crush_rule 0 object_hash rjenkins pg_num 32 pgp_num 32 autoscale_mode on last_change 1550 flags hashpspool stripe_width 0 pg_autoscale_bias 4 pg_num_min 16 recovery_priority 5 application cephfs\r\npool 4 'cephfs_data2' replicated size 3 min_size 2 crush_rule 0 object_hash rjenkins pg_num 32 pgp_num 32 autoscale_mode on last_change 1550 flags hashpspool stripe_width 0 application cephfs\r\npool 5 'cephfs_metadata2' replicated size 3 min_size 2 crush_rule 0 object_hash rjenkins pg_num 32 pgp_num 32 autoscale_mode on last_change 1550 flags hashpspool stripe_width 0 pg_autoscale_bias 4 pg_num_min 16 recovery_priority 5 application cephfs\r\npool 6 'rbd_data' replicated size 3 min_size 2 crush_rule 0 object_hash rjenkins pg_num 32 pgp_num 32 autoscale_mode on last_change 1550 flags hashpspool stripe_width 0\r\npool 7 'iscsi_data' replicated size 3 min_size 2 crush_rule 0 object_hash rjenkins pg_num 32 pgp_num 32 autoscale_mode on last_change 1550 flags hashpspool stripe_width 0\r\npool 8 '.rgw.root' replicated size 3 min_size 2 crush_rule 0 object_hash rjenkins pg_num 32 pgp_num 32 autoscale_mode on last_change 1550 flags hashpspool stripe_width 0 application rgw\r\npool 9 'default.rgw.log' replicated size 3 min_size 2 crush_rule 0 object_hash rjenkins pg_num 32 pgp_num 32 autoscale_mode on last_change 1550 flags hashpspool stripe_width 0 application rgw\r\npool 10 'default.rgw.control' replicated size 3 min_size 2 crush_rule 0 object_hash rjenkins pg_num 32 pgp_num 32 autoscale_mode on last_change 1550 flags hashpspool stripe_width 0 application rgw\r\npool 11 'default.rgw.meta' replicated size 3 min_size 2 crush_rule 0 object_hash rjenkins pg_num 32 pgp_num 32 autoscale_mode on last_change 1550 flags hashpspool stripe_width 0 pg_autoscale_bias 4 application rgw\r\npool 13 'rbd' replicated size 4 min_size 2 crush_rule 1 object_hash rjenkins pg_num 256 pgp_num 256 autoscale_mode on last_change 1848 lfor 0/1386/1384 flags hashpspool stripe_width 0\r\npool 14 'testbench' replicated size 3 min_size 2 crush_rule 0 object_hash rjenkins pg_num 32 pgp_num 32 autoscale_mode on last_change 1833 lfor 0/1833/1831 flags hashpspool stripe_width 0\r\n\r\n\r\n[root@mgmt-0 ~]# ceph df\r\n--- RAW STORAGE ---\r\nCLASS     SIZE   AVAIL    USED  RAW USED  %RAW USED\r\nhdd    120 GiB  30 GiB  90 GiB    90 GiB      75.02\r\nTOTAL  120 GiB  30 GiB  90 GiB    90 GiB      75.02\r\n \r\n--- POOLS ---\r\nPOOL                   ID  PGS   STORED  OBJECTS     USED  %USED  MAX AVAIL\r\ndevice_health_metrics   1    1      0 B        0      0 B      0    6.5 GiB\r\ncephfs_data             2   32      0 B        0      0 B      0    6.5 GiB\r\ncephfs_metadata         3   32  7.0 KiB       22  112 KiB      0    6.5 GiB\r\ncephfs_data2            4   32      0 B        0      0 B      0    6.5 GiB\r\ncephfs_metadata2        5   32  8.6 KiB       22  116 KiB      0    6.5 GiB\r\nrbd_data                6   32      0 B        0      0 B      0    6.5 GiB\r\niscsi_data              7   32      0 B        0      0 B      0    6.5 GiB\r\n.rgw.root               8   32  2.7 KiB        6   72 KiB      0    6.5 GiB\r\ndefault.rgw.log         9   32  3.6 KiB      209  408 KiB      0    6.5 GiB\r\ndefault.rgw.control    10   32      0 B        8      0 B      0    6.5 GiB\r\ndefault.rgw.meta       11   32    382 B        2   24 KiB      0    6.5 GiB\r\nrbd                    13  256   22 GiB    5.52k   86 GiB  89.88    2.4 GiB\r\ntestbench              14   32      0 B        0      0 B      0    6.5 GiB\r\n\r\n$ sudo ceph osd getmap -o testcluster536.cluster.osdmap.epoch1849.stretch_rule_bad.bin\r\n</pre>\r\n\r\n\r\n[1] pg mapping for pool 13 using osdmaptool, ceph version 16.2.10-248.el8cp\r\n<pre>\r\n[root@mgmt-0 /]# osdmaptool --test-map-pgs-dump --pool 13 /tmp/testcluster536.cluster.osdmap.epoch1849.stretch_rule_bad.bin\r\nosdmaptool: osdmap file '/tmp/testcluster536.cluster.osdmap.epoch1849.stretch_rule_bad.bin'\r\npool 13 pg_num 256\r\n13.0 [10,8,7,9] 10\r\n13.1 [10,4,6,7] 10\r\n13.2 [8,5,11,9] 8\r\n13.3 [1,5,2,7] 1\r\n13.4 [8,0,7,2] 8\r\n13.5 [4,10,3,9] 4\r\n13.6 [4,5,3,9] 4\r\n13.7 [10,4,6,7] 10\r\n13.8 [1,5,2,3] 1\r\n13.9 [8,5,7,2] 8\r\n13.a [5,8,2,11] 5\r\n13.b [8,0,3,6] 8\r\n13.c [5,8,6,3] 5\r\n13.d [8,10,9,11] 8\r\n13.e [8,5,3,6] 8\r\n13.f [1,0,7,2] 1\r\n13.10 [5,4,2,3] 5\r\n13.11 [5,1,6,7] 5\r\n13.12 [0,4,6,11] 0\r\n13.13 [1,0,7,2] 1\r\n13.14 [0,4,6,3] 0\r\n13.15 [4,10,3,6] 4\r\n13.16 [10,1,7,9] 10\r\n13.17 [5,8,11,6] 5\r\n13.18 [1,10,7,9] 1\r\n13.19 [10,1,2,3] 10\r\n13.1a [5,4,6,3] 5\r\n13.1b [8,0,2,7] 8\r\n13.1c [8,10,11,6] 8\r\n13.1d [8,0,6,11] 8\r\n13.1e [0,1,9,7] 0\r\n13.1f [0,8,3,2] 0\r\n13.20 [8,10,3,2] 8\r\n13.21 [8,5,2,11] 8\r\n13.22 [10,8,9,7] 10\r\n13.23 [5,1,9,11] 5\r\n13.24 [4,5,9,3] 4\r\n13.25 [4,5,11,9] 4\r\n13.26 [0,8,7,6] 0\r\n13.27 [1,0,9,3] 1\r\n13.28 [10,4,2,11] 10\r\n13.29 [8,10,3,2] 8\r\n13.2a [5,8,2,11] 5\r\n13.2b [5,4,7,9] 5\r\n13.2c [10,4,11,2] 10\r\n13.2d [0,8,7,9] 0\r\n13.2e [10,8,11,6] 10\r\n13.2f [0,8,7,2] 0\r\n13.30 [4,10,2,3] 4\r\n13.31 [5,4,11,9] 5\r\n13.32 [5,1,9,11] 5\r\n13.33 [8,0,9,11] 8\r\n13.34 [8,10,11,6] 8\r\n13.35 [10,4,6,7] 10\r\n13.36 [8,10,2,3] 8\r\n13.37 [1,0,11,6] 1\r\n13.38 [0,1,7,6] 0\r\n13.39 [10,8,2,7] 10\r\n13.3a [8,5,11,2] 8\r\n13.3b [4,5,9,7] 4\r\n13.3c [5,1,2,11] 5\r\n13.3d [10,4,11,6] 10\r\n13.3e [5,4,9,3] 5\r\n13.3f [0,4,11,2] 0\r\n13.40 [10,1,11,2] 10\r\n13.41 [10,8,2,7] 10\r\n13.42 [1,10,9,7] 1\r\n13.43 [0,4,6,11] 0\r\n13.44 [4,0,2,11] 4\r\n13.45 [1,10,11,9] 1\r\n13.46 [0,1,2,11] 0\r\n13.47 [10,1,9,3] 10\r\n13.48 [8,0,11,6] 8\r\n13.49 [5,1,3,9] 5\r\n13.4a [5,8,6,7] 5\r\n13.4b [1,10,7,9] 1\r\n13.4c [4,10,7,6] 4\r\n13.4d [8,10,9,7] 8\r\n13.4e [5,1,2,7] 5\r\n13.4f [10,1,9,7] 10\r\n13.50 [5,4,2,11] 5\r\n13.51 [10,4,6,3] 10\r\n13.52 [8,5,11,9] 8\r\n13.53 [0,8,3,9] 0\r\n13.54 [5,4,9,7] 5\r\n13.55 [1,0,9,11] 1\r\n13.56 [5,1,2,11] 5\r\n13.57 [5,4,2,7] 5\r\n13.58 [8,0,2,7] 8\r\n13.59 [4,5,7,2] 4\r\n13.5a [8,0,11,2] 8\r\n13.5b [0,4,6,3] 0\r\n13.5c [0,1,11,2] 0\r\n13.5d [1,0,3,6] 1\r\n13.5e [4,10,6,7] 4\r\n13.5f [5,8,3,9] 5\r\n13.60 [5,1,9,3] 5\r\n13.61 [5,4,6,3] 5\r\n13.62 [5,4,6,7] 5\r\n13.63 [10,1,9,3] 10\r\n13.64 [0,4,11,2] 0\r\n13.65 [10,8,11,2] 10\r\n13.66 [0,8,6,7] 0\r\n13.67 [8,0,11,2] 8\r\n13.68 [1,5,6,3] 1\r\n13.69 [10,1,6,3] 10\r\n13.6a [0,8,6,11] 0\r\n13.6b [0,8,6,3] 0\r\n13.6c [10,8,7,6] 10\r\n13.6d [10,8,11,9] 10\r\n13.6e [4,5,2,3] 4\r\n13.6f [5,8,9,7] 5\r\n13.70 [4,0,3,9] 4\r\n13.71 [4,10,3,2] 4\r\n13.72 [10,1,6,11] 10\r\n13.73 [5,8,11,9] 5\r\n13.74 [0,4,3,6] 0\r\n13.75 [0,1,7,6] 0\r\n13.76 [0,8,6,7] 0\r\n13.77 [10,4,11,9] 10\r\n13.78 [10,1,9,7] 10\r\n13.79 [5,1,2,3] 5\r\n13.7a [5,1,2,3] 5\r\n13.7b [8,10,2,3] 8\r\n13.7c [0,4,2,7] 0\r\n13.7d [4,5,9,3] 4\r\n13.7e [5,1,6,7] 5\r\n13.7f [1,0,7,6] 1\r\n13.80 [4,5,3,9] 4\r\n13.81 [8,10,2,3] 8\r\n13.82 [8,5,2,7] 8\r\n13.83 [8,10,7,9] 8\r\n13.84 [4,0,11,6] 4\r\n13.85 [5,8,11,6] 5\r\n13.86 [0,4,11,2] 0\r\n13.87 [10,8,11,2] 10\r\n13.88 [1,0,11,6] 1\r\n13.89 [4,10,3,9] 4\r\n13.8a [4,0,11,9] 4\r\n13.8b [1,10,7,2] 1\r\n13.8c [4,0,9,11] 4\r\n13.8d [10,8,6,3] 10\r\n13.8e [4,5,9,11] 4\r\n13.8f [1,0,11,9] 1\r\n13.90 [10,1,3,2] 10\r\n13.91 [5,8,7,6] 5\r\n13.92 [0,4,9,11] 0\r\n13.93 [0,1,9,11] 0\r\n13.94 [4,0,7,6] 4\r\n13.95 [10,8,3,9] 10\r\n13.96 [10,4,2,11] 10\r\n13.97 [8,0,3,9] 8\r\n13.98 [1,5,9,7] 1\r\n13.99 [10,1,2,3] 10\r\n13.9a [1,10,3,6] 1\r\n13.9b [0,8,6,7] 0\r\n13.9c [1,5,2,3] 1\r\n13.9d [10,8,3,2] 10\r\n13.9e [4,0,7,9] 4\r\n13.9f [4,0,7,6] 4\r\n13.a0 [5,4,6,7] 5\r\n13.a1 [5,8,2,7] 5\r\n13.a2 [1,10,3,9] 1\r\n13.a3 [10,4,2,3] 10\r\n13.a4 [4,10,3,9] 4\r\n13.a5 [8,10,11,6] 8\r\n13.a6 [4,10,9,11] 4\r\n13.a7 [10,1,7,2] 10\r\n13.a8 [5,1,3,6] 5\r\n13.a9 [10,1,2,11] 10\r\n13.aa [0,8,11,6] 0\r\n13.ab [8,10,2,3] 8\r\n13.ac [8,0,7,2] 8\r\n13.ad [4,0,2,7] 4\r\n13.ae [0,8,6,3] 0\r\n13.af [0,4,7,9] 0\r\n13.b0 [1,10,11,6] 1\r\n13.b1 [0,1,9,7] 0\r\n13.b2 [4,10,3,2] 4\r\n13.b3 [4,10,7,9] 4\r\n13.b4 [5,1,7,2] 5\r\n13.b5 [8,0,3,9] 8\r\n13.b6 [10,1,6,7] 10\r\n13.b7 [10,8,3,6] 10\r\n13.b8 [8,0,3,9] 8\r\n13.b9 [8,10,6,3] 8\r\n13.ba [5,4,6,7] 5\r\n13.bb [4,0,2,3] 4\r\n13.bc [0,1,3,2] 0\r\n13.bd [5,1,7,6] 5\r\n13.be [1,0,6,3] 1\r\n13.bf [0,8,9,3] 0\r\n13.c0 [5,8,3,6] 5\r\n13.c1 [1,0,2,7] 1\r\n13.c2 [4,10,6,7] 4\r\n13.c3 [5,1,3,6] 5\r\n13.c4 [0,4,6,3] 0\r\n13.c5 [4,0,7,9] 4\r\n13.c6 [8,5,2,7] 8\r\n13.c7 [1,5,9,11] 1\r\n13.c8 [4,0,6,7] 4\r\n13.c9 [1,10,7,2] 1\r\n13.ca [1,10,3,6] 1\r\n13.cb [4,5,11,9] 4\r\n13.cc [5,1,6,3] 5\r\n13.cd [8,10,6,11] 8\r\n13.ce [5,8,9,3] 5\r\n13.cf [0,4,9,3] 0\r\n13.d0 [4,0,9,11] 4\r\n13.d1 [1,5,7,9] 1\r\n13.d2 [5,8,11,2] 5\r\n13.d3 [0,4,9,7] 0\r\n13.d4 [10,1,3,2] 10\r\n13.d5 [0,8,11,6] 0\r\n13.d6 [10,1,6,3] 10\r\n13.d7 [4,0,7,6] 4\r\n13.d8 [5,1,7,2] 5\r\n13.d9 [1,10,7,2] 1\r\n13.da [4,5,11,2] 4\r\n13.db [10,4,2,7] 10\r\n13.dc [8,0,2,11] 8\r\n13.dd [5,1,6,11] 5\r\n13.de [10,1,9,11] 10\r\n13.df [0,1,6,7] 0\r\n13.e0 [4,0,7,9] 4\r\n13.e1 [1,5,3,9] 1\r\n13.e2 [0,4,2,11] 0\r\n13.e3 [0,8,6,11] 0\r\n13.e4 [0,1,11,2] 0\r\n13.e5 [4,0,6,7] 4\r\n13.e6 [10,1,11,2] 10\r\n13.e7 [1,10,7,6] 1\r\n13.e8 [8,0,11,9] 8\r\n13.e9 [5,8,2,11] 5\r\n13.ea [8,10,2,11] 8\r\n13.eb [8,5,3,9] 8\r\n13.ec [1,5,6,11] 1\r\n13.ed [8,5,7,9] 8\r\n13.ee [4,0,2,11] 4\r\n13.ef [0,1,7,6] 0\r\n13.f0 [8,10,3,6] 8\r\n13.f1 [10,1,11,2] 10\r\n13.f2 [1,10,2,11] 1\r\n13.f3 [5,1,7,9] 5\r\n13.f4 [8,10,6,11] 8\r\n13.f5 [8,5,7,2] 8\r\n13.f6 [5,4,6,3] 5\r\n13.f7 [1,0,3,9] 1\r\n13.f8 [0,1,9,3] 0\r\n13.f9 [5,8,3,9] 5\r\n13.fa [10,4,2,3] 10\r\n13.fb [0,1,2,11] 0\r\n13.fc [4,0,11,6] 4\r\n13.fd [4,5,6,3] 4\r\n13.fe [10,4,7,6] 10\r\n13.ff [1,5,2,3] 1\r\n#osd count first primary c wt wt\r\nosd.0 88 43 43 0.00999451 1\r\nosd.1 86 35 35 0.00999451 1\r\nosd.2 88 0 0 0.00999451 1\r\nosd.3 85 0 0 0.00999451 1\r\nosd.4 83 42 42 0.00999451 1\r\nosd.5 81 48 48 0.00999451 1\r\nosd.6 87 0 0 0.00999451 1\r\nosd.7 87 0 0 0.00999451 1\r\nosd.8 87 43 43 0.00999451 1\r\nosd.9 81 0 0 0.00999451 1\r\nosd.10 87 45 45 0.00999451 1\r\nosd.11 84 0 0 0.00999451 1\r\n in 12\r\n avg 85 stddev 2.44949 (0.0288175x) (expected 8.84433 0.104051x))\r\n min osd.5 81\r\n max osd.0 88\r\nsize 4 256\r\n</pre>\r\n\r\n[2] pool 13 pgs mapping for the same osdmap using osdmaptool from ceph version 19.0.0-5999-g7d2cadef3cf (7d2cadef3cf914697295d9002cca5eb7ba8613c7) squid (dev)\r\n<pre>\r\n$ ./bin/osdmaptool --test-map-pgs-dump --pool 13 ~/testcluster536.cluster.osdmap.epoch1849.stretch_rule_bad.bin\r\npool 13 pg_num 256\r\n13.0 [10,8,7,9] 10\r\n13.1 [10,4,6,7] 10\r\n13.2 [8,5,11,9] 8\r\n13.3 [1,5,2,7] 1\r\n13.4 [8,0,7,2] 8\r\n13.5 [4,10,3,9] 4\r\n13.6 [4,5,3,9] 4\r\n13.7 [10,4,6,7] 10\r\n13.8 [1,5,2,3] 1\r\n13.9 [8,5,7,2] 8\r\n13.a [5,8,2,11] 5\r\n13.b [8,0,3,6] 8\r\n13.c [5,8,6,3] 5\r\n13.d [8,10,9,11] 8\r\n13.e [8,5,3,6] 8\r\n13.f [1,0,7,2] 1\r\n13.10 [5,4,2,3] 5\r\n13.11 [5,1,6,7] 5\r\n13.12 [0,4,6,11] 0\r\n13.13 [1,0,7,2] 1\r\n13.14 [0,4,6,3] 0\r\n13.15 [4,10,3,6] 4\r\n13.16 [10,1,7,9] 10\r\n13.17 [5,8,11,6] 5\r\n13.18 [1,10,7,9] 1\r\n13.19 [10,1,2,3] 10\r\n13.1a [5,4,6,3] 5\r\n13.1b [8,0,2,7] 8\r\n13.1c [8,10,11,6] 8\r\n13.1d [8,0,6,11] 8\r\n13.1e [0,1,9,7] 0\r\n13.1f [0,8,3,2] 0\r\n13.20 [8,10,3,2] 8\r\n13.21 [8,5,2,11] 8\r\n13.22 [10,8,9,7] 10\r\n13.23 [5,1,9,11] 5\r\n13.24 [4,5,9,3] 4\r\n13.25 [4,5,11,9] 4\r\n13.26 [0,8,7,6] 0\r\n13.27 [1,0,9,3] 1\r\n13.28 [10,4,2,11] 10\r\n13.29 [8,10,3,2] 8\r\n13.2a [5,8,2,11] 5\r\n13.2b [5,4,7,9] 5\r\n13.2c [10,4,11,2] 10\r\n13.2d [0,8,7,9] 0\r\n13.2e [10,8,11,6] 10\r\n13.2f [0,8,7,2] 0\r\n13.30 [4,10,2,3] 4\r\n13.31 [5,4,11,9] 5\r\n13.32 [5,1,9,11] 5\r\n13.33 [8,0,9,11] 8\r\n13.34 [8,10,11,6] 8\r\n13.35 [10,4,6,7] 10\r\n13.36 [8,10,2,3] 8\r\n13.37 [1,0,11,6] 1\r\n13.38 [0,1,7,6] 0\r\n13.39 [10,8,2,7] 10\r\n13.3a [8,5,11,2] 8\r\n13.3b [4,5,9,7] 4\r\n13.3c [5,1,2,11] 5\r\n13.3d [10,4,11,6] 10\r\n13.3e [5,4,9,3] 5\r\n13.3f [0,4,11,2] 0\r\n13.40 [10,1,11,2] 10\r\n13.41 [10,8,2,7] 10\r\n13.42 [1,10,9,7] 1\r\n13.43 [0,4,6,11] 0\r\n13.44 [4,0,2,11] 4\r\n13.45 [1,10,11,9] 1\r\n13.46 [0,1,2,11] 0\r\n13.47 [10,1,9,3] 10\r\n13.48 [8,0,11,6] 8\r\n13.49 [5,1,3,9] 5\r\n13.4a [5,8,6,7] 5\r\n13.4b [1,10,7,9] 1\r\n13.4c [4,10,7,6] 4\r\n13.4d [8,10,9,7] 8\r\n13.4e [5,1,2,7] 5\r\n13.4f [10,1,9,7] 10\r\n13.50 [5,4,2,11] 5\r\n13.51 [10,4,6,3] 10\r\n13.52 [8,5,11,9] 8\r\n13.53 [0,8,3,9] 0\r\n13.54 [5,4,9,7] 5\r\n13.55 [1,0,9,11] 1\r\n13.56 [5,1,2,11] 5\r\n13.57 [5,4,2,7] 5\r\n13.58 [8,0,2,7] 8\r\n13.59 [4,5,7,2] 4\r\n13.5a [8,0,11,2] 8\r\n13.5b [0,4,6,3] 0\r\n13.5c [0,1,11,2] 0\r\n13.5d [1,0,3,6] 1\r\n13.5e [4,10,6,7] 4\r\n13.5f [5,8,3,9] 5\r\n13.60 [5,1,9,3] 5\r\n13.61 [5,4,6,3] 5\r\n13.62 [5,4,6,7] 5\r\n13.63 [10,1,9,3] 10\r\n13.64 [0,4,11,2] 0\r\n13.65 [10,8,11,2] 10\r\n13.66 [0,8,6,7] 0\r\n13.67 [8,0,11,2] 8\r\n13.68 [1,5,6,3] 1\r\n13.69 [10,1,6,3] 10\r\n13.6a [0,8,6,11] 0\r\n13.6b [0,8,6,3] 0\r\n13.6c [10,8,7,6] 10\r\n13.6d [10,8,11,9] 10\r\n13.6e [4,5,2,3] 4\r\n13.6f [5,8,9,7] 5\r\n13.70 [4,0,3,9] 4\r\n13.71 [4,10,3,2] 4\r\n13.72 [10,1,6,11] 10\r\n13.73 [5,8,11,9] 5\r\n13.74 [0,4,3,6] 0\r\n13.75 [0,1,7,6] 0\r\n13.76 [0,8,6,7] 0\r\n13.77 [10,4,11,9] 10\r\n13.78 [10,1,9,7] 10\r\n13.79 [5,1,2,3] 5\r\n13.7a [5,1,2,3] 5\r\n13.7b [8,10,2,3] 8\r\n13.7c [0,4,2,7] 0\r\n13.7d [4,5,9,3] 4\r\n13.7e [5,1,6,7] 5\r\n13.7f [1,0,7,6] 1\r\n13.80 [4,5,3,9] 4\r\n13.81 [8,10,2,3] 8\r\n13.82 [8,5,2,7] 8\r\n13.83 [8,10,7,9] 8\r\n13.84 [4,0,11,6] 4\r\n13.85 [5,8,11,6] 5\r\n13.86 [0,4,11,2] 0\r\n13.87 [10,8,11,2] 10\r\n13.88 [1,0,11,6] 1\r\n13.89 [4,10,3,9] 4\r\n13.8a [4,0,11,9] 4\r\n13.8b [1,10,7,2] 1\r\n13.8c [4,0,9,11] 4\r\n13.8d [10,8,6,3] 10\r\n13.8e [4,5,9,11] 4\r\n13.8f [1,0,11,9] 1\r\n13.90 [10,1,3,2] 10\r\n13.91 [5,8,7,6] 5\r\n13.92 [0,4,9,11] 0\r\n13.93 [0,1,9,11] 0\r\n13.94 [4,0,7,6] 4\r\n13.95 [10,8,3,9] 10\r\n13.96 [10,4,2,11] 10\r\n13.97 [8,0,3,9] 8\r\n13.98 [1,5,9,7] 1\r\n13.99 [10,1,2,3] 10\r\n13.9a [1,10,3,6] 1\r\n13.9b [0,8,6,7] 0\r\n13.9c [1,5,2,3] 1\r\n13.9d [10,8,3,2] 10\r\n13.9e [4,0,7,9] 4\r\n13.9f [4,0,7,6] 4\r\n13.a0 [5,4,6,7] 5\r\n13.a1 [5,8,2,7] 5\r\n13.a2 [1,10,3,9] 1\r\n13.a3 [10,4,2,3] 10\r\n13.a4 [4,10,3,9] 4\r\n13.a5 [8,10,11,6] 8\r\n13.a6 [4,10,9,11] 4\r\n13.a7 [10,1,7,2] 10\r\n13.a8 [5,1,3,6] 5\r\n13.a9 [10,1,2,11] 10\r\n13.aa [0,8,11,6] 0\r\n13.ab [8,10,2,3] 8\r\n13.ac [8,0,7,2] 8\r\n13.ad [4,0,2,7] 4\r\n13.ae [0,8,6,3] 0\r\n13.af [0,4,7,9] 0\r\n13.b0 [1,10,11,6] 1\r\n13.b1 [0,1,9,7] 0\r\n13.b2 [4,10,3,2] 4\r\n13.b3 [4,10,7,9] 4\r\n13.b4 [5,1,7,2] 5\r\n13.b5 [8,0,3,9] 8\r\n13.b6 [10,1,6,7] 10\r\n13.b7 [10,8,3,6] 10\r\n13.b8 [8,0,3,9] 8\r\n13.b9 [8,10,6,3] 8\r\n13.ba [5,4,6,7] 5\r\n13.bb [4,0,2,3] 4\r\n13.bc [0,1,3,2] 0\r\n13.bd [5,1,7,6] 5\r\n13.be [1,0,6,3] 1\r\n13.bf [0,8,9,3] 0\r\n13.c0 [5,8,3,6] 5\r\n13.c1 [1,0,2,7] 1\r\n13.c2 [4,10,6,7] 4\r\n13.c3 [5,1,3,6] 5\r\n13.c4 [0,4,6,3] 0\r\n13.c5 [4,0,7,9] 4\r\n13.c6 [8,5,2,7] 8\r\n13.c7 [1,5,9,11] 1\r\n13.c8 [4,0,6,7] 4\r\n13.c9 [1,10,7,2] 1\r\n13.ca [1,10,3,6] 1\r\n13.cb [4,5,11,9] 4\r\n13.cc [5,1,6,3] 5\r\n13.cd [8,10,6,11] 8\r\n13.ce [5,8,9,3] 5\r\n13.cf [0,4,9,3] 0\r\n13.d0 [4,0,9,11] 4\r\n13.d1 [1,5,7,9] 1\r\n13.d2 [5,8,11,2] 5\r\n13.d3 [0,4,9,7] 0\r\n13.d4 [10,1,3,2] 10\r\n13.d5 [0,8,11,6] 0\r\n13.d6 [10,1,6,3] 10\r\n13.d7 [4,0,7,6] 4\r\n13.d8 [5,1,7,2] 5\r\n13.d9 [1,10,7,2] 1\r\n13.da [4,5,11,2] 4\r\n13.db [10,4,2,7] 10\r\n13.dc [8,0,2,11] 8\r\n13.dd [5,1,6,11] 5\r\n13.de [10,1,9,11] 10\r\n13.df [0,1,6,7] 0\r\n13.e0 [4,0,7,9] 4\r\n13.e1 [1,5,3,9] 1\r\n13.e2 [0,4,2,11] 0\r\n13.e3 [0,8,6,11] 0\r\n13.e4 [0,1,11,2] 0\r\n13.e5 [4,0,6,7] 4\r\n13.e6 [10,1,11,2] 10\r\n13.e7 [1,10,7,6] 1\r\n13.e8 [8,0,11,9] 8\r\n13.e9 [5,8,2,11] 5\r\n13.ea [8,10,2,11] 8\r\n13.eb [8,5,3,9] 8\r\n13.ec [1,5,6,11] 1\r\n13.ed [8,5,7,9] 8\r\n13.ee [4,0,2,11] 4\r\n13.ef [0,1,7,6] 0\r\n13.f0 [8,10,3,6] 8\r\n13.f1 [10,1,11,2] 10\r\n13.f2 [1,10,2,11] 1\r\n13.f3 [5,1,7,9] 5\r\n13.f4 [8,10,6,11] 8\r\n13.f5 [8,5,7,2] 8\r\n13.f6 [5,4,6,3] 5\r\n13.f7 [1,0,3,9] 1\r\n13.f8 [0,1,9,3] 0\r\n13.f9 [5,8,3,9] 5\r\n13.fa [10,4,2,3] 10\r\n13.fb [0,1,2,11] 0\r\n13.fc [4,0,11,6] 4\r\n13.fd [4,5,6,3] 4\r\n13.fe [10,4,7,6] 10\r\n13.ff [1,5,2,3] 1\r\n#osd count first primary c wt wt\r\nosd.0 88 43 43 0.00999451 1\r\nosd.1 86 35 35 0.00999451 1\r\nosd.2 88 0 0 0.00999451 1\r\nosd.3 85 0 0 0.00999451 1\r\nosd.4 83 42 42 0.00999451 1\r\nosd.5 81 48 48 0.00999451 1\r\nosd.6 87 0 0 0.00999451 1\r\nosd.7 87 0 0 0.00999451 1\r\nosd.8 87 43 43 0.00999451 1\r\nosd.9 81 0 0 0.00999451 1\r\nosd.10 87 45 45 0.00999451 1\r\nosd.11 84 0 0 0.00999451 1\r\n in 12\r\n avg 85 stddev 2.44949 (0.0288175x) (expected 8.84433 0.104051x))\r\n min osd.5 81\r\n max osd.0 88\r\nsize 4 256\r\n</pre>\r\n\r\n[3] pool 13 pgs mapping for the same osdmap using osdmaptool build on PR#47189 (rebased with main) branch, ceph version 18.0.0-13652-g9363f165a55 (9363f165a550f1791085d3a90f102d9a4227f7bc) squid (dev)\r\n<pre>\r\n$ ./bin/osdmaptool --test-map-pgs-dump --pool 13 ~/testcluster536.cluster.osdmap.epoch1849.stretch_rule_bad.bin\r\npool 13 pg_num 256\r\n13.0 [10,8,7,9] 10\r\n13.1 [10,4,6,7] 10\r\n13.2 [8,5,11,9] 8\r\n13.3 [1,5,2,7] 1\r\n13.4 [8,0,7,2] 8\r\n13.5 [4,10,3,9] 4\r\n13.6 [4,5,3,9] 4\r\n13.7 [10,4,6,7] 10\r\n13.8 [1,5,2,3] 1\r\n13.9 [8,5,7,2] 8\r\n13.a [5,8,2,11] 5\r\n13.b [8,0,3,6] 8\r\n13.c [5,8,6,3] 5\r\n13.d [8,10,9,11] 8\r\n13.e [8,5,3,6] 8\r\n13.f [1,0,7,2] 1\r\n13.10 [5,4,2,3] 5\r\n13.11 [5,1,6,7] 5\r\n13.12 [0,4,6,11] 0\r\n13.13 [1,0,7,2] 1\r\n13.14 [0,4,6,3] 0\r\n13.15 [4,10,3,6] 4\r\n13.16 [10,1,7,9] 10\r\n13.17 [5,8,11,6] 5\r\n13.18 [1,10,7,9] 1\r\n13.19 [10,1,2,3] 10\r\n13.1a [5,4,6,3] 5\r\n13.1b [8,0,2,7] 8\r\n13.1c [8,10,11,6] 8\r\n13.1d [8,0,6,11] 8\r\n13.1e [0,1,9,7] 0\r\n13.1f [0,8,3,2] 0\r\n13.20 [8,10,3,2] 8\r\n13.21 [8,5,2,11] 8\r\n13.22 [10,8,9,7] 10\r\n13.23 [5,1,9,11] 5\r\n13.24 [4,5,9,3] 4\r\n13.25 [4,5,11,9] 4\r\n13.26 [0,8,7,6] 0\r\n13.27 [1,0,9,3] 1\r\n13.28 [10,4,2,11] 10\r\n13.29 [8,10,3,2] 8\r\n13.2a [5,8,2,11] 5\r\n13.2b [5,4,7,9] 5\r\n13.2c [10,4,11,2] 10\r\n13.2d [0,8,7,9] 0\r\n13.2e [10,8,11,6] 10\r\n13.2f [0,8,7,2] 0\r\n13.30 [4,10,2,3] 4\r\n13.31 [5,4,11,9] 5\r\n13.32 [5,1,9,11] 5\r\n13.33 [8,0,9,11] 8\r\n13.34 [8,10,11,6] 8\r\n13.35 [10,4,6,7] 10\r\n13.36 [8,10,2,3] 8\r\n13.37 [1,0,11,6] 1\r\n13.38 [0,1,7,6] 0\r\n13.39 [10,8,2,7] 10\r\n13.3a [8,5,11,2] 8\r\n13.3b [4,5,9,7] 4\r\n13.3c [5,1,2,11] 5\r\n13.3d [10,4,11,6] 10\r\n13.3e [5,4,9,3] 5\r\n13.3f [0,4,11,2] 0\r\n13.40 [10,1,11,2] 10\r\n13.41 [10,8,2,7] 10\r\n13.42 [1,10,9,7] 1\r\n13.43 [0,4,6,11] 0\r\n13.44 [4,0,2,11] 4\r\n13.45 [1,10,11,9] 1\r\n13.46 [0,1,2,11] 0\r\n13.47 [10,1,9,3] 10\r\n13.48 [8,0,11,6] 8\r\n13.49 [5,1,3,9] 5\r\n13.4a [5,8,6,7] 5\r\n13.4b [1,10,7,9] 1\r\n13.4c [4,10,7,6] 4\r\n13.4d [8,10,9,7] 8\r\n13.4e [5,1,2,7] 5\r\n13.4f [10,1,9,7] 10\r\n13.50 [5,4,2,11] 5\r\n13.51 [10,4,6,3] 10\r\n13.52 [8,5,11,9] 8\r\n13.53 [0,8,3,9] 0\r\n13.54 [5,4,9,7] 5\r\n13.55 [1,0,9,11] 1\r\n13.56 [5,1,2,11] 5\r\n13.57 [5,4,2,7] 5\r\n13.58 [8,0,2,7] 8\r\n13.59 [4,5,7,2] 4\r\n13.5a [8,0,11,2] 8\r\n13.5b [0,4,6,3] 0\r\n13.5c [0,1,11,2] 0\r\n13.5d [1,0,3,6] 1\r\n13.5e [4,10,6,7] 4\r\n13.5f [5,8,3,9] 5\r\n13.60 [5,1,9,3] 5\r\n13.61 [5,4,6,3] 5\r\n13.62 [5,4,6,7] 5\r\n13.63 [10,1,9,3] 10\r\n13.64 [0,4,11,2] 0\r\n13.65 [10,8,11,2] 10\r\n13.66 [0,8,6,7] 0\r\n13.67 [8,0,11,2] 8\r\n13.68 [1,5,6,3] 1\r\n13.69 [10,1,6,3] 10\r\n13.6a [0,8,6,11] 0\r\n13.6b [0,8,6,3] 0\r\n13.6c [10,8,7,6] 10\r\n13.6d [10,8,11,9] 10\r\n13.6e [4,5,2,3] 4\r\n13.6f [5,8,9,7] 5\r\n13.70 [4,0,3,9] 4\r\n13.71 [4,10,3,2] 4\r\n13.72 [10,1,6,11] 10\r\n13.73 [5,8,11,9] 5\r\n13.74 [0,4,3,6] 0\r\n13.75 [0,1,7,6] 0\r\n13.76 [0,8,6,7] 0\r\n13.77 [10,4,11,9] 10\r\n13.78 [10,1,9,7] 10\r\n13.79 [5,1,2,3] 5\r\n13.7a [5,1,2,3] 5\r\n13.7b [8,10,2,3] 8\r\n13.7c [0,4,2,7] 0\r\n13.7d [4,5,9,3] 4\r\n13.7e [5,1,6,7] 5\r\n13.7f [1,0,7,6] 1\r\n13.80 [4,5,3,9] 4\r\n13.81 [8,10,2,3] 8\r\n13.82 [8,5,2,7] 8\r\n13.83 [8,10,7,9] 8\r\n13.84 [4,0,11,6] 4\r\n13.85 [5,8,11,6] 5\r\n13.86 [0,4,11,2] 0\r\n13.87 [10,8,11,2] 10\r\n13.88 [1,0,11,6] 1\r\n13.89 [4,10,3,9] 4\r\n13.8a [4,0,11,9] 4\r\n13.8b [1,10,7,2] 1\r\n13.8c [4,0,9,11] 4\r\n13.8d [10,8,6,3] 10\r\n13.8e [4,5,9,11] 4\r\n13.8f [1,0,11,9] 1\r\n13.90 [10,1,3,2] 10\r\n13.91 [5,8,7,6] 5\r\n13.92 [0,4,9,11] 0\r\n13.93 [0,1,9,11] 0\r\n13.94 [4,0,7,6] 4\r\n13.95 [10,8,3,9] 10\r\n13.96 [10,4,2,11] 10\r\n13.97 [8,0,3,9] 8\r\n13.98 [1,5,9,7] 1\r\n13.99 [10,1,2,3] 10\r\n13.9a [1,10,3,6] 1\r\n13.9b [0,8,6,7] 0\r\n13.9c [1,5,2,3] 1\r\n13.9d [10,8,3,2] 10\r\n13.9e [4,0,7,9] 4\r\n13.9f [4,0,7,6] 4\r\n13.a0 [5,4,6,7] 5\r\n13.a1 [5,8,2,7] 5\r\n13.a2 [1,10,3,9] 1\r\n13.a3 [10,4,2,3] 10\r\n13.a4 [4,10,3,9] 4\r\n13.a5 [8,10,11,6] 8\r\n13.a6 [4,10,9,11] 4\r\n13.a7 [10,1,7,2] 10\r\n13.a8 [5,1,3,6] 5\r\n13.a9 [10,1,2,11] 10\r\n13.aa [0,8,11,6] 0\r\n13.ab [8,10,2,3] 8\r\n13.ac [8,0,7,2] 8\r\n13.ad [4,0,2,7] 4\r\n13.ae [0,8,6,3] 0\r\n13.af [0,4,7,9] 0\r\n13.b0 [1,10,11,6] 1\r\n13.b1 [0,1,9,7] 0\r\n13.b2 [4,10,3,2] 4\r\n13.b3 [4,10,7,9] 4\r\n13.b4 [5,1,7,2] 5\r\n13.b5 [8,0,3,9] 8\r\n13.b6 [10,1,6,7] 10\r\n13.b7 [10,8,3,6] 10\r\n13.b8 [8,0,3,9] 8\r\n13.b9 [8,10,6,3] 8\r\n13.ba [5,4,6,7] 5\r\n13.bb [4,0,2,3] 4\r\n13.bc [0,1,3,2] 0\r\n13.bd [5,1,7,6] 5\r\n13.be [1,0,6,3] 1\r\n13.bf [0,8,9,3] 0\r\n13.c0 [5,8,3,6] 5\r\n13.c1 [1,0,2,7] 1\r\n13.c2 [4,10,6,7] 4\r\n13.c3 [5,1,3,6] 5\r\n13.c4 [0,4,6,3] 0\r\n13.c5 [4,0,7,9] 4\r\n13.c6 [8,5,2,7] 8\r\n13.c7 [1,5,9,11] 1\r\n13.c8 [4,0,6,7] 4\r\n13.c9 [1,10,7,2] 1\r\n13.ca [1,10,3,6] 1\r\n13.cb [4,5,11,9] 4\r\n13.cc [5,1,6,3] 5\r\n13.cd [8,10,6,11] 8\r\n13.ce [5,8,9,3] 5\r\n13.cf [0,4,9,3] 0\r\n13.d0 [4,0,9,11] 4\r\n13.d1 [1,5,7,9] 1\r\n13.d2 [5,8,11,2] 5\r\n13.d3 [0,4,9,7] 0\r\n13.d4 [10,1,3,2] 10\r\n13.d5 [0,8,11,6] 0\r\n13.d6 [10,1,6,3] 10\r\n13.d7 [4,0,7,6] 4\r\n13.d8 [5,1,7,2] 5\r\n13.d9 [1,10,7,2] 1\r\n13.da [4,5,11,2] 4\r\n13.db [10,4,2,7] 10\r\n13.dc [8,0,2,11] 8\r\n13.dd [5,1,6,11] 5\r\n13.de [10,1,9,11] 10\r\n13.df [0,1,6,7] 0\r\n13.e0 [4,0,7,9] 4\r\n13.e1 [1,5,3,9] 1\r\n13.e2 [0,4,2,11] 0\r\n13.e3 [0,8,6,11] 0\r\n13.e4 [0,1,11,2] 0\r\n13.e5 [4,0,6,7] 4\r\n13.e6 [10,1,11,2] 10\r\n13.e7 [1,10,7,6] 1\r\n13.e8 [8,0,11,9] 8\r\n13.e9 [5,8,2,11] 5\r\n13.ea [8,10,2,11] 8\r\n13.eb [8,5,3,9] 8\r\n13.ec [1,5,6,11] 1\r\n13.ed [8,5,7,9] 8\r\n13.ee [4,0,2,11] 4\r\n13.ef [0,1,7,6] 0\r\n13.f0 [8,10,3,6] 8\r\n13.f1 [10,1,11,2] 10\r\n13.f2 [1,10,2,11] 1\r\n13.f3 [5,1,7,9] 5\r\n13.f4 [8,10,6,11] 8\r\n13.f5 [8,5,7,2] 8\r\n13.f6 [5,4,6,3] 5\r\n13.f7 [1,0,3,9] 1\r\n13.f8 [0,1,9,3] 0\r\n13.f9 [5,8,3,9] 5\r\n13.fa [10,4,2,3] 10\r\n13.fb [0,1,2,11] 0\r\n13.fc [4,0,11,6] 4\r\n13.fd [4,5,6,3] 4\r\n13.fe [10,4,7,6] 10\r\n13.ff [1,5,2,3] 1\r\n#osd count first primary c wt wt\r\nosd.0 88 43 43 0.00999451 1\r\nosd.1 86 35 35 0.00999451 1\r\nosd.2 88 0 0 0.00999451 1\r\nosd.3 85 0 0 0.00999451 1\r\nosd.4 83 42 42 0.00999451 1\r\nosd.5 81 48 48 0.00999451 1\r\nosd.6 87 0 0 0.00999451 1\r\nosd.7 87 0 0 0.00999451 1\r\nosd.8 87 43 43 0.00999451 1\r\nosd.9 81 0 0 0.00999451 1\r\nosd.10 87 45 45 0.00999451 1\r\nosd.11 84 0 0 0.00999451 1\r\n in 12\r\n avg 85 stddev 2.44949 (0.0288175x) (expected 8.84433 0.104051x))\r\n min osd.5 81\r\n max osd.0 88\r\nsize 4 256\r\n</pre>\r\n\r\nWe donot see any pg mapping difference using osdmaptool which proves that the PR#47189 changes does not cause data shuffling\r\n<pre>\r\n$ diff3 /tmp/testcluster536.cluster_pg_mapping_pool13.txt /tmp/main_branch_pg_mapping_pool13.txt /tmp/wip-crush-df_branch_pg_mapping_pool13.txt\r\n</pre>\r\n\r\nNOTE : The files used in diff3 command contains the osdmaptool command outputs from above.",
+   "private_notes": false,
+   "updated_on": "2024-08-29T19:56:32Z",
+   "user": {
+    "id": 6060,
+    "name": "Prashant D"
+   }
+  },
+  {
+   "created_on": "2024-09-09T18:54:53Z",
+   "details": [],
+   "id": 276060,
+   "notes": "scrub note: approved.",
+   "private_notes": false,
+   "updated_on": "2024-09-09T18:54:53Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2025-02-19T07:41:23Z",
+   "details": [
+    {
+     "name": "2",
+     "new_value": "",
+     "old_value": "quincy",
+     "property": "cf"
+    }
+   ],
+   "id": 287419,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2025-02-19T07:41:23Z",
+   "user": {
+    "id": 4673,
+    "name": "Konstantin Shalygin"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 13,
+  "is_closed": false,
+  "name": "Fix Under Review"
+ },
+ "subject": "ceph df reports invalid MAX AVAIL value for stretch mode crush rule",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2025-02-19T07:41:23Z"
+}

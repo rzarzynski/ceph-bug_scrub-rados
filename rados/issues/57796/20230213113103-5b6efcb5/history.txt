@@ -1,0 +1,10 @@
+2022-10-07T17:46:34Z Chris Durham: commented: preformatting the crush info so it shows up properly ... <pre> root mycustomroot rack rack1 pod pod1 host host1 host host2 pod pod2 host host3 host host4 rack rack2 pod pod3 host host5 ... </pre>
+2022-10-07T17:56:17Z Chris Durham: commented: Note that the balancer balanced a replicated pool, using its own custom crush root too. The hosts in that pool (not in the ec pool affected) are also in the default crush root, but none of the verify_...
+2022-10-07T20:32:02Z Chris Durham: commented: I removed the hosts holding the osds reported by verify_upmap from the default root rule that no one uses, and the log entries continue
+2022-10-10T18:05:12Z Radoslaw Zarzynski: status: New -> Need More Info
+2022-10-10T18:05:12Z Radoslaw Zarzynski: commented: Thanks for the report! The log comes from there: <pre><code class="cpp"> int CrushWrapper::verify_upmap(CephContext *cct, int rule_id, int pool_size, const vector<int>& up) { // ... { int numrep = cur...
+2022-10-10T18:33:19Z Chris Durham: attached upmap.txt
+2022-10-10T18:33:19Z Chris Durham: commented: Radoslaw, Yes, I saw that piece of code too. But i *think* I figured it out just a short time ago. I had the crush hierarchy backwards. My crush rule has: pick racks(4)->pods(2)->host(1)(leaf). (It is...
+2022-10-17T18:26:27Z Radoslaw Zarzynski: relation relates:  -> 51729
+2022-10-17T18:27:21Z Radoslaw Zarzynski: commented: Link to the discussion on ceph-users: https://lists.ceph.io/hyperkitty/list/ceph-users@ceph.io/thread/AZHAIGY3BIM4SGBUBKX5ZGYTXQWAJ7OO/#H3S7LGDVWSTKQ6ZQXJIQTQAWI2VZXL2S.
+2023-02-13T11:31:03Z Ilya Dryomov: fixed version: 656 -> (none)

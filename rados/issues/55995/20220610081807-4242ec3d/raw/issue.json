@@ -1,0 +1,112 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 5936,
+  "name": "Kilian Ries"
+ },
+ "closed_on": null,
+ "created_on": "2022-06-10T08:18:07Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Community (user)"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "Hi,\r\n\r\ni recently upgraded my ceph cluster from 14.2.x to 16.2.7 and switched to docker deployment. Since then, i see random crashed on my osd containers: \r\n\r\n```\r\n$ ceph crash info 2022-06-07T05:43:32.486598Z_4926b993-d7c6-482e-9f85-d129d01fb139\r\n{\r\n    \"archived\": \"2022-06-08 13:44:18.320037\",\r\n    \"backtrace\": [\r\n        \"/lib64/libpthread.so.0(+0x12ce0) [0x7f94cdcbbce0]\",\r\n        \"gsignal()\",\r\n        \"abort()\",\r\n        \"/lib64/libstdc++.so.6(+0x9009b) [0x7f94cd2d209b]\",\r\n        \"/lib64/libstdc++.so.6(+0x9653c) [0x7f94cd2d853c]\",\r\n        \"/lib64/libstdc++.so.6(+0x96597) [0x7f94cd2d8597]\",\r\n        \"__cxa_rethrow()\",\r\n        \"(std::_Hashtable<osd_reqid_t, std::pair<osd_reqid_t const, pg_log_dup_t*>, std::allocator<std::pair<osd_reqid_t const, pg_log_dup_t*> >, std::__detail::_Select1st, std::equal_to<osd_reqid_t>, std::hash<osd_reqid_t>, std::__detail::_Mod_range_hashing, std::__detail::_Default_ranged_hash, std::__detail::_Prime_rehash_policy, std::__detail::_Hashtable_traits<true, false, true> >::_M_insert_unique_node(unsigned long, unsigned long, std::__detail::_Hash_node<std::pair<osd_reqid_t const, pg_log_dup_t*>, true>*, unsigned long)+0x101) [0x55f220a66121]\",\r\n        \"(PGLog::IndexedLog::index(unsigned short) const+0x2f2) [0x55f220a6a322]\",\r\n        \"(PGLog::proc_replica_log(pg_info_t&, pg_log_t const&, pg_missing_set<false>&, pg_shard_t) const+0x68f) [0x55f220a7f06f]\",\r\n        \"(PeeringState::proc_replica_log(pg_info_t&, pg_log_t const&, pg_missing_set<false>&&, pg_shard_t)+0x69) [0x55f220c317e9]\",\r\n        \"(PeeringState::GetMissing::react(MLogRec const&)+0x71) [0x55f220c43cf1]\",\r\n        \"(boost::statechart::simple_state<PeeringState::GetMissing, PeeringState::Peering, boost::mpl::list<mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na>, (boost::statechart::history_mode)0>::react_impl(boost::statechart::event_base const&, void const*)+0x95) [0x55f220c7c1e5]\",\r\n        \"(boost::statechart::state_machine<PeeringState::PeeringMachine, PeeringState::Initial, std::allocator<boost::statechart::none>, boost::statechart::null_exception_translator>::process_event(boost::statechart::event_base const&)+0x5b) [0x55f220a62f6b]\",\r\n        \"(PG::do_peering_event(std::shared_ptr<PGPeeringEvent>, PeeringCtx&)+0x2d1) [0x55f220a579e1]\",\r\n        \"(OSD::dequeue_peering_evt(OSDShard*, PG*, std::shared_ptr<PGPeeringEvent>, ThreadPool::TPHandle&)+0x29c) [0x55f2209d1e5c]\",\r\n        \"(ceph::osd::scheduler::PGPeeringItem::run(OSD*, OSDShard*, boost::intrusive_ptr<PG>&, ThreadPool::TPHandle&)+0x56) [0x55f220c010e6]\",\r\n        \"(OSD::ShardedOpWQ::_process(unsigned int, ceph::heartbeat_handle_d*)+0xc28) [0x55f2209c3d48]\",\r\n        \"(ShardedThreadPool::shardedthreadpool_worker(unsigned int)+0x5c4) [0x55f2210355b4]\",\r\n        \"(ShardedThreadPool::WorkThreadSharded::entry()+0x14) [0x55f221038254]\",\r\n        \"/lib64/libpthread.so.0(+0x81cf) [0x7f94cdcb11cf]\",\r\n        \"clone()\"\r\n    ],\r\n    \"ceph_version\": \"16.2.7\",\r\n    \"crash_id\": \"2022-06-07T05:43:32.486598Z_4926b993-d7c6-482e-9f85-d129d01fb139\",\r\n    \"entity_name\": \"osd.42\",\r\n    \"os_id\": \"centos\",\r\n    \"os_name\": \"CentOS Stream\",\r\n    \"os_version\": \"8\",\r\n    \"os_version_id\": \"8\",\r\n    \"process_name\": \"ceph-osd\",\r\n    \"stack_sig\": \"3d99c77943507c160e29d62348603cc09ae49e8d224c2f6c2e02b079bb704f85\",\r\n    \"timestamp\": \"2022-06-07T05:43:32.486598Z\",\r\n    \"utsname_hostname\": \"ceph-osd04.intern.customer-virt.eu\",\r\n    \"utsname_machine\": \"x86_64\",\r\n    \"utsname_release\": \"3.10.0-1160.62.1.el7.x86_64\",\r\n    \"utsname_sysname\": \"Linux\",\r\n    \"utsname_version\": \"#1 SMP Tue Apr 5 16:57:59 UTC 2022\"\r\n}\r\n``` \r\n\r\n```\r\n$ ceph crash info 2022-06-01T09:19:08.664119Z_90bb91ce-b2c0-40fd-8159-8a2875632641\r\n{\r\n    \"archived\": \"2022-06-01 11:40:18.674930\",\r\n    \"backtrace\": [\r\n        \"/lib64/libpthread.so.0(+0x12ce0) [0x7fb9769e3ce0]\",\r\n        \"(std::__detail::_List_node_base::_M_unhook()+0xe) [0x7fb976008dde]\",\r\n        \"(PGLog::IndexedLog::trim(ceph::common::CephContext*, eversion_t, std::set<eversion_t, std::less<eversion_t>, std::allocator<eversion_t> >*, std::set<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::less<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > >, std::allocator<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > > >*, eversion_t*)+0xaa9) [0x55945a2057c9]\",\r\n        \"(PGLog::trim(eversion_t, pg_info_t&, bool, bool)+0x20b) [0x55945a2065bb]\",\r\n        \"(PeeringState::append_log(std::vector<pg_log_entry_t, std::allocator<pg_log_entry_t> >&&, eversion_t, eversion_t, eversion_t, ceph::os::Transaction&, bool, bool)+0x198) [0x55945a3c25b8]\",\r\n        \"(non-virtual thunk to PrimaryLogPG::log_operation(std::vector<pg_log_entry_t, std::allocator<pg_log_entry_t> >&&, std::optional<pg_hit_set_history_t> const&, eversion_t const&, eversion_t const&, eversion_t const&, bool, ceph::os::Transaction&, bool)+0xb8) [0x55945a2e9888]\",\r\n        \"(ReplicatedBackend::do_repop(boost::intrusive_ptr<OpRequest>)+0xd0e) [0x55945a4bc93e]\",\r\n        \"(ReplicatedBackend::_handle_message(boost::intrusive_ptr<OpRequest>)+0x267) [0x55945a4cce47]\",\r\n        \"(PGBackend::handle_message(boost::intrusive_ptr<OpRequest>)+0x52) [0x55945a2ff7d2]\",\r\n        \"(PrimaryLogPG::do_request(boost::intrusive_ptr<OpRequest>&, ThreadPool::TPHandle&)+0x5de) [0x55945a2a295e]\",\r\n        \"(OSD::dequeue_op(boost::intrusive_ptr<PG>, boost::intrusive_ptr<OpRequest>, ThreadPool::TPHandle&)+0x309) [0x55945a12b8e9]\",\r\n        \"(ceph::osd::scheduler::PGOpItem::run(OSD*, OSDShard*, boost::intrusive_ptr<PG>&, ThreadPool::TPHandle&)+0x68) [0x55945a389838]\",\r\n        \"(OSD::ShardedOpWQ::_process(unsigned int, ceph::heartbeat_handle_d*)+0xc28) [0x55945a14bd48]\",\r\n        \"(ShardedThreadPool::shardedthreadpool_worker(unsigned int)+0x5c4) [0x55945a7bd5b4]\",\r\n        \"(ShardedThreadPool::WorkThreadSharded::entry()+0x14) [0x55945a7c0254]\",\r\n        \"/lib64/libpthread.so.0(+0x81cf) [0x7fb9769d91cf]\",\r\n        \"clone()\"\r\n    ],\r\n    \"ceph_version\": \"16.2.7\",\r\n    \"crash_id\": \"2022-06-01T09:19:08.664119Z_90bb91ce-b2c0-40fd-8159-8a2875632641\",\r\n    \"entity_name\": \"osd.2\",\r\n    \"os_id\": \"centos\",\r\n    \"os_name\": \"CentOS Stream\",\r\n    \"os_version\": \"8\",\r\n    \"os_version_id\": \"8\",\r\n    \"process_name\": \"ceph-osd\",\r\n    \"stack_sig\": \"7e952eb1832afe8d7fdd8c6b0fcb0ca3af8f1410a148bf4826aef6a8ef3723aa\",\r\n    \"timestamp\": \"2022-06-01T09:19:08.664119Z\",\r\n    \"utsname_hostname\": \"ceph-osd01.intern.customer-virt.eu\",\r\n    \"utsname_machine\": \"x86_64\",\r\n    \"utsname_release\": \"3.10.0-1160.62.1.el7.x86_64\",\r\n    \"utsname_sysname\": \"Linux\",\r\n    \"utsname_version\": \"#1 SMP Tue Apr 5 16:57:59 UTC 2022\"\r\n}\r\n``` \r\n\r\nRegards,\r\nKilian",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 55995,
+ "is_private": false,
+ "journals": [],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "OSD Crash: /lib64/libpthread.so.0(+0x12ce0) [0x7f94cdcbbce0]",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2022-06-10T08:18:07Z"
+}

@@ -1,0 +1,232 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 3566,
+  "name": "Bryan Apperson"
+ },
+ "category": {
+  "id": 116,
+  "name": "EC Pools"
+ },
+ "closed_on": null,
+ "created_on": "2016-07-06T14:32:54Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Community (user)"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "2 - major"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "436"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "OSD"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": null
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "This issue was encountered while trying to workaround:\r\n\r\nhttp://tracker.ceph.com/issues/14154\r\nhttp://tracker.ceph.com/issues/12200 (resolved) <---- here is where ceph community handle the assertion in infernalis\r\nhttp://tracker.ceph.com/issues/10044 \r\nhttp://tracker.ceph.com/issues/10018\r\nhttp://tracker.ceph.com/issues/9537\r\n\r\nIn ceph hammer.\r\n\r\nReproduction steps:\r\n\r\n1. Create pool ectest with k3,m2 erasure host failure domain.\r\n\r\n2. Write some objects in:\r\nrados bench -p ectest 120 write -t 1 --no-cleanup\r\n\r\n3. List objects, Find PG for one object:\r\n\r\n[root@mon1 ~]# ceph osd map ectest benchmark_data_mon1_20977_object505\r\nosdmap e32 pool 'ectest' (1) object 'benchmark_data_mon1_20977_object505' -> pg 1.7307abff (1.3f) -> up ([12,17,9,1,5], p12) acting ([12,17,9,1,5], p12)\r\n\r\n4. Delete all shards of the object in the PG OSDs\r\n\r\n5. Scrub the PG:\r\n\r\n2016-06-30 22:14:40.359231 mon.0 192.168.57.2:6789/0 6176 : cluster [INF] pgmap v207: 128 pgs: 127 active+clean, 1 active+clean+inconsistent; 2334 MB data, 4585 MB used, 395 GB / 399 GB avail\r\n2016-06-30 23:01:11.147291 osd.12 192.168.57.8:6802/22047 1 : cluster [INF] 1.3f scrub starts\r\n2016-06-30 23:01:11.254492 osd.12 192.168.57.8:6802/22047 2 : cluster [ERR] 1.3fs0 scrub stat mismatch, got 9/10 objects, 0/0 clones, 9/10 dirty, 0/0 omap, 0/0 hit_set_archive, 0/0 whiteouts, 37783584/41981760 bytes,0/0 hit_set_archive bytes.\r\n2016-06-30 23:01:11.254501 osd.12 192.168.57.8:6802/22047 3 : cluster [ERR] 1.3f scrub 1 errors\r\n2016-06-30 22:15:00.800910 mon.0 192.168.57.2:6789/0 6183 : cluster [INF] pgmap v208: 128 pgs: 127 active+clean, 1 active+clean+inconsistent; 2334 MB data, 4585 MB used, 395 GB / 399 GB avail\r\n2016-06-30 23:01:28.150423 osd.12 192.168.57.8:6802/22047 4 : cluster [INF] 1.3f deep-scrub starts\r\n2016-06-30 23:01:28.282228 osd.12 192.168.57.8:6802/22047 5 : cluster [ERR] 1.3fs0 deep-scrub stat mismatch, got 9/10 objects, 0/0 clones, 9/10 dirty, 0/0 omap, 0/0 hit_set_archive, 0/0 whiteouts, 37783584/41981760 bytes,0/0 hit_set_archive bytes.\r\n2016-06-30 23:01:28.282236 osd.12 192.168.57.8:6802/22047 6 : cluster [ERR] 1.3f deep-scrub 1 errors\r\n\r\nResolutions attempted:\r\n\r\nrados rm:\r\nrados rm does not see the object as present. This means that the metadata causing the counter to be off cannot be deleted.\r\n\r\nPlacing a new object of the same name and then deleting it does not resolve the issue. The counters either in the omap or pgmap are incorrect.\r\n\r\nceph-objectstore-tool:\r\n[root@data5 meta]# ceph-objectstore-tool --data-path /var/lib/ceph/osd/osd17 --journal-path /dev/disk/by-id/ata-VBOX_HARDDISK_VB936bc28c-5399b440-part2 benchmark_data_mon1_20977_object505 remove\r\n\r\nThis was performed for all OSDs in the PG with the inconsistency - to remove the exact object. It did not resolve the issue.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 16605,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2016-07-06T14:34:32Z",
+   "details": [],
+   "id": 73950,
+   "notes": "I also wrote a leveldb client to do in and inspect the omap - it looks like data for the object is still present.",
+   "private_notes": false,
+   "updated_on": "2016-07-06T14:34:32Z",
+   "user": {
+    "id": 3566,
+    "name": "Bryan Apperson"
+   }
+  },
+  {
+   "created_on": "2016-08-02T15:46:45Z",
+   "details": [],
+   "id": 75768,
+   "notes": "Also may relate to:\r\n\r\nhttp://tracker.ceph.com/issues/8752\r\nhttp://tracker.ceph.com/issues/1376\r\nhttp://tracker.ceph.com/issues/7986\r\n",
+   "private_notes": false,
+   "updated_on": "2016-08-02T15:46:45Z",
+   "user": {
+    "id": 3566,
+    "name": "Bryan Apperson"
+   }
+  },
+  {
+   "created_on": "2016-08-02T15:49:20Z",
+   "details": [],
+   "id": 75769,
+   "notes": "A quick fix would be:\r\n\r\nL11680 of ReplicatedPG.cc\r\n\r\nWe can comment out the repair conditional to update the stats and swap the binary out in our particular case - but the scrub process should have a way to correct these stats when mismatched (gracefully).\r\n\r\n     if (repair) {\r\n      ++scrubber.fixed;\r\n      info.stats.stats = scrub_cstat;\r\n      info.stats.dirty_stats_invalid = false;\r\n      info.stats.omap_stats_invalid = false;\r\n      info.stats.hitset_stats_invalid = false;\r\n      info.stats.hitset_bytes_stats_invalid = false;\r\n      publish_stats_to_osd();\r\n      share_pg_info();\r\n    }",
+   "private_notes": false,
+   "updated_on": "2016-08-02T15:49:20Z",
+   "user": {
+    "id": 3566,
+    "name": "Bryan Apperson"
+   }
+  },
+  {
+   "created_on": "2016-08-25T12:33:38Z",
+   "details": [
+    {
+     "name": "fixed_version_id",
+     "new_value": null,
+     "old_value": "515",
+     "property": "attr"
+    }
+   ],
+   "id": 77337,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2016-08-25T12:33:38Z",
+   "user": {
+    "id": 789,
+    "name": "Lo\u00efc Dachary"
+   }
+  },
+  {
+   "created_on": "2017-05-17T15:57:51Z",
+   "details": [
+    {
+     "name": "subject",
+     "new_value": "Can't fix PG stats after manual shard deletion",
+     "old_value": "EC Pool PG Inconsistent after manual shard deletion",
+     "property": "attr"
+    },
+    {
+     "name": "priority_id",
+     "new_value": "3",
+     "old_value": "4",
+     "property": "attr"
+    }
+   ],
+   "id": 91195,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2017-05-17T15:57:51Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  },
+  {
+   "created_on": "2017-06-14T03:31:31Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "category_id",
+     "new_value": "116",
+     "old_value": "2",
+     "property": "attr"
+    },
+    {
+     "name": "19",
+     "new_value": "OSD",
+     "old_value": null,
+     "property": "cf"
+    }
+   ],
+   "id": 92755,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2017-06-14T03:31:31Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  }
+ ],
+ "priority": {
+  "id": 3,
+  "name": "Low"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": "2016-07-06",
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "Can't fix PG stats after manual shard deletion",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2017-06-14T03:31:31Z"
+}

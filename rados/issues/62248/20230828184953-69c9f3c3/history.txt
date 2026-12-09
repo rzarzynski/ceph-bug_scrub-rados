@@ -1,0 +1,10 @@
+2023-07-31T16:13:54Z Vikhyat Umrao: is private: 1 -> 0
+2023-08-01T15:12:44Z Tim Wilkinson: commented: In time the cluster settled and completed its recovery without issue. The same issue has been observed on a different cluster using the same build.
+2023-08-01T18:18:50Z Igor Fedotov: project: 38 -> 36
+2023-08-07T17:25:30Z Radoslaw Zarzynski: status: New -> Need More Info
+2023-08-07T17:25:30Z Radoslaw Zarzynski: commented: 1. How reproducible this issue is? 2. May we have logs with @debug_osd=20@?
+2023-08-07T17:55:24Z Tim Wilkinson: commented: It appears to be consistent. Does the debug_osd=20 need to be engaged prior to the issue or can we enable it for some debug capture after the issue is observed? We'll have space problems for that leve...
+2023-08-09T14:25:46Z Tim Wilkinson: commented: This issue was reproduced on one of the clusters. A PG dump snapshot was taken at the time and both _debug_osd_ and _debug_mon_ were set to *20 for 3 minutes*. bootstrap: f28-h21-000-r630.rdu2.scalela...
+2023-08-09T16:16:14Z Tim Wilkinson: commented: All ceph logs have been copied to the root dir of each node in /root/230809-1607_ceph. So regardless if the cluster is redeployed, the OSD debug logs will be present.
+2023-08-11T19:28:05Z Prashant D: commented: We have seen this behavior for ec 2+2 pool and from the osd debug logs the PG were marked as backfill_toofull based on current reserve space allocated for the backfilling PGs. We are getting expected ...
+2023-08-28T18:49:53Z Radoslaw Zarzynski: commented: We talked about this bug during the last BZ scrub. IIRC the idea there was to document this behavior.

@@ -1,0 +1,221 @@
+{
+ "assigned_to": {
+  "id": 10490,
+  "name": "Xiubo Li"
+ },
+ "attachments": [],
+ "author": {
+  "id": 10490,
+  "name": "Xiubo Li"
+ },
+ "category": {
+  "id": 113,
+  "name": "Correctness/Safety"
+ },
+ "closed_on": null,
+ "created_on": "2026-11-06T03:59:44Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Community (dev)"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": "tentacle, squid, umbrella"
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": [
+    "rados"
+   ]
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "Objecter"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": "73572"
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": ""
+  }
+ ],
+ "description": "OpTracker::dump_ops_in_flight() samples \"now\" once and then walks the\r\nin-flight shards, taking each shard lock in turn. Ops registered by other\r\nthreads while it walks have an initiated_at later than that \"now\".\r\nTrackedOp::dump() prints \"age\" as now - initiated_at, and since the\r\nutime_t subtraction is unsigned, the result wraps around to about\r\n2^32 seconds:\r\n\r\n<pre>\r\n\"description\": \"client_request(client.4554:1823551 create ... #0x10000224083/file.mdtest.11.71257 ...)\",\r\n\"age\": 4294967296.0,\r\n</pre>\r\n\r\nThe same subtraction is used in two more places:\r\n\r\n* dump_blocked_ops (print_only_blocked): an op that has just been\r\n  registered compares as older than the complaint time and can be listed\r\n  as blocked.\r\n* OpTracker::get_age_ms_histogram(): such an op is counted in the\r\n  largest bin.\r\n\r\nThe slow request warnings (check_ops_in_flight) compare initiated_at with\r\nnow - complaint_time and are not affected.\r\n\r\nh3. How to reproduce\r\n\r\nPut an MDS or OSD under load and poll\r\n@ceph daemon <name> dump_ops_in_flight@. On a vstart cluster (1 MON,\r\n3 OSD, 1 MDS) running rados bench (64 threads, 4 KiB writes) and 8\r\nceph-fuse writers creating empty files, 60 s of polling gave:\r\n\r\n<pre>\r\nosd.0: 229 of 4431 dumped ops with age > 1e6 s (in 16 of 38 dumps)\r\nmds.a: 199 of 19547 dumped ops with age > 1e6 s (in 29 of 38 dumps)\r\n</pre>\r\n\r\nTools that filter ops by \"age\", such as monitoring or scripts looking for\r\nstuck requests, are misled by these entries.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "fixed_version": {
+  "id": 705,
+  "name": "v22.0.0"
+ },
+ "id": 82837,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2026-11-06T04:05:05Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "13",
+     "old_value": "2",
+     "property": "attr"
+    },
+    {
+     "name": "21",
+     "new_value": "73572",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 383509,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-11-06T04:05:05Z",
+   "user": {
+    "id": 10490,
+    "name": "Xiubo Li"
+   }
+  },
+  {
+   "created_on": "2026-11-12T21:46:21Z",
+   "details": [],
+   "id": 385164,
+   "notes": "Sent to QA.",
+   "private_notes": false,
+   "updated_on": "2026-11-12T21:46:21Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2026-11-19T21:20:32Z",
+   "details": [],
+   "id": 386702,
+   "notes": "Radoslaw Zarzynski wrote in #note-2:\r\n> Sent to QA.\r\n\r\nSame",
+   "private_notes": false,
+   "updated_on": "2026-11-19T21:20:32Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-11-30T20:57:53Z",
+   "details": [],
+   "id": 389023,
+   "notes": "Still awaits QA.",
+   "private_notes": false,
+   "updated_on": "2026-11-30T20:57:53Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2026-12-03T21:01:18Z",
+   "details": [],
+   "id": 389912,
+   "notes": "waiting to be picked up by QA",
+   "private_notes": false,
+   "updated_on": "2026-12-03T21:01:18Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2026-12-04T10:39:41Z",
+   "details": [
+    {
+     "name": "fixed_version_id",
+     "new_value": "705",
+     "old_value": "717",
+     "property": "attr"
+    }
+   ],
+   "id": 390051,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-12-04T10:39:41Z",
+   "user": {
+    "id": 10490,
+    "name": "Xiubo Li"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 13,
+  "is_closed": false,
+  "name": "Fix Under Review"
+ },
+ "subject": "common/TrackedOp: dump_ops_in_flight reports an age of ~2^32 s for ops registered during the dump",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2026-12-04T10:39:41Z"
+}

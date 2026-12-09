@@ -1,0 +1,327 @@
+{
+ "assigned_to": {
+  "id": 15787,
+  "name": "Tom Sollers"
+ },
+ "attachments": [],
+ "author": {
+  "id": 57,
+  "name": "Samuel Just"
+ },
+ "closed_on": null,
+ "created_on": "2025-08-27T19:03:41Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": ""
+  }
+ ],
+ "description": "From conversation in slack reported by Bill Scales:\r\n\r\nI've got a simple test case now that shows a number of problems that I'll need to debug further - details in the thread, but it shows that the calc_clone_subsets/calc_head_subsets isn't working because the head object is being recovered before the snapshot object:\r\n\r\n<pre>\r\n# Code first recovers the head object\r\ncalc_head_subsets 3:9d0fdbbd:::test1:head clone_overlap {2=[0~65536]}\r\ncalc_head_subsets 3:9d0fdbbd:::test1:head data_subset [0~69632]\r\ncalc_head_subsets 3:9d0fdbbd:::test1:head does not have prev 3:9d0fdbbd:::test1:2 overlap [0~65536]\r\nskipping clone, nothing needs to clone\r\n# Code then recovers the snapshot object\r\ncalc_clone_subsets 3:9d0fdbbd:::test1:2 clone_overlap {2=[0~65536]}\r\ncalc_clone_subsets 3:9d0fdbbd:::test1:2  data_subset [0~65536]  clone_subsets {}\r\n</pre>\r\n\r\nThe code seems to be quite careful about the order in which it recovers the head object and then the snapshot objects - sadly it appears this is the wrong order for how calc_head_subsets and calc_clone_subsets work. I suspect that it doesn't matter whether the head or snapshot has the actual data or a clone of the data, so perhaps we can enhance the code so that regardless of what order objects are recovered it still re-creates clones.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 72753,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2025-08-28T07:57:40Z",
+   "details": [],
+   "id": 318624,
+   "notes": "See details in https://tracker.ceph.com/issues/72754 for the test case.",
+   "private_notes": false,
+   "updated_on": "2025-08-28T07:57:40Z",
+   "user": {
+    "id": 14603,
+    "name": "Bill Scales"
+   }
+  },
+  {
+   "created_on": "2025-09-08T17:57:10Z",
+   "details": [],
+   "id": 319333,
+   "notes": "Bump up.",
+   "private_notes": false,
+   "updated_on": "2025-09-08T17:57:10Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2026-09-10T08:46:38Z",
+   "details": [],
+   "id": 369243,
+   "notes": "Is this issue likely to be resolved in the near future? I've run into this issue, and it's causing my cluster's usage to grow for each recovery/backfill.\r\nI've written out the steps to reproduce below. Let me know if you need any additional information.\r\n\r\n*Test Environment*\r\n\r\n- Rook v1.20.6\r\n- Ceph v20.2.1\r\n-- 1 OSD\r\n-- A replication pool (replicas=1) for RBD\r\n\r\n*step to reproduce*\r\n\r\n\r\n1. Fill the first 20 MiB (consists of 5 RADOS objects) with random data and take a snapshot s0.\r\n2. Update the first byte with random data for each RADOS object and take a snapshot s1.\r\n3. Increase the number of OSDs.\r\n4. Update the first byte with random data for each RADOS object and take a snapshot s2.\r\n5. Remove s0.\r\n\r\n*A script to get the usage of the cluster and OSDs*\r\n\r\nRun the following script after each step.\r\n\r\n<pre>\r\n$ cat getinfo.sh\r\n#!/bin/bash\r\nkubectl -n rook-ceph exec deploy/rook-ceph-tools -- ceph df\r\nkubectl -n rook-ceph exec deploy/rook-ceph-tools -- ceph osd df\r\nkubectl -n rook-ceph exec deploy/rook-ceph-tools -- rbd -p replicapool du $IMAGE\r\nkubectl -n rook-ceph exec deploy/rook-ceph-tools -- rados -p replicapool ls\r\nfor obj in $(kubectl -n rook-ceph exec deploy/rook-ceph-tools -- rados -p replicapool ls | grep rbd_data | sort -n) ; do kubectl -n rook-ceph exec deploy/rook-ceph-tools -- rados -p replicapool listsnaps $obj ; done\r\n</pre>\r\n\r\n*result*\r\n\r\n1. Fill the first 20 MiB (consists of 5 RADOS objects) with random data and take a snapshot s0.\r\n\r\nDATA of OSD0 is 20MiB as expected.\r\n\r\n<pre>\r\n$ kubectl exec block-pod -- dd if=/dev/urandom of=/dev/sat-volume bs=20M count=1 oflag=sync\r\n...\r\n$ ./getinfo.sh\r\n--- RAW STORAGE ---\r\nCLASS    SIZE   AVAIL    USED  RAW USED  %RAW USED\r\nhdd    20 GiB  19 GiB  46 MiB    46 MiB       0.23\r\nTOTAL  20 GiB  19 GiB  46 MiB    46 MiB       0.23\r\n--- POOLS ---\r\nPOOL         ID  PGS  STORED  OBJECTS    USED  %USED  MAX AVAIL\r\nreplicapool   1   32  20 MiB       12  20 MiB   0.11     19 GiB\r\nID  CLASS  WEIGHT   REWEIGHT  SIZE    RAW USE  DATA    OMAP    META    AVAIL   %USE  VAR   PGS  STATUS\r\n 0    hdd  0.01909   1.00000  20 GiB   46 MiB  20 MiB  12 KiB  26 MiB  19 GiB  0.23  1.00   32      up\r\n                       TOTAL  20 GiB   46 MiB  20 MiB  13 KiB  26 MiB  19 GiB  0.23\r\nMIN/MAX VAR: 1.00/1.00  STDDEV: 0\r\nwarning: fast-diff map is not enabled for csi-vol-1b186956-47e9-4341-98ec-8da75c816704. operation may be slow.\r\nNAME                                          PROVISIONED  USED\r\ncsi-vol-1b186956-47e9-4341-98ec-8da75c816704        1 GiB  20 MiB\r\ncsi.volume.1b186956-47e9-4341-98ec-8da75c816704\r\nrbd_header.1161bb4e630\r\nrbd_data.1161bb4e630.0000000000000002\r\nrbd_directory\r\nrbd_data.1161bb4e630.0000000000000000\r\nrbd_info\r\nrbd_data.1161bb4e630.0000000000000004\r\ncsi.volumes.default\r\nrbd_data.1161bb4e630.0000000000000003\r\nrbd_trash\r\nrbd_data.1161bb4e630.0000000000000001\r\nrbd_id.csi-vol-1b186956-47e9-4341-98ec-8da75c816704\r\nrbd_data.1161bb4e630.0000000000000000 (seq:0):\r\ncloneid snaps   size    overlap\r\nhead    -       4194304\r\nrbd_data.1161bb4e630.0000000000000001 (seq:0):\r\ncloneid snaps   size    overlap\r\nhead    -       4194304\r\nrbd_data.1161bb4e630.0000000000000002 (seq:0):\r\ncloneid snaps   size    overlap\r\nhead    -       4194304\r\nrbd_data.1161bb4e630.0000000000000003 (seq:0):\r\ncloneid snaps   size    overlap\r\nhead    -       4194304\r\nrbd_data.1161bb4e630.0000000000000004 (seq:0):\r\ncloneid snaps   size    overlap\r\nhead    -       4194304\r\n$ kubectl -n kubectl -n rook-ceph exec deploy/rook-ceph-tools -- rbd -p replicapool snap create $IMAGE@s0\r\nCreating snap: 100% complete...done.\r\n</pre> \r\n\r\n2. Update the first byte with random data for each RADOS object and take a snapshot s1.\r\n\r\nDATA of OSD0 is not changed because all head, s0, and s1 share most data.\r\n\r\n<pre>\r\n$ kubectl exec -it block-pod -- bash -c 'for i in $(seq 0 4) ; do dd if=/dev/urandom of=/dev/sat-volume bs=1 count=1 seek=$(($i*4*1024*1024)) oflag=sync ; done'\r\n$ ./getinfo.sh\r\n--- RAW STORAGE ---\r\nCLASS    SIZE   AVAIL    USED  RAW USED  %RAW USED\r\nhdd    20 GiB  19 GiB  46 MiB    46 MiB       0.23\r\nTOTAL  20 GiB  19 GiB  46 MiB    46 MiB       0.23\r\n--- POOLS ---\r\nPOOL         ID  PGS  STORED  OBJECTS    USED  %USED  MAX AVAIL\r\nreplicapool   1   32  40 MiB       17  20 MiB   0.11     19 GiB\r\nID  CLASS  WEIGHT   REWEIGHT  SIZE    RAW USE  DATA    OMAP    META    AVAIL   %USE  VAR   PGS  STATUS\r\n 0    hdd  0.01909   1.00000  20 GiB   46 MiB  20 MiB  15 KiB  26 MiB  19 GiB  0.23  1.00   32      up\r\n                       TOTAL  20 GiB   46 MiB  20 MiB  16 KiB  26 MiB  19 GiB  0.23\r\nMIN/MAX VAR: 1.00/1.00  STDDEV: 0\r\nwarning: fast-diff map is not enabled for csi-vol-1b186956-47e9-4341-98ec-8da75c816704. operation may be slow.\r\nNAME                                             PROVISIONED  USED\r\ncsi-vol-1b186956-47e9-4341-98ec-8da75c816704@s0        1 GiB  20 MiB\r\ncsi-vol-1b186956-47e9-4341-98ec-8da75c816704           1 GiB  20 MiB\r\n<TOTAL>                                                1 GiB  40 MiB\r\ncsi.volume.1b186956-47e9-4341-98ec-8da75c816704\r\nrbd_header.1161bb4e630\r\nrbd_data.1161bb4e630.0000000000000002\r\nrbd_directory\r\nrbd_data.1161bb4e630.0000000000000000\r\nrbd_info\r\nrbd_data.1161bb4e630.0000000000000004\r\ncsi.volumes.default\r\nrbd_data.1161bb4e630.0000000000000003\r\nrbd_trash\r\nrbd_data.1161bb4e630.0000000000000001\r\nrbd_id.csi-vol-1b186956-47e9-4341-98ec-8da75c816704\r\nrbd_data.1161bb4e630.0000000000000000 (seq:3):\r\ncloneid snaps   size    overlap\r\n3       3       4194304 [4096~4190208]\r\nhead    -       4194304\r\nrbd_data.1161bb4e630.0000000000000001 (seq:3):\r\ncloneid snaps   size    overlap\r\n3       3       4194304 [4096~4190208]\r\nhead    -       4194304\r\nrbd_data.1161bb4e630.0000000000000002 (seq:3):\r\ncloneid snaps   size    overlap\r\n3       3       4194304 [4096~4190208]\r\nhead    -       4194304\r\nrbd_data.1161bb4e630.0000000000000003 (seq:3):\r\ncloneid snaps   size    overlap\r\n3       3       4194304 [4096~4190208]\r\nhead    -       4194304\r\nrbd_data.1161bb4e630.0000000000000004 (seq:3):\r\ncloneid snaps   size    overlap\r\n3       3       4194304 [4096~4190208]\r\nhead    -       4194304\r\n$\r\n</pre>\r\n3. Increase the number of OSDs.\r\n\r\nFour objects moved to the newly created OSD1 by backfilling.\r\n\r\n<pre>\r\n$ for obj in $(kubectl -n rook-ceph exec deploy/rook-ceph-tools -- rados -p replicapool ls | grep rbd_data | sort -n) ; do kubectl -n rook-ceph exec deploy/rook-ceph-tools -- ceph osd map replicapool $obj ; done\r\nosdmap e35 pool 'replicapool' (1) object 'rbd_data.1161bb4e630.0000000000000000' -> pg 1.c6e9aa3a (1.1a) -> up ([1], p1) acting ([1], p1)\r\nosdmap e35 pool 'replicapool' (1) object 'rbd_data.1161bb4e630.0000000000000001' -> pg 1.f6f54c2b (1.b) -> up ([1], p1) acting ([1], p1)\r\nosdmap e35 pool 'replicapool' (1) object 'rbd_data.1161bb4e630.0000000000000002' -> pg 1.3ca06ec (1.c) -> up ([0], p0) acting ([0], p0)\r\nosdmap e35 pool 'replicapool' (1) object 'rbd_data.1161bb4e630.0000000000000003' -> pg 1.f85babbd (1.1d) -> up ([1], p1) acting ([1], p1)\r\nosdmap e35 pool 'replicapool' (1) object 'rbd_data.1161bb4e630.0000000000000004' -> pg 1.92b5649 (1.9) -> up ([1], p1) acting ([1], p1)\r\n$ \r\n</pre>\r\n\r\nThe expected DATA are 4MiB for OSD0 and 16MiB for OSD1. However, OSD1 has 32 MiB. The data has been doubled due to the deletion of the data sharing.\r\n\r\n<pre>\r\n$ kubectl -n rook-ceph get pod -lapp=rook-ceph-osd\r\nNAME                               READY   STATUS    RESTARTS   AGE\r\nrook-ceph-osd-0-67fd8d9558-26cvk   1/1     Running   0          63m\r\nrook-ceph-osd-1-86b6f5454c-4gmff   0/1     Running   0          20s\r\n$ ./getinfo.sh\r\n--- RAW STORAGE ---\r\nCLASS    SIZE   AVAIL    USED  RAW USED  %RAW USED\r\nhdd    39 GiB  39 GiB  89 MiB    89 MiB       0.22\r\nTOTAL  39 GiB  39 GiB  89 MiB    89 MiB       0.22\r\n--- POOLS ---\r\nPOOL         ID  PGS  STORED  OBJECTS    USED  %USED  MAX AVAIL\r\nreplicapool   1   32  40 MiB       17  36 MiB   0.10     37 GiB\r\nID  CLASS  WEIGHT   REWEIGHT  SIZE    RAW USE  DATA     OMAP    META    AVAIL   %USE  VAR   PGS  STATUS\r\n 0    hdd  0.01909   1.00000  20 GiB   30 MiB  4.3 MiB  29 KiB  26 MiB  20 GiB  0.15  0.69   11      up\r\n 1    hdd  0.01909   1.00000  20 GiB   59 MiB   32 MiB  14 KiB  26 MiB  19 GiB  0.29  1.31   21      up\r\n                       TOTAL  39 GiB   89 MiB   37 MiB  43 KiB  52 MiB  39 GiB  0.22\r\nMIN/MAX VAR: 0.69/1.31  STDDEV: 0.07\r\nwarning: fast-diff map is not enabled for csi-vol-1b186956-47e9-4341-98ec-8da75c816704. operation may be slow.\r\nNAME                                             PROVISIONED  USED\r\ncsi-vol-1b186956-47e9-4341-98ec-8da75c816704@s0        1 GiB  20 MiB\r\ncsi-vol-1b186956-47e9-4341-98ec-8da75c816704           1 GiB  20 MiB\r\n<TOTAL>                                                1 GiB  40 MiB\r\ncsi.volume.1b186956-47e9-4341-98ec-8da75c816704\r\nrbd_header.1161bb4e630\r\nrbd_data.1161bb4e630.0000000000000002\r\nrbd_directory\r\nrbd_data.1161bb4e630.0000000000000000\r\nrbd_info\r\nrbd_data.1161bb4e630.0000000000000004\r\ncsi.volumes.default\r\nrbd_data.1161bb4e630.0000000000000003\r\nrbd_trash\r\nrbd_data.1161bb4e630.0000000000000001\r\nrbd_id.csi-vol-1b186956-47e9-4341-98ec-8da75c816704\r\nrbd_data.1161bb4e630.0000000000000000 (seq:3):\r\ncloneid snaps   size    overlap\r\n3       3       4194304 [4096~4190208]\r\nhead    -       4194304\r\nrbd_data.1161bb4e630.0000000000000001 (seq:3):\r\ncloneid snaps   size    overlap\r\n3       3       4194304 [4096~4190208]\r\nhead    -       4194304\r\nrbd_data.1161bb4e630.0000000000000002 (seq:3):\r\ncloneid snaps   size    overlap\r\n3       3       4194304 [4096~4190208]\r\nhead    -       4194304\r\nrbd_data.1161bb4e630.0000000000000003 (seq:3):\r\ncloneid snaps   size    overlap\r\n3       3       4194304 [4096~4190208]\r\nhead    -       4194304\r\nrbd_data.1161bb4e630.0000000000000004 (seq:3):\r\ncloneid snaps   size    overlap\r\n3       3       4194304 [4096~4190208]\r\nhead    -       4194304\r\n$\r\n</pre>\r\n\r\n4. Update the first byte with random data for each RADOS object and take a snapshot s2.\r\n\r\nDATA were not changed because thanks to the data sharing.\r\n\r\n<pre>\r\n$ kubectl -n kubectl -n rook-ceph exec deploy/rook-ceph-tools -- rbd -p replicapool snap create $IMAGE@s1\r\nCreating snap: 100% complete...done.\r\n$ kubectl exec -it block-pod -- bash\r\nroot@block-pod:/# for i in $(seq 0 4) ; do dd if=/dev/urandom of=/dev/sat-volume bs=1 count=1 seek=$(($i*4*1024*1024)) oflag=sync ; done\r\n...\r\nroot@block-pod:/# exit\r\nexit\r\n$ ./getinfo.sh\r\n--- RAW STORAGE ---\r\nCLASS    SIZE   AVAIL    USED  RAW USED  %RAW USED\r\nhdd    39 GiB  39 GiB  89 MiB    89 MiB       0.22\r\nTOTAL  39 GiB  39 GiB  89 MiB    89 MiB       0.22\r\n--- POOLS ---\r\nPOOL         ID  PGS  STORED  OBJECTS    USED  %USED  MAX AVAIL\r\nreplicapool   1   32  60 MiB       22  36 MiB   0.10     37 GiB\r\nID  CLASS  WEIGHT   REWEIGHT  SIZE    RAW USE  DATA     OMAP    META    AVAIL   %USE  VAR   PGS  STATUS\r\n 0    hdd  0.01909   1.00000  20 GiB   30 MiB  4.3 MiB  30 KiB  26 MiB  20 GiB  0.15  0.69   11      up\r\n 1    hdd  0.01909   1.00000  20 GiB   59 MiB   32 MiB  15 KiB  26 MiB  19 GiB  0.29  1.31   21      up\r\n                       TOTAL  39 GiB   89 MiB   37 MiB  46 KiB  52 MiB  39 GiB  0.22\r\nMIN/MAX VAR: 0.69/1.31  STDDEV: 0.07\r\nwarning: fast-diff map is not enabled for csi-vol-1b186956-47e9-4341-98ec-8da75c816704. operation may be slow.\r\nNAME                                             PROVISIONED  USED\r\ncsi-vol-1b186956-47e9-4341-98ec-8da75c816704@s0        1 GiB  20 MiB\r\ncsi-vol-1b186956-47e9-4341-98ec-8da75c816704@s1        1 GiB  20 MiB\r\ncsi-vol-1b186956-47e9-4341-98ec-8da75c816704           1 GiB  20 MiB\r\n<TOTAL>                                                1 GiB  60 MiB\r\ncsi.volume.1b186956-47e9-4341-98ec-8da75c816704\r\nrbd_header.1161bb4e630\r\nrbd_data.1161bb4e630.0000000000000002\r\nrbd_directory\r\nrbd_data.1161bb4e630.0000000000000000\r\nrbd_info\r\nrbd_data.1161bb4e630.0000000000000004\r\ncsi.volumes.default\r\nrbd_data.1161bb4e630.0000000000000003\r\nrbd_trash\r\nrbd_data.1161bb4e630.0000000000000001\r\nrbd_id.csi-vol-1b186956-47e9-4341-98ec-8da75c816704\r\nrbd_data.1161bb4e630.0000000000000000 (seq:4):\r\ncloneid snaps   size    overlap\r\n3       3       4194304 [4096~4190208]\r\n4       4       4194304 [4096~4190208]\r\nhead    -       4194304\r\nrbd_data.1161bb4e630.0000000000000001 (seq:4):\r\ncloneid snaps   size    overlap\r\n3       3       4194304 [4096~4190208]\r\n4       4       4194304 [4096~4190208]\r\nhead    -       4194304\r\nrbd_data.1161bb4e630.0000000000000002 (seq:4):\r\ncloneid snaps   size    overlap\r\n3       3       4194304 [4096~4190208]\r\n4       4       4194304 [4096~4190208]\r\nhead    -       4194304\r\nrbd_data.1161bb4e630.0000000000000003 (seq:4):\r\ncloneid snaps   size    overlap\r\n3       3       4194304 [4096~4190208]\r\n4       4       4194304 [4096~4190208]\r\nhead    -       4194304\r\nrbd_data.1161bb4e630.0000000000000004 (seq:4):\r\ncloneid snaps   size    overlap\r\n3       3       4194304 [4096~4190208]\r\n4       4       4194304 [4096~4190208]\r\nhead    -       4194304\r\n$\r\n</pre>\r\n\r\n5. Remove s0.\r\n\r\nThe extra 16 MiB in OSD1 was released.\r\n\r\n<pre>\r\n$ kubectl -n kubectl -n rook-ceph exec deploy/rook-ceph-tools -- rbd -p replicapool snap rm $IMAGE@s0\r\nRemoving snap: 100% complete...done.\r\n$ ./getinfo.sh\r\n--- RAW STORAGE ---\r\nCLASS    SIZE   AVAIL    USED  RAW USED  %RAW USED\r\nhdd    39 GiB  39 GiB  73 MiB    73 MiB       0.18\r\nTOTAL  39 GiB  39 GiB  73 MiB    73 MiB       0.18\r\n--- POOLS ---\r\nPOOL         ID  PGS  STORED  OBJECTS    USED  %USED  MAX AVAIL\r\nreplicapool   1   32  40 MiB       17  20 MiB   0.05     37 GiB\r\nID  CLASS  WEIGHT   REWEIGHT  SIZE    RAW USE  DATA     OMAP    META    AVAIL   %USE  VAR   PGS  STATUS\r\n 0    hdd  0.01909   1.00000  20 GiB   31 MiB  4.3 MiB  32 KiB  26 MiB  20 GiB  0.15  0.84   11      up\r\n 1    hdd  0.01909   1.00000  20 GiB   43 MiB   16 MiB  18 KiB  26 MiB  19 GiB  0.21  1.16   21      up\r\n                       TOTAL  39 GiB   73 MiB   21 MiB  51 KiB  52 MiB  39 GiB  0.18\r\nMIN/MAX VAR: 0.84/1.16  STDDEV: 0.03\r\nwarning: fast-diff map is not enabled for csi-vol-1b186956-47e9-4341-98ec-8da75c816704. operation may be slow.\r\nNAME                                             PROVISIONED  USED\r\ncsi-vol-1b186956-47e9-4341-98ec-8da75c816704@s1        1 GiB  20 MiB\r\ncsi-vol-1b186956-47e9-4341-98ec-8da75c816704           1 GiB  20 MiB\r\n<TOTAL>                                                1 GiB  40 MiB\r\ncsi.volume.1b186956-47e9-4341-98ec-8da75c816704\r\nrbd_header.1161bb4e630\r\nrbd_data.1161bb4e630.0000000000000002\r\nrbd_directory\r\nrbd_data.1161bb4e630.0000000000000000\r\nrbd_info\r\nrbd_data.1161bb4e630.0000000000000004\r\ncsi.volumes.default\r\nrbd_data.1161bb4e630.0000000000000003\r\nrbd_trash\r\nrbd_data.1161bb4e630.0000000000000001\r\nrbd_id.csi-vol-1b186956-47e9-4341-98ec-8da75c816704\r\nrbd_data.1161bb4e630.0000000000000000 (seq:4):\r\ncloneid snaps   size    overlap\r\n4       4       4194304 [4096~4190208]\r\nhead    -       4194304\r\nrbd_data.1161bb4e630.0000000000000001 (seq:4):\r\ncloneid snaps   size    overlap\r\n4       4       4194304 [4096~4190208]\r\nhead    -       4194304\r\nrbd_data.1161bb4e630.0000000000000002 (seq:4):\r\ncloneid snaps   size    overlap\r\n4       4       4194304 [4096~4190208]\r\nhead    -       4194304\r\nrbd_data.1161bb4e630.0000000000000003 (seq:4):\r\ncloneid snaps   size    overlap\r\n4       4       4194304 [4096~4190208]\r\nhead    -       4194304\r\nrbd_data.1161bb4e630.0000000000000004 (seq:4):\r\ncloneid snaps   size    overlap\r\n4       4       4194304 [4096~4190208]\r\nhead    -       4194304\r\n$\r\n</pre>",
+   "private_notes": false,
+   "updated_on": "2026-09-10T08:46:38Z",
+   "user": {
+    "id": 10582,
+    "name": "Satoru Takeuchi"
+   }
+  },
+  {
+   "created_on": "2026-09-15T19:16:11Z",
+   "details": [],
+   "id": 370043,
+   "notes": "@bscales WDYT on this one? I know you have prior knowledge on the issue.",
+   "private_notes": false,
+   "updated_on": "2026-09-15T19:16:11Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-09-17T08:00:05Z",
+   "details": [],
+   "id": 370358,
+   "notes": "Short answer: Yes this can/should be fixed, it makes sense for the team doing EC work to fix it because we want to make this work for EC and pool migration as well as fixing Replica, its on our backlog but we haven't got round to it yet.\n\nLong answer:\n\n* Its a bug that Replica pools don't preserve space-efficiency when recovering snapshots.\n* Its a feature gap that EC pools don't preserve space-efficiency when recovering snapshots.\n* Copy-from (now mainly just used by pool migration) also doesn't preserve space-efficiency when recovering snapshots (although the sparse-read support for EC is fixing copy-from so that sparsely-written objects preserve sparsity when they are copied).\n\nFrom a correctness perspective it doesn't matter whether we clone from the head object to the clone or the other way round. From a performance perspective Bluestore has the same performance for future read/write I/Os regardless of the direction of the clone.\n\nTherefore it shouldn't be too difficult to fix calc_*_subsets so that it checks whether it can clone data from either an older or a newer clone so it can preserve sharing upon recovery regardless of which order the head and clones are copied. This code then needs to be called from the EC and copy-from code paths as well to preserve sharing for snapshots there as well.\n\nWe need to fix this first then look at whether this fixes all the issues observed with 72754 or whether there are further accounting issues to fix.\n",
+   "private_notes": false,
+   "updated_by": {
+    "id": 14603,
+    "name": "Bill Scales"
+   },
+   "updated_on": "2026-09-17T08:33:04Z",
+   "user": {
+    "id": 14603,
+    "name": "Bill Scales"
+   }
+  },
+  {
+   "created_on": "2026-09-23T19:32:15Z",
+   "details": [],
+   "id": 371631,
+   "notes": "Bump up\r\n\r\n(@bscales feel free to assign this somewhere)",
+   "private_notes": false,
+   "updated_on": "2026-09-23T19:32:15Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-09-30T19:19:16Z",
+   "details": [],
+   "id": 373375,
+   "notes": "Bump up (EC team will likely tackle this one)",
+   "private_notes": false,
+   "updated_on": "2026-09-30T19:19:16Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-10-06T19:14:47Z",
+   "details": [],
+   "id": 374411,
+   "notes": "Bump up",
+   "private_notes": false,
+   "updated_on": "2026-10-06T19:14:47Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-10-14T19:16:05Z",
+   "details": [],
+   "id": 376076,
+   "notes": "Bump up.",
+   "private_notes": false,
+   "updated_on": "2026-10-14T19:16:05Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2026-10-21T19:10:42Z",
+   "details": [],
+   "id": 377125,
+   "notes": "bump up",
+   "private_notes": false,
+   "updated_on": "2026-10-21T19:10:42Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2026-10-22T13:18:17Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": "15787",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 377322,
+   "notes": "Tom is looking at this, but its trickier that originally thought - firstly we need to ensure the head object is recovered/backfilled first so we have an up to date snapset before trying to recover the clones. Backfill will recover objects in ascending hobject order which starts with the oldest clone and then newer clones ending with the head before progressing to the next object. Recovery recovers objects in log order, but client I/OO may force objects to be recovered sooner. Stalling recovery of a clone until the recovery of the head object has happened isn't sufficient - we need to ensure recovery of the head object starts ahead of recovery of the clones.\r\n\r\nA further complication is that multiple clones can be recovered in parallel. It is still possible to create a BlueStore clone between an object which has a write in flight and another object but that means we have to track objects that have a recovery write in progress, not just objects that have/have not been recovered when calculating whether a BlueStore clone is possible.",
+   "private_notes": false,
+   "updated_on": "2026-10-22T13:18:17Z",
+   "user": {
+    "id": 14603,
+    "name": "Bill Scales"
+   }
+  },
+  {
+   "created_on": "2026-10-28T19:08:23Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "2",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 380647,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-10-28T19:08:23Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2026-11-04T21:03:52Z",
+   "details": [],
+   "id": 383002,
+   "notes": "Bump up.",
+   "private_notes": false,
+   "updated_on": "2026-11-04T21:03:52Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2026-11-11T20:15:42Z",
+   "details": [],
+   "id": 384819,
+   "notes": "Bump up",
+   "private_notes": false,
+   "updated_on": "2026-11-11T20:15:42Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-11-25T20:21:04Z",
+   "details": [],
+   "id": 387948,
+   "notes": "bump up",
+   "private_notes": false,
+   "updated_on": "2026-11-25T20:21:04Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2026-12-03T21:29:32Z",
+   "details": [],
+   "id": 389935,
+   "notes": "bump",
+   "private_notes": false,
+   "updated_on": "2026-12-03T21:29:32Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  }
+ ],
+ "priority": {
+  "id": 5,
+  "name": "High"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 2,
+  "is_closed": false,
+  "name": "In Progress"
+ },
+ "subject": "calc_*_subsets not actually preserving sharing upon recovery",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2026-12-03T21:29:32Z"
+}

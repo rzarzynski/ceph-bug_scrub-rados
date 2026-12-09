@@ -1,0 +1,185 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 3330,
+  "name": "Jan Krcmar"
+ },
+ "category": {
+  "id": 111,
+  "name": "Administration/Usability"
+ },
+ "closed_on": null,
+ "created_on": "2016-11-17T10:27:13Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "2 - major"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "518"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": [
+    "rados"
+   ]
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "rados tool"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": null
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "hi,\r\n\r\ni've got found problem/feature in pool snapshots\r\n\r\nwhen i delete some object from pool which was previously snapshotted,\r\ni cannot list the object name in the snapshot anymore.\r\n\r\nsteps to reproduce\r\n\r\n# ceph -v\r\nceph version 10.2.3 (ecc23778eb545d8dd55e2e4735b53cc93f92e65b)\r\n# rados -p test ls\r\nfile1\r\n# rados -p test mksnap now\r\n# rados -p test -s now ls\r\nselected snap 3 'now'\r\nfile1\r\n# rados -p test rm file1 # removing object from pool\r\n# rados -p test -s now ls # listing snapshot does not display file1\r\nselected snap 3 'now'\r\n# rados -p test -s now stat file1 # but i can stat file1 in snapshot\r\nselected snap 3 'now'\r\ntest/file1 mtime 2016-11-16 14:07:14.000000, size 329\r\n# rados -p test stat file1 # statting file1 in pool fails correctly\r\n error stat-ing test/file1: (2) No such file or directory\r\n\r\nGregory Farnum <gfarnum@redhat.com> advised me, that it could be some problem with rados ls does not apply SnapContext correrctly.\r\n\r\nplease fix this bug\r\nthanks\r\njan",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 17929,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2016-11-21T06:15:31Z",
+   "details": [],
+   "id": 81640,
+   "notes": "PR https://github.com/ceph/ceph/pull/12092",
+   "private_notes": false,
+   "updated_on": "2016-11-21T06:15:31Z",
+   "user": {
+    "id": 974,
+    "name": "Xinxin Shu"
+   }
+  },
+  {
+   "created_on": "2017-05-24T15:22:54Z",
+   "details": [
+    {
+     "name": "subject",
+     "new_value": "rados tool should bail out if you combine listing and setting the snap ID",
+     "old_value": "rados cannot list object in snapshots",
+     "property": "attr"
+    }
+   ],
+   "id": 91498,
+   "notes": "There is discussion on that (closed) PR. We just don't want to do snap listing as it's even more expensive than normal listing is.",
+   "private_notes": false,
+   "updated_on": "2017-05-24T15:22:54Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  },
+  {
+   "created_on": "2017-06-14T04:06:22Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "category_id",
+     "new_value": "111",
+     "old_value": null,
+     "property": "attr"
+    },
+    {
+     "name": "19",
+     "new_value": "rados tool",
+     "old_value": null,
+     "property": "cf"
+    }
+   ],
+   "id": 92770,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2017-06-14T04:06:22Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": "2016-11-17",
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "rados tool should bail out if you combine listing and setting the snap ID",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2017-06-14T04:06:22Z"
+}

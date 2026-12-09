@@ -1,0 +1,31 @@
+2024-07-23T18:32:30Z Aishwarya Mathuria: relation relates:  -> 58166
+2024-07-29T18:22:57Z Laura Flores: commented: Note from scrub: It looks like this test is actually trying to ensure "grep -q 'mon.b mds.m are running an older version of ceph: 01.00.00-gversion-test'" is present in the health detail, but it could...
+2024-08-05T20:02:21Z Laura Flores: assigned to: (none) -> 10217
+2024-08-05T20:02:21Z Laura Flores: commented: @ksirivad can you take a look?
+2024-08-06T15:02:20Z Kamoltat (Junior) Sirivadhna: commented: sure thing Laura
+2024-08-12T19:34:48Z Radoslaw Zarzynski: commented: bump up.
+2025-05-28T13:58:42Z Naveen Naidu: commented: /a/yuriw-2025-05-06_17:52:35-rados-wip-yuri2-testing-2025-05-06-0729-tentacle-distro-default-smithi/8273633
+2025-06-02T18:29:59Z Laura Flores: commented: @ksirivad writing from bug scrub: Anything new on this bug?
+2025-06-18T03:07:32Z Kamoltat (Junior) Sirivadhna: commented: <pre> 2025-05-07T00:52:36.584 INFO:tasks.workunit.client.0.smithi151.stderr:/home/ubuntu/cephtest/clone.client.0/qa/standalone/misc/ver-health.sh:49: wait_for_health_string: PASSED=true 2025-05-07T00:...
+2025-06-18T03:32:37Z Kamoltat (Junior) Sirivadhna: commented: HealthMonitor is responsible for populating the Health warnings, specifically in: `HealthMonitor::check_for_older_version` where we see that we called mon.get_all_versions, passing `all_versions` whic...
+2025-06-18T03:35:32Z Kamoltat (Junior) Sirivadhna: commented: next step is to go through the Monitor log to see this log line: dout(10) << __func__ << " mds meta=" << meta << dendl and find out whether we are missing the meta data. If we do then we have to inves...
+2025-06-23T18:29:47Z Laura Flores: status: New -> In Progress
+2025-06-30T18:08:09Z Radoslaw Zarzynski: commented: Bump up.
+2025-07-07T21:46:24Z Laura Flores: status: In Progress -> Need More Info
+2025-07-14T18:33:23Z Laura Flores: commented: Bump up
+2025-10-29T17:37:25Z Connor Fawcett: commented: /a/yuriw-2025-10-21_19:06:36-rados-wip-yuri2-testing-2025-10-21-0752-squid-distro-default-smithi/8562555
+2025-11-04T17:50:50Z Laura Flores: commented: Looks like the warning is expected, given that the test is intentionally introducing 1 mon and 1 mds with different versions: https://github.com/ceph/ceph/blob/main/qa/standalone/misc/ver-health.sh <p...
+2025-11-11T20:46:19Z Kamoltat (Junior) Sirivadhna: commented: rados bug scrub: bump
+2025-11-17T19:50:16Z Kamoltat (Junior) Sirivadhna: commented: rados bug scrub: bump up
+2025-11-18T18:56:51Z Kamoltat (Junior) Sirivadhna: tag list: main-failures -> main-failures, not-always-reproducible
+2025-11-18T18:56:51Z Kamoltat (Junior) Sirivadhna: commented: Notice that this issue is non-determistic: Here is a recent teuthology nightly snippet that passed while testing this specific code path: teuthology-2025-11-16_20:00:21-rados-main-distro-default-smith...
+2025-11-24T20:48:32Z Kamoltat (Junior) Sirivadhna: commented: try to reproduce with 10 jobs: ksirivad-2025-11-18_19:13:39-rados:standalone-wip-ksirivad-fix-67093-distro-default-smithi/ 3/10 failed with unrelated failures. Will bump up the number of reproducers
+2025-11-26T21:05:38Z Kamoltat (Junior) Sirivadhna: commented: try to reproduce 50 jobs: /a/ksirivad-2025-11-25_16:56:48-rados:standalone-wip-ksirivad-fix-67093-distro-default-smithi/ 2/48 failed with unrelated failure: The unrelated failure is that while ceph-he...
+2025-11-26T21:17:06Z Kamoltat (Junior) Sirivadhna: commented: Attempting 100 runs to see if we can reproduce the original failures. https://pulpito.ceph.com/ksirivad-2025-11-26_21:10:51-rados:standalone-wip-ksirivad-fix-67093-distro-default-smithi/
+2025-12-01T17:35:46Z Kamoltat (Junior) Sirivadhna: commented: 4/100 failed with the timeout issue pointing to timeout in pg query in is_pg_clean() { local pgid=$1 local pg_state pg_state=$(ceph pg $pgid query 2>/dev/null | jq -r ".state ") "$pg_state" == "active...
+2025-12-01T18:56:05Z Kamoltat (Junior) Sirivadhna: commented: Bug scrub: opened https://tracker.ceph.com/issues/74004 to track the pg query hang issue. We'll have to tackle 74004 before trying to reproduce 67093 further
+2025-12-08T19:03:07Z Laura Flores: commented: Bump up
+2025-12-15T19:42:31Z Radoslaw Zarzynski: commented: #74004 got blocked till excluding a potential regression.
+2026-01-08T20:49:36Z Laura Flores: commented: Scrub note: Bump up
+2026-01-12T19:10:16Z Laura Flores: commented: Kamoltat (Junior) Sirivadhna wrote in #note-24: > Bug scrub: opened https://tracker.ceph.com/issues/74004 to track the pg query hang issue. > We'll have to tackle 74004 before trying to reproduce 6709...
+2026-01-27T18:56:30Z Laura Flores: commented: Bump up

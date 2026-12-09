@@ -1,0 +1,154 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 11254,
+  "name": "Sam Skipsey"
+ },
+ "closed_on": null,
+ "created_on": "2020-05-26T11:33:31Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "Hi,\r\n\r\nRe these threads in the mailing list: https://lists.ceph.io/hyperkitty/list/ceph-users@ceph.io/thread/DPBVNJQXXIP6LB72ALXYZZESWTWNGYVV/ and https://lists.ceph.io/hyperkitty/list/ceph-users@ceph.io/thread/YBYJJ3TVLKGYZWNDU7YSUQSTPHYMHGU7/ \r\n\r\nWe see a number of OSDs with apparently unbounded growth memory in buffer_anon in clusters upgraded to Nautilus.  We have Nautilus (14.2.9) installed on all nodes; some were \r\nnewly installed since the upgrade to Nautilus, and some were upgraded from Mimic. We see these issues across both types of node.\r\n\r\nmempool dump from one such OSD:\r\n\r\n{\r\n\"mempool\": {\r\n\"by_pool\": {\r\n\"bloom_filter\": {\r\n\"items\": 0,\r\n\"bytes\": 0\r\n},\r\n\"bluestore_alloc\": {\r\n\"items\": 5629372,\r\n\"bytes\": 45034976\r\n},\r\n\"bluestore_cache_data\": {\r\n\"items\": 127,\r\n\"bytes\": 65675264\r\n},\r\n\"bluestore_cache_onode\": {\r\n\"items\": 8275,\r\n\"bytes\": 4634000\r\n},\r\n\"bluestore_cache_other\": {\r\n\"items\": 2967913,\r\n\"bytes\": 62469216\r\n},\r\n\"bluestore_fsck\": {\r\n\"items\": 0,\r\n\"bytes\": 0\r\n},\r\n\"bluestore_txc\": {\r\n\"items\": 145,\r\n\"bytes\": 100920\r\n},\r\n\"bluestore_writing_deferred\": {\r\n\"items\": 335,\r\n\"bytes\": 13160884\r\n},\r\n\"bluestore_writing\": {\r\n\"items\": 1406,\r\n\"bytes\": 5379120\r\n},\r\n\"bluefs\": {\r\n\"items\": 1105,\r\n\"bytes\": 24376\r\n},\r\n\"buffer_anon\": {\r\n\"items\": 13705143,\r\n\"bytes\": 40719040439\r\n},\r\n\"buffer_meta\": {\r\n\"items\": 6820143,\r\n\"bytes\": 600172584\r\n},\r\n\"osd\": {\r\n\"items\": 96,\r\n\"bytes\": 1138176\r\n},\r\n\"osd_mapbl\": {\r\n\"items\": 59,\r\n\"bytes\": 7022524\r\n},\r\n\"osd_pglog\": {\r\n\"items\": 491049,\r\n\"bytes\": 156701043\r\n},\r\n\"osdmap\": {\r\n\"items\": 107885,\r\n\"bytes\": 1723616\r\n},\r\n\"osdmap_mapping\": {\r\n\"items\": 0,\r\n\"bytes\": 0\r\n},\r\n\"pgmap\": {\r\n\"items\": 0,\r\n\"bytes\": 0\r\n},\r\n\"mds_co\": {\r\n\"items\": 0,\r\n\"bytes\": 0\r\n},\r\n\"unittest_1\": {\r\n\"items\": 0,\r\n\"bytes\": 0\r\n},\r\n\"unittest_2\": {\r\n\"items\": 0,\r\n\"bytes\": 0\r\n}\r\n},\r\n\"total\": {\r\n\"items\": 29733053,\r\n\"bytes\": 41682277138\r\n}\r\n}\r\n}\r\n\r\nPERF DUMP excerpt:\r\n\r\n\"prioritycache\": {\r\n\"target_bytes\": 4294967296,\r\n\"mapped_bytes\": 38466584576,\r\n\"unmapped_bytes\": 425984,\r\n\"heap_bytes\": 38467010560,\r\n\"cache_bytes\": 134217728\r\n},\r\n\r\n\r\n\r\nI note that this seems to be correlated with those OSDs also losing contact with the cluster in general (for us, but not perhaps for the other cases) - we see lines like this in our ceph-osd logs for some of them:\r\n2020-05-22 03:42:17.396 7fece7912700 -1 monclient: _check_auth_rotating possible clock skew, rotating keys expired way too early (before 2020-05-22 02:42:17.398734)\r\n2020-05-22 03:42:18.940 7fecf9e45700 -1 --2- 10.1.50.28:0/453364 >> [v2:10.1.50.33:6912/55198749,v1:10.1.50.33:6925/55198749] conn(0x564a1b406000 0x564a8d02e580 unknown :-1 s=BANNER_CONNECTING pgs=0 cs=0 l=1 rx=0 tx=0)._handle_peer_banner peer [v2:10.1.50.33:6912/55198749,v1:10.1.50.33:6925/55198749] is using msgr V1 protocol\r\n\r\n(note that other OSDs on the same host have no problems with their connections, so this isn't a network issue - and the issue goes away with a restart, along with the extra memory usage).\r\n\r\n\r\n\r\nThe extra memory usage, in particular, causes high load on our host nodes - including both extensive swapping, and once, an OOMkiller invocation.\r\n\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "fixed_version": {
+  "id": 587,
+  "name": "v14.2.9"
+ },
+ "id": 45706,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2020-11-07T02:34:07Z",
+   "details": [],
+   "id": 178792,
+   "notes": "There's this buffer::list::rebuild buffer_anon leak fix in the master branch that may solve the issue:\r\n\r\nhttps://github.com/ceph/ceph/pull/35584",
+   "private_notes": false,
+   "updated_on": "2020-11-07T02:34:07Z",
+   "user": {
+    "id": 6059,
+    "name": "Zac Medico"
+   }
+  },
+  {
+   "created_on": "2021-05-09T17:12:49Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "category_id",
+     "new_value": null,
+     "old_value": "2",
+     "property": "attr"
+    }
+   ],
+   "id": 194531,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2021-05-09T17:12:49Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "Memory usage in buffer_anon showing unbounded growth in osds on EC pool. (14.2.9)",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2021-05-09T17:12:49Z"
+}

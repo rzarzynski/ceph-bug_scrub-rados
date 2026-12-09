@@ -1,0 +1,254 @@
+{
+ "attachments": [
+  {
+   "author": {
+    "id": 4376,
+    "name": "Nokia ceph-users"
+   },
+   "content_type": "application/x-gzip",
+   "content_url": "https://tracker.ceph.com/attachments/download/5388/ceph-osd.149.log-20210115%20(1).gz",
+   "created_on": "2021-02-18T09:44:34Z",
+   "description": "",
+   "filename": "ceph-osd.149.log-20210115 (1).gz",
+   "filesize": 29487,
+   "id": 5388
+  },
+  {
+   "author": {
+    "id": 4376,
+    "name": "Nokia ceph-users"
+   },
+   "content_type": "application/x-gzip",
+   "content_url": "https://tracker.ceph.com/attachments/download/5389/ceph.log-20210114.gz",
+   "created_on": "2021-02-18T09:51:24Z",
+   "description": "",
+   "filename": "ceph.log-20210114.gz",
+   "filesize": 933406,
+   "id": 5389
+  },
+  {
+   "author": {
+    "id": 4376,
+    "name": "Nokia ceph-users"
+   },
+   "content_type": "text/plain",
+   "content_url": "https://tracker.ceph.com/attachments/download/5394/MCN_CN5_ceph-osd.146.log",
+   "created_on": "2021-02-23T12:22:36Z",
+   "description": "",
+   "filename": "MCN_CN5_ceph-osd.146.log",
+   "filesize": 188370,
+   "id": 5394
+  }
+ ],
+ "author": {
+  "id": 4376,
+  "name": "Nokia ceph-users"
+ },
+ "closed_on": null,
+ "created_on": "2021-02-18T09:51:46Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "2 - major"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "574"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "Hi, \r\n\r\nWe recently see some random OSDs being marked as down status with the below message on one of our Nautilus clusters. There were no big activities being done at the time; only some minimal constant write and read traffic that was ongoing in the cluster. \r\n\r\nceph.log-20201212.gz:2020-12-11 21:57:34.845446 mon.cn1 (mon.0) 113050 : cluster [INF] osd.266 marked down after no beacon for 902.300583 seconds\r\n\r\nBut we have noticed that there is high cpu usage by the respective OSD process at the time it is marked down until we restart the OSD. Once we restart the OSD, cpu usage becomes less again (around 10%) and OSD is marked as up. We don't have any messages in the osd logs that could indicate why there is high cpu and if that is the cause for the issue. In fact, we dont have messages in the osd log from the time the osd went down until the time it was brought up. \r\n\r\n\r\nEnvironment -  5 node 14.2.2 nautilus with 60 OSDs each.  \r\n\r\nLogs of one such failure attached. ",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 49353,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2021-02-18T10:16:36Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "11",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 185411,
+   "notes": "osd.149 went down at 03:25:26\r\n2021-01-14 03:25:25.974634 mon.cn1 (mon.0) 384654 : cluster [INF] osd.149 marked down after no beacon for 902.569519 seconds\r\n\r\nBut attached osd log doesn't contain that point in time:\r\n\r\n2021-01-14 03:38:02.085 7f7bf8034700 -1 received  signal: Hangup from pkill -1 -x ceph-mon|ceph-mgr|ceph-mds|ceph-osd|ceph-fuse|radosgw  (PID: 1845016) UID: 0\r\n...\r\n2021-01-15 03:20:01.318 7fed57589700 -1 received  signal: Hangup from killall -q -1 ceph-mon ceph-mgr ceph-mds ceph-osd ceph-fuse radosgw  (PID: 4193911) UID: 0\r\n\r\nPlease provide relevant OSD log snippet.\r\n\r\nNot to mention that v14.2.2 is too outdated, tons of bugs have been fixes since then...",
+   "private_notes": false,
+   "updated_on": "2021-02-18T10:16:36Z",
+   "user": {
+    "id": 2881,
+    "name": "Igor Fedotov"
+   }
+  },
+  {
+   "created_on": "2021-02-23T12:23:25Z",
+   "details": [
+    {
+     "name": "5394",
+     "new_value": "MCN_CN5_ceph-osd.146.log",
+     "old_value": null,
+     "property": "attachment"
+    }
+   ],
+   "id": 185738,
+   "notes": "Hi , Another occurrence\r\n\r\n_2021-02-22 09:19:43.010071 mon.cn1 (mon.0) 267937 : cluster [INF] osd.146 marked down after no beacon for 902.366627 seconds\r\n_\r\n\r\nBut I don't see any relevant log messages at the time of issue. ",
+   "private_notes": false,
+   "updated_on": "2021-02-23T12:23:25Z",
+   "user": {
+    "id": 4376,
+    "name": "Nokia ceph-users"
+   }
+  },
+  {
+   "created_on": "2021-02-23T12:23:43Z",
+   "details": [],
+   "id": 185739,
+   "notes": "Nokia ceph-users wrote:\r\n> Hi , Another occurrence\r\n> \r\n> _2021-02-22 09:19:43.010071 mon.cn1 (mon.0) 267937 : cluster [INF] osd.146 marked down after no beacon for 902.366627 seconds\r\n> _\r\n> \r\n> But I don't see any relevant log messages at the time of issue on the OSD log.\r\n\r\n",
+   "private_notes": false,
+   "updated_on": "2021-02-23T12:23:43Z",
+   "user": {
+    "id": 4376,
+    "name": "Nokia ceph-users"
+   }
+  },
+  {
+   "created_on": "2021-02-24T04:55:34Z",
+   "details": [],
+   "id": 185800,
+   "notes": "Do you suspect that this is something relevant to 14.2.2 and could be solved with a higher version?",
+   "private_notes": false,
+   "updated_on": "2021-02-24T04:55:34Z",
+   "user": {
+    "id": 4376,
+    "name": "Nokia ceph-users"
+   }
+  },
+  {
+   "created_on": "2021-02-24T10:45:09Z",
+   "details": [],
+   "id": 185816,
+   "notes": "Nokia ceph-users wrote:\r\n> Do you suspect that this is something relevant to 14.2.2 and could be solved with a higher version?\r\n\r\nHard to tell since there are no evident symptoms in the available logs - the last one shows no output for the specified time period and beyond.\r\n\r\nBut IMO upgrade makes sense anyway as tons of issues have been fixed since then. Hopefully the one you're facing is among them... Or fresh release would provide more details for troubleshooting..\r\n\r\n",
+   "private_notes": false,
+   "updated_on": "2021-02-24T10:45:09Z",
+   "user": {
+    "id": 2881,
+    "name": "Igor Fedotov"
+   }
+  },
+  {
+   "created_on": "2021-05-05T14:21:11Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "category_id",
+     "new_value": null,
+     "old_value": "2",
+     "property": "attr"
+    }
+   ],
+   "id": 193999,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2021-05-05T14:21:11Z",
+   "user": {
+    "id": 3,
+    "name": "Sage Weil"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 11,
+  "is_closed": false,
+  "name": "Need More Info"
+ },
+ "subject": "Random OSDs being marked as down even when there is very less activity on the cluster- 14.2.2",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2021-05-05T14:21:11Z"
+}

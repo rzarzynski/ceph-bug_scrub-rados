@@ -1,0 +1,175 @@
+{
+ "attachments": [
+  {
+   "author": {
+    "id": 10344,
+    "name": "chunsong feng"
+   },
+   "content_type": "text/plain",
+   "content_url": "https://tracker.ceph.com/attachments/download/4594/%E7%88%B6%E9%80%80%E5%87%BA.txt",
+   "created_on": "2019-11-20T02:35:45Z",
+   "description": "",
+   "filename": "\u7236\u9000\u51fa.txt",
+   "filesize": 26946,
+   "id": 4594
+  }
+ ],
+ "author": {
+  "id": 10344,
+  "name": "chunsong feng"
+ },
+ "closed_on": null,
+ "created_on": "2019-11-20T02:35:52Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Community (dev)"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "exit() will call pthread_cond_destroy attempting to destroy dpdk::eal::cond\r\nupon which other threads are currently blocked results in undefine\r\nbehavior. Link different libc version test, libc-2.17 can exit,\r\nlibc-2.27 will deadlock, the call stack is as follows:\r\n\r\n<pre>\r\nThread 3 (Thread 0xffff7e5749f0 (LWP 62213)):\r\n#0  0x0000ffff7f3c422c in futex_wait_cancelable (private=<optimized out>, expected=0,\r\n    futex_word=0xaaaadc0e30f4 <dpdk::eal::cond+44>) at ../sysdeps/unix/sysv/linux/futex-internal.h:88\r\n#1  __pthread_cond_wait_common (abstime=0x0, mutex=0xaaaadc0e30f8 <dpdk::eal::lock>, cond=0xaaaadc0e30c8 <dpdk::eal::cond>)\r\n    at pthread_cond_wait.c:502\r\n#2  __pthread_cond_wait (cond=0xaaaadc0e30c8 <dpdk::eal::cond>, mutex=0xaaaadc0e30f8 <dpdk::eal::lock>)\r\n    at pthread_cond_wait.c:655\r\n#3  0x0000ffff7f1f1f80 in std::condition_variable::wait(std::unique_lock<std::mutex>&) ()\r\n   from /usr/lib/aarch64-linux-gnu/libstdc++.so.6\r\n#4  0x0000aaaad37f5078 in dpdk::eal::<lambda()>::operator()(void) const (__closure=<optimized out>, __closure=<optimized out>)\r\n    at ./src/msg/async/dpdk/dpdk_rte.cc:136\r\n#5  0x0000ffff7f1f7ed4 in ?? () from /usr/lib/aarch64-linux-gnu/libstdc++.so.6\r\n#6  0x0000ffff7f3be088 in start_thread (arg=0xffffe73e197f) at pthread_create.c:463\r\n#7  0x0000ffff7efc74ec in thread_start () at ../sysdeps/unix/sysv/linux/aarch64/clone.S:78\r\n\r\nThread 1 (Thread 0xffff7ee3b010 (LWP 62200)):\r\n#0  0x0000ffff7f3c3c38 in futex_wait (private=<optimized out>, expected=12, futex_word=0xaaaadc0e30ec <dpdk::eal::cond+36>)\r\n    at ../sysdeps/unix/sysv/linux/futex-internal.h:61\r\n#1  futex_wait_simple (private=<optimized out>, expected=12, futex_word=0xaaaadc0e30ec <dpdk::eal::cond+36>)\r\n    at ../sysdeps/nptl/futex-internal.h:135\r\n#2  __pthread_cond_destroy (cond=0xaaaadc0e30c8 <dpdk::eal::cond>) at pthread_cond_destroy.c:54\r\n#3  0x0000ffff7ef2be34 in __run_exit_handlers (status=-6, listp=0xffff7f04a5a0 <__exit_funcs>, run_list_atexit=255,\r\n    run_list_atexit@entry=true, run_dtors=run_dtors@entry=true) at exit.c:108\r\n#4  0x0000ffff7ef2bf6c in __GI_exit (status=<optimized out>) at exit.c:139\r\n#5  0x0000ffff7ef176e4 in __libc_start_main (main=0x0, argc=0, argv=0x0, init=<optimized out>, fini=<optimized out>,\r\n    rtld_fini=<optimized out>, stack_end=<optimized out>) at ../csu/libc-start.c:344\r\n#6  0x0000aaaad2939db0 in _start () at ./src/include/buffer.h:642\r\nBacktrace stopped: previous frame identical to this frame (corrupt stack?)\r\n</pre>",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "fixed_version": {
+  "id": 569,
+  "name": "v15.0.0"
+ },
+ "id": 42890,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2019-11-25T22:09:52Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "category_id",
+     "new_value": null,
+     "old_value": "15",
+     "property": "attr"
+    }
+   ],
+   "id": 152664,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2019-11-25T22:09:52Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  },
+  {
+   "created_on": "2020-01-06T05:12:44Z",
+   "details": [
+    {
+     "name": "description",
+     "new_value": "exit() will call pthread_cond_destroy attempting to destroy dpdk::eal::cond\r\nupon which other threads are currently blocked results in undefine\r\nbehavior. Link different libc version test, libc-2.17 can exit,\r\nlibc-2.27 will deadlock, the call stack is as follows:\r\n\r\n<pre>\r\nThread 3 (Thread 0xffff7e5749f0 (LWP 62213)):\r\n#0  0x0000ffff7f3c422c in futex_wait_cancelable (private=<optimized out>, expected=0,\r\n    futex_word=0xaaaadc0e30f4 <dpdk::eal::cond+44>) at ../sysdeps/unix/sysv/linux/futex-internal.h:88\r\n#1  __pthread_cond_wait_common (abstime=0x0, mutex=0xaaaadc0e30f8 <dpdk::eal::lock>, cond=0xaaaadc0e30c8 <dpdk::eal::cond>)\r\n    at pthread_cond_wait.c:502\r\n#2  __pthread_cond_wait (cond=0xaaaadc0e30c8 <dpdk::eal::cond>, mutex=0xaaaadc0e30f8 <dpdk::eal::lock>)\r\n    at pthread_cond_wait.c:655\r\n#3  0x0000ffff7f1f1f80 in std::condition_variable::wait(std::unique_lock<std::mutex>&) ()\r\n   from /usr/lib/aarch64-linux-gnu/libstdc++.so.6\r\n#4  0x0000aaaad37f5078 in dpdk::eal::<lambda()>::operator()(void) const (__closure=<optimized out>, __closure=<optimized out>)\r\n    at ./src/msg/async/dpdk/dpdk_rte.cc:136\r\n#5  0x0000ffff7f1f7ed4 in ?? () from /usr/lib/aarch64-linux-gnu/libstdc++.so.6\r\n#6  0x0000ffff7f3be088 in start_thread (arg=0xffffe73e197f) at pthread_create.c:463\r\n#7  0x0000ffff7efc74ec in thread_start () at ../sysdeps/unix/sysv/linux/aarch64/clone.S:78\r\n\r\nThread 1 (Thread 0xffff7ee3b010 (LWP 62200)):\r\n#0  0x0000ffff7f3c3c38 in futex_wait (private=<optimized out>, expected=12, futex_word=0xaaaadc0e30ec <dpdk::eal::cond+36>)\r\n    at ../sysdeps/unix/sysv/linux/futex-internal.h:61\r\n#1  futex_wait_simple (private=<optimized out>, expected=12, futex_word=0xaaaadc0e30ec <dpdk::eal::cond+36>)\r\n    at ../sysdeps/nptl/futex-internal.h:135\r\n#2  __pthread_cond_destroy (cond=0xaaaadc0e30c8 <dpdk::eal::cond>) at pthread_cond_destroy.c:54\r\n#3  0x0000ffff7ef2be34 in __run_exit_handlers (status=-6, listp=0xffff7f04a5a0 <__exit_funcs>, run_list_atexit=255,\r\n    run_list_atexit@entry=true, run_dtors=run_dtors@entry=true) at exit.c:108\r\n#4  0x0000ffff7ef2bf6c in __GI_exit (status=<optimized out>) at exit.c:139\r\n#5  0x0000ffff7ef176e4 in __libc_start_main (main=0x0, argc=0, argv=0x0, init=<optimized out>, fini=<optimized out>,\r\n    rtld_fini=<optimized out>, stack_end=<optimized out>) at ../csu/libc-start.c:344\r\n#6  0x0000aaaad2939db0 in _start () at ./src/include/buffer.h:642\r\nBacktrace stopped: previous frame identical to this frame (corrupt stack?)\r\n</pre>",
+     "old_value": "exit() will call pthread_cond_destroy attempting to destroy dpdk::eal::cond\r\nupon which other threads are currently blocked results in undefine\r\nbehavior. Link different libc version test, libc-2.17 can exit,\r\nlibc-2.27 will deadlock, the call stack is as follows:\r\nThread 3 (Thread 0xffff7e5749f0 (LWP 62213)):\r\n#0  0x0000ffff7f3c422c in futex_wait_cancelable (private=<optimized out>, expected=0,\r\n    futex_word=0xaaaadc0e30f4 <dpdk::eal::cond+44>) at ../sysdeps/unix/sysv/linux/futex-internal.h:88\r\n#1  __pthread_cond_wait_common (abstime=0x0, mutex=0xaaaadc0e30f8 <dpdk::eal::lock>, cond=0xaaaadc0e30c8 <dpdk::eal::cond>)\r\n    at pthread_cond_wait.c:502\r\n#2  __pthread_cond_wait (cond=0xaaaadc0e30c8 <dpdk::eal::cond>, mutex=0xaaaadc0e30f8 <dpdk::eal::lock>)\r\n    at pthread_cond_wait.c:655\r\n#3  0x0000ffff7f1f1f80 in std::condition_variable::wait(std::unique_lock<std::mutex>&) ()\r\n   from /usr/lib/aarch64-linux-gnu/libstdc++.so.6\r\n#4  0x0000aaaad37f5078 in dpdk::eal::<lambda()>::operator()(void) const (__closure=<optimized out>, __closure=<optimized out>)\r\n    at ./src/msg/async/dpdk/dpdk_rte.cc:136\r\n#5  0x0000ffff7f1f7ed4 in ?? () from /usr/lib/aarch64-linux-gnu/libstdc++.so.6\r\n#6  0x0000ffff7f3be088 in start_thread (arg=0xffffe73e197f) at pthread_create.c:463\r\n#7  0x0000ffff7efc74ec in thread_start () at ../sysdeps/unix/sysv/linux/aarch64/clone.S:78\r\n\r\nThread 1 (Thread 0xffff7ee3b010 (LWP 62200)):\r\n#0  0x0000ffff7f3c3c38 in futex_wait (private=<optimized out>, expected=12, futex_word=0xaaaadc0e30ec <dpdk::eal::cond+36>)\r\n    at ../sysdeps/unix/sysv/linux/futex-internal.h:61\r\n#1  futex_wait_simple (private=<optimized out>, expected=12, futex_word=0xaaaadc0e30ec <dpdk::eal::cond+36>)\r\n    at ../sysdeps/nptl/futex-internal.h:135\r\n#2  __pthread_cond_destroy (cond=0xaaaadc0e30c8 <dpdk::eal::cond>) at pthread_cond_destroy.c:54\r\n#3  0x0000ffff7ef2be34 in __run_exit_handlers (status=-6, listp=0xffff7f04a5a0 <__exit_funcs>, run_list_atexit=255,\r\n    run_list_atexit@entry=true, run_dtors=run_dtors@entry=true) at exit.c:108\r\n#4  0x0000ffff7ef2bf6c in __GI_exit (status=<optimized out>) at exit.c:139\r\n#5  0x0000ffff7ef176e4 in __libc_start_main (main=0x0, argc=0, argv=0x0, init=<optimized out>, fini=<optimized out>,\r\n    rtld_fini=<optimized out>, stack_end=<optimized out>) at ../csu/libc-start.c:344\r\n#6  0x0000aaaad2939db0 in _start () at ./src/include/buffer.h:642\r\nBacktrace stopped: previous frame identical to this frame (corrupt stack?)",
+     "property": "attr"
+    }
+   ],
+   "id": 154963,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2020-01-06T05:12:44Z",
+   "user": {
+    "id": 2317,
+    "name": "Kefu Chai"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "Deadlock occurs when exiting with dpdkstack",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2020-01-06T05:12:44Z"
+}

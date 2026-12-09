@@ -1,0 +1,428 @@
+{
+ "assigned_to": {
+  "id": 4848,
+  "name": "Fr\u00e9d\u00e9ric NASS"
+ },
+ "attachments": [],
+ "author": {
+  "id": 4848,
+  "name": "Fr\u00e9d\u00e9ric NASS"
+ },
+ "category": {
+  "id": 218,
+  "name": "Monitor"
+ },
+ "closed_on": null,
+ "created_on": "2026-07-22T13:32:59Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Community (user)"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "705",
+    "706",
+    "707",
+    "709"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "Monitor"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": "70441"
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": ""
+  }
+ ],
+ "description": "h3. Problem \r\n \r\nChanging a pool's CRUSH rule to a different failure domain moves far more data than the new rule requires: CRUSH recomputes placement statelessly, and the monitors cancel or prune the balancer's pg_upmap_items (check_pg_upmaps/verify_upmap) without ever looking at the acting set \u2014 where the data could often legally stay.\r\n \r\nMeasured on a production map (1600 OSDs, EC 6+2, 16384 PGs, rack -> row):\r\n\r\n*84.5%* of the shards move (~24 PiB) while the minimum required by the new failure domain is *26.5%*; 78.6% of the existing upmap entries are wiped.\r\n \r\nThe wipe is also irreversible: under norebalance, changing the rule and immediately reverting it still leaves *12.15%* of the shards (~3.45 PiB) misplaced with zero bytes actually moved. And no existing tooling covers this scenario \u2014 CERN's upmap-remapped.py pins PGs back to their acting sets, which after a failure-domain change violate the new rule, so the mons reject its pins.\r\n \r\nh3. Why pg_upmap_items items are cleared \r\n \r\nA pg_upmap_items entry is a list of (from -> to) pairs applied to the raw CRUSH mapping: @to@ (the OSD actually holding the data) substitutes @from@ (an OSD of the raw draw) wherever @from@ appears. When the map changes, OSDMap::check_pg_upmaps re-evaluates each entry  gainst the new raw draw \u2014 one draw per PG, by membership, not by position:\r\n \r\n* whole-entry cancel: if the up resulting from applying the pairs violates the new failure domain (two OSDs sharing a bucket), CrushWrapper::verify_upmap rejects it and the *entire* entry is removed, including its individually valid pairs;\r\n\r\n* per-pair prune (only when the above passes): a pair is dropped when its @from@ anchor no longer appears in the new raw draw, or its @to@ is out. Survival therefore depends on the @from@ anchor \u2014 an OSD of the *old* draw \u2014 never on the @to@ that holds the data, and never on the acting set.\r\n\r\nThere is no repair path: a violating or orphaned pair is removed, not re-targeted. On the rack -> row change above this gives: 27.5% of entries cancelled by verify_upmap, 51.1% emptied by pruning, and only 13.4% of the pairs surviving, by anchor coincidence. So one cannot even revert to the previous rule immediatly (with norebalance set) without having data rebalancing.\r\n \r\nh3. Proposal \r\n \r\nOpt-in, off by default: with *mon_crush_rule_change_preserve_acting* set, @ceph osd pool set <pool> crush_rule <rule>@ stages pg_upmap_items *in the same map epoch* as the rule change, keeping each shard on an acting OSD whenever the new failure domain allows it and  elocating only the genuine violators (load-aware placement by default, so the pool stays balanced).\r\n \r\n* Atomic: one epoch, no misplacement window, no norebalance dance; the rule change also becomes safely revertible (round trip = no-op) with no data movement.\r\n\r\n* Same map as above: 26.6% moved (the theoretical floor, 3.2x less data), per-OSD spread CoV 3.7%, 1.4% residual balancer work.\r\n\r\n* Plain pg_upmap_items, no new encoding; every placement validated with verify_upmap; skipped (plain rule change) when require_min_compat_client < luminous, a pg_num change is in flight, or the pool exceeds *mon_crush_rule_change_preserve_acting_max_pgs* .\r\n \r\nh3. Live demos\r\n\r\nDemo N\u00b01: how much data moves when mon_crush_rule_change_preserve_acting is true/false: https://youtu.be/kkK2IndTKPA\r\nDemo N\u00b02: how the cluster reacts to multiple crush rule changes when mon_crush_rule_change_preserve_acting is true/false: https://youtu.be/-r4BffAzOO4\r\n\r\nPR: https://github.com/ceph/ceph/pull/70441\r\n(design details, fill strategies, full measurements, unit test)",
+ "done_ratio": 100,
+ "due_date": null,
+ "estimated_hours": null,
+ "fixed_version": {
+  "id": 705,
+  "name": "v22.0.0"
+ },
+ "id": 78569,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2026-07-24T22:20:15Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "13",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 356863,
+   "notes": "On my list to review.",
+   "private_notes": false,
+   "updated_on": "2026-07-24T22:20:15Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-07-24T22:21:49Z",
+   "details": [
+    {
+     "name": "duplicated",
+     "new_value": "78568",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 356866,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-07-24T22:21:49Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-07-28T20:21:05Z",
+   "details": [],
+   "id": 357843,
+   "notes": "needs review.",
+   "private_notes": false,
+   "updated_on": "2026-07-28T20:21:05Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2026-08-04T20:24:07Z",
+   "details": [],
+   "id": 359086,
+   "notes": "Based off the PR comments, Radek is taking a look.",
+   "private_notes": false,
+   "updated_on": "2026-08-04T20:24:07Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2026-08-11T19:47:13Z",
+   "details": [],
+   "id": 360292,
+   "notes": "Still on my TOREVIEW.",
+   "private_notes": false,
+   "updated_on": "2026-08-11T19:47:13Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2026-08-18T20:03:38Z",
+   "details": [],
+   "id": 361227,
+   "notes": "Radoslaw Zarzynski wrote in #note-5:\r\n> Still on my TOREVIEW.\r\n\r\nSame",
+   "private_notes": false,
+   "updated_on": "2026-08-18T20:03:38Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-08-25T20:05:44Z",
+   "details": [],
+   "id": 362557,
+   "notes": "Bump up",
+   "private_notes": false,
+   "updated_on": "2026-08-25T20:05:44Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-09-01T20:12:14Z",
+   "details": [],
+   "id": 368019,
+   "notes": "Bump up (needs my review)",
+   "private_notes": false,
+   "updated_on": "2026-09-01T20:12:14Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-09-09T19:19:36Z",
+   "details": [],
+   "id": 369157,
+   "notes": "Needs Laura's review.",
+   "private_notes": false,
+   "updated_on": "2026-09-09T19:19:36Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2026-09-15T20:16:08Z",
+   "details": [],
+   "id": 370074,
+   "notes": "Bump up",
+   "private_notes": false,
+   "updated_on": "2026-09-15T20:16:08Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-09-23T22:21:17Z",
+   "details": [],
+   "id": 371764,
+   "notes": "Bump up",
+   "private_notes": false,
+   "updated_on": "2026-09-23T22:21:17Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-10-01T19:41:17Z",
+   "details": [],
+   "id": 373690,
+   "notes": "In progress with reviews. Sorry for the delay on it.",
+   "private_notes": false,
+   "updated_on": "2026-10-01T19:41:17Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-10-06T20:03:53Z",
+   "details": [],
+   "id": 374477,
+   "notes": "Bump up",
+   "private_notes": false,
+   "updated_on": "2026-10-06T20:03:53Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-10-15T19:00:26Z",
+   "details": [],
+   "id": 376231,
+   "notes": "Added my initial thoughts to the PR. It is missing some minor but obvious components, which I have pointed out. I will need to go through it again to thoroughly review everything.",
+   "private_notes": false,
+   "updated_on": "2026-10-15T19:00:26Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-10-21T20:02:15Z",
+   "details": [],
+   "id": 377174,
+   "notes": "Fix still under review",
+   "private_notes": false,
+   "updated_on": "2026-10-21T20:02:15Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2026-10-29T20:08:09Z",
+   "details": [],
+   "id": 380988,
+   "notes": "Fix still under review",
+   "private_notes": false,
+   "updated_on": "2026-10-29T20:08:09Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2026-10-29T20:09:11Z",
+   "details": [],
+   "id": 380990,
+   "notes": "ACK to the new changes; will review",
+   "private_notes": false,
+   "updated_on": "2026-10-29T20:09:11Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-11-05T21:36:04Z",
+   "details": [],
+   "id": 383436,
+   "notes": "Bump up",
+   "private_notes": false,
+   "updated_on": "2026-11-05T21:36:04Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-11-12T22:07:10Z",
+   "details": [],
+   "id": 385190,
+   "notes": "Bump up.",
+   "private_notes": false,
+   "updated_on": "2026-11-12T22:07:10Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2026-11-19T21:01:44Z",
+   "details": [],
+   "id": 386672,
+   "notes": "Bump up (currently looking thru new changes)",
+   "private_notes": false,
+   "updated_on": "2026-11-19T21:01:44Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-11-19T21:12:40Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": "4848",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 386691,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-11-19T21:12:40Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-11-30T20:54:59Z",
+   "details": [],
+   "id": 389019,
+   "notes": "@lflores still taking a look.",
+   "private_notes": false,
+   "updated_on": "2026-11-30T20:54:59Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2026-12-03T21:04:43Z",
+   "details": [],
+   "id": 389913,
+   "notes": "PR needs rebasing",
+   "private_notes": false,
+   "updated_on": "2026-12-03T21:04:43Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "relations": [
+  {
+   "delay": null,
+   "id": 25039,
+   "issue_id": 78568,
+   "issue_to_id": 78569,
+   "relation_type": "duplicates"
+  }
+ ],
+ "start_date": null,
+ "status": {
+  "id": 13,
+  "is_closed": false,
+  "name": "Fix Under Review"
+ },
+ "subject": "mon: minimize data movement when a pool's CRUSH rule is changed (preserve acting sets via pg-upmap-items)",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 7,
+  "name": "Enhancement"
+ },
+ "updated_on": "2026-12-03T21:04:43Z"
+}

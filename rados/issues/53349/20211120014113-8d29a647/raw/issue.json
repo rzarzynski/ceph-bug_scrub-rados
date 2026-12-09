@@ -1,0 +1,118 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 13417,
+  "name": "mingpo li"
+ },
+ "category": {
+  "id": 117,
+  "name": "Performance/Resource Usage"
+ },
+ "closed_on": null,
+ "created_on": "2021-11-20T01:41:13Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Community (user)"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "607"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "In a test, I found that when random writes with an IO size of 512B are performed on the rbd, The pool's stat_sum.num_bytes will grow rapidly,Thousands of times the actual data.\r\nFollowing is the data obtained with 'ceph report':\r\n\r\n_\"poolid\": 32,\r\n    \"num_pg\": 512,\r\n    \"stat_sum\": {\r\n      \"num_bytes\": 21554570771,\r\n      \"num_objects\": 9750,\r\n      \"num_object_clones\": 0,\r\n      \"num_object_copies\": 19500,\r\n      \"num_objects_missing_on_primary\": 0,\r\n      \"num_objects_missing\": 0,\r\n      \"num_objects_degraded\": 0,\r\n      \"num_objects_misplaced\": 0,\r\n      \"num_objects_unfound\": 0,\r\n      \"num_objects_dirty\": 9750,\r\n      \"num_whiteouts\": 0,\r\n      \"num_read\": 59,\r\n      \"num_read_kb\": 159,\r\n      \"num_write\": 11374,\r\n      \"num_write_kb\": 11365,\r\n      \"num_scrub_errors\": 0,\r\n      \"num_shallow_scrub_errors\": 0,\r\n      \"num_deep_scrub_errors\": 0,\r\n      \"num_objects_recovered\": 10,\r\n      \"num_bytes_recovered\": 2560,\r\n      \"num_keys_recovered\": 0,\r\n      \"num_objects_omap\": 0,\r\n      \"num_objects_hit_set_archive\": 0,\r\n      \"num_bytes_hit_set_archive\": 0,\r\n      \"num_flush\": 0,\r\n      \"num_flush_kb\": 0,\r\n      \"num_evict\": 0,\r\n      \"num_evict_kb\": 0,\r\n      \"num_promote\": 0,\r\n      \"num_flush_mode_high\": 0,\r\n      \"num_flush_mode_low\": 0,\r\n      \"num_evict_mode_some\": 0,\r\n      \"num_evict_mode_full\": 0,\r\n      \"num_objects_pinned\": 0,\r\n      \"num_legacy_snapsets\": 0,\r\n      \"num_large_omap_objects\": 0,\r\n      \"num_objects_manifest\": 0,\r\n      \"num_omap_bytes\": 0,\r\n      \"num_omap_keys\": 0,\r\n      \"num_objects_repaired\": 0\r\n    },\r\n    \"store_stats\": {\r\n      \"total\": 0,\r\n      \"available\": 0,\r\n      \"internally_reserved\": 0,\r\n      \"allocated\": 1485045760,\r\n      \"data_stored\": 11619366,\r\n      \"data_compressed\": 0,\r\n      \"data_compressed_allocated\": 0,\r\n      \"data_compressed_original\": 0,\r\n      \"omap_allocated\": 0,\r\n      \"internal_metadata\": 0\r\n    },_\r\n\r\nstore_stats.data_stored only is 11619366,but stat_sum.num_bytes is 21554570771.\r\nThen I read the code, I found that in function \"PrimaryLogPG::write_update_size_and_usage\":\r\nnew_size = offset + length\r\nSo if a large number of small IO are randomly written with relatively large offset, new_size will be larger than actual size.At the same time,Pool checks whether is full through num_bytes,This will cause the pool to be marked as full but actually only use a very small part of the space.I want to ask if this is reasonable?\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 53349,
+ "is_private": false,
+ "journals": [],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "stat_sum.num_bytes of pool is incorrect when randomly writing small IOs to the pool ",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2021-11-20T01:41:13Z"
+}

@@ -1,0 +1,222 @@
+{
+ "attachments": [
+  {
+   "author": {
+    "id": 4376,
+    "name": "Nokia ceph-users"
+   },
+   "content_type": "application/x-gzip",
+   "content_url": "https://tracker.ceph.com/attachments/download/4445/ceph.log-20190924-extract.gz",
+   "created_on": "2019-09-26T07:21:05Z",
+   "description": "",
+   "filename": "ceph.log-20190924-extract.gz",
+   "filesize": 641284,
+   "id": 4445
+  },
+  {
+   "author": {
+    "id": 4376,
+    "name": "Nokia ceph-users"
+   },
+   "content_type": "text/plain",
+   "content_url": "https://tracker.ceph.com/attachments/download/4446/ceph.conf",
+   "created_on": "2019-09-26T07:24:21Z",
+   "description": "",
+   "filename": "ceph.conf",
+   "filesize": 2305,
+   "id": 4446
+  },
+  {
+   "author": {
+    "id": 4376,
+    "name": "Nokia ceph-users"
+   },
+   "content_type": "text/plain",
+   "content_url": "https://tracker.ceph.com/attachments/download/4447/ceph-osd-tree.txt",
+   "created_on": "2019-09-26T10:25:27Z",
+   "description": "",
+   "filename": "ceph-osd-tree.txt",
+   "filesize": 21754,
+   "id": 4447
+  }
+ ],
+ "author": {
+  "id": 4376,
+  "name": "Nokia ceph-users"
+ },
+ "closed_on": null,
+ "created_on": "2019-09-26T10:30:45Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "574"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "Environment - \r\n5 node Nautilus cluster\r\n67 OSDs per node - 4TB HDD per OSD\r\n\r\nWe are trying a use case where we shut down the private interface on one of the nodes and check the status of the cluster. After the private interface is shutdown and all OSDs respective to the node are marked as down, we are constantly seeing 'slow ops' reported. We did the same use case in Luminous as well. But we didnt see this issue then. \r\n\r\n \r\nThe interface of CN1 was shut down at Mon Sep 23 16:58:38 UTC 2019. \r\nAt 2019-09-23 17:01:40 it is reported that 1 host is down(67 osds down).\r\nBut until we start the interface at Mon Sep 23 17:26:40 UTC 2019 we are continuously seeing these slow ops messages. \r\n\r\nWe also see that the OSDs are being reported failed and then getting cancelled often like below even after the log reported that 1 host is down. \r\n\r\n2019-09-23 17:10:05.713754 mon.cn1 (mon.0) 144660 : cluster [DBG] osd.257 reported failed by osd.42\r\n2019-09-23 17:10:08.563028 mon.cn1 (mon.0) 144987 : cluster [DBG] osd.257 failure report canceled by osd.39\r\n2019-09-23 17:10:09.812303 mon.cn1 (mon.0) 145132 : cluster [DBG] osd.257 failure report canceled by osd.42\r\n\r\nAttaching the respective ceph log, ceph conf and ceph osd tree output\r\n\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 42060,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2019-09-26T10:48:40Z",
+   "details": [],
+   "id": 147034,
+   "notes": "Hi, \r\nWhen i mention private network i am referring to the cluster_network.",
+   "private_notes": false,
+   "updated_on": "2019-09-26T10:48:40Z",
+   "user": {
+    "id": 4376,
+    "name": "Nokia ceph-users"
+   }
+  },
+  {
+   "created_on": "2019-10-02T21:09:10Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "11",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 147539,
+   "notes": "What workload are you running; does it have its own metrics? Is there evidence that Nautilus is slower or behaving worse than Luminous apart from the slow op reports? (ie, could it be improved transparency rather than worse behavior?)\r\n\r\nDid the OSDs on the host with a down cluster network stay down or did they try and turn back on? OSD failures getting canceled can happen if the OSD is genuinely slow but staying alive.",
+   "private_notes": false,
+   "updated_on": "2019-10-02T21:09:10Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  },
+  {
+   "created_on": "2019-10-08T12:09:49Z",
+   "details": [],
+   "id": 148003,
+   "notes": "We monitor rados outage in both scenarios. \r\nFor luminous, when the interface was shut down - ~60 seconds rados outage\r\nFor nautilus, ~84 seconds rados outage\r\n\r\n\r\nYes, the OSDs on the respective host tried to turn back on. We came to know that the heartbeat for the OSDs happen via both the cluster network and public network. Here we have stopped only the cluster network; the public network is still up. So the heartbeat will still be successful via the public network. Could it be that because of this, the OSD failures are getting cancelled?\r\n\r\n",
+   "private_notes": false,
+   "updated_on": "2019-10-08T12:09:49Z",
+   "user": {
+    "id": 4376,
+    "name": "Nokia ceph-users"
+   }
+  },
+  {
+   "created_on": "2019-10-09T21:28:18Z",
+   "details": [],
+   "id": 148242,
+   "notes": "Do the OSDs ever stay down once their cluster network is disabled?\r\n\r\nGenerally speaking, if they only have the cluster network down, they can delay getting marked down but it should proceed eventually. It's possible there's a bug with the heartbeating when the network states disagree, though.",
+   "private_notes": false,
+   "updated_on": "2019-10-09T21:28:18Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  },
+  {
+   "created_on": "2019-10-15T08:47:22Z",
+   "details": [],
+   "id": 148665,
+   "notes": "Yes, ~3 minutes after disabling the network, the OSDs became down. I started the network after 5 minutes and until then, the OSDs stayed down. \r\n\r\nBefore the respective OSDs are marked down, the OSDs from other nodes get reported as failed and then the report gets cancelled within seconds. This process happens multiple times before the expected OSDs become down.",
+   "private_notes": false,
+   "updated_on": "2019-10-15T08:47:22Z",
+   "user": {
+    "id": 4376,
+    "name": "Nokia ceph-users"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": "2019-09-26",
+ "status": {
+  "id": 11,
+  "is_closed": false,
+  "name": "Need More Info"
+ },
+ "subject": "Slow ops seen when one ceph private interface is shut down",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2019-10-15T08:47:22Z"
+}

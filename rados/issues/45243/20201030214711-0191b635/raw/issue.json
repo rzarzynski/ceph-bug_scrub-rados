@@ -1,0 +1,155 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 2566,
+  "name": "Brad Hubbard"
+ },
+ "category": {
+  "id": 114,
+  "name": "Scrub/Repair"
+ },
+ "closed_on": null,
+ "created_on": "2020-04-24T02:59:30Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "/a/yuriw-2020-04-18_19:56:53-rados-wip-yuri4-testing-2020-04-18-1756-nautilus-distro-basic-smithi/4965037\r\n\r\n<pre>\r\n2020-04-18T23:09:00.922 INFO:tasks.workunit.client.0.smithi081.stderr://home/ubuntu/cephtest/clone.client.0/qa/standalone/scrub/osd-scrub-repair.sh:697: TEST_repair_statjq '.pg_map.osd_stats[] | select(.osd == 0 ).num_shards_repaired'\r\n2020-04-18T23:09:01.224 INFO:tasks.workunit.client.0.smithi081.stderr:dumped all\r\n2020-04-18T23:09:01.237 INFO:tasks.workunit.client.0.smithi081.stderr:/home/ubuntu/cephtest/clone.client.0/qa/standalone/scrub/osd-scrub-repair.sh:697: TEST_repair_statsCOUNT=12\r\n2020-04-18T23:09:01.237 INFO:tasks.workunit.client.0.smithi081.stderr:/home/ubuntu/cephtest/clone.client.0/qa/standalone/scrub/osd-scrub-repair.sh:698: TEST_repair_statstest 12 = 13\r\n2020-04-18T23:09:01.237 INFO:tasks.workunit.client.0.smithi081.stderr:/home/ubuntu/cephtest/clone.client.0/qa/standalone/scrub/osd-scrub-repair.sh:698: TEST_repair_statsreturn 1\r\n2020-04-18T23:09:01.238 INFO:tasks.workunit.client.0.smithi081.stderr:/home/ubuntu/cephtest/clone.client.0/qa/standalone/scrub/osd-scrub-repair.sh:63: run:  return 1\r\n2020-04-18T23:09:01.238 INFO:tasks.workunit.client.0.smithi081.stderr:/home/ubuntu/cephtest/clone.client.0/qa/standalone/ceph-helpers.sh:2142: main:  code=1\r\n2020-04-18T23:09:01.238 INFO:tasks.workunit.client.0.smithi081.stderr:/home/ubuntu/cephtest/clone.client.0/qa/standalone/ceph-helpers.sh:2144: main:  teardown td/osd-scrub-repair 1\r\n</pre>\r\n\r\nThat's this code.\r\n\r\n<pre>\r\n 638     local REPAIRS=26\r\n...\r\n 685     ceph pg $pgid query | jq '.info.stats.stat_sum'                                                                                                                                                                                     \r\n 686     COUNT=$(ceph pg $pgid query | jq '.info.stats.stat_sum.num_objects_repaired')                                                                                                                                                       \r\n 687     test \"$COUNT\" = \"$REPAIRS\" || return 1                                                                                                                                                                                              \r\n 688                                                                                                                                                                                                                                         \r\n 689     for osd in $(seq 0 $(expr $OSDS - 1)) ; do                                                                                                                                                                                          \r\n 690       if [ $osd = $other -o $osd = $primary ]; then                                                                                                                                                                                     \r\n 691         repair=$(expr $REPAIRS / 2)                                                                                                                                                                                                     \r\n 692       else                                                                                                                                                                                                                              \r\n 693         repair=\"0\"                                                                                                                                                                                                                      \r\n 694       fi                                                                                                                                                                                                                                \r\n 695                                                                                                                                                                                                                                         \r\n 696       ceph pg dump --format=json-pretty | jq \".pg_map.osd_stats[] | select(.osd == $osd )\"                                                                                                                                              \r\n 697       COUNT=$(ceph pg dump --format=json-pretty | jq \".pg_map.osd_stats[] | select(.osd == $osd ).num_shards_repaired\")                                                                                                                 \r\n 698       test \"$COUNT\" = \"$repair\" || return 1\r\n</pre>\r\n\r\nSo it looks like we repaired 13 objects but only 12 shards?",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 45243,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2020-04-29T21:11:44Z",
+   "details": [
+    {
+     "name": "subject",
+     "new_value": "nautilus: qa/standalone/scrub/osd-scrub-repair.sh fails with osd-scrub-repair.sh:698: TEST_repair_statsreturn 1",
+     "old_value": "/qa/standalone/scrub/osd-scrub-repair.sh fails with osd-scrub-repair.sh:698: TEST_repair_statsreturn 1",
+     "property": "attr"
+    }
+   ],
+   "id": 164564,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2020-04-29T21:11:44Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  },
+  {
+   "created_on": "2020-10-30T21:47:11Z",
+   "details": [
+    {
+     "name": "priority_id",
+     "new_value": "4",
+     "old_value": "5",
+     "property": "attr"
+    }
+   ],
+   "id": 178315,
+   "notes": "Haven't seen it recently but there might still be a race somewhere which causes this.",
+   "private_notes": false,
+   "updated_on": "2020-10-30T21:47:11Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "nautilus: qa/standalone/scrub/osd-scrub-repair.sh fails with osd-scrub-repair.sh:698: TEST_repair_statsreturn 1",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2020-10-30T21:47:11Z"
+}

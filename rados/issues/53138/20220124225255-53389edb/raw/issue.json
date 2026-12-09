@@ -1,0 +1,182 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 10543,
+  "name": "Deepika Upadhyay"
+ },
+ "closed_on": null,
+ "created_on": "2021-11-03T13:40:42Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "<pre>\r\n2021-11-02T14:46:34.713 INFO:tasks.ceph:Scrubbing osd.0\r\n2021-11-02T14:46:34.714 DEBUG:teuthology.orchestra.run.smithi008:> sudo adjust-ulimits ceph-coverage /home/ubuntu/cephtest/archive/coverage timeout 120 ceph --cluster ceph tell osd.0 config set osd_debug_deep_scrub_sleep 0\r\n2021-11-02T14:46:34.872 INFO:teuthology.orchestra.run.smithi008.stdout:{\r\n2021-11-02T14:46:34.873 INFO:teuthology.orchestra.run.smithi008.stdout:    \"success\": \"osd_debug_deep_scrub_sleep = '0.000000' (not observed, change may require restart) \"\r\n2021-11-02T14:46:34.873 INFO:teuthology.orchestra.run.smithi008.stdout:}\r\n2021-11-02T14:46:34.885 DEBUG:teuthology.orchestra.run.smithi008:> sudo adjust-ulimits ceph-coverage /home/ubuntu/cephtest/archive/coverage timeout 120 ceph --cluster ceph osd deep-scrub 0\r\n2021-11-02T14:46:35.188 INFO:teuthology.orchestra.run.smithi008.stderr:instructed osd(s) 0 to deep-scrub\r\n2021-11-02T14:46:35.199 INFO:tasks.ceph:Scrubbing osd.1\r\n2021-11-02T14:46:35.199 DEBUG:teuthology.orchestra.run.smithi008:> sudo adjust-ulimits ceph-coverage /home/ubuntu/cephtest/archive/coverage timeout 120 ceph --cluster ceph tell osd.1 config set osd_debug_deep_scrub_sleep 0\r\n2021-11-02T14:46:35.343 INFO:teuthology.orchestra.run.smithi008.stdout:{\r\n2021-11-02T14:46:35.343 INFO:teuthology.orchestra.run.smithi008.stdout:    \"success\": \"osd_debug_deep_scrub_sleep = '0.000000' (not observed, change may require restart) \"\r\n2021-11-02T14:46:35.343 INFO:teuthology.orchestra.run.smithi008.stdout:}\r\n2021-11-02T14:46:35.354 DEBUG:teuthology.orchestra.run.smithi008:> sudo adjust-ulimits ceph-coverage /home/ubuntu/cephtest/archive/coverage timeout 120 ceph --cluster ceph osd deep-scrub 1\r\n2021-11-02T14:46:35.654 INFO:teuthology.orchestra.run.smithi008.stderr:instructed osd(s) 1 to deep-scrub\r\n2021-11-02T14:46:35.664 INFO:tasks.ceph:Scrubbing osd.2\r\n</pre>\r\n\r\n<pre>\r\nfailure_reason: '\"2021-11-02T14:37:56.579360+0000 mon.a (mon.0) 879 : cluster [WRN]\r\n  Health check failed: Degraded data redundancy: 3/1164 objects degraded (0.258%),\r\n  3 pgs degraded (PG_DEGRADED)\" in cluster log'\r\nflavor: default\r\n</pre>\r\n\r\nalthough RBD tests finish fine, this is seen when trying to wind-up the tests.\r\n\r\n/ceph/teuthology-archive/ideepika-2021-11-02_12:33:30-rbd-wip-ssd-cache-testing-distro-basic-smithi/6477559/teuthology.log\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 53138,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2021-11-12T18:51:45Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "18",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 205938,
+   "notes": "This warning comes up because there are PGs recovering, probably because the test is injecting failures - we can ignore such warnings.\r\n\r\n\r\n<pre>\r\n2021-11-02T14:37:55.923243+0000 mgr.x (mgr.14099) 334 : cluster [DBG] pgmap v865: 41 pgs: 1 active+recovering+undersized+remapped, 3 active+recovering+undersized+degraded+remapped, 37 active+clean; 454 MiB data, 1.4 GiB used, 719 GiB / 720 GiB avail; 22 MiB/s rd, 35 MiB/s wr, 1.48k op/s; 3/1164 objects degraded (0.258%); 22/1164 objects misplaced (1.890%); 2.6 MiB/s, 4 keys/s, 6 objects/s recovering\r\n2021-11-02T14:37:57.569993+0000 mon.a (mon.0) 880 : cluster [DBG] osdmap e542: 8 total, 8 up, 8 in\r\n2021-11-02T14:37:55.923243+0000 mgr.x (mgr.14099) 334 : cluster [DBG] pgmap v865: 41 pgs: 1 active+recovering+undersized+remapped, 3 active+recovering+undersized+degraded+remapped, 37 active+clean; 454 MiB data, 1.4 GiB used, 719 GiB / 720 GiB avail; 22 MiB/s rd, 35 MiB/s wr, 1.48k op/s; 3/1164 objects degraded (0.258%); 22/1164 objects misplaced (1.890%); 2.6 MiB/s, 4 keys/s, 6 objects/s recovering\r\n2021-11-02T14:37:57.569993+0000 mon.a (mon.0) 880 : cluster [DBG] osdmap e542: 8 total, 8 up, 8 in\r\n2021-11-02T14:37:57.923775+0000 mgr.x (mgr.14099) 335 : cluster [DBG] pgmap v867: 41 pgs: 1 active+recovering+undersized+remapped, 3 active+recovering+undersized+degraded+remapped, 37 active+clean; 454 MiB data, 1.4 GiB used, 719 GiB / 720 GiB avail; 734 KiB/s rd, 6.7 MiB/s wr, 557 op/s; 3/1164 objects degraded (0.258%); 22/1164 objects misplaced (1.890%); 2.2 MiB/s, 4 keys/s, 5 objects/s recovering\r\n2021-11-02T14:37:58.570932+0000 mon.a (mon.0) 881 : cluster [DBG] osdmap e543: 8 total, 8 up, 8 in\r\n2021-11-02T14:37:57.923775+0000 mgr.x (mgr.14099) 335 : cluster [DBG] pgmap v867: 41 pgs: 1 active+recovering+undersized+remapped, 3 active+recovering+undersized+degraded+remapped, 37 active+clean; 454 MiB data, 1.4 GiB used, 719 GiB / 720 GiB avail; 734 KiB/s rd, 6.7 MiB/s wr, 557 op/s; 3/1164 objects degraded (0.258%); 22/1164 objects misplaced (1.890%); 2.2 MiB/s, 4 keys/s, 5 objects/s recovering\r\n</pre>",
+   "private_notes": false,
+   "updated_on": "2021-11-12T18:51:45Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  },
+  {
+   "created_on": "2021-12-02T20:39:53Z",
+   "details": [],
+   "id": 206947,
+   "notes": "@Neha I am seeing these failures more than usual, maybe we might be having performance regression, if not, can we increase the timeout?",
+   "private_notes": false,
+   "updated_on": "2021-12-02T20:39:53Z",
+   "user": {
+    "id": 10543,
+    "name": "Deepika Upadhyay"
+   }
+  },
+  {
+   "created_on": "2021-12-02T20:40:06Z",
+   "details": [
+    {
+     "name": "priority_id",
+     "new_value": "5",
+     "old_value": "4",
+     "property": "attr"
+    }
+   ],
+   "id": 206948,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2021-12-02T20:40:06Z",
+   "user": {
+    "id": 10543,
+    "name": "Deepika Upadhyay"
+   }
+  },
+  {
+   "created_on": "2022-01-24T22:52:55Z",
+   "details": [
+    {
+     "name": "priority_id",
+     "new_value": "4",
+     "old_value": "5",
+     "property": "attr"
+    }
+   ],
+   "id": 209127,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2022-01-24T22:52:55Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 18,
+  "is_closed": false,
+  "name": "Triaged"
+ },
+ "subject": "cluster [WRN]   Health check failed: Degraded data redundancy: 3/1164 objects degraded (0.258%) seen in rbd",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2022-01-24T22:52:55Z"
+}

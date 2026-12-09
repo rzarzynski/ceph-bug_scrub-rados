@@ -1,0 +1,201 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 10181,
+  "name": "Sridhar Seshasayee"
+ },
+ "closed_on": null,
+ "created_on": "2026-10-14T11:26:33Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": ""
+  }
+ ],
+ "description": "/a/lflores-2026-10-13_21:35:20-rados-wip-lflores-testing-5-2026-10-12-1143-distro-default-gibba\r\n3 Jobs: ['634603', '634596', '634575']\r\n\r\n*Description:*\r\n\r\nrados/upgrade/cephx/release-X/{\u2026 00-from/v20.2.0 \u2026 02-workload/radosbench \u2026 13-healthy} failed on gibba hosts.\r\nThe failure comes from the workload and roles layout exhausting the root filesystem on gibba022. It is not a cephx or\r\nupgrade-logic problem. The final reported error is a ceph osd dump timeout, which is a late symptom.\r\n\r\n*Sequence leading to failure:(Job: 634603)*\r\n\r\n<pre>\r\n22:53:52: the 900 s radosbench workload (time: 900, 02-workload/radosbench) starts at about 123 MB/s. install.upgrade starts in the same window.\r\n23:03:14: osd.4 aborts with bdev(\u2026 /var/lib/ceph/osd/ceph-4/block) _aio_thread got r=-28 (No space left on device).\r\n23:04:32: mon.a fails with rocksdb: submit_common error: IO error: No space left on device \u2026 store.db/000016.log, then ceph_abort_msg(\"failed to write to db\").\r\n23:08:17: the teuthology daemon watchdog sees osd.4 failed for about 301 s and logs BARK! unmounting mounts and killing all daemons.\r\n23:08:19: SIGTERM goes to all remaining daemons, including mon.b and mon.c, which were still in quorum.\r\n23:35:16: install.upgrade finishes. The ceph.restart task restarts only the mgrs, and every mon is down, so all client connections fail.\r\n23:39:16: ceph osd dump hits its 120 s timeout, which produces the traceback.\r\n</pre>\r\n\r\n*Root cause:*\r\n\r\nrelease-X/roles.yaml places 5 OSDs on each OSD host (osd.0-4 and osd.5-9, from commit 772a62c1afa \"qa: add more OSDs\").\r\ngibba nodes expose only 4 scratch LVs (/dev/vg_nvme/lv_1\u2026lv_4). osd.0-3 and osd.5-8 get a device. osd.4 and osd.9 do not, and \r\nkeep their data on the root filesystem. mkfs sizes each bluestore block file at 100 GiB sparse (_setup_block_symlink_or_file \r\nresized block file to 100 GiB). The file for osd.4 lives on root and grows under the write load. The mon store is on the same\r\nroot fs. The background radosbench writes about 123 MB/s, roughly 69 GB logical before the crash, and replication multiplies\r\nthat across the OSDs.\r\n\r\n*Comparison with a passing run on the same machine type:*\r\n\r\nAnother upgrade job from the same run passed:\r\nThe passing job did not write data and is a key differentiator here.\r\n(See job: /a/lflores-2026-10-12_22:55:44-rados-wip-lflores-testing-5-2026-10-12-1143-distro-default-gibba/630436)\r\n\r\nThe job that failed had 02-workload/radosbench for 900 secs and wrote about 69 GB logical in 560 secs, before the crash.\r\nThe job that passed had 02-workload/none only wrote about 4.4 GB (only the final 10 s radosbench)\r\n\r\nAny 02-workload/radosbench variant that lands on a machine with 4 scratch devices and a root fs of this size can\r\nfail this way regardless of the code under test. This hides real upgrade regressions behind an infrastructure failure.\r\n\r\n*Possible remediation steps:*\r\n\r\n1. Check how other 02-workload/radosbench jobs of this suite fared on gibba and on other machine types.\r\n2. Make the suite's roles match the available devices, with at most 4 OSDs per host on gibba (instead of 5), or \r\n3. Cap the workload with bluestore block size and/or a shorter radosbench time.\r\n4. Alternatively, increase root-fs capacity on gibba nodes.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 81769,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2026-10-14T11:27:20Z",
+   "details": [
+    {
+     "name": "description",
+     "new_value": "/a/lflores-2026-10-13_21:35:20-rados-wip-lflores-testing-5-2026-10-12-1143-distro-default-gibba\r\n3 Jobs: ['634603', '634596', '634575']\r\n\r\nDescription:\r\n\r\nrados/upgrade/cephx/release-X/{\u2026 00-from/v20.2.0 \u2026 02-workload/radosbench \u2026 13-healthy} failed on gibba hosts.\r\nThe failure comes from the workload and roles layout exhausting the root filesystem on gibba022. It is not a cephx or\r\nupgrade-logic problem. The final reported error is a ceph osd dump timeout, which is a late symptom.\r\n\r\nSequence leading to failure:\r\n\r\n<pre>\r\n22:53:52: the 900 s radosbench workload (time: 900, 02-workload/radosbench) starts at about 123 MB/s. install.upgrade starts in the same window.\r\n23:03:14: osd.4 aborts with bdev(\u2026 /var/lib/ceph/osd/ceph-4/block) _aio_thread got r=-28 (No space left on device).\r\n23:04:32: mon.a fails with rocksdb: submit_common error: IO error: No space left on device \u2026 store.db/000016.log, then ceph_abort_msg(\"failed to write to db\").\r\n23:08:17: the teuthology daemon watchdog sees osd.4 failed for about 301 s and logs BARK! unmounting mounts and killing all daemons.\r\n23:08:19: SIGTERM goes to all remaining daemons, including mon.b and mon.c, which were still in quorum.\r\n23:35:16: install.upgrade finishes. The ceph.restart task restarts only the mgrs, and every mon is down, so all client connections fail.\r\n23:39:16: ceph osd dump hits its 120 s timeout, which produces the traceback.\r\n</pre>\r\n\r\nRoot cause\r\n\r\nrelease-X/roles.yaml places 5 OSDs on each OSD host (osd.0-4 and osd.5-9, from commit 772a62c1afa \"qa: add more OSDs\").\r\ngibba nodes expose only 4 scratch LVs (/dev/vg_nvme/lv_1\u2026lv_4). osd.0-3 and osd.5-8 get a device. osd.4 and osd.9 do not, and \r\nkeep their data on the root filesystem. mkfs sizes each bluestore block file at 100 GiB sparse (_setup_block_symlink_or_file \r\nresized block file to 100 GiB). The file for osd.4 lives on root and grows under the write load. The mon store is on the same\r\nroot fs. The background radosbench writes about 123 MB/s, roughly 69 GB logical before the crash, and replication multiplies\r\nthat across the OSDs.\r\n\r\nComparison with a passing run on the same machine type:\r\n\r\nAnother upgrade job from the same run passed:\r\nThe passing job did not write data and is a key differentiator here.\r\n(See job: /a/lflores-2026-10-12_22:55:44-rados-wip-lflores-testing-5-2026-10-12-1143-distro-default-gibba/630436)\r\n\r\nThe job that failed had 02-workload/radosbench for 900 secs and wrote about 69 GB logical in 560 secs, before the crash.\r\nThe job that passed had 02-workload/none only wrote about 4.4 GB (only the final 10 s radosbench)\r\n\r\nAny 02-workload/radosbench variant that lands on a machine with 4 scratch devices and a root fs of this size can\r\nfail this way regardless of the code under test. This hides real upgrade regressions behind an infrastructure failure.\r\n\r\nPossible remediation steps:\r\n\r\n1. Check how other 02-workload/radosbench jobs of this suite fared on gibba and on other machine types.\r\n2. Make the suite's roles match the available devices, with at most 4 OSDs per host on gibba (instead of 5), or \r\n3. Cap the workload with bluestore block size and/or a shorter radosbench time.\r\n4. Alternatively, increase root-fs capacity on gibba nodes.",
+     "old_value": "/a/lflores-2026-10-13_21:35:20-rados-wip-lflores-testing-5-2026-10-12-1143-distro-default-gibba\r\n3 Jobs: ['634603', '634596', '634575']\r\n\r\nDescription:\r\n\r\nrados/upgrade/cephx/release-X/{\u2026 00-from/v20.2.0 \u2026 02-workload/radosbench \u2026 13-healthy} failed on gibba hosts.\r\nThe failure comes from the workload and roles layout exhausting the root filesystem on gibba022. It is not a cephx or\r\nupgrade-logic problem. The final reported error is a ceph osd dump timeout, which is a late symptom.\r\n\r\nWhat happened (times 2026-10-13)\r\n\r\n22:53:52: the 900 s radosbench workload (time: 900, 02-workload/radosbench) starts at about 123 MB/s. install.upgrade starts in the same window.\r\n23:03:14: osd.4 aborts with bdev(\u2026 /var/lib/ceph/osd/ceph-4/block) _aio_thread got r=-28 (No space left on device).\r\n23:04:32: mon.a fails with rocksdb: submit_common error: IO error: No space left on device \u2026 store.db/000016.log, then ceph_abort_msg(\"failed to write to db\").\r\n23:08:17: the teuthology daemon watchdog sees osd.4 failed for about 301 s and logs BARK! unmounting mounts and killing all daemons.\r\n23:08:19: SIGTERM goes to all remaining daemons, including mon.b and mon.c, which were still in quorum.\r\n23:35:16: install.upgrade finishes. The ceph.restart task restarts only the mgrs, and every mon is down, so all client connections fail.\r\n23:39:16: ceph osd dump hits its 120 s timeout, which produces the traceback.\r\n\r\nRoot cause\r\n\r\nrelease-X/roles.yaml places 5 OSDs on each OSD host (osd.0-4 and osd.5-9, from commit 772a62c1afa \"qa: add more OSDs\").\r\ngibba nodes expose only 4 scratch LVs (/dev/vg_nvme/lv_1\u2026lv_4). osd.0-3 and osd.5-8 get a device. osd.4 and osd.9 do not, and \r\nkeep their data on the root filesystem. mkfs sizes each bluestore block file at 100 GiB sparse (_setup_block_symlink_or_file \r\nresized block file to 100 GiB). The file for osd.4 lives on root and grows under the write load. The mon store is on the same\r\nroot fs. The background radosbench writes about 123 MB/s, roughly 69 GB logical before the crash, and replication multiplies\r\nthat across the OSDs.\r\n\r\nComparison with a passing run on the same machine type:\r\n\r\nAnother upgrade job from the same run passed:\r\nThe passing job did not write data and is a key differentiator here.\r\n(See job: /a/lflores-2026-10-12_22:55:44-rados-wip-lflores-testing-5-2026-10-12-1143-distro-default-gibba/630436)\r\n\r\nThe job that failed had 02-workload/radosbench for 900 secs and wrote about 69 GB logical in 560 secs, before the crash.\r\nThe job that passed had 02-workload/none only wrote about 4.4 GB (only the final 10 s radosbench)\r\n\r\nAny 02-workload/radosbench variant that lands on a machine with 4 scratch devices and a root fs of this size can\r\nfail this way regardless of the code under test. This hides real upgrade regressions behind an infrastructure failure.\r\n\r\nPossible remediation steps:\r\n\r\n1. Check how other 02-workload/radosbench jobs of this suite fared on gibba and on other machine types.\r\n2. Make the suite's roles match the available devices, with at most 4 OSDs per host on gibba (instead of 5), or \r\n3. Cap the workload with bluestore block size and/or a shorter radosbench time.\r\n4. Alternatively, increase root-fs capacity on gibba nodes.",
+     "property": "attr"
+    }
+   ],
+   "id": 375953,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-10-14T11:27:20Z",
+   "user": {
+    "id": 10181,
+    "name": "Sridhar Seshasayee"
+   }
+  },
+  {
+   "created_on": "2026-10-14T11:28:14Z",
+   "details": [
+    {
+     "name": "description",
+     "new_value": "/a/lflores-2026-10-13_21:35:20-rados-wip-lflores-testing-5-2026-10-12-1143-distro-default-gibba\r\n3 Jobs: ['634603', '634596', '634575']\r\n\r\n*Description:*\r\n\r\nrados/upgrade/cephx/release-X/{\u2026 00-from/v20.2.0 \u2026 02-workload/radosbench \u2026 13-healthy} failed on gibba hosts.\r\nThe failure comes from the workload and roles layout exhausting the root filesystem on gibba022. It is not a cephx or\r\nupgrade-logic problem. The final reported error is a ceph osd dump timeout, which is a late symptom.\r\n*\r\nSequence leading to failure:*\r\n\r\n<pre>\r\n22:53:52: the 900 s radosbench workload (time: 900, 02-workload/radosbench) starts at about 123 MB/s. install.upgrade starts in the same window.\r\n23:03:14: osd.4 aborts with bdev(\u2026 /var/lib/ceph/osd/ceph-4/block) _aio_thread got r=-28 (No space left on device).\r\n23:04:32: mon.a fails with rocksdb: submit_common error: IO error: No space left on device \u2026 store.db/000016.log, then ceph_abort_msg(\"failed to write to db\").\r\n23:08:17: the teuthology daemon watchdog sees osd.4 failed for about 301 s and logs BARK! unmounting mounts and killing all daemons.\r\n23:08:19: SIGTERM goes to all remaining daemons, including mon.b and mon.c, which were still in quorum.\r\n23:35:16: install.upgrade finishes. The ceph.restart task restarts only the mgrs, and every mon is down, so all client connections fail.\r\n23:39:16: ceph osd dump hits its 120 s timeout, which produces the traceback.\r\n</pre>\r\n*\r\nRoot cause:*\r\n\r\nrelease-X/roles.yaml places 5 OSDs on each OSD host (osd.0-4 and osd.5-9, from commit 772a62c1afa \"qa: add more OSDs\").\r\ngibba nodes expose only 4 scratch LVs (/dev/vg_nvme/lv_1\u2026lv_4). osd.0-3 and osd.5-8 get a device. osd.4 and osd.9 do not, and \r\nkeep their data on the root filesystem. mkfs sizes each bluestore block file at 100 GiB sparse (_setup_block_symlink_or_file \r\nresized block file to 100 GiB). The file for osd.4 lives on root and grows under the write load. The mon store is on the same\r\nroot fs. The background radosbench writes about 123 MB/s, roughly 69 GB logical before the crash, and replication multiplies\r\nthat across the OSDs.\r\n\r\n*Comparison with a passing run on the same machine type:*\r\n\r\nAnother upgrade job from the same run passed:\r\nThe passing job did not write data and is a key differentiator here.\r\n(See job: /a/lflores-2026-10-12_22:55:44-rados-wip-lflores-testing-5-2026-10-12-1143-distro-default-gibba/630436)\r\n\r\nThe job that failed had 02-workload/radosbench for 900 secs and wrote about 69 GB logical in 560 secs, before the crash.\r\nThe job that passed had 02-workload/none only wrote about 4.4 GB (only the final 10 s radosbench)\r\n\r\nAny 02-workload/radosbench variant that lands on a machine with 4 scratch devices and a root fs of this size can\r\nfail this way regardless of the code under test. This hides real upgrade regressions behind an infrastructure failure.\r\n\r\n*Possible remediation steps:*\r\n\r\n1. Check how other 02-workload/radosbench jobs of this suite fared on gibba and on other machine types.\r\n2. Make the suite's roles match the available devices, with at most 4 OSDs per host on gibba (instead of 5), or \r\n3. Cap the workload with bluestore block size and/or a shorter radosbench time.\r\n4. Alternatively, increase root-fs capacity on gibba nodes.",
+     "old_value": "/a/lflores-2026-10-13_21:35:20-rados-wip-lflores-testing-5-2026-10-12-1143-distro-default-gibba\r\n3 Jobs: ['634603', '634596', '634575']\r\n\r\nDescription:\r\n\r\nrados/upgrade/cephx/release-X/{\u2026 00-from/v20.2.0 \u2026 02-workload/radosbench \u2026 13-healthy} failed on gibba hosts.\r\nThe failure comes from the workload and roles layout exhausting the root filesystem on gibba022. It is not a cephx or\r\nupgrade-logic problem. The final reported error is a ceph osd dump timeout, which is a late symptom.\r\n\r\nSequence leading to failure:\r\n\r\n<pre>\r\n22:53:52: the 900 s radosbench workload (time: 900, 02-workload/radosbench) starts at about 123 MB/s. install.upgrade starts in the same window.\r\n23:03:14: osd.4 aborts with bdev(\u2026 /var/lib/ceph/osd/ceph-4/block) _aio_thread got r=-28 (No space left on device).\r\n23:04:32: mon.a fails with rocksdb: submit_common error: IO error: No space left on device \u2026 store.db/000016.log, then ceph_abort_msg(\"failed to write to db\").\r\n23:08:17: the teuthology daemon watchdog sees osd.4 failed for about 301 s and logs BARK! unmounting mounts and killing all daemons.\r\n23:08:19: SIGTERM goes to all remaining daemons, including mon.b and mon.c, which were still in quorum.\r\n23:35:16: install.upgrade finishes. The ceph.restart task restarts only the mgrs, and every mon is down, so all client connections fail.\r\n23:39:16: ceph osd dump hits its 120 s timeout, which produces the traceback.\r\n</pre>\r\n\r\nRoot cause\r\n\r\nrelease-X/roles.yaml places 5 OSDs on each OSD host (osd.0-4 and osd.5-9, from commit 772a62c1afa \"qa: add more OSDs\").\r\ngibba nodes expose only 4 scratch LVs (/dev/vg_nvme/lv_1\u2026lv_4). osd.0-3 and osd.5-8 get a device. osd.4 and osd.9 do not, and \r\nkeep their data on the root filesystem. mkfs sizes each bluestore block file at 100 GiB sparse (_setup_block_symlink_or_file \r\nresized block file to 100 GiB). The file for osd.4 lives on root and grows under the write load. The mon store is on the same\r\nroot fs. The background radosbench writes about 123 MB/s, roughly 69 GB logical before the crash, and replication multiplies\r\nthat across the OSDs.\r\n\r\nComparison with a passing run on the same machine type:\r\n\r\nAnother upgrade job from the same run passed:\r\nThe passing job did not write data and is a key differentiator here.\r\n(See job: /a/lflores-2026-10-12_22:55:44-rados-wip-lflores-testing-5-2026-10-12-1143-distro-default-gibba/630436)\r\n\r\nThe job that failed had 02-workload/radosbench for 900 secs and wrote about 69 GB logical in 560 secs, before the crash.\r\nThe job that passed had 02-workload/none only wrote about 4.4 GB (only the final 10 s radosbench)\r\n\r\nAny 02-workload/radosbench variant that lands on a machine with 4 scratch devices and a root fs of this size can\r\nfail this way regardless of the code under test. This hides real upgrade regressions behind an infrastructure failure.\r\n\r\nPossible remediation steps:\r\n\r\n1. Check how other 02-workload/radosbench jobs of this suite fared on gibba and on other machine types.\r\n2. Make the suite's roles match the available devices, with at most 4 OSDs per host on gibba (instead of 5), or \r\n3. Cap the workload with bluestore block size and/or a shorter radosbench time.\r\n4. Alternatively, increase root-fs capacity on gibba nodes.",
+     "property": "attr"
+    }
+   ],
+   "id": 375954,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-10-14T11:28:14Z",
+   "user": {
+    "id": 10181,
+    "name": "Sridhar Seshasayee"
+   }
+  },
+  {
+   "created_on": "2026-10-14T11:28:56Z",
+   "details": [
+    {
+     "name": "description",
+     "new_value": "/a/lflores-2026-10-13_21:35:20-rados-wip-lflores-testing-5-2026-10-12-1143-distro-default-gibba\r\n3 Jobs: ['634603', '634596', '634575']\r\n\r\n*Description:*\r\n\r\nrados/upgrade/cephx/release-X/{\u2026 00-from/v20.2.0 \u2026 02-workload/radosbench \u2026 13-healthy} failed on gibba hosts.\r\nThe failure comes from the workload and roles layout exhausting the root filesystem on gibba022. It is not a cephx or\r\nupgrade-logic problem. The final reported error is a ceph osd dump timeout, which is a late symptom.\r\n\r\n*Sequence leading to failure:*\r\n\r\n<pre>\r\n22:53:52: the 900 s radosbench workload (time: 900, 02-workload/radosbench) starts at about 123 MB/s. install.upgrade starts in the same window.\r\n23:03:14: osd.4 aborts with bdev(\u2026 /var/lib/ceph/osd/ceph-4/block) _aio_thread got r=-28 (No space left on device).\r\n23:04:32: mon.a fails with rocksdb: submit_common error: IO error: No space left on device \u2026 store.db/000016.log, then ceph_abort_msg(\"failed to write to db\").\r\n23:08:17: the teuthology daemon watchdog sees osd.4 failed for about 301 s and logs BARK! unmounting mounts and killing all daemons.\r\n23:08:19: SIGTERM goes to all remaining daemons, including mon.b and mon.c, which were still in quorum.\r\n23:35:16: install.upgrade finishes. The ceph.restart task restarts only the mgrs, and every mon is down, so all client connections fail.\r\n23:39:16: ceph osd dump hits its 120 s timeout, which produces the traceback.\r\n</pre>\r\n\r\n*Root cause:*\r\n\r\nrelease-X/roles.yaml places 5 OSDs on each OSD host (osd.0-4 and osd.5-9, from commit 772a62c1afa \"qa: add more OSDs\").\r\ngibba nodes expose only 4 scratch LVs (/dev/vg_nvme/lv_1\u2026lv_4). osd.0-3 and osd.5-8 get a device. osd.4 and osd.9 do not, and \r\nkeep their data on the root filesystem. mkfs sizes each bluestore block file at 100 GiB sparse (_setup_block_symlink_or_file \r\nresized block file to 100 GiB). The file for osd.4 lives on root and grows under the write load. The mon store is on the same\r\nroot fs. The background radosbench writes about 123 MB/s, roughly 69 GB logical before the crash, and replication multiplies\r\nthat across the OSDs.\r\n\r\n*Comparison with a passing run on the same machine type:*\r\n\r\nAnother upgrade job from the same run passed:\r\nThe passing job did not write data and is a key differentiator here.\r\n(See job: /a/lflores-2026-10-12_22:55:44-rados-wip-lflores-testing-5-2026-10-12-1143-distro-default-gibba/630436)\r\n\r\nThe job that failed had 02-workload/radosbench for 900 secs and wrote about 69 GB logical in 560 secs, before the crash.\r\nThe job that passed had 02-workload/none only wrote about 4.4 GB (only the final 10 s radosbench)\r\n\r\nAny 02-workload/radosbench variant that lands on a machine with 4 scratch devices and a root fs of this size can\r\nfail this way regardless of the code under test. This hides real upgrade regressions behind an infrastructure failure.\r\n\r\n*Possible remediation steps:*\r\n\r\n1. Check how other 02-workload/radosbench jobs of this suite fared on gibba and on other machine types.\r\n2. Make the suite's roles match the available devices, with at most 4 OSDs per host on gibba (instead of 5), or \r\n3. Cap the workload with bluestore block size and/or a shorter radosbench time.\r\n4. Alternatively, increase root-fs capacity on gibba nodes.",
+     "old_value": "/a/lflores-2026-10-13_21:35:20-rados-wip-lflores-testing-5-2026-10-12-1143-distro-default-gibba\r\n3 Jobs: ['634603', '634596', '634575']\r\n\r\n*Description:*\r\n\r\nrados/upgrade/cephx/release-X/{\u2026 00-from/v20.2.0 \u2026 02-workload/radosbench \u2026 13-healthy} failed on gibba hosts.\r\nThe failure comes from the workload and roles layout exhausting the root filesystem on gibba022. It is not a cephx or\r\nupgrade-logic problem. The final reported error is a ceph osd dump timeout, which is a late symptom.\r\n*\r\nSequence leading to failure:*\r\n\r\n<pre>\r\n22:53:52: the 900 s radosbench workload (time: 900, 02-workload/radosbench) starts at about 123 MB/s. install.upgrade starts in the same window.\r\n23:03:14: osd.4 aborts with bdev(\u2026 /var/lib/ceph/osd/ceph-4/block) _aio_thread got r=-28 (No space left on device).\r\n23:04:32: mon.a fails with rocksdb: submit_common error: IO error: No space left on device \u2026 store.db/000016.log, then ceph_abort_msg(\"failed to write to db\").\r\n23:08:17: the teuthology daemon watchdog sees osd.4 failed for about 301 s and logs BARK! unmounting mounts and killing all daemons.\r\n23:08:19: SIGTERM goes to all remaining daemons, including mon.b and mon.c, which were still in quorum.\r\n23:35:16: install.upgrade finishes. The ceph.restart task restarts only the mgrs, and every mon is down, so all client connections fail.\r\n23:39:16: ceph osd dump hits its 120 s timeout, which produces the traceback.\r\n</pre>\r\n*\r\nRoot cause:*\r\n\r\nrelease-X/roles.yaml places 5 OSDs on each OSD host (osd.0-4 and osd.5-9, from commit 772a62c1afa \"qa: add more OSDs\").\r\ngibba nodes expose only 4 scratch LVs (/dev/vg_nvme/lv_1\u2026lv_4). osd.0-3 and osd.5-8 get a device. osd.4 and osd.9 do not, and \r\nkeep their data on the root filesystem. mkfs sizes each bluestore block file at 100 GiB sparse (_setup_block_symlink_or_file \r\nresized block file to 100 GiB). The file for osd.4 lives on root and grows under the write load. The mon store is on the same\r\nroot fs. The background radosbench writes about 123 MB/s, roughly 69 GB logical before the crash, and replication multiplies\r\nthat across the OSDs.\r\n\r\n*Comparison with a passing run on the same machine type:*\r\n\r\nAnother upgrade job from the same run passed:\r\nThe passing job did not write data and is a key differentiator here.\r\n(See job: /a/lflores-2026-10-12_22:55:44-rados-wip-lflores-testing-5-2026-10-12-1143-distro-default-gibba/630436)\r\n\r\nThe job that failed had 02-workload/radosbench for 900 secs and wrote about 69 GB logical in 560 secs, before the crash.\r\nThe job that passed had 02-workload/none only wrote about 4.4 GB (only the final 10 s radosbench)\r\n\r\nAny 02-workload/radosbench variant that lands on a machine with 4 scratch devices and a root fs of this size can\r\nfail this way regardless of the code under test. This hides real upgrade regressions behind an infrastructure failure.\r\n\r\n*Possible remediation steps:*\r\n\r\n1. Check how other 02-workload/radosbench jobs of this suite fared on gibba and on other machine types.\r\n2. Make the suite's roles match the available devices, with at most 4 OSDs per host on gibba (instead of 5), or \r\n3. Cap the workload with bluestore block size and/or a shorter radosbench time.\r\n4. Alternatively, increase root-fs capacity on gibba nodes.",
+     "property": "attr"
+    }
+   ],
+   "id": 375955,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-10-14T11:28:56Z",
+   "user": {
+    "id": 10181,
+    "name": "Sridhar Seshasayee"
+   }
+  },
+  {
+   "created_on": "2026-10-14T11:31:13Z",
+   "details": [
+    {
+     "name": "description",
+     "new_value": "/a/lflores-2026-10-13_21:35:20-rados-wip-lflores-testing-5-2026-10-12-1143-distro-default-gibba\r\n3 Jobs: ['634603', '634596', '634575']\r\n\r\n*Description:*\r\n\r\nrados/upgrade/cephx/release-X/{\u2026 00-from/v20.2.0 \u2026 02-workload/radosbench \u2026 13-healthy} failed on gibba hosts.\r\nThe failure comes from the workload and roles layout exhausting the root filesystem on gibba022. It is not a cephx or\r\nupgrade-logic problem. The final reported error is a ceph osd dump timeout, which is a late symptom.\r\n\r\n*Sequence leading to failure:(Job: 634603)*\r\n\r\n<pre>\r\n22:53:52: the 900 s radosbench workload (time: 900, 02-workload/radosbench) starts at about 123 MB/s. install.upgrade starts in the same window.\r\n23:03:14: osd.4 aborts with bdev(\u2026 /var/lib/ceph/osd/ceph-4/block) _aio_thread got r=-28 (No space left on device).\r\n23:04:32: mon.a fails with rocksdb: submit_common error: IO error: No space left on device \u2026 store.db/000016.log, then ceph_abort_msg(\"failed to write to db\").\r\n23:08:17: the teuthology daemon watchdog sees osd.4 failed for about 301 s and logs BARK! unmounting mounts and killing all daemons.\r\n23:08:19: SIGTERM goes to all remaining daemons, including mon.b and mon.c, which were still in quorum.\r\n23:35:16: install.upgrade finishes. The ceph.restart task restarts only the mgrs, and every mon is down, so all client connections fail.\r\n23:39:16: ceph osd dump hits its 120 s timeout, which produces the traceback.\r\n</pre>\r\n\r\n*Root cause:*\r\n\r\nrelease-X/roles.yaml places 5 OSDs on each OSD host (osd.0-4 and osd.5-9, from commit 772a62c1afa \"qa: add more OSDs\").\r\ngibba nodes expose only 4 scratch LVs (/dev/vg_nvme/lv_1\u2026lv_4). osd.0-3 and osd.5-8 get a device. osd.4 and osd.9 do not, and \r\nkeep their data on the root filesystem. mkfs sizes each bluestore block file at 100 GiB sparse (_setup_block_symlink_or_file \r\nresized block file to 100 GiB). The file for osd.4 lives on root and grows under the write load. The mon store is on the same\r\nroot fs. The background radosbench writes about 123 MB/s, roughly 69 GB logical before the crash, and replication multiplies\r\nthat across the OSDs.\r\n\r\n*Comparison with a passing run on the same machine type:*\r\n\r\nAnother upgrade job from the same run passed:\r\nThe passing job did not write data and is a key differentiator here.\r\n(See job: /a/lflores-2026-10-12_22:55:44-rados-wip-lflores-testing-5-2026-10-12-1143-distro-default-gibba/630436)\r\n\r\nThe job that failed had 02-workload/radosbench for 900 secs and wrote about 69 GB logical in 560 secs, before the crash.\r\nThe job that passed had 02-workload/none only wrote about 4.4 GB (only the final 10 s radosbench)\r\n\r\nAny 02-workload/radosbench variant that lands on a machine with 4 scratch devices and a root fs of this size can\r\nfail this way regardless of the code under test. This hides real upgrade regressions behind an infrastructure failure.\r\n\r\n*Possible remediation steps:*\r\n\r\n1. Check how other 02-workload/radosbench jobs of this suite fared on gibba and on other machine types.\r\n2. Make the suite's roles match the available devices, with at most 4 OSDs per host on gibba (instead of 5), or \r\n3. Cap the workload with bluestore block size and/or a shorter radosbench time.\r\n4. Alternatively, increase root-fs capacity on gibba nodes.",
+     "old_value": "/a/lflores-2026-10-13_21:35:20-rados-wip-lflores-testing-5-2026-10-12-1143-distro-default-gibba\r\n3 Jobs: ['634603', '634596', '634575']\r\n\r\n*Description:*\r\n\r\nrados/upgrade/cephx/release-X/{\u2026 00-from/v20.2.0 \u2026 02-workload/radosbench \u2026 13-healthy} failed on gibba hosts.\r\nThe failure comes from the workload and roles layout exhausting the root filesystem on gibba022. It is not a cephx or\r\nupgrade-logic problem. The final reported error is a ceph osd dump timeout, which is a late symptom.\r\n\r\n*Sequence leading to failure:*\r\n\r\n<pre>\r\n22:53:52: the 900 s radosbench workload (time: 900, 02-workload/radosbench) starts at about 123 MB/s. install.upgrade starts in the same window.\r\n23:03:14: osd.4 aborts with bdev(\u2026 /var/lib/ceph/osd/ceph-4/block) _aio_thread got r=-28 (No space left on device).\r\n23:04:32: mon.a fails with rocksdb: submit_common error: IO error: No space left on device \u2026 store.db/000016.log, then ceph_abort_msg(\"failed to write to db\").\r\n23:08:17: the teuthology daemon watchdog sees osd.4 failed for about 301 s and logs BARK! unmounting mounts and killing all daemons.\r\n23:08:19: SIGTERM goes to all remaining daemons, including mon.b and mon.c, which were still in quorum.\r\n23:35:16: install.upgrade finishes. The ceph.restart task restarts only the mgrs, and every mon is down, so all client connections fail.\r\n23:39:16: ceph osd dump hits its 120 s timeout, which produces the traceback.\r\n</pre>\r\n\r\n*Root cause:*\r\n\r\nrelease-X/roles.yaml places 5 OSDs on each OSD host (osd.0-4 and osd.5-9, from commit 772a62c1afa \"qa: add more OSDs\").\r\ngibba nodes expose only 4 scratch LVs (/dev/vg_nvme/lv_1\u2026lv_4). osd.0-3 and osd.5-8 get a device. osd.4 and osd.9 do not, and \r\nkeep their data on the root filesystem. mkfs sizes each bluestore block file at 100 GiB sparse (_setup_block_symlink_or_file \r\nresized block file to 100 GiB). The file for osd.4 lives on root and grows under the write load. The mon store is on the same\r\nroot fs. The background radosbench writes about 123 MB/s, roughly 69 GB logical before the crash, and replication multiplies\r\nthat across the OSDs.\r\n\r\n*Comparison with a passing run on the same machine type:*\r\n\r\nAnother upgrade job from the same run passed:\r\nThe passing job did not write data and is a key differentiator here.\r\n(See job: /a/lflores-2026-10-12_22:55:44-rados-wip-lflores-testing-5-2026-10-12-1143-distro-default-gibba/630436)\r\n\r\nThe job that failed had 02-workload/radosbench for 900 secs and wrote about 69 GB logical in 560 secs, before the crash.\r\nThe job that passed had 02-workload/none only wrote about 4.4 GB (only the final 10 s radosbench)\r\n\r\nAny 02-workload/radosbench variant that lands on a machine with 4 scratch devices and a root fs of this size can\r\nfail this way regardless of the code under test. This hides real upgrade regressions behind an infrastructure failure.\r\n\r\n*Possible remediation steps:*\r\n\r\n1. Check how other 02-workload/radosbench jobs of this suite fared on gibba and on other machine types.\r\n2. Make the suite's roles match the available devices, with at most 4 OSDs per host on gibba (instead of 5), or \r\n3. Cap the workload with bluestore block size and/or a shorter radosbench time.\r\n4. Alternatively, increase root-fs capacity on gibba nodes.",
+     "property": "attr"
+    }
+   ],
+   "id": 375956,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-10-14T11:31:13Z",
+   "user": {
+    "id": 10181,
+    "name": "Sridhar Seshasayee"
+   }
+  },
+  {
+   "created_on": "2026-10-14T19:33:34Z",
+   "details": [],
+   "id": 376088,
+   "notes": "Worth investigating the remediation steps and asking the Infra team what's possible in terms of changing the gibba nodes.",
+   "private_notes": false,
+   "updated_on": "2026-10-14T19:33:34Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "rados/upgrade: rados/upgrade/cephx/release-X with workload/radosbench fails on gibba: root filesystem fills  (osd and mon abort with ENOSPC) because 5 OSDs per host exceed the 4 scratch devices.",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2026-10-14T19:33:34Z"
+}

@@ -1,0 +1,182 @@
+{
+ "assigned_to": {
+  "id": 14048,
+  "name": "MOHIT AGRAWAL"
+ },
+ "attachments": [],
+ "author": {
+  "id": 13736,
+  "name": "Parth Arora"
+ },
+ "closed_on": null,
+ "created_on": "2025-02-25T11:44:11Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "other"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "`ceph fs dump` command looks for another keyring fails, and then proceeds to use the keyring specified by us in --keyring \"$KEYRING\"\r\n\r\nTo bypass these errors and force ceph fs dump to look for our specified keyring, we have to place the --keyring option in the CEPH_ARGS variable and export it, so that ceph fs dump can use it in this context. This makes the ceph command to use our argument as its first keyring option and not as a backup option.\r\n\r\n\r\nExample:\r\nThis command is failing \r\n\r\n```\r\nceph fs dump -n \"mds.$MDS_ID\" --mon-host=\"$ROOK_CEPH_MON_HOST\" --mon-initial-members=\"$ROOK_CEPH_MON_INITIAL_MEMBERS\" --keyring \"$KEYRING\" --format json\r\n```\r\nwith error\r\n\r\n```\r\n2025-02-05T13:51:35.190+0000 7fe51e5e1700 -1 AuthRegistry(0x7fe518064ab8) no keyring found at /var/lib/ceph/mds/ceph-kube-cephfs-a/keyring, disabling cephx\r\n```\r\n\r\n\r\nBut the below way it worked\r\n```\r\nexport CEPH_ARGS=\"--keyring $KEYRING\"\r\nceph fs dump -n \"mds.$MDS_ID\" --mon-host=\"$ROOK_CEPH_MON_HOST\" --mon-initial-members=\"$ROOK_CEPH_MON_INITIAL_MEMBERS\" --format json\r\n```\r\n\r\nReference:\r\nhttps://github.com/rook/rook/issues/15373\r\n\r\nIt seems the issue is coming from: https://github.com/rook/rook/issues/15373#issuecomment-2671860190",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "fixed_version": {
+  "id": 663,
+  "name": "v19.0.0"
+ },
+ "id": 70167,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2025-03-03T19:20:22Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": "14048",
+     "old_value": null,
+     "property": "attr"
+    },
+    {
+     "name": "4",
+     "new_value": "3 - minor",
+     "old_value": "2 - major",
+     "property": "cf"
+    }
+   ],
+   "id": 289205,
+   "notes": "Hi @mohit84! Would you mind taking a look?",
+   "private_notes": false,
+   "updated_on": "2025-03-03T19:20:22Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2025-03-10T19:14:48Z",
+   "details": [],
+   "id": 289846,
+   "notes": "Bump up",
+   "private_notes": false,
+   "updated_on": "2025-03-10T19:14:48Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2025-03-17T18:18:33Z",
+   "details": [],
+   "id": 290621,
+   "notes": "Bump up",
+   "private_notes": false,
+   "updated_on": "2025-03-17T18:18:33Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2025-03-24T18:43:47Z",
+   "details": [],
+   "id": 291320,
+   "notes": "Bump up.",
+   "private_notes": false,
+   "updated_on": "2025-03-24T18:43:47Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "`ceph fs dump` command looks for another keyring fails, and then proceeds to use the keyring specified in --keyring \"$KEYRING\" cli flag",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2025-03-24T18:43:47Z"
+}

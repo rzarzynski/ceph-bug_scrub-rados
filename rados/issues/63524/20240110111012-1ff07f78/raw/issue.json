@@ -1,0 +1,214 @@
+{
+ "assigned_to": {
+  "id": 13516,
+  "name": "Nitzan Mordechai"
+ },
+ "attachments": [],
+ "author": {
+  "id": 13516,
+  "name": "Nitzan Mordechai"
+ },
+ "category": {
+  "id": 222,
+  "name": "deduplication"
+ },
+ "closed_on": null,
+ "created_on": "2023-11-14T07:39:15Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": "55125"
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "tier ops that add refs into the low_tier pools can hit overlap offset which causing few empty entries in low_tier objects\r\n\r\nrecreate:\r\n1. run command:\r\nceph_test_rados --set_chunk --enable_dedup --low_tier_pool low_tier --dedup_chunk_size 131072 --dedup_chunk_algo fastcdc --max-ops 1500 --objects 50 --max-in-flight 16 --size 4000000 --min-stride-size 400000 --max-stride-size 800000 --max-seconds 0 --op read 100 --op write 25 --op delete 10 --op set_chunk 30 --op tier_promote 10 --op tier_evict 10 --op tier_flush 5 --op write_excl 25 --pool unique_pool_0\r\n\r\n2. list the object in low_tier pool: rados -p low_tier ls\r\n\r\n3. dump the chunk reference of one of the chunks:\r\nceph-dedup-tool --op dump-chunk-refs --chunk-pool low_tier --object 39dc6354c287437fcfba3f3e2c5f4c3837e563dbb69566160498140cbd2219ae\r\n\r\nit should return json, few of them are empty.\r\nif we check the osds log for those refs. we will see overlap error.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 63524,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2023-11-20T18:50:01Z",
+   "details": [],
+   "id": 250565,
+   "notes": "scrub note: should the status be @in progress@?",
+   "private_notes": false,
+   "updated_on": "2023-11-20T18:50:01Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2023-11-27T21:31:43Z",
+   "details": [],
+   "id": 250846,
+   "notes": "Can you add the \"overlap error\" lines to the bug?",
+   "private_notes": false,
+   "updated_on": "2023-11-27T21:31:43Z",
+   "user": {
+    "id": 57,
+    "name": "Samuel Just"
+   }
+  },
+  {
+   "created_on": "2023-11-28T11:02:22Z",
+   "details": [],
+   "id": 250861,
+   "notes": "<pre>\r\n023-11-28T10:59:40.936+0000 7f28f73bf700 20 osd.0 pg_epoch: 19 pg[2.0( v 19'12 (0'0,19'12] local-lis/les=9/10 n=3 ec=9/9 lis/c=9/9 les/c/f=10/10/0 sis=9) [0] r=0 lpr=9 crt=19'12 lcod 19'11 mlcod 19'11 active+clean] do_osd_ops overlapped !! offset: 1441792 length: 455680 chunk_info: 350720,(len: 1444864 oid: 3:d8326ea3:::folio03338830-2 low_tier:0 offset: 350720 flags: has_reference)\r\n</pre>",
+   "private_notes": false,
+   "updated_on": "2023-11-28T11:02:22Z",
+   "user": {
+    "id": 13516,
+    "name": "Nitzan Mordechai"
+   }
+  },
+  {
+   "created_on": "2024-01-10T10:14:45Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": "13516",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 252668,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-01-10T10:14:45Z",
+   "user": {
+    "id": 13516,
+    "name": "Nitzan Mordechai"
+   }
+  },
+  {
+   "created_on": "2024-01-10T10:16:29Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "2",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 252669,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-01-10T10:16:29Z",
+   "user": {
+    "id": 13516,
+    "name": "Nitzan Mordechai"
+   }
+  },
+  {
+   "created_on": "2024-01-10T11:10:12Z",
+   "details": [
+    {
+     "name": "21",
+     "new_value": "55125",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 252673,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-01-10T11:10:12Z",
+   "user": {
+    "id": 13516,
+    "name": "Nitzan Mordechai"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 2,
+  "is_closed": false,
+  "name": "In Progress"
+ },
+ "subject": "ceph_test_rados create object without reference ",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2024-01-10T11:10:12Z"
+}

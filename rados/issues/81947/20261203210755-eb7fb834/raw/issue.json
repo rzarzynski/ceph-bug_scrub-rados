@@ -1,0 +1,282 @@
+{
+ "assigned_to": {
+  "id": 15310,
+  "name": "Steven Zhang"
+ },
+ "attachments": [],
+ "author": {
+  "id": 15310,
+  "name": "Steven Zhang"
+ },
+ "closed_on": null,
+ "created_on": "2026-10-21T03:32:36Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": "reef, squid, tentacle"
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "670",
+    "689",
+    "702"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "MonClient"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": "72886"
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": ""
+  }
+ ],
+ "description": "When two monitors are stopped at almost the same time, a MonClient whose session was on the first one can re-hunt and authenticate with the second one just before it exits. The client then keeps a dead session forever: hunting has finished, every message to the mon is lost, and nothing recovers until that same monitor comes back.\r\n\r\nFor an OSD this includes the one-shot MOSDAlive (up_thru request), so every PG it is primary for stays in Started/Primary/Peering/WaitUpThru.\r\n\r\nRoot cause:\r\n\r\n# MonClient::handle_auth_done() adopts the pending connection as active_con and calls _finish_hunting() as soon as msgr2 authentication completes (AUTH_DONE), i.e. before the session handshake (CLIENT_IDENT / SERVER_IDENT) is done.\r\n# The mon exits in that window. The lossy client connection faults in SESSION_CONNECTING. ProtocolV2::_fault() only stops a lossy connection and queues a reset outside the handshake states, so it keeps reconnecting with backoff instead. Reconnects are refused while the mon is down, so ms_handle_reset() is never delivered to MonClient.\r\n# MonClient::tick()'s keepalive timeout does not fire either: it requires cur_con->has_feature(CEPH_FEATURE_MSGR_KEEPALIVE2), and peer features are only set in ProtocolV2::handle_server_ident(), which never ran.\r\n# OSD::send_alive() is only called from queue_want_up_thru() (when a higher epoch is wanted) and from ms_handle_connect() on a new mon session, so the lost MOSDAlive is never resent.\r\n\r\nRecovery only happens when the dead mon comes back: the next reconnect reaches auth, MonClient::get_auth_request() returns -ENOENT for active_con, ProtocolV2 stops the connection and queues a reset, and MonClient reopens the session.\r\n\r\n\r\nImpact:\r\n\r\nAny MonClient user (OSD, MDS, RGW, librados) can be left session-less until the dead mon returns. For OSDs: lost MOSDAlive, MOSDPGTemp, failure reports and beacons; PGs stuck in WaitUpThru; client I/O blocked.\r\n\r\nProposed fix:\r\n\r\nMonClient::tick(): if active_con's connection has not been connected (is_connected() is false, i.e. msgr2 not READY) for longer than mon_client_ping_timeout, call _reopen_session(). This does not depend on peer features. A new session then triggers OSD::ms_handle_connect() -> send_alive().\r\n\r\nPlus a dev-only injection, ms_inject_stall_server_ident: the server does not reply to CLIENT_IDENT from non-mon peers. This lets a qa/standalone test reproduce the zombie session deterministically:\r\n# 3 mons; freeze mon.b; turn on the injection on mon.c\r\n# start a client that knows only mon.b and mon.c, so it can only land on mon.c\r\n# kill mon.c, unfreeze mon.b\r\n# the client must get a session within 120s\r\n\r\nWithout the fix the client is stuck until client_mount_timeout; with the fix it re-hunts after mon_client_ping_timeout.\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 81947,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2026-10-21T03:50:37Z",
+   "details": [
+    {
+     "name": "21",
+     "new_value": "72886",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 376961,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-10-21T03:50:37Z",
+   "user": {
+    "id": 15310,
+    "name": "Steven Zhang"
+   }
+  },
+  {
+   "created_on": "2026-10-21T19:34:49Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "13",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "assigned_to_id",
+     "new_value": "15310",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 377140,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-10-21T19:34:49Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-10-22T19:54:49Z",
+   "details": [
+    {
+     "name": "2",
+     "new_value": "reef, squid, tentacle",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 377407,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-10-22T19:54:49Z",
+   "user": {
+    "id": 15310,
+    "name": "Steven Zhang"
+   }
+  },
+  {
+   "created_on": "2026-10-29T14:03:04Z",
+   "details": [],
+   "id": 380863,
+   "notes": "I'm trying to understand if this bug matches my observations. I'm testing a stretched cluster with 2 datacenters (but not the \"official\" stretch mode) without a tiebreaker monitor in a third site. The scenario is to sustain the loss of an entire dc.\r\n\r\n* site1 has 3 monitors (primary site)\r\n* site2 has 2 monitors\r\n* all crush rules distribute PGs evenly across both sites\r\n* mix of replicated and erasure-coded pools\r\n\r\nWhen I force shutdown site2 everything is alright except for degraded+undersized PGs as expected. But when I switch off site1 the results are unexpected wrt down PGs. \r\nAfter fixing quorum by reducing the monmap to 1 surviving monitor the cluster becomes responsive again. Replicated pools become active, but an EC pool with k=5, m=7 stays inactive (down). I need to mark multiple OSDs as lost until the PGs can be activated. I ran several tests and data loss was not observed, but this is a small virtual cluster without permanent client requests. I assume that operations in-flight would be affected, of course.\r\n\r\nIf I repeat the same tests but with a tiebreaker, I do not observe down/inactive PGs. \r\n\r\nDoes this bug apply to the described behavior? ",
+   "private_notes": false,
+   "updated_on": "2026-10-29T14:03:04Z",
+   "user": {
+    "id": 7251,
+    "name": "Eugen Block"
+   }
+  },
+  {
+   "created_on": "2026-10-29T20:38:08Z",
+   "details": [],
+   "id": 381029,
+   "notes": "Eugen Block wrote in #note-4:\r\n> I'm trying to understand if this bug matches my observations. I'm testing a stretched cluster with 2 datacenters (but not the \"official\" stretch mode) without a tiebreaker monitor in a third site. The scenario is to sustain the loss of an entire dc.\r\n> \r\n> * site1 has 3 monitors (primary site)\r\n> * site2 has 2 monitors\r\n> * all crush rules distribute PGs evenly across both sites\r\n> * mix of replicated and erasure-coded pools\r\n> \r\n> When I force shutdown site2 everything is alright except for degraded+undersized PGs as expected. But when I switch off site1 the results are unexpected wrt down PGs. \r\n> After fixing quorum by reducing the monmap to 1 surviving monitor the cluster becomes responsive again. Replicated pools become active, but an EC pool with k=5, m=7 stays inactive (down). I need to mark multiple OSDs as lost until the PGs can be activated. I ran several tests and data loss was not observed, but this is a small virtual cluster without permanent client requests. I assume that operations in-flight would be affected, of course.\r\n> \r\n> If I repeat the same tests but with a tiebreaker, I do not observe down/inactive PGs. \r\n> \r\n> Does this bug apply to the described behavior?\r\n\r\nHey, I don't think this is the same issue. When you shut down the site 1, all MONs there are down and you don't have the MON race condition. This bug needs a mon to finish authenticating a client and then die within tens of milliseconds. When site 1 is powered off, those mons are already gone before anyone authenticates with them, and site2's mons can't authenticate clients while they're out of quorum.",
+   "private_notes": false,
+   "updated_on": "2026-10-29T20:38:08Z",
+   "user": {
+    "id": 15310,
+    "name": "Steven Zhang"
+   }
+  },
+  {
+   "created_on": "2026-10-30T07:40:37Z",
+   "details": [],
+   "id": 381130,
+   "notes": "Alright, thanks for the clarification. ",
+   "private_notes": false,
+   "updated_on": "2026-10-30T07:40:37Z",
+   "user": {
+    "id": 7251,
+    "name": "Eugen Block"
+   }
+  },
+  {
+   "created_on": "2026-11-05T21:01:55Z",
+   "details": [],
+   "id": 383356,
+   "notes": "PR needs review from Kefu.",
+   "private_notes": false,
+   "updated_on": "2026-11-05T21:01:55Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-11-12T21:41:44Z",
+   "details": [],
+   "id": 385159,
+   "notes": "PR has a formatting issue for the author to address.",
+   "private_notes": false,
+   "updated_on": "2026-11-12T21:41:44Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-11-19T21:22:54Z",
+   "details": [],
+   "id": 386707,
+   "notes": "issue still not addressed",
+   "private_notes": false,
+   "updated_on": "2026-11-19T21:22:54Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2026-11-30T20:49:21Z",
+   "details": [],
+   "id": 389017,
+   "notes": "Ready for QA.",
+   "private_notes": false,
+   "updated_on": "2026-11-30T20:49:21Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2026-12-03T21:07:55Z",
+   "details": [],
+   "id": 389918,
+   "notes": "In QA",
+   "private_notes": false,
+   "updated_on": "2026-12-03T21:07:55Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 13,
+  "is_closed": false,
+  "name": "Fix Under Review"
+ },
+ "subject": "MonClient keeps an active mon session that never became ready; OSD MOSDAlive lost, PGs stuck in WaitUpThru until the dead mon returns",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2026-12-03T21:07:55Z"
+}

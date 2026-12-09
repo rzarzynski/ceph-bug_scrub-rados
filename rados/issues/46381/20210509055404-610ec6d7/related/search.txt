@@ -1,0 +1,38 @@
+signature: function: Objecter::_op_submit_with_budget
+signature: function: Throttle::take
+signature: function: Objecter::op_submit
+signature: function: ReplicatedPG::_copy_some
+signature: function: ReplicatedPG::CopyOp
+signature: function: ReplicatedPG::start_copy
+signature: function: ReplicatedPG::CopyCallback
+signature: function: ReplicatedPG::do_osd_ops
+signature: function: ReplicatedPG::OpContext
+signature: function: ReplicatedPG::prepare_transaction
+signature: function: ReplicatedPG::execute_ctx
+signature: function: ReplicatedPG::do_op
+signature: function: ReplicatedPG::do_request
+signature: function: ThreadPool::TPHandle
+signature: function: OSD::dequeue_op
+signature: function: PGQueueable::RunVis::operator
+signature: function: OSD::ShardedOpWQ::_process
+signature: function: ShardedThreadPool::shardedthreadpool_worker
+signature: function: ShardedThreadPool::WorkThreadSharded::entry
+query: Objecter::_op_submit_with_budget
+found: 83105: Bug #83105 (Fix Under Review): osdc/SplitOp: client deadlock when objecter_inflight_op_bytes is exhausted with split_reads enabled
+excerpt: 83105: An rbd-nbd instance hung permanently after the objecter byte throttle (objecter_inflight_op_bytes) was exhausted on a pool with the split_reads flag enabled. IO never recovered without restarting the client. Root cause ---------- 1. librados/neorados call Objecter::set_balanced_budget(), so _take_op
+found: 80667: Bug #80667 (Fix Under Review): MDS stalls when Journaler holds lock across Objecter throttle (scatter_tick / get_layout_period)
+excerpt: 80667: h2. Summary Under heavy metadata load, @ceph-mds@ can become fully unresponsive (@active(laggy)@, admin socket timeouts, clients blocked on creates/getattrs) because the MDLog submit thread holds @Journaler::lock@ while blocked in @Objecter::_throttle_op@, and the SafeTimer thread then waits forever
+found: 62568: Bug #62568 (New): Coredump in rados_aio_write_op_operate
+excerpt: 62568: We are facing crash issue in the function rados_aio_write_op_operate().Please find the stack trace below, current version which we are using is, ceph version 14.2.2 and librados version librados2-14.2.2-0.el7.x86_64 _(gdb) bt #0 0x00007f81f12b8207 in raise () from /lib64/libc.so.6 #1 0x00007f81f12b9
+found: 53058: Bug #53058 (Closed): [pwl] FAILED ceph_assert(initialized)
+excerpt: 53058: <pre> Stack: 2021-10-25T15:12:31.211 INFO:tasks.workunit.client.0.small309.stdout:[ OK ] TestLibRBD.ConcurentOperations (27751 ms) 2021-10-25T15:12:31.212 INFO:tasks.workunit.client.0.small309.stderr:/tmp/release/Ubuntu/WORKDIR/ceph-17.0.0-8387-gba5fadb2c08/src/osdc/Objecter.cc: In function 'void Ob
+found: 44311: Bug #44311 (Resolved): crash in Objecter and CRUSH map lookup
+excerpt: 44311: When Concurrent reads are issued with the below rbd command, it results in failure due to crash in Objecter and CRUSH map lookup. (Full log report attached as txt file) > rbd export test@snap - --log-file test.log --debug-ms 1 --rbd-localize-snap-reads <pre> ==115801==ERROR: AddressSanitizer: heap-u
+found: 39956: Bug #39956 (New): OSD：Cancel copy op causes memory leak
+excerpt: 39956: ceph version 12.2.7 ==00:00:06:00.712 3722687== 15,237,248 (2,770,560 direct, 12,466,688 indirect) bytes in 3,848 blocks are definitely lost in loss record 21,210 of 21,212 ==00:00:06:00.712 3722687== at 0xA3E8888: operator new[](unsigned long) (vg_replace_malloc.c:423) ==00:00:06:00.712 3722687== b
+found: 22882: Bug #22882 (Resolved): Objecter deadlocked on op budget while holding rwlock in ms_handle_reset()
+excerpt: 22882: <pre> Thread 50 (Thread 0x7fbd75ff3700 (LWP 26238)): #0 pthread_cond_wait@@GLIBC_2.3.2 () at ../sysdeps/unix/sysv/linux/x86_64/pthread_cond_wait.S:185 #1 0x00007fbdc5fe08ad in Cond::Wait (mutex=..., this=0x7fbd64041ea0) at /build/ceph-12.2.2-558-g5445703/src/common/Cond.h:48 #2 Throttle::_wait (this
+found: 22360: Bug #22360 (Resolved): mds: crash during exiting
+excerpt: 22360: 2017-12-07 21:30:39.323495 7fe6b8830700 0 -- 192.168.100.49:6800/227508323 >> 192.168.100.59:0/2802955003 pipe(0x560f6e51a000 sd=89 :6800 s=2 pgs=175938 cs=1 l=0 c=0x560f7d35d200).fault with nothing to send, go ing to standby 2017-12-07 21:30:39.872060 7fe6c21ad700 -1 mds.0.journaler(rw) _prezeroed 
+found: 20370: Bug #20370 (New): leaked MOSDOp via PrimaryLogPG::_copy_some and PrimaryLogPG::do_proxy_write
+excerpt: 20370: <pre> <kind>Leak_DefinitelyLost</kind> <xwhat> <text>1,144 (720 direct, 424 indirect) bytes in 1 blocks are definitely lost in loss record 39 of 48</text> <leakedbytes>1144</leakedbytes> <leakedblocks>1</leakedblocks> </xwhat> <stack> <frame> <ip>0xA272203</ip> <obj>/usr/lib64/valgrind/vgpreload_mem

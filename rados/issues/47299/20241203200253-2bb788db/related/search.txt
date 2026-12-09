@@ -1,0 +1,21 @@
+signature: assert: p->second.need <= v || p->second.is_delete()
+signature: function: ReplicatedBackend::handle_push_reply
+signature: function: ReplicatedBackend::do_push_reply
+signature: function: ReplicatedBackend::_handle_message
+signature: function: PGBackend::handle_message
+signature: function: PrimaryLogPG::do_request
+signature: function: ThreadPool::TPHandle
+signature: function: OSD::dequeue_op
+signature: function: OSD::ShardedOpWQ::_process
+signature: function: ShardedThreadPool::shardedthreadpool_worker
+signature: function: ShardedThreadPool::WorkThreadSharded::entry
+signature: function: OSD::osd_op_tp
+query: p->second.need p->second.is_delete()
+found: 56752: Bug #56752 (New): crash: void pg_missing_set<TrackChanges>::got(const hobject_t&, eversion_t) [with bool TrackChanges = false]: assert(p->second.need <= v || p->second.is_delete())
+excerpt: 56752: http://telemetry.front.sepia.ceph.com:4000/d/jByk5HaMz/crash-spec-x-ray?orgId=1&var-sig_v2=34f05776defb000d033885b3865e0effcd87f01112f48760db0b01a2fccc0c33 Assert condition: p->second.need <= v || p->second.is_delete() Assert function: void pg_missing_set<TrackChanges>::got(const hobject_t&, eversio
+found: 56330: Bug #56330 (New): crash: void pg_missing_set<TrackChanges>::got(const hobject_t&, eversion_t) [with bool TrackChanges = false]: assert(p->second.need <= v || p->second.is_delete())
+excerpt: 56330: http://telemetry.front.sepia.ceph.com:4000/d/jByk5HaMz/crash-spec-x-ray?orgId=1&var-sig_v2=2c5246221b9449c92df232e9d8bbe5823bd54a618c1e93fc1adf342ca0b1e47d Assert condition: p->second.need <= v || p->second.is_delete() Assert function: void pg_missing_set<TrackChanges>::got(const hobject_t&, eversio
+found: 52180: Bug #52180 (Duplicate): crash: void pg_missing_set<TrackChanges>::got(const hobject_t&, eversion_t) [with bool TrackChanges = false]: assert(p->second.need <= v || p->second.is_delete())
+excerpt: 52180: http://telemetry.front.sepia.ceph.com:4000/d/jByk5HaMz/crash-spec-x-ray?orgId=1&var-sig_v2=f582692869a94580abf07e6695f97d0a75b4174a2d1727abee7acfb06a234e32 Assert condition: p->second.need <= v || p->second.is_delete() Assert function: void pg_missing_set<TrackChanges>::got(const hobject_t&, eversio
+found: 47133: Bug #47133 (Resolved): thrash test failed in PeeringState::on_peer_recover(pg_shard_t, hobject_t const&, eversion_t const&)
+excerpt: 47133: <pre> DEBUG 2020-08-25 13:21:55,885 [shard 0] filestore - do_transaction DEBUG 2020-08-25 13:21:55,886 [shard 0] ms - [osd.3(cluster) v2:172.21.15.168:6805/18752@62952 >> osd.0 v2:172.21.15.144:6801/18864] GOT AckFrame: seq=692 DEBUG 2020-08-25 13:21:55,886 [shard 0] ms - [osd.3(cluster) v2:172.21.1

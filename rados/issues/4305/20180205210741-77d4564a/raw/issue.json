@@ -1,0 +1,174 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 748,
+  "name": "Corin Langosch"
+ },
+ "closed_on": null,
+ "created_on": "2013-02-28T15:53:08Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Community (user)"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "CRUSH"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": null
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "http://ceph.com/docs/master/rados/operations/crush-map/\r\n\r\nrule platter {\r\n  ruleset 3\r\n  type replicated\r\n  min_size 0\r\n  max_size 10\r\n  step take platter\r\n  step chooseleaf 0 type host\r\n  step emit\r\n}\r\n\r\nrule ssd {\r\n  ruleset 4\r\n  type replicated\r\n  min_size 0\r\n  max_size 10\r\n  step take ssd\r\n  step chooseleaf 0 type host\r\n  step emit\r\n}\r\n\r\nrule ssd-primary {\r\n  ruleset 4\r\n  type replicated\r\n  min_size 0\r\n  max_size 10\r\n  step take ssd\r\n  step chooseleaf 1 type host\r\n  step emit\r\n  step take platter\r\n  step chooseleaf -1 type host\r\n  step emit\r\n}\r\n\r\nUsing this example it could happen that the primary and one replica end up on the same host if a host contains both ssd and hdd drives. It should be possible to write crush rules which ensure that the data will always be spread over n-replicas hosts, even when a host has sdd and hdd drives.\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 4305,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2013-03-01T00:12:57Z",
+   "details": [],
+   "id": 18105,
+   "notes": "Here's an idea how it could work:\r\n\r\nrule ssd-primary {\r\n  ruleset 4\r\n  type replicated\r\n  min_size 0\r\n  max_size 10\r\n  step take ssd\r\n  step chooseleaf 1 type host\r\n  step pick\r\n  step take platter\r\n  step chooseleaf 0 type host\r\n  step pick\r\n  step emit unique\r\n}\r\n",
+   "private_notes": false,
+   "updated_on": "2013-03-01T00:12:57Z",
+   "user": {
+    "id": 748,
+    "name": "Corin Langosch"
+   }
+  },
+  {
+   "created_on": "2018-02-05T19:52:15Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "15",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "subject",
+     "new_value": "CRUSH: it should be possible use ssd as primary and hdd for replicas but still make sure no replica is on same host",
+     "old_value": "it should be possible use ssd as primary and hdd for replicas but still make sure no replica is on same host",
+     "property": "attr"
+    }
+   ],
+   "id": 106861,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2018-02-05T19:52:15Z",
+   "user": {
+    "id": 3452,
+    "name": "Patrick Donnelly"
+   }
+  },
+  {
+   "created_on": "2018-02-05T21:06:52Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "15",
+     "property": "attr"
+    }
+   ],
+   "id": 106886,
+   "notes": "Assuming @Patrick meant \"RADOS\" and not \"rados-java\"",
+   "private_notes": false,
+   "updated_on": "2018-02-05T21:06:52Z",
+   "user": {
+    "id": 2544,
+    "name": "Nathan Cutler"
+   }
+  },
+  {
+   "created_on": "2018-02-05T21:07:41Z",
+   "details": [
+    {
+     "name": "19",
+     "new_value": "CRUSH",
+     "old_value": null,
+     "property": "cf"
+    }
+   ],
+   "id": 106887,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2018-02-05T21:07:41Z",
+   "user": {
+    "id": 2544,
+    "name": "Nathan Cutler"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": "2013-02-28",
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "CRUSH: it should be possible use ssd as primary and hdd for replicas but still make sure no replica is on same host",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 2,
+  "name": "Feature"
+ },
+ "updated_on": "2018-02-05T21:07:41Z"
+}

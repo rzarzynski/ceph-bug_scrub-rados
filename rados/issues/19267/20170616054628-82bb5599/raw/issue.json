@@ -1,0 +1,187 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 3635,
+  "name": "cheng li"
+ },
+ "category": {
+  "id": 114,
+  "name": "Scrub/Repair"
+ },
+ "closed_on": null,
+ "created_on": "2017-03-13T09:48:35Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Community (user)"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "518"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": null
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "I tested ceph 10.2.3 with cluster of 3 osd nodes.\r\n\r\nI upload a text file to ceph cluster, then manually change the text content on osd nodes.\r\nAfter deep-scrub, ceph reports inconsistent error. But rados list-inconsistent-obj <pg> doesn't say all copies data are bad, instead it says only two copies are bad.\r\n\r\nsteps:\r\n1. upload text file to ceph\r\n@rados -p rbd_ssd put testfile testfile@\r\n2. get the file location on osds\r\n@root@cheng-ceph1:~# ceph osd map rbd_ssd testfile\r\nosdmap e97 pool 'rbd_ssd' (1) object 'testfile' -> pg 1.551a2b36 (1.36) -> up ([1,0,2], p1) acting ([1,0,2], p1)@\r\n3. make all 3 copies bad by updating /var/lib/ceph/osd/ceph-x/current/1.36_head/testfile__head_551A2B36__1\r\n4. trigger deep-scrub\r\n5. now ceph reports inconsistent err\r\n@root@cheng-ceph3:~# ceph health detail\r\nHEALTH_ERR 1 pgs inconsistent; 3 scrub errors\r\npg 1.36 is active+clean+inconsistent, acting [1,0,2]\r\n3 scrub errors@\r\n6. but list-inconsistent-obj shows only two copies are bad. In fact, all 3 copies are bad and have different size from the original text file. The original text file has only 18 chars.\r\n@root@cheng-ceph3:~# rados -p rbd_ssd list-inconsistent-obj 1.36 |python -m json.tool\r\n{\r\n    \"epoch\": 95,\r\n    \"inconsistents\": [\r\n        {\r\n            \"errors\": [\r\n                \"size_mismatch\"\r\n            ],\r\n            \"object\": {\r\n                \"locator\": \"\",\r\n                \"name\": \"testfile\",\r\n                \"nspace\": \"\",\r\n                \"snap\": \"head\"\r\n            },\r\n            \"shards\": [\r\n                {\r\n                    \"data_digest\": \"0xa3ba020a\",\r\n                    \"errors\": [\r\n                        \"size_mismatch\"\r\n                    ],\r\n                    \"omap_digest\": \"0xffffffff\",\r\n                    \"osd\": 0,\r\n                    \"size\": 21\r\n                },\r\n                {\r\n                    \"data_digest\": \"0xa3ba020a\",\r\n                    \"errors\": [\r\n                        \"size_mismatch\"\r\n                    ],\r\n                    \"omap_digest\": \"0xffffffff\",\r\n                    \"osd\": 1,\r\n                    \"size\": 22\r\n                },\r\n                {\r\n                    \"data_digest\": \"0xa3ba020a\",\r\n                    \"errors\": [],\r\n                    \"omap_digest\": \"0xffffffff\",\r\n                    \"osd\": 2,\r\n                    \"size\": 23\r\n                }\r\n            ]\r\n        }\r\n    ]\r\n}@\r\n\r\nAnother thing I don't understand is that ceph doesn't block user from putting object even 3 copies are bad.\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 19267,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2017-03-17T21:11:37Z",
+   "details": [],
+   "id": 87661,
+   "notes": "I don't understand. What about this output says that two copies are bad and one isn't?",
+   "private_notes": false,
+   "updated_on": "2017-03-17T21:11:37Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  },
+  {
+   "created_on": "2017-03-18T06:03:36Z",
+   "details": [],
+   "id": 87669,
+   "notes": "Greg Farnum wrote:\r\n> I don't understand. What about this output says that two copies are bad and one isn't?\r\n\r\nThanks for your reply, sorry for my poor English. Let me detail it\r\n\r\nI had made 3 copied of data bad, so it supposed that list-inconsistent-obj will tell me all 3 copies of data are size_mismatch.\r\n\r\nBut look at the output, it says osd.0 and osd.1 are size_mismatch, but no errors of osd.2",
+   "private_notes": false,
+   "updated_on": "2017-03-18T06:03:36Z",
+   "user": {
+    "id": 3635,
+    "name": "cheng li"
+   }
+  },
+  {
+   "created_on": "2017-03-27T21:09:34Z",
+   "details": [
+    {
+     "name": "subject",
+     "new_value": "rados list-inconsistent-obj sometimes doesn't flag that all 3 copies are bad",
+     "old_value": "rados list-inconsistent-obj can't list all bad replicas when all 3 copies are bad",
+     "property": "attr"
+    }
+   ],
+   "id": 88062,
+   "notes": "Oh I see, it's missing the error string.\r\n\r\nI'm not sure if in this case it's just taking one of them as authoritative and publishing the ones that differ (since none are the same) or what. It should know what the correct size is based on the object_info though, so maybe that test is being skipped.",
+   "private_notes": false,
+   "updated_on": "2017-03-27T21:09:34Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  },
+  {
+   "created_on": "2017-06-16T05:46:28Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "category_id",
+     "new_value": "114",
+     "old_value": "2",
+     "property": "attr"
+    }
+   ],
+   "id": 92980,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2017-06-16T05:46:28Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": "2017-03-13",
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "rados list-inconsistent-obj sometimes doesn't flag that all 3 copies are bad",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2017-06-16T05:46:28Z"
+}

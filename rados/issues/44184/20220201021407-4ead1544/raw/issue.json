@@ -1,0 +1,532 @@
+{
+ "attachments": [
+  {
+   "author": {
+    "id": 2367,
+    "name": "Nikola Ciprich"
+   },
+   "content_type": "text/x-patch",
+   "content_url": "https://tracker.ceph.com/attachments/download/4763/ceph-13.2.8-debug-creating-pgs.diff",
+   "created_on": "2020-03-23T15:39:07Z",
+   "description": "",
+   "filename": "ceph-13.2.8-debug-creating-pgs.diff",
+   "filesize": 513,
+   "id": 4763
+  }
+ ],
+ "author": {
+  "id": 9,
+  "name": "Wido den Hollander"
+ },
+ "closed_on": null,
+ "created_on": "2020-02-18T16:43:57Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Community (dev)"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "578",
+    "580"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "OSD"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "On a cluster with 1405 OSDs I've ran into a situation for the second time now where a pool creation resulted into massive slow ops on the OSDs serving that pool.\r\n\r\nI'll summarize it first before I continue with more information:\r\n\r\n- A pool is created\r\n- Once the balancer starts it's first balancing round slow op start to appear\r\n- Slow ops are gone as soon as the pool is removed\r\n\r\nDetails about the cluster:\r\n\r\n- 1405 OSDs\r\n- Mixture of HDD, SSD, FileStore and BlueStore\r\n- Nautilus 14.2.4 (80%) and 14.2.6 (20%)\r\n\r\nThis situation happened two times:\r\n\r\n- December 12th 2019\r\n- February 18th 2020\r\n\r\nOn both cases a pool was created.\r\n\r\nCreating the pool went fine, nothing happened. All PGs were created and were *active+clean*\r\n\r\nThe balancer module is configured to only rebalance between _0700 and 1800_ and both pools were created outside this window.\r\n\r\nOn 07:00 the balancer module rebalanced the cluster and this lead to massive slow ops on the OSDs. So much that client I/O is massively impacted.\r\n\r\nNow keep in mind that the pool was created *hours* before this happened and all PGs are _active+clean_. It was not before the balancer started to rebalance the cluster these slow op occured.\r\n\r\nIn the last 24h this happened again because somebody ran the command:\r\n\r\n<pre>\r\nradosgw-admin usage show\r\n</pre>\r\n\r\nThis caused the RGW to create the _usage_ pool for RGW.\r\n\r\nIt wasn't until *18-02-2020 07:02* that the slow ops started to appear:\r\n\r\n<pre>\r\n2020-02-18 07:03:10.518 7fd1f0344700 -1 osd.1646 1064314 get_health_metrics reporting 1 slow ops, oldest is osd_pg_create(e1064314 40.66:1064099 40.6a:1064099)\r\n2020-02-18 07:05:15.112 7fd1f0344700 -1 osd.1646 1064325 get_health_metrics reporting 4 slow ops, oldest is osd_op(client.1804403322.0:43816957 25.6c8 25.f23496c8 (undecoded) ondisk+write+known_if_redirected e10\r\n64326)\r\n2020-02-18 07:05:16.158 7fd1f0344700 -1 osd.1646 1064325 get_health_metrics reporting 14 slow ops, oldest is osd_op(client.1804403322.0:43816957 25.6c8 25.f23496c8 (undecoded) ondisk+write+known_if_redirected e1\r\n064326)\r\n2020-02-18 07:05:17.198 7fd1f0344700 -1 osd.1646 1064325 get_health_metrics reporting 17 slow ops, oldest is osd_op(client.1804403322.0:43816957 25.6c8 25.f23496c8 (undecoded) ondisk+write+known_if_redirected e1064326)\r\n2020-02-18 07:05:18.209 7fd1f0344700 -1 osd.1646 1064325 get_health_metrics reporting 21 slow ops, oldest is osd_op(client.1804403322.0:43816957 25.6c8 25.f23496c8 (undecoded) ondisk+write+known_if_redirected e1064326)\r\n2020-02-18 07:05:19.248 7fd1f0344700 -1 osd.1646 1064325 get_health_metrics reporting 25 slow ops, oldest is osd_op(client.1804403322.0:43816957 25.6c8 25.f23496c8 (undecoded) ondisk+write+known_if_redirected e1064326)\r\n2020-02-18 07:05:36.235 7fd1f0344700 -1 osd.1646 1064329 get_health_metrics reporting 1 slow ops, oldest is osd_pg_create(e1064328 40.66:1064099 40.6a:1064099)\r\n2020-02-18 07:05:37.242 7fd1f0344700 -1 osd.1646 1064329 get_health_metrics reporting 1 slow ops, oldest is osd_pg_create(e1064328 40.66:1064099 40.6a:1064099)\r\n2020-02-18 07:05:38.242 7fd1f0344700 -1 osd.1646 1064329 get_health_metrics reporting 1 slow ops, oldest is osd_pg_create(e1064328 40.66:1064099 40.6a:1064099)\r\n2020-02-18 07:05:39.262 7fd1f0344700 -1 osd.1646 1064329 get_health_metrics reporting 1 slow ops, oldest is osd_pg_create(e1064329 40.66:1064099 40.6a:1064099)\r\n2020-02-18 07:05:40.248 7fd1f0344700 -1 osd.1646 1064329 get_health_metrics reporting 1 slow ops, oldest is osd_pg_create(e1064329 40.66:1064099 40.6a:1064099)\r\n2020-02-18 07:05:41.284 7fd1f0344700 -1 osd.1646 1064329 get_health_metrics reporting 1 slow ops, oldest is osd_pg_create(e1064329 40.66:1064099 40.6a:1064099)\r\n2020-02-18 07:05:42.235 7fd1f0344700 -1 osd.1646 1064329 get_health_metrics reporting 1 slow ops, oldest is osd_pg_create(e1064329 40.66:1064099 40.6a:1064099)\r\n2020-02-18 07:05:43.199 7fd1f0344700 -1 osd.1646 1064329 get_health_metrics reporting 1 slow ops, oldest is osd_pg_create(e1064329 40.66:1064099 40.6a:1064099)\r\n2020-02-18 07:05:44.182 7fd1f0344700 -1 osd.1646 1064329 get_health_metrics reporting 1 slow ops, oldest is osd_pg_create(e1064329 40.66:1064099 40.6a:1064099)\r\n2020-02-18 07:05:45.132 7fd1f0344700 -1 osd.1646 1064329 get_health_metrics reporting 1 slow ops, oldest is osd_pg_create(e1064329 40.66:1064099 40.6a:1064099)\r\n</pre>\r\n\r\nThis went on and on. All the OSDs involved with this new pool (pool ID 40) were reporting slow ops.\r\n\r\nI downloaded osdmap *e1064314* and checked the map. It shows:\r\n\r\n<pre>\r\nepoch 1064314\r\nfsid 5ec1249f-7a87-4b4a-b360-2b5d17e24984\r\ncreated 2015-11-25 16:50:51.738355\r\nmodified 2020-02-18 07:02:39.535132\r\nflags sortbitwise,recovery_deletes,purged_snapdirs\r\n...\r\n...\r\npool 40 '.zm1.usage' replicated size 3 min_size 2 crush_rule 2 object_hash rjenkins pg_num 128 pgp_num 128 autoscale_mode warn last_change 1064100 flags hashpspool,nodelete stripe_width 0 application rgw\r\n...\r\n...\r\npg_upmap_items 3.0 [2491,2338]\r\npg_upmap_items 3.3 [1468,2393]\r\n...\r\npg_temp 4.3c2 [254,2597]\r\npg_temp 10.c6e [421,2193,2180]\r\npg_temp 25.362 [674,941,2180]\r\npg_temp 25.3c9 [2203,829,1088]\r\n</pre>\r\n\r\nThere are *no* upmap nor pg_temp Placement Groups for pool 40.\r\n\r\nFinally we removed the pool and within a couple of seconds all the slow requests were gone.\r\n\r\nTo me this seems to be related to the pool being created, but it's only triggered after the balancer triggers a optimization.\r\n\r\nHas anybody seen this before or has a clue what might be happening here?\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 44184,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2020-02-19T19:18:04Z",
+   "details": [],
+   "id": 159095,
+   "notes": "On the Ceph users list there are multiple reports of people experiencing this:\r\n\r\n- https://www.spinics.net/lists/ceph-users/msg54910.html\r\n- https://lists.ceph.io/hyperkitty/list/ceph-users@ceph.io/thread/QSFGP5H7KJAW7Y3MZR7B2UWCHUQCHSLK/?sort=thread\r\n\r\nThis seems to be Nautilus related.\r\n\r\nI'll see if I can reproduce it somehow, but that doesn't seem to be very simple. None of my test systems experience this.",
+   "private_notes": false,
+   "updated_on": "2020-02-19T19:18:04Z",
+   "user": {
+    "id": 9,
+    "name": "Wido den Hollander"
+   }
+  },
+  {
+   "created_on": "2020-02-19T22:08:09Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "11",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 159099,
+   "notes": "Hi Wido,\r\n\r\nI did come across something like this while investigating https://tracker.ceph.com/issues/43048. It was also on nautilus but the slow op osd_pg_create messages eventually went away once the pgs were able to fetch the required osdmaps for the corresponding epochs. In your case, do you observe the same or in other words, how long do you see these slow ops appear? If you happen to have osd logs, please attach them.",
+   "private_notes": false,
+   "updated_on": "2020-02-19T22:08:09Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  },
+  {
+   "created_on": "2020-02-20T12:20:41Z",
+   "details": [],
+   "id": 159150,
+   "notes": "Neha Ojha wrote:\r\n> Hi Wido,\r\n> \r\n> I did come across something like this while investigating https://tracker.ceph.com/issues/43048. It was also on nautilus but the slow op osd_pg_create messages eventually went away once the pgs were able to fetch the required osdmaps for the corresponding epochs. In your case, do you observe the same or in other words, how long do you see these slow ops appear? If you happen to have osd logs, please attach them.\r\n\r\nThe logs we have a very minimal. But the slow ops never went away. What I have from logs I've posted in the beginning of this issue.\r\n\r\nAll PGs are active+clean.\r\n\r\nThis started around 07:00 in the morning (when the balancer became active) and the slow ops remained until ~11:30 until we removed the newly created pool.\r\n\r\nI *think* I can reproduce this easily on this production cluster, but with a few PB online I simply can't test this again and see what happens.",
+   "private_notes": false,
+   "updated_on": "2020-02-20T12:20:41Z",
+   "user": {
+    "id": 9,
+    "name": "Wido den Hollander"
+   }
+  },
+  {
+   "created_on": "2020-02-26T22:11:47Z",
+   "details": [
+    {
+     "name": "priority_id",
+     "new_value": "5",
+     "old_value": "4",
+     "property": "attr"
+    }
+   ],
+   "id": 159667,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2020-02-26T22:11:47Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  },
+  {
+   "created_on": "2020-03-03T14:48:09Z",
+   "details": [],
+   "id": 160162,
+   "notes": "We've got similar case with a plenty of slow op indications many of them are osd_op_create ones. \r\nWhich eventually goes away and reappear after a while.\r\n\r\nNautilus v14.2.5",
+   "private_notes": false,
+   "updated_on": "2020-03-03T14:48:09Z",
+   "user": {
+    "id": 2881,
+    "name": "Igor Fedotov"
+   }
+  },
+  {
+   "created_on": "2020-03-10T15:15:54Z",
+   "details": [],
+   "id": 160739,
+   "notes": "Hi everyone, we were able to collect some debug logs that seems to exhibit this case. the log is fairly large, you can find a compressed version of it under https://framadrop.org/r/zMEeWuFJF7#X6kbAAfodjjvIR9K5h3AdeZfaS2Jf9AuHeiJtiuU7wM= (will self delete Thursday, April 9, 2020 5:13 PM)",
+   "private_notes": false,
+   "updated_on": "2020-03-10T15:15:54Z",
+   "user": {
+    "id": 2,
+    "name": "Anonymous"
+   }
+  },
+  {
+   "created_on": "2020-03-11T14:29:18Z",
+   "details": [],
+   "id": 160819,
+   "notes": "I've encountered another cluster in the wild that hit this bug. It seems to be triggered somewhat reliable a few hours *after* creating new pools. Deleting the new pools resolves it. Keeping the pools causes random problems when anything in the osdmap changes.\r\n\r\nThe new pool works without any problems until the problem occurs, it only happens after a few hours.\r\n\r\n\r\nIt might be related to scrubbing oder snapshot operations; but this may be a co-incidence. It triggered at around the same time as scrubbing started and a snapshot cron job. The balancer is disabled on this cluster.\r\n\r\n\r\nAnd yeah, unfortunately I can't debug it on this system either because it's a somewhat important production cluster :(\r\n",
+   "private_notes": false,
+   "updated_on": "2020-03-11T14:29:18Z",
+   "user": {
+    "id": 2199,
+    "name": "Paul Emmerich"
+   }
+  },
+  {
+   "created_on": "2020-03-11T14:31:58Z",
+   "details": [],
+   "id": 160822,
+   "notes": "Oh, running mostly 14.2.4 and some OSDs on 14.2.5 on Ubuntu 16.04. Small cluster with only 127 OSDs.",
+   "private_notes": false,
+   "updated_on": "2020-03-11T14:31:58Z",
+   "user": {
+    "id": 2199,
+    "name": "Paul Emmerich"
+   }
+  },
+  {
+   "created_on": "2020-03-11T14:35:45Z",
+   "details": [],
+   "id": 160823,
+   "notes": "Forgot to mention: the cluster has been running since Jewel 10.2.4. I think upgrading from Jewel or older seems to be a pre-requisite for this to happen?\r\n\r\nI've seen this on two setups and one has been upgraded from Jewel, one from Firefly. Both have been fully migrated to BlueStore, so no mixed setup like in the original description.",
+   "private_notes": false,
+   "updated_on": "2020-03-11T14:35:45Z",
+   "user": {
+    "id": 2199,
+    "name": "Paul Emmerich"
+   }
+  },
+  {
+   "created_on": "2020-03-12T14:16:02Z",
+   "details": [],
+   "id": 160888,
+   "notes": "So this message came along on the users mailinglist:\r\n\r\n<pre>\r\nso I can confirm that at least in my case, the problem is caused\r\nby old osd maps not being pruned for some reason, and thus not fitting\r\ninto cache. When I increased osd map cache to 5000 the problem is gone.\r\n\r\nThe question is why they're not being pruned, even though the cluster is in\r\nhealthy state. But you can try checking:\r\n\r\nceph daemon osd.X status to see how many maps are your OSDs storing\r\nand ceph daemon osd.X perf dump | grep osd_map_cache_miss\r\n\r\nto see if you're experiencing similar problem..\r\n\r\nso I'm going to debug further..\r\n</pre>",
+   "private_notes": false,
+   "updated_on": "2020-03-12T14:16:02Z",
+   "user": {
+    "id": 9,
+    "name": "Wido den Hollander"
+   }
+  },
+  {
+   "created_on": "2020-03-13T12:53:13Z",
+   "details": [],
+   "id": 160965,
+   "notes": "Can confirm seeing issues with osd map pruning (\"oldest_map\": 41985 vs \"newest_map\": 83376) and large osd_map_cache_miss counter values.",
+   "private_notes": false,
+   "updated_on": "2020-03-13T12:53:13Z",
+   "user": {
+    "id": 2,
+    "name": "Anonymous"
+   }
+  },
+  {
+   "created_on": "2020-03-13T12:57:58Z",
+   "details": [],
+   "id": 160966,
+   "notes": "Jan Fajerski wrote:\r\n> Can confirm seeing issues with osd map pruning (\"oldest_map\": 41985 vs \"newest_map\": 83376) and large osd_map_cache_miss counter values.\r\n\r\nSee https://tracker.ceph.com/issues/37875\r\n\r\nWith `ceph pg dump -f json | jq .osd_epochs` you can see which OSD is needing osdmap 41985. What's the status of that osd?",
+   "private_notes": false,
+   "updated_on": "2020-03-13T12:57:58Z",
+   "user": {
+    "id": 864,
+    "name": "Dan van der Ster"
+   }
+  },
+  {
+   "created_on": "2020-03-13T16:11:17Z",
+   "details": [],
+   "id": 160976,
+   "notes": "Could you please submit output for the command\r\n\r\n<pre>\r\nceph osd dump | grep require\r\n</pre>",
+   "private_notes": false,
+   "updated_on": "2020-03-13T16:11:17Z",
+   "user": {
+    "id": 9612,
+    "name": "Andrew Mitroshin"
+   }
+  },
+  {
+   "created_on": "2020-03-16T14:52:43Z",
+   "details": [],
+   "id": 161037,
+   "notes": "Another customer of ours has reported this behaviour. This cluster was, most likely, installed with Hammer and is now running Nautilus (14.2.4/14.2.5).\r\n\r\ncreated 2016-05-25\r\nrequire_min_compat_client firefly\r\nmin_compat_client firefly",
+   "private_notes": false,
+   "updated_on": "2020-03-16T14:52:43Z",
+   "user": {
+    "id": 11033,
+    "name": "Wout van Heeswijk"
+   }
+  },
+  {
+   "created_on": "2020-03-18T08:09:48Z",
+   "details": [],
+   "id": 161223,
+   "notes": "Dan van der Ster wrote:\r\n> See https://tracker.ceph.com/issues/37875\r\n> \r\n> With `ceph pg dump -f json | jq .osd_epochs` you can see which OSD is needing osdmap 41985. What's the status of that osd?\r\n\r\nThis is no longer part of the pf dump in nautilus unfortunately.\r\n\r\nWe also tried the workaround mentioned in https://tracker.ceph.com/issues/37875, i.e. removing all down or out OSDs from the crushmap and then restarting the MON daemons. This did not result in OSD maps being pruned.\r\n\r\nStill seeing\r\n<pre><code class=\"text\">\r\n# ceph report | jq '.osdmap_manifest.pinned_maps | length'\r\n4162\r\n</code></pre>\r\n",
+   "private_notes": false,
+   "updated_on": "2020-03-18T08:09:48Z",
+   "user": {
+    "id": 2,
+    "name": "Anonymous"
+   }
+  },
+  {
+   "created_on": "2020-03-18T08:15:09Z",
+   "details": [],
+   "id": 161224,
+   "notes": "Andrew Mitroshin wrote:\r\n> Could you please submit output for the command\r\n> \r\n> [...]\r\n\r\n % ceph osd dump | grep require                                          :(\r\nrequire_min_compat_client jewel\r\nrequire_osd_release luminous\r\n",
+   "private_notes": false,
+   "updated_on": "2020-03-18T08:15:09Z",
+   "user": {
+    "id": 2,
+    "name": "Anonymous"
+   }
+  },
+  {
+   "created_on": "2020-03-20T08:50:42Z",
+   "details": [],
+   "id": 161380,
+   "notes": "Jan Fajerski wrote:\r\n> Andrew Mitroshin wrote:\r\n> > Could you please submit output for the command\r\n> > \r\n> > [...]\r\n> \r\n>  % ceph osd dump | grep require                                          :(\r\n> require_min_compat_client jewel\r\n> require_osd_release luminous\r\n\r\nWhen upgrading to nautilus you should issue command:\r\n<pre>\r\nceph osd require-osd-release nautilus\r\n</pre>\r\n\r\nAs mentioned in https://docs.ceph.com/docs/master/releases/nautilus/#upgrading-from-mimic-or-luminous \r\np. 10\r\n\r\nThis will eliminate slow_ops and osd_map_cache_misses",
+   "private_notes": false,
+   "updated_on": "2020-03-20T08:50:42Z",
+   "user": {
+    "id": 9612,
+    "name": "Andrew Mitroshin"
+   }
+  },
+  {
+   "created_on": "2020-03-23T15:39:15Z",
+   "details": [
+    {
+     "name": "4763",
+     "new_value": "ceph-13.2.8-debug-creating-pgs.diff",
+     "old_value": null,
+     "property": "attachment"
+    }
+   ],
+   "id": 161497,
+   "notes": "Hi, I'm dealing with similar (not sure whether the same) problem on 13.2.8. I've narrowed it down to osdmaps not being pruned, even though the cluster is in healthy state and there are no down OSDs. Digging further, I got to OSDMonitor::get_trim_to function, namely this part:\r\n\r\n    std::lock_guard<std::mutex> l(creating_pgs_lock);\r\n    if (!creating_pgs.pgs.empty()) {\r\n      return 0;\r\n    }\r\n\r\nindeed, the problem in this cluster is, that there is bunch of pgs in the monitors DB which monitors believe are in creating state, even though they're in fact in clean+active state. I'm attaching 13.2.8 patch to get dump of those, as I wasn't able to get the list using ceph-kvstore-tool. So if anybody is interested, you can give it a try. Now the question is, why this happened and how can I get rid of those..",
+   "private_notes": false,
+   "updated_on": "2020-03-23T15:39:15Z",
+   "user": {
+    "id": 2367,
+    "name": "Nikola Ciprich"
+   }
+  },
+  {
+   "created_on": "2020-03-27T03:37:53Z",
+   "details": [],
+   "id": 161831,
+   "notes": "Andrew Mitroshin wrote:\r\n> Jan Fajerski wrote:\r\n> > Andrew Mitroshin wrote:\r\n> > > Could you please submit output for the command\r\n> > > \r\n> > > [...]\r\n> > \r\n> >  % ceph osd dump | grep require                                          :(\r\n> > require_min_compat_client jewel\r\n> > require_osd_release luminous\r\n> \r\n> When upgrading to nautilus you should issue command:\r\n> [...]\r\n> \r\n> As mentioned in https://docs.ceph.com/docs/master/releases/nautilus/#upgrading-from-mimic-or-luminous \r\n> p. 10\r\n> \r\n> This will eliminate slow_ops and osd_map_cache_misses\r\n\r\nAre you sure?\r\n\r\nMy cluster has 2 pools. Pool1 has all of osd in nautilus version, pool2 has all of osd in mimic version.\r\nNow i can upgrade pool2 to nautilus then run this command 'ceph osd require-osd-release nautilus\u2018\u2019.After above step i can create new pool without slow_ops.\r\n\r\nThanks.",
+   "private_notes": false,
+   "updated_on": "2020-03-27T03:37:53Z",
+   "user": {
+    "id": 4588,
+    "name": "hoan nv"
+   }
+  },
+  {
+   "created_on": "2020-03-29T13:37:20Z",
+   "details": [],
+   "id": 161911,
+   "notes": "When searching through the code I found this in src/mon/OSDMonitor.cc\r\n\r\n<pre>\r\n    // update creating pgs first so that we can remove the created pgid and\r\n    // process the pool flag removal below in the same osdmap epoch.\r\n    auto pending_creatings = update_pending_pgs(pending_inc, tmp);\r\n    bufferlist creatings_bl;\r\n    encode(pending_creatings, creatings_bl);\r\n    t->put(OSD_PG_CREATING_PREFIX, \"creating\", creatings_bl);\r\n    // remove any old (or incompat) POOL_CREATING flags\r\n    for (auto& i : tmp.get_pools()) {\r\n      if (tmp.require_osd_release < CEPH_RELEASE_NAUTILUS) {\r\n        // pre-nautilus OSDMaps shouldn't get this flag.\r\n        if (pending_inc.new_pools.count(i.first)) {\r\n          pending_inc.new_pools[i.first].flags &= ~pg_pool_t::FLAG_CREATING;\r\n        }\r\n      }\r\n      if (i.second.has_flag(pg_pool_t::FLAG_CREATING) &&\r\n          !pending_creatings.still_creating_pool(i.first)) {\r\n        dout(10) << __func__ << \" done creating pool \" << i.first\r\n                 << \", clearing CREATING flag\" << dendl;\r\n        if (pending_inc.new_pools.count(i.first) == 0) {\r\n          pending_inc.new_pools[i.first] = i.second;\r\n        }\r\n        pending_inc.new_pools[i.first].flags &= ~pg_pool_t::FLAG_CREATING;\r\n      }\r\n    }\r\n</pre>\r\n\r\nSo if the require_osd_release is *NOT* set to _nautilus_ the code handles OSDMap pruning differently when PGs are in creating state.\r\n\r\nNow, I find it very weird that the clusters I've seen this on do not have this flag set to nautilus.\r\n\r\nForgetting this once is a possibility. But having this happen on multiple clusters is very weird. It's a step which I always take (and other people do). It's clearly stated in the Release Notes and such.\r\n\r\nStill, this issue shouldn't happen, but it might explain why it happens looking at the code I just posted.",
+   "private_notes": false,
+   "updated_on": "2020-03-29T13:37:20Z",
+   "user": {
+    "id": 9,
+    "name": "Wido den Hollander"
+   }
+  },
+  {
+   "created_on": "2020-03-30T12:55:52Z",
+   "details": [],
+   "id": 161970,
+   "notes": "Fwiw on the cluster I'm seeing this on, I did set this flag after tidying the osd map (removed a couple of destroyed OSDs). Behaviour stayed the same and the pinned_maps count i still just as high.",
+   "private_notes": false,
+   "updated_on": "2020-03-30T12:55:52Z",
+   "user": {
+    "id": 2,
+    "name": "Anonymous"
+   }
+  },
+  {
+   "created_on": "2021-10-12T06:47:26Z",
+   "details": [],
+   "id": 204181,
+   "notes": "Wido den Hollander wrote:\r\n> On a cluster with 1405 OSDs I've ran into a situation for the second time now where a pool creation resulted into massive slow ops on the OSDs serving that pool.\r\n> \r\n\r\nWere there any solution to this issue? I'm facing with my objectstore multisite environment in 2 out of the 3 cluster which makes RGW down also and outage from user's point of view.",
+   "private_notes": false,
+   "updated_on": "2021-10-12T06:47:26Z",
+   "user": {
+    "id": 12206,
+    "name": "Ist Gab"
+   }
+  },
+  {
+   "created_on": "2021-10-15T11:58:09Z",
+   "details": [],
+   "id": 204384,
+   "notes": "Ist Gab wrote:\r\n> Wido den Hollander wrote:\r\n> > On a cluster with 1405 OSDs I've ran into a situation for the second time now where a pool creation resulted into massive slow ops on the OSDs serving that pool.\r\n> > \r\n> \r\n> Were there any solution to this issue? I'm facing with my objectstore multisite environment in 2 out of the 3 cluster which makes RGW down also and outage from user's point of view.\r\n\r\nAre you sure recovery_deletes is set in the OSDMap?",
+   "private_notes": false,
+   "updated_on": "2021-10-15T11:58:09Z",
+   "user": {
+    "id": 9,
+    "name": "Wido den Hollander"
+   }
+  },
+  {
+   "created_on": "2021-10-15T12:47:42Z",
+   "details": [],
+   "id": 204386,
+   "notes": "> Are you sure recovery_deletes is set in the OSDMap?\r\n\r\nyeah, these are the flags:\r\nflags noout,sortbitwise,recovery_deletes,purged_snapdirs,pglog_hardlimit",
+   "private_notes": false,
+   "updated_on": "2021-10-15T12:47:42Z",
+   "user": {
+    "id": 12206,
+    "name": "Ist Gab"
+   }
+  },
+  {
+   "created_on": "2021-10-17T11:27:26Z",
+   "details": [],
+   "id": 204440,
+   "notes": "Ist Gab wrote:\r\n> > Are you sure recovery_deletes is set in the OSDMap?\r\n> \r\n> yeah, these are the flags:\r\n> flags noout,sortbitwise,recovery_deletes,purged_snapdirs,pglog_hardlimit\r\n\r\nI have never encountered this with that flag enabled. In that case I wouldn't know",
+   "private_notes": false,
+   "updated_on": "2021-10-17T11:27:26Z",
+   "user": {
+    "id": 9,
+    "name": "Wido den Hollander"
+   }
+  },
+  {
+   "created_on": "2021-10-25T20:50:39Z",
+   "details": [],
+   "id": 204830,
+   "notes": "Ist Gab wrote:\r\n> Wido den Hollander wrote:\r\n> > On a cluster with 1405 OSDs I've ran into a situation for the second time now where a pool creation resulted into massive slow ops on the OSDs serving that pool.\r\n> > \r\n> \r\n> Were there any solution to this issue? I'm facing with my objectstore multisite environment in 2 out of the 3 cluster which makes RGW down also and outage from user's point of view.\r\n\r\nWhich version are you using?",
+   "private_notes": false,
+   "updated_on": "2021-10-25T20:50:39Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  },
+  {
+   "created_on": "2021-10-25T21:06:59Z",
+   "details": [],
+   "id": 204833,
+   "notes": "Neha Ojha wrote:\r\n\r\n> Which version are you using?\r\n\r\nOctopus 15.2.14",
+   "private_notes": false,
+   "updated_on": "2021-10-25T21:06:59Z",
+   "user": {
+    "id": 12206,
+    "name": "Ist Gab"
+   }
+  },
+  {
+   "created_on": "2022-01-24T22:44:47Z",
+   "details": [
+    {
+     "name": "priority_id",
+     "new_value": "4",
+     "old_value": "5",
+     "property": "attr"
+    }
+   ],
+   "id": 209124,
+   "notes": "Ist Gab wrote:\r\n> Neha Ojha wrote:\r\n> \r\n> > Which version are you using?\r\n> \r\n> Octopus 15.2.14\r\n\r\nAre you still seeing this problem? Will you be able to provide debug data around this issue?\r\n",
+   "private_notes": false,
+   "updated_on": "2022-01-24T22:44:47Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  },
+  {
+   "created_on": "2022-01-26T12:04:07Z",
+   "details": [],
+   "id": 209221,
+   "notes": "Neha Ojha wrote:\r\n> Are you still seeing this problem? Will you be able to provide debug data around this issue?\r\n\r\nHi,\r\n\r\nThe last one was this 2 weeks ago, so far this months 2 times:\r\n\r\n<pre><code class=\"c\">\r\n{\r\n    \"archived\": \"2022-01-14 13:22:24.494710\",\r\n    \"backtrace\": [\r\n        \"(()+0x12b20) [0x7fd3ca4f3b20]\",\r\n        \"(ceph::buffer::v15_2_0::ptr::ptr(ceph::buffer::v15_2_0::ptr const&)+0x1b) [0x7fd3d4a60d7b]\",\r\n        \"(ceph::buffer::v15_2_0::ptr_node::cloner::operator()(ceph::buffer::v15_2_0::ptr_node const&)+0x2e) [0x7fd3d4a640ce]\",\r\n        \"(std::_Rb_tree_node<std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const, ceph::buffer::v15_2_0::list> >* std::_Rb_tree<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const, ceph::buffer::v15_2_0::list>, std::_Select1st<std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const, ceph::buffer::v15_2_0::list> >, std::less<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > >, std::allocator<std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const, ceph::buffer::v15_2_0::list> > >::_M_copy<std::_Rb_tree<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const, ceph::buffer::v15_2_0::list>, std::_Select1st<std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const, ceph::buffer::v15_2_0::list> >, std::less<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > >, std::allocator<std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const, ceph::buffer::v15_2_0::list> > >::_Reuse_or_alloc_node>(std::_Rb_tree_node<std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const, ceph::buffer::v15_2_0::list> > const*, std::_Rb_tree_node_base*, std::_Rb_tree<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const, ceph::buffer::v15_2_0::list>, std::_Select1st<std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const, ceph::buffer::v15_2_0::list> >, std::less<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > >, std::allocator<std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const, ceph::buffer::v15_2_0::list> > >::_Reuse_or_alloc_node&)+0x4c3) [0x7fd3d5263593]\",\r\n        \"(std::_Rb_tree<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const, ceph::buffer::v15_2_0::list>, std::_Select1st<std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const, ceph::buffer::v15_2_0::list> >, std::less<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > >, std::allocator<std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const, ceph::buffer::v15_2_0::list> > >::operator=(std::_Rb_tree<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const, ceph::buffer::v15_2_0::list>, std::_Select1st<std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const, ceph::buffer::v15_2_0::list> >, std::less<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > >, std::allocator<std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const, ceph::buffer::v15_2_0::list> > > const&)+0x93) [0x7fd3d5263843]\",\r\n        \"(ObjectCache::get(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, ObjectCacheInfo&, unsigned int, rgw_cache_entry_info*)+0xe39) [0x7fd3d53790a9]\",\r\n        \"(RGWSI_SysObj_Cache::raw_stat(rgw_raw_obj const&, unsigned long*, std::chrono::time_point<ceph::time_detail::real_clock, std::chrono::duration<unsigned long, std::ratio<1l, 1000000000l> > >*, unsigned long*, std::map<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, ceph::buffer::v15_2_0::list, std::less<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > >, std::allocator<std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const, ceph::buffer::v15_2_0::list> > >*, ceph::buffer::v15_2_0::list*, RGWObjVersionTracker*, optional_yield)+0x207) [0x7fd3d5727e07]\",\r\n        \"(RGWSI_SysObj_Core::get_system_obj_state_impl(RGWSysObjectCtxBase*, rgw_raw_obj const&, RGWSysObjState**, RGWObjVersionTracker*, optional_yield)+0x4ec) [0x7fd3d52ec0fc]\",\r\n        \"(RGWSI_SysObj_Core::get_system_obj_state(RGWSysObjectCtxBase*, rgw_raw_obj const&, RGWSysObjState**, RGWObjVersionTracker*, optional_yield)+0x4a) [0x7fd3d52ec87a]\",\r\n        \"(RGWSI_SysObj_Core::stat(RGWSysObjectCtxBase&, RGWSI_SysObj_Obj_GetObjState&, rgw_raw_obj const&, std::map<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, ceph::buffer::v15_2_0::list, std::less<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > >, std::allocator<std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const, ceph::buffer::v15_2_0::list> > >*, bool, std::chrono::time_point<ceph::time_detail::real_clock, std::chrono::duration<unsigned long, std::ratio<1l, 1000000000l> > >*, unsigned long*, RGWObjVersionTracker*, optional_yield)+0x72) [0x7fd3d52f09c2]\",\r\n        \"(RGWSI_SysObj::Obj::ROp::stat(optional_yield)+0x5f) [0x7fd3d52e890f]\",\r\n        \"(rgw_get_system_obj(RGWSysObjectCtx&, rgw_pool const&, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, ceph::buffer::v15_2_0::list&, RGWObjVersionTracker*, std::chrono::time_point<ceph::time_detail::real_clock, std::chrono::duration<unsigned long, std::ratio<1l, 1000000000l> > >*, optional_yield, std::map<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, ceph::buffer::v15_2_0::list, std::less<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > >, std::allocator<std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const, ceph::buffer::v15_2_0::list> > >*, rgw_cache_entry_info*, boost::optional<obj_version>)+0x150) [0x7fd3d565db50]\",\r\n        \"(RGWSI_MetaBackend_SObj::get_entry(RGWSI_MetaBackend::Context*, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, RGWSI_MetaBackend::GetParams&, RGWObjVersionTracker*, optional_yield)+0xe7) [0x7fd3d5717c77]\",\r\n        \"(RGWSI_Bucket_SObj::read_bucket_entrypoint_info(ptr_wrapper<RGWSI_MetaBackend::Context, 3>&, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, RGWBucketEntryPoint*, RGWObjVersionTracker*, std::chrono::time_point<ceph::time_detail::real_clock, std::chrono::duration<unsigned long, std::ratio<1l, 1000000000l> > >*, std::map<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, ceph::buffer::v15_2_0::list, std::less<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > >, std::allocator<std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const, ceph::buffer::v15_2_0::list> > >*, optional_yield, rgw_cache_entry_info*, boost::optional<obj_version>)+0x143) [0x7fd3d56fc1f3]\",\r\n        \"(()+0x5f3175) [0x7fd3d5338175]\",\r\n        \"(std::_Function_handler<int (RGWSI_MetaBackend_Handler::Op*), RGWBucketMetadataHandler::call(std::optional<std::variant<RGWSI_MetaBackend_CtxParams_SObj> >, std::function<int (ptr_wrapper<RGWSI_MetaBackend::Context, 3>&)>)::{lambda(RGWSI_MetaBackend_Handler::Op*)#1}>::_M_invoke(std::_Any_data const&, RGWSI_MetaBackend_Handler::Op*&&)+0x36) [0x7fd3d5354d16]\",\r\n        \"(()+0x9d069e) [0x7fd3d571569e]\",\r\n        \"(RGWSI_MetaBackend_SObj::call(std::optional<std::variant<RGWSI_MetaBackend_CtxParams_SObj> >, std::function<int (RGWSI_MetaBackend::Context*)>)+0x9e) [0x7fd3d571855e]\",\r\n        \"(RGWSI_MetaBackend_Handler::call(std::optional<std::variant<RGWSI_MetaBackend_CtxParams_SObj> >, std::function<int (RGWSI_MetaBackend_Handler::Op*)>)+0x5f) [0x7fd3d57154cf]\",\r\n        \"(RGWBucketCtl::read_bucket_entrypoint_info(rgw_bucket const&, RGWBucketEntryPoint*, optional_yield, RGWBucketCtl::Bucket::GetParams const&)+0xf1) [0x7fd3d5337551]\",\r\n        \"(RGWBucketCtl::read_bucket_info(rgw_bucket const&, RGWBucketInfo*, optional_yield, RGWBucketCtl::BucketInstance::GetParams const&, RGWObjVersionTracker*)+0xf4) [0x7fd3d5339744]\",\r\n        \"(rgw_build_bucket_policies(rgw::sal::RGWRadosStore*, req_state*)+0xe61) [0x7fd3d55571e1]\",\r\n        \"(RGWHandler::do_init_permissions()+0x32) [0x7fd3d5558832]\",\r\n        \"(RGWHandler_REST::init_permissions(RGWOp*)+0x178) [0x7fd3d55ed8d8]\",\r\n        \"(rgw_process_authenticated(RGWHandler_REST*, RGWOp*&, RGWRequest*, req_state*, bool)+0x194) [0x7fd3d5211e64]\",\r\n        \"(process_request(rgw::sal::RGWRadosStore*, RGWREST*, RGWRequest*, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, rgw::auth::StrategyRegistry const&, RGWRestfulIO*, OpsLogSocket*, optional_yield, rgw::dmclock::Scheduler*, int*)+0x27dc) [0x7fd3d5216eac]\",\r\n        \"(()+0x423066) [0x7fd3d5168066]\",\r\n        \"(()+0x424992) [0x7fd3d5169992]\",\r\n        \"(make_fcontext()+0x2f) [0x7fd3d580f95f]\"\r\n    ],\r\n    \"ceph_version\": \"15.2.14\",\r\n    \"crash_id\": \"2022-01-14T11:57:07.699354Z_98e41ecc-7fbc-4aca-b6c4-c5750ddc7cf9\",\r\n    \"entity_name\": \"client.rgw.hk-cephmon-2s03.rgw0\",\r\n    \"os_id\": \"centos\",\r\n    \"os_name\": \"CentOS Linux\",\r\n    \"os_version\": \"8\",\r\n    \"os_version_id\": \"8\",\r\n    \"process_name\": \"radosgw\",\r\n    \"stack_sig\": \"241d488fddce2f4c5524b40a9aa8e809c71e08a717c8d29cae2bb6cb88aba2cf\",\r\n    \"timestamp\": \"2022-01-14T11:57:07.699354Z\",\r\n    \"utsname_hostname\": \"hk-cephmon-2s03\",\r\n    \"utsname_machine\": \"x86_64\",\r\n    \"utsname_release\": \"4.18.0-305.19.1.el8_4.x86_64\",\r\n    \"utsname_sysname\": \"Linux\",\r\n    \"utsname_version\": \"#1 SMP Wed Sep 15 15:39:39 UTC 2021\"\r\n}\r\n\r\n</code></pre>\r\n\r\n\r\n",
+   "private_notes": false,
+   "updated_on": "2022-01-26T12:04:07Z",
+   "user": {
+    "id": 12206,
+    "name": "Ist Gab"
+   }
+  },
+  {
+   "created_on": "2022-01-31T23:59:18Z",
+   "details": [],
+   "id": 209555,
+   "notes": "Ist Gab wrote:\r\n> Neha Ojha wrote:\r\n> > Are you still seeing this problem? Will you be able to provide debug data around this issue?\r\n> \r\n> Hi,\r\n> \r\n> The last one was this 2 weeks ago, so far this months 2 times:\r\n> \r\n> [...]\r\n\r\nSo on both occasions this crash was a side effect of new pool creation? Can you provide the output of \"ceph -s\"? \r\n",
+   "private_notes": false,
+   "updated_on": "2022-01-31T23:59:18Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  },
+  {
+   "created_on": "2022-02-01T02:14:08Z",
+   "details": [],
+   "id": 209578,
+   "notes": "Neha Ojha wrote:\r\n> So on both occasions this crash was a side effect of new pool creation? Can you provide the output of \"ceph -s\"?\r\n\r\nNo, it's objectstore so no new pool creation happened from my side, just the error is the same like in this ticket.\r\n\r\n",
+   "private_notes": false,
+   "updated_on": "2022-02-01T02:14:08Z",
+   "user": {
+    "id": 12206,
+    "name": "Ist Gab"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 11,
+  "is_closed": false,
+  "name": "Need More Info"
+ },
+ "subject": "Slow / Hanging Ops after pool creation",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2022-02-01T02:14:07Z"
+}

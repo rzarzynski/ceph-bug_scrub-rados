@@ -1,0 +1,41 @@
+signature: function: crimson::os::FuturizedCollection
+signature: function: seastar::backtrace
+signature: function: seastar::backtrace_buffer::append_backtrace
+signature: function: seastar::frame
+signature: function: seastar::print_with_backtrace
+signature: function: seastar::backtrace_buffer
+signature: function: seastar::install_oneshot_signal_handler
+signature: function: seastar::sigsegv_action
+signature: function: crimson::os::AlienStore::create_new_collection
+signature: function: ObjectStore::CollectionImpl
+signature: function: seastar::continuation
+signature: function: seastar::internal::promise_base_with_type
+signature: function: seastar::future
+signature: function: crimson::os::AlienStore::open_collection
+signature: function: seastar::future_state
+signature: function: seastar::reactor::run_tasks
+signature: function: seastar::reactor::task_queue
+signature: function: seastar::reactor::run_some_tasks
+signature: function: seastar::reactor::run
+signature: function: seastar::app_template::run_deprecated
+query: crimson::os::FuturizedCollection
+found: 78331: Bug #78331 (Closed): Crimson: directly accessing rvalue variable in the context of coroutines leads to undefined behaviour
+excerpt: 78331: https://pulpito.ceph.com/xuxuehan-2026-07-17_06:02:07-crimson-rados:rbd-wip-seastore-new-trans-cc-distro-debug-trial/371094/ <pre> DEBUG 2026-07-17 06:48:54,189 [shard 0:main] osd - pg_epoch 800 pg[33.1c( v 800'204 (0'0,800'204] local-lis/les=648/649 n=22 ec=648/648 lis/c=648/648 les/c/f=649/649/0 s
+found: 78199: Bug #78199 (Resolved): tasks/rados_api_tests: failing due to ErasureCodePluginISA
+excerpt: 78199: https://pulpito.ceph.com/shraddhaag-2026-07-10_13:06:40-crimson-rados-main-distro-debug-trial/ all jobs that invoke tasks/rados_api_tests have failed with some failure related to ErasureCodePluginISA. Examples below: 353665, 353650, 353711, 353697: <pre><code class="shell"> DEBUG 2026-07-12 03:15:38
+found: 76291: Bug #76291 (Closed): crimson::os::seastore::SeaStore::Shard::_do_transaction_step() : abort(unexpected enoent error)
+excerpt: 76291: * First seen in https://pulpito.ceph.com/jjperez-2026-04-22_13:00:58-crimson-rados-wip-perezjos-crimson-only-14-04-2026-PR68333-distro-debug-trial/169058 * Possibly related to https://tracker.ceph.com/issues/74982 https://tracker.ceph.com/issues/74504 (both closed) * osd_2: <pre><code class="shell">
+found: 76196: Bug #76196 (Resolved): Crimson: repop sent to replicas not yet backfilled
+excerpt: 76196: https://pulpito.ceph.com/xuxuehan-2026-04-21_07:33:13-crimson-rados:thrash-wip-new-128-distro-debug-trial/165369/ trial02023212-814:head was sent to osd.3 from osd.0 when it's not yet backfilled <pre> DEBUG 2026-04-21 08:03:28,407 [shard 0:main] osd - pg_epoch 38 pg[3.2( v 38'189 (38'185,38'189] loc
+found: 75528: Bug #75528 (New): PGMeta::get_epoch(): Assertion `epoch' failed
+excerpt: 75528: First seen in https://pulpito.ceph.com/jjperez-2026-03-03_16:04:03-crimson-rados-main-distro-debug-trial/78947 * osd.3: <pre><code class="shell"> DEBUG 2026-03-03 18:08:05,595 [shard 3:main] seastore_cache - Cache::read_extent: reading extent paddr<Seg[Dev(0x0),0x9],0x268000> 0x0~0x2c000 ... ceph-os
+found: 73978: Bug #73978 (Need More Info): SIGABRT on SeaStoreS::on_error: (op_omap_rmkeyrange)
+excerpt: 73978: * Though it was a duplicate of https://tracker.ceph.com/issues/69402 but it is closed, so opening this instead, * First seen in https://pulpito.ceph.com/jjperez-2025-11-21_10:26:28-crimson-rados-wip-perezjos-crimson-only-20-11-2025-PR66336-distro-crimson-debug-smithi/8617982 * osd.1 <pre><code class
+found: 73818: Bug #73818 (Triaged): crimson::os::FuturizedCollection: Assertion `px != 0' failed
+excerpt: 73818: First seen by * https://pulpito.ceph.com/jjperez-2025-11-11_11:13:27-crimson-rados-wip-perezjos-crimson-only-11-11-2025-PR66158-distro-crimson-debug-smithi/8595485 * Context: <pre><code class="shell"> # ==== /a/jjperez-2025-11-11_11:13:27-crimson-rados-wip-perezjos-crimson-only-11-11-2025-PR66158-di
+found: 73354: Bug #73354 (Closed): seastore::LBAMapping Got SIGABRT on shard 2
+excerpt: 73354: * First seen by https://pulpito.ceph.com/jjperez-2025-10-02_13:56:03-crimson-rados-wip-perezjos-crimson-only-02-10-2025-PR65425-distro-crimson-debug-smithi/8531783/ * (Probably related to https://tracker.ceph.com/issues/72341) * Context: <pre><code class="shell"> === /a/jjperez-2025-10-02_13:56:03-c
+found: 71550: Bug #71550 (New): crimson: OrderedConcurrentPhase shared_mutex unlock heap-use-after-free
+excerpt: 71550: <pre> ==34467==ERROR: AddressSanitizer: heap-use-after-free on address 0x52600000c584 at pc 0x000003b0d6be bp 0x7ffe492f6520 sp 0x7ffe492f6510 READ of size 1 at 0x52600000c584 thread T0 Reactor stalled for 32 ms on shard 0, in scheduling group main. Backtrace: 0x4cf7f 0xbdab867 0xbc6d4fb 0xbc6ea66 0
+found: 68808: Bug #68808 (Resolved): Backfill skips newly created clone objects if the head objects was enqueued for push at the time of creation.
+excerpt: 68808: **The client request tries to acquire the lock of the head obc** <pre> DEBUG 2024-11-02 13:47:16,285 [shard 0:main] osd - pg_epoch 713 pg[3.2af( v 713'9359 (609'7805,713'9359] local-lis/les=433/434 n=238 ec=35/35 lis/c=433/412 les/c/f=434/413/0 sis=433) [9,0,14]/[0,14,11] backfill=[9] r=0 lpr=433 pi

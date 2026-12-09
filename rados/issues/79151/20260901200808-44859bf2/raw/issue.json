@@ -1,0 +1,217 @@
+{
+ "assigned_to": {
+  "id": 14603,
+  "name": "Bill Scales"
+ },
+ "attachments": [],
+ "author": {
+  "id": 14603,
+  "name": "Bill Scales"
+ },
+ "closed_on": null,
+ "created_on": "2026-08-07T10:58:24Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": ""
+  }
+ ],
+ "description": "/teuthology/yuriw-2026-05-15_14:18:16-rados-wip-yuri-testing-2026-05-14-1648-distro-default-trial/213389\r\n\r\nNote: This is testing dedup + balanced reads enabled using rados_replica_read_policy\r\n\r\n  description: rados/singleton/{all/deduptool balance_reads/balance_reads_on mon_election/connectivity\r\n    msgr-failures/few msgr/async-v2only objectstore/{bluestore/{alloc$/{hybrid} base\r\n    mem$/{normal-2} onode-segment$/{1M} write$/{random/{compr$/{yes$/{zlib}} random}}}}\r\n    rados supported-random-distro/{rpm_latest}}\r\n\r\n<pre>\r\n2026-05-15T14:37:50.378 INFO:tasks.workunit.client.0.trial046.stderr:set pool 2 dedup_tier to dedup_chunk_pool\r\n2026-05-15T14:37:50.394 INFO:tasks.workunit.client.0.trial046.stderr:+ /usr/bin/rados -p dedup_pool put foo ./foo\r\n2026-05-15T14:37:50.413 INFO:tasks.workunit.client.0.trial046.stderr:+ /usr/bin/rados -p dedup_pool put bar ./bar\r\n2026-05-15T14:37:50.433 INFO:tasks.workunit.client.0.trial046.stderr:+ /usr/bin/rados -p dedup_chunk_pool put bar-chunk ./bar-chunk\r\n2026-05-15T14:37:50.451 INFO:tasks.workunit.client.0.trial046.stderr:+ /usr/bin/rados -p dedup_chunk_pool put foo-chunk ./foo-chunk\r\n2026-05-15T14:37:50.469 INFO:tasks.workunit.client.0.trial046.stderr:+ /usr/bin/rados -p dedup_pool set-chunk bar 0 8 --target-pool dedup_chunk_pool bar-chunk 0 --with-reference\r\n2026-05-15T14:37:50.487 INFO:tasks.workunit.client.0.trial046.stderr:error set-chunk dedup_pool/bar  offset 0 length 8 target_pool dedup_chunk_pooltgt_offset: 0 : (22) Invalid argument\r\n2026-05-15T14:37:50.488 INFO:tasks.workunit.client.0.trial046.stderr:+ echo -n 'There hi'\r\n2026-05-15T14:37:50.488 INFO:tasks.workunit.client.0.trial046.stderr:+ /usr/bin/rados -p dedup_pool put foo ./test_obj\r\n2026-05-15T14:37:50.506 INFO:tasks.workunit.client.0.trial046.stderr:+ /usr/bin/rados -p dedup_pool set-chunk foo 0 8 --target-pool dedup_chunk_pool foo-chunk 0 --with-reference\r\n2026-05-15T14:37:50.523 INFO:tasks.workunit.client.0.trial046.stderr:error set-chunk dedup_pool/foo  offset 0 length 8 target_pool dedup_chunk_pooltgt_offset: 0 : (22) Invalid argument\r\n2026-05-15T14:37:50.524 INFO:tasks.workunit.client.0.trial046.stderr:+ /usr/bin/rados -p dedup_pool tier-flush foo\r\n2026-05-15T14:37:50.539 INFO:tasks.workunit.client.0.trial046.stderr:error tier-flush dedup_pool/foo : (22) Invalid argument\r\n2026-05-15T14:37:50.540 INFO:tasks.workunit.client.0.trial046.stderr:+ sleep 2\r\n2026-05-15T14:37:52.542 INFO:tasks.workunit.client.0.trial046.stderr:+ /usr/bin/rados ls -p dedup_chunk_pool\r\n2026-05-15T14:37:52.559 INFO:tasks.workunit.client.0.trial046.stdout:bar-chunk\r\n2026-05-15T14:37:52.559 INFO:tasks.workunit.client.0.trial046.stdout:foo-chunk\r\n2026-05-15T14:37:52.561 INFO:tasks.workunit.client.0.trial046.stderr:++ echo -n 'There hi'\r\n2026-05-15T14:37:52.561 INFO:tasks.workunit.client.0.trial046.stderr:++ sha1sum\r\n2026-05-15T14:37:52.561 INFO:tasks.workunit.client.0.trial046.stderr:++ awk '{print $1}'\r\n2026-05-15T14:37:52.562 INFO:tasks.workunit.client.0.trial046.stderr:+ CHUNK_OID=99db1422af30c1857cc0c45f8f5ea7418c397d8d\r\n2026-05-15T14:37:52.563 INFO:tasks.workunit.client.0.trial046.stderr:++ /usr/bin/ceph osd pool ls detail\r\n2026-05-15T14:37:52.563 INFO:tasks.workunit.client.0.trial046.stderr:++ grep dedup_pool\r\n2026-05-15T14:37:52.563 INFO:tasks.workunit.client.0.trial046.stderr:++ awk '{print$2}'\r\n2026-05-15T14:37:52.826 INFO:tasks.workunit.client.0.trial046.stderr:+ POOL_ID=2\r\n2026-05-15T14:37:52.827 INFO:tasks.workunit.client.0.trial046.stderr:+ /usr/bin/ceph-dedup-tool --op chunk-get-ref --chunk-pool dedup_chunk_pool --object 99db1422af30c1857cc0c45f8f5ea7418c397d8d --target-ref bar --target-ref-pool-id 2\r\n2026-05-15T14:37:52.847 INFO:tasks.workunit.client.0.trial046.stderr: operate fail : (2) No such file or directory\r\n2026-05-15T14:37:52.850 INFO:tasks.workunit.client.0.trial046.stderr:++ /usr/bin/ceph-dedup-tool --op dump-chunk-refs --chunk-pool dedup_chunk_pool --object 99db1422af30c1857cc0c45f8f5ea7418c397d8d\r\n2026-05-15T14:37:52.872 INFO:tasks.workunit.client.0.trial046.stderr:+ RESULT=\r\n2026-05-15T14:37:52.873 INFO:tasks.workunit.client.0.trial046.stderr:++ /usr/bin/ceph-dedup-tool --op chunk-scrub --chunk-pool dedup_chunk_pool\r\n2026-05-15T14:37:52.873 INFO:tasks.workunit.client.0.trial046.stderr:++ grep 'Damaged object'\r\n2026-05-15T14:37:52.873 INFO:tasks.workunit.client.0.trial046.stderr:++ awk '{print$4}'\r\n2026-05-15T14:37:52.897 INFO:tasks.workunit.client.0.trial046.stderr:+ RESULT=0\r\n2026-05-15T14:37:52.897 INFO:tasks.workunit.client.0.trial046.stderr:+ '[' 0 -ne 1 ']'\r\n2026-05-15T14:37:52.897 INFO:tasks.workunit.client.0.trial046.stderr:+ /usr/bin/ceph osd pool delete dedup_pool dedup_pool --yes-i-really-really-mean-it\r\n2026-05-15T14:37:53.443 INFO:tasks.workunit.client.0.trial046.stderr:pool 'dedup_pool' does not exist\r\n2026-05-15T14:37:53.455 INFO:tasks.workunit.client.0.trial046.stderr:+ /usr/bin/ceph osd pool delete dedup_chunk_pool dedup_chunk_pool --yes-i-really-really-mean-it\r\n2026-05-15T14:37:54.447 INFO:tasks.workunit.client.0.trial046.stderr:pool 'dedup_chunk_pool' does not exist\r\n2026-05-15T14:37:54.461 INFO:tasks.workunit.client.0.trial046.stderr:+ die 'Chunk-scrub failed expecting damaged objects is not 1'\r\n2026-05-15T14:37:54.461 INFO:tasks.workunit.client.0.trial046.stdout:Chunk-scrub failed expecting damaged objects is not 1\r\n2026-05-15T14:37:54.462 DEBUG:teuthology.orchestra.run:got remote process result: 1\r\n2026-05-15T14:37:54.462 INFO:tasks.workunit.client.0.trial046.stderr:+ echo 'Chunk-scrub failed expecting damaged objects is not 1'\r\n2026-05-15T14:37:54.463 INFO:tasks.workunit.client.0.trial046.stderr:+ exit 1\r\n2026-05-15T14:37:54.463 INFO:tasks.workunit:Stopping ['rados/test_dedup_tool.sh'] on client.0...\r\n</pre>\r\n\r\nProblem is that set-chunk which is a \"read\" op is being sent to a non-primary shard. The same test shows that tier-flush is also a \"read\" op and can be sent to a non-primary shard.\r\n\r\n<pre>\r\ngrep \"rebalance or localized reads\" *\r\n\r\n0.log:2026-05-15T14:37:50.526+0000 7f251b7d76c0  4 osd.0 pg_epoch: 25 pg[2.6( v 25'10 (0'0,25'10] local-lis/les=14/15 n=1 ec=14/14 lis/c=14/14 les/c/f=15/15/0 sis=14) [1,0] r=1 lpr=14 pct=25'9 lua=0'0 crt=25'10 lcod 25'9 active mbc={}] do_op: rebalance or localized reads with rwordered not allowed osd_op(client.4422.0:1 2.6 2:602f83fe:::foo:head [set-chunk in=71b] snapc 0=[] ondisk+read+balance_reads+known_if_redirected+supports_pool_eio e25)\r\n0.log:2026-05-15T14:37:50.542+0000 7f251bfd86c0  4 osd.0 pg_epoch: 25 pg[2.6( v 25'10 (0'0,25'10] local-lis/les=14/15 n=1 ec=14/14 lis/c=14/14 les/c/f=15/15/0 sis=14) [1,0] r=1 lpr=14 pct=25'9 lua=0'0 crt=25'10 lcod 25'9 active mbc={}] do_op: rebalance or localized reads with rwordered not allowed osd_op(client.4426.0:1 2.6 2:602f83fe:::foo:head [tier-flush] snapc 0=[] ondisk+read+balance_reads+ignore_cache+ignore_overlay+known_if_redirected+supports_pool_eio e25)\r\n1.log:2026-05-15T14:37:50.489+0000 7f6a4e3086c0  4 osd.1 pg_epoch: 25 pg[2.3( v 25'1 (0'0,25'1] local-lis/les=14/15 n=1 ec=14/14 lis/c=14/14 les/c/f=15/15/0 sis=14) [1,2] r=0 lpr=14 crt=25'1 lcod 0'0 mlcod 0'0 active+clean] do_op: rebalance or localized reads with rwordered not allowed osd_op(client.4414.0:1 2.3 2:d21c67f7:::bar:head [set-chunk in=71b] snapc 0=[] ondisk+read+balance_reads+known_if_redirected+supports_pool_eio e25)\r\n</pre>\r\n\r\nThe issue is that all CACHE operations are rwordered and therefore must be sent to the primary:\r\n\r\n<pre>\r\nbool OpInfo::rwordered() const {\r\n  return may_write() || may_cache() || rwordered_forced();\r\n}\r\n</pre>\r\n\r\nTherefore the following ops can only be sent to the primary and requests that include them must not set the balanced or localized read flags:\r\n\r\n<pre>\r\n\tf(CACHE_FLUSH,\t__CEPH_OSD_OP(CACHE, DATA, 31),\t\"cache-flush\")\t    \\\r\n\tf(CACHE_EVICT,\t__CEPH_OSD_OP(CACHE, DATA, 32),\t\"cache-evict\")\t    \\\r\n\tf(CACHE_TRY_FLUSH, __CEPH_OSD_OP(CACHE, DATA, 33), \"cache-try-flush\") \\\r\n\tf(CACHE_PIN,\t__CEPH_OSD_OP(WR, DATA, 36),\t\"cache-pin\")        \\\r\n\tf(CACHE_UNPIN,\t__CEPH_OSD_OP(WR, DATA, 37),\t\"cache-unpin\")      \\\r\n\tf(SET_CHUNK,\t__CEPH_OSD_OP(CACHE, DATA, 40),\t\"set-chunk\")\t    \\\r\n\tf(TIER_FLUSH, __CEPH_OSD_OP(CACHE, DATA, 43),\t\"tier-flush\")\t    \\\r\n\tf(TIER_EVICT, __CEPH_OSD_OP(CACHE, DATA, 44),\t\"tier-evict\")\t    \\\r\n</pre>\r\n\r\nThe rados_replica_read_policy conf setting can set the balanced or localized flag for requests with these ops.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 79151,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2026-08-11T19:30:58Z",
+   "details": [],
+   "id": 360273,
+   "notes": "Cache tiering is long deprecated.",
+   "private_notes": false,
+   "updated_on": "2026-08-11T19:30:58Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2026-08-18T19:56:24Z",
+   "details": [],
+   "id": 361217,
+   "notes": "Radoslaw Zarzynski wrote in #note-1:\r\n> Cache tiering is long deprecated.\r\n\r\nYeah, cache tiering was deprecated in Reef. We tried to clean everything up, but this seems to be a remnant. What can be cleaned up from this test?",
+   "private_notes": false,
+   "updated_on": "2026-08-18T19:56:24Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-08-19T11:45:57Z",
+   "details": [],
+   "id": 361371,
+   "notes": "I think we should probably have a separate feature to go and delete the cache tiering code, or at a minimum the teuthology QA tests for it.\r\n\r\nFor this issue we are looking at a fairly crude fix to Objecter which simply disables balanced/localized/direct reads if ANY pool is using dedupe or cache tiering. See PR https://github.com/ceph/ceph/pull/69047. It might be possible to code a more elegant version of this fix that only disables these flags for I/Os to pools using these features (so a use case with a mixture of pool types would only impact I/Os sent to pools using dedupe or tiering), but this might have more performance impact and I'm not sure it is worthwhile given dedupe is an incomplete-experimental feature and tiering is deprecated.",
+   "private_notes": false,
+   "updated_on": "2026-08-19T11:45:57Z",
+   "user": {
+    "id": 14603,
+    "name": "Bill Scales"
+   }
+  },
+  {
+   "created_on": "2026-08-25T19:55:39Z",
+   "details": [],
+   "id": 362550,
+   "notes": "In QA.",
+   "private_notes": false,
+   "updated_on": "2026-08-25T19:55:39Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2026-09-01T20:07:43Z",
+   "details": [],
+   "id": 368010,
+   "notes": "@bscales @aainscow@uk.ibm.com should this ticket have https://github.com/ceph/ceph/pull/69047 as the fix, or should the ticket be marked as a duplicate of some other ticket?\r\n\r\nBasically, I think we should just have this fix attached to one ticket and mark all other tickets that it fixes as duplicates.",
+   "private_notes": false,
+   "updated_on": "2026-09-01T20:07:43Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-09-01T20:08:08Z",
+   "details": [],
+   "id": 368011,
+   "notes": "In the meantime, https://github.com/ceph/ceph/pull/69047 was added to a QA batch.",
+   "private_notes": false,
+   "updated_on": "2026-09-01T20:08:08Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-11-20T13:37:12Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "83361",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 386836,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-11-20T13:37:12Z",
+   "user": {
+    "id": 15786,
+    "name": "Matty Williams"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "relations": [
+  {
+   "delay": null,
+   "id": 27134,
+   "issue_id": 79151,
+   "issue_to_id": 83361,
+   "relation_type": "relates"
+  }
+ ],
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "test_dedup_tool.sh: error set-chunk dedup_pool/bar  offset 0 length 8 target_pool dedup_chunk_pooltgt_offset: 0 : (22) Invalid argument",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2026-09-01T20:08:08Z"
+}

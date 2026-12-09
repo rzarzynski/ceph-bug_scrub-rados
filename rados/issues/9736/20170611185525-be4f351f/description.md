@@ -1,0 +1,1 @@
+If a user executes e.g. "rados lssnap", the command prints out the usage information.  However, it does not say that the user must specify the pool.  Also, the usage information should say what options are required for what commands.  This applies to many commands, not just lssnap.

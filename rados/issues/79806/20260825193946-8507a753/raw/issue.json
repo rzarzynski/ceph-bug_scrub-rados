@@ -1,0 +1,155 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 4848,
+  "name": "Fr\u00e9d\u00e9ric NASS"
+ },
+ "category": {
+  "id": 218,
+  "name": "Monitor"
+ },
+ "closed_on": null,
+ "created_on": "2026-08-24T15:40:59Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Community (user)"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": "umbrella,tentacle,squid"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "705",
+    "711",
+    "707",
+    "710"
+   ]
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "Monitor"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": ""
+  }
+ ],
+ "description": "Follow-up to the review discussion in https://github.com/ceph/ceph/pull/70622.\r\n\r\nThe BLUESTORE_LEGACY_MIN_ALLOC_SIZE warning (PR #70622) flags individual OSDs whose BlueStore allocation unit is larger than the one a newly deployed OSD would get. However, as pointed out during review, the real impact boundary of a capability divergence is the pool: when a single pool has PGs on OSDs with different capabilities, space usage and performance cannot be uniform across the pool's PGs, while operators usually expect them to be.\r\n\r\nThis feature adds a *POOL_MIXED_MIN_ALLOC_SIZE* health warning, raised by the monitor when the BlueStore OSDs a pool spans - the candidate OSDs resolved from the pool's CRUSH rule (CrushWrapper::get_rule_weight_osd_map, same resolution as PGMapDigest::get_rule_avail) -  *report different min_alloc_size values in their OSD metadata* . The typical case is a cluster deployed prior to Pacific where only part of the OSDs have been redeployed with the current 4 KiB default while others still use the 64 KiB legacy allocation unit.\r\n\r\nScoping the comparison to the pool's CRUSH rule means that deliberately mixing devices with different optimal allocation units in one cluster (e.g. coarse-IU QLC vs TLC NVMe) does not raise the warning, as long as they are assigned to distinct device classes / CRUSH rules so that no pool spans both.\r\n\r\nThe warning summary reports the number of affected pools; the detail lists, for each pool, the min_alloc_size values in use and the number of OSDs using each of them. It can be disabled with the new *mon_warn_on_pool_mixed_min_alloc_size* option (default: true).\r\n\r\nmin_alloc_size is the first divergence criterion considered. The check is structured so that it can later be extended to other per-pool capability divergences (e.g. compression settings, device capabilities); how the warning message should be adapted per criterion is left to that future work.",
+ "done_ratio": 90,
+ "due_date": null,
+ "estimated_hours": null,
+ "fixed_version": {
+  "id": 705,
+  "name": "v22.0.0"
+ },
+ "id": 79806,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2026-08-25T06:41:56Z",
+   "details": [],
+   "id": 362323,
+   "notes": "Following discussion on the PR, the POOL_MIXED_MIN_ALLOC_SIZE alert is being dropped in favor of a per-pool alert when a pool spans OSDs with differing min_alloc_size.",
+   "private_notes": false,
+   "updated_on": "2026-08-25T06:41:56Z",
+   "user": {
+    "id": 4848,
+    "name": "Fr\u00e9d\u00e9ric NASS"
+   }
+  },
+  {
+   "created_on": "2026-08-25T19:38:01Z",
+   "details": [],
+   "id": 362540,
+   "notes": "Bump up.",
+   "private_notes": false,
+   "updated_on": "2026-08-25T19:38:01Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2026-08-25T19:39:46Z",
+   "details": [
+    {
+     "name": "tag_list",
+     "new_value": "medium-hanging-fruit",
+     "old_value": "",
+     "property": "attr"
+    }
+   ],
+   "id": 362541,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-08-25T19:39:46Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "mon: add per-pool health warning when a pool spans OSDs with different min_alloc_size",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 2,
+  "name": "Feature"
+ },
+ "updated_on": "2026-08-25T19:39:46Z"
+}

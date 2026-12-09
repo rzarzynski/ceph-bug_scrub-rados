@@ -1,0 +1,116 @@
+{
+ "assigned_to": {
+  "id": 14637,
+  "name": "Alex Ainscow"
+ },
+ "attachments": [],
+ "author": {
+  "id": 14637,
+  "name": "Alex Ainscow"
+ },
+ "closed_on": null,
+ "created_on": "2026-12-07T13:37:04Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": ""
+  }
+ ],
+ "description": "<pre>\r\nCrushWrapper::encode() writes msr_descents and msr_collision_tries only when the features passed in have\r\nCRUSH_MSR. OSDMap::encode() passes the map's encoding features, which come from\r\nOSDMap::SIGNIFICANT_FEATURES (via get_encoding_features()), and SIGNIFICANT_FEATURES does not include\r\nCEPH_FEATUREMASK_CRUSH_MSR. So every full osdmap is encoded without the MSR tunables, and a decoder of a\r\nfull map gets the defaults (100 and 100). An incremental carries the crush map the monitor encoded with the\r\nquorum features (OSDMonitor: newcrush.encode(pending_inc.crush, mon.get_quorum_con_features())), so the\r\ntunables are in it.\r\n\r\nThe monitor also re-encodes each incremental for a peer whose significant features differ from the quorum's\r\n(OSDMonitor::get_version -> reencode_incremental_map), with the peer's features & inc.encode_features.\r\ninc.encode_features is the map's get_encoding_features(), without CRUSH_MSR, so the embedded crush map is\r\nre-encoded without the tunables too, even for a peer that has CRUSH_MSR. Any peer one release older than the\r\nmonitors (a squid client of a tentacle cluster, an OSD of the previous release during an upgrade) gets every\r\ncrush map change without the tunables.\r\n\r\nResult: once the MSR tunables are set to non-default values, every daemon or client that applied the\r\nincremental as the monitor encoded it maps PGs on MSR rules with the new tunables, and every one that loads a\r\nfull map, or is older than the monitors, (an OSD\r\nrestarting, a client connecting, anything that falls behind and gets a full map, `ceph osd getmap` plus\r\nosdmaptool) maps them with the defaults. The two can disagree on the up set and the primary. The full map\r\nCRC does not catch it: the incremental's full_crc is computed over the same encoding, without the tunables.\r\n\r\nThe OSDMap::encode() comment says \"any new encoding dependencies must be reflected by SIGNIFICANT_FEATURES\".\r\nCRUSH_MSR became one with the msr tunables (3a2517f2a4a \"crush: add msr tunables\").\r\n\r\nHow it was seen (squid 19.2.x, b3d9473dcca): 12 OSDs, pools on msr_indep and msr_firstn rules; the crush map\r\nset with `tunable msr_descents 3` and `tunable msr_collision_tries 2` (crushtool -c, ceph osd setcrushmap).\r\n`ceph osd getmap <epoch>`, then `osdmaptool --export-crush` and `crushtool -d` on it: no msr tunables (the\r\ndecompiler prints them only when they are non-default). Kernel clients that applied the incremental differed\r\nfrom `osdmaptool --test-map-pgs-dump-all` on the fetched full maps in 457 PG mappings over the epochs after\r\nthe change, and matched it on every PG once the fetched maps' crush maps had the tunables put back.\r\n\r\nThe re-encode path, seen on tentacle 20.2.x: same cluster and steps. A kernel client with CRUSH_MSR and\r\nSERVER_SQUID but not SERVER_TENTACLE mapped every PG, at every epoch after the change, exactly as\r\nosdmaptool does with the default tunables (0 differences in 11,424 PG mappings), and differed from the OSDs\r\non 610. Its reads from replicas (read_from_replica=balance) of a size-4 pool on an msr_firstn rule went to\r\nOSDs that do not hold the PG (for example PG 10.12: the client [3,4,1,0], the OSDs [3,4,6,8]) and timed out\r\n(9 request timeouts). A client with SERVER_TENTACLE as well, in the same run: 0 differences from the OSDs.\r\n\r\nAlso on main (SIGNIFICANT_FEATURES unchanged).\r\n\r\nFix direction (not tried): add CEPH_FEATUREMASK_CRUSH_MSR to SIGNIFICANT_FEATURES, and in\r\nget_encoding_features() drop it while require_osd_release < squid, as for the SERVER_* bits.\r\n</pre>\r\n\r\nRaised by Claude Code (https://claude.com/claude-code).",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 84096,
+ "is_private": false,
+ "journals": [],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "osd/OSDMap: full osdmaps, and incrementals re-encoded for older peers, leave out the CRUSH MSR tunables (SIGNIFICANT_FEATURES lacks CRUSH_MSR)",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2026-12-07T13:37:04Z"
+}

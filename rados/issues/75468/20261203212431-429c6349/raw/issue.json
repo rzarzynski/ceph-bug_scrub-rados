@@ -1,0 +1,270 @@
+{
+ "assigned_to": {
+  "id": 10217,
+  "name": "Kamoltat (Junior) Sirivadhna"
+ },
+ "attachments": [],
+ "author": {
+  "id": 14644,
+  "name": "Connor Fawcett"
+ },
+ "closed_on": null,
+ "created_on": "2026-03-12T03:04:01Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Q/A"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": "umbrella,tentacle,squid"
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": ""
+  }
+ ],
+ "description": "QA run for squid backports, unsure if related to any of these changes: https://tracker.ceph.com/issues/75080\r\n\r\nPG num is increased from 35 to 106, OSD 2 reports slow ops (op blocked for 80 seconds). wait_for_clean then times out.\r\n\r\n<pre>\r\n2026-02-24T18:33:05.884 INFO:tasks.workunit.client.0.trial061.stderr:/home/ubuntu/cephtest/clone.client.0/qa/workunits/cephtool/test.sh:2377: test_mon_osd_pool_set:  new_pgs=106\r\n2026-02-24T18:33:05.884 INFO:tasks.workunit.client.0.trial061.stderr:/home/ubuntu/cephtest/clone.client.0/qa/workunits/cephtool/test.sh:2378: test_mon_osd_pool_set:  ceph osd pool set pool_getset pg_num 106\r\n2026-02-24T18:33:07.240 INFO:tasks.workunit.client.0.trial061.stderr:/home/ubuntu/cephtest/clone.client.0/qa/workunits/cephtool/test.sh:2379: test_mon_osd_pool_set:  ceph osd pool set pool_getset pgp_num 106\r\n2026-02-24T18:33:09.237 INFO:tasks.workunit.client.0.trial061.stderr:set pool 35 pgp_num to 106\r\n2026-02-24T18:33:09.246 INFO:tasks.workunit.client.0.trial061.stderr:/home/ubuntu/cephtest/clone.client.0/qa/workunits/cephtool/test.sh:2380: test_mon_osd_pool_set:  wait_for_clean\r\n...\r\n2026-02-24T18:35:27.314 INFO:tasks.workunit.client.0.trial061.stderr:/home/ubuntu/cephtest/clone.client.0/qa/workunits/cephtool/../../standalone/ceph-helpers.sh:1672: wait_for_clean:  test 74 = 115\r\n2026-02-24T18:35:27.314 INFO:tasks.workunit.client.0.trial061.stderr:/home/ubuntu/cephtest/clone.client.0/qa/workunits/cephtool/../../standalone/ceph-helpers.sh:1673: wait_for_clean:  test 74 '!=' 74\r\n...\r\n2026-02-24T18:35:27.571 INFO:tasks.workunit.client.0.trial061.stderr:/home/ubuntu/cephtest/clone.client.0/qa/workunits/cephtool/../../standalone/ceph-helpers.sh:1340: get_is_making_recovery_progress:  test null '!=' null\r\n2026-02-24T18:35:27.572 INFO:tasks.workunit.client.0.trial061.stderr:/home/ubuntu/cephtest/clone.client.0/qa/workunits/cephtool/../../standalone/ceph-helpers.sh:1678: wait_for_clean:  ((  13 >= 13  ))\r\n2026-02-24T18:35:27.572 INFO:tasks.workunit.client.0.trial061.stderr:/home/ubuntu/cephtest/clone.client.0/qa/workunits/cephtool/../../standalone/ceph-helpers.sh:1679: wait_for_clean:  ceph report\r\n</pre>\r\n\r\n2 health warnings:\r\n\r\n<pre>\r\n2026-02-24T18:35:27.819 INFO:tasks.workunit.client.0.trial061.stdout:            \"PG_AVAILABILITY\": {\r\n2026-02-24T18:35:27.819 INFO:tasks.workunit.client.0.trial061.stdout:                \"summary\": {\r\n2026-02-24T18:35:27.819 INFO:tasks.workunit.client.0.trial061.stdout:                    \"message\": \"Reduced data availability: 41 pgs inactive, 34 pgs peering\",\r\n2026-02-24T18:35:27.819 INFO:tasks.workunit.client.0.trial061.stdout:                    \"count\": 75\r\n2026-02-24T18:35:27.819 INFO:tasks.workunit.client.0.trial061.stdout:                },\r\n2026-02-24T18:35:27.819 INFO:tasks.workunit.client.0.trial061.stdout:                \"detail\": [\r\n2026-02-24T18:35:27.819 INFO:tasks.workunit.client.0.trial061.stdout:                    {\r\n2026-02-24T18:35:27.819 INFO:tasks.workunit.client.0.trial061.stdout:                        \"message\": \"pg 35.c is stuck peering for 2m, current state peering, last acting [2,1]\"\r\n2026-02-24T18:35:27.819 INFO:tasks.workunit.client.0.trial061.stdout:                    },\r\n2026-02-24T18:35:27.819 INFO:tasks.workunit.client.0.trial061.stdout:                    {\r\n2026-02-24T18:35:27.819 INFO:tasks.workunit.client.0.trial061.stdout:                        \"message\": \"pg 35.e is stuck peering for 2m, current state peering, last acting [1,2]\"\r\n2026-02-24T18:35:27.819 INFO:tasks.workunit.client.0.trial061.stdout:                    },\r\n...\r\n2026-02-24T18:35:27.824 INFO:tasks.workunit.client.0.trial061.stdout:            \"SLOW_OPS\": {\r\n2026-02-24T18:35:27.824 INFO:tasks.workunit.client.0.trial061.stdout:                \"severity\": \"HEALTH_WARN\",\r\n2026-02-24T18:35:27.824 INFO:tasks.workunit.client.0.trial061.stdout:                \"summary\": {\r\n2026-02-24T18:35:27.824 INFO:tasks.workunit.client.0.trial061.stdout:                    \"message\": \"1 slow ops, oldest one blocked for 80 sec, osd.2 has slow ops\",\r\n2026-02-24T18:35:27.824 INFO:tasks.workunit.client.0.trial061.stdout:                    \"count\": 1\r\n2026-02-24T18:35:27.824 INFO:tasks.workunit.client.0.trial061.stdout:                },\r\n\r\n</pre>\r\n\r\nEnds in failure here:\r\n\r\n<pre>\r\n2026-02-24T18:35:27.866 INFO:tasks.workunit.client.0.trial061.stderr:/home/ubuntu/cephtest/clone.client.0/qa/workunits/cephtool/../../standalone/ceph-helpers.sh:1680: wait_for_clean:  return 1\r\n2026-02-24T18:35:27.866 INFO:tasks.workunit.client.0.trial061.stderr:/home/ubuntu/cephtest/clone.client.0/qa/workunits/cephtool/test.sh:1: test_mon_osd_pool_set:  rm -fr /tmp/cephtool.fdf\r\n2026-02-24T18:35:27.867 INFO:tasks.workunit:Stopping ['cephtool'] on client.0...\r\n2026-02-24T18:35:27.867 DEBUG:teuthology.orchestra.run.trial061:> sudo rm -rf -- /home/ubuntu/cephtest/workunits.list.client.0 /home/ubuntu/cephtest/clone.client.0\r\n2026-02-24T18:35:27.881 INFO:tasks.ceph.osd.2.trial061.stderr:2026-02-24T18:35:27.880+0000 7f7d4b9ea640 -1 osd.2 590 get_health_metrics reporting 1 slow ops, oldest is osd_op(client.6136.0:23 2.1 2:88c1567c:::rbd_trash_purge_schedule:head [omap-\r\nget-vals in=16b] snapc 0=[] ondisk+read+known_if_redirected+supports_pool_eio e577)\r\n</pre>\r\n\r\nLots of (injected) message failures on OSD 2:\r\n\r\n<pre>\r\n2026-02-24T18:33:08.280+0000 7f7d513d5640  1 --2- [v2:10.20.193.61:6804/3809169875,v1:10.20.193.61:6805/3809169875] >> [v2:10.20.193.61:6820/1227543948,v1:10.20.193.61:6821/1227543948] conn(0x55fe2ec4e800 0x55fe2e8c0680 unknown :-1 s=BANNER_CONN\r\nECTING pgs=69 cs=39 l=0 rev1=1 crypto rx=0 tx=0 comp rx=0 tx=0)._handle_peer_banner_payload supported=3 required=0\r\n2026-02-24T18:33:08.281+0000 7f7d43bda640 10 osd.2 581 ms_handle_connect con 0x55fe2ec4e800\r\n2026-02-24T18:33:08.281+0000 7f7d513d5640  1 --2- [v2:10.20.193.61:6804/3809169875,v1:10.20.193.61:6805/3809169875] >> [v2:10.20.193.61:6820/1227543948,v1:10.20.193.61:6821/1227543948] conn(0x55fe2ec4e800 0x55fe2e8c0680 crc :-1 s=READY pgs=69 cs\r\n=39 l=0 rev1=1 crypto rx=0 tx=0 comp rx=0 tx=0).ready entity=osd.1 client_cookie=3740e265ac9c5f76 server_cookie=5b8f26d5b8422060 in_seq=2443 out_seq=1842\r\n2026-02-24T18:33:08.282+0000 7f7d513d5640  0 -- [v2:10.20.193.61:6804/3809169875,v1:10.20.193.61:6805/3809169875] >> [v2:10.20.193.61:6820/1227543948,v1:10.20.193.61:6821/1227543948] conn(0x55fe2ec4e800 msgr2=0x55fe2e8c0680 crc :-1 s=STATE_CONNE\r\nCTION_ESTABLISHED l=0)._try_send injecting socket failure\r\n2026-02-24T18:33:08.282+0000 7f7d513d5640  1 -- [v2:10.20.193.61:6804/3809169875,v1:10.20.193.61:6805/3809169875] >> [v2:10.20.193.61:6820/1227543948,v1:10.20.193.61:6821/1227543948] conn(0x55fe2ec4e800 msgr2=0x55fe2e8c0680 crc :-1 s=STATE_CONNECTION_ESTABLISHED l=0)._try_send send error: (104) Connection reset by peer\r\n2026-02-24T18:33:08.282+0000 7f7d513d5640  1 --2- [v2:10.20.193.61:6804/3809169875,v1:10.20.193.61:6805/3809169875] >> [v2:10.20.193.61:6820/1227543948,v1:10.20.193.61:6821/1227543948] conn(0x55fe2ec4e800 0x55fe2e8c0680 crc :-1 s=READY pgs=69 cs=39 l=0 rev1=1 crypto rx=0 tx=0 comp rx=0 tx=0).write_message error sending 0x55fe30ba3d40, (104) Connection reset by peer\r\n2026-02-24T18:33:08.282+0000 7f7d513d5640  1 --2- [v2:10.20.193.61:6804/3809169875,v1:10.20.193.61:6805/3809169875] >> [v2:10.20.193.61:6820/1227543948,v1:10.20.193.61:6821/1227543948] conn(0x55fe2ec4e800 0x55fe2e8c0680 crc :-1 s=READY pgs=69 cs=39 l=0 rev1=1 crypto rx=0 tx=0 comp rx=0 tx=0).write_event send msg failed\r\n2026-02-24T18:33:08.282+0000 7f7d513d5640  1 --2- [v2:10.20.193.61:6804/3809169875,v1:10.20.193.61:6805/3809169875] >> [v2:10.20.193.61:6820/1227543948,v1:10.20.193.61:6821/1227543948] conn(0x55fe2ec4e800 0x55fe2e8c0680 crc :-1 s=READY pgs=69 cs=39 l=0 rev1=1 crypto rx=0 tx=0 comp rx=0 tx=0).write_event send msg failed\r\n2026-02-24T18:33:08.282+0000 7f7d513d5640  1 --2- [v2:10.20.193.61:6804/3809169875,v1:10.20.193.61:6805/3809169875] >> [v2:10.20.193.61:6820/1227543948,v1:10.20.193.61:6821/1227543948] conn(0x55fe2ec4e800 0x55fe2e8c0680 unknown :-1 s=READY pgs=69 cs=39 l=0 rev1=1 crypto rx=0 tx=0 comp rx=0 tx=0)._fault initiating reconnect\r\n\r\n</pre>",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 75468,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2026-03-12T13:20:12Z",
+   "details": [],
+   "id": 336248,
+   "notes": "Forgot to include the most important detail!\r\n\r\n/a/yuriw-2026-02-24_16:22:43-rados-wip-yuri6-testing-2026-02-22-1629-squid-distro-default-trial/68650",
+   "private_notes": false,
+   "updated_on": "2026-03-12T13:20:12Z",
+   "user": {
+    "id": 14644,
+    "name": "Connor Fawcett"
+   }
+  },
+  {
+   "created_on": "2026-03-12T20:54:48Z",
+   "details": [],
+   "id": 336298,
+   "notes": "The same job failed from a known issue, https://tracker.ceph.com/issues/66881, on a rerun:\r\n/a/yuriw-2026-02-22_19:35:40-rados-wip-yuri6-testing-2026-02-22-1629-squid-distro-default-trial/64353\r\n\r\nGiven that the above issue only happened one time, and the issue was related to slow ops, I'm thinking that it was probably temporary slowness on that machine.\r\n\r\nThat said, I think the only PR that could in any way be related is https://github.com/ceph/ceph/pull/67356 because it is changing OSD op behavior. I would paste this issue on the PR and have @idryomov confirm it isn't a regression. ",
+   "private_notes": false,
+   "updated_on": "2026-03-12T20:54:48Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-03-12T20:59:28Z",
+   "details": [],
+   "id": 336299,
+   "notes": "Laura Flores wrote in #note-2:\r\n> That said, I think the only PR that could in any way be related is https://github.com/ceph/ceph/pull/67356 because it is changing OSD op behavior. I would paste this issue on the PR and have @idryomov confirm it isn't a regression.\r\n\r\nHi Laura,\r\n\r\nI don't see any way for https://github.com/ceph/ceph/pull/67356 to be involved here.\r\n\r\n",
+   "private_notes": false,
+   "updated_on": "2026-03-12T20:59:28Z",
+   "user": {
+    "id": 1296,
+    "name": "Ilya Dryomov"
+   }
+  },
+  {
+   "created_on": "2026-10-23T22:42:10Z",
+   "details": [],
+   "id": 377628,
+   "notes": "/a/pdonnell-2026-10-18_19:34:31-rados-wip-pdonnell-testing-20261018.171440-main-distro-default-trial/654262",
+   "private_notes": false,
+   "updated_on": "2026-10-23T22:42:10Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-10-23T22:42:33Z",
+   "details": [
+    {
+     "name": "2",
+     "new_value": "umbrella,tentacle,squid",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 377629,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-10-23T22:42:33Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-10-28T20:26:16Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": "10217",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 380679,
+   "notes": "Taking a look, but suspecting if there's a regression somewhere",
+   "private_notes": false,
+   "updated_on": "2026-10-28T20:26:16Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2026-11-05T21:25:29Z",
+   "details": [],
+   "id": 383410,
+   "notes": "still in progress",
+   "private_notes": false,
+   "updated_on": "2026-11-05T21:25:29Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2026-11-12T22:15:29Z",
+   "details": [],
+   "id": 385203,
+   "notes": "Bump up",
+   "private_notes": false,
+   "updated_on": "2026-11-12T22:15:29Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-11-19T20:44:31Z",
+   "details": [],
+   "id": 386652,
+   "notes": "Bump up",
+   "private_notes": false,
+   "updated_on": "2026-11-19T20:44:31Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-11-25T21:03:54Z",
+   "details": [],
+   "id": 387982,
+   "notes": "No replication for awhile; let's let it fall out of the scrub and revisit if there is another replication.",
+   "private_notes": false,
+   "updated_on": "2026-11-25T21:03:54Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-12-03T21:24:31Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "11",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 389932,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-12-03T21:24:31Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 11,
+  "is_closed": false,
+  "name": "Need More Info"
+ },
+ "subject": "rados/cephtool: test_mon_osd_pool_set fails on wait_for_clean, slow op and PGs stuck in peering",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2026-12-03T21:24:31Z"
+}

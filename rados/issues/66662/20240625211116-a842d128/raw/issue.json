@@ -1,0 +1,171 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 14896,
+  "name": "hai wang"
+ },
+ "category": {
+  "id": 218,
+  "name": "Monitor"
+ },
+ "closed_on": null,
+ "created_on": "2024-06-25T03:17:42Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "631"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": [
+    "ceph-deploy"
+   ]
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": "58242"
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "The ceph-mon crashed when we expand the cephfs cluster, the more infomation is shown below: \r\n\r\nCeph version:14.2.22\r\nThe related command:\r\n<pre><code class=\"shell\">\r\nceph-volume --cluster ceph lvm create --bluestore --data /dev/${disk_partition}\r\n</code></pre>\r\nThe ceph-mon crashed after run:\r\n<pre><code class=\"shell\">\r\nceph osd crush set osd.${ceph_osd_id} ${weight} host=${host_rack_osd_add}\r\n</code></pre>\r\n\r\nThe crash info:\r\n<pre><code class=\"shell\">\r\n[root@cephfs01 posted]# ceph crash info 2024-06-05_09:36:04.608666Z_537c1f01-583e-40e0-95d2-c9dc8494e16b\r\n{\r\n    \"os_version_id\": \"7\", \r\n    \"assert_condition\": \"arg->weight_set_positions > 0\", \r\n    \"utsname_release\": \"4.18.0_80.7.1.el8_0_bch_v1.0\", \r\n    \"os_name\": \"CentOS Linux\", \r\n    \"entity_name\": \"mon.cephfs02\", \r\n    \"assert_file\": \"/home/jenkins-build/build/workspace/ceph-build/ARCH/x86_64/AVAILABLE_ARCH/x86_64/AVAILABLE_DIST/centos7/DIST/centos7/MACHINE_SIZE/gigantic/release/14.2.22/rpm/el7/BUILD/ceph-14.2.22/src/crush/CrushWrapper.cc\", \r\n    \"timestamp\": \"2024-06-05 09:36:04.608666Z\", \r\n    \"process_name\": \"ceph-mon\", \r\n    \"utsname_machine\": \"x86_64\", \r\n    \"assert_line\": 1495, \r\n    \"utsname_sysname\": \"Linux\", \r\n    \"os_version\": \"7 (Core)\", \r\n    \"os_id\": \"centos\", \r\n    \"assert_thread_name\": \"ms_dispatch\", \r\n    \"utsname_version\": \"#1 SMP Fri Dec 13 10:56:55 CST 2019\", \r\n    \"backtrace\": [\r\n        \"(()+0xf630) [0x7ff2f1e6a630]\", \r\n        \"(gsignal()+0x37) [0x7ff2f0e6d387]\", \r\n        \"(abort()+0x148) [0x7ff2f0e6ea78]\", \r\n        \"(ceph::__ceph_assert_fail(char const*, char const*, int, char const*)+0x199) [0x7ff2f5061436]\", \r\n        \"(()+0x25d5af) [0x7ff2f50615af]\", \r\n        \"(CrushWrapper::adjust_item_weight_in_bucket(CephContext*, int, int, int, bool)+0x80b) [0x7ff2f55a441b]\", \r\n        \"(CrushWrapper::adjust_item_weight(CephContext*, int, int, bool)+0x7d) [0x7ff2f55a3a8d]\", \r\n        \"(CrushWrapper::adjust_item_weight_in_bucket(CephContext*, int, int, int, bool)+0x267) [0x7ff2f55a3e77]\", \r\n        \"(CrushWrapper::adjust_item_weight_in_loc(CephContext*, int, int, std::map<std::string, std::string, std::less<std::string>, std::allocator<std::pair<std::string const, std::string> > > const&, bool)+0x36f) [0x7ff2f55a5c5f]\", \r\n        \"(CrushWrapper::insert_item(CephContext*, int, float, std::string, std::map<std::string, std::string, std::less<std::string>, std::allocator<std::pair<std::string const, std::string> > > const&, bool)+0x5bc) [0x7ff2f55a654c]\", \r\n        \"(CrushWrapper::update_item(CephContext*, int, float, std::string, std::map<std::string, std::string, std::less<std::string>, std::allocator<std::pair<std::string const, std::string> > > const&)+0x6dd) [0x7ff2f55aa75d]\", \r\n        \"(OSDMonitor::prepare_command_impl(boost::intrusive_ptr<MonOpRequest>, std::map<std::string, boost::variant<std::string, bool, long, double, std::vector<std::string, std::allocator<std::string> >, std::vector<long, std::allocator<long> >, std::vector<double, std::allocator<double> > >, std::less<void>, std::allocator<std::pair<std::string const, boost::variant<std::string, bool, long, double, std::vector<std::string, std::allocator<std::string> >, std::vector<long, std::allocator<long> >, std::vector<double, std::allocator<double> > > > > > const&)+0x5053) [0x56404df42e03]\", \r\n        \"(OSDMonitor::prepare_command(boost::intrusive_ptr<MonOpRequest>)+0x10d) [0x56404df5f78d]\", \r\n        \"(OSDMonitor::prepare_update(boost::intrusive_ptr<MonOpRequest>)+0x2a6) [0x56404df63116]\", \r\n        \"(PaxosService::dispatch(boost::intrusive_ptr<MonOpRequest>)+0x66d) [0x56404deeffcd]\", \r\n        \"(Monitor::handle_command(boost::intrusive_ptr<MonOpRequest>)+0x23a2) [0x56404de06fb2]\", \r\n        \"(Monitor::dispatch_op(boost::intrusive_ptr<MonOpRequest>)+0xa84) [0x56404de0c604]\", \r\n        \"(Monitor::_ms_dispatch(Message*)+0xcdb) [0x56404de0dd9b]\", \r\n        \"(Monitor::ms_dispatch(Message*)+0x26) [0x56404de3bd96]\", \r\n        \"(Dispatcher::ms_dispatch2(boost::intrusive_ptr<Message> const&)+0x26) [0x56404de38776]\", \r\n        \"(DispatchQueue::entry()+0x1699) [0x7ff2f5286699]\", \r\n        \"(DispatchQueue::DispatchThread::entry()+0xd) [0x7ff2f533464d]\", \r\n        \"(()+0x7ea5) [0x7ff2f1e62ea5]\", \r\n        \"(clone()+0x6d) [0x7ff2f0f35b0d]\"\r\n    ], \r\n    \"utsname_hostname\": \"cephfs02.******\", \r\n    \"assert_msg\": \"/home/jenkins-build/build/workspace/ceph-build/ARCH/x86_64/AVAILABLE_ARCH/x86_64/AVAILABLE_DIST/centos7/DIST/centos7/MACHINE_SIZE/gigantic/release/14.2.22/rpm/el7/BUILD/ceph-14.2.22/src/crush/CrushWrapper.cc: In function 'int CrushWrapper::adjust_item_weight_in_bucket(CephContext*, int, int, int, bool)' thread 7ff2d3c7f700 time 2024-06-05 17:36:04.549377\\n/home/jenkins-build/build/workspace/ceph-build/ARCH/x86_64/AVAILABLE_ARCH/x86_64/AVAILABLE_DIST/centos7/DIST/centos7/MACHINE_SIZE/gigantic/release/14.2.22/rpm/el7/BUILD/ceph-14.2.22/src/crush/CrushWrapper.cc: 1495: FAILED ceph_assert(arg->weight_set_positions > 0)\\n\", \r\n    \"crash_id\": \"2024-06-05_09:36:04.608666Z_537c1f01-583e-40e0-95d2-c9dc8494e16b\", \r\n    \"assert_func\": \"int CrushWrapper::adjust_item_weight_in_bucket(CephContext*, int, int, int, bool)\", \r\n    \"ceph_version\": \"14.2.22\"\r\n}\r\n</code></pre>\r\n\r\nThe osd tree like this:\r\n<pre><code class=\"shell\">\r\n[root@cephfs02]# ceph osd tree\r\nID   CLASS WEIGHT     TYPE NAME                                       STATUS REWEIGHT PRI-AFF \r\n-128                0 host cephfs43***-data                                \r\n...\r\n  -1                0 root default                                                            \r\n 824   ssd          0 osd.824                                             up  1.00000 1.00000\r\n</code></pre>\r\n\r\n\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 66662,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2024-06-25T04:11:39Z",
+   "details": [
+    {
+     "name": "21",
+     "new_value": "58242",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 266624,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-06-25T04:11:39Z",
+   "user": {
+    "id": 14896,
+    "name": "hai wang"
+   }
+  },
+  {
+   "created_on": "2024-06-25T21:11:16Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "category_id",
+     "new_value": "218",
+     "old_value": "3",
+     "property": "attr"
+    },
+    {
+     "name": "status_id",
+     "new_value": "13",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 266841,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-06-25T21:11:16Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 13,
+  "is_closed": false,
+  "name": "Fix Under Review"
+ },
+ "subject": "ceph-mon will crash when set crush weight to osd added to an empty host bucket",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2024-06-25T21:11:16Z"
+}

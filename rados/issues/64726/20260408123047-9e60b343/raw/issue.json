@@ -1,0 +1,281 @@
+{
+ "assigned_to": {
+  "id": 13516,
+  "name": "Nitzan Mordechai"
+ },
+ "attachments": [],
+ "author": {
+  "id": 13065,
+  "name": "Laura Flores"
+ },
+ "closed_on": null,
+ "created_on": "2024-03-05T22:47:43Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "/a/yuriw-2024-03-04_20:52:58-rados-reef-release-distro-default-smithi/7581519\r\n<pre><code class=\"text\">\r\n2024-03-04T22:46:09.484 INFO:tasks.workunit.client.0.smithi081.stdout:               api_aio_pp: [ RUN      ] LibRadosAioEC.MultiWritePP\r\n2024-03-04T22:46:09.485 INFO:tasks.workunit.client.0.smithi081.stderr:bash: line 1: 40556 Alarm clock             ceph_test_rados_api_aio_pp 2>&1\r\n2024-03-04T22:46:09.485 INFO:tasks.workunit.client.0.smithi081.stderr:     40559 Done                    | tee ceph_test_rados_api_aio_pp.log\r\n2024-03-04T22:46:09.485 INFO:tasks.workunit.client.0.smithi081.stderr:     40560 Done                    | sed \"s/^/               api_aio_pp: /\"\r\n2024-03-04T23:12:14.647 INFO:tasks.ceph.mon.b.smithi143.stderr:==00:01:19:34.643 34496==\r\n2024-03-04T23:12:14.647 INFO:tasks.ceph.mon.b.smithi143.stderr:==00:01:19:34.643 34496== Exit program on first error (--exit-on-first-error=yes)\r\n2024-03-04T23:12:14.747 INFO:tasks.ceph.mon.b.smithi143.stderr:daemon-helper: command failed with exit status 42\r\n2024-03-05T03:54:47.728 INFO:tasks.workunit.client.0.smithi081.stderr:++ cleanup\r\n2024-03-05T03:54:47.778 INFO:tasks.workunit.client.0.smithi081.stderr:++ pkill -P 40463\r\n2024-03-05T03:54:47.828 DEBUG:teuthology.orchestra.run:got remote process result: 124\r\n2024-03-05T03:54:47.828 INFO:tasks.workunit.client.0.smithi081.stderr:++ true\r\n2024-03-05T03:54:47.829 INFO:tasks.workunit:Stopping ['rados/test.sh'] on client.0...\r\n</code></pre>\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 64726,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2024-03-05T22:48:06Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "58130",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 256094,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-03-05T22:48:06Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2024-03-06T08:21:37Z",
+   "details": [],
+   "id": 256127,
+   "notes": "last op that LibRadosAioEC.MultiWritePP trying to do is writing the oid_MultiWritePP_ obj:\r\n\r\n<pre>\r\nceph-client.admin.40556.log.gz:2024-03-04T22:06:21.095+0000 7f190bfff640 20 client.15906.objecter 1\t188.2927bfdf\tosd.7\toid_MultiWritePP_\t[write 0~128 in=128b]\r\nceph-client.admin.40556.log.gz:2024-03-04T22:09:14.321+0000 7f190bfff640  1 -- 172.21.15.81:0/4069621609 --> [v2:172.21.15.143:6816/35047,v1:172.21.15.143:6817/35047] -- osd_op(unknown.0.0:1 188.7s2 188:fbfde494:::oid_MultiWritePP_:head [write 0~128 in=128b] snapc 0=[] RETRY=1 ondisk+retry+write+known_if_redirected+supports_pool_eio e412) v8 -- 0x7f1910013bf0 con 0x55a1c5c542c0\r\n</pre>\r\n\r\nat that point, osd.7 was down and didn't go up. this is EC, we still waiting for it. thats the reason the Alarm poped.\r\n\r\nthe teuthology.log show why it went down:\r\n<pre>\r\n2024-03-04T22:09:00.833 INFO:tasks.daemonwatchdog.daemon_watchdog:daemon ceph.osd.5 is failed for ~298s\r\n2024-03-04T22:09:07.043 INFO:tasks.daemonwatchdog.daemon_watchdog:daemon ceph.osd.5 is failed for ~304s\r\n2024-03-04T22:09:07.043 INFO:tasks.daemonwatchdog.daemon_watchdog:BARK! unmounting mounts and killing all daemons\r\n2024-03-04T22:09:08.252 INFO:tasks.ceph.osd.0:Sent signal 15\r\n2024-03-04T22:09:08.253 INFO:tasks.ceph.osd.1:Sent signal 15\r\n2024-03-04T22:09:08.253 INFO:tasks.ceph.osd.2:Sent signal 15\r\n2024-03-04T22:09:08.253 INFO:tasks.ceph.osd.3:Sent signal 15\r\n2024-03-04T22:09:08.254 INFO:tasks.ceph.osd.4:Sent signal 15\r\n2024-03-04T22:09:08.254 INFO:tasks.ceph.osd.6:Sent signal 15\r\n2024-03-04T22:09:08.254 INFO:tasks.ceph.osd.7:Sent signal 15\r\n2024-03-04T22:09:08.254 INFO:tasks.ceph.mon.a:Sent signal 15\r\n2024-03-04T22:09:08.255 INFO:tasks.ceph.mon.c:Sent signal 15\r\n2024-03-04T22:09:08.255 INFO:tasks.ceph.mon.b:Sent signal 15\r\n2024-03-04T22:09:08.255 INFO:tasks.ceph.mgr.y:Sent signal 15\r\n2024-03-04T22:09:08.255 INFO:tasks.ceph.mgr.x:Sent signal 15\r\n</pre>\r\n\r\nosd.5 failed because it had valgrind leaks:\r\n<pre>\r\n<error>\r\n  <unique>0x241c8</unique>\r\n  <tid>1</tid>\r\n  <kind>Leak_PossiblyLost</kind>\r\n  <xwhat>\r\n    <text>32 bytes in 1 blocks are possibly lost in loss record 1,913 of 6,379</text>\r\n    <leakedbytes>32</leakedbytes>\r\n    <leakedblocks>1</leakedblocks>\r\n  </xwhat>\r\n  <stack>\r\n    <frame>\r\n      <ip>0x484982C</ip>\r\n      <obj>/usr/libexec/valgrind/vgpreload_memcheck-amd64-linux.so</obj>\r\n      <fn>calloc</fn>\r\n      <dir>/builddir/build/BUILD/valgrind-3.21.0/coregrind/m_replacemalloc</dir>\r\n      <file>vg_replace_malloc.c</file>\r\n      <line>1554</line>\r\n    </frame>\r\n    <frame>\r\n      <ip>0x5A6C4E5</ip>\r\n      <obj>/usr/lib64/libnl-3.so.200.26.0</obj>\r\n      <fn>__trans_list_add</fn>\r\n    </frame>\r\n    <frame>\r\n      <ip>0x59E5E6E</ip>\r\n      <obj>/usr/lib64/libnl-route-3.so.200.26.0</obj>\r\n    </frame>\r\n    <frame>\r\n\r\n</pre>",
+   "private_notes": false,
+   "updated_on": "2024-03-06T08:21:37Z",
+   "user": {
+    "id": 13516,
+    "name": "Nitzan Mordechai"
+   }
+  },
+  {
+   "created_on": "2024-03-06T08:21:58Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": null,
+     "old_value": "58130",
+     "property": "relation"
+    }
+   ],
+   "id": 256129,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-03-06T08:21:58Z",
+   "user": {
+    "id": 13516,
+    "name": "Nitzan Mordechai"
+   }
+  },
+  {
+   "created_on": "2024-03-06T08:22:20Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": "13516",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 256130,
+   "notes": "removed the \"Related issues\"",
+   "private_notes": false,
+   "updated_on": "2024-03-06T08:22:20Z",
+   "user": {
+    "id": 13516,
+    "name": "Nitzan Mordechai"
+   }
+  },
+  {
+   "created_on": "2024-03-06T19:14:08Z",
+   "details": [],
+   "id": 256203,
+   "notes": "I think the direct reason behind the test's hang is the death of @osd.5@:\r\n\r\n<pre>\r\n2024-03-04T22:03:54.749 INFO:tasks.ceph.osd.5.smithi143.stderr:ceph-osd: /home/jenkins-build/build/workspace/ceph-dev-new-build/ARCH/x86_64/AVAILABLE_ARCH/x86_64/AVAILABLE_DIST/centos9/DIST/centos9/MACHINE_SIZE/\r\ngigantic/release/18.2.1-8-gc103bed5/rpm/el9/BUILD/ceph-18.2.1-8-gc103bed5/src/messages/MOSDRepOp.h:127: virtual void MOSDRepOp::encode_payload(uint64_t): Assertion `HAVE_FEATURE(features, SERVER_OCTOPUS)' failed\r\n.\r\n2024-03-04T22:03:54.802 INFO:tasks.ceph.osd.5.smithi143.stderr:*** Caught signal (Aborted) **\r\n2024-03-04T22:03:54.802 INFO:tasks.ceph.osd.5.smithi143.stderr: in thread 28e96640 thread_name:tp_osd_tp\r\n2024-03-04T22:03:54.870 INFO:tasks.ceph.osd.5.smithi143.stderr: ceph version 18.2.1-8-gc103bed5 (c103bed50be19710125780ba883a92de4e7944f0) reef (stable)\r\n2024-03-04T22:03:54.870 INFO:tasks.ceph.osd.5.smithi143.stderr: 1: /lib64/libc.so.6(+0x54db0) [0x549fdb0]\r\n2024-03-04T22:03:54.870 INFO:tasks.ceph.osd.5.smithi143.stderr: 2: /lib64/libc.so.6(+0xa154c) [0x54ec54c]\r\n2024-03-04T22:03:54.871 INFO:tasks.ceph.osd.5.smithi143.stderr: 3: raise()\r\n2024-03-04T22:03:54.871 INFO:tasks.ceph.osd.5.smithi143.stderr: 4: abort()\r\n2024-03-04T22:03:54.871 INFO:tasks.ceph.osd.5.smithi143.stderr: 5: /lib64/libc.so.6(+0x2871b) [0x547371b]\r\n2024-03-04T22:03:54.871 INFO:tasks.ceph.osd.5.smithi143.stderr: 6: /lib64/libc.so.6(+0x4dca6) [0x5498ca6]\r\n2024-03-04T22:03:54.871 INFO:tasks.ceph.osd.5.smithi143.stderr: 7: ceph-osd(+0x8a9a78) [0x9b1a78]\r\n2024-03-04T22:03:54.871 INFO:tasks.ceph.osd.5.smithi143.stderr: 8: (Message::encode(unsigned long, int, bool)+0x2e) [0xcc078e]\r\n2024-03-04T22:03:54.871 INFO:tasks.ceph.osd.5.smithi143.stderr: 9: (ProtocolV2::send_message(Message*)+0x241) [0xe58111]\r\n2024-03-04T22:03:54.871 INFO:tasks.ceph.osd.5.smithi143.stderr: 10: (AsyncConnection::send_message(Message*)+0x266) [0xe3bbe6]\r\n2024-03-04T22:03:54.871 INFO:tasks.ceph.osd.5.smithi143.stderr: 11: (OSDService::send_message_osd_cluster(int, Message*, unsigned int)+0x129) [0x68a429]\r\n2024-03-04T22:03:54.871 INFO:tasks.ceph.osd.5.smithi143.stderr: 12: (ReplicatedBackend::issue_op(hobject_t const&, eversion_t const&, unsigned long, osd_reqid_t, eversion_t, eversion_t, hobject_t, hobject_t, std\r\n::vector<pg_log_entry_t, std::allocator<pg_log_entry_t> > const&, std::optional<pg_hit_set_history_t>&, ReplicatedBackend::InProgressOp*, ceph::os::Transaction&)+0x70d) [0x9c89ad]\r\n2024-03-04T22:03:54.871 INFO:tasks.ceph.osd.5.smithi143.stderr: 13: (ReplicatedBackend::submit_transaction(hobject_t const&, object_stat_sum_t const&, eversion_t const&, std::unique_ptr<PGTransaction, std::defau\r\nlt_delete<PGTransaction> >&&, eversion_t const&, eversion_t const&, std::vector<pg_log_entry_t, std::allocator<pg_log_entry_t> >&&, std::optional<pg_hit_set_history_t>&, Context*, unsigned long, osd_reqid_t, boo\r\nst::intrusive_ptr<OpRequest>)+0x67a) [0x9c91da]\r\n2024-03-04T22:03:54.871 INFO:tasks.ceph.osd.5.smithi143.stderr: 14: (PrimaryLogPG::issue_repop(PrimaryLogPG::RepGather*, PrimaryLogPG::OpContext*)+0x36f) [0x7d0faf]\r\n2024-03-04T22:03:54.871 INFO:tasks.ceph.osd.5.smithi143.stderr: 15: (PrimaryLogPG::simple_opc_submit(std::unique_ptr<PrimaryLogPG::OpContext, std::default_delete<PrimaryLogPG::OpContext> >)+0x57) [0x7d6d97]\r\n2024-03-04T22:03:54.872 INFO:tasks.ceph.osd.5.smithi143.stderr: 16: (PrimaryLogPG::AwaitAsyncWork::react(PrimaryLogPG::DoSnapWork const&)+0x519) [0x80ee09]\r\n2024-03-04T22:03:54.872 INFO:tasks.ceph.osd.5.smithi143.stderr: 17: ceph-osd(+0x554591) [0x65c591]\r\n2024-03-04T22:03:54.872 INFO:tasks.ceph.osd.5.smithi143.stderr: 18: ceph-osd(+0xe6ff4b) [0xf77f4b]\r\n2024-03-04T22:03:54.872 INFO:tasks.ceph.osd.5.smithi143.stderr: 19: (PrimaryLogPG::snap_trimmer(unsigned int)+0xc8) [0x7a3a58]\r\n2024-03-04T22:03:54.872 INFO:tasks.ceph.osd.5.smithi143.stderr: 20: (ceph::osd::scheduler::PGSnapTrim::run(OSD*, OSDShard*, boost::intrusive_ptr<PG>&, ThreadPool::TPHandle&)+0x1f) [0x8d069f]\r\n2024-03-04T22:03:54.872 INFO:tasks.ceph.osd.5.smithi143.stderr: 21: (OSD::ShardedOpWQ::_process(unsigned int, ceph::heartbeat_handle_d*)+0xd67) [0x6f1517]\r\n2024-03-04T22:03:54.872 INFO:tasks.ceph.osd.5.smithi143.stderr: 22: (ShardedThreadPool::shardedthreadpool_worker(unsigned int)+0x25b) [0xba604b]\r\n2024-03-04T22:03:54.872 INFO:tasks.ceph.osd.5.smithi143.stderr: 23: ceph-osd(+0xa9e5b4) [0xba65b4]\r\n2024-03-04T22:03:54.872 INFO:tasks.ceph.osd.5.smithi143.stderr: 24: /lib64/libc.so.6(+0x9f802) [0x54ea802]\r\n2024-03-04T22:03:54.872 INFO:tasks.ceph.osd.5.smithi143.stderr: 25: clone()\r\n\r\n</pre>\r\n\r\nIt looks like a duplicate of https://tracker.ceph.com/issues/57845 which in turn has the same underlying root cause as https://tracker.ceph.com/issues/52657.",
+   "private_notes": false,
+   "updated_on": "2024-03-06T19:14:08Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2024-03-06T19:15:42Z",
+   "details": [],
+   "id": 256204,
+   "notes": "<pre><code class=\"cpp\">\r\n  void encode_payload(uint64_t features) override {\r\n    using ceph::encode;\r\n    encode(map_epoch, payload);\r\n    assert(HAVE_FEATURE(features, SERVER_OCTOPUS));\r\n    // ...\r\n</code></pre>\r\n",
+   "private_notes": false,
+   "updated_on": "2024-03-06T19:15:42Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2025-03-19T13:03:59Z",
+   "details": [],
+   "id": 290883,
+   "notes": "/a/skanta-2025-02-27_06:37:29-rados-wip-bharath5-testing-2025-02-26-1218-reef-distro-default-smithi/8157472\r\n\r\nSimilar error in a different test, logs: \r\n\r\n<pre><code class=\"shell\">\r\napi_aio_pp: [ RUN      ] LibRadosAioEC.RoundTripSparseReadPP\r\n2025-02-27T13:23:52.704 INFO:tasks.workunit.client.0.smithi055.stderr:bash: line 1: 45020 Alarm clock             ceph_test_rados_api_aio_pp 2>&1\r\n2025-02-27T13:23:52.705 INFO:tasks.workunit.client.0.smithi055.stderr:     45021 Done                    | tee ceph_test_rados_api_aio_pp.log\r\n2025-02-27T13:23:52.705 INFO:tasks.workunit.client.0.smithi055.stderr:     45022 Done                    | sed \"s/^/    \r\n</code></pre>\r\n",
+   "private_notes": false,
+   "updated_on": "2025-03-19T13:03:59Z",
+   "user": {
+    "id": 11050,
+    "name": "Shraddha Agrawal"
+   }
+  },
+  {
+   "created_on": "2025-03-19T21:42:06Z",
+   "details": [],
+   "id": 290944,
+   "notes": "Shraddha Agrawal wrote in #note-7:\n> /a/skanta-2025-02-27_06:37:29-rados-wip-bharath5-testing-2025-02-26-1218-reef-distro-default-smithi/8157472\n> \n> Similar error in a different test, logs: \n> \n> [...]\n\nThis was also in the teuthology log:\n<pre>\n2025-02-27T12:39:41.668 INFO:tasks.ceph.osd.4.smithi194.stderr:*** Caught signal (Aborted) **\n2025-02-27T12:39:41.668 INFO:tasks.ceph.osd.4.smithi194.stderr: in thread 2d3f3640 thread_name:tp_osd_tp\n2025-02-27T12:39:41.725 INFO:tasks.ceph.osd.4.smithi194.stderr: ceph version 18.2.4-1764-gca354ed4 (ca354ed40364e4fdbb3d06685ccbd5704fdb7f10) reef (stable)\n2025-02-27T12:39:41.725 INFO:tasks.ceph.osd.4.smithi194.stderr: 1: /lib64/libc.so.6(+0x3ea60) [0x5572a60]\n2025-02-27T12:39:41.725 INFO:tasks.ceph.osd.4.smithi194.stderr: 2: /lib64/libc.so.6(+0x8c0fc) [0x55c00fc]\n2025-02-27T12:39:41.725 INFO:tasks.ceph.osd.4.smithi194.stderr: 3: (ceph::HeartbeatMap::_check(ceph::heartbeat_handle_d const*, char const*, std::chrono::time_point<ceph::coarse_mono_clock, std::chrono::duration<unsigned long, std::ratio<1l, 1000000000l> > >)+0x26a) [0xb5a01a]\n2025-02-27T12:39:41.725 INFO:tasks.ceph.osd.4.smithi194.stderr: 4: (ceph::HeartbeatMap::reset_timeout(ceph::heartbeat_handle_d*, std::chrono::duration<unsigned long, std::ratio<1l, 1000000000l> >, std::chrono::duration<unsigned long, std::ratio<1l, 1000000000l> >)+0x77) [0xb5a117]\n2025-02-27T12:39:41.725 INFO:tasks.ceph.osd.4.smithi194.stderr: 5: (ShardedThreadPool::shardedthreadpool_worker(unsigned int)+0x290) [0xb5dd40]\n2025-02-27T12:39:41.725 INFO:tasks.ceph.osd.4.smithi194.stderr: 6: ceph-osd(+0xa56304) [0xb5e304]\n2025-02-27T12:39:41.725 INFO:tasks.ceph.osd.4.smithi194.stderr: 7: /lib64/libc.so.6(+0x8a3b2) [0x55be3b2]\n2025-02-27T12:39:41.726 INFO:tasks.ceph.osd.4.smithi194.stderr: 8: clone()\n</pre>\n\nLooks similar to https://tracker.ceph.com/issues/62992, although the Reef backport was merged several months ago. This is likely a new occurrence.",
+   "private_notes": false,
+   "updated_by": {
+    "id": 13065,
+    "name": "Laura Flores"
+   },
+   "updated_on": "2025-03-19T21:53:49Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2025-05-15T09:38:08Z",
+   "details": [],
+   "id": 295382,
+   "notes": "/a/skanta-2025-05-07_09:53:52-rados-wip-bharath1-testing-2025-05-06-1832-reef-distro-default-smithi/8275452\r\n\r\nSimilar error but in a different test: \r\n\r\n<pre><code class=\"shell\">\r\n2025-05-07T11:19:40.443 INFO:tasks.workunit.client.0.smithi022.stdout:                  api_aio: [ RUN      ] LibRadosAioEC.SimpleStatNS\r\n2025-05-07T11:19:40.443 INFO:tasks.workunit.client.0.smithi022.stderr:bash: line 1: 45931 Alarm clock             ceph_test_rados_api_aio 2>&1\r\n2025-05-07T11:19:40.443 INFO:tasks.workunit.client.0.smithi022.stderr:     45932 Done                    | tee ceph_test_rados_api_aio.log\r\n2025-05-07T11:19:40.443 INFO:tasks.workunit.client.0.smithi022.stderr:     45934 Done                    | sed \"s/^/                  api_aio: /\"\r\n2025-05-07T16:29:24.653 INFO:tasks.workunit.client.0.smithi022.stderr:++ cleanup\r\n2025-05-07T16:29:24.689 INFO:tasks.workunit.client.0.smithi022.stderr:++ pkill -P 45864\r\n</code></pre>\r\n",
+   "private_notes": false,
+   "updated_on": "2025-05-15T09:38:08Z",
+   "user": {
+    "id": 11050,
+    "name": "Shraddha Agrawal"
+   }
+  },
+  {
+   "created_on": "2025-05-15T10:30:19Z",
+   "details": [],
+   "id": 295385,
+   "notes": "also on that run we lost 2 osds for HeartbeatMap assertion. it looks like valgrind runs starting to be havey and causing that",
+   "private_notes": false,
+   "updated_on": "2025-05-15T10:30:19Z",
+   "user": {
+    "id": 13516,
+    "name": "Nitzan Mordechai"
+   }
+  },
+  {
+   "created_on": "2026-04-08T12:30:47Z",
+   "details": [
+    {
+     "name": "2",
+     "new_value": "",
+     "old_value": "reef",
+     "property": "cf"
+    }
+   ],
+   "id": 339742,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-04-08T12:30:47Z",
+   "user": {
+    "id": 4673,
+    "name": "Konstantin Shalygin"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "LibRadosAioEC.MultiWritePP hang and pkill",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2026-04-08T12:30:47Z"
+}

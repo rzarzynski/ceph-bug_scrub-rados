@@ -1,0 +1,189 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 2566,
+  "name": "Brad Hubbard"
+ },
+ "closed_on": null,
+ "created_on": "2020-05-01T05:11:48Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Q/A"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "585"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "/a/bhubbard-2020-05-01_01:03:08-rados-wip-yuri-testing-2020-04-24-1941-master-distro-basic-smithi/5003239\r\n\r\n<pre>\r\n    -4> 2020-05-01T01:59:22.051+0000 7fba2db04700 10 mon.c@2(peon).osd e759 check_osdmap_sub 0x55f5e8fa7800 next 675 (onetime)\r\n    -3> 2020-05-01T01:59:22.051+0000 7fba2db04700  5 mon.c@2(peon).osd e759 send_incremental [675..759] to client.24694\r\n    -2> 2020-05-01T01:59:22.051+0000 7fba2db04700 20 mon.c@2(peon).osd e759 reencode_full_map 697 with features 504412504114407940\r\n    -1> 2020-05-01T01:59:22.054+0000 7fba2db04700 -1 /home/jenkins-build/build/workspace/ceph-dev-new-build/ARCH/x86_64/AVAILABLE_ARCH/x86_64/AVAILABLE_DIST/centos8/DIST/centos8/MACHINE_SIZE/gigantic/release/16.0.0-1064-g1674bb8/rpm/el8/BUILD/ceph-16.0.0-1064-g1674bb8/src/osd/OSDMap.cc: In function 'void OSDMap::encode(ceph::buffer::v15_2_0::list&, uint64_t) const' thread 7fba2db04700 time 2020-05-01T01:59:22.052335+0000\r\n/home/jenkins-build/build/workspace/ceph-dev-new-build/ARCH/x86_64/AVAILABLE_ARCH/x86_64/AVAILABLE_DIST/centos8/DIST/centos8/MACHINE_SIZE/gigantic/release/16.0.0-1064-g1674bb8/rpm/el8/BUILD/ceph-16.0.0-1064-g1674bb8/src/osd/OSDMap.cc: 2968: FAILED ceph_assert(pg_upmap.empty())\r\n\r\n ceph version 16.0.0-1064-g1674bb8 (1674bb8f59f2c0d240ee17d0ef66d5eafc97f716) pacific (dev)\r\n 1: (ceph::__ceph_assert_fail(char const*, char const*, int, char const*)+0x158) [0x7fba3b3a43e0]\r\n 2: (()+0x27b5fa) [0x7fba3b3a45fa]\r\n 3: (OSDMap::encode(ceph::buffer::v15_2_0::list&, unsigned long) const+0xd42) [0x7fba3b7b2132]\r\n 4: (OSDMonitor::reencode_full_map(ceph::buffer::v15_2_0::list&, unsigned long)+0xe1) [0x55f5e6cb81c1]\r\n 5: (OSDMonitor::get_version_full(unsigned long, unsigned long, ceph::buffer::v15_2_0::list&)+0x256) [0x55f5e6cb9b76]\r\n 6: (OSDMonitor::send_incremental(unsigned int, MonSession*, bool, boost::intrusive_ptr<MonOpRequest>)+0x295) [0x55f5e6cbbcb5]\r\n 7: (OSDMonitor::check_osdmap_sub(Subscription*)+0x72) [0x55f5e6cc30a2]\r\n 8: (Monitor::handle_subscribe(boost::intrusive_ptr<MonOpRequest>)+0x1379) [0x55f5e6b7c019]\r\n 9: (Monitor::dispatch_op(boost::intrusive_ptr<MonOpRequest>)+0x47d) [0x55f5e6b9ad7d]\r\n 10: (Monitor::_ms_dispatch(Message*)+0x69d) [0x55f5e6b9c4fd]\r\n 11: (Dispatcher::ms_dispatch2(boost::intrusive_ptr<Message> const&)+0x5c) [0x55f5e6bcae7c]\r\n 12: (DispatchQueue::entry()+0x126a) [0x7fba3b5bdeaa]\r\n 13: (DispatchQueue::DispatchThread::entry()+0x11) [0x7fba3b660321]\r\n 14: (()+0x82de) [0x7fba390e22de]\r\n 15: (clone()+0x43) [0x7fba37e8c133]\r\n</pre>\r\n\r\nAll monitors crashed with this same assert. No coredumps found.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 45353,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2020-05-01T18:56:04Z",
+   "details": [],
+   "id": 164689,
+   "notes": "'rados/thrash-old-clients/{0-size-min-size-overrides/2-size-2-min-size.yaml\r\n1-install/jewel.yaml backoff/normal.yaml ceph.yaml\r\nclusters/{openstack.yaml three-plus-one.yaml}\r\nd-balancer/crush-compat.yaml distro$/{centos_7.6.yaml}\r\nmsgr-failures/fastclose.yaml rados.yaml thrashers/careful.yaml\r\nthrashosds-health.yaml workloads/cache-snaps.yaml}' ",
+   "private_notes": false,
+   "updated_on": "2020-05-01T18:56:04Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  },
+  {
+   "created_on": "2020-05-01T21:06:45Z",
+   "details": [],
+   "id": 164691,
+   "notes": "We have removed jewel from thrash-old-clients in https://github.com/ceph/ceph/pull/34748. We should check if this failure reproduces in other tests.",
+   "private_notes": false,
+   "updated_on": "2020-05-01T21:06:45Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  },
+  {
+   "created_on": "2020-05-01T22:49:23Z",
+   "details": [],
+   "id": 164692,
+   "notes": "Damn, missed that thanks Neha. Let me run this again on current master.",
+   "private_notes": false,
+   "updated_on": "2020-05-01T22:49:23Z",
+   "user": {
+    "id": 2566,
+    "name": "Brad Hubbard"
+   }
+  },
+  {
+   "created_on": "2020-05-04T20:26:13Z",
+   "details": [
+    {
+     "name": "priority_id",
+     "new_value": "4",
+     "old_value": "5",
+     "property": "attr"
+    }
+   ],
+   "id": 164841,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2020-05-04T20:26:13Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  },
+  {
+   "created_on": "2020-05-07T20:54:52Z",
+   "details": [
+    {
+     "name": "4",
+     "new_value": "3 - minor",
+     "old_value": "2 - major",
+     "property": "cf"
+    }
+   ],
+   "id": 165240,
+   "notes": "Haven't been able to reproduce so far post https://github.com/ceph/ceph/pull/34748",
+   "private_notes": false,
+   "updated_on": "2020-05-07T20:54:52Z",
+   "user": {
+    "id": 2566,
+    "name": "Brad Hubbard"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "FAILED ceph_assert(pg_upmap.empty())",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2020-05-07T20:54:52Z"
+}

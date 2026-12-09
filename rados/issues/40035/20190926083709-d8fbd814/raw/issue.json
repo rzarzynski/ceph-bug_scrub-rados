@@ -1,0 +1,165 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 2317,
+  "name": "Kefu Chai"
+ },
+ "closed_on": null,
+ "created_on": "2019-05-28T03:48:25Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "<pre>\r\n125/175 Test   #4: smoke.sh ................................***Failed  245.97 sec\r\n...\r\n//home/jenkins-build/build/workspace/ceph-pull-requests/qa/standalone/ceph-helpers.sh:1978: flush_pceph osd last-stat-seq 0\r\nERROR: ld.so: object 'ASAN_LIBRARY-NOTFOUND' from LD_PRELOAD cannot be preloaded: ignored.\r\nERROR: ld.so: object 'ASAN_LIBRARY-NOTFOUND' from LD_PRELOAD cannot be preloaded: ignored.\r\nwaiting osd.1 seq 38654705680\r\n/home/jenkins-build/build/workspace/ceph-pull-requests/qa/standalone/ceph-helpers.sh:1978: flush_pgtest 21474836500 -lt 21474836498\r\n/home/jenkins-build/build/workspace/ceph-pull-requests/qa/standalone/ceph-helpers.sh:1974: flush_pgfor s in '$seqs'\r\n//home/jenkins-build/build/workspace/ceph-pull-requests/qa/standalone/ceph-helpers.sh:1975: flush_pecho 1-38654705680\r\n//home/jenkins-build/build/workspace/ceph-pull-requests/qa/standalone/ceph-helpers.sh:1975: flush_pcut -d - -f 1\r\n/home/jenkins-build/build/workspace/ceph-pull-requests/qa/standalone/ceph-helpers.sh:1975: flush_pgosd=1\r\n//home/jenkins-build/build/workspace/ceph-pull-requests/qa/standalone/ceph-helpers.sh:1976: flush_pcut -d - -f 2\r\n//home/jenkins-build/build/workspace/ceph-pull-requests/qa/standalone/ceph-helpers.sh:1976: flush_pecho 1-38654705680\r\n/home/jenkins-build/build/workspace/ceph-pull-requests/qa/stErrors while running CTest\r\nBuild step 'Execute shell' marked build as failure\r\n[PostBuildScript] - Executing post build scripts.\r\n[ceph-pull-requests] $ /bin/sh -xe /tmp/jenkins8731416451300077444.sh\r\n+ sudo reboot\r\n</pre>\r\n\r\nsee https://jenkins.ceph.com/job/ceph-pull-requests/817/console\r\n\r\ni tried to reproduce locally in my xenial docker container. but failed.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 40035,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2019-09-26T08:26:43Z",
+   "details": [],
+   "id": 147025,
+   "notes": "Kefu Chai wrote:\r\n> [...]\r\n> \r\n> see https://jenkins.ceph.com/job/ceph-pull-requests/817/console\r\n> \r\n> i tried to reproduce locally in my xenial docker container. but failed.\r\n\r\n\r\nNot sure if this is related, but we're seeing something similar wrt the error\r\n<pre><code class=\"text\">ERROR: ld.so: object 'ASAN_LIBRARY-NOTFOUND' from LD_PRELOAD cannot be preloaded: ignored.</code></pre>\r\n\r\nWe're seeing this in Jenkins when running the dashboard backend API tests in Nautilus:\r\n<pre><code class=\"text\">\r\n2019-09-25 15:25:26,388.388 ERROR:__main__:tried to stop a non-running daemon\r\n2019-09-25 15:25:26,389.389 INFO:__main__:Running ['./bin/ceph', 'mds', 'fail', 'a']\r\n2019-09-25 15:25:27,283.283 INFO:__main__:Running ['./bin/ceph', 'osd', 'dump', '--format=json-pretty']\r\n2019-09-25 15:25:27,910.910 INFO:__main__:Running ['./bin/ceph', 'fs', 'dump', '--format=json']\r\n2019-09-25 15:25:28,568.568 INFO:__main__:Running ['./bin/ceph', 'fs', 'dump', '--format=json']\r\n2019-09-25 15:25:29,187.187 INFO:__main__:Discovered MDS IDs: ['a']\r\n2019-09-25 15:25:29,188.188 INFO:__main__:Running ['./bin/ceph', '--format=json-pretty', 'osd', 'lspools']\r\n2019-09-25 15:25:29,776.776 INFO:tasks.cephfs.filesystem:Creating filesystem 'cephfs'\r\n2019-09-25 15:25:29,777.777 INFO:__main__:Running ['./bin/ceph', 'daemon', 'mon.a', 'config', 'get', 'mon_pg_warn_min_per_osd']\r\nERROR: ld.so: object 'ASAN_LIBRARY-NOTFOUND' from LD_PRELOAD cannot be preloaded: ignored.\r\nERROR: ld.so: object 'ASAN_LIBRARY-NOTFOUND' from LD_PRELOAD cannot be preloaded: ignored.\r\nCan't get admin socket path: unable to get conf option admin_socket for mon.a: ERROR: ld.so: object 'ASAN_LIBRARY-NOTFOUND' from LD_PRELOAD cannot be preloaded: ignored.\r\n\r\n2019-09-25 15:25:29,984.984 INFO:__main__:ERROR\r\n2019-09-25 15:25:29,984.984 INFO:__main__:\r\n2019-09-25 15:25:29,985.985 INFO:__main__:======================================================================\r\n2019-09-25 15:25:29,985.985 INFO:__main__:ERROR: setUpClass (tasks.mgr.dashboard.test_cephfs.CephfsTest)\r\n2019-09-25 15:25:29,985.985 INFO:__main__:----------------------------------------------------------------------\r\n2019-09-25 15:25:29,986.986 INFO:__main__:Traceback (most recent call last):\r\n2019-09-25 15:25:29,986.986 INFO:__main__:  File \"/home/jenkins-build/build/workspace/ceph-dashboard-pr-backend/qa/tasks/mgr/dashboard/helper.py\", line 127, in setUpClass\r\n2019-09-25 15:25:29,986.986 INFO:__main__:    cls.fs = cls.mds_cluster.newfs(create=True)\r\n2019-09-25 15:25:29,986.986 INFO:__main__:  File \"../qa/tasks/vstart_runner.py\", line 705, in newfs\r\n2019-09-25 15:25:29,986.986 INFO:__main__:    return LocalFilesystem(self._ctx, name=name, create=create)\r\n2019-09-25 15:25:29,987.987 INFO:__main__:  File \"../qa/tasks/vstart_runner.py\", line 755, in __init__\r\n2019-09-25 15:25:29,987.987 INFO:__main__:    self.create()\r\n2019-09-25 15:25:29,987.987 INFO:__main__:  File \"/home/jenkins-build/build/workspace/ceph-dashboard-pr-backend/qa/tasks/cephfs/filesystem.py\", line 516, in create\r\n2019-09-25 15:25:29,987.987 INFO:__main__:    pgs_per_fs_pool = self.get_pgs_per_fs_pool()\r\n2019-09-25 15:25:29,987.987 INFO:__main__:  File \"../qa/tasks/vstart_runner.py\", line 776, in get_pgs_per_fs_pool\r\n2019-09-25 15:25:29,988.988 INFO:__main__:    return 3 * int(self.get_config('mon_pg_warn_min_per_osd'))\r\n2019-09-25 15:25:29,988.988 INFO:__main__:  File \"../qa/tasks/vstart_runner.py\", line 644, in get_config\r\n2019-09-25 15:25:29,988.988 INFO:__main__:    return self.json_asok(['config', 'get', key], service_type, service_id)[key]\r\n2019-09-25 15:25:29,988.988 INFO:__main__:  File \"/home/jenkins-build/build/workspace/ceph-dashboard-pr-backend/qa/tasks/cephfs/filesystem.py\", line 178, in json_asok\r\n2019-09-25 15:25:29,988.988 INFO:__main__:    proc = self.mon_manager.admin_socket(service_type, service_id, command, timeout=timeout)\r\n2019-09-25 15:25:29,989.989 INFO:__main__:  File \"../qa/tasks/vstart_runner.py\", line 618, in admin_socket\r\n2019-09-25 15:25:29,989.989 INFO:__main__:    timeout=timeout\r\n2019-09-25 15:25:29,989.989 INFO:__main__:  File \"../qa/tasks/vstart_runner.py\", line 301, in run\r\n2019-09-25 15:25:29,989.989 INFO:__main__:    proc.wait()\r\n2019-09-25 15:25:29,989.989 INFO:__main__:  File \"../qa/tasks/vstart_runner.py\", line 179, in wait\r\n2019-09-25 15:25:29,990.990 INFO:__main__:    raise CommandFailedError(self.args, self.exitstatus)\r\n2019-09-25 15:25:29,991.991 INFO:__main__:CommandFailedError: Command failed with status 22: ['./bin/ceph', 'daemon', 'mon.a', 'config', 'get', 'mon_pg_warn_min_per_osd']\r\n2019-09-25 15:25:29,991.991 INFO:__main__:\r\n2019-09-25 15:25:29,991.991 INFO:__main__:----------------------------------------------------------------------\r\n2019-09-25 15:25:29,991.991 INFO:__main__:Ran 11 tests in 187.385s\r\n2019-09-25 15:25:29,991.991 INFO:__main__:\r\n2019-09-25 15:25:29,991.991 INFO:__main__:FAILED (errors=1)\r\n</code></pre>\r\n\r\nsource: https://jenkins.ceph.com/job/ceph-dashboard-pr-backend/24/consoleText",
+   "private_notes": false,
+   "updated_on": "2019-09-26T08:26:43Z",
+   "user": {
+    "id": 5327,
+    "name": "Laura Paduano"
+   }
+  },
+  {
+   "created_on": "2019-09-26T08:37:09Z",
+   "details": [],
+   "id": 147026,
+   "notes": "In addition to what Laura reported, it must be said that this failure is seen in jenkins job only\r\nwhen running the job in nautilus branch. The tests pass when you run them locally (local machine). ",
+   "private_notes": false,
+   "updated_on": "2019-09-26T08:37:09Z",
+   "user": {
+    "id": 7953,
+    "name": "Alfonso Mart\u00ednez"
+   }
+  },
+  {
+   "created_on": "2019-11-15T14:11:54Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "42832",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 151743,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2019-11-15T14:11:54Z",
+   "user": {
+    "id": 7953,
+    "name": "Alfonso Mart\u00ednez"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "relations": [
+  {
+   "delay": null,
+   "id": 8776,
+   "issue_id": 40035,
+   "issue_to_id": 42832,
+   "relation_type": "relates"
+  }
+ ],
+ "start_date": "2019-05-28",
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "smoke.sh failing in jenkins \"make check\" test randomly",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2019-09-26T08:37:09Z"
+}

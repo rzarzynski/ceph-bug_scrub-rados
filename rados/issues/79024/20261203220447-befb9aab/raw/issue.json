@@ -1,0 +1,484 @@
+{
+ "assigned_to": {
+  "id": 10217,
+  "name": "Kamoltat (Junior) Sirivadhna"
+ },
+ "attachments": [
+  {
+   "author": {
+    "id": 14634,
+    "name": "Lee Sanders"
+   },
+   "content_type": "text/html",
+   "content_url": "https://tracker.ceph.com/attachments/download/8239/teuthology-debug-report-398134.html",
+   "created_on": "2026-08-04T18:52:32Z",
+   "description": "",
+   "filename": "teuthology-debug-report-398134.html",
+   "filesize": 12533,
+   "id": 8239
+  }
+ ],
+ "author": {
+  "id": 14634,
+  "name": "Lee Sanders"
+ },
+ "closed_on": null,
+ "created_on": "2026-08-04T18:58:29Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": "scrubbed-2026-12-03"
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": ""
+  }
+ ],
+ "description": "rados/thrash: slow op stuck \"queued for pg\" during morepggrow peering storm with pool_snaps\r\n\r\nSee attached teuthology debug report on the failed pulpito job. This contains a Bob analysis.\r\n\r\nReplica-3 setup.\r\n\r\nhttps://pulpito.ceph.com/yuriw-2026-07-24_19:54:08-rados-wip-yuri-testing-20260724.161317-umbrella-distro-default-trial/398134/\r\n\r\nrados/thrash/{0-size-min-size-overrides/3-size-2-min-size 1-pg-log-overrides/short_pg_log 2-recovery-overrides/{more-async-partial-recovery} 3-scrub-overrides/{max-simultaneous-scrubs-1} backoff/normal ceph clusters/{fixed-4} crc-failures/default d-balancer/crush-compat mon_election/connectivity msgr-failures/osd-dispatch-delay msgr/async-v1only objectstore/{bluestore/{alloc$/{stupid} base mem$/{low} onode-segment$/{1M} write$/{v1/{compr$/{yes$/{zstd}} v1}}}} rados supported-random-distro/{rocky_10} thrashers/morepggrow thrashosds-health workloads/pool-snaps-few-objects}\r\n\r\nTest: rados/thrash/morepggrow thrashosds-health pool-snaps-few-objects\r\nRun:  yuriw-2026-07-24_19:54:08-rados-wip-yuri-testing-20260724.161317-umbrella-distro-default-trial/398134\r\n\r\n== Symptom ==\r\nTest timed out after ~810 seconds with a client read op permanently stuck\r\n\"queued for pg\" on a replicated pool_snaps pool.\r\n\r\n  slow request osd_op(client.4671.0:9855 3.30b 3.fd76bf0b (undecoded)\r\n    ondisk+retry+read+rwordered+known_if_redirected+supports_pool_eio e10455)\r\n  initiated 2026-07-25T12:57:33.502781+0000\r\n  currently queued for pg\r\n\r\nHealth at teardown:\r\n  SLOW_OPS: 4 slow ops, oldest blocked 912 sec, daemons [osd.0,osd.4,osd.6]\r\n  PG_AVAILABILITY: 541 pgs inactive\r\n\r\n== Root Cause ==\r\n1. morepggrow thrasher was producing ~1-2 osdmap epochs/sec, continuously\r\n   remapping PGs and triggering peering resets.\r\n\r\n2. At epoch 10454, PG 3.30b underwent a primary failover:\r\n   acting [14,0,13] -> [0,14,13]  (osd.14 -> osd.0 became primary)\r\n\r\n3. Immediately after (epoch 10455), client.4671 sent a read op to osd.0\r\n   which was enqueued to the op_wq while PG was in Started/Primary/Peering/GetInfo.\r\n\r\n4. osd_debug_inject_dispatch_delay (prob=0.1, dur=0.1s) combined with\r\n   the rapid osdmap churn caused peering to be repeatedly interrupted\r\n   before GetInfo->GetMissing->Activate could complete. Each new osdmap\r\n   bumped lpr (last_peering_reset) causing prior peering messages to be\r\n   discarded as stale.\r\n\r\n5. PG eventually activated at a much later epoch (~10479) but the op\r\n   remained blocked - never dispatched. trimq was non-empty at activation\r\n   (pool_snaps snap trim pending) which may have contributed to the\r\n   op not being kicked when the PG became active.\r\n\r\n6. ceph_manager detected \"no progress\" continuously and ran until SIGTERM.\r\n\r\n== Key log signatures to search for ==\r\n  \"currently queued for pg\"\r\n  \"no progress seen, keeping timeout for now\"\r\n  \"should_restart_peering, transitioning to Reset\"\r\n  \"old_peering_msg reply_epoch ... discard\"\r\n  PG state: active mbc={} trimq=[...] (active but non-empty trim queue)\r\n\r\n== Configuration relevant to trigger ==\r\n  osd op queue: debug_random\r\n  osd debug inject dispatch delay duration: 0.1\r\n  osd debug inject dispatch delay probability: 0.1\r\n  osd_max_pg_log_entries: 2  (aggressive log trim)\r\n  osd_async_recovery_min_cost: 1\r\n  thrashers/morepggrow  (continuous pg_num growth ~1-2 osdmaps/sec)\r\n  workloads/pool-snaps-few-objects  (pool_snaps mode, ~246 objects, 194 clones)\r\n\r\n== Pool ==\r\n  unique_pool_0: replicated size 3 min_size 2, snap_mode=pool_snaps\r\n  flags: hashpspool,pool_snaps,split_reads,supports_omap\r\n\r\n== Not caused by ==\r\n  None of the 7 PRs in QA run #78660 touch the classic OSD peering,\r\n  op dispatch or PG activation path. Not a regression from this run.\r\n\r\n== Possible bug ==\r\n  Op enqueued during peering (epoch E) not re-dispatched when PG\r\n  activates at epoch E+N after multiple peering resets, particularly\r\n  when trimq is non-empty at activation time.\r\n  Candidate code path: PrimaryActive on_activate_complete() / op wake-up.\r\n\r\n2026-07-25T07:17:55.824 INFO:teuthology.orchestra.run.trial164.stdout:                \"flag_point\": \"queued for pg\",\r\n2026-07-25T07:17:55.827 INFO:teuthology.orchestra.run.trial164.stdout:                \"flag_point\": \"queued for pg\",\r\n2026-07-25T07:17:55.832 INFO:teuthology.orchestra.run.trial164.stdout:                \"flag_point\": \"queued for pg\",\r\n2026-07-25T07:17:56.672 INFO:teuthology.orchestra.run.trial164.stdout:                \"flag_point\": \"queued for pg\",\r\n2026-07-25T07:17:56.676 INFO:teuthology.orchestra.run.trial164.stdout:                \"flag_point\": \"queued for pg\",\r\n2026-07-25T07:17:56.679 INFO:teuthology.orchestra.run.trial164.stdout:                \"flag_point\": \"queued for pg\",\r\n2026-07-25T07:17:56.681 INFO:teuthology.orchestra.run.trial164.stdout:                \"flag_point\": \"queued for pg\",\r\n2026-07-25T07:17:56.684 INFO:teuthology.orchestra.run.trial164.stdout:                \"flag_point\": \"queued for pg\",\r\n2026-07-25T07:17:56.686 INFO:teuthology.orchestra.run.trial164.stdout:                \"flag_point\": \"queued for pg\",\r\n2026-07-25T07:17:56.689 INFO:teuthology.orchestra.run.trial164.stdout:                \"flag_point\": \"queued for pg\",\r\n2026-07-25T07:18:01.237 INFO:teuthology.orchestra.run.trial139.stdout:                \"flag_point\": \"queued for pg\",\r\n2026-07-25T07:18:01.239 INFO:teuthology.orchestra.run.trial139.stdout:                \"flag_point\": \"queued for pg\",\r\n2026-07-25T07:18:01.242 INFO:teuthology.orchestra.run.trial139.stdout:                \"flag_point\": \"queued for pg\",\r\n2026-07-25T07:18:01.244 INFO:teuthology.orchestra.run.trial139.stdout:                \"flag_point\": \"queued for pg\",\r\n2026-07-25T07:18:01.246 INFO:teuthology.orchestra.run.trial139.stdout:                \"flag_point\": \"queued for pg\",\r\n2026-07-25T07:18:01.249 INFO:teuthology.orchestra.run.trial139.stdout:                \"flag_point\": \"queued for pg\",\r\n2026-07-25T07:18:01.251 INFO:teuthology.orchestra.run.trial139.stdout:                \"flag_point\": \"queued for pg\",\r\n2026-07-25T07:18:01.253 INFO:teuthology.orchestra.run.trial139.stdout:                \"flag_point\": \"queued for pg\",\r\n2026-07-25T07:18:01.255 INFO:teuthology.orchestra.run.trial139.stdout:                \"flag_point\": \"queued for pg\",\r\n2026-07-25T07:18:10.419 INFO:teuthology.orchestra.run.trial066.stdout:                \"flag_point\": \"queued for pg\",\r\n2026-07-25T07:18:17.960 INFO:teuthology.orchestra.run.trial164.stdout:                \"flag_point\": \"queued for pg\",\r\n2026-07-25T07:18:17.962 INFO:teuthology.orchestra.run.trial164.stdout:                \"flag_point\": \"queued for pg\",\r\n2026-07-25T07:18:17.964 INFO:teuthology.orchestra.run.trial164.stdout:                \"flag_point\": \"queued for pg\",\r\n2026-07-25T07:18:17.966 INFO:teuthology.orchestra.run.trial164.stdout:                \"flag_point\": \"queued for pg\",\r\n2026-07-25T07:18:17.968 INFO:teuthology.orchestra.run.trial164.stdout:                \"flag_point\": \"queued for pg\",\r\n2026-07-25T07:18:37.971 INFO:teuthology.orchestra.run.trial066.stdout:                \"flag_point\": \"queued for pg\",\r\n2026-07-25T07:18:40.994 INFO:teuthology.orchestra.run.trial164.stdout:                \"flag_point\": \"queued for pg\",\r\n\r\n2026-07-25T13:11:04.428 INFO:teuthology.orchestra.run.trial043.stdout:{\r\n2026-07-25T13:11:04.429 INFO:teuthology.orchestra.run.trial043.stdout:    \"ops\": [\r\n2026-07-25T13:11:04.429 INFO:teuthology.orchestra.run.trial043.stdout:        {\r\n2026-07-25T13:11:04.429 INFO:teuthology.orchestra.run.trial043.stdout:            \"description\": \"osd_op(client.4671.0:9855 3.30b 3.fd76bf0b (undecoded) ondisk+retry+read+rwordered+known_if_redirected+supports_pool_eio e10455)\",\r\n2026-07-25T13:11:04.429 INFO:teuthology.orchestra.run.trial043.stdout:            \"initiated_at\": \"2026-07-25T12:57:33.502781+0000\",\r\n2026-07-25T13:11:04.430 INFO:teuthology.orchestra.run.trial043.stdout:            \"age\": 810.92538452500003,\r\n2026-07-25T13:11:04.430 INFO:teuthology.orchestra.run.trial043.stdout:            \"duration\": 810.92539563499997,\r\n2026-07-25T13:11:04.430 INFO:teuthology.orchestra.run.trial043.stdout:            \"continuous\": false,\r\n2026-07-25T13:11:04.430 INFO:teuthology.orchestra.run.trial043.stdout:            \"type_data\": {\r\n2026-07-25T13:11:04.430 INFO:teuthology.orchestra.run.trial043.stdout:                \"flag_point\": \"queued for pg\",\r\n2026-07-25T13:11:04.431 INFO:teuthology.orchestra.run.trial043.stdout:                \"client_info\": {\r\n2026-07-25T13:11:04.431 INFO:teuthology.orchestra.run.trial043.stdout:                    \"client\": \"client.4671\",\r\n2026-07-25T13:11:04.431 INFO:teuthology.orchestra.run.trial043.stdout:                    \"client_addr\": \"v1:10.20.193.164:0/1007911433\",\r\n2026-07-25T13:11:04.431 INFO:teuthology.orchestra.run.trial043.stdout:                    \"tid\": 9855\r\n2026-07-25T13:11:04.432 INFO:teuthology.orchestra.run.trial043.stdout:                },\r\n2026-07-25T13:11:04.432 INFO:teuthology.orchestra.run.trial043.stdout:                \"events\": [\r\n2026-07-25T13:11:04.432 INFO:teuthology.orchestra.run.trial043.stdout:                    {\r\n2026-07-25T13:11:04.432 INFO:teuthology.orchestra.run.trial043.stdout:                        \"event\": \"initiated\",\r\n2026-07-25T13:11:04.432 INFO:teuthology.orchestra.run.trial043.stdout:                        \"time\": \"2026-07-25T12:57:33.502781+0000\",\r\n2026-07-25T13:11:04.432 INFO:teuthology.orchestra.run.trial043.stdout:                        \"duration\": 0\r\n2026-07-25T13:11:04.433 INFO:teuthology.orchestra.run.trial043.stdout:                    },\r\n2026-07-25T13:11:04.433 INFO:teuthology.orchestra.run.trial043.stdout:                    {\r\n2026-07-25T13:11:04.433 INFO:teuthology.orchestra.run.trial043.stdout:                        \"event\": \"header_read\",\r\n2026-07-25T13:11:04.433 INFO:teuthology.orchestra.run.trial043.stdout:                        \"time\": \"2026-07-25T12:57:33.502781+0000\",\r\n2026-07-25T13:11:04.433 INFO:teuthology.orchestra.run.trial043.stdout:                        \"duration\": 0\r\n2026-07-25T13:11:04.433 INFO:teuthology.orchestra.run.trial043.stdout:                    },\r\n2026-07-25T13:11:04.433 INFO:teuthology.orchestra.run.trial043.stdout:                    {\r\n2026-07-25T13:11:04.434 INFO:teuthology.orchestra.run.trial043.stdout:                        \"event\": \"throttled\",\r\n2026-07-25T13:11:04.434 INFO:teuthology.orchestra.run.trial043.stdout:                        \"time\": \"2026-07-25T12:57:33.502783+0000\",\r\n2026-07-25T13:11:04.434 INFO:teuthology.orchestra.run.trial043.stdout:                        \"duration\": 1.122e-06\r\n2026-07-25T13:11:04.434 INFO:teuthology.orchestra.run.trial043.stdout:                    },\r\n2026-07-25T13:11:04.434 INFO:teuthology.orchestra.run.trial043.stdout:                    {\r\n2026-07-25T13:11:04.435 INFO:teuthology.orchestra.run.trial043.stdout:                        \"event\": \"all_read\",\r\n2026-07-25T13:11:04.435 INFO:teuthology.orchestra.run.trial043.stdout:                        \"time\": \"2026-07-25T12:57:33.502788+0000\",\r\n2026-07-25T13:11:04.435 INFO:teuthology.orchestra.run.trial043.stdout:                        \"duration\": 5.5600000000000001e-06\r\n2026-07-25T13:11:04.435 INFO:teuthology.orchestra.run.trial043.stdout:                    },\r\n2026-07-25T13:11:04.435 INFO:teuthology.orchestra.run.trial043.stdout:                    {\r\n2026-07-25T13:11:04.435 INFO:teuthology.orchestra.run.trial043.stdout:                        \"event\": \"dispatched\",\r\n2026-07-25T13:11:04.436 INFO:teuthology.orchestra.run.trial043.stdout:                        \"time\": \"2026-07-25T12:57:33.502795+0000\",\r\n2026-07-25T13:11:04.436 INFO:teuthology.orchestra.run.trial043.stdout:                        \"duration\": 6.7429999999999996e-06\r\n2026-07-25T13:11:04.436 INFO:teuthology.orchestra.run.trial043.stdout:                    },\r\n2026-07-25T13:11:04.436 INFO:teuthology.orchestra.run.trial043.stdout:                    {\r\n2026-07-25T13:11:04.436 INFO:teuthology.orchestra.run.trial043.stdout:                        \"event\": \"queued_for_pg\",\r\n2026-07-25T13:11:04.436 INFO:teuthology.orchestra.run.trial043.stdout:                        \"time\": \"2026-07-25T12:57:33.502800+0000\",\r\n2026-07-25T13:11:04.436 INFO:teuthology.orchestra.run.trial043.stdout:                        \"duration\": 5.4500000000000003e-06\r\n2026-07-25T13:11:04.437 INFO:teuthology.orchestra.run.trial043.stdout:                    }\r\n2026-07-25T13:11:04.437 INFO:teuthology.orchestra.run.trial043.stdout:                ]\r\n026-07-25T13:11:04.437 INFO:teuthology.orchestra.run.trial043.stdout:            }\r\n2026-07-25T13:11:04.437 INFO:teuthology.orchestra.run.trial043.stdout:        }\r\n2026-07-25T13:11:04.437 INFO:teuthology.orchestra.run.trial043.stdout:    ],\r\n2026-07-25T13:11:04.437 INFO:teuthology.orchestra.run.trial043.stdout:    \"complaint_time\": 30,\r\n2026-07-25T13:11:04.438 INFO:teuthology.orchestra.run.trial043.stdout:    \"num_blocked_ops\": 1\r\n2026-07-25T13:11:04.438 INFO:teuthology.orchestra.run.trial043.stdout:}\r\n\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 79024,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2026-08-04T19:13:23Z",
+   "details": [],
+   "id": 359019,
+   "notes": "@ljsanders: are going to worn on this ticket?",
+   "private_notes": false,
+   "updated_on": "2026-08-04T19:13:23Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2026-08-05T23:05:43Z",
+   "details": [],
+   "id": 359391,
+   "notes": "/a/yuriw-2026-07-24_14:18:54-rados-wip-yuri15-testing-20260723.210930-umbrella-distro-default-trial/397111",
+   "private_notes": false,
+   "updated_on": "2026-08-05T23:05:43Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-08-11T19:39:20Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": "13065",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 360283,
+   "notes": "I can look at the builds to compare commits.",
+   "private_notes": false,
+   "updated_on": "2026-08-11T19:39:20Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-08-18T20:02:00Z",
+   "details": [],
+   "id": 361223,
+   "notes": "Bump up",
+   "private_notes": false,
+   "updated_on": "2026-08-18T20:02:00Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-08-25T20:07:42Z",
+   "details": [],
+   "id": 362559,
+   "notes": "Bump up (waiting on more reproductions)",
+   "private_notes": false,
+   "updated_on": "2026-08-25T20:07:42Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-09-01T20:15:43Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "11",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 368024,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-09-01T20:15:43Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2026-09-09T13:30:38Z",
+   "details": [],
+   "id": 369106,
+   "notes": "/a/skanta-2026-09-07_08:16:29-rados-wip-bharath12-testing-20260907.061609-main-distro-default-trial/541954",
+   "private_notes": false,
+   "updated_on": "2026-09-09T13:30:38Z",
+   "user": {
+    "id": 10181,
+    "name": "Sridhar Seshasayee"
+   }
+  },
+  {
+   "created_on": "2026-09-15T20:44:00Z",
+   "details": [],
+   "id": 370102,
+   "notes": "got some new logs",
+   "private_notes": false,
+   "updated_on": "2026-09-15T20:44:00Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2026-09-23T22:09:11Z",
+   "details": [],
+   "id": 371746,
+   "notes": "Bump up",
+   "private_notes": false,
+   "updated_on": "2026-09-23T22:09:11Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-10-01T19:52:30Z",
+   "details": [],
+   "id": 373702,
+   "notes": "Bump up (need to investigate)",
+   "private_notes": false,
+   "updated_on": "2026-10-01T19:52:30Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-10-06T17:23:59Z",
+   "details": [],
+   "id": 374404,
+   "notes": "skanta-2026-09-15_12:51:39-rados-wip-bharath18-testing-20260914.015853-umbrella-distro-default-trial/557892",
+   "private_notes": false,
+   "updated_on": "2026-10-06T17:23:59Z",
+   "user": {
+    "id": 15787,
+    "name": "Tom Sollers"
+   }
+  },
+  {
+   "created_on": "2026-10-06T19:17:20Z",
+   "details": [],
+   "id": 374413,
+   "notes": "Bump up.",
+   "private_notes": false,
+   "updated_on": "2026-10-06T19:17:20Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2026-10-15T19:10:45Z",
+   "details": [],
+   "id": 376236,
+   "notes": "Bump up",
+   "private_notes": false,
+   "updated_on": "2026-10-15T19:10:45Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-10-21T20:03:15Z",
+   "details": [],
+   "id": 377178,
+   "notes": "bump up",
+   "private_notes": false,
+   "updated_on": "2026-10-21T20:03:15Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2026-10-27T22:45:56Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "1",
+     "old_value": "11",
+     "property": "attr"
+    },
+    {
+     "name": "assigned_to_id",
+     "new_value": null,
+     "old_value": "13065",
+     "property": "attr"
+    }
+   ],
+   "id": 380257,
+   "notes": "/a/jenkins-build-2026-10-20_06:05:39-rados-main-distro-default-trial/660272",
+   "private_notes": false,
+   "updated_on": "2026-10-27T22:45:56Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-10-27T22:46:21Z",
+   "details": [],
+   "id": 380258,
+   "notes": "RADOS watcher: I don't have time to look at this issue, so will check with the team.",
+   "private_notes": false,
+   "updated_on": "2026-10-27T22:46:21Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-10-28T19:33:40Z",
+   "details": [],
+   "id": 380662,
+   "notes": "I'm taking a look",
+   "private_notes": false,
+   "updated_on": "2026-10-28T19:33:40Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2026-10-28T19:33:46Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": "10217",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 380663,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-10-28T19:33:46Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2026-11-05T21:12:30Z",
+   "details": [],
+   "id": 383375,
+   "notes": "bump up on my list",
+   "private_notes": false,
+   "updated_on": "2026-11-05T21:12:30Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2026-11-09T22:36:54Z",
+   "details": [],
+   "id": 384091,
+   "notes": "Seen again in 1 job of yuriw-2026-10-20_19:35:34-rados-wip-yuri13-testing-20261020.164521-umbrella-distro-default-trial:\n* https://pulpito.ceph.com/yuriw-2026-10-20_19:35:34-rados-wip-yuri13-testing-20261020.164521-umbrella-distro-default-trial/662899/",
+   "private_notes": false,
+   "updated_on": "2026-11-09T22:36:54Z",
+   "user": {
+    "id": 14634,
+    "name": "Lee Sanders"
+   }
+  },
+  {
+   "created_on": "2026-11-12T01:08:52Z",
+   "details": [],
+   "id": 384901,
+   "notes": "/a/skanta-2026-11-02_04:43:35-rados-wip-bharath18-testing-20261029.065635-main-distro-default-trial/701987",
+   "private_notes": false,
+   "updated_on": "2026-11-12T01:08:52Z",
+   "user": {
+    "id": 14644,
+    "name": "Connor Fawcett"
+   }
+  },
+  {
+   "created_on": "2026-11-19T21:10:00Z",
+   "details": [],
+   "id": 386689,
+   "notes": "bump up",
+   "private_notes": false,
+   "updated_on": "2026-11-19T21:10:00Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2026-11-24T05:55:35Z",
+   "details": [],
+   "id": 387511,
+   "notes": "/a/yuriw-2026-11-13_00:36:30-rados-wip-yuri6-testing-20261112.195612-umbrella-distro-default-trial/758808",
+   "private_notes": false,
+   "updated_on": "2026-11-24T05:55:35Z",
+   "user": {
+    "id": 12136,
+    "name": "Aishwarya Mathuria"
+   }
+  },
+  {
+   "created_on": "2026-11-25T21:22:12Z",
+   "details": [],
+   "id": 388000,
+   "notes": "Still on Junior's plate. Bump up.",
+   "private_notes": false,
+   "updated_on": "2026-11-25T21:22:12Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2026-12-02T15:10:44Z",
+   "details": [],
+   "id": 389672,
+   "notes": "/a/skanta-2026-11-12_03:57:47-rados-wip-bharath5-testing-20261109.044959-umbrella-distro-default-trial/750651",
+   "private_notes": false,
+   "updated_on": "2026-12-02T15:10:44Z",
+   "user": {
+    "id": 14644,
+    "name": "Connor Fawcett"
+   }
+  },
+  {
+   "created_on": "2026-12-03T22:04:47Z",
+   "details": [
+    {
+     "name": "31",
+     "new_value": "scrubbed-2026-12-03",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 389960,
+   "notes": "Bug scrub: Seen in 1 QA run since the last scrub, on 2026-11-25 (comments link 1 QA run)",
+   "private_notes": false,
+   "updated_on": "2026-12-03T22:04:47Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "rados/thrash/pool-snaps-few-objects - slow op stuck \"queued for pg\" during morepggrow peering storm with pool_snaps",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2026-12-03T22:04:47Z"
+}

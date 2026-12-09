@@ -1,0 +1,32 @@
+signature: assert: rollback_info_trimmed_to == head
+signature: function: PGLog::IndexedLog::claim_log_and_clear_rollback_info
+signature: function: PeeringState::Stray::react
+signature: function: PeeringState::Stray
+signature: function: PeeringState::Started
+signature: function: PeeringState::PeeringMachine
+signature: function: PeeringState::Initial
+signature: function: PG::do_peering_event
+signature: function: OSD::dequeue_peering_evt
+signature: function: ThreadPool::TPHandle
+signature: function: OSD::ShardedOpWQ::_process
+signature: function: ShardedThreadPool::shardedthreadpool_worker
+signature: function: ShardedThreadPool::WorkThreadSharded::entry
+query: rollback_info_trimmed_to head
+found: 57913: Bug #57913 (Duplicate): Thrashosd: timeout 120 ceph --cluster ceph osd pool rm unique_pool_2 unique_pool_2 --yes-i-really-really-mean-it
+excerpt: 57913: /a/yuriw-2022-10-12_16:24:50-rados-wip-yuri8-testing-2022-10-12-0718-quincy-distro-default-smithi/7063868/ rados/thrash-erasure-code/{ceph clusters/{fixed-2 openstack} fast/normal mon_election/connectivity msgr-failures/few objectstore/filestore-xfs rados recovery-overrides/{default} supported-rando
+found: 53729: Bug #53729 (Resolved): ceph-osd takes all memory before oom on boot
+excerpt: 53729: Hi, I cannot boot half of my OSD all of them die by oom killed. It seems they are taking all the memory. Everything goes right until logs "logging to monitors" in the osd LOG then it takes available memory + swap. I added a big swapfile to let it run: Seems to be similar to this bug: https://tracker
+found: 51133: Bug #51133 (New): OSDs failing to start: rocksdb: submit_common error: Corruption: block checksum mismatch
+excerpt: 51133: After a while of high usage on my stack, I'm getting this error: <pre> --- begin dump of recent events --- debug -83> 2021-06-07T17:20:59.814+0000 7fe0ee9d4080 5 asok(0x56241139c000) register_command assert hook 0x5624112e6540 debug -82> 2021-06-07T17:20:59.814+0000 7fe0ee9d4080 5 asok(0x56241139c00
+found: 48613: Bug #48613 (Resolved): Reproduce https://tracker.ceph.com/issues/48417
+excerpt: 48613: Use the osd thrashing tests to reproduce https://tracker.ceph.com/issues/48417. 1. only applies to EC 2. aim is to generate unfound objects during recovery, look at qa/suites/rados/thrash-erasure-code for reference 3. rotate osd with commit delays 4. Use current options or introduce new ones: - osd_
+found: 39529: Bug #39529 (Need More Info): bluestore transaction apparently lost on osd restart
+excerpt: 39529: <pre> 2019-04-27 13:19:09.735 7f42935e8700 20 osd.1 op_wq(2) _process OpQueueItem(3.11s2 PGPeeringEvent(epoch_sent: 154 epoch_requested: 154 MInfoRec from 2(1) info: 3.11s1( v 151'473 (0'0,151'473] local-lis/les=153/154 n=278 ec=127/113 lis/c 13 4/134 les/c/f 135/135/0 152/153/153)) prio 255 cost 10
+found: 38049: Bug #38049 (Resolved): random osds failing in thread_name:bstore_kv_final
+excerpt: 38049: Since upgrading to mimic 13.2.4 single osds are randomly failing with the following assert: <pre><code class="text"> Jan 25 15:57:08 kaa-115 ceph-osd[24687]: -67> 2019-01-25 15:57:08.414 7eff6730a700 1 get compressor snappy = 0x7effa0dd9240 Jan 25 15:57:08 kaa-115 ceph-osd[24687]: -66> 2019-01-25 15
+found: 36108: Bug #36108 (Duplicate): Assertion due to ENOENT result on clonerange2
+excerpt: 36108: All my OSDs started crashing after addding a couple of new OSDs into the cluster. They just keep coming up and down. I currently run a large EC pool (k=28, m=4) for cephfs usage. Stacktrace: ceph version 12.2.8 (ae699615bac534ea496ee965ac6192cb7e0e07c0) luminous (stable) 1: (ceph::__ceph_assert_fail
+found: 23145: Bug #23145 (Duplicate): OSD crashes during recovery of EC pg
+excerpt: 23145: I've got a cluster (running released debs of ceph 12.2.3) that started crashing on OSD startup a little bit ago. I didn't catch how this started happening, but initially 3 PGs would cause crashes when they started recovering. Right now it's just down to one (10.1, using EC w/ jerasure/cauchy_good/k=
+found: 20997: Bug #20997 (Can't reproduce): bluestore_types.h: 739: FAILED assert(p != extents.end())
+excerpt: 20997: http://qa-proxy.ceph.com/teuthology/teuthology-2017-08-12_05:00:19-rbd-luminous-distro-basic-smithi/1517639/teuthology.log <pre> 2017-08-14T06:18:20.933 INFO:tasks.ceph.osd.5.smithi132.stderr:/home/jenkins-build/build/workspace/ceph-dev-build/ARCH/x86_64/AVAILABLE_ARCH/x86_64/AVAILABLE_DIST/centos7/

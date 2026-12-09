@@ -1,0 +1,20 @@
+signature: function: Objecter::handle_osd_op_reply
+signature: function: Objecter::ms_fast_dispatch2
+signature: function: DispatchQueue::fast_dispatch
+query: Objecter::handle_osd_op_reply
+found: 83465: Bug #83465 (Resolved): crimson/osd: rados bench writes livelock on endless -EAGAIN resends when one SeaStore RBM shard is past the failsafe-full ratio, while the cluster reports HEALTH_OK
+excerpt: 83465: Run: rfriedma-2026-11-23_14:43:13-crimson-rados-wip-rf-core-route-sm-distro-default-trial, job 785092 Test: crimson-rados/perf/{0-crimson_install clusters/{crimson-fixed-1} crimson-supported-all-distro/rocky_10 crimson_qa_overrides deploy/ceph objectstore/seastore/rbm$/{crimson_seastore_rbm_2q} perf
+found: 83433: Bug #83433 (Triaged): mds: ceph_assert(len > 0) in MDCache::aggregate_snap_sets when an object has two consecutive zero-sized clones (file blockdiff)
+excerpt: 83433: Project: CephFS Tracker: Bug Severity: 2 - major Affected Versions: v19.2.6 (also present in squid, tentacle and main HEAD as of 2026-11-23) Component(FS): MDS, cephfs-mirror Labels: snapshots, blockdiff Subject: mds: ceph_assert(len > 0) in MDCache::aggregate_snap_sets when an object has two consec
+found: 83029: Bug #83029 (Backporting): client: non-blocking read deadlocks in C_Read_Sync_NonBlocking::finish when it has to ask the MDS for the file size
+excerpt: 83029: h3. Problem A libcephfs client that uses @ceph_ll_nonblocking_readv_writev()@ for reads can hang for good: the read never completes, every later call into the client blocks, and the MDS evicts the client after the session times out. @Client::C_Read_Sync_NonBlocking::finish()@ completes a non-blockin
+found: 82726: Bug #82726 (Backporting): mds: blockdiff aborts in aggregate_snap_sets() on an object empty in both snapshots
+excerpt: 82726: The MDS aborts while serving a blockdiff request, used by cephfs-mirror for incremental snapshot sync, when an object is empty on both sides of a snapshot in its clones. <pre> ./src/include/interval_set.h: 493: FAILED ceph_assert(len > 0) ceph version 19.2.7-178-gf20b61e8 (f20b61e8ee25c61c09d22cd2d7
+found: 81981: Bug #81981 (Fix Under Review): pool migration: split and replica reads return wrong or stale data, and --enable_ec_optimizations pools get no split reads
+excerpt: 81981: <pre> Three problems in pool migration (https://github.com/ceph/ceph/pull/69112) with reads that do not go to the primary: EC split (direct) reads are set up wrongly, and replica and shard reads can return stale data. 1. Split reads are planned on the wrong pool. Pool migration sends an op to a diff
+found: 80754: Bug #80754 (Resolved): Objecter: op loses its rados_osd_op_timeout deadline after a redirect or -EAGAIN resubmit
+excerpt: 80754: Objecter::Op::ontimeout holds a timer event whose callback captures the op's tid by value. Two resubmission paths in Objecter::handle_osd_op_reply() deliberately drop the op's tid so that the resubmitted op gets a fresh one, but do not update the already armed timer.
+found: 76422: Enhancement #76422 (Backporting): cephfs-journal-tool: avoid scanning full journal before replying entries
+excerpt: 76422: This is seen in a cluster where the MDS journal has grown to humungous sizes, for reasons that are currently unknown. MDS would likely have likely OOM'd replaying the journal which prompted the use to offline metadata recovery tools to replay the journal (with the file system in failed state of-cour
+found: 73907: Bug #73907 (Fix Under Review): Objecter valgrind InvalidWrite error
+excerpt: 73907: Failure_reason: 'valgrind error: InvalidWrite Objecter::handle_osd_op_reply(MOSDOpReply*) Objecter::ms_dispatch2(boost::intrusive_ptr<Message> const&) DispatchQueue::fast_dispatch(boost::intrusive_ptr<Message> const&)' Teuthology run: https://qa-proxy.ceph.com/teuthology/anuchaithra-2025-11-17_05:08

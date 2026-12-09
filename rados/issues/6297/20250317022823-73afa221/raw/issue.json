@@ -1,0 +1,381 @@
+{
+ "assigned_to": {
+  "id": 2566,
+  "name": "Brad Hubbard"
+ },
+ "attachments": [],
+ "author": {
+  "id": 1015,
+  "name": "Brian Andrus"
+ },
+ "closed_on": "2019-01-07T22:36:25Z",
+ "created_on": "2013-09-12T14:34:22Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Support"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "OSD"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "In environments with a large number of OSD's (approaching or exceeding the file descriptor limit set), ceph osd tell * will start throwing errors once the fd limit is reached.\r\n\r\n@osd.1018: filestore_wbthrottle_enable = 'false' \r\nosd.1019: filestore_wbthrottle_enable = 'false' \r\n2013-09-11 11:24:30.007712 7f61b4453700 -1 -- x.x.23.100:0/1030951 >> x.x.23.102:6899/92790 pipe(0x7f6618002800 sd=-1 :0 s=1 pgs=0 cs=0 l=1 c=0x7f6618002a60).connect couldn't created socket Too many open files @",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 6297,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2013-10-21T13:17:20Z",
+   "details": [
+    {
+     "name": "tracker_id",
+     "new_value": "7",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "subject",
+     "new_value": "ceph osd tell * will break when FD limit reached, messenger should close pipes as necessary",
+     "old_value": "ceph osd tell * will break when FD limit reached",
+     "property": "attr"
+    }
+   ],
+   "id": 28747,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2013-10-21T13:17:20Z",
+   "user": {
+    "id": 57,
+    "name": "Samuel Just"
+   }
+  },
+  {
+   "created_on": "2019-01-07T22:36:25Z",
+   "details": [
+    {
+     "name": "tracker_id",
+     "new_value": "1",
+     "old_value": "7",
+     "property": "attr"
+    },
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "status_id",
+     "new_value": "6",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "13",
+     "new_value": "0",
+     "old_value": null,
+     "property": "cf"
+    },
+    {
+     "name": "4",
+     "new_value": "3 - minor",
+     "old_value": null,
+     "property": "cf"
+    },
+    {
+     "name": "19",
+     "new_value": "OSD",
+     "old_value": null,
+     "property": "cf"
+    }
+   ],
+   "id": 126970,
+   "notes": "I suspect this isn't a problem anymore with systemd units allowing us to specify a larger number of file descriptors.",
+   "private_notes": false,
+   "updated_on": "2019-01-07T22:36:25Z",
+   "user": {
+    "id": 3452,
+    "name": "Patrick Donnelly"
+   }
+  },
+  {
+   "created_on": "2019-01-08T08:30:30Z",
+   "details": [],
+   "id": 127000,
+   "notes": "Patrick Donnelly wrote:\r\n> I suspect this isn't a problem anymore with systemd units allowing us to specify a larger number of file descriptors.\r\n\r\nI don't see how the systemd units are related. This ticket refers to the ceph *cli* leaving fd's open during a tell operation across several daemons. The problem is that the default ulimit -n (on centos/rhel, at least) for a user shell is 1024. The ceph cli runs out of fds, not the daemons.\r\n\r\nSo here is the behaviour on v12.2.8:\r\n\r\n<pre>\r\n# ceph tell osd.* version\r\nosd.0: {\r\n    \"version\": \"ceph version 12.2.8 (ae699615bac534ea496ee965ac6192cb7e0e07c0) luminous (stable)\"\r\n}\r\nosd.1: {\r\n    \"version\": \"ceph version 12.2.8 (ae699615bac534ea496ee965ac6192cb7e0e07c0) luminous (stable)\"\r\n}\r\nosd.2: {\r\n    \"version\": \"ceph version 12.2.8 (ae699615bac534ea496ee965ac6192cb7e0e07c0) luminous (stable)\"\r\n}\r\n...\r\nosd.1032: {\r\n    \"version\": \"ceph version 12.2.8 (ae699615bac534ea496ee965ac6192cb7e0e07c0) luminous (stable)\"\r\n}\r\nosd.1033: {\r\n    \"version\": \"ceph version 12.2.8 (ae699615bac534ea496ee965ac6192cb7e0e07c0) luminous (stable)\"\r\n}\r\nosd.1034: {\r\n    \"version\": \"ceph version 12.2.8 (ae699615bac534ea496ee965ac6192cb7e0e07c0) luminous (stable)\"\r\n}\r\n2019-01-08 09:25:21.902345 7fb7589f5700 -1 NetHandler create_socket couldn't create socket (24) Too many open files\r\n2019-01-08 09:25:22.103103 7fb7589f5700 -1 NetHandler create_socket couldn't create socket (24) Too many open files\r\n2019-01-08 09:25:22.504095 7fb7589f5700 -1 NetHandler create_socket couldn't create socket (24) Too many open files\r\n2019-01-08 09:25:23.305131 7fb7589f5700 -1 NetHandler create_socket couldn't create socket (24) Too many open files\r\n</pre>\r\n\r\nOnce ceph has sent the version cmd to osd.0, it should ideally close that fd before moving on to the next osd.",
+   "private_notes": false,
+   "updated_on": "2019-01-08T08:30:30Z",
+   "user": {
+    "id": 864,
+    "name": "Dan van der Ster"
+   }
+  },
+  {
+   "created_on": "2021-08-05T22:08:22Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "2",
+     "old_value": "6",
+     "property": "attr"
+    },
+    {
+     "name": "assigned_to_id",
+     "new_value": "2566",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 200658,
+   "notes": "This has come up again so I am going to reopen this tracker so I can follow up on the resolution.",
+   "private_notes": false,
+   "updated_on": "2021-08-05T22:08:22Z",
+   "user": {
+    "id": 2566,
+    "name": "Brad Hubbard"
+   }
+  },
+  {
+   "created_on": "2023-03-07T12:25:34Z",
+   "details": [],
+   "id": 232504,
+   "notes": "Just run into this problem as well. I'm scraping OSD perf dumps to a file in a script and I get\r\n\r\n<pre>\r\n# ./devel/check_pg_log_dups\r\nScraping OSD perf data to /root/osd-perf.json\r\n2023-03-07T13:14:06.305+0100 7f3105e3f700 -1 NetHandler create_socket couldn't create socket (24) Too many open files\r\n2023-03-07T13:14:06.506+0100 7f3105e3f700 -1 NetHandler create_socket couldn't create socket (24) Too many open files\r\n2023-03-07T13:14:06.907+0100 7f3105e3f700 -1 NetHandler create_socket couldn't create socket (24) Too many open files\r\n2023-03-07T13:14:07.708+0100 7f3105e3f700 -1 NetHandler create_socket couldn't create socket (24) Too many open files\r\n2023-03-07T13:14:09.309+0100 7f3105e3f700 -1 NetHandler create_socket couldn't create socket (24) Too many open files\r\n2023-03-07T13:14:12.513+0100 7f3105e3f700 -1 NetHandler create_socket couldn't create socket (24) Too many open files\r\n</pre>\r\n\r\nThe offending command in the script is\r\n\r\n<pre>\r\nceph tell \"osd.*\" perf dump --format json-pretty\r\n</pre>\r\n\r\nWe have 1260 OSDs and the errors start popping up after around 1000 OSD perf dumps have been produced. Would be great if sockets were closed after use or if the number of concurrently open sockets was limited to a reasonable number below `ulimit -n`.\r\n\r\nI guess the command still produces correct output, assuming the tell command is re-tried after popen failed?\r\n\r\nBest regards,\r\nFrank\r\n",
+   "private_notes": false,
+   "updated_on": "2023-03-07T12:25:34Z",
+   "user": {
+    "id": 10899,
+    "name": "Frank Schilder"
+   }
+  },
+  {
+   "created_on": "2023-03-09T03:05:45Z",
+   "details": [],
+   "id": 232599,
+   "notes": "Hi Frank,\r\n\r\nCan you confirm that increasing the file limit to some level just above 1260 (allowing for some miscellaneous connections and open files) allows the command to complete successfully?\r\n\r\nThanks in advance.",
+   "private_notes": false,
+   "updated_on": "2023-03-09T03:05:45Z",
+   "user": {
+    "id": 2566,
+    "name": "Brad Hubbard"
+   }
+  },
+  {
+   "created_on": "2023-03-09T08:14:58Z",
+   "details": [],
+   "id": 232608,
+   "notes": "Hi Brad, yes I can. I tried with 1300 and it works fine. I added \"ulimit -n 2048\" to the script as a work-around.\r\n\r\nI think mainly a customized error message when this happens would be nice. Something mentioning to increase the limit to suppress this message.\r\n\r\nIf this socket create error is handled gracefully (the tell command is re-tried after some time), that should be all that's needed.\r\n\r\nBest regards,\r\nFrank\r\n\r\nPS: Our version is octopus. I guess its present in all versions.",
+   "private_notes": false,
+   "updated_on": "2023-03-09T08:14:58Z",
+   "user": {
+    "id": 10899,
+    "name": "Frank Schilder"
+   }
+  },
+  {
+   "created_on": "2023-03-10T00:46:56Z",
+   "details": [],
+   "id": 232657,
+   "notes": "Thanks for the confirmation Frank. I'm revisiting this.",
+   "private_notes": false,
+   "updated_on": "2023-03-10T00:46:56Z",
+   "user": {
+    "id": 2566,
+    "name": "Brad Hubbard"
+   }
+  },
+  {
+   "created_on": "2024-10-03T02:54:48Z",
+   "details": [],
+   "id": 277814,
+   "notes": "Can anyone confirm still seeing this or are orchestrators currently setting the appropriate ulimit and therefore this is no longer seen?",
+   "private_notes": false,
+   "updated_on": "2024-10-03T02:54:48Z",
+   "user": {
+    "id": 2566,
+    "name": "Brad Hubbard"
+   }
+  },
+  {
+   "created_on": "2024-10-07T20:37:20Z",
+   "details": [],
+   "id": 278077,
+   "notes": "> Can anyone confirm still seeing this or are orchestrators currently setting the appropriate ulimit and therefore this is no longer seen?\r\n\r\n@adking98, @tnielsen: do you know, Guys?",
+   "private_notes": false,
+   "updated_on": "2024-10-07T20:37:20Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2024-10-07T21:14:02Z",
+   "details": [],
+   "id": 278092,
+   "notes": "Rook inherits the default FD limit from the container runtime, which IIUC is 1024. K8s admins would need to modify the limit if needed, so it's not something Rook can configure.",
+   "private_notes": false,
+   "updated_on": "2024-10-07T21:14:02Z",
+   "user": {
+    "id": 7670,
+    "name": "Travis Nielsen"
+   }
+  },
+  {
+   "created_on": "2024-10-07T21:52:37Z",
+   "details": [],
+   "id": 278093,
+   "notes": "Travis Nielsen wrote in #note-11:\r\n> Rook inherits the default FD limit from the container runtime, which IIUC is 1024. K8s admins would need to modify the limit if needed, so it's not something Rook can configure.\r\n\r\nThanks for the information Travis.",
+   "private_notes": false,
+   "updated_on": "2024-10-07T21:52:37Z",
+   "user": {
+    "id": 2566,
+    "name": "Brad Hubbard"
+   }
+  },
+  {
+   "created_on": "2024-10-14T18:00:06Z",
+   "details": [],
+   "id": 278640,
+   "notes": "@badone: as Rook doesn't do the setting, do you want to fix at the Ceph level?",
+   "private_notes": false,
+   "updated_on": "2024-10-14T18:00:06Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2024-10-14T21:15:15Z",
+   "details": [],
+   "id": 278666,
+   "notes": "Radoslaw Zarzynski wrote in #note-13:\r\n> @badone: as Rook doesn't do the setting, do you want to fix at the Ceph level?\r\n\r\nWe could at least implement the warning as mentioned in comment #8, yes.",
+   "private_notes": false,
+   "updated_on": "2024-10-14T21:15:15Z",
+   "user": {
+    "id": 2566,
+    "name": "Brad Hubbard"
+   }
+  },
+  {
+   "created_on": "2024-11-04T20:00:01Z",
+   "details": [],
+   "id": 280118,
+   "notes": "@badone are you still working on this? I just see it was assigned 3 years ago. Writing from bug scrub :)",
+   "private_notes": false,
+   "updated_on": "2024-11-04T20:00:01Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2024-11-05T02:06:33Z",
+   "details": [
+    {
+     "name": "priority_id",
+     "new_value": "3",
+     "old_value": "4",
+     "property": "attr"
+    }
+   ],
+   "id": 280134,
+   "notes": "Hi Laura, Yes, but it is low priority.",
+   "private_notes": false,
+   "updated_on": "2024-11-05T02:06:33Z",
+   "user": {
+    "id": 2566,
+    "name": "Brad Hubbard"
+   }
+  }
+ ],
+ "priority": {
+  "id": 3,
+  "name": "Low"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 2,
+  "is_closed": false,
+  "name": "In Progress"
+ },
+ "subject": "ceph osd tell * will break when FD limit reached, messenger should close pipes as necessary",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2025-03-17T02:28:23Z"
+}

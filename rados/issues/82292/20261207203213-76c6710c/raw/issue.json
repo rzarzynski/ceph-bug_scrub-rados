@@ -1,0 +1,223 @@
+{
+ "assigned_to": {
+  "id": 14639,
+  "name": "Jamie Pryde"
+ },
+ "attachments": [],
+ "author": {
+  "id": 14637,
+  "name": "Alex Ainscow"
+ },
+ "closed_on": null,
+ "created_on": "2026-10-29T11:40:03Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": "72783"
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": "scrubbed-2026-12-07"
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": ""
+  }
+ ],
+ "description": "<pre>\r\nFound by fault-injection testing of https://github.com/ceph/ceph/pull/69112 (pool migration, not yet\r\nmerged).\r\n\r\nA client that opens the pool by name after a migration started gets the migration target's pool id.\r\nIts copy_from reaches the right PG (librados routes an op on the target back to the source while the\r\nPG has not migrated), but the OSD reads the copy source with its own Objecter at the oloc it was\r\ngiven, the target's id. The OSD's Objecter never sets honor_pool_migration (only librados, Client and\r\nthe MDS do), so the read goes straight to the target PG, where the object is not yet, and the copy\r\nfails with -ENOENT. A plain read of the same object from the same client works.\r\n\r\nReproduce (1 mon, 3 OSDs): create a pool and put src; 'rados cp src before' works; set norecover and\r\nnobackfill so that no PG finishes migrating; 'ceph osd pool migrate'; 'rados get src' works and\r\n'rados cp src after' fails with \"(2) No such file or directory\".\r\n\r\nThe OSD's own migration copies must keep going to the target directly, so a fix is per op.\r\n</pre>\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 82292,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2026-10-29T11:51:41Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": "14639",
+     "old_value": "14637",
+     "property": "attr"
+    }
+   ],
+   "id": 380803,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-10-29T11:51:41Z",
+   "user": {
+    "id": 14637,
+    "name": "Alex Ainscow"
+   }
+  },
+  {
+   "created_on": "2026-10-29T14:41:19Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "13",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "21",
+     "new_value": "73254",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 380895,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-10-29T14:41:19Z",
+   "user": {
+    "id": 14637,
+    "name": "Alex Ainscow"
+   }
+  },
+  {
+   "created_on": "2026-11-05T21:35:09Z",
+   "details": [],
+   "id": 383431,
+   "notes": "this is under the pool migration PR",
+   "private_notes": false,
+   "updated_on": "2026-11-05T21:35:09Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2026-11-12T22:09:40Z",
+   "details": [],
+   "id": 385196,
+   "notes": "Needs a rebase after the pool migration went in.",
+   "private_notes": false,
+   "updated_on": "2026-11-12T22:09:40Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2026-11-28T14:02:08Z",
+   "details": [
+    {
+     "name": "21",
+     "new_value": "72783",
+     "old_value": "73254",
+     "property": "cf"
+    }
+   ],
+   "id": 388582,
+   "notes": "Fix now in https://github.com/ceph/ceph/pull/72783 (Jamie's pool migration fix pack), which took the commits of https://github.com/ceph/ceph/pull/73254 on 2026-11-26; that PR is closed. Pull request ID updated.\n\nRaised by Claude Code (https://claude.com/claude-code).",
+   "private_notes": false,
+   "updated_on": "2026-11-28T14:02:08Z",
+   "user": {
+    "id": 14637,
+    "name": "Alex Ainscow"
+   }
+  },
+  {
+   "created_on": "2026-12-07T20:32:13Z",
+   "details": [
+    {
+     "name": "31",
+     "new_value": "scrubbed-2026-12-07",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 390677,
+   "notes": "Bug scrub: It is a bug with a fix, but its Backport field is empty: it should name the releases that need the fix, or say none do. Who should fix it: Jamie Pryde, as it is assigned to them",
+   "private_notes": false,
+   "updated_on": "2026-12-07T20:32:13Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 13,
+  "is_closed": false,
+  "name": "Fix Under Review"
+ },
+ "subject": "pool migration: copy_from fails with ENOENT while the pool migrates",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2026-12-07T20:32:13Z"
+}

@@ -1,0 +1,462 @@
+{
+ "assigned_to": {
+  "id": 13065,
+  "name": "Laura Flores"
+ },
+ "attachments": [],
+ "author": {
+  "id": 13516,
+  "name": "Nitzan Mordechai"
+ },
+ "closed_on": null,
+ "created_on": "2025-03-24T07:17:43Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": "tentacle"
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "/a/skanta-2025-03-22_15:42:53-rados-wip-bharath3-testing-2025-03-22-1505-squid-distro-default-smithi/8202693\r\n\r\n<pre>\r\n2025-03-22T17:34:18.688 INFO:tasks.thrashosds.thrasher:Traceback (most recent call last):\r\n  File \"/home/teuthworker/src/github.com_ceph_ceph-c_a7af0dc13f7ae682fa45759b59d82bd9eb231ecf/qa/tasks/ceph_manager.py\", line 192, in wrapper\r\n    return func(self)\r\n  File \"/home/teuthworker/src/github.com_ceph_ceph-c_a7af0dc13f7ae682fa45759b59d82bd9eb231ecf/qa/tasks/ceph_manager.py\", line 1425, in _do_thrash\r\n    self.test_map_discontinuity()\r\n  File \"/home/teuthworker/src/github.com_ceph_ceph-c_a7af0dc13f7ae682fa45759b59d82bd9eb231ecf/qa/tasks/ceph_manager.py\", line 1205, in test_map_discontinuity\r\n    self.ceph_manager.wait_for_clean(\r\n  File \"/home/teuthworker/src/github.com_ceph_ceph-c_a7af0dc13f7ae682fa45759b59d82bd9eb231ecf/qa/tasks/ceph_manager.py\", line 2847, in wait_for_clean\r\n    assert time.time() - start < timeout, \\\r\nAssertionError: wait_for_clean: failed before timeout expired\r\n\r\n</pre>\r\n\r\nit looks like we had a bug previously with the same symptoms, but not in the exact path of osd thrasher: https://tracker.ceph.com/issues/51904\r\nthe fix was to increase the timeout. but here the code mentions:\r\n\r\n<pre>\r\n    def test_map_discontinuity(self):\r\n        \"\"\"\r\n        1) Allows the osds to recover\r\n        2) kills an osd\r\n        3) allows the remaining osds to recover\r\n        4) waits for some time\r\n        5) revives the osd\r\n        This sequence should cause the revived osd to have to handle\r\n        a map gap since the mons would have trimmed\r\n        \"\"\"\r\n        self.log(\"test_map_discontinuity\")\r\n        while len(self.in_osds) < (self.minin + 1):\r\n            self.in_osd()\r\n        self.log(\"Waiting for recovery\")\r\n        self.ceph_manager.wait_for_all_osds_up(\r\n            timeout=self.config.get('timeout')\r\n            )\r\n        *# now we wait 20s for the pg status to change, if it takes longer,\r\n        # the test *should* fail!*\r\n        time.sleep(20)\r\n        self.ceph_manager.wait_for_clean(\r\n            timeout=self.config.get('timeout')\r\n            )\r\n</pre>\r\n\r\nWe need a deeper look into the pgs that still are not clean. maybe we have an issue.\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 70625,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2025-03-24T17:41:47Z",
+   "details": [],
+   "id": 291287,
+   "notes": "Nitzan Mordechai wrote:\r\n> /a/skanta-2025-03-22_15:42:53-rados-wip-bharath3-testing-2025-03-22-1505-squid-distro-default-smithi/8202693\r\n> \r\n> [...]\r\n> \r\n> it looks like we had a bug previously with the same symptoms, but not in the exact path of osd thrasher: https://tracker.ceph.com/issues/51904\r\n> the fix was to increase the timeout. but here the code mentions:\r\n> \r\n> [...]\r\n> \r\n> We need a deeper look into the pgs that still are not clean. maybe we have an issue.\r\n\r\nIn the teuthology.log, there are some pgs that were down.\r\n<pre>\r\n2025-03-22T17:34:18.348 INFO:teuthology.orchestra.run.smithi059.stdout:{\"fsid\":\"a7ba560e-e9d1-446f-93fb-cf95676f56ec\",\"health\":{\"status\":\"HEALTH_WARN\",\"checks\":{\"OSDMAP_FLAGS\":{\"severity\":\"HEALTH_WARN\",\"summary\":{\"message\":\"noscrub flag(s) set\",\"count\":7},\"muted\":false},\"PG_AVAILABILITY\":{\"severity\":\"HEALTH_WARN\",\"summary\":{\"message\":\"Reduced data availability: 3 pgs inactive, 3 pgs down\",\"count\":6},\"muted\":false}},\"mutes\":[]},\"election_epoch\":12,\"quorum\":[0,1,2],\"quorum_names\":[\"a\",\"b\",\"c\"],\"quorum_age\":2448,\"monmap\":{\"epoch\":1,\"min_mon_release_name\":\"squid\",\"num_mons\":3},\"osdmap\":{\"epoch\":1426,\"num_osds\":8,\"num_up_osds\":7,\"osd_up_since\":1742663021,\"num_in_osds\":7,\"osd_in_since\":1742663022,\"num_remapped_pgs\":2},\"pgmap\":{\"pgs_by_state\":[{\"state_name\":\"active+clean\",\"count\":40},{\"state_name\":\"down+remapped\",\"count\":2},{\"state_name\":\"active+clean+scrubbing\",\"count\":2},{\"state_name\":\"down\",\"count\":1}],\"num_pgs\":45,\"num_pools\":3,\"num_objects\":253,\"data_bytes\":458646067,\"bytes_used\":2690482176,\"bytes_avail\":673766866944,\"bytes_total\":676457349120,\"inactive_pgs_ratio\":0.066666670143604279},\"fsmap\":{\"epoch\":1,\"btime\":\"2025-03-22T16:53:29:860183+0000\",\"by_rank\":[],\"up:standby\":0},\"mgrmap\":{\"available\":true,\"num_standbys\":1,\"modules\":[\"iostat\",\"nfs\",\"restful\"],\"services\":{}},\"servicemap\":{\"epoch\":18,\"modified\":\"2025-03-22T17:33:38.575764+0000\",\"services\":{}},\"progress_events\":{}}\r\n</pre>",
+   "private_notes": false,
+   "updated_on": "2025-03-24T17:41:47Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2025-03-24T17:49:24Z",
+   "details": [],
+   "id": 291288,
+   "notes": "This happened on squid so it shouldn't be a problem with the recent FastEC merges. Anyway, asked Bill to double check.",
+   "private_notes": false,
+   "updated_on": "2025-03-24T17:49:24Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2025-03-25T07:31:53Z",
+   "details": [],
+   "id": 291379,
+   "notes": "My concern is that line in the code: *# now we wait 20s for the pg status to change, if it takes longer,\r\n        # the test *should* fail!*\r\n\r\nWe waited 20 seconds. This test failed, which means that we have a problem based on my understanding of those words.",
+   "private_notes": false,
+   "updated_on": "2025-03-25T07:31:53Z",
+   "user": {
+    "id": 13516,
+    "name": "Nitzan Mordechai"
+   }
+  },
+  {
+   "created_on": "2025-04-18T17:36:23Z",
+   "details": [],
+   "id": 293447,
+   "notes": "/a/yuriw-2025-04-17_20:50:02-rados-wip-yuri-testing-2025-04-17-0918-reef-distro-default-smithi/8246465",
+   "private_notes": false,
+   "updated_on": "2025-04-18T17:36:23Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2025-04-21T19:40:07Z",
+   "details": [],
+   "id": 293560,
+   "notes": "We should look for patterns in the test descriptions. So far, all have happened in `rados/thrash-erasure-code-isa` tests with \"test_map_discontinuity\". What is unique about this combination?",
+   "private_notes": false,
+   "updated_on": "2025-04-21T19:40:07Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2025-05-06T16:59:19Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": "13065",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 294798,
+   "notes": "I can take a look.",
+   "private_notes": false,
+   "updated_on": "2025-05-06T16:59:19Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2025-05-13T19:22:02Z",
+   "details": [],
+   "id": 295286,
+   "notes": "Bump up",
+   "private_notes": false,
+   "updated_on": "2025-05-13T19:22:02Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2025-06-17T10:23:15Z",
+   "details": [],
+   "id": 297356,
+   "notes": "akupczyk-2025-06-09_15:27:19-rados-aclamk-testing-ganymede-2025-06-09-0715-tentacle-distro-default-smithi/8317244",
+   "private_notes": false,
+   "updated_on": "2025-06-17T10:23:15Z",
+   "user": {
+    "id": 15114,
+    "name": "Jaya Prakash"
+   }
+  },
+  {
+   "created_on": "2025-09-07T14:41:50Z",
+   "details": [],
+   "id": 319288,
+   "notes": "@lflores - I have encountered what seems to be a similar failure. The cause in rfriedma-2025-09-06_16:28:41-rados:thrash-wip-rf-be-st3-distro-default-gibba/8484497 seems to be that the test rejects 'active+clean+remapped' as not being an acceptable variant of 'active+clean'. What do you think?",
+   "private_notes": false,
+   "updated_on": "2025-09-07T14:41:50Z",
+   "user": {
+    "id": 10204,
+    "name": "Ronen Friedman"
+   }
+  },
+  {
+   "created_on": "2025-09-08T18:11:49Z",
+   "details": [],
+   "id": 319338,
+   "notes": "Ronen Friedman wrote in #note-9:\r\n> @lflores - I have encountered what seems to be a similar failure. The cause in rfriedma-2025-09-06_16:28:41-rados:thrash-wip-rf-be-st3-distro-default-gibba/8484497 seems to be that the test rejects 'active+clean+remapped' as not being an acceptable variant of 'active+clean'. What do you think?\r\n\r\nGood thought- I'll check into what test_map_continuity is doing. Perhaps it is expected.",
+   "private_notes": false,
+   "updated_on": "2025-09-08T18:11:49Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2025-09-15T18:59:59Z",
+   "details": [],
+   "id": 320094,
+   "notes": "Bump up",
+   "private_notes": false,
+   "updated_on": "2025-09-15T18:59:59Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2025-09-16T21:52:41Z",
+   "details": [
+    {
+     "name": "2",
+     "new_value": "tentacle",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 320312,
+   "notes": "/a/yuriw-2025-09-15_20:16:05-rados-wip-yuri-testing-2025-09-15-1029-tentacle-distro-default-smithi/8501719",
+   "private_notes": false,
+   "updated_on": "2025-09-16T21:52:41Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2025-09-22T18:10:52Z",
+   "details": [],
+   "id": 321108,
+   "notes": "Laura Flores wrote in #note-10:\r\n> Ronen Friedman wrote in #note-9:\r\n> > @lflores - I have encountered what seems to be a similar failure. The cause in rfriedma-2025-09-06_16:28:41-rados:thrash-wip-rf-be-st3-distro-default-gibba/8484497 seems to be that the test rejects 'active+clean+remapped' as not being an acceptable variant of 'active+clean'. What do you think?\r\n> \r\n> Good thought- I'll check into what test_map_continuity is doing. Perhaps it is expected.\r\n\r\nNote from bug scrub: Still need to look into whether this is expected behavior.",
+   "private_notes": false,
+   "updated_on": "2025-09-22T18:10:52Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2025-09-22T18:11:28Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "2",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 321110,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2025-09-22T18:11:28Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2025-09-29T19:46:51Z",
+   "details": [],
+   "id": 322011,
+   "notes": "Bump up.",
+   "private_notes": false,
+   "updated_on": "2025-09-29T19:46:51Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2025-10-20T18:32:54Z",
+   "details": [],
+   "id": 323559,
+   "notes": "Bump up.",
+   "private_notes": false,
+   "updated_on": "2025-10-20T18:32:54Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2025-11-04T18:56:10Z",
+   "details": [],
+   "id": 326104,
+   "notes": "Bump up",
+   "private_notes": false,
+   "updated_on": "2025-11-04T18:56:10Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2025-11-11T20:48:08Z",
+   "details": [],
+   "id": 326663,
+   "notes": "Not too may reproductions - still on my list to look at, but not terribly high priority.",
+   "private_notes": false,
+   "updated_on": "2025-11-11T20:48:08Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2025-11-17T19:47:21Z",
+   "details": [],
+   "id": 327135,
+   "notes": "Scrub note: bump up",
+   "private_notes": false,
+   "updated_on": "2025-11-17T19:47:21Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2025-11-24T21:05:27Z",
+   "details": [],
+   "id": 327902,
+   "notes": "Bump up",
+   "private_notes": false,
+   "updated_on": "2025-11-24T21:05:27Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2025-12-01T19:30:19Z",
+   "details": [],
+   "id": 328197,
+   "notes": "Bump up",
+   "private_notes": false,
+   "updated_on": "2025-12-01T19:30:19Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2025-12-06T00:51:00Z",
+   "details": [],
+   "id": 328674,
+   "notes": "Scheduling some more tests with the \"mapgap\" thrasher to check for repeatability.\r\n\r\nhttp://pulpito.ceph.com/lflores-2025-12-06_00:43:29-rados-main-distro-default-smithi/",
+   "private_notes": false,
+   "updated_on": "2025-12-06T00:51:00Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2025-12-08T18:41:22Z",
+   "details": [],
+   "id": 328758,
+   "notes": "Bump up",
+   "private_notes": false,
+   "updated_on": "2025-12-08T18:41:22Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2025-12-15T19:45:13Z",
+   "details": [],
+   "id": 329252,
+   "notes": "Bump up",
+   "private_notes": false,
+   "updated_on": "2025-12-15T19:45:13Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-01-08T20:42:58Z",
+   "details": [],
+   "id": 329836,
+   "notes": "Bump up",
+   "private_notes": false,
+   "updated_on": "2026-01-08T20:42:58Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-01-12T19:14:11Z",
+   "details": [],
+   "id": 329961,
+   "notes": "Will continue working on this when we can schedule tests or access old logs again.",
+   "private_notes": false,
+   "updated_on": "2026-01-12T19:14:11Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-01-27T18:51:30Z",
+   "details": [],
+   "id": 331154,
+   "notes": "In progress; need to schedule tests for repeatability.",
+   "private_notes": false,
+   "updated_on": "2026-01-27T18:51:30Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 2,
+  "is_closed": false,
+  "name": "In Progress"
+ },
+ "subject": "rados/thrash-erasure-code-isa - wait_for_clean: failed before timeout expired",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2026-01-27T18:51:30Z"
+}

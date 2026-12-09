@@ -1,0 +1,18 @@
+2026-03-26T15:47:25Z Nitzan Mordechai: commented: checking the coredump: <pre> [root@817036d6da44 ~]# gdb ceph-mon -c 1774287215.17713.core GNU gdb (Rocky Linux) 16.3-2.el10 Copyright (C) 2024 Free Software Foundation, Inc. License GPLv3+: GNU GPL ve...
+2026-03-26T16:03:26Z Nitzan Mordechai: commented: <pre> (gdb) f 6 #6 0x00005589475fb1a8 in ?? () (gdb) list 6574 // set up partial session 6575 s = new MonSession(con); 6576 s->auth_handler = auth_handler.release(); 6577 con->set_priv(RefCountedPtr{s...
+2026-03-29T12:19:12Z Nitzan Mordechai: status: New -> In Progress
+2026-03-29T12:19:12Z Nitzan Mordechai: commented: That is shutdown race conndition where the connections closed while workers still using them and that is causing the segfault, checking if its specificly connected to rocky10 (its not supposed to be)
+2026-03-30T08:12:36Z Nitzan Mordechai: commented: I was not able to recreate the exact seg fault with tentacle-release, but I was able to get a different flavor that proves this is not Rocky10 only related: /a/nmordech-2026-03-29_13:07:38-fs:thrash:w...
+2026-04-07T19:34:09Z Kamoltat (Junior) Sirivadhna: relation relates:  -> 75834
+2026-04-07T19:34:48Z Kamoltat (Junior) Sirivadhna: commented: Investigating whether this is related to https://tracker.ceph.com/issues/75834
+2026-04-07T23:08:14Z Kamoltat (Junior) Sirivadhna: commented: After discussion with Prashant it seems like they are unrelated, removing this tracking as related.
+2026-04-07T23:10:11Z Kamoltat (Junior) Sirivadhna: relation relates: 75834 ->
+2026-04-13T18:20:52Z Kamoltat (Junior) Sirivadhna: assigned to: (none) -> 10217
+2026-04-13T18:21:07Z Kamoltat (Junior) Sirivadhna: commented: taking a look
+2026-04-20T18:34:18Z Laura Flores: commented: Bump up
+2026-04-27T18:03:57Z Kamoltat (Junior) Sirivadhna: commented: Will to re-run and see if it reproduces.
+2026-05-06T19:51:39Z Kamoltat (Junior) Sirivadhna: commented: bump up
+2026-05-11T18:34:24Z Kamoltat (Junior) Sirivadhna: commented: scrub: still need to re-run
+2026-05-19T17:08:40Z Kamoltat (Junior) Sirivadhna: commented: https://pulpito-ng.ceph.com/runs/ksirivad-2026-05-19_16:58:23-fs-tentacle-distro-default-trial
+2026-05-27T15:24:03Z Laura Flores: commented: Kamoltat (Junior) Sirivadhna wrote in #note-15: > https://pulpito-ng.ceph.com/runs/ksirivad-2026-05-19_16:58:23-fs-tentacle-distro-default-trial I spot-checked a couple of these failures (all jobs fai...
+2026-06-01T19:34:46Z Kamoltat (Junior) Sirivadhna: commented: issue is blocked by https://tracker.ceph.com/issues/64502

@@ -1,0 +1,196 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 146,
+  "name": "Chris Dunlop"
+ },
+ "closed_on": null,
+ "created_on": "2021-09-02T00:42:52Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "I'm in the midst of an upgrade from Octopus to Pacific. Due to issues with the version of docker available on Debian Buster, the \"ceph orch upgrade\" failed at the point of upgrading the the mons, and the situation degraded into leaving me with a single Octopus mon that wasn't able to form a quorum by itself. I manually brought up 2 more Octopus mons to get back a quorum. At that point I was wary of simply trying to upgrade the existing mons and thought to maintain full quorum by by first bringing up Pacific mons to join the existing quorum, then remove the Octopus mons.\r\n\r\nI have 3 mons still on octopus and in quorum. When I try to bring up a new Pacific mon it stays permanently (over 10 minutes) in \"probing\" state with the Pacific ceph-mon chewing up >300% CPU on it's host, and causing the Octopus ceph-mons on the other hosts to chew up >100% CPU.  I've left it for 10 minutes in that state and it hasn't progressed past \"probing\".\r\n\r\n\r\nPer Gregory Farnum on ceph-devel, \"I would expect and want this to work so you should file a bug\": [[https://www.spinics.net/lists/ceph-devel/msg52192.html]]\r\n\r\nThe Pacific mon, \"b5\", is v16.2.5 running under podman:\r\n\r\ndocker.io/ceph/ceph@sha256:829ebf54704f2d827de00913b171e5da741aad9b53c1f35ad59251524790eceb\r\n\r\nThe Octopus mons are all v15.2.14. The lead Octopus mon (\"k2\") is running under podman:\r\n\r\nquay.io/ceph/ceph:v15\r\n\r\nThe other 2 Octopus mons (\"b2\" and \"b4\") are standalone 15.2.14-1~bpo10+1. These are manually started due to the cephadm upgrade failing at the point of upgrading the mons and leaving me with only one cephadm mon running.\r\n\r\nOn start up of the Pacific mon with debug_mon=20, over a 30 second period I see 765 \"handle_probe_reply\" sequences by the Pacific mon, with the lead mon replying 200 times and the other two mons replying 279 times each.\r\n\r\nIn the very first \"handle_probe_reply\" sequence we see an expected (I assume) \"bootstrap\" as the starting up mon doesn't yet have a monmap (\"got newer/committed monmap epoch 35, mine was 0\"):\r\n\r\n<pre>\r\nAug 31 07:05:01 b5 conmon[3496814]: debug 2021-08-30T21:05:01.377+0000 7f43ead11700 10 mon.b5@-1(probing) e0 handle_probe mon_probe(reply c6618970-0ce0-4cb2-bc9a-dd5f29b62e24 name b4 quorum 0,1,2 leader 0 paxos( fc 365132587 lc 365133304 ) mon_release octopus) v7\r\nAug 31 07:05:01 b5 conmon[3496814]: debug 2021-08-30T21:05:01.377+0000 7f43ead11700 10 mon.b5@-1(probing) e0 handle_probe_reply mon.2 v2:10.200.63.132:3300/0 mon_probe(reply c6618970-0ce0-4cb2-bc9a-dd5f29b62e24 name b4 quorum 0,1,2 leader 0 paxos( fc 365132587 lc 365133304 ) mon_release octopus) v7\r\nAug 31 07:05:01 b5 conmon[3496814]: debug 2021-08-30T21:05:01.377+0000 7f43ead11700 10 mon.b5@-1(probing) e0  monmap is e0: 3 mons at {noname-a=[v2:10.200.63.130:3300/0,v1:10.200.63.130:6789/0],noname-b=[v2:10.200.63.132:3300/0,v1:10.200.63.132:6789/0],noname-c=[v2:192.168.254.251:3300/0,v1:192.168.254.251:6789/0]}\r\nAug 31 07:05:01 b5 conmon[3496814]: debug 2021-08-30T21:05:01.377+0000 7f43ead11700 10 mon.b5@-1(probing) e0  got newer/committed monmap epoch 35, mine was 0\r\nAug 31 07:05:01 b5 conmon[3496814]: debug 2021-08-30T21:05:01.377+0000 7f43ead11700 10 mon.b5@-1(probing) e35 bootstrap\r\nAug 31 07:05:01 b5 conmon[3496814]: debug 2021-08-30T21:05:01.377+0000 7f43ead11700 10 mon.b5@-1(probing) e35 sync_reset_requester\r\nAug 31 07:05:01 b5 conmon[3496814]: debug 2021-08-30T21:05:01.377+0000 7f43ead11700 10 mon.b5@-1(probing) e35 unregister_cluster_logger - not registered\r\nAug 31 07:05:01 b5 conmon[3496814]: debug 2021-08-30T21:05:01.377+0000 7f43ead11700 10 mon.b5@-1(probing) e35 cancel_probe_timeout 0x5646293a0a20\r\nAug 31 07:05:01 b5 conmon[3496814]: debug 2021-08-30T21:05:01.377+0000 7f43ead11700 10 mon.b5@-1(probing) e35 monmap e35: 3 mons at {b2=[v2:10.200.63.130:3300/0,v1:10.200.63.130:6789/0],b4=[v2:10.200.63.132:3300/0,v1:10.200.63.132:6789/0],k2=[v2:192.168.254.251:3300/0,v1:192.168.254.251:6789/0]}\r\nAug 31 07:05:01 b5 conmon[3496814]: debug 2021-08-30T21:05:01.377+0000 7f43ead11700 10 mon.b5@-1(probing) e35 _reset\r\nAug 31 07:05:01 b5 conmon[3496814]: debug 2021-08-30T21:05:01.377+0000 7f43ead11700 10 mon.b5@-1(probing).auth v0 _set_mon_num_rank num 0 rank 0\r\nAug 31 07:05:01 b5 conmon[3496814]: debug 2021-08-30T21:05:01.377+0000 7f43ead11700 10 mon.b5@-1(probing) e35 cancel_probe_timeout (none scheduled)\r\nAug 31 07:05:01 b5 conmon[3496814]: debug 2021-08-30T21:05:01.377+0000 7f43ead11700 10 mon.b5@-1(probing) e35 timecheck_finish\r\nAug 31 07:05:01 b5 conmon[3496814]: debug 2021-08-30T21:05:01.377+0000 7f43ead11700 15 mon.b5@-1(probing) e35 health_tick_stop\r\nAug 31 07:05:01 b5 conmon[3496814]: debug 2021-08-30T21:05:01.377+0000 7f43ead11700 15 mon.b5@-1(probing) e35 health_interval_stop\r\nAug 31 07:05:01 b5 conmon[3496814]: debug 2021-08-30T21:05:01.377+0000 7f43ead11700 10 mon.b5@-1(probing) e35 scrub_event_cancel\r\nAug 31 07:05:01 b5 conmon[3496814]: debug 2021-08-30T21:05:01.377+0000 7f43ead11700 10 mon.b5@-1(probing) e35 scrub_reset\r\nAug 31 07:05:01 b5 conmon[3496814]: debug 2021-08-30T21:05:01.377+0000 7f43ead11700 10 mon.b5@-1(probing) e35 cancel_probe_timeout (none scheduled)\r\nAug 31 07:05:01 b5 conmon[3496814]: debug 2021-08-30T21:05:01.377+0000 7f43ead11700 10 mon.b5@-1(probing) e35 reset_probe_timeout 0x5646293a0a20 after 10 seconds\r\nAug 31 07:05:01 b5 conmon[3496814]: debug 2021-08-30T21:05:01.377+0000 7f43ead11700 10 mon.b5@-1(probing) e35 probing other monitors\r\nAug 31 07:05:01 b5 conmon[3496814]: debug 2021-08-30T21:05:01.377+0000 7f43ead11700 10 mon.b5@-1(probing) e35 _ms_dispatch new session 0x5646293aafc0 MonSession(mon.1 [v2:10.200.63.130:3300/0,v1:10.200.63.130:6789/0] is open , features 0x3f01cfb8ffedffff (luminous)) features 0x3f01cfb8ffedffff\r\nAug 31 07:05:01 b5 conmon[3496814]: debug 2021-08-30T21:05:01.377+0000 7f43ead11700  5 mon.b5@-1(probing) e35 _ms_dispatch setting monitor caps on this connection\r\nAug 31 07:05:01 b5 conmon[3496814]: debug 2021-08-30T21:05:01.377+0000 7f43ead11700 20 mon.b5@-1(probing) e35  entity_name  global_id 0 (none) caps allow *\r\nAug 31 07:05:01 b5 conmon[3496814]: debug 2021-08-30T21:05:01.377+0000 7f43ead11700 20 is_capable service=mon command= read addr v2:10.200.63.130:3300/0 on cap allow *\r\nAug 31 07:05:01 b5 conmon[3496814]: debug 2021-08-30T21:05:01.377+0000 7f43ead11700 20  allow so far , doing grant allow *\r\nAug 31 07:05:01 b5 conmon[3496814]: debug 2021-08-30T21:05:01.377+0000 7f43ead11700 20  allow all\r\n</pre>\r\n\r\nHowever every single \"handle_probe_reply\" sequence after that also does a \"bootstrap\", even though the mon at this point has a monmap which the same epoch (\"got newer/committed monmap epoch 35, mine was 35\"), e.g.:\r\n\r\n<pre>\r\nAug 31 07:05:01 b5 conmon[3496814]: debug 2021-08-30T21:05:01.377+0000 7f43ead11700 10 mon.b5@-1(probing) e35 handle_probe mon_probe(reply c6618970-0ce0-4cb2-bc9a-dd5f29b62e24 name b4 quorum 0,1,2 leader 0 paxos( fc 365132587 lc 365133304 ) mon_release octopus) v7\r\nAug 31 07:05:01 b5 conmon[3496814]: debug 2021-08-30T21:05:01.377+0000 7f43ead11700 10 mon.b5@-1(probing) e35 handle_probe_reply mon.2 v2:10.200.63.132:3300/0 mon_probe(reply c6618970-0ce0-4cb2-bc9a-dd5f29b62e24 name b4 quorum 0,1,2 leader 0 paxos( fc 365132587 lc 365133304 ) mon_release octopus) v7\r\nAug 31 07:05:01 b5 conmon[3496814]: debug 2021-08-30T21:05:01.377+0000 7f43ead11700 10 mon.b5@-1(probing) e35  monmap is e35: 3 mons at {b2=[v2:10.200.63.130:3300/0,v1:10.200.63.130:6789/0],b4=[v2:10.200.63.132:3300/0,v1:10.200.63.132:6789/0],k2=[v2:192.168.254.251:3300/0,v1:192.168.254.251:6789/0]}\r\nAug 31 07:05:01 b5 conmon[3496814]: debug 2021-08-30T21:05:01.377+0000 7f43ead11700 10 mon.b5@-1(probing) e35  got newer/committed monmap epoch 35, mine was 35\r\nAug 31 07:05:01 b5 conmon[3496814]: debug 2021-08-30T21:05:01.377+0000 7f43ead11700 10 mon.b5@-1(probing) e35 bootstrap\r\nAug 31 07:05:01 b5 conmon[3496814]: debug 2021-08-30T21:05:01.377+0000 7f43ead11700 10 mon.b5@-1(probing) e35 sync_reset_requester\r\nAug 31 07:05:01 b5 conmon[3496814]: debug 2021-08-30T21:05:01.377+0000 7f43ead11700 10 mon.b5@-1(probing) e35 unregister_cluster_logger - not registered\r\nAug 31 07:05:01 b5 conmon[3496814]: debug 2021-08-30T21:05:01.377+0000 7f43ead11700 10 mon.b5@-1(probing) e35 cancel_probe_timeout 0x5646293a0a20\r\nAug 31 07:05:01 b5 conmon[3496814]: debug 2021-08-30T21:05:01.377+0000 7f43ead11700 10 mon.b5@-1(probing) e35 monmap e35: 3 mons at {b2=[v2:10.200.63.130:3300/0,v1:10.200.63.130:6789/0],b4=[v2:10.200.63.132:3300/0,v1:10.200.63.132:6789/0],k2=[v2:192.168.254.251:3300/0,v1:192.168.254.251:6789/0]}\r\nAug 31 07:05:01 b5 conmon[3496814]: debug 2021-08-30T21:05:01.377+0000 7f43ead11700 10 mon.b5@-1(probing) e35 _reset\r\nAug 31 07:05:01 b5 conmon[3496814]: debug 2021-08-30T21:05:01.377+0000 7f43ead11700 10 mon.b5@-1(probing).auth v0 _set_mon_num_rank num 0 rank 0\r\nAug 31 07:05:01 b5 conmon[3496814]: debug 2021-08-30T21:05:01.377+0000 7f43ead11700 10 mon.b5@-1(probing) e35 cancel_probe_timeout (none scheduled)\r\nAug 31 07:05:01 b5 conmon[3496814]: debug 2021-08-30T21:05:01.377+0000 7f43ead11700 10 mon.b5@-1(probing) e35 timecheck_finish\r\nAug 31 07:05:01 b5 conmon[3496814]: debug 2021-08-30T21:05:01.377+0000 7f43ead11700 15 mon.b5@-1(probing) e35 health_tick_stop\r\nAug 31 07:05:01 b5 conmon[3496814]: debug 2021-08-30T21:05:01.377+0000 7f43ead11700 15 mon.b5@-1(probing) e35 health_interval_stop\r\nAug 31 07:05:01 b5 conmon[3496814]: debug 2021-08-30T21:05:01.377+0000 7f43ead11700 10 mon.b5@-1(probing) e35 scrub_event_cancel\r\nAug 31 07:05:01 b5 conmon[3496814]: debug 2021-08-30T21:05:01.377+0000 7f43ead11700 10 mon.b5@-1(probing) e35 scrub_reset\r\nAug 31 07:05:01 b5 conmon[3496814]: debug 2021-08-30T21:05:01.377+0000 7f43ead11700 10 mon.b5@-1(probing) e35 cancel_probe_timeout (none scheduled)\r\nAug 31 07:05:01 b5 conmon[3496814]: debug 2021-08-30T21:05:01.377+0000 7f43ead11700 10 mon.b5@-1(probing) e35 reset_probe_timeout 0x5646293a0a20 after 10 seconds\r\nAug 31 07:05:01 b5 conmon[3496814]: debug 2021-08-30T21:05:01.377+0000 7f43ead11700 10 mon.b5@-1(probing) e35 probing other monitors\r\nAug 31 07:05:01 b5 conmon[3496814]: debug 2021-08-30T21:05:01.377+0000 7f43ead11700 20 mon.b5@-1(probing) e35 _ms_dispatch existing session 0x5646293aafc0 for mon.1\r\nAug 31 07:05:01 b5 conmon[3496814]: debug 2021-08-30T21:05:01.377+0000 7f43ead11700 20 mon.b5@-1(probing) e35  entity_name  global_id 0 (none) caps allow *\r\nAug 31 07:05:01 b5 conmon[3496814]: debug 2021-08-30T21:05:01.377+0000 7f43ead11700 20 is_capable service=mon command= read addr v2:10.200.63.130:3300/0 on cap allow *\r\nAug 31 07:05:01 b5 conmon[3496814]: debug 2021-08-30T21:05:01.377+0000 7f43ead11700 20  allow so far , doing grant allow *\r\nAug 31 07:05:01 b5 conmon[3496814]: debug 2021-08-30T21:05:01.377+0000 7f43ead11700 20  allow all\r\n</pre>\r\n\r\nThat same sequence keeps repeating, just with the \"name\" changing between the Octopus mons, i.e. \"name b4\", \"name b2\" and \"name k2\".\r\n\r\nReferencing Monitor::handle_probe_reply() in src/mon/Monitor.cc (see also below), if we ever get past the bootstrap() we should get a message mentioning \"peer\", but we never see one.\r\n\r\nThat implies \"mybl.contents_equal(m->monmap_bl)\" is never true, and \"has_ever_joined\" is never true.\r\n\r\n<pre><code class=\"c\">\r\nvoid Monitor::handle_probe_reply(MonOpRequestRef op)\r\n{\r\n...\r\n   // newer map, or they've joined a quorum and we haven't?\r\n   bufferlist mybl;\r\n   monmap->encode(mybl, m->get_connection()->get_features());\r\n   // make sure it's actually different; the checks below err toward\r\n   // taking the other guy's map, which could cause us to loop.\r\n   if (!mybl.contents_equal(m->monmap_bl)) {\r\n     MonMap *newmap = new MonMap;\r\n     newmap->decode(m->monmap_bl);\r\n     if (m->has_ever_joined && (newmap->get_epoch() > monmap->get_epoch() ||\r\n                                !has_ever_joined)) {\r\n       dout(10) << \" got newer/committed monmap epoch \" << newmap->get_epoch()\r\n                << \", mine was \" << monmap->get_epoch() << dendl;\r\n       delete newmap;\r\n       monmap->decode(m->monmap_bl);\r\n       notify_new_monmap(false);\r\n\r\n       bootstrap();\r\n       return;\r\n     }\r\n     delete newmap;\r\n   }\r\n\r\n   // rename peer?\r\n   string peer_name = monmap->get_name(m->get_source_addr());\r\n   if (monmap->get_epoch() == 0 && peer_name.compare(0, 7, \"noname-\") == 0) {\r\n     dout(10) << \" renaming peer \" << m->get_source_addr() << \" \"\r\n              << peer_name << \" -> \" << m->name << \" in my monmap\"\r\n              << dendl;\r\n     monmap->rename(peer_name, m->name);\r\n\r\n     if (is_electing()) {\r\n       bootstrap();\r\n       return;\r\n     }\r\n   } else if (peer_name.size()) {\r\n     dout(10) << \" peer name is \" << peer_name << dendl;\r\n   } else {\r\n     dout(10) << \" peer \" << m->get_source_addr() << \" not in map\" << dendl;\r\n   }\r\n...\r\n}\r\n</code></pre>\r\n\r\nCheers,\r\n\r\nChris",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 52488,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2021-09-07T10:19:44Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "52489",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 202550,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2021-09-07T10:19:44Z",
+   "user": {
+    "id": 3481,
+    "name": "Sebastian Wagner"
+   }
+  },
+  {
+   "created_on": "2021-09-07T10:20:02Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "42",
+     "property": "attr"
+    }
+   ],
+   "id": 202552,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2021-09-07T10:20:02Z",
+   "user": {
+    "id": 3481,
+    "name": "Sebastian Wagner"
+   }
+  },
+  {
+   "created_on": "2021-12-15T08:04:40Z",
+   "details": [],
+   "id": 207457,
+   "notes": "There is the same problem with migrating to Pacific from Nautilus ",
+   "private_notes": false,
+   "updated_on": "2021-12-15T08:04:40Z",
+   "user": {
+    "id": 2555,
+    "name": "Michael Uleysky"
+   }
+  },
+  {
+   "created_on": "2022-03-30T22:35:05Z",
+   "details": [],
+   "id": 213746,
+   "notes": "Also confirming the same problem attempting to add either new Octopus or Pacific monitor to existing Nautilus cluster fails.  This is a significant pain point for us, as we are stuck on ubuntu 16.04/xenial and Nautilus.  Trying to upgrade to 20.04/focal and Pacific, but there are no Nautilus packages for 20.04, and no Octopus or Pacific packages for 16.04.",
+   "private_notes": false,
+   "updated_on": "2022-03-30T22:35:05Z",
+   "user": {
+    "id": 13623,
+    "name": "Josh Beaman"
+   }
+  },
+  {
+   "created_on": "2022-04-06T18:49:46Z",
+   "details": [],
+   "id": 214171,
+   "notes": "Hello!\r\n\r\nCould you please provide the logs with extra debugs: @debug_mon = 20@ and @debug_ms = 1@ from: 1) the new, pacific monitor and 2) (ideally all, minimum from the leader) octopus mons?",
+   "private_notes": false,
+   "updated_on": "2022-04-06T18:49:46Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "relations": [
+  {
+   "delay": null,
+   "id": 13187,
+   "issue_id": 52488,
+   "issue_to_id": 52489,
+   "relation_type": "relates"
+  }
+ ],
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "Pacific mon won't join Octopus mons",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2022-04-06T18:49:46Z"
+}

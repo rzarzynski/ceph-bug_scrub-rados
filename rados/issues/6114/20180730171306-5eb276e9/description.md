@@ -1,0 +1,1 @@
+Now python binding for librados only supports basic operations like read, write. A lot of interfaces librados.h implemented hasn't showed in librados.py. I hope we can add more supports on this and users can make use of rados by python.

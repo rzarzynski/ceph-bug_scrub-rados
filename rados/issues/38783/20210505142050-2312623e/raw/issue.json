@@ -1,0 +1,218 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 9612,
+  "name": "Andrew Mitroshin"
+ },
+ "closed_on": null,
+ "created_on": "2019-03-15T17:03:06Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Community (user)"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "568"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "<pre>\r\n[root@ceph-mon1001 ~]# ceph health detail\r\nHEALTH_WARN 1 pools have many more objects per pg than average\r\nMANY_OBJECTS_PER_PG 1 pools have many more objects per pg than average\r\n    pool images.rgw.buckets.data objects per pg (97733) is more than 12.5621 times cluster average (7780)\r\n</pre>\r\n\r\nTried to get rid of it by changing mon_pg_warn_max_object_skew setting to -1, 0 or 100000 but warning still in place.\r\n\r\n<pre>\r\n[root@ceph-mon1001 ~]# ceph --admin-daemon=/var/run/ceph/cluster1-mon.ceph-mon1001.asok config get mon_pg_warn_max_object_skew\r\n{\r\n    \"mon_pg_warn_max_object_skew\": \"0.000000\"\r\n}\r\n</pre>\r\n\r\nTried via config file, ejecting with ceph tell mon.*, restarted mons, nothing helped.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "fixed_version": {
+  "id": 568,
+  "name": "v13.2.5"
+ },
+ "id": 38783,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2019-04-02T12:18:48Z",
+   "details": [],
+   "id": 133410,
+   "notes": "It's an mgr option. You should instead inject it to the mgr daemon.",
+   "private_notes": false,
+   "updated_on": "2019-04-02T12:18:48Z",
+   "user": {
+    "id": 2833,
+    "name": "xie xingguo"
+   }
+  },
+  {
+   "created_on": "2019-04-02T12:19:11Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "4",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 133411,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2019-04-02T12:19:11Z",
+   "user": {
+    "id": 2833,
+    "name": "xie xingguo"
+   }
+  },
+  {
+   "created_on": "2019-04-11T11:46:47Z",
+   "details": [],
+   "id": 134266,
+   "notes": "Injecting into mgr has solved the issue, thanks!",
+   "private_notes": false,
+   "updated_on": "2019-04-11T11:46:47Z",
+   "user": {
+    "id": 9612,
+    "name": "Andrew Mitroshin"
+   }
+  },
+  {
+   "created_on": "2019-12-05T21:40:42Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "1",
+     "old_value": "4",
+     "property": "attr"
+    }
+   ],
+   "id": 153510,
+   "notes": null,
+   "private_notes": false,
+   "updated_on": "2019-12-05T21:40:42Z",
+   "user": {
+    "id": 3452,
+    "name": "Patrick Donnelly"
+   }
+  },
+  {
+   "created_on": "2020-10-23T15:17:38Z",
+   "details": [],
+   "id": 177854,
+   "notes": "Andrew Mitroshin wrote:\r\n> Injecting into mgr has solved the issue, thanks!\r\n\r\nWhat command did you use to inject into the mgr?  The command errors out for me.\r\n\r\n<pre><code class=\"text\">\r\n$ sudo ceph tell mgr.* injectargs '--mon_pg_warn_max_object_skew 0'\r\nno valid command found; 10 closest matches:\r\norchestrator service ls {<host>} {mon|mgr|osd|mds|iscsi|nfs|rgw|rbd-mirror} {<svc_id>} {json|plain} {--refresh}\r\norchestrator rgw rm <svc_id>\r\norchestrator osd create {<svc_arg>}\r\norchestrator osd rm <svc_id> [<svc_id>...]\r\ninsights prune-health <hours>\r\niostat\r\ninflux send\r\ninsights\r\ninflux config-set <key> <value>\r\ninflux config-show\r\nError EINVAL: invalid command\r\nmgr.ceph-mon2: invalid command\r\n</code></pre>\r\n",
+   "private_notes": false,
+   "updated_on": "2020-10-23T15:17:38Z",
+   "user": {
+    "id": 10812,
+    "name": "Scott Hubbard"
+   }
+  },
+  {
+   "created_on": "2021-05-05T14:20:51Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "category_id",
+     "new_value": null,
+     "old_value": "3",
+     "property": "attr"
+    }
+   ],
+   "id": 193979,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2021-05-05T14:20:51Z",
+   "user": {
+    "id": 3,
+    "name": "Sage Weil"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "Changing mon_pg_warn_max_object_skew has no effect.",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2021-05-05T14:20:50Z"
+}

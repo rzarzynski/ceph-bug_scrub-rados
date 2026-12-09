@@ -1,0 +1,291 @@
+{
+ "assigned_to": {
+  "id": 6060,
+  "name": "Prashant D"
+ },
+ "attachments": [
+  {
+   "author": {
+    "id": 11181,
+    "name": "wencong wan"
+   },
+   "content_type": "image/png",
+   "content_url": "https://tracker.ceph.com/attachments/download/6211/p1.png",
+   "created_on": "2022-10-12T02:13:20Z",
+   "description": "ifdown net at 13:10",
+   "filename": "p1.png",
+   "filesize": 64603,
+   "id": 6211,
+   "thumbnail_url": "https://tracker.ceph.com/attachments/thumbnail/6211"
+  },
+  {
+   "author": {
+    "id": 11181,
+    "name": "wencong wan"
+   },
+   "content_type": "image/png",
+   "content_url": "https://tracker.ceph.com/attachments/download/6212/p2.png",
+   "created_on": "2022-10-12T02:15:13Z",
+   "description": "after 10 minutes,unhealthy osd still keep up status",
+   "filename": "p2.png",
+   "filesize": 252233,
+   "id": 6212,
+   "thumbnail_url": "https://tracker.ceph.com/attachments/thumbnail/6212"
+  }
+ ],
+ "author": {
+  "id": 11181,
+  "name": "wencong wan"
+ },
+ "closed_on": null,
+ "created_on": "2022-10-12T02:39:05Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "OSD"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "Before an unhealthy osd is marked down by mon, other osd may choose it as\r\nheartbeat peer and then report an incorrect failure time(first_tx) to mon.\r\n\r\nreproduce:\r\nShutdown cluster_network and public_network of an osd node several times.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 57852,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2022-10-17T18:08:50Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "11",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 227507,
+   "notes": "Could you please clarify a bit? Do you mean there some extra, unnecessary (from the POV of jugging whether an OSD is down or not) messages that just update the markdown timestamp?",
+   "private_notes": false,
+   "updated_on": "2022-10-17T18:08:50Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2022-10-18T02:48:27Z",
+   "details": [],
+   "id": 227520,
+   "notes": "Radoslaw Zarzynski wrote:\r\n> Could you please clarify a bit? Do you mean there some extra, unnecessary (from the POV of jugging whether an OSD is down or not) messages that just update the markdown timestamp?\r\n\r\nWhether an OSD is down or not is determined by mon.If either of the following two conditions is met, mon will mark an osd as down.\r\n1\u3001Mon does not receive osd_beacon message of an osd for more than 900s(mon_osd_report_timeout)\r\n2\u3001Mon receive failure_report message from 2(mon_osd_min_down_reporters) osds on different host(mon_osd_reporter_subtree_level) and the fault lasted for a period of time\uff08now - fi.get_failed_since() > grace\uff09.\r\n\r\nget_failed_since return the max failed time of all reporters. if some osd choose the unhealthy osd as heartbeat peer,they will never receive heartbeat reply from the unhealthy osd. So these osds will report the first time of sending heartbeat as the failure time of the unhealthy osd. The condition \"now - fi.get_failed_since() > grace\" cannot be met.",
+   "private_notes": false,
+   "updated_on": "2022-10-18T02:48:27Z",
+   "user": {
+    "id": 11181,
+    "name": "wencong wan"
+   }
+  },
+  {
+   "created_on": "2022-10-24T18:17:46Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "1",
+     "old_value": "11",
+     "property": "attr"
+    }
+   ],
+   "id": 227716,
+   "notes": "For the detailed explanation!",
+   "private_notes": false,
+   "updated_on": "2022-10-24T18:17:46Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2022-10-24T18:18:54Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": "6060",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 227717,
+   "notes": "Not a something we introduced recently but still worth taking a look if nothing urgent is not the plate.",
+   "private_notes": false,
+   "updated_on": "2022-10-24T18:18:54Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2023-01-06T03:27:48Z",
+   "details": [],
+   "id": 229909,
+   "notes": "Sure Radek. Let me have a look at this.",
+   "private_notes": false,
+   "updated_on": "2023-01-06T03:27:48Z",
+   "user": {
+    "id": 6060,
+    "name": "Prashant D"
+   }
+  },
+  {
+   "created_on": "2023-01-09T18:36:12Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "2",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 229964,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2023-01-09T18:36:12Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2023-04-06T23:29:12Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "11",
+     "old_value": "2",
+     "property": "attr"
+    }
+   ],
+   "id": 234549,
+   "notes": "I am working on probable fix for this issue but I could not able to reproduce this issue on vstart cluster by blocking traffic on ports for specific OSD. I am creating a test environment to reproduce this issue. Meanwhile would it be possible to provide debug_mon=20 for mon and debug_osd=25 logs for 2-3 OSDs which are reporting unhealthy OSD as failed ?",
+   "private_notes": false,
+   "updated_on": "2023-04-06T23:29:12Z",
+   "user": {
+    "id": 6060,
+    "name": "Prashant D"
+   }
+  },
+  {
+   "created_on": "2024-08-15T14:38:39Z",
+   "details": [],
+   "id": 274031,
+   "notes": "I think the problem was introduced by this commit\u3002 \r\nhttps://github.com/ceph/ceph/commit/bcc11541b86762d5821b24ef220b6ef079da2515\r\n",
+   "private_notes": false,
+   "updated_on": "2024-08-15T14:38:39Z",
+   "user": {
+    "id": 11181,
+    "name": "wencong wan"
+   }
+  },
+  {
+   "created_on": "2024-08-19T17:44:18Z",
+   "details": [],
+   "id": 274369,
+   "notes": "Bumping up. Pinged Prashant.",
+   "private_notes": false,
+   "updated_on": "2024-08-19T17:44:18Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 11,
+  "is_closed": false,
+  "name": "Need More Info"
+ },
+ "subject": "osd: unhealthy osd cannot be marked down in time",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2024-08-19T17:44:18Z"
+}

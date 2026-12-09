@@ -1,0 +1,372 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 13065,
+  "name": "Laura Flores"
+ },
+ "closed_on": null,
+ "created_on": "2022-05-31T21:35:13Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "/a/yuriw-2022-05-27_21:59:17-rados-wip-yuri-testing-2022-05-27-0934-distro-default-smithi/6851271/remote/smithi085/log/valgrind/mon.c.log.gz\r\n<pre><code class=\"text\">\r\n<error>\r\n  <unique>0x6e2c6a6</unique>\r\n  <tid>1</tid>\r\n  <threadname>ceph-mon</threadname>\r\n  <kind>Leak_IndirectlyLost</kind>\r\n  <xwhat>\r\n    <text>48 bytes in 2 blocks are indirectly lost in loss record 10 of 52</text>\r\n    <leakedbytes>48</leakedbytes>\r\n    <leakedblocks>2</leakedblocks>\r\n  </xwhat>\r\n  <stack>\r\n    <frame>\r\n      <ip>0x4C38B6F</ip>\r\n      <obj>/usr/libexec/valgrind/vgpreload_memcheck-amd64-linux.so</obj>\r\n      <fn>operator new[](unsigned long)</fn>\r\n      <dir>/builddir/build/BUILD/valgrind-3.19.0/coregrind/m_replacemalloc</dir>\r\n      <file>vg_replace_malloc.c</file>\r\n      <line>640</line>\r\n    </frame>\r\n    <frame>\r\n      <ip>0x54AE36B</ip>\r\n      <obj>/usr/lib64/ceph/libceph-common.so.2</obj>\r\n      <fn>ceph::buffer::v15_2_0::ptr_node::create_hypercombined(ceph::unique_leakable_ptr&lt;ceph::buffer::v15_2_0::raw&gt;)</fn>\r\n      <dir>/usr/src/debug/ceph-17.0.0-12503.ga847be1e.el8.x86_64/src/common</dir>\r\n      <file>buffer.cc</file>\r\n      <line>2264</line>\r\n    </frame>\r\n    <frame>\r\n      <ip>0x5452611</ip>\r\n      <obj>/usr/lib64/ceph/libceph-common.so.2</obj>\r\n      <fn>create</fn>\r\n      <dir>/usr/src/debug/ceph-17.0.0-12503.ga847be1e.el8.x86_64/src/include</dir>\r\n      <file>buffer.h</file>\r\n      <line>377</line>\r\n    </frame>\r\n    <frame>\r\n      <ip>0x5452611</ip>\r\n      <obj>/usr/lib64/ceph/libceph-common.so.2</obj>\r\n      <fn>ProtocolV2::read_frame_segment()</fn>\r\n      <dir>/usr/src/debug/ceph-17.0.0-12503.ga847be1e.el8.x86_64/src/msg/async</dir>\r\n      <file>ProtocolV2.cc</file>\r\n      <line>1189</line>\r\n    </frame>\r\n    <frame>\r\n      <ip>0x5452AF7</ip>\r\n      <obj>/usr/lib64/ceph/libceph-common.so.2</obj>\r\n      <fn>ProtocolV2::handle_read_frame_preamble_main(std::unique_ptr&lt;ceph::buffer::v15_2_0::ptr_node, ceph::buffer::v15_2_0::ptr_node::disposer&gt;&amp;&amp;, int)</fn>\r\n      <dir>/usr/src/debug/ceph-17.0.0-12503.ga847be1e.el8.x86_64/src/msg/async</dir>\r\n      <file>ProtocolV2.cc</file>\r\n      <line>1132</line>\r\n    </frame>\r\n    <frame>\r\n      <ip>0x543B09B</ip>\r\n      <obj>/usr/lib64/ceph/libceph-common.so.2</obj>\r\n      <fn>ProtocolV2::run_continuation(Ct&lt;ProtocolV2&gt;&amp;)</fn>\r\n      <dir>/usr/src/debug/ceph-17.0.0-12503.ga847be1e.el8.x86_64/src/msg/async</dir>\r\n      <file>ProtocolV2.cc</file>\r\n      <line>49</line>\r\n    </frame>\r\n    <frame>\r\n      <ip>0x543B27E</ip>\r\n      <obj>/usr/lib64/ceph/libceph-common.so.2</obj>\r\n      <fn>ProtocolV2::read_event()</fn>\r\n      <dir>/usr/src/debug/ceph-17.0.0-12503.ga847be1e.el8.x86_64/src/msg/async</dir>\r\n      <file>ProtocolV2.cc</file>\r\n      <line>485</line>\r\n    </frame>\r\n    <frame>\r\n      <ip>0x54013FB</ip>\r\n      <obj>/usr/lib64/ceph/libceph-common.so.2</obj>\r\n      <fn>AsyncConnection::process()</fn>\r\n      <dir>/usr/src/debug/ceph-17.0.0-12503.ga847be1e.el8.x86_64/src/msg/async</dir>\r\n      <file>AsyncConnection.cc</file>\r\n      <line>475</line>\r\n    </frame>\r\n    <frame>\r\n      <ip>0x5461EB9</ip>\r\n      <obj>/usr/lib64/ceph/libceph-common.so.2</obj>\r\n      <fn>EventCenter::process_events(unsigned int, std::chrono::duration&lt;unsigned long, std::ratio&lt;1l, 1000000000l&gt; &gt;*)</fn>\r\n      <dir>/usr/src/debug/ceph-17.0.0-12503.ga847be1e.el8.x86_64/src/msg/async</dir>\r\n      <file>Event.cc</file>\r\n      <line>449</line>\r\n    </frame>\r\n    <frame>\r\n      <ip>0x546903D</ip>\r\n      <obj>/usr/lib64/ceph/libceph-common.so.2</obj>\r\n      <fn>operator()</fn>\r\n      <dir>/usr/src/debug/ceph-17.0.0-12503.ga847be1e.el8.x86_64/src/msg/async</dir>\r\n      <file>Stack.cc</file>\r\n      <line>50</line>\r\n    </frame>\r\n    <frame>\r\n      <ip>0x546903D</ip>\r\n      <obj>/usr/lib64/ceph/libceph-common.so.2</obj>\r\n      <fn>std::_Function_handler&lt;void (), NetworkStack::add_thread(Worker*)::{lambda()#1}&gt;::_M_invoke(std::_Any_data const&amp;)</fn>\r\n      <dir>/usr/include/c++/8/bits</dir>\r\n      <file>std_function.h</file>\r\n      <line>297</line>\r\n    </frame>\r\n    <frame>\r\n      <ip>0x81F8BA2</ip>\r\n      <obj>/usr/lib64/libstdc++.so.6.0.25</obj>\r\n    </frame>\r\n    <frame>\r\n      <ip>0x784C1C9</ip>\r\n      <obj>/usr/lib64/libpthread-2.28.so</obj>\r\n      <fn>start_thread</fn>\r\n    </frame>\r\n    <frame>\r\n      <ip>0x8A9ED82</ip>\r\n      <obj>/usr/lib64/libc-2.28.so</obj>\r\n      <fn>clone</fn>\r\n    </frame>\r\n  </stack>\r\n</error>\r\n</code></pre>",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 55809,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2022-05-31T21:35:46Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "54603",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 216954,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2022-05-31T21:35:46Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2022-05-31T21:38:49Z",
+   "details": [],
+   "id": 216956,
+   "notes": "Laura Flores wrote:\r\n> /a/yuriw-2022-05-27_21:59:17-rados-wip-yuri-testing-2022-05-27-0934-distro-default-smithi/6851271/remote/smithi085/log/valgrind/mon.c.log.gz\r\n> [...]\r\n\r\nAdded a relation to #54603 because the error frames look slightly different. Also, the test on which it failed was different.\r\n\r\nDescription: rados/verify/{centos_latest ceph clusters/{fixed-2 openstack} d-thrash/default/{default thrashosds-health} mon_election/connectivity msgr-failures/few msgr/async objectstore/bluestore-comp-zstd rados tasks/rados_cls_all validater/valgrind}\r\n\r\nFailure reason: Command failed (workunit test cls/test_cls_rgw_stats.sh) on smithi085 with status 124: 'mkdir -p -- /home/ubuntu/cephtest/mnt.0/client.0/tmp && cd -- /home/ubuntu/cephtest/mnt.0/client.0/tmp && CEPH_CLI_TEST_DUP_COMMAND=1 CEPH_REF=a847be1e97ec9c953b2352ff329516e826d4d048 TESTDIR=\"/home/ubuntu/cephtest\" CEPH_ARGS=\"--cluster ceph\" CEPH_ID=\"0\" PATH=$PATH:/usr/sbin CEPH_BASE=/home/ubuntu/cephtest/clone.client.0 CEPH_ROOT=/home/ubuntu/cephtest/clone.client.0 CEPH_MNT=/home/ubuntu/cephtest/mnt.0 adjust-ulimits ceph-coverage /home/ubuntu/cephtest/archive/coverage timeout 3h /home/ubuntu/cephtest/clone.client.0/qa/workunits/cls/test_cls_rgw_stats.sh'\r\n\r\n\r\n\r\n",
+   "private_notes": false,
+   "updated_on": "2022-05-31T21:38:49Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2022-07-20T16:07:49Z",
+   "details": [
+    {
+     "name": "duplicated",
+     "new_value": "53767",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 220860,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2022-07-20T16:07:49Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2022-07-20T16:08:14Z",
+   "details": [],
+   "id": 220861,
+   "notes": "/a/yuriw-2022-07-19_23:25:12-rados-wip-yuri2-testing-2022-07-15-0755-pacific-distro-default-smithi/6939513",
+   "private_notes": false,
+   "updated_on": "2022-07-20T16:08:14Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2022-07-20T17:52:58Z",
+   "details": [
+    {
+     "name": "2",
+     "new_value": "pacific,quincy",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 220877,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2022-07-20T17:52:58Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2022-07-20T23:45:12Z",
+   "details": [
+    {
+     "name": "tag_list",
+     "new_value": "low-hanging-fruit",
+     "old_value": "",
+     "property": "attr"
+    }
+   ],
+   "id": 220928,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2022-07-20T23:45:12Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2022-08-04T15:29:09Z",
+   "details": [],
+   "id": 222255,
+   "notes": "/a/yuriw-2022-08-03_20:33:43-rados-wip-yuri8-testing-2022-08-03-1028-quincy-distro-default-smithi/6957591",
+   "private_notes": false,
+   "updated_on": "2022-08-04T15:29:09Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2022-08-23T19:06:00Z",
+   "details": [
+    {
+     "name": "tag_list",
+     "new_value": "",
+     "old_value": "low-hanging-fruit",
+     "property": "attr"
+    }
+   ],
+   "id": 224128,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2022-08-23T19:06:00Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2022-10-21T16:19:36Z",
+   "details": [],
+   "id": 227681,
+   "notes": "/a/yuriw-2022-10-12_16:24:50-rados-wip-yuri8-testing-2022-10-12-0718-quincy-distro-default-smithi/7063948/",
+   "private_notes": false,
+   "updated_on": "2022-10-21T16:19:36Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2023-02-15T22:47:51Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "58739",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 231550,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2023-02-15T22:47:51Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2023-05-19T21:40:53Z",
+   "details": [],
+   "id": 238814,
+   "notes": "/a/yuriw-2023-05-10_14:47:51-rados-wip-yuri5-testing-2023-05-09-1324-pacific-distro-default-smithi/7269818/smithi043/log/valgrind/mon.c.log.gz",
+   "private_notes": false,
+   "updated_on": "2023-05-19T21:40:53Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2023-08-17T22:19:11Z",
+   "details": [],
+   "id": 244734,
+   "notes": "/a/yuriw-2023-08-16_22:44:42-rados-wip-yuri7-testing-2023-08-16-1309-pacific-distro-default-smithi/7371564/remote/smithi046/log/valgrind/mon.a.log.gz",
+   "private_notes": false,
+   "updated_on": "2023-08-17T22:19:11Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2023-10-05T17:31:11Z",
+   "details": [],
+   "id": 247729,
+   "notes": "/a/yuriw-2023-09-27_20:58:29-rados-wip-yuri8-testing-2023-09-27-0951-quincy-distro-default-smithi/7405167",
+   "private_notes": false,
+   "updated_on": "2023-10-05T17:31:11Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2024-08-12T15:55:44Z",
+   "details": [
+    {
+     "name": "2",
+     "new_value": "quincy",
+     "old_value": "pacific,quincy",
+     "property": "cf"
+    }
+   ],
+   "id": 273566,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-08-12T15:55:44Z",
+   "user": {
+    "id": 4673,
+    "name": "Konstantin Shalygin"
+   }
+  },
+  {
+   "created_on": "2025-02-19T12:37:44Z",
+   "details": [
+    {
+     "name": "2",
+     "new_value": "",
+     "old_value": "quincy",
+     "property": "cf"
+    }
+   ],
+   "id": 287785,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2025-02-19T12:37:44Z",
+   "user": {
+    "id": 4673,
+    "name": "Konstantin Shalygin"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "relations": [
+  {
+   "delay": null,
+   "id": 14587,
+   "issue_id": 55809,
+   "issue_to_id": 54603,
+   "relation_type": "relates"
+  },
+  {
+   "delay": null,
+   "id": 15861,
+   "issue_id": 58739,
+   "issue_to_id": 55809,
+   "relation_type": "relates"
+  },
+  {
+   "delay": null,
+   "id": 14947,
+   "issue_id": 53767,
+   "issue_to_id": 55809,
+   "relation_type": "duplicates"
+  }
+ ],
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "\"Leak_IndirectlyLost\" valgrind report on mon.c",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2025-02-19T12:37:44Z"
+}

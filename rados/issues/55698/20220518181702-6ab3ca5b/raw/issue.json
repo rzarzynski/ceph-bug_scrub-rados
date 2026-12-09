@@ -1,0 +1,112 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 2321,
+  "name": "Radoslaw Zarzynski"
+ },
+ "closed_on": null,
+ "created_on": "2022-05-18T18:17:02Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "In the https://tracker.ceph.com/issues/55407#note-14 an OSD crash during early boot up is reported:\r\n\r\n<pre>\r\n...\r\n   -79> 2022-05-16T09:10:21.707+0000 7fb1f1728640 10 monclient: _renew_subs\r\n   -78> 2022-05-16T09:10:21.707+0000 7fb1f1728640 10 monclient: _send_mon_message to mon.blue-compute at v2:172.16.0.119:3300/0\r\n   -77> 2022-05-16T09:10:21.707+0000 7fb1f5730640  3 osd.3 1739257 handle_osd_map epochs [1739258,1739297], i have 1739257, src has [1491297,1739460]\r\n   -76> 2022-05-16T09:10:21.751+0000 7fb1f1728640 10 monclient: _renew_subs\r\n   -75> 2022-05-16T09:10:21.751+0000 7fb1f1728640 10 monclient: _send_mon_message to mon.blue-compute at v2:172.16.0.119:3300/0\r\n   -74> 2022-05-16T09:10:21.751+0000 7fb1f5730640  3 osd.3 1739297 handle_osd_map epochs [1739298,1739337], i have 1739297, src has [1491297,1739460]\r\n   -73> 2022-05-16T09:10:21.807+0000 7fb1f1728640 10 monclient: _renew_subs\r\n   -72> 2022-05-16T09:10:21.807+0000 7fb1f1728640 10 monclient: _send_mon_message to mon.blue-compute at v2:172.16.0.119:3300/0\r\n   -71> 2022-05-16T09:10:21.811+0000 7fb1f5730640  3 osd.3 1739337 handle_osd_map epochs [1739338,1739377], i have 1739337, src has [1491297,1739460]\r\n   -70> 2022-05-16T09:10:21.859+0000 7fb1f1728640 10 monclient: _renew_subs\r\n   -69> 2022-05-16T09:10:21.859+0000 7fb1f1728640 10 monclient: _send_mon_message to mon.blue-compute at v2:172.16.0.119:3300/0\r\n   -68> 2022-05-16T09:10:21.859+0000 7fb1f5730640  3 osd.3 1739377 handle_osd_map epochs [1739378,1739417], i have 1739377, src has [1491297,1739460]\r\n   -67> 2022-05-16T09:10:21.903+0000 7fb1f1728640 10 monclient: _renew_subs\r\n   -66> 2022-05-16T09:10:21.903+0000 7fb1f1728640 10 monclient: _send_mon_message to mon.blue-compute at v2:172.16.0.119:3300/0\r\n   -65> 2022-05-16T09:10:21.915+0000 7fb1f5730640  3 osd.3 1739417 handle_osd_map epochs [1739418,1739457], i have 1739417, src has [1491297,1739460]\r\n   -64> 2022-05-16T09:10:21.967+0000 7fb1f1728640 10 monclient: _renew_subs\r\n   -63> 2022-05-16T09:10:21.967+0000 7fb1f1728640 10 monclient: _send_mon_message to mon.blue-compute at v2:172.16.0.119:3300/0\r\n   -62> 2022-05-16T09:10:21.967+0000 7fb1f5730640  3 osd.3 1739457 handle_osd_map epochs [1739458,1739460], i have 1739457, src has [1491297,1739460]\r\n   -61> 2022-05-16T09:10:21.991+0000 7fb1f1728640  5 osd.3 1739460 heartbeat osd_stat(store_statfs(0xe7a54d6000/0x0/0xe8e0db6000, data 0xab32b8c9/0xf770e000, compress 0x0/0x0/0x0, omap 0x0, meta 0x441d0000), peers [] op hist [])\r\n   -60> 2022-05-16T09:10:21.991+0000 7fb1f1728640 10 monclient: _send_mon_message to mon.blue-compute at v2:172.16.0.119:3300/0\r\n   -59> 2022-05-16T09:10:21.991+0000 7fb1f1728640 10 monclient: _renew_subs\r\n   -58> 2022-05-16T09:10:21.991+0000 7fb1f1728640 10 monclient: _send_mon_message to mon.blue-compute at v2:172.16.0.119:3300/0\r\n   -57> 2022-05-16T09:10:22.027+0000 7fb1f5730640 10 monclient: _send_mon_message to mon.blue-compute at v2:172.16.0.119:3300/0\r\n   -56> 2022-05-16T09:10:22.031+0000 7fb1f5730640  1 osd.3 1739460 start_boot\r\n   -55> 2022-05-16T09:10:22.031+0000 7fb1f5730640 10 monclient: _send_mon_message to mon.blue-compute at v2:172.16.0.119:3300/0\r\n   -54> 2022-05-16T09:10:22.031+0000 7fb1f5730640 10 monclient: handle_get_version_reply finishing 2 version 1739460\r\n   -53> 2022-05-16T09:10:22.031+0000 7fb201194640  5 osd.3 1739460 heartbeat osd_stat(store_statfs(0xe7a54d6000/0x0/0xe8e0db6000, data 0xab32b8c9/0xf770e000, compress 0x0/0x0/0x0, omap 0x0, meta 0x441d0000), peers [] op hist [])\r\n   -52> 2022-05-16T09:10:22.039+0000 7fb1f472e640 10 monclient: tick\r\n   -51> 2022-05-16T09:10:22.039+0000 7fb1f472e640 10 monclient: _check_auth_rotating have uptodate secrets (they expire after 2022-05-16T09:09:52.041726+0000)\r\n   -50> 2022-05-16T09:10:22.039+0000 7fb1f9f39640 -1 osd.3 1739460 set_numa_affinity unable to identify public interface '' numa node: (2) No such file or directory\r\n   -49> 2022-05-16T09:10:22.039+0000 7fb1f9f39640  1 osd.3 1739460 set_numa_affinity setting numa affinity to node 0 cpus 0-19\r\n   -48> 2022-05-16T09:10:22.063+0000 7fb1f9f39640 10 monclient: _send_mon_message to mon.blue-compute at v2:172.16.0.119:3300/0\r\n   -47> 2022-05-16T09:10:22.411+0000 7fb1f5f31640  5 prioritycache tune_memory target: 2147483648 mapped: 378167296 unmapped: 335536128 heap: 713703424 old mem: 1020054731 new mem: 1020054731\r\n   -46> 2022-05-16T09:10:22.499+0000 7fb1f3f2d640  4 mgrc reconnect Starting new session with [v2:172.16.99.10:6842/11647,v1:172.16.99.10:6843/11647]\r\n   -45> 2022-05-16T09:10:22.499+0000 7fb202196640 10 monclient: get_auth_request con 0x561b0af07c00 auth_method 0\r\n   -44> 2022-05-16T09:10:22.503+0000 7fb1f5730640  4 mgrc ms_handle_reset ms_handle_reset con 0x561b0af07c00\r\n   -43> 2022-05-16T09:10:22.503+0000 7fb1f5730640  4 mgrc reconnect Terminating session with v2:172.16.99.10:6842/11647\r\n   -42> 2022-05-16T09:10:22.503+0000 7fb1f5730640  4 mgrc reconnect waiting to retry connect until 2713.683826s\r\n   -41> 2022-05-16T09:10:22.847+0000 7fb1fe742640  1 osd.3 1739460 tick checking mon for new map\r\n   -40> 2022-05-16T09:10:23.039+0000 7fb1f472e640 10 monclient: tick\r\n   -39> 2022-05-16T09:10:23.039+0000 7fb1f472e640 10 monclient: _check_auth_rotating have uptodate secrets (they expire after 2022-05-16T09:09:53.041842+0000)\r\n   -38> 2022-05-16T09:10:23.059+0000 7fb1f5f31640  5 rocksdb: commit_cache_size High Pri Pool Ratio set to 0.4\r\n   -37> 2022-05-16T09:10:23.059+0000 7fb1f5f31640  5 rocksdb: commit_cache_size High Pri Pool Ratio set to 0.168421\r\n   -36> 2022-05-16T09:10:23.059+0000 7fb1f5f31640  5 bluestore.MempoolThread(0x561b09d1cb38) _resize_shards cache_size: 1020054731 kv_alloc: 398458880 kv_used: 24928 kv_onode_alloc: 167772160 kv_onode_used: 8276112 meta_alloc: 339738624 meta_used: 13100328 data_alloc: 104857600 data_used: 0\r\n   -35> 2022-05-16T09:10:23.099+0000 7fb202196640 10 monclient: handle_auth_request added challenge on 0x561b0e47cc00\r\n   -34> 2022-05-16T09:10:23.099+0000 7fb203198640 10 monclient: handle_auth_request added challenge on 0x561b0e47d000\r\n   -33> 2022-05-16T09:10:23.131+0000 7fb1f5730640 10 monclient: _renew_subs\r\n   -32> 2022-05-16T09:10:23.131+0000 7fb1f5730640 10 monclient: _send_mon_message to mon.blue-compute at v2:172.16.0.119:3300/0\r\n   -31> 2022-05-16T09:10:23.131+0000 7fb1f5730640  3 osd.3 1739460 handle_osd_map epochs [1739461,1739461], i have 1739460, src has [1491297,1739461]\r\n   -30> 2022-05-16T09:10:23.151+0000 7fb1f1728640  1 osd.3 1739461 state: booting -> active\r\n   -29> 2022-05-16T09:10:23.151+0000 7fb202997640 10 monclient: get_auth_request con 0x561b1d576400 auth_method 0\r\n   -28> 2022-05-16T09:10:23.151+0000 7fb202997640 10 monclient: get_auth_request con 0x561b298b0c00 auth_method 0\r\n   -27> 2022-05-16T09:10:23.151+0000 7fb202997640 10 monclient: get_auth_request con 0x561b1d577c00 auth_method 0\r\n   -26> 2022-05-16T09:10:23.151+0000 7fb202997640 10 monclient: get_auth_request con 0x561b1a61a000 auth_method 0\r\n   -25> 2022-05-16T09:10:23.151+0000 7fb202997640 10 monclient: get_auth_request con 0x561b1a61b800 auth_method 0\r\n   -24> 2022-05-16T09:10:23.151+0000 7fb202997640 10 monclient: get_auth_request con 0x561b1a61ac00 auth_method 0\r\n   -23> 2022-05-16T09:10:23.151+0000 7fb202997640 10 monclient: get_auth_request con 0x561b1d577000 auth_method 0\r\n   -22> 2022-05-16T09:10:23.187+0000 7fb1f5730640  3 osd.3 1739461 handle_osd_map epochs [1739461,1739461], i have 1739461, src has [1491297,1739461]\r\n   -21> 2022-05-16T09:10:23.411+0000 7fb1f5f31640  5 prioritycache tune_memory target: 2147483648 mapped: 378462208 unmapped: 335241216 heap: 713703424 old mem: 1020054731 new mem: 1020054731\r\n   -20> 2022-05-16T09:10:23.499+0000 7fb1f3f2d640  4 mgrc reconnect Starting new session with [v2:172.16.99.10:6842/11647,v1:172.16.99.10:6843/11647]\r\n   -19> 2022-05-16T09:10:23.547+0000 7fb1fb73c640 10 monclient: _send_mon_message to mon.blue-compute at v2:172.16.0.119:3300/0\r\n   -18> 2022-05-16T09:10:23.595+0000 7fb202196640 10 monclient: get_auth_request con 0x561b1d576800 auth_method 0\r\n   -17> 2022-05-16T09:10:23.595+0000 7fb203198640 10 monclient: get_auth_request con 0x561b1d577800 auth_method 0\r\n   -16> 2022-05-16T09:10:23.595+0000 7fb202196640 10 monclient: get_auth_request con 0x561b1d577400 auth_method 0\r\n   -15> 2022-05-16T09:10:23.595+0000 7fb203198640 10 monclient: get_auth_request con 0x561b1a61a800 auth_method 0\r\n   -14> 2022-05-16T09:10:23.595+0000 7fb202196640 10 monclient: get_auth_request con 0x561b218fe000 auth_method 0\r\n   -13> 2022-05-16T09:10:23.595+0000 7fb202196640 10 monclient: get_auth_request con 0x561b0e47d800 auth_method 0\r\n   -12> 2022-05-16T09:10:23.595+0000 7fb203198640 10 monclient: get_auth_request con 0x561b0e47dc00 auth_method 0\r\n   -11> 2022-05-16T09:10:23.595+0000 7fb202196640 10 monclient: get_auth_request con 0x561b1a61a400 auth_method 0\r\n   -10> 2022-05-16T09:10:23.595+0000 7fb202196640 10 monclient: get_auth_request con 0x561b1a61bc00 auth_method 0\r\n    -9> 2022-05-16T09:10:23.595+0000 7fb203198640 10 monclient: get_auth_request con 0x561b1a61b400 auth_method 0\r\n    -8> 2022-05-16T09:10:23.595+0000 7fb203198640 10 monclient: get_auth_request con 0x561b1d576c00 auth_method 0\r\n    -7> 2022-05-16T09:10:23.595+0000 7fb203198640 10 monclient: get_auth_request con 0x561b1d576000 auth_method 0\r\n    -6> 2022-05-16T09:10:23.599+0000 7fb203198640 10 monclient: get_auth_request con 0x561b0af07c00 auth_method 0\r\n    -5> 2022-05-16T09:10:23.599+0000 7fb202196640 10 monclient: get_auth_request con 0x561b1a61b000 auth_method 0\r\n    -4> 2022-05-16T09:10:23.599+0000 7fb1f5730640  4 mgrc handle_mgr_configure stats_period=5\r\n    -3> 2022-05-16T09:10:23.699+0000 7fb203198640 10 monclient: handle_auth_request added challenge on 0x561b1fe40400\r\n    -2> 2022-05-16T09:10:23.699+0000 7fb202997640 10 monclient: handle_auth_request added challenge on 0x561b1fe40c00\r\n    -1> 2022-05-16T09:10:23.699+0000 7fb202196640 10 monclient: handle_auth_request added challenge on 0x561b1fe40800\r\n     0> 2022-05-16T09:10:23.711+0000 7fb202997640 -1 *** Caught signal (Segmentation fault) **\r\n in thread 7fb202997640 thread_name:msgr-worker-1\r\n\r\n ceph version 17.0.0-12154-g6f78f2f42ea (6f78f2f42eaa5f84d25bf175563df9717f8c4203) quincy (dev)\r\n 1: /lib/x86_64-linux-gnu/libc.so.6(+0x42520) [0x7fb2044a8520]\r\n NOTE: a copy of the executable, or `objdump -rdS <executable>` is needed to interpret this.\r\n\r\n--- logging levels ---\r\n   0/ 5 none\r\n   0/ 1 lockdep\r\n   0/ 1 context\r\n   1/ 1 crush\r\n   1/ 5 mds\r\n   1/ 5 mds_balancer\r\n   1/ 5 mds_locker\r\n   1/ 5 mds_log\r\n   1/ 5 mds_log_expire\r\n   1/ 5 mds_migrator\r\n   0/ 1 buffer\r\n   0/ 1 timer\r\n   0/ 1 filer\r\n   0/ 1 striper\r\n   0/ 1 objecter\r\n   0/ 5 rados\r\n   0/ 5 rbd\r\n   0/ 5 rbd_mirror\r\n   0/ 5 rbd_replay\r\n   0/ 5 rbd_pwl\r\n   0/ 5 journaler\r\n   0/ 5 objectcacher\r\n   0/ 5 immutable_obj_cache\r\n   0/ 5 client\r\n   1/ 5 osd\r\n   0/ 5 optracker\r\n   0/ 5 objclass\r\n   1/ 3 filestore\r\n   1/ 3 journal\r\n   0/ 0 ms\r\n   1/ 5 mon\r\n   0/10 monc\r\n   1/ 5 paxos\r\n   0/ 5 tp\r\n   1/ 5 auth\r\n   1/ 5 crypto\r\n   1/ 1 finisher\r\n   1/ 1 reserver\r\n   1/ 5 heartbeatmap\r\n   1/ 5 perfcounter\r\n   1/ 5 rgw\r\n   1/ 5 rgw_sync\r\n   1/ 5 rgw_datacache\r\n   1/10 civetweb\r\n   1/ 5 javaclient\r\n   1/ 5 asok\r\n   1/ 1 throttle\r\n   0/ 0 refs\r\n   1/ 5 compressor\r\n   1/ 5 bluestore\r\n   1/ 5 bluefs\r\n   1/ 3 bdev\r\n   1/ 5 kstore\r\n   4/ 5 rocksdb\r\n   4/ 5 leveldb\r\n   4/ 5 memdb\r\n   1/ 5 fuse\r\n   2/ 5 mgr\r\n   1/ 5 mgrc\r\n   1/ 5 dpdk\r\n   1/ 5 eventtrace\r\n   1/ 5 prioritycache\r\n   0/ 5 test\r\n   0/ 5 cephfs_mirror\r\n   0/ 5 cephsqlite\r\n   0/ 5 seastore\r\n   0/ 5 seastore_onode\r\n   0/ 5 seastore_odata\r\n   0/ 5 seastore_omap\r\n   0/ 5 seastore_tm\r\n   0/ 5 seastore_t\r\n   0/ 5 seastore_cleaner\r\n   0/ 5 seastore_lba\r\n   0/ 5 seastore_lba_details\r\n   0/ 5 seastore_cache\r\n   0/ 5 seastore_journal\r\n   0/ 5 seastore_device\r\n   0/ 5 seastore_backref\r\n   0/ 5 alienstore\r\n   1/ 5 mclock\r\n   0/ 5 cyanstore\r\n  -2/-2 (syslog threshold)\r\n  99/99 (stderr threshold)\r\n--- pthread ID / name mapping for recent threads ---\r\n  7fb1e5f11640 / osd_srv_heartbt\r\n  7fb1f1728640 / cfin\r\n  7fb1f1f29640 / bstore_kv_sync\r\n  7fb1f3f2d640 / safe_timer\r\n  7fb1f472e640 / safe_timer\r\n  7fb1f5730640 / ms_dispatch\r\n  7fb1f5f31640 / bstore_mempool\r\n  7fb1f6732640 / rocksdb:high0\r\n  7fb1f6f33640 / rocksdb:low1\r\n  7fb1f7734640 / rocksdb:low0\r\n  7fb1f9f39640 / fn_anonymous\r\n  7fb1fb73c640 / safe_timer\r\n  7fb1fe742640 / safe_timer\r\n  7fb201194640 / io_context_pool\r\n  7fb202196640 / msgr-worker-2\r\n  7fb202997640 / msgr-worker-1\r\n  7fb203198640 / msgr-worker-0\r\n  max_recent     10000\r\n  max_new        10000\r\n  log_file /var/lib/ceph/crash/2022-05-16T09:10:23.706211Z_777e42fd-25c5-4efc-a27e-b02c6eb3110a/log\r\n--- end dump of recent events ---\r\nViolaci\u00f3n de segmento (`core' generado)\r\n</pre>\r\n\r\nThis happens on @master@:\r\n\r\n<pre>\r\nMerge: 12d0955b5fc 89430b1c39d\r\nAuthor: Samuel Just <sjust@redhat.com>\r\nDate:   Wed May 11 19:06:53 2022 -0700\r\n</pre>\r\n\r\nThe invocation was:\r\n\r\n<pre>\r\nroot@red-compute:/mnt/ceph-recovery# LD_LIBRARY_PATH=lib/ bin/ceph-osd -d --cluster ceph --id 3 --default-log-to-stderr=true --err-to-stderr=true --default-log-to-file=false --foreground --setuser ceph --setgroup ceph --version\r\nceph version 17.0.0-12154-g6f78f2f42ea (6f78f2f42eaa5f84d25bf175563df9717f8c4203) quincy (dev)\r\nroot@red-compute:/mnt/ceph-recovery# ls\r\n</pre>",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 55698,
+ "is_private": false,
+ "journals": [],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "osd: segfault at boot up",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2022-05-18T18:17:02Z"
+}

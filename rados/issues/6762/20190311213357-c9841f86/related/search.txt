@@ -1,0 +1,22 @@
+signature: function: OSD::consume_map
+query: OSD::consume_map
+found: 70182: Bug #70182 (In Progress): get map failed: OSD.h: 690: FAILED ceph_assert(ret)
+excerpt: 70182: /a/yuriw-2025-02-19_00:50:37-rados-wip-yuri5-testing-2025-02-18-1219-distro-default-smithi/8139014 <pre> -5> 2025-02-19T14:47:25.528+0000 7f9ebadf4640 1 mClockScheduler: set_osd_capacity_params_from_config: osd_bandwidth_cost_per_io: 139351.16 bytes/io, osd_bandwidth_capacity_per_shard 157286400.00 
+found: 57699: Bug #57699 (Resolved): slow osd boot with valgrind (reached maximum tries (50) after waiting for 300 seconds)
+excerpt: 57699: /a/yuriw-2022-09-23_20:38:59-rados-wip-yuri6-testing-2022-09-23-1008-quincy-distro-default-smithi/7042504 <pre> teuthology.exceptions.MaxWhileTries: reached maximum tries (90) after waiting for 540 seconds </pre> osd.0 didn't boot, looks like it stuck on await_reserved_maps we never completed to con
+found: 47313: Bug #47313 (Resolved): assert failure in crimson::osd::ObjectContext::drop_recovery_read()'
+excerpt: 47313: <pre> [Backtrace #0] void seastar::backtrace<seastar::backtrace_buffer::append_backtrace()::{lambda(seastar::frame)#1}>(seastar::backtrace_buffer::append_backtrace()::{lambda(seastar::frame)#1}&&) at /usr/src/debug/ceph-16.0.0-5167.g0f0addb4d7.el8.x86_64/src/seastar/include/seastar/util/backtrace.hh
+found: 47311: Bug #47311 (Resolved): assert failure in RWState::put_read()
+excerpt: 47311: <pre> ... DEBUG 2020-09-05 06:43:14,781 [shard 0] osd - pg_epoch 41 pg[3.9( v 31'36 (0'0,31'36] local-lis/les=30/31 n=0 ec=14/14 lis/c=30/14 les/c/f=31/17/0 sis=30) [0,1] r=0 lpr=30 pi=[14,3 0)/1 lua=30'35 crt=31'36 mlcod 30'19 active+undersized+degraded exit Started/Primary/Active 35.041474 0 0.000
+found: 43903: Bug #43903 (Resolved): osd segv in ceph::buffer::v14_2_0::ptr::release (PGTempMap::decode)
+excerpt: 43903: <pre> #14 handle_fatal_signal (signum=11) at /usr/src/debug/ceph-15.0.0-10071.g5b5a3a3.el8.x86_64/src/global/signal_handler.cc:167 #15 <signal handler called> #16 0x0000561ccd8acc03 in ceph::buffer::v14_2_0::ptr::release (this=this@entry=0x561ce07b4008) at /usr/include/c++/8/bits/atomic_base.h:303 #
+found: 24526: Bug #24526 (New): Mimic OSDs do not start after deleting some pools with size=1
+excerpt: 24526: After some amount of test actions involving creating pools with size=min_size=1 and then deleting them, most OSDs fail to start with the following message: -1> 2018-06-14 18:21:50.273 7f00cc19b1c0 -1 osd.0 2402 init missing pg_pool_t for deleted pool 16 for pg 16.42; please downgrade to luminous and
+found: 23117: Bug #23117 (Fix Under Review): PGs stuck in "activating" after osd_max_pg_per_osd_hard_ratio has been exceeded once
+excerpt: 23117: In the following setup: * 6 OSD hosts * Each host with 32 disks = 32 OSDs * Pool with 2048 PGs, EC, k=4, m=2, crush failure domain host When (re)installing the 6th host and creating the first OSD on it, PG overdose protection kicks in shortly, since all PGs need to have shards on the 6th host. For t
+found: 19902: Bug #19902 (Resolved): osd/OSD.h: 706: FAILED assert(removed) in PG::unreg_next_scrub
+excerpt: 19902: <pre> es --num-callers=50 --suppressions=/home/ubuntu/cephtest/valgrind.supp --xml=yes --xml-file=/var/log/ceph/valgrind/osd.3.log --time-stamp=yes --tool=memcheck ceph-osd -f --cluster ceph -i 3 UID: 0 2017-05-10T05:25:58.630 INFO:tasks.ceph.osd.3.smithi034.stderr: -4063> 2017-05-10 05:25:53.328233
+found: 15440: Bug #15440 (Resolved): msg/async: deadlock on delayed delivery?
+excerpt: 15440: <pre> Thread 2 (Thread 0x7fa196ba9700 (LWP 6954)): #0 __lll_lock_wait () at ../nptl/sysdeps/unix/sysv/linux/x86_64/lowlevellock.S:135 #1 0x00007fa19d6f2657 in _L_lock_909 () from /lib/x86_64-linux-gnu/libpthread.so.0 #2 0x00007fa19d6f2480 in __GI___pthread_mutex_lock (mutex=0x7fa1ab41daf0) at ../npt
+found: 15412: Bug #15412 (Won't Fix): msg/simple: deadlock in delayed delivery
+excerpt: 15412: <pre> #0 pthread_cond_wait@@GLIBC_2.3.2 () at ../nptl/sysdeps/unix/sysv/linux/x86_64/pthread_cond_wait.S:185 #1 0x00007f9dc807f50f in Wait (mutex=..., this=0x7f9dd2bc7e18) at ./common/Cond.h:56 #2 Pipe::DelayedDelivery::stop_fast_dispatching (this=0x7f9dd2bc7d40) at msg/simple/Pipe.cc:249 #3 0x00007

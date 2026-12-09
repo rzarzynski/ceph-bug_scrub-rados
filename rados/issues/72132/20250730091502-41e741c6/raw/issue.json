@@ -1,0 +1,287 @@
+{
+ "attachments": [
+  {
+   "author": {
+    "id": 11181,
+    "name": "wencong wan"
+   },
+   "content_type": "image/png",
+   "content_url": "https://tracker.ceph.com/attachments/download/7607/recreate_2044734.png",
+   "created_on": "2025-07-15T11:33:06Z",
+   "description": "",
+   "filename": "recreate_2044734.png",
+   "filesize": 91563,
+   "id": 7607,
+   "thumbnail_url": "https://tracker.ceph.com/attachments/thumbnail/7607"
+  },
+  {
+   "author": {
+    "id": 11181,
+    "name": "wencong wan"
+   },
+   "content_type": "image/png",
+   "content_url": "https://tracker.ceph.com/attachments/download/7608/peon_mon_crash.png",
+   "created_on": "2025-07-15T11:33:16Z",
+   "description": "",
+   "filename": "peon_mon_crash.png",
+   "filesize": 37239,
+   "id": 7608,
+   "thumbnail_url": "https://tracker.ceph.com/attachments/thumbnail/7608"
+  },
+  {
+   "author": {
+    "id": 11181,
+    "name": "wencong wan"
+   },
+   "content_type": "image/png",
+   "content_url": "https://tracker.ceph.com/attachments/download/7609/create_1.png",
+   "created_on": "2025-07-15T11:35:56Z",
+   "description": "",
+   "filename": "create_1.png",
+   "filesize": 21359,
+   "id": 7609,
+   "thumbnail_url": "https://tracker.ceph.com/attachments/thumbnail/7609"
+  },
+  {
+   "author": {
+    "id": 11181,
+    "name": "wencong wan"
+   },
+   "content_type": "image/png",
+   "content_url": "https://tracker.ceph.com/attachments/download/7610/last_committed_lost.png",
+   "created_on": "2025-07-15T11:36:05Z",
+   "description": "",
+   "filename": "last_committed_lost.png",
+   "filesize": 113875,
+   "id": 7610,
+   "thumbnail_url": "https://tracker.ceph.com/attachments/thumbnail/7610"
+  }
+ ],
+ "author": {
+  "id": 11181,
+  "name": "wencong wan"
+ },
+ "closed_on": null,
+ "created_on": "2025-07-15T11:32:06Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": ""
+  }
+ ],
+ "description": "cluster A\r\nversion: 12.2.11\r\n3 mons\r\n\r\ncluster B\r\nversion: 14.2.8\r\n5 mons\r\n\r\nOS\r\ncentos7.6\r\n4.19.12 kernel\r\n\r\ncluster A:\r\nosdmap update to 2044734 at paxos_198319177\r\nosdmap update to 2044735 at paxos_198319273\r\nbefore commit paxos_198319368 leader mon run db compaction\r\nafter commit paxos_198319368 leader mon crash\r\n\r\n/builddir/build/BUILD/ceph-12.2.11/src/mon/OSDMonitor.cc: 364: FAILED assert(version > osdmap.epoch)\r\nthen the mon restart again with osdmap 2044733 and recreate osdmap 2044734 \r\nxxxx-ceph-1@-1(probing).osd e2044733 crush map has features 432629239337189376, adjusting msgr requires\r\n\r\nafter peon commit paxos_198319372, osdmap last_committed change to 2044734 ,all peon mon crash\r\n\r\nFAILED assert(version > osdmap.epoch) 2044734 < 2044735\r\n\r\ncluster B:\r\nosdmap update to 281164 at paxos_128099823\r\n\r\nbefore commit paxos_128099858 leader mon run db compaction\r\nafter commit paxos_128099858 leader mon crash\r\n/root/rpmbuild/BUILD/ceph-14.2.8/src/mon/OSDMonitor.cc: 636: FAILED ceph_assert(version > osdmap.epoch)\r\n\r\nthen the mon restart again with osdmap 0 and create osdmap 1\r\nceph-e22-1@0(leader).osd e0 do_prune lc (280436 .. 0) last_pinned 0 interval 10 last_to_pin 18446744073709551116\r\n\r\nafter peon mon, commit paxos_128099860, osdmap last_committed to 1 ,all peon mon crash\r\n\r\n\r\nhttps://tracker.ceph.com/issues/56781\r\nhttps://tracker.ceph.com/issues/60587\r\nhttps://github.com/facebook/rocksdb/issues/5558\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 72132,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2025-07-15T11:33:22Z",
+   "details": [
+    {
+     "name": "7607",
+     "new_value": "recreate_2044734.png",
+     "old_value": null,
+     "property": "attachment"
+    },
+    {
+     "name": "7608",
+     "new_value": "peon_mon_crash.png",
+     "old_value": null,
+     "property": "attachment"
+    }
+   ],
+   "id": 311610,
+   "notes": "cluster A",
+   "private_notes": false,
+   "updated_on": "2025-07-15T11:33:22Z",
+   "user": {
+    "id": 11181,
+    "name": "wencong wan"
+   }
+  },
+  {
+   "created_on": "2025-07-15T11:36:08Z",
+   "details": [
+    {
+     "name": "7609",
+     "new_value": "create_1.png",
+     "old_value": null,
+     "property": "attachment"
+    },
+    {
+     "name": "7610",
+     "new_value": "last_committed_lost.png",
+     "old_value": null,
+     "property": "attachment"
+    }
+   ],
+   "id": 311611,
+   "notes": "cluster B",
+   "private_notes": false,
+   "updated_on": "2025-07-15T11:36:08Z",
+   "user": {
+    "id": 11181,
+    "name": "wencong wan"
+   }
+  },
+  {
+   "created_on": "2025-07-21T18:08:46Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "11",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 313342,
+   "notes": "Does this happen on recent versions? Please note v12 nor v14 aren't supported anymore.",
+   "private_notes": false,
+   "updated_on": "2025-07-21T18:08:46Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2025-07-22T08:07:57Z",
+   "details": [],
+   "id": 313475,
+   "notes": "https://github.com/facebook/rocksdb/issues/7405",
+   "private_notes": false,
+   "updated_on": "2025-07-22T08:07:57Z",
+   "user": {
+    "id": 11181,
+    "name": "wencong wan"
+   }
+  },
+  {
+   "created_on": "2025-07-22T08:12:28Z",
+   "details": [],
+   "id": 313476,
+   "notes": "\r\n\r\n\r\nRadoslaw Zarzynski wrote in #note-3:\r\n> Does this happen on recent versions? Please note v12 nor v14 aren't supported anymore.\r\n\r\nAccording to https://github.com/facebook/rocksdb/issues/7405\uff0cany version earlier than reef may have this problem.",
+   "private_notes": false,
+   "updated_on": "2025-07-22T08:12:28Z",
+   "user": {
+    "id": 11181,
+    "name": "wencong wan"
+   }
+  },
+  {
+   "created_on": "2025-07-29T23:17:29Z",
+   "details": [],
+   "id": 314404,
+   "notes": "https://github.com/facebook/rocksdb/issues/7405 has been fixed by https://github.com/facebook/rocksdb/commit/0050a73a4fb1ba52d78655b271a0f09ba1fbf7fc.\r\nThe rocksdb's version in @quincy@ is @0050a73a4fb1ba52d78655b271a0f09ba1fbf7fc@ which has the fix.",
+   "private_notes": false,
+   "updated_on": "2025-07-29T23:17:29Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2025-07-30T09:15:02Z",
+   "details": [],
+   "id": 314503,
+   "notes": "Radoslaw Zarzynski wrote in #note-6:\r\n> https://github.com/facebook/rocksdb/issues/7405 has been fixed by https://github.com/facebook/rocksdb/commit/0050a73a4fb1ba52d78655b271a0f09ba1fbf7fc.\r\n> The rocksdb's version in @quincy@ is @0050a73a4fb1ba52d78655b271a0f09ba1fbf7fc@ which has the fix.\r\n\r\nThe rocksdb's version in quincy is\r\nhttps://github.com/ceph/rocksdb/commits/c540de6f709b66efd41436694f72d6f7986a325b/\r\n\r\nIt seems not include this PR(https://github.com/facebook/rocksdb/commit/0050a73a4fb1ba52d78655b271a0f09ba1fbf7fc)",
+   "private_notes": false,
+   "updated_on": "2025-07-30T09:15:02Z",
+   "user": {
+    "id": 11181,
+    "name": "wencong wan"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 11,
+  "is_closed": false,
+  "name": "Need More Info"
+ },
+ "subject": "mon: data lost after compaction",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2025-07-30T09:15:02Z"
+}

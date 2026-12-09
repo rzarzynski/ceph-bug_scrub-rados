@@ -1,0 +1,192 @@
+{
+ "attachments": [
+  {
+   "author": {
+    "id": 3532,
+    "name": "Yan Jun"
+   },
+   "content_type": "application/x-gzip",
+   "content_url": "https://tracker.ceph.com/attachments/download/3307/ceph-osd.8.log.1.gz",
+   "created_on": "2018-03-08T07:12:06Z",
+   "description": "",
+   "filename": "ceph-osd.8.log.1.gz",
+   "filesize": 405382,
+   "id": 3307
+  },
+  {
+   "author": {
+    "id": 3532,
+    "name": "Yan Jun"
+   },
+   "content_type": "application/x-gzip",
+   "content_url": "https://tracker.ceph.com/attachments/download/3416/ceph-osd.20.log.1.gz",
+   "created_on": "2018-04-17T06:13:09Z",
+   "description": "",
+   "filename": "ceph-osd.20.log.1.gz",
+   "filesize": 958896,
+   "id": 3416
+  }
+ ],
+ "author": {
+  "id": 3532,
+  "name": "Yan Jun"
+ },
+ "closed_on": null,
+ "created_on": "2018-03-08T07:12:31Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "546"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": null
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "we encounter this fault while using cephfs, it seems be similar to this issue http://tracker.ceph.com/issues/17645\r\n\r\n```c++\r\n2018-03-07 17:36:55.753543 7f82b0edc700  0  bad trim to 279'55156 when complete_to is 272'54099 on log((272'54097,355'65157], crt=355'65\r\n157)\r\n2018-03-07 17:37:19.439095 7f82af6d9700  0  bad trim to 279'55405 when complete_to is 272'54127 on log((272'54126,355'65406], crt=355'65\r\n406)\r\n2018-03-07 17:37:31.075067 7f82b1ede700  0  bad trim to 279'55505 when complete_to is 272'54169 on log((279'55405,355'65506], crt=355'65\r\n506)\r\n2018-03-07 17:37:36.870389 7f82b0edc700  0  bad trim to 279'55283 when complete_to is 272'54028 on log((269'54005,355'65284], crt=355'65\r\n284)\r\n2018-03-07 17:37:39.831625 7f82afeda700  0  bad trim to 279'55008 when complete_to is 272'53742 on log((272'53741,355'65009], crt=355'65\r\n009)\r\n2018-03-07 17:37:45.275853 7f82b26df700 -1 *** Caught signal (Segmentation fault) **\r\n in thread 7f82b26df700 thread_name:tp_osd_tp\r\n\r\n ceph version 12.2.2-10 (748f9de018390b7e4a53e94c74a6261333298d09) luminous (stable)\r\n 1: (()+0xa51f31) [0x7f82e72f6f31]\r\n 2: (()+0xf370) [0x7f82e453a370]\r\n 3: (PrimaryLogPG::recover_got(hobject_t, eversion_t)+0x266) [0x7f82e6efd786]\r\n 4: (PrimaryLogPG::on_local_recover(hobject_t const&, ObjectRecoveryInfo const&, std::shared_ptr<ObjectContext>, bool, ObjectStore::Tran\r\nsaction*)+0x2a4) [0x7f82e6f0a3b4]\r\n 5: (ReplicatedBackend::handle_push(pg_shard_t, PushOp const&, PushReplyOp*, ObjectStore::Transaction*)+0x2e2) [0x7f82e707bf82]\r\n 6: (ReplicatedBackend::_do_push(boost::intrusive_ptr<OpRequest>)+0x194) [0x7f82e707c224]\r\n 7: (ReplicatedBackend::_handle_message(boost::intrusive_ptr<OpRequest>)+0x2f1) [0x7f82e708ad41]\r\n 8: (PGBackend::handle_message(boost::intrusive_ptr<OpRequest>)+0x50) [0x7f82e6fad470]\r\n 9: (PrimaryLogPG::do_request(boost::intrusive_ptr<OpRequest>&, ThreadPool::TPHandle&)+0x5ae) [0x7f82e6f1c60e]\r\n 10: (OSD::dequeue_op(boost::intrusive_ptr<PG>, boost::intrusive_ptr<OpRequest>, ThreadPool::TPHandle&)+0x42e) [0x7f82e6d82b8e]\r\n 11: (PGQueueable::RunVis::operator()(boost::intrusive_ptr<OpRequest> const&)+0x57) [0x7f82e701e937]\r\n 12: (OSD::ShardedOpWQ::_process(unsigned int, ceph::heartbeat_handle_d*)+0x1282) [0x7f82e6db4fd2]\r\n 13: (ShardedThreadPool::shardedthreadpool_worker(unsigned int)+0x839) [0x7f82e733b5b9]\r\n 14: (ShardedThreadPool::WorkThreadSharded::entry()+0x10) [0x7f82e733d550]\r\n 15: (()+0x7dc5) [0x7f82e4532dc5]\r\n 16: (clone()+0x6d) [0x7f82e362876d]\r\n NOTE: a copy of the executable, or `objdump -rdS <executable>` is needed to interpret this.\r\n```\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 23273,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2018-03-12T17:21:51Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 108966,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2018-03-12T17:21:51Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  },
+  {
+   "created_on": "2018-04-04T21:53:03Z",
+   "details": [],
+   "id": 110200,
+   "notes": "Can you reproduce with osds configured with:\r\n<pre>debug ms = 1\r\ndebug osd = 20\r\ndebug filestore = 20\r\n</pre>\r\nIdeally with logs from the primary and secondary osds for the pg that is hitting this crash.",
+   "private_notes": false,
+   "updated_on": "2018-04-04T21:53:03Z",
+   "user": {
+    "id": 58,
+    "name": "Josh Durgin"
+   }
+  },
+  {
+   "created_on": "2018-04-17T06:14:11Z",
+   "details": [
+    {
+     "name": "3416",
+     "new_value": "ceph-osd.20.log.1.gz",
+     "old_value": null,
+     "property": "attachment"
+    }
+   ],
+   "id": 111381,
+   "notes": "Sorry for late reply, but it's hard to reproduce. we reproduce it once with\r\n<pre>\r\ndebug osd = 1/20\r\n</pre>\r\n\r\nI upload the OSD's log file here, and will provide more if we have useful information. \r\n",
+   "private_notes": false,
+   "updated_on": "2018-04-17T06:14:11Z",
+   "user": {
+    "id": 3532,
+    "name": "Yan Jun"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": "2018-03-08",
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "segmentation fault in PrimaryLogPG::recover_got()",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2018-04-17T06:14:11Z"
+}

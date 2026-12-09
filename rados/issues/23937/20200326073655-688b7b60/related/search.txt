@@ -1,0 +1,33 @@
+signature: function: PG::start_peering_interval
+signature: function: ObjectStore::Transaction
+signature: function: PG::RecoveryState::Reset::react
+signature: function: PG::AdvMap
+signature: function: PG::RecoveryState::Reset
+signature: function: PG::RecoveryState::RecoveryMachine
+signature: function: PG::RecoveryState::Initial
+signature: function: PG::handle_advance_map
+signature: function: PG::RecoveryCtx
+signature: function: OSD::advance_pg
+signature: function: ThreadPool::TPHandle
+signature: function: OSD::process_peering_events
+signature: function: ThreadPool::BatchWorkQueue
+signature: function: ThreadPool::worker
+signature: function: ThreadPool::WorkThread
+signature: function: ThreadPool::WorkThread::entry
+query: PG::start_peering_interval
+found: 45991: Bug #45991 (Resolved): PG merge: FAILED ceph_assert(info.history.same_interval_since != 0)
+excerpt: 45991: http://qa-proxy.ceph.com/teuthology/xxg-2020-06-13_00:34:59-rados:thrash-wip-nautilus-nnnn-distro-basic-smithi/5143185/ full call stack: @2020-06-13 03:43:36.682 7f035a25e700 -1 /home/jenkins-build/build/workspace/ceph-dev-new-build/ARCH/x86_64/AVAILABLE_ARCH/x86_64/AVAILABLE_DIST/centos7/DIST/cento
+found: 41250: Bug #41250 (Resolved): osd/PrimaryLogPG: Access destroyed references in finish_degraded_object
+excerpt: 41250: see https://github.com/ceph/ceph/pull/29663 trace： <pre> 2019-08-14 12:33:12.362180 7f2760e18700 -1 *** Caught signal (Segmentation fault) ** in thread 7f2760e18700 thread_name:tp_peering 1: (()+0xa75700) [0x557a7e762700] 2: (()+0xf5e0) [0x7f277b6e55e0] 3: (std::basic_string<char, std::char_traits<c
+found: 38294: Bug #38294 (Resolved): osd/PG.cc: 6141: FAILED ceph_assert(info.history.same_interval_since != 0) during upgrade
+excerpt: 38294: <pre> 2019-02-13T11:18:31.075 INFO:tasks.ceph.osd.7.smithi053.stderr:/build/ceph-14.0.1-2906-gec352ea/src/osd/PG.cc: In function 'void PG::start_peering_interval(OSDMapRef, const std::vector<int>&, int, const std::vector<int>&, int, ObjectStore::Transaction*)' thread 7f8638607700 time 2019-02-13 11:
+found: 37654: Bug #37654 (Resolved): FAILED ceph_assert(info.history.same_interval_since != 0) in PG::start_peering_interval()
+excerpt: 37654: <pre> 2018-12-10T20:39:30.263 INFO:tasks.ceph.osd.0.smithi201.stderr:/build/ceph-14.0.1-1562-g5f72143/src/osd/PG.cc: In function 'void PG::start_peering_interval(OSDMapRef, const std::vector<int>&, int, const std::vector<int>&, int, ObjectStore::Transaction*)' thread 7efec24fe700 time 2018-12-10 20:
+found: 24588: Bug #24588 (Resolved): osd: may get empty info at recovery
+excerpt: 24588: 2018-06-15 20:34:16.421720 7f89d2c24700 -1 /home/zzr/ceph.sf/src/osd/PG.cc: In function 'void PG::start_peering_interval(OSDMapRef, const std::vector<int>&, int, const std::vector<int>&, int, ObjectStore::Transaction*)' thread 7f89d2c24700 time 2018-06-15 20:34:16.418445 /home/zzr/ceph.sf/src/osd/PG
+found: 22144: Bug #22144 (Can't reproduce): *** Caught signal (Aborted) ** in thread thread_name:tp_peering
+excerpt: 22144: Receiving the above error across multiple OSD's running either Bluestore or Filestore. Causes the OSD to go into a continuous loop and has brought down the cluster, has been experienced by atleast one other user on the [ML] -9> 2017-11-15 17:37:14.696229 7fa4ec50f700 1 osd.37 pg_epoch: 161571 pg[6.2
+found: 21833: Bug #21833 (Resolved): Multiple asserts caused by DNE pgs left behind after lots of OSD restarts
+excerpt: 21833: <pre> -17> 2017-10-17 00:33:47.342829 7fde3f784e80 10 read_log_and_missing done -16> 2017-10-17 00:33:47.343839 7fde3f784e80 10 osd.137 pg_epoch: 440601 pg[3.1ca7( v 440170'847999 lc 440078'847998 (438151'846486,440170'847999] local-lis/les=440557/440558 n=1653 ec=97501/97501 lis/c 440557/438436 les
+found: 21211: Bug #21211 (Need More Info): 12.2.0,cephfs(meta replica 2, data ec 2+1),ceph-osd coredump
+excerpt: 21211: ceph version 12.2.0 (32ce2a3ae5239ee33d6150705cdb24d43bab910c) luminous (rc) 1: (()+0xa23b21) [0x7fe4a148bb21] 2: (()+0xf370) [0x7fe49e098370] 3: (gsignal()+0x37) [0x7fe49d0c21d7] 4: (abort()+0x148) [0x7fe49d0c38c8] 5: (ceph::__ceph_assert_fail(char const*, char const*, int, char const*)+0x284) [0x7

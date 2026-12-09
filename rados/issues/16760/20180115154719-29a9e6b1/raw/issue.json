@@ -1,0 +1,176 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 3489,
+  "name": "David Peraza"
+ },
+ "closed_on": null,
+ "created_on": "2016-07-20T23:25:15Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "other"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "503"
+   ]
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "OSD"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": null
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "During our system test at Cisco one of the things we do is simulate a complete storage failure. We do this by taking all storage nodes offline from the CIMC or UCSM. I our test we have 4 storage nodes 3 of them with 7 osds each and a forth one with 4 osds. After taking all storage nodes donw and waiting for more than 6 hours. We still see the ceph status in warning and the osds of the last storage node we took down still show up and in:\r\n\r\ncephmon_4612 [ceph@david_server-3 /]$ ceph status\r\n    cluster dbc29438-d3e0-4e0c-852b-170aaf4bd935\r\n     health HEALTH_WARN\r\n            810 pgs degraded\r\n            3 pgs stale\r\n            810 pgs stuck degraded\r\n            386 pgs stuck inactive\r\n            3 pgs stuck stale\r\n            1024 pgs stuck unclean\r\n            810 pgs stuck undersized\r\n            810 pgs undersized\r\n     monmap e1: 3 mons at {ceph-david_server-1=20.0.0.7:6789/0,ceph-david_server-2=20.0.0.6:6789/0,ceph-david_server-3=20.0.0.5:6789/0}\r\n            election epoch 6, quorum 0,1,2 ceph-david_server-3,ceph-david_server-2,ceph-david_server-1\r\n     osdmap e230: 25 osds: 7 up, 7 in; 656 remapped pgs\r\n      pgmap v498: 1024 pgs, 5 pools, 0 bytes data, 0 objects\r\n            328 MB used, 19391 GB / 19392 GB avail\r\n                 422 active+undersized+degraded+remapped\r\n                 383 undersized+degraded+peered\r\n                 211 active\r\n                   5 active+undersized+degraded\r\n                   3 stale\r\n\r\nAnd ceph monitors never get notified that those osd are down:\r\n[ceph@david_server-3 /]$ ceph osd stat\r\n     osdmap e230: 25 osds: 7 up, 7 in; 656 remapped pgs\r\n\r\nThis could stay like this for hours. The documentation says that after 900 Seconds if OSD are not reporting it will mark them down and eventually after 300 seconds out. \r\n\r\nI looked around to check if there is a config option to allow for osd daemon to force the report to the monitor but I can't find anything\r\n\r\nWe will like to be able to know that the cluster is down and in Error state but instead we see as warning.\r\n\r\nHere is my ceph info\r\n\r\n[ceph@david_server-3 /]$ ceph version\r\nceph version 0.94.5-9.el7cp (deef183a81111fa5e128ec88c90a32c9587c615d)\r\n\r\n[ceph@david_server-3 /]$ cat /etc/redhat-release\r\nRed Hat Enterprise Linux Server release 7.2 (Maipo)\r\n\r\nHere is my ceph config:\r\n\r\n[ceph@david_server-3 /]$ cat /etc/ceph/ceph.conf\r\n# Please do not change this file directly since it is managed by Ansible and will be overwritten\r\n\r\n[global]\r\n  auth cluster required = cephx\r\n  auth service required = cephx\r\n  auth client required = cephx\r\n  cephx require signatures = True # Kernel RBD does NOT support signatures!\r\n  cephx cluster require signatures = True\r\n  cephx service require signatures = False\r\n  fsid = dbc29438-d3e0-4e0c-852b-170aaf4bd935\r\n  max open files = 131072\r\n  osd pool default pg num = 64\r\n  osd pool default pgp num = 64\r\n  osd pool default size = 3\r\n  osd pool default min size = 2\r\n  osd pool default crush rule = 0\r\n  # Disable in-memory logs\r\n  debug_lockdep = 0/0\r\n  debug_context = 0/0\r\n  debug_crush = 0/0\r\n  debug_buffer = 0/0\r\n  debug_timer = 0/0\r\n  debug_filer = 0/0\r\n  debug_objecter = 0/0\r\n  debug_rados = 0/0\r\n  debug_rbd = 0/0\r\n  debug_journaler = 0/0\r\n  debug_objectcatcher = 0/0\r\n  debug_client = 0/0\r\n  debug_osd = 0/0\r\n  debug_optracker = 0/0\r\n  debug_objclass = 0/0\r\n  debug_filestore = 0/0\r\n  debug_journal = 0/0\r\n  debug_ms = 0/0\r\n  debug_monc = 0/0\r\n  debug_tp = 0/0\r\n  debug_auth = 0/0\r\n  debug_finisher = 0/0\r\n  debug_heartbeatmap = 0/0\r\n  debug_perfcounter = 0/0\r\n  debug_asok = 0/0\r\n  debug_throttle = 0/0\r\n  debug_mon = 0/0\r\n  debug_paxos = 0/0\r\n  debug_rgw = 0/0\r\n\r\n[client]\r\n  rbd cache = true\r\n  rbd cache writethrough until flush = true\r\n  admin socket = /var/run/ceph/$cluster-$type.$id.$pid.$cctid.asok # must be writable by QEMU and allowed by SELinux or AppArmor\r\n  log file = /var/log/qemu/qemu-guest-$pid.log # must be writable by QEMU and allowed by SELinux or AppArmor\r\n\r\n[mon]\r\n  mon osd down out interval = 300\r\n  mon osd min down reporters = 7\r\n  [mon.ceph-david_server-1]\r\n    host = david_server-1\r\n    mon addr = 20.0.0.7\r\n  [mon.ceph-david_server-3]\r\n    host = david_server-3\r\n    mon addr = 20.0.0.5\r\n  [mon.ceph-david_server-2]\r\n    host = david_server-2\r\n    mon addr = 20.0.0.6\r\n\r\n[osd]\r\n  osd mkfs type = xfs\r\n  osd mkfs options xfs = -f -i size=2048\r\n  osd mount options xfs = noatime,largeio,inode64,swalloc\r\n  osd journal size = 20000\r\n  cluster_network = 30.0.0.0/24\r\n  public_network = 20.0.0.0/24\r\n  osd mon heartbeat interval = 30\r\n  # Performance tuning\r\n  filestore merge threshold = 40\r\n  filestore split multiple = 8\r\n  osd op threads = 8\r\n  filestore op threads = 8\r\n  filestore max sync interval = 5\r\n  osd max scrubs = 1\r\n  # Recovery tuning\r\n  osd recovery max active = 5\r\n  osd max backfills = 2\r\n  osd recovery op priority = 2\r\n  osd recovery max chunk = 1048576\r\n  osd recovery threads = 1\r\n  osd objectstore = filestore\r\n  osd crush update on start = true",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 16760,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2016-07-26T14:51:03Z",
+   "details": [
+    {
+     "name": "tracker_id",
+     "new_value": "2",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "subject",
+     "new_value": "detect osd failures when all osds are down",
+     "old_value": "OSDs not reported down when all storage nodes are offline",
+     "property": "attr"
+    },
+    {
+     "name": "category_id",
+     "new_value": null,
+     "old_value": "3",
+     "property": "attr"
+    }
+   ],
+   "id": 75377,
+   "notes": "This isn't really a bug.  We use the osds to do failure detection and there weren't any left around.  I'm changing this to a feature request for an external failure monitoring thing.",
+   "private_notes": false,
+   "updated_on": "2016-07-26T14:51:03Z",
+   "user": {
+    "id": 57,
+    "name": "Samuel Just"
+   }
+  },
+  {
+   "created_on": "2016-08-25T12:33:47Z",
+   "details": [
+    {
+     "name": "fixed_version_id",
+     "new_value": null,
+     "old_value": "515",
+     "property": "attr"
+    }
+   ],
+   "id": 77338,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2016-08-25T12:33:47Z",
+   "user": {
+    "id": 789,
+    "name": "Lo\u00efc Dachary"
+   }
+  },
+  {
+   "created_on": "2018-01-15T15:47:19Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "19",
+     "new_value": "OSD",
+     "old_value": null,
+     "property": "cf"
+    }
+   ],
+   "id": 104800,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2018-01-15T15:47:19Z",
+   "user": {
+    "id": 3452,
+    "name": "Patrick Donnelly"
+   }
+  }
+ ],
+ "priority": {
+  "id": 5,
+  "name": "High"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": "2016-07-20",
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "detect osd failures when all osds are down",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 2,
+  "name": "Feature"
+ },
+ "updated_on": "2018-01-15T15:47:19Z"
+}

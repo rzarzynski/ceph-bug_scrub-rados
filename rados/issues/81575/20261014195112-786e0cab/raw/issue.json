@@ -1,0 +1,157 @@
+{
+ "assigned_to": {
+  "id": 13065,
+  "name": "Laura Flores"
+ },
+ "attachments": [],
+ "author": {
+  "id": 13065,
+  "name": "Laura Flores"
+ },
+ "closed_on": null,
+ "created_on": "2026-10-08T20:45:42Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": ""
+  }
+ ],
+ "description": "In the current implementation, when a pool undergoes PG autoscaling, the balancer module does not add pg_upmap entries until the autoscale activity is complete and misplaced objects drop below the configured threshold (default 5%).\r\n\r\nThis leads to scenarios where:\r\n\r\n# PGs are highly imbalanced across OSDs during autoscale (e.g., one OSD having <10 PGs while another has >90 PGs).\r\n# Some OSDs quickly reach backfillfull/full thresholds while others remain underutilized, despite plenty of raw capacity available.\r\n# Autoscaler cannot proceed further because pools are marked full, leading to issues (blocked backfill, HEALTH_ERR).\r\n\r\nProposal:\r\n\r\n# Enhance the Balancer module so that pg_upmap entries can be applied proactively during PG autoscaling events. Specifically:\r\n# Allow the Balancer to redistribute PGs even when autoscaling is in progress.\r\n# Relax the misplaced-object threshold temporarily for balancing actions when the cluster is in a controlled autoscale state.\r\n# Ensure that pg_upmap mappings are updated incrementally as new PGs are created, reducing the risk of individual OSDs from becoming full.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 81575,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2026-10-08T20:46:58Z",
+   "details": [
+    {
+     "name": "description",
+     "new_value": "In the current implementation, when a pool undergoes PG autoscaling, the balancer module does not add pg_upmap entries until the autoscale activity is complete and misplaced objects drop below the configured threshold (default 5%).\r\n\r\nThis leads to scenarios where:\r\n\r\n# PGs are highly imbalanced across OSDs during autoscale (e.g., one OSD having <10 PGs while another has >90 PGs).\r\n# Some OSDs quickly reach backfillfull/full thresholds while others remain underutilized, despite plenty of raw capacity available.\r\n# Autoscaler cannot proceed further because pools are marked full, leading to issues (blocked backfill, HEALTH_ERR).\r\n\r\nProposal:\r\n\r\n# Enhance the Balancer module so that pg_upmap entries can be applied proactively during PG autoscaling events. Specifically:\r\n# Allow the Balancer to redistribute PGs even when autoscaling is in progress.\r\n# Relax the misplaced-object threshold temporarily for balancing actions when the cluster is in a controlled autoscale state.\r\n# Ensure that pg_upmap mappings are updated incrementally as new PGs are created, reducing the risk of individual OSDs from becoming full.",
+     "old_value": "In the current implementation, when a pool undergoes PG autoscaling, the balancer module does not add pg_upmap entries until the autoscale activity is complete and misplaced objects drop below the configured threshold (default 5%).\r\n\r\nThis leads to scenarios where:\r\n\r\n# PGs are highly imbalanced across OSDs during autoscale (e.g., one OSD having <10 PGs while another has >90 PGs).\r\n# Some OSDs quickly reach backfillfull/full thresholds while others remain underutilized, despite plenty of raw capacity available.\r\n# Autoscaler cannot proceed further because pools are marked full, leading to issues (blocked backfill, HEALTH_ERR).\r\n\r\nProposal:\r\n\r\n# Enhance the Balancer module so that pg_upmap entries can be applied proactively during PG autoscaling events. Specifically:\r\n\r\n# Allow the Balancer to redistribute PGs even when autoscaling is in progress.\r\n\r\n# Relax the misplaced-object threshold temporarily for balancing actions when the cluster is in a controlled autoscale state.\r\n\r\n# Ensure that pg_upmap mappings are updated incrementally as new PGs are created, reducing the risk of individual OSDs from becoming full.",
+     "property": "attr"
+    }
+   ],
+   "id": 374840,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-10-08T20:46:58Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-10-13T07:01:24Z",
+   "details": [],
+   "id": 375636,
+   "notes": "Hi, I had like to work on this issue. Could you please assign it to me if it is available? \r\nThanks",
+   "private_notes": false,
+   "updated_on": "2026-10-13T07:01:24Z",
+   "user": {
+    "id": 16321,
+    "name": "Moemen Mahmoud"
+   }
+  },
+  {
+   "created_on": "2026-10-14T19:51:12Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": "13065",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 376110,
+   "notes": "Thanks for your interest! I am already working on this one, so I have updated the assignee. Feel free to work on any other unassigned issue.",
+   "private_notes": false,
+   "updated_on": "2026-10-14T19:51:12Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "When PGs are scaling up/down, the balancer module should be able to add pg_upmap entries",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 7,
+  "name": "Enhancement"
+ },
+ "updated_on": "2026-10-14T19:51:12Z"
+}

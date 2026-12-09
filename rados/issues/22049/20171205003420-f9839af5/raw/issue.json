@@ -1,0 +1,162 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 5539,
+  "name": "Vladimir Pouzanov"
+ },
+ "category": {
+  "id": 111,
+  "name": "Administration/Usability"
+ },
+ "closed_on": null,
+ "created_on": "2017-11-06T16:16:18Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "1"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "CRUSH"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": null
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "A crushmap that was previously working with kraken is now failing in luminous. I've re-created the test cluster from scratch.\r\n\r\nSetup: 1 node, 2 OSDs\r\n\r\n<pre>\r\n$ ceph osd getcrushmap -o 1\r\n$ crushtool -d 1 -o 2\r\n$ crushtool -c 2 -o 3\r\n2:43 error: parse error at ''\r\n# cat 2\r\n# begin crush map\r\ntunable choose_local_tries 0\r\ntunable choose_local_fallback_tries 0\r\ntunable choose_total_tries 50\r\ntunable chooseleaf_descend_once 1\r\ntunable chooseleaf_vary_r 1\r\ntunable chooseleaf_stable 1\r\ntunable straw_calc_version 1\r\ntunable allowed_bucket_algs 54\r\n\r\n# devices\r\ndevice 0 osd.0\r\ndevice 1 osd.1\r\n\r\n# types\r\ntype 0 osd\r\ntype 1 host\r\ntype 2 chassis\r\ntype 3 rack\r\ntype 4 row\r\ntype 5 pdu\r\ntype 6 pod\r\ntype 7 room\r\ntype 8 datacenter\r\ntype 9 region\r\ntype 10 root\r\n\r\n# buckets\r\nhost sb1 {\r\n\tid -3\t\t# do not change unnecessarily\r\n\t# weight 0.098\r\n\talg straw2\r\n\thash 0\t# rjenkins1\r\n\titem osd.0 weight 0.049\r\n\titem osd.1 weight 0.049\r\n}\r\nroot default {\r\n\tid -1\t\t# do not change unnecessarily\r\n\t# weight 0.098\r\n\talg straw2\r\n\thash 0\t# rjenkins1\r\n\titem sb1 weight 0.098\r\n}\r\nhost sb1~hdd {\r\n\tid -4\t\t# do not change unnecessarily\r\n\t# weight 0.098\r\n\talg straw2\r\n\thash 0\t# rjenkins1\r\n\titem osd.0 weight 0.049\r\n\titem osd.1 weight 0.049\r\n}\r\nroot default~hdd {\r\n\tid -2\t\t# do not change unnecessarily\r\n\t# weight 0.098\r\n\talg straw2\r\n\thash 0\t# rjenkins1\r\n\titem sb1~hdd weight 0.098\r\n}\r\n\r\n# rules\r\nrule replicated_rule {\r\n\truleset 0\r\n\ttype replicated\r\n\tmin_size 1\r\n\tmax_size 10\r\n\tstep take default\r\n\tstep chooseleaf firstn 0 type host\r\n\tstep emit\r\n}\r\n\r\n# end crush map\r\n</pre>",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 22049,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2017-11-06T16:45:42Z",
+   "details": [],
+   "id": 101951,
+   "notes": "It looks that it's related to \"default~hdd\" entry, and is similar to http://tracker.ceph.com/issues/4779\r\n\r\nThe question is, why ceph generates default items with ids that crushmap doesn't support?",
+   "private_notes": false,
+   "updated_on": "2017-11-06T16:45:42Z",
+   "user": {
+    "id": 5539,
+    "name": "Vladimir Pouzanov"
+   }
+  },
+  {
+   "created_on": "2017-12-05T00:34:20Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "category_id",
+     "new_value": "111",
+     "old_value": null,
+     "property": "attr"
+    },
+    {
+     "name": "19",
+     "new_value": "CRUSH",
+     "old_value": null,
+     "property": "cf"
+    }
+   ],
+   "id": 103226,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2017-12-05T00:34:20Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": "2017-11-06",
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "crushtool fails to compile its own output, failing with error: parse error at ''",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2017-12-05T00:34:20Z"
+}

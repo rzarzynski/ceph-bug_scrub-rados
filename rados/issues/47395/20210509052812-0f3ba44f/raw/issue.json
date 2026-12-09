@@ -1,0 +1,136 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 11700,
+  "name": "Morteza Bashsiz"
+ },
+ "closed_on": null,
+ "created_on": "2020-09-11T05:07:55Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "593"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": [
+    "rbd"
+   ]
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "In my ceph cluster, when i run the *ceph df detail* command it shows me like as following result\r\n<pre><code class=\"text\">\r\nRAW STORAGE:\r\n    CLASS     SIZE        AVAIL       USED        RAW USED     %RAW USED \r\n    hdd        62 TiB      52 TiB      10 TiB       10 TiB         16.47 \r\n    ssd       8.7 TiB     8.4 TiB     370 GiB      377 GiB          4.22 \r\n    TOTAL      71 TiB      60 TiB      11 TiB       11 TiB         14.96 \r\n \r\nPOOLS:\r\n    POOL                ID     STORED      OBJECTS     USED        %USED     MAX AVAIL     QUOTA OBJECTS     QUOTA BYTES     DIRTY       USED COMPR     UNDER COMPR \r\n    rbd-kubernetes      36     288 GiB      71.56k     865 GiB      1.73        16 TiB     N/A               N/A              71.56k            0 B             0 B \r\n    rbd-cache           41     2.4 GiB     208.09k     7.2 GiB      0.09       2.6 TiB     N/A               N/A             205.39k            0 B             0 B \r\n    cephfs-metadata     51     529 MiB         221     1.6 GiB         0        16 TiB     N/A               N/A                 221            0 B             0 B \r\n    cephfs-data         52     1.0 GiB         424     3.1 GiB         0        16 TiB     N/A               N/A                 424            0 B             0 B \r\n\r\n</code></pre>\r\n\r\nSo i have a question about the result As you can see, sum of my pools used storage is less than 1 TB, But in RAW STORAGE section the used from HDD hard disks is 10TB and it is growing every day.I think this is unusual and something is wrong with this CEPH cluster.\r\n\r\nAnd also FYI the output of *ceph osd dump | grep replicated* is\r\n\r\n<pre><code class=\"text\">\r\npool 36 'rbd-kubernetes' replicated size 3 min_size 2 crush_rule 0 object_hash rjenkins pg_num 256 pgp_num 244 pg_num_target 64 pgp_num_target 64 last_change 1376476 lfor 2193/2193/2193 flags hashpspool,selfmanaged_snaps,creating tiers 41 read_tier 41 write_tier 41 stripe_width 0 application rbd\r\npool 41 'rbd-cache' replicated size 3 min_size 2 crush_rule 1 object_hash rjenkins pg_num 64 pgp_num 64 autoscale_mode on last_change 1376476 lfor 2193/2193/2193 flags hashpspool,incomplete_clones,selfmanaged_snaps,creating tier_of 36 cache_mode writeback target_bytes 1000000000000 hit_set bloom{false_positive_probability: 0.05, target_size: 0, seed: 0} 3600s x1 decay_rate 0 search_last_n 0 min_read_recency_for_promote 1 min_write_recency_for_promote 1 stripe_width 0\r\npool 51 'cephfs-metadata' replicated size 3 min_size 2 crush_rule 0 object_hash rjenkins pg_num 32 pgp_num 32 autoscale_mode on last_change 31675 flags hashpspool stripe_width 0 pg_autoscale_bias 4 pg_num_min 16 recovery_priority 5 application cephfs\r\npool 52 'cephfs-data' replicated size 3 min_size 2 crush_rule 0 object_hash rjenkins pg_num 32 pgp_num 32 autoscale_mode on last_change 742334 flags hashpspool,selfmanaged_snaps stripe_width 0 application cephfs\r\n</code></pre>\r\n\r\nCeph Version *ceph -v* \r\n<pre><code class=\"text\">\r\nceph version 14.2.10 (b340acf629a010a74d90da5782a2c5fe0b54ac20) nautilus (stable)\r\n</code></pre>\r\n\r\nCeph OSD versions  *ceph tell osd.0 version* return for all OSDs like\r\n<pre><code class=\"text\">\r\nosd.0: {\r\n    \"version\": \"ceph version 14.2.10 (b340acf629a010a74d90da5782a2c5fe0b54ac20) nautilus (stable)\"\r\n}\r\n</code></pre>\r\n\r\nCeph status *ceph -s*\r\n\r\n<pre><code class=\"text\">\r\ncluster:\r\n    id:     6a86aee0-3171-4824-98f3-2b5761b09feb\r\n    health: HEALTH_OK\r\n \r\n  services:\r\n    mon: 3 daemons, quorum ceph-sn-03,ceph-sn-02,ceph-sn-01 (age 37h)\r\n    mgr: ceph-sn-01(active, since 4d), standbys: ceph-sn-03, ceph-sn-02\r\n    mds: cephfs-shared:1 {0=ceph-sn-02=up:active} 2 up:standby\r\n    osd: 63 osds: 63 up (since 41h), 63 in (since 41h)\r\n \r\n  task status:\r\n    scrub status:\r\n        mds.ceph-sn-02: idle\r\n \r\n  data:\r\n    pools:   4 pools, 384 pgs\r\n    objects: 280.29k objects, 293 GiB\r\n    usage:   11 TiB used, 60 TiB / 71 TiB avail\r\n    pgs:     384 active+clean\r\n</code></pre>\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 47395,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2021-05-09T05:28:12Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 194461,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2021-05-09T05:28:12Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "ceph raw used is more than total used in all pools (ceph df detail)",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2021-05-09T05:28:12Z"
+}

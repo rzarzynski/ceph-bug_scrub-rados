@@ -1,0 +1,411 @@
+{
+ "assigned_to": {
+  "id": 4848,
+  "name": "Fr\u00e9d\u00e9ric NASS"
+ },
+ "attachments": [],
+ "author": {
+  "id": 4848,
+  "name": "Fr\u00e9d\u00e9ric NASS"
+ },
+ "closed_on": null,
+ "created_on": "2024-06-24T08:15:09Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Community (user)"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": "73327"
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": "user-dev"
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "Over the years, we've observed many Ceph users in critical situations involving data loss due to initial poor designs or incorrect configurations.\r\nIn several cases where data loss occurred, it was attributed to the use of min_size=1 (with replicated pools) or min_size < k+1 (with erasure-coded pools).\r\n\r\nIn this conversation [1], Wes suggested that Ceph itself could display a HEALTH_WARN message (in \"ceph -s\", \"ceph health detail\", etc.) - that could be muted - when using replicated pools with min_size=1 are used, or using erasure-coded pools with min_size < k+1. This would alert users about the increased risk of data loss/incomplete PGs/Unfound objects when using these values and discourage their use.\r\n\r\nThis tracker is to discuss the feasibility of implementing such warning.\r\n\r\n[1] https://www.mail-archive.com/ceph-users@ceph.io/msg25622.html",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 66641,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2024-06-25T10:41:48Z",
+   "details": [],
+   "id": 266732,
+   "notes": "I would be in favor of such an option. Note that currently Ceph's \"stretch mode\" is currently programmed to set min_size=1 when entering \"degraded stretch mode\". See this tracker: https://tracker.ceph.com/issues/64842. So if an operator would be fine with having the min_size=1 policy and explicitly sets it, then I think it also makes sense to change the policy in the stretch mode case (if this policy know would get created).",
+   "private_notes": false,
+   "updated_on": "2024-06-25T10:41:48Z",
+   "user": {
+    "id": 3579,
+    "name": "Stefan Kooman"
+   }
+  },
+  {
+   "created_on": "2024-07-24T14:41:41Z",
+   "details": [
+    {
+     "name": "31",
+     "new_value": "user-dev",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 270128,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-07-24T14:41:41Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2024-07-24T14:56:07Z",
+   "details": [
+    {
+     "name": "tag_list",
+     "new_value": "user-dev",
+     "old_value": "",
+     "property": "attr"
+    }
+   ],
+   "id": 270133,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-07-24T14:56:07Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2024-09-22T00:03:49Z",
+   "details": [],
+   "id": 276927,
+   "notes": "I agree strongly",
+   "private_notes": false,
+   "updated_on": "2024-09-22T00:03:49Z",
+   "user": {
+    "id": 4644,
+    "name": "Anthony D'Atri"
+   }
+  },
+  {
+   "created_on": "2024-10-03T23:58:41Z",
+   "details": [
+    {
+     "name": "tag_list",
+     "new_value": "user-dev, low-hanging-fruit",
+     "old_value": "user-dev",
+     "property": "attr"
+    }
+   ],
+   "id": 277884,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-10-03T23:58:41Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2025-09-29T13:19:27Z",
+   "details": [],
+   "id": 321925,
+   "notes": "I am going to work on this issue now.",
+   "private_notes": false,
+   "updated_on": "2025-09-29T13:19:27Z",
+   "user": {
+    "id": 15786,
+    "name": "Matty Williams"
+   }
+  },
+  {
+   "created_on": "2025-10-01T14:41:19Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": "15786",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 322166,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2025-10-01T14:41:19Z",
+   "user": {
+    "id": 15786,
+    "name": "Matty Williams"
+   }
+  },
+  {
+   "created_on": "2025-10-01T15:07:02Z",
+   "details": [
+    {
+     "name": "done_ratio",
+     "new_value": "60",
+     "old_value": "0",
+     "property": "attr"
+    }
+   ],
+   "id": 322171,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2025-10-01T15:07:02Z",
+   "user": {
+    "id": 15786,
+    "name": "Matty Williams"
+   }
+  },
+  {
+   "created_on": "2025-10-01T15:49:34Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "2",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 322174,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2025-10-01T15:49:34Z",
+   "user": {
+    "id": 15786,
+    "name": "Matty Williams"
+   }
+  },
+  {
+   "created_on": "2025-11-13T09:17:14Z",
+   "details": [
+    {
+     "name": "21",
+     "new_value": "65718",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 326837,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2025-11-13T09:17:14Z",
+   "user": {
+    "id": 15786,
+    "name": "Matty Williams"
+   }
+  },
+  {
+   "created_on": "2026-10-19T12:34:25Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "1",
+     "old_value": "2",
+     "property": "attr"
+    },
+    {
+     "name": "assigned_to_id",
+     "new_value": null,
+     "old_value": "15786",
+     "property": "attr"
+    },
+    {
+     "name": "done_ratio",
+     "new_value": "0",
+     "old_value": "60",
+     "property": "attr"
+    }
+   ],
+   "id": 376652,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-10-19T12:34:25Z",
+   "user": {
+    "id": 15786,
+    "name": "Matty Williams"
+   }
+  },
+  {
+   "created_on": "2026-10-19T12:36:45Z",
+   "details": [],
+   "id": 376653,
+   "notes": "I attempted to implement this change in this PR: https://github.com/ceph/ceph/pull/65718\r\nHowever, this change causes several QA tests to fail as they now hit this health warning, when they didn't previously.\r\nTherefore, I closed the PR.",
+   "private_notes": false,
+   "updated_on": "2026-10-19T12:36:45Z",
+   "user": {
+    "id": 15786,
+    "name": "Matty Williams"
+   }
+  },
+  {
+   "created_on": "2026-10-31T19:55:22Z",
+   "details": [],
+   "id": 381352,
+   "notes": "Picking this up: https://github.com/ceph/ceph/pull/73327 (supersedes https://github.com/ceph/ceph/pull/65718, which the stale bot closed).\n\nThe QA failures Matty hit are most likely due to test environments that don't use qa/tasks/ceph.conf.template, the only place #65718 disabled the warning:\n* qa/tasks/cephadm.conf: cephadm suites, with a default EC profile k=2 m=1, so min_size = k\n* src/vstart.sh: osd_pool_default_min_size = 1, used by make check and the API/dashboard tests\n* qa/standalone/ceph-helpers.sh: run_mon defaults\n* the rook CI cluster spec\n\nThe new PR disables the warning in all of them and adds a standalone test (qa/standalone/mon/health-pool-min-size.sh). It also skips size=1 pools (already covered by POOL_NO_REDUNDANCY) and stretch pools in degraded stretch mode, as Stefan suggested above. For EC m=1, it recommends m >= 2 instead of min_size = k+1.\n\nA teuthology run (rados, orch:cephadm, smoke) from someone with Sepia access would be much appreciated.",
+   "private_notes": false,
+   "updated_on": "2026-10-31T19:55:22Z",
+   "user": {
+    "id": 4848,
+    "name": "Fr\u00e9d\u00e9ric NASS"
+   }
+  },
+  {
+   "created_on": "2026-11-05T20:47:54Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "13",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "assigned_to_id",
+     "new_value": "4848",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 383341,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-11-05T20:47:54Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-11-06T09:13:25Z",
+   "details": [
+    {
+     "name": "21",
+     "new_value": "73327",
+     "old_value": "65718",
+     "property": "cf"
+    }
+   ],
+   "id": 383574,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-11-06T09:13:25Z",
+   "user": {
+    "id": 15786,
+    "name": "Matty Williams"
+   }
+  },
+  {
+   "created_on": "2026-11-12T21:43:08Z",
+   "details": [],
+   "id": 385161,
+   "notes": "Review in progress.",
+   "private_notes": false,
+   "updated_on": "2026-11-12T21:43:08Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2026-11-19T21:22:28Z",
+   "details": [],
+   "id": 386706,
+   "notes": "Same",
+   "private_notes": false,
+   "updated_on": "2026-11-19T21:22:28Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-11-30T20:56:33Z",
+   "details": [],
+   "id": 389020,
+   "notes": "Approved.",
+   "private_notes": false,
+   "updated_on": "2026-11-30T20:56:33Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 13,
+  "is_closed": false,
+  "name": "Fix Under Review"
+ },
+ "subject": "HEALTH_WARN on min_size=1 with replicated pools or min_size < k+1 with ec pools",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 7,
+  "name": "Enhancement"
+ },
+ "updated_on": "2026-11-30T20:56:33Z"
+}

@@ -1,0 +1,1 @@
+If a user requests multiple scrubs or deep-scrubs, they should be able to cancel the requests.  It may be that they notice client performance affects.  This is more important for backport once QOS enhancements will keep scrub from having any reduction in client performance.

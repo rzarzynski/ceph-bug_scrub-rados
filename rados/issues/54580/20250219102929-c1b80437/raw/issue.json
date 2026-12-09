@@ -1,0 +1,207 @@
+{
+ "assigned_to": {
+  "id": 15044,
+  "name": "Jordan Ye"
+ },
+ "attachments": [],
+ "author": {
+  "id": 7374,
+  "name": "Ernesto Puerta"
+ },
+ "category": {
+  "id": 127,
+  "name": "Security"
+ },
+ "closed_on": null,
+ "created_on": "2022-03-16T10:59:51Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Support"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "Monitor",
+    "ceph cli"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "h3. Context\r\n\r\nIt has been reported by several users that @ceph config dump@ and @ceph config-key dump@ may expose sensitive information (Grafana admin password, RGW API keys, RBD mirror secrets, etc.). These users would prefer to have a dump that omits or redacts the secrets from that output (in a similar way as password inputs mask the remembered passwords).\r\n\r\n<pre>\r\n# ceph config-key dump\r\n...\r\n       \"config-history/xx/+mgr/mgr/dashboard/RGW_API_ACCESS_KEY\": \"12345679ABCDEF\",\r\n...\r\n</pre>\r\n\r\nh3. Implementation proposal\r\n\r\nCeph options support \"flags\":https://github.com/ceph/ceph/blob/cac29ca70a76ddf7a04ee12aaf7ed2012cd12f22/src/common/options.h#L119-L127, so a new flag (e.g.: @FLAG_SECRET@) could be used to hint that a given option contains sensitive information and it therefore shouldn't be reproduced by default.\r\n\r\nIn order to still allow users to perform a complete dump of settings, a new command option should be specified (e.g.: @ceph config-key dump --include-secrets).\r\n\r\n*Before:*\r\n<pre>\r\n# ceph config-key dump\r\n...\r\n       \"config-history/xx/+mgr/mgr/dashboard/RGW_API_ACCESS_KEY\": \"*****************\",\r\n...\r\n</pre>\r\n\r\n*After:*\r\n<pre>\r\n# ceph config-key dump --secrets\r\n...\r\n       \"config-history/xx/+mgr/mgr/dashboard/RGW_API_ACCESS_KEY\": \"12345679ABCDEF\",\r\n...\r\n\r\n</pre>\r\n\r\nh3. References\r\n* https://tracker.ceph.com/issues/37503\r\n* \"Kubernetes secrets\":https://kubernetes.io/docs/tasks/configmap-secret/managing-secret-using-kubectl/",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "fixed_version": {
+  "id": 642,
+  "name": "v18.0.0"
+ },
+ "id": 54580,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2024-08-11T07:15:17Z",
+   "details": [
+    {
+     "name": "2",
+     "new_value": "quincy",
+     "old_value": "quincy, pacific",
+     "property": "cf"
+    }
+   ],
+   "id": 272444,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-08-11T07:15:17Z",
+   "user": {
+    "id": 4673,
+    "name": "Konstantin Shalygin"
+   }
+  },
+  {
+   "created_on": "2024-10-04T05:31:22Z",
+   "details": [
+    {
+     "name": "tag_list",
+     "new_value": "security, low-hanging-fruit",
+     "old_value": "security",
+     "property": "attr"
+    }
+   ],
+   "id": 277902,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-10-04T05:31:22Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2024-11-08T21:42:05Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": "15044",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 280490,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-11-08T21:42:05Z",
+   "user": {
+    "id": 15044,
+    "name": "Jordan Ye"
+   }
+  },
+  {
+   "created_on": "2024-11-15T21:55:34Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "2",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 281044,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-11-15T21:55:34Z",
+   "user": {
+    "id": 15044,
+    "name": "Jordan Ye"
+   }
+  },
+  {
+   "created_on": "2025-02-19T10:29:29Z",
+   "details": [
+    {
+     "name": "2",
+     "new_value": "",
+     "old_value": "quincy",
+     "property": "cf"
+    }
+   ],
+   "id": 287526,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2025-02-19T10:29:29Z",
+   "user": {
+    "id": 4673,
+    "name": "Konstantin Shalygin"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 2,
+  "is_closed": false,
+  "name": "In Progress"
+ },
+ "subject": "common/options: add FLAG_SECURE to Ceph options",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 2,
+  "name": "Feature"
+ },
+ "updated_on": "2025-02-19T10:29:29Z"
+}

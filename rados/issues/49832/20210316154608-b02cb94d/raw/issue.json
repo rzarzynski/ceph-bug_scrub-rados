@@ -1,0 +1,132 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 10543,
+  "name": "Deepika Upadhyay"
+ },
+ "closed_on": null,
+ "created_on": "2021-03-16T15:45:49Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "<pre>\r\n*** Caught signal (Segmentation fault) **\r\n in thread 7f47b1bbc640 thread_name:ms_dispatch\r\n ceph version 17.0.0-2075-g6808731ab32 (6808731ab324581eb3beaf3e5666b95a9645a10c) quincy (dev)\r\n 1: /home/ideepika/ceph-base/ceph/build/bin/ceph-osd(+0x327ea16) [0x56315b338a16]\r\n 2: /lib64/libpthread.so.0(+0x141e0) [0x7f47c45ba1e0]\r\n 3: (boost::asio::executor::destroy()+0x1f) [0x56315b74167b]\r\n 4: (boost::asio::executor::~executor()+0x18) [0x56315b741658]\r\n 5: (boost::asio::detail::io_object_executor<boost::asio::executor>::~io_object_executor()+0x18) [0x56315b74aa62]\r\n 6: (boost::asio::detail::io_object_impl<boost::asio::detail::deadline_timer_service<boost::asio::detail::chrono_time_traits<std::chrono::_V2::steady_clock, boost::asio::wait_traits<std::chrono::_V2::steady_clock> > >, boost::asio::executor>::~io_object_impl()+0x36) [0x56315b74aa9c]\r\n 7: (boost::asio::basic_waitable_timer<std::chrono::_V2::steady_clock, boost::asio::wait_traits<std::chrono::_V2::steady_clock>, boost::asio::executor>::~basic_waitable_timer()+0x18) [0x56315b74aa46]\r\n 8: (std::_Optional_payload_base<boost::asio::basic_waitable_timer<std::chrono::_V2::steady_clock, boost::asio::wait_traits<std::chrono::_V2::steady_clock>, boost::asio::executor> >::_M_destroy()+0x20) [0x56315b748734]\r\n 9: (std::_Optional_payload_base<boost::asio::basic_waitable_timer<std::chrono::_V2::steady_clock, boost::asio::wait_traits<std::chrono::_V2::steady_clock>, boost::asio::executor> >::_M_reset()+0x24) [0x56315b745f1c]\r\n 10: (std::_Optional_payload<boost::asio::basic_waitable_timer<std::chrono::_V2::steady_clock, boost::asio::wait_traits<std::chrono::_V2::steady_clock>, boost::asio::executor>, false, false, false>::~_Optional_payload()+0x18) [0x56315b7439d6]\r\n 11: (std::_Optional_base<boost::asio::basic_waitable_timer<std::chrono::_V2::steady_clock, boost::asio::wait_traits<std::chrono::_V2::steady_clock>, boost::asio::executor>, false, false>::~_Optional_base()+0x18) [0x56315b742c70]\r\n 12: (std::optional<boost::asio::basic_waitable_timer<std::chrono::_V2::steady_clock, boost::asio::wait_traits<std::chrono::_V2::steady_clock>, boost::asio::executor> >::~optional()+0x18) [0x56315b742c8c]\r\n 13: (MonClient::MonCommand::~MonCommand()+0x1e) [0x56315b74333a]\r\n 14: (MonClient::_finish_command(MonClient::MonCommand*, boost::system::error_code, std::basic_string_view<char, std::char_traits<char> >, ceph::buffer::v15_2_0::list&&)+0x2c9) [0x56315b737c1f]\r\n 15: (MonClient::handle_mon_command_ack(MMonCommandAck*)+0x5cb) [0x56315b736d37]\r\n 16: (MonClient::ms_dispatch(Message*)+0x5ba) [0x56315b72c088]\r\n 17: (Dispatcher::ms_dispatch2(boost::intrusive_ptr<Message> const&)+0x5c) [0x56315a90b252]\r\n 18: (Messenger::ms_deliver_dispatch(boost::intrusive_ptr<Message> const&)+0xe9) [0x56315b9877e5]\r\n 19: (DispatchQueue::entry()+0x626) [0x56315b9865c6]\r\n 20: (DispatchQueue::DispatchThread::entry()+0x1c) [0x56315b67f1b6]\r\n 21: (Thread::entry_wrapper()+0x83) [0x56315b3c15d7]\r\n 22: (Thread::_entry_func(void*)+0x18) [0x56315b3c154a]\r\n 23: /lib64/libpthread.so.0(+0x93f9) [0x7f47c45af3f9]\r\n 24: clone()\r\n</pre>\r\n\r\ntried ninja build on master and caught this segfault on fedora 33\r\ncommit on: 9e2ce9de3bf8a3dfbbd380f70ba7a253d260751c",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 49832,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2021-03-16T15:46:08Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "34",
+     "property": "attr"
+    }
+   ],
+   "id": 187776,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2021-03-16T15:46:08Z",
+   "user": {
+    "id": 10543,
+    "name": "Deepika Upadhyay"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "Segmentation fault: in thread_name:ms_dispatch",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2021-03-16T15:46:08Z"
+}

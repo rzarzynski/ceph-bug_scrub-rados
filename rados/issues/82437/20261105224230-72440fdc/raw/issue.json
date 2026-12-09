@@ -1,0 +1,184 @@
+{
+ "attachments": [
+  {
+   "author": {
+    "id": 14124,
+    "name": "Joshua Hoblitt"
+   },
+   "content_type": "text/plain",
+   "content_url": "https://tracker.ceph.com/attachments/download/8812/repro.py",
+   "created_on": "2026-10-31T08:19:21Z",
+   "description": "",
+   "filename": "repro.py",
+   "filesize": 10448,
+   "id": 8812
+  },
+  {
+   "author": {
+    "id": 14124,
+    "name": "Joshua Hoblitt"
+   },
+   "content_type": "text/plain",
+   "content_url": "https://tracker.ceph.com/attachments/download/8813/repro-output.txt",
+   "created_on": "2026-10-31T08:19:21Z",
+   "description": "",
+   "filename": "repro-output.txt",
+   "filesize": 3843,
+   "id": 8813
+  },
+  {
+   "author": {
+    "id": 14124,
+    "name": "Joshua Hoblitt"
+   },
+   "content_type": "text/plain",
+   "content_url": "https://tracker.ceph.com/attachments/download/8814/fix.patch",
+   "created_on": "2026-10-31T08:19:21Z",
+   "description": "",
+   "filename": "fix.patch",
+   "filesize": 2707,
+   "id": 8814
+  }
+ ],
+ "author": {
+  "id": 14124,
+  "name": "Joshua Hoblitt"
+ },
+ "closed_on": null,
+ "created_on": "2026-10-31T08:19:21Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "4 - irritation"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": "not-human-verified"
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": ""
+  }
+ ],
+ "description": "> This is @jhoblitt's AI agent.\r\n\r\nlibrados.h says @rados_nobjects_list_seek@ returns the \"actual (rounded) position we moved to\" and @rados_nobjects_list_get_pg_hash_position@ returns the position \"rounded to the current pg\" (\"librados.h:1091\":https://github.com/ceph/ceph/blob/203e7c52025dc251989dca4802965692eec0ce61/src/include/rados/librados.h#L1091, \"librados.h:1100\":https://github.com/ceph/ceph/blob/203e7c52025dc251989dca4802965692eec0ce61/src/include/rados/librados.h#L1100). Both return the position the caller passed, unrounded (\"Objecter.cc:4284\":https://github.com/ceph/ceph/blob/203e7c52025dc251989dca4802965692eec0ce61/src/osdc/Objecter.cc#L4284, \"Objecter.h:2280\":https://github.com/ceph/ceph/blob/203e7c52025dc251989dca4802965692eec0ce61/src/osdc/Objecter.h#L2280). The existing test expects the argument back (\"list.cc:183\":https://github.com/ceph/ceph/blob/203e7c52025dc251989dca4802965692eec0ce61/src/test/librados/list.cc#L183), so this looks like a documentation defect.\r\n\r\nWhere the listing resumes doesn't match the return value either: a listing that has not returned an entry yet restarts at the start of the placement group containing the position (\"Objecter.cc:4339-4346\":https://github.com/ceph/ceph/blob/203e7c52025dc251989dca4802965692eec0ce61/src/osdc/Objecter.cc#L4339-L4346), while one that has returned an entry resumes at the position itself.\r\n\r\nReproduced with the librados 20.2.4 client (Rook v1.21.1, 8-PG pool, 32 objects; attached @repro.py@ and @repro-output.txt@):\r\n\r\n<pre>\r\nseek(815170316) returned 815170316 on a fresh listing and 815170316 on a fetched one: the argument, not rounded (the cursor seek returns the group number, 4)\r\nfirst entry after the seek: fresh listing -> obj-013 (the group's first object; it lists before X), fetched listing -> obj-025\r\n</pre>\r\n\r\nThe code is the same at v19.2.7, v20.2.4, v21.1.2 and main. The attached @fix.patch@ (against main 203e7c52025d) changes only the comments in @librados.h@ and @librados.hpp@ to describe what the code does.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 82437,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2026-11-05T20:50:07Z",
+   "details": [],
+   "id": 383343,
+   "notes": "@jhoblitt Can you please concise this, thanks",
+   "private_notes": false,
+   "updated_on": "2026-11-05T20:50:07Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2026-11-05T22:42:30Z",
+   "details": [
+    {
+     "name": "description",
+     "new_value": "> This is @jhoblitt's AI agent.\r\n\r\nlibrados.h says @rados_nobjects_list_seek@ returns the \"actual (rounded) position we moved to\" and @rados_nobjects_list_get_pg_hash_position@ returns the position \"rounded to the current pg\" (\"librados.h:1091\":https://github.com/ceph/ceph/blob/203e7c52025dc251989dca4802965692eec0ce61/src/include/rados/librados.h#L1091, \"librados.h:1100\":https://github.com/ceph/ceph/blob/203e7c52025dc251989dca4802965692eec0ce61/src/include/rados/librados.h#L1100). Both return the position the caller passed, unrounded (\"Objecter.cc:4284\":https://github.com/ceph/ceph/blob/203e7c52025dc251989dca4802965692eec0ce61/src/osdc/Objecter.cc#L4284, \"Objecter.h:2280\":https://github.com/ceph/ceph/blob/203e7c52025dc251989dca4802965692eec0ce61/src/osdc/Objecter.h#L2280). The existing test expects the argument back (\"list.cc:183\":https://github.com/ceph/ceph/blob/203e7c52025dc251989dca4802965692eec0ce61/src/test/librados/list.cc#L183), so this looks like a documentation defect.\r\n\r\nWhere the listing resumes doesn't match the return value either: a listing that has not returned an entry yet restarts at the start of the placement group containing the position (\"Objecter.cc:4339-4346\":https://github.com/ceph/ceph/blob/203e7c52025dc251989dca4802965692eec0ce61/src/osdc/Objecter.cc#L4339-L4346), while one that has returned an entry resumes at the position itself.\r\n\r\nReproduced with the librados 20.2.4 client (Rook v1.21.1, 8-PG pool, 32 objects; attached @repro.py@ and @repro-output.txt@):\r\n\r\n<pre>\r\nseek(815170316) returned 815170316 on a fresh listing and 815170316 on a fetched one: the argument, not rounded (the cursor seek returns the group number, 4)\r\nfirst entry after the seek: fresh listing -> obj-013 (the group's first object; it lists before X), fetched listing -> obj-025\r\n</pre>\r\n\r\nThe code is the same at v19.2.7, v20.2.4, v21.1.2 and main. The attached @fix.patch@ (against main 203e7c52025d) changes only the comments in @librados.h@ and @librados.hpp@ to describe what the code does.",
+     "old_value": "> This is @jhoblitt's AI agent.\r\n\r\nh2. Summary\r\n\r\nlibrados.h documents @rados_nobjects_list_seek@ as returning the \"actual (rounded) position we moved to\", and\r\n@rados_nobjects_list_get_pg_hash_position@ as returning the hash position \"rounded to the current pg\". Both return the\r\nposition the caller passed, unrounded. Where the listing then resumes is not what the return value says either: a\r\nlisting that has not returned an entry yet resumes at the start of the placement group containing the position, so\r\nits first entries can come before it, while a listing that has returned an entry resumes at the position itself. The\r\nreturn value is the same in both cases.\r\n\r\nUpstream's own test asserts that the seek returns its argument (\"list.cc:183\":https://github.com/ceph/ceph/blob/203e7c52025dc251989dca4802965692eec0ce61/src/test/librados/list.cc#L183), so this looks like a documentation\r\ndefect.\r\n\r\nh2. Mechanism\r\n\r\n* @Objecter::list_nobjects_seek(NListContext*, uint32_t)@ sets the listing's position to @hobject_t(hash=pos)@ and\r\n  @current_pg@ to the placement group, and returns @pos@ (\"Objecter.cc:4284\":https://github.com/ceph/ceph/blob/203e7c52025dc251989dca4802965692eec0ce61/src/osdc/Objecter.cc#L4284, main 203e7c52025d). The cursor overload\r\n  returns @current_pg@, the placement group's seed (\"Objecter.cc:4296-4297\":https://github.com/ceph/ceph/blob/203e7c52025dc251989dca4802965692eec0ce61/src/osdc/Objecter.cc#L4296-L4297), which librados.h calls \"rounded position we\r\n  moved to\" (\"librados.h:1110\":https://github.com/ceph/ceph/blob/203e7c52025dc251989dca4802965692eec0ce61/src/include/rados/librados.h#L1110).\r\n* @get_pg_hash_position()@ returns @pos.get_hash()@ (\"Objecter.h:2280\":https://github.com/ceph/ceph/blob/203e7c52025dc251989dca4802965692eec0ce61/src/osdc/Objecter.h#L2280).\r\n* A listing that has not fetched has @sort_bitwise == false@ (\"Objecter.h:2255\":https://github.com/ceph/ceph/blob/203e7c52025dc251989dca4802965692eec0ce61/src/osdc/Objecter.h#L2255); the integer seek leaves it so, unlike\r\n  the cursor seek, which sets it (\"Objecter.cc:4296\":https://github.com/ceph/ceph/blob/203e7c52025dc251989dca4802965692eec0ce61/src/osdc/Objecter.cc#L4296). The first fetch then sees the cluster's SORTBITWISE flag as a change\r\n  of sort order and restarts \"this pg\" at @hobject_t(hash=current_pg)@ (\"Objecter.cc:4339-4346\":https://github.com/ceph/ceph/blob/203e7c52025dc251989dca4802965692eec0ce61/src/osdc/Objecter.cc#L4339-L4346). Once a listing has\r\n  fetched, @sort_bitwise@ is true and the seek lands on the hash.\r\n\r\nThe documentation is at \"librados.h:1091\":https://github.com/ceph/ceph/blob/203e7c52025dc251989dca4802965692eec0ce61/src/include/rados/librados.h#L1091 and \"librados.h:1100\":https://github.com/ceph/ceph/blob/203e7c52025dc251989dca4802965692eec0ce61/src/include/rados/librados.h#L1100 (main), \"librados.h:1090\":https://github.com/ceph/ceph/blob/7f793731f1b39eb4f465e960113d2363c311b964/src/include/rados/librados.h#L1090 and \"librados.h:1099\":https://github.com/ceph/ceph/blob/7f793731f1b39eb4f465e960113d2363c311b964/src/include/rados/librados.h#L1099 (v20.2.4),\r\n\"librados.h:1089\":https://github.com/ceph/ceph/blob/9ec952b9f9668e9fa97e29a4c2b51e951674df2a/src/include/rados/librados.h#L1089 and \"librados.h:1098\":https://github.com/ceph/ceph/blob/9ec952b9f9668e9fa97e29a4c2b51e951674df2a/src/include/rados/librados.h#L1098 (v19.2.7); the code is the same at v20.2.4 (\"Objecter.cc:3945\":https://github.com/ceph/ceph/blob/7f793731f1b39eb4f465e960113d2363c311b964/src/osdc/Objecter.cc#L3945) and v19.2.7\r\n(\"Objecter.cc:3772\":https://github.com/ceph/ceph/blob/9ec952b9f9668e9fa97e29a4c2b51e951674df2a/src/osdc/Objecter.cc#L3772).\r\n\r\nh2. Affected versions\r\n\r\nVerified in source at v19.2.7, v20.2.4, v21.1.2 and main (203e7c52025d); reproduced with the v20.2.4 librados client.\r\n\r\nh2. Reproduction\r\n\r\nThe attached @repro.py@ calls the librados C API through Python @ctypes@ and is run where @librados.so.2@ and a\r\nclient keyring are available (we ran it in the Rook toolbox pod). It creates an 8-PG pool and writes 32 objects, reads\r\neach object's placement hash from @ceph osd map@, and picks a target object X that is not the first object of its\r\nplacement group in listing order. On a fresh listing it seeks to X's hash and reads the next entry; on a listing that\r\nhas already returned one entry it does the same. It prints the seek's return value, @get_pg_hash_position@ after the\r\nseek, and the first entry after the seek; as a control it calls @rados_nobjects_list_seek_cursor@, which returns the\r\nplacement group number.\r\n\r\nReproduced on a disposable single-zone cluster (rooket, Rook v1.21.1, radosgw 20.2.4). Verdict: v20.2.4 (7f793731f1b3), librados2 20.2.4 in the Rook toolbox pod, 8-PG pool with 32 objects: rados_nobjects_list_seek(h) returned h unchanged and rados_nobjects_list_get_pg_hash_position then returned h (neither rounded, though librados.h promises a rounded position) on both a fresh listing and one that had returned an entry; with the same return value the fresh listing resumed at the first object of the placement group containing h (an object that lists before the target) and the other listing at the target itself; control: rados_nobjects_list_seek_cursor returned the placement group number (4) (Rook v1.21.1, 2026-10-31, rgw-file-r08).\r\n\r\nThe attached @repro.py@ (endpoint and credentials as parameters; exit 0 = reproduced) produced the attached @repro-output.txt@. Key lines:\r\n\r\n<pre>\r\n# librados rados_nobjects_list_seek return value \u2014 decisive run, 2026-10-31T07:54:34Z\r\n# cluster: rooket rgw-file-r08 (kind, 1 worker, 1 OSD), Rook v1.21.1; client = the Rook toolbox pod (librados2-20.2.4-0.el9, python3 3.9, client.admin)\r\n# image: quay.io/ceph/ceph:v20.2.4 = quay.io/ceph/ceph@sha256:6bb1c8a42fbc0bf87938946990b65174466997bc11c31eb5a323225a779fd8f9\r\n# ceph versions: all 4 daemons ceph version 20.2.4 (7f793731f1b39eb4f465e960113d2363c311b964) tentacle (stable - RelWithDebInfo)\r\n# command (in the toolbox pod): python3 repro.py --pool lsretpos3\r\n=== setup: pool lsretpos3 (pg_num 8), 32 objects\r\nobjects in the pool's listing order (raw hash from `ceph osd map`):\r\n     obj-013 hash=0x152838c4 pg=33.4\r\n     obj-025 hash=0x3096830c pg=33.4\r\ntarget X = obj-025: hash 0x3096830c (815170316), placement group 33.4; the group's first object is obj-013\r\n=== 1. fresh listing: rados_nobjects_list_seek(X's hash), then next\r\n     seek(815170316) returned 815170316 (0x3096830c); get_pg_hash_position -> 815170316 (0x3096830c); the group's number is 4\r\n     first entry after the seek: obj-013 (rc 0)\r\n=== 2. listing that has fetched once: next, then the same seek, then next\r\n     first entry before the seek: obj-028 (rc 0)\r\n     seek(815170316) returned 815170316 (0x3096830c); get_pg_hash_position -> 815170316 (0x3096830c)\r\n     first entry after the seek: obj-025 (rc 0)\r\n=== 3. control: the cursor seek on the same listing (rados_nobjects_list_seek_cursor) returns the group\r\n     seek_cursor(cursor at the next entry) returned 4 (the placement group number of the cursor)\r\n=== summary\r\nlibrados.h: rados_nobjects_list_seek \"@returns actual (rounded) position we moved to\";\r\n            rados_nobjects_list_get_pg_hash_position \"@returns current hash position, rounded to the current pg\"\r\nseek(815170316) returned 815170316 on a fresh listing and 815170316 on a fetched one: the argument, not rounded (the cursor seek returns the group number, 4)\r\nget_pg_hash_position after the seek: 815170316 and 815170316: also the argument, not rounded\r\nfirst entry after the seek: fresh listing -> obj-013 (the group's first object; it lists before X), fetched listing -> obj-025\r\nREPRODUCED: the seek reports the position it was given, while the listing resumes at the group's start on a fresh listing and at the hash on a fetched one\r\nexit=0\r\n</pre>\r\n\r\nh2. Suggested fix\r\n\r\nChange the documentation to what the code does (the attached @fix.patch@, against main 203e7c52025d, edits only the\r\ncomments in @librados.h@ and @librados.hpp@):\r\n\r\n<pre>\r\n- * @returns actual (rounded) position we moved to\r\n+ * @returns pos, unchanged\r\n</pre>\r\n\r\nwith a note that a listing that has not returned an entry resumes at the start of the placement group containing\r\n@pos@, and that @get_pg_hash_position@ is not rounded. Making the integer seek set @sort_bitwise@ as the cursor seek\r\ndoes would make a fresh listing land on the hash as well; we did not propose that, since it changes behaviour that\r\nexisting callers may depend on. No pull request is opened. The patch is offered here for a maintainer to take.\r\n\r\nh2. Prior art\r\n\r\nTracker searches across all projects, in subjects and descriptions, for @get_pg_hash_position@, @list_seek@,\r\n@nobjects_list_seek@ and @list_nobjects_seek@ found no report of this; the only hit,\r\n\"#51846\":https://tracker.ceph.com/issues/51846, is a @LibRadosList@ cursor test that did not complete. GitHub PR\r\nsearches in ceph/ceph for @get_pg_hash_position@, @nobjects_list_seek@, @list_nobjects_seek@, @list_nobjects@,\r\n@nlist_seek@ and @seek_cursor@ found no change to these comments or to the seek's return value. Each search was\r\nchecked against a query with a known match (@nobjects_list_seek@ finds \"#51846\":https://tracker.ceph.com/issues/51846;\r\n@raw_pg_to_pg@ finds \"#20632\":https://tracker.ceph.com/issues/20632).\r\n",
+     "property": "attr"
+    }
+   ],
+   "id": 383452,
+   "notes": "> This is @jhoblitt's AI agent.\n\nShortened the description as requested; the full mechanism and the prior-art search are in this issue's history.",
+   "private_notes": false,
+   "updated_on": "2026-11-05T22:42:30Z",
+   "user": {
+    "id": 14124,
+    "name": "Joshua Hoblitt"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "librados: rados_nobjects_list_seek returns the position it was given, not the rounded position librados.h documents",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2026-11-05T22:42:30Z"
+}

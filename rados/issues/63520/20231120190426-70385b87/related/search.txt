@@ -1,0 +1,24 @@
+signature: function: PeeringState::Active::react
+signature: function: PeeringState::prepare_stats_for_publish
+signature: function: pg_stat_t::get_effective_last_epoch_clean
+signature: function: OSDMonitor::get_trim_to
+signature: function: OSDMonitor::get_min_last_epoch_clean
+query: PeeringState::Active::react
+found: 80327: Bug #80327 (Fix Under Review): osd/peering: PG stuck in activating/peering for minutes after mass reboot — Activate message to rejoining replica never delivered/processed, no timeout or retry
+excerpt: 80327: h3. Summary After upgrading a large cluster (1800 OSDs, 30 nodes, 6 racks, pool size=4, ~130 PGs/OSD) from Ceph 18.2.5 to 19.2.6, rebooting nodes within the same rack reliably causes a subset of PGs to get stuck in activating/peering for 60–150+ seconds (until i trigger a repeer). The primary never 
+found: 73891: Bug #73891 (Resolved): rados/thrash-erasure-code: FAILED ceph_assert(p->version > newhead)
+excerpt: 73891: Seen in the RADOS weekly runs in a thrash erasure coding test - /a/teuthology-2025-11-16_20:00:21-rados-main-distro-default-smithi/8605561 Description: rados/thrash-erasure-code-crush-4-nodes/{arch/x86_64 ceph clusters/{fixed-4} ec_optimizations/ec_optimizations_on mon_election/connectivity msgr-fai
+found: 71786: Bug #71786 (Resolved): Assertion `interrupt_cond.get() == ic.get()' failed
+excerpt: 71786: When handling PR: https://github.com/ceph/ceph/pull/57491, I found that the command `rados -p test rmsnap snap1` might cause the osd process to crash (not consistently reproducible). The trace log is as follows: <pre><code class="shell"> crimson-osd: /home/dandan/code/c++/ceph/src/crimson/common/int
+found: 70960: Bug #70960 (Duplicate): OSD::osd_op_tp thread had suicide timed out after 150.000000000s - MissingLoc::add_source_info
+excerpt: 70960: Two teuthology failures for the same test: description: rados/thrash-erasure-code/{ceph clusters/{fixed-4} fast/fast mon_election/connectivity msgr-failures/fastclose objectstore/{bluestore/{alloc$/{avl} base compr$/{no$/{no}} mem$/{normal-1} onode-segment$/{512K} write$/{write_v2}}} rados recovery-
+found: 70862: QA Run #70862 (QA Closed): wip-lflores-testing-2-2025-04-11-1133 (old wip-lflores-testing-2-2025-04-09-1400)
+excerpt: 70862: The following PRs were included: https://github.com/ceph/ceph/pull/57740 - os/transaction: page align write data buffers to improve performance - version 2 https://github.com/ceph/ceph/pull/62497 - osd: EC optimizations: changes to rollback to support partial writes https://github.com/ceph/ceph/pull
+found: 70508: Bug #70508 (New): In peering state machine, shard used instead of OSD in blocked_by.
+excerpt: 70508: In the function: boost::statechart::result PeeringState::Active::react(const MInfoRec& infoevt) We have: <pre> if (ps->is_acting_recovery_backfill(infoevt.from) && ps->peer_activated.insert(infoevt.from).second) { psdout(10) << " peer osd." << infoevt.from << " activated and committed" << dendl; ps-
+found: 68606: Bug #68606 (Won't Fix): Peering, on_activate_complete, ceph_abort_msg("erroneously present object")
+excerpt: 68606: Observed on: /yuriw-2024-10-16_17:47:05-rados-aclamk-testing-ceres-2024-10-15-1112-distro-default-smithi/7951697 OSD.13 aborts with the message: -1> 2024-10-16T21:19:26.004+0000 7f2c02910640 -1 /home/jenkins-build/build/workspace/ceph-dev-new-build/ARCH/x86_64/AVAILABLE_ARCH/x86_64/AVAILABLE_DIST/ce
+found: 65559: Bug #65559 (Closed): src/osd/PG.cc: FAILED ceph_assert(!bad || !cct->_conf->osd_debug_verify_cached_snaps)
+excerpt: 65559: /a/yuriw-2024-04-11_17:03:54-rados-wip-yuri6-testing-2024-04-02-1310-distro-default-smithi/7652491 <pre> 2024-04-12T01:38:22.133 INFO:tasks.ceph.osd.7.smithi169.stderr:2024-04-12T01:38:22.046+0000 7f9919022640 -1 ./src/osd/PG.cc: In function 'virtual void PG::on_active_advmap(const OSDMapRef&)' thre
+found: 64347: Bug #64347 (Resolved): src/osd/PG.cc: FAILED ceph_assert(!bad || !cct->_conf->osd_debug_verify_cached_snaps)
+excerpt: 64347: /a/lflores-2024-02-06_20:55:47-rados-wip-yuri4-testing-2024-02-05-0849-distro-default-smithi/7548965 <pre><code class="text"> 2024-02-06T22:42:10.739 INFO:tasks.ceph.ceph_manager.ceph:no progress seen, keeping timeout for now 2024-02-06T22:42:10.739 DEBUG:teuthology.orchestra.run.smithi079:> sudo ad

@@ -1,0 +1,249 @@
+{
+ "assigned_to": {
+  "id": 14204,
+  "name": "MOHIT AGRAWAL"
+ },
+ "attachments": [],
+ "author": {
+  "id": 2735,
+  "name": "Casey Bodley"
+ },
+ "closed_on": null,
+ "created_on": "2024-04-15T20:19:18Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "1"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "663"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": [
+    "rgw"
+   ]
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "OSD"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "on an integration branch based on squid, a rgw suite job failed due to 'slow request' errors: https://qa-proxy.ceph.com/teuthology/cbodley-2024-04-15_17:32:27-rgw-wip-cbodley2-testing-distro-default-smithi/7657196/teuthology.log\r\n<pre>\r\n...\r\n2024-04-15T18:12:54.115 INFO:tasks.ceph.osd.2.smithi005.stderr:2024-04-15T18:12:54.109+0000 7fa2ac7ca640 -1 osd.2 35 get_health_metrics reporting 1 slow ops, oldest is osd_op(client.4486.0:1493 3.3f 3:fe9ff65e:::429598c5-09a8-449d-831a-b9efc6a49f6b.4486.2__%3azZJKxn4eHoUQdp8clpg-8aClbiCxTP0_e:head [create,setxattr user.rgw.idtag (62) in=76b,setxattr user.rgw.tail_tag (62) in=79b,writefull 0~11 in=11b,set-alloc-hint object_size 0 write_size 0,setxattr user.rgw.manifest (371) in=388b,setxattr user.rgw.acl (179) in=191b,setxattr user.rgw.compression (59) in=79b,setxattr user.rgw.etag (32) in=45b,setxattr user.rgw.torrent (109) in=125b,setxattr user.rgw.x-amz-content-sha256 (17) in=46b,setxattr user.rgw.x-amz-date (17) in=36b,setxattr user.rgw.x-amz-meta-tag (7) in=30b,call rgw.obj_store_pg_ver in=44b,setxattr user.rgw.source_zone (4) in=24b] snapc 0=[] ondisk+write+known_if_redirected+supports_pool_eio e35)\r\n2024-04-15T18:12:55.086 INFO:tasks.ceph.osd.2.smithi005.stderr:2024-04-15T18:12:55.081+0000 7fa2ac7ca640 -1 osd.2 35 get_health_metrics reporting 1 slow ops, oldest is osd_op(client.4486.0:1493 3.3f 3:fe9ff65e:::429598c5-09a8-449d-831a-b9efc6a49f6b.4486.2__%3azZJKxn4eHoUQdp8clpg-8aClbiCxTP0_e:head [create,setxattr user.rgw.idtag (62) in=76b,setxattr user.rgw.tail_tag (62) in=79b,writefull 0~11 in=11b,set-alloc-hint object_size 0 write_size 0,setxattr user.rgw.manifest (371) in=388b,setxattr user.rgw.acl (179) in=191b,setxattr user.rgw.compression (59) in=79b,setxattr user.rgw.etag (32) in=45b,setxattr user.rgw.torrent (109) in=125b,setxattr user.rgw.x-amz-content-sha256 (17) in=46b,setxattr user.rgw.x-amz-date (17) in=36b,setxattr user.rgw.x-amz-meta-tag (7) in=30b,call rgw.obj_store_pg_ver in=44b,setxattr user.rgw.source_zone (4) in=24b] snapc 0=[] ondisk+write+known_if_redirected+supports_pool_eio e35)\r\n2024-04-15T18:12:56.074 INFO:tasks.ceph.osd.2.smithi005.stderr:2024-04-15T18:12:56.069+0000 7fa2ac7ca640 -1 osd.2 35 get_health_metrics reporting 1 slow ops, oldest is osd_op(client.4486.0:1493 3.3f 3:fe9ff65e:::429598c5-09a8-449d-831a-b9efc6a49f6b.4486.2__%3azZJKxn4eHoUQdp8clpg-8aClbiCxTP0_e:head [create,setxattr user.rgw.idtag (62) in=76b,setxattr user.rgw.tail_tag (62) in=79b,writefull 0~11 in=11b,set-alloc-hint object_size 0 write_size 0,setxattr user.rgw.manifest (371) in=388b,setxattr user.rgw.acl (179) in=191b,setxattr user.rgw.compression (59) in=79b,setxattr user.rgw.etag (32) in=45b,setxattr user.rgw.torrent (109) in=125b,setxattr user.rgw.x-amz-content-sha256 (17) in=46b,setxattr user.rgw.x-amz-date (17) in=36b,setxattr user.rgw.x-amz-meta-tag (7) in=30b,call rgw.obj_store_pg_ver in=44b,setxattr user.rgw.source_zone (4) in=24b] snapc 0=[] ondisk+write+known_if_redirected+supports_pool_eio e35)\r\n2024-04-15T18:12:56.604 INFO:tasks.workunit.client.0.smithi005.stderr:Read timeout on endpoint URL: \"https://localhost:443/check-bucket/e\"\r\n...\r\nteuthology.exceptions.CommandFailedError: Command failed (workunit test rgw/run-bucket-check.sh) on smithi005 with status 1: 'mkdir -p -- /home/ubuntu/cephtest/mnt.0/client.0/tmp && cd -- /home/ubuntu/cephtest/mnt.0/client.0/tmp && CEPH_CLI_TEST_DUP_COMMAND=1 CEPH_REF=2a33e1bb169d6d4488af40dc16da3c050844e360 TESTDIR=\"/home/ubuntu/cephtest\" CEPH_ARGS=\"--cluster ceph\" CEPH_ID=\"0\" PATH=$PATH:/usr/sbin CEPH_BASE=/home/ubuntu/cephtest/clone.client.0 CEPH_ROOT=/home/ubuntu/cephtest/clone.client.0 CEPH_MNT=/home/ubuntu/cephtest/mnt.0 adjust-ulimits ceph-coverage /home/ubuntu/cephtest/archive/coverage timeout 3h /home/ubuntu/cephtest/clone.client.0/qa/workunits/rgw/run-bucket-check.sh'\r\n</pre>\r\n\r\nthe @qa/workunits/rgw/run-bucket-check.sh@ script is setting up a test by creating several objects \"a\", \"b\", \"c\" etc. creation of object \"e\" is hanging, and a request timeout ultimately causes the workunit to fail\r\n\r\nfrom the rgw log https://qa-proxy.ceph.com/teuthology/cbodley-2024-04-15_17:32:27-rgw-wip-cbodley2-testing-distro-default-smithi/7657196/remote/smithi005/log/rgw.ceph.client.0.log.gz\r\n\r\n<pre>\r\n2024-04-15T18:11:56.550+0000 934f9640 20 req 2506544305206278652 0.031999689s s3:put_obj get_obj_state: octx=0x13ee81c90 obj=check-bucket:_:zZJKxn4eHoUQdp8clpg-8aClbiCxTP0_e state=0x14096dfa8 s->prefetch_data=0\r\n2024-04-15T18:11:56.550+0000 934f9640 10 req 2506544305206278652 0.031999689s s3:put_obj setting object write_tag=429598c5-09a8-449d-831a-b9efc6a49f6b.4486.2506544305206278652\r\n2024-04-15T18:11:56.550+0000 934f9640 20 req 2506544305206278652 0.031999689s s3:put_obj  bucket index object: :.dir.429598c5-09a8-449d-831a-b9efc6a49f6b.4486.2.1\r\n</pre>\r\n\r\nthis shows rgw preparing to write the head object with oid @zZJKxn4eHoUQdp8clpg-8aClbiCxTP0_e@. no further log output shows up for this @req 2506544305206278652@, which indicates that rgw never got the response to this rados write request\r\n\r\nfrom the osd log https://qa-proxy.ceph.com/teuthology/cbodley-2024-04-15_17:32:27-rgw-wip-cbodley2-testing-distro-default-smithi/7657196/remote/smithi005/log/ceph-osd.2.log.gz\r\n<pre>\r\n$ grep 'slow request' -n ceph-osd.2.log \r\n117000636:2024-04-15T18:12:27.201+0000 7fa2ac7ca640 20 slow request osd_op(client.4486.0:1493 3.3f 3:fe9ff65e:::429598c5-09a8-449d-831a-b9efc6a49f6b.4486.2__%3azZJKxn4eHoUQdp8clpg-8aClbiCxTP0_e:head [create,setxattr user.rgw.idtag (62) in=76b,setxattr user.rgw.tail_tag (62) in=79b,writefull 0~11 in=11b,set-alloc-hint object_size 0 write_size 0,setxattr user.rgw.manifest (371) in=388b,setxattr user.rgw.acl (179) in=191b,setxattr user.rgw.compression (59) in=79b,setxattr user.rgw.etag (32) in=45b,setxattr user.rgw.torrent (109) in=125b,setxattr user.rgw.x-amz-content-sha256 (17) in=46b,setxattr user.rgw.x-amz-date (17) in=36b,setxattr user.rgw.x-amz-meta-tag (7) in=30b,call rgw.obj_store_pg_ver in=44b,setxattr user.rgw.source_zone (4) in=24b] snapc 0=[] ondisk+write+known_if_redirected+supports_pool_eio e35) initiated 2024-04-15T18:11:56.558730+0000 currently waiting for readable\r\n117000640:2024-04-15T18:12:27.201+0000 7fa2ac7ca640 20 1 slow requests (by type [ 'delayed' : 1 ] most affected pool [ 'default.rgw.buckets.data' : 1 ])\r\n117000643:2024-04-15T18:12:27.201+0000 7fa2ac7ca640  0 log_channel(cluster) log [WRN] : 1 slow requests (by type [ 'delayed' : 1 ] most affected pool [ 'default.rgw.buckets.data' : 1 ])\r\n117371032:2024-04-15T18:12:28.221+0000 7fa2ac7ca640 20 slow request osd_op(client.4486.0:1493 3.3f 3:fe9ff65e:::429598c5-09a8-449d-831a-b9efc6a49f6b.4486.2__%3azZJKxn4eHoUQdp8clpg-8aClbiCxTP0_e:head [create,setxattr user.rgw.idtag (62) in=76b,setxattr user.rgw.tail_tag (62) in=79b,writefull 0~11 in=11b,set-alloc-hint object_size 0 write_size 0,setxattr user.rgw.manifest (371) in=388b,setxattr user.rgw.acl (179) in=191b,setxattr user.rgw.compression (59) in=79b,setxattr user.rgw.etag (32) in=45b,setxattr user.rgw.torrent (109) in=125b,setxattr user.rgw.x-amz-content-sha256 (17) in=46b,setxattr user.rgw.x-amz-date (17) in=36b,setxattr user.rgw.x-amz-meta-tag (7) in=30b,call rgw.obj_store_pg_ver in=44b,setxattr user.rgw.source_zone (4) in=24b] snapc 0=[] ondisk+write+known_if_redirected+supports_pool_eio e35) initiated 2024-04-15T18:11:56.558730+0000 currently waiting for readable\r\n117371038:2024-04-15T18:12:28.221+0000 7fa2ac7ca640 20 1 slow requests (by type [ 'delayed' : 1 ] most affected pool [ 'default.rgw.buckets.data' : 1 ])\r\n117371041:2024-04-15T18:12:28.221+0000 7fa2ac7ca640  0 log_channel(cluster) log [WRN] : 1 slow requests (by type [ 'delayed' : 1 ] most affected pool [ 'default.rgw.buckets.data' : 1 ])\r\n117758176:2024-04-15T18:12:29.241+0000 7fa2ac7ca640 20 slow request osd_op(client.4486.0:1493 3.3f 3:fe9ff65e:::429598c5-09a8-449d-831a-b9efc6a49f6b.4486.2__%3azZJKxn4eHoUQdp8clpg-8aClbiCxTP0_e:head [create,setxattr user.rgw.idtag (62) in=76b,setxattr user.rgw.tail_tag (62) in=79b,writefull 0~11 in=11b,set-alloc-hint object_size 0 write_size 0,setxattr user.rgw.manifest (371) in=388b,setxattr user.rgw.acl (179) in=191b,setxattr user.rgw.compression (59) in=79b,setxattr user.rgw.etag (32) in=45b,setxattr user.rgw.torrent (109) in=125b,setxattr user.rgw.x-amz-content-sha256 (17) in=46b,setxattr user.rgw.x-amz-date (17) in=36b,setxattr user.rgw.x-amz-meta-tag (7) in=30b,call rgw.obj_store_pg_ver in=44b,setxattr user.rgw.source_zone (4) in=24b] snapc 0=[] ondisk+write+known_if_redirected+supports_pool_eio e35) initiated 2024-04-15T18:11:56.558730+0000 currently waiting for readable\r\n117758180:2024-04-15T18:12:29.241+0000 7fa2ac7ca640 20 1 slow requests (by type [ 'delayed' : 1 ] most affected pool [ 'default.rgw.buckets.data' : 1 ])\r\n117758183:2024-04-15T18:12:29.241+0000 7fa2ac7ca640  0 log_channel(cluster) log [WRN] : 1 slow requests (by type [ 'delayed' : 1 ] most affected pool [ 'default.rgw.buckets.data' : 1 ])\r\n</pre>\r\n\r\nthe log file for this osd.2 is far larger than other osds:\r\n<pre>\r\nceph-osd.0.log.gz                                  15-Apr-2024 18:24             3572161\r\nceph-osd.1.log.gz                                  15-Apr-2024 18:24             3452643\r\nceph-osd.2.log.gz                                  15-Apr-2024 18:24          1558959387\r\nceph-osd.3.log.gz                                  15-Apr-2024 18:24             4008726\r\n</pre>\r\nthe log was too big to inspect myself, but hopefully it can shed some light on the slow request: https://qa-proxy.ceph.com/teuthology/cbodley-2024-04-15_17:32:27-rgw-wip-cbodley2-testing-distro-default-smithi/7657196/remote/smithi005/log/ceph-osd.2.log.gz",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 65495,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2024-04-15T20:32:24Z",
+   "details": [],
+   "id": 260093,
+   "notes": "i see that one of the osds on the other node has a similarly large log:\r\n<pre>\r\nceph-osd.4.log.gz                                  15-Apr-2024 18:24             3339388\r\nceph-osd.5.log.gz                                  15-Apr-2024 18:24             3793322\r\nceph-osd.6.log.gz                                  15-Apr-2024 18:24          1207287104\r\nceph-osd.7.log.gz                                  15-Apr-2024 18:24             3971665\r\n</pre>\r\nscanning through @ceph-osd.2.log@, i see that these osds 2 and 6 seem to be exchanging a whole lot of peering traffic?",
+   "private_notes": false,
+   "updated_on": "2024-04-15T20:32:24Z",
+   "user": {
+    "id": 2735,
+    "name": "Casey Bodley"
+   }
+  },
+  {
+   "created_on": "2024-07-22T05:32:53Z",
+   "details": [],
+   "id": 269633,
+   "notes": "squid:\r\n\r\nhttps://pulpito.ceph.com/jcollin-2024-07-18_10:16:53-fs-wip-jcollin-testing-20240718.061041-squid-distro-default-smithi/7806971",
+   "private_notes": false,
+   "updated_on": "2024-07-22T05:32:53Z",
+   "user": {
+    "id": 10490,
+    "name": "Xiubo Li"
+   }
+  },
+  {
+   "created_on": "2024-07-22T18:00:49Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": "14204",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 269744,
+   "notes": "Hi @mohit84! Would you mind taking a look?",
+   "private_notes": false,
+   "updated_on": "2024-07-22T18:00:49Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2024-07-29T17:51:16Z",
+   "details": [],
+   "id": 270542,
+   "notes": "Note from scrub: Still needs a look from Mohit.",
+   "private_notes": false,
+   "updated_on": "2024-07-29T17:51:16Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2024-07-30T13:42:55Z",
+   "details": [],
+   "id": 270737,
+   "notes": "I have tried to analyze the logs and below is my analysis.\r\n1) Fetch all the slowest latency ops those are taking time in 3 digits\r\n   zgrep -in \"latency [-0-9][0-9][0-9]\" ceph-osd.4.log.1 > /tmp/slow_ops\r\n2) Then check all the ops that are taking more than 180 because we have configured\r\n    osd_op_complaint_time is 180, after breaching the value the osd will start to throw\r\n    an error. \r\n  cat /tmp/slow_ops | grep dequeue | awk -F \" \" '{if ($19 > 180)print $0}'  \r\n  There was total 216 ops exists those are taking more than 180s\r\n3) All slowest ops were specific to same PG[3.9)\r\n4) Then fetch the first and last slowest oid \r\n   the first slowest object id is 3665441 and the last slowest object id is 3675788\r\n   The first slowest was enqueued around 00:55:08 at line no. (16746415)\r\n   16746415:2024-07-20T00:55:08.502+0000 7fbd82d98640 20 osd.4 op_wq(1) _enqueue OpSchedulerItem(3.9 PGOpItem(op=osd_op(client.4656.0:3665441 3.9 3.688a61c9 (undecoded) ondisk+write+known_if_redirected e23) v8) class_id 3 prio 127 cost 4096 e23)\r\n   and it was processed around 00:58:12 at line no. (22047540)\r\n   22047540:2024-07-20T00:58:12.712+0000 7fbd65369640 20 osd.4 op_wq(1) _process 3.9 to_process <OpSchedulerItem(3.9 PGOpItem(op=osd_op(client.4656.0:3665441 3.9 3.688a61c9 (undecoded) ondisk+write+known_if_redirected e23) v8) class_id 3 prio 127 qos_cost 216610 cost 4096 e23)> waiting <> waiting_peering {}\r\n\r\n5) Then fetch all the slowest oid specific logs in other file  \r\n  for oid in cat /tmp/slow_ops | grep dequeue | awk -F \" \" '{if ($19 > 180)print $0}' | awk -F \"client.4656.0\" '{print $2}' | awk -F \":\" '{print $2}' | awk -F \" \" '{print $1}'; do echo \"oid is $oid\"; zgrep -in $oid ceph-osd.4.log.1 | grep op_wq;done > oid_data\r\n\r\n6) After checking the logs it seems all slowest oids were enqueued before 00:55:39 and were started to process after 00:58:12\r\n\r\n7) Then try to analyze the logs between two lines no. 16746415, 22047540 what ops was handled by the thread\r\n   As we can see here it is showing almost 41 client ops were enqueued\r\n   sed -n \"17585395,22047539p\" ceph-osd.4.log.1 | grep _enqueue | grep op_wq\\(1\\) | grep -i \"class_id 3\" | wc -l\r\n   41\r\n   But if we do check total high priority ops(osd_repo) it was almost 13400\r\n   sed -n \"17585395,22047539p\" ceph-osd.4.log.1 | grep _enqueue | grep op_wq\\(1\\) | grep -i \"class_id 2\" | wc -l\r\n   13400\r\n   and thread was started to process after finishing all high priority ops. \r\n   \r\n After checking the logs it seems the thread was not able to process client ops because at the same time there were \r\n high priority ops triggered by the primary osd. I think we have configured 180 osd_op_complaint_time and at the same time rados_osd_op_timeout to 900 it means there is a scope to  increase the value from 180 to 240. \r\nIn the logs i have not found any client ops were taking more than 190 so i think it should work fine.\r\n\r\n@Casey Bodley\r\n Can you please retry after increase the timeout?",
+   "private_notes": false,
+   "updated_on": "2024-07-30T13:42:55Z",
+   "user": {
+    "id": 14204,
+    "name": "MOHIT AGRAWAL"
+   }
+  },
+  {
+   "created_on": "2024-07-30T13:43:26Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "11",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 270738,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-07-30T13:43:26Z",
+   "user": {
+    "id": 14204,
+    "name": "MOHIT AGRAWAL"
+   }
+  },
+  {
+   "created_on": "2024-07-30T14:05:07Z",
+   "details": [],
+   "id": 270746,
+   "notes": "MOHIT AGRAWAL wrote in #note-5:\n> @Casey Bodley\n>  Can you please retry after increase the timeout?\n\nare you suggesting that we change timeout configs just to make this warning go away?\n  Yes \n\nCasey Bodley wrote in #note-1:\n> i see that one of the osds on the other node has a similarly large log:\n> <pre>ceph-osd.4.log.gz                                  15-Apr-2024 18:24             3339388\nceph-osd.5.log.gz                                  15-Apr-2024 18:24             3793322\nceph-osd.6.log.gz                                  15-Apr-2024 18:24          1207287104\nceph-osd.7.log.gz                                  15-Apr-2024 18:24             3971665</pre>\n> scanning through @ceph-osd.2.log@, i see that these osds 2 and 6 seem to be exchanging a whole lot of peering traffic?\n\nmy impression was that those 2 osds were misbehaving already. have you looked into this aspect? if those osds are stuck in a loop of peering(?) requests, couldn't that starve the client ops?\n  The first run osd logs are not available so i can;t say what was the reason of failure at \n  that time.",
+   "private_notes": false,
+   "updated_by": {
+    "id": 14204,
+    "name": "MOHIT AGRAWAL"
+   },
+   "updated_on": "2024-07-30T14:25:12Z",
+   "user": {
+    "id": 2735,
+    "name": "Casey Bodley"
+   }
+  },
+  {
+   "created_on": "2024-08-05T19:28:18Z",
+   "details": [],
+   "id": 271384,
+   "notes": "Yeah, \"why the osd-6's log got so large?\" is a good question.",
+   "private_notes": false,
+   "updated_on": "2024-08-05T19:28:18Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2024-08-12T02:36:40Z",
+   "details": [],
+   "id": 272726,
+   "notes": "The first run osd(osd-6) logs are not available so we can;t say what was the reason of failure at that time.",
+   "private_notes": false,
+   "updated_on": "2024-08-12T02:36:40Z",
+   "user": {
+    "id": 14204,
+    "name": "MOHIT AGRAWAL"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 11,
+  "is_closed": false,
+  "name": "Need More Info"
+ },
+ "subject": "1 slow request in rgw suite causes test failure",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2024-08-12T02:36:40Z"
+}

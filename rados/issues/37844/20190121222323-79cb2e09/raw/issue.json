@@ -1,0 +1,140 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 1638,
+  "name": "Kenneth Waegeman"
+ },
+ "closed_on": null,
+ "created_on": "2019-01-09T15:21:36Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Community (user)"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "557"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "Hi,\r\n\r\nI've been seeing inconsistent pgs for a few times past weeks\r\n<pre>\r\nOSD_SCRUB_ERRORS 1 scrub errors\r\nPG_DAMAGED Possible data damage: 1 pg inconsistent\r\n    pg 5.74d is active+clean+inconsistent, acting [336,113,434,360,368,59,255,163,178,457,283]\r\n</pre>\r\nWith investigating the OSDs part of the pg, I've found that one osd had medium errors in dmesg, and also errors in the ceph-osd log:\r\n<pre>\r\n2019-01-08 17:56:13.199 7fd3fe1c5700 -1 bluestore(/var/lib/ceph/osd/ceph-457) _do_read bdev-read failed: (5) Input/output error\r\n2019-01-08 18:38:07.751 7fd3fe1c5700 -1 bluestore(/var/lib/ceph/osd/ceph-457) _do_read bdev-read failed: (5) Input/output error\r\n</pre>\r\nThis happened for three disks already the past few weeks. \r\n\r\nThe problem is there is no warning or error in the ceph health or other ceph commands output that points in that direction.\r\nI would expect having some kind of warning running ceph health detail with failing OSDS. \r\n\r\nThanks!!",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 37844,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2019-01-21T22:23:23Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "category_id",
+     "new_value": null,
+     "old_value": "2",
+     "property": "attr"
+    }
+   ],
+   "id": 127875,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2019-01-21T22:23:23Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": "2019-01-09",
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "OSD medium errors do not generate warning or error",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2019-01-21T22:23:23Z"
+}

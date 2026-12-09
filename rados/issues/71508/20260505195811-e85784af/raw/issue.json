@@ -1,0 +1,191 @@
+{
+ "assigned_to": {
+  "id": 10204,
+  "name": "Ronen Friedman"
+ },
+ "attachments": [],
+ "author": {
+  "id": 4613,
+  "name": "Adam Kupczyk"
+ },
+ "closed_on": null,
+ "created_on": "2025-05-30T14:19:22Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": "tentacle"
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "Problem observed at:\r\nhttps://pulpito.ceph.com/akupczyk-2025-05-29_07:17:53-rados-aclamk-testing-nauvoo-2025-05-28-1713-distro-default-smithi/8301338/\r\n\r\nDescription:\r\nrados/singleton-nomsgr/{all/osd_stale_reads mon_election/classic rados supported-random-distro$/{ubuntu_latest}}\r\n\r\nFailure message:\r\nExiting scrub checking -- not all pgs scrubbed.\r\n\r\n*SYNOPSIS*\r\n\r\nOption --ms-blackhole-osd applied to OSD breaks ability of cluster to change primary PG away from affected OSD.\r\n\r\n\r\n*ANALYSIS*\r\n\r\nThe problems seemed to be related to\r\n<pre>\r\n2025-05-29T13:50:48.751+0000 7f8aa8d46640 20 slow request osd_op(client.4198.0:3 2.6 2:602f83fe:::foo:head [read 0~3] snapc 0=[] ondisk+read+known_if_redirected+supports_pool_eio e16) initiated 2025-05-29T13:41:01.719489+0000 currently waiting for readable\r\n</pre>\r\n\r\nAnd yes, there is some hiccup at related time:\r\n<pre>\r\n2025-05-29T13:40:45.688172+0000 mon.a (mon.0) 91 : cluster [DBG] osdmap e16: 3 total, 3 up, 3 in\r\n2025-05-29T13:40:46.618241+0000 mgr.x (mgr.4101) 10 : cluster [DBG] pgmap v18: 40 pgs: 32 unknown, 8 active+clean; 19 B data, 79 MiB used, 300 GiB / 300 GiB avail; 294 B/s wr, 0 op/s\r\n2025-05-29T13:40:46.692995+0000 mon.a (mon.0) 94 : cluster [WRN] Health check failed: 1 osds down (OSD_DOWN)\r\n2025-05-29T13:40:46.708160+0000 mon.a (mon.0) 96 : cluster [DBG] osdmap e17: 3 total, 2 up, 3 in\r\n</pre>\r\n\r\n*ACT 1. Digging through foo:head*\r\n\r\nI. Client sends request to write to foo:head\r\n<pre>\r\n2025-05-29T13:40:45.715+0000 7f8a92a27640 20 osd.1 pg_epoch: 16 pg[2.6( empty local-lis/les=15/16 n=0 ec=15/15 lis/c=15/15 les/c/f=16/16/0 sis=15) [1,0] r=0 lpr=15 crt=0'0 mlcod 0'0 active+clean] do_op: op osd_op(client.4196.0:2 2.6 2:602f83fe:::foo:head [writefull 0~3 in=3b] snapc 0=[] ondisk+write+known_if_redirected+supports_pool_eio e15)\r\n...\r\n2025-05-29T13:40:45.715+0000 7f8a92a27640 10 osd.1 pg_epoch: 16 pg[2.6( empty local-lis/les=15/16 n=0 ec=15/15 lis/c=15/15 les/c/f=16/16/0 sis=15) [1,0] r=0 lpr=15 crt=0'0 mlcod 0'0 active+clean] new_repop rep_tid 1 on osd_op(client.4196.0:2 2.6 2:602f83fe:::foo:head [writefull 0~3 in=3b] snapc 0=[] ondisk+write+known_if_redirected+supports_pool_eio e15) v9\r\n</pre>\r\nII. osd.1 sends repop to osd.0\r\n<pre>\r\n2025-05-29T13:40:45.723+0000 7f704180c640 10 osd.0 pg_epoch: 16 pg[2.6( empty local-lis/les=15/16 n=0 ec=15/15 lis/c=15/15 les/c/f=16/16/0 sis=15) [1,0] r=1 lpr=15 crt=0'0 active mbc={}] do_repop 2:602f83fe:::foo:head v 16'1 (transaction) 183\r\n</pre>\r\nIII. and respond to client\r\n<pre>\r\n2025-05-29T13:40:45.727+0000 7f8a92a27640 10 osd.1 pg_epoch: 16 pg[2.6( v 16'1 (0'0,16'1] local-lis/les=15/16 n=1 ec=15/15 lis/c=15/15 les/c/f=16/16/0 sis=15) [1,0] r=0 lpr=15 crt=16'1 lcod 0'0 mlcod 0'0 active+clean]  sending reply on osd_op(client.4196.0:2 2.6 2:602f83fe:::foo:head [writefull 0~3 in=3b] snapc 0=[] ondisk+write+known_if_redirected+supports_pool_eio e15) 0x562e9a2e9400\r\n</pre>\r\n\r\nIV. Test is setting wonderfully well documented --ms-blackhole-osd\r\n<pre>\r\n2025-05-29T13:40:45.731+0000 7f8aa2e2b640 20 osd.1 16 OSD::ms_dispatch: command(tid 3: {\"prefix\": \"injectargs\",\"injected_args\":[\"--ms-blackhole-osd\", \"--ms-blackhole-mon\"]})\r\n2025-05-29T13:40:45.731+0000 7f8aa2e2b640 20 osd.1 16 _dispatch 0x562e9a634820 command(tid 3: {\"prefix\": \"injectargs\",\"injected_args\":[\"--ms-blackhole-osd\", \"--ms-blackhole-mon\"]})\r\n</pre>\r\n\r\nV. Client reading its foo:head\r\n<pre>\r\n2025-05-29T13:40:46.707+0000 7f8a8ea1f640 20 osd.1 pg_epoch: 16 pg[2.6( v 16'1 (0'0,16'1] local-lis/les=15/16 n=1 ec=15/15 lis/c=15/15 les/c/f=16/16/0 sis=15) [1,0] r=0 lpr=15 crt=16'1 lcod 0'0 mlcod 0'0 active+clean] do_op: op osd_op(client.4198.0:2 2.6 2:602f83fe:::foo:head [read 0~3] snapc 0=[] ondisk+read+known_if_redirected+supports_pool_eio e16)\r\n</pre>\r\n\r\nVI. OSD.1 replies \r\n<pre>\r\n2025-05-29T13:41:01.715+0000 7f8a92a27640 20 osd.1 pg_epoch: 16 pg[2.6( v 16'1 (0'0,16'1] local-lis/les=15/16 n=1 ec=15/15 lis/c=15/15 les/c/f=16/16/0 sis=15) [1,0] r=0 lpr=15 crt=16'1 lcod 0'0 mlcod 0'0 active+clean] do_op: op osd_op(client.4198.0:3 2.6 2:602f83fe:::foo:head [read 0~3] snapc 0=[] ondisk+read+known_if_redirected+supports_pool_eio e16)\r\n2025-05-29T13:41:01.715+0000 7f8a92a27640 10 osd.1 16 dequeue_op osd_op(client.4198.0:3 2.6 2:602f83fe:::foo:head [read 0~3] snapc 0=[] ondisk+read+known_if_redirected+supports_pool_eio e16) v9 finish\r\n</pre>\r\n\r\nVII. But obviously client did not receive anything and is complaining\r\n<pre>\r\n2025-05-29T13:41:32.303+0000 7f8aa8d46640 20 slow request osd_op(client.4198.0:3 2.6 2:602f83fe:::foo:head [read 0~3] snapc 0=[] ondisk+read+known_if_redirected+supports_pool_eio e16) initiated 2025-05-29T13:41:01.719489+0000 currently waiting for readable\r\n</pre>\r\n\r\n*ACT 2: never ending scrub*\r\n\r\nI. We have this in teuthology.log:\r\n<pre>\r\n2025-05-29T14:00:11.577 INFO:tasks.ceph:pgid 2.17 last_scrub_stamp 2025-05-29T13:40:44.669910+0000 time.struct_time(tm_year=2025, tm_mon=5, tm_mday=29, tm_hour=13, tm_min=40, tm_sec=44, tm_wday=3, tm_yday=149, tm_isdst=-1) <= time.struct_time(tm_year=2025, tm_mon=5, tm_mday=29, tm_hour=13, tm_min=50, tm_sec=53, tm_wday=3, tm_yday=149, tm_isdst=0)\r\n2025-05-29T14:00:11.577 INFO:tasks.ceph:pgid 1.7 last_scrub_stamp 2025-05-29T13:40:36.635731+0000 time.struct_time(tm_year=2025, tm_mon=5, tm_mday=29, tm_hour=13, tm_min=40, tm_sec=36, tm_wday=3, tm_yday=149, tm_isdst=-1) <= time.struct_time(tm_year=2025, tm_mon=5, tm_mday=29, tm_hour=13, tm_min=50, tm_sec=53, tm_wday=3, tm_yday=149, tm_isdst=0)\r\n2025-05-29T14:00:11.577 INFO:tasks.ceph:pgid 1.3 last_scrub_stamp 2025-05-29T13:40:36.635731+0000 time.struct_time(tm_year=2025, tm_mon=5, tm_mday=29, tm_hour=13, tm_min=40, tm_sec=36, tm_wday=3, tm_yday=149, tm_isdst=-1) <= time.struct_time(tm_year=2025, tm_mon=5, tm_mday=29, tm_hour=13, tm_min=50, tm_sec=53, tm_wday=3, tm_yday=149, tm_isdst=0)\r\n2025-05-29T14:00:11.577 INFO:tasks.ceph:pgid 2.3 last_scrub_stamp 2025-05-29T13:40:44.669910+0000 time.struct_time(tm_year=2025, tm_mon=5, tm_mday=29, tm_hour=13, tm_min=40, tm_sec=44, tm_wday=3, tm_yday=149, tm_isdst=-1) <= time.struct_time(tm_year=2025, tm_mon=5, tm_mday=29, tm_hour=13, tm_min=50, tm_sec=53, tm_wday=3, tm_yday=149, tm_isdst=0)\r\n2025-05-29T14:00:11.577 INFO:tasks.ceph:pgid 2.d last_scrub_stamp 2025-05-29T13:40:44.669910+0000 time.struct_time(tm_year=2025, tm_mon=5, tm_mday=29, tm_hour=13, tm_min=40, tm_sec=44, tm_wday=3, tm_yday=149, tm_isdst=-1) <= time.struct_time(tm_year=2025, tm_mon=5, tm_mday=29, tm_hour=13, tm_min=50, tm_sec=53, tm_wday=3, tm_yday=149, tm_isdst=0)\r\n2025-05-29T14:00:11.578 INFO:tasks.ceph:Still waiting for all pgs to be scrubbed.\r\n</pre>\r\n\r\nII. State extracted from:\r\n#grep '2025-05-29T14:00:11.574.*stdout:{\"pg_ready\"' teuthology.log |sed \"s/^.*stdout://\" |jq .\r\n\r\n\"pgid\": \"2.17\",\r\n\"pgid\": \"1.7\",\r\n\"pgid\": \"1.3\",\r\n\"pgid\": \"2.3\",\r\n\"pgid\": \"2.d\",\r\n\r\nAll have:\r\n\r\n\"up\": [1, 2 ],\r\n\"acting\": [1, 2 ],\r\n\r\nSo, we cannot talk to OSD.1, but still keep its PGs as primary.\r\nIn addition, it is strange it is always [1,2], not [1,0], not [2,1], not [0,1].\r\nMaybe just accident?",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 71508,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2025-06-02T18:06:22Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": "10204",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 296331,
+   "notes": "<pre>\r\n2025-05-29T14:00:11.578 INFO:tasks.ceph:Still waiting for all pgs to be scrubbed.\r\n</pre>\r\n\r\nDo we have a timeout for such waiting?",
+   "private_notes": false,
+   "updated_on": "2025-06-02T18:06:22Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2025-06-04T13:37:42Z",
+   "details": [],
+   "id": 296541,
+   "notes": "Not sure this is related to scrub. Take for example PG[2.d]:\r\nIts primary was changed to OSD.2 already at 13:40:47:\r\n\r\n<pre>\r\n163:16978:2025-05-29T13:40:45.695+0000 7f7565381640 10 osd.2 pg_epoch: 16 pg[2.d( empty local-lis/les=15/16 n=0 ec=15/15 lis/c=0/0 les/c/f=0/0/0 sis=15) [1,2] r=1 lpr=15 crt=0'0 unknown mbc={}] scrubber<ReplicaActive/ReplicaIdle>: FSM: -- state -->> ReplicaActive/ReplicaIdle\r\n332:19793:2025-05-29T13:40:47.155+0000 7f7561379640 10 osd.2 pg_epoch: 17 pg[2.d( empty local-lis/les=15/16 n=0 ec=15/15 lis/c=15/15 les/c/f=16/16/0 sis=17 pruub=14.551725388s) [2] r=0 lpr=17 pi=[15,17)/1 crt=0'0 mlcod 0'0 active pruub 31.476766586s@ mbc={}] scrubber<ReplicaActive/ReplicaIdle>: on_new_interval: current role:Primary active?false q/a:false\r\n334:19801:2025-05-29T13:40:47.155+0000 7f7561379640 20 osd.2 pg_epoch: 17 pg[2.d( empty local-lis/les=15/16 n=0 ec=15/15 lis/c=15/15 les/c/f=16/16/0 sis=17 pruub=14.551725388s) [2] r=0 lpr=17 pi=[15,17)/1 crt=0'0 mlcod 0'0 active pruub 31.476766586s@ mbc={}] scrubber<ReplicaActive/ReplicaIdle>: FSM: ReplicaActive::exit()\r\n\r\n</pre>\r\nIt was then scrubbed, and the scrub has completed:\r\n\r\n<pre>\r\n222764:2025-05-29T14:04:01.882+0000 7f7561379640 10 osd.2 pg_epoch: 20 pg[2.d( empty local-lis/les=19/20 n=0 ec=15/15 lis/c=19/19 les/c/f=20/20/0 sis=19) [2,0] r=0 lpr=19 crt=0'0 mlcod 0'0 active+clean] scrubber<PrimaryActive/PrimaryIdle>: FSM: -- state -->> PrimaryActive/PrimaryIdle\r\n222765:2025-05-29T14:04:01.882+0000 7f7561379640 20  scrubberFSM  event: --^^^^---- ScrubFinished\r\n</pre>\r\nSO - why were we waiting for OSD.1? is this a monitor problem?\r\n\r\n\r\n\r\n",
+   "private_notes": false,
+   "updated_on": "2025-06-04T13:37:42Z",
+   "user": {
+    "id": 10204,
+    "name": "Ronen Friedman"
+   }
+  },
+  {
+   "created_on": "2025-06-16T21:33:06Z",
+   "details": [],
+   "id": 297245,
+   "notes": "@rfriedma were you able to fully rule out an issue with scrub?",
+   "private_notes": false,
+   "updated_on": "2025-06-16T21:33:06Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-04-30T07:09:03Z",
+   "details": [
+    {
+     "name": "2",
+     "new_value": "tentacle",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 342413,
+   "notes": "/a/nmordech-2026-04-29_15:16:37-rados-wip-nmordech-testing-20260429.100618-distro-default-trial/185415",
+   "private_notes": false,
+   "updated_on": "2026-04-30T07:09:03Z",
+   "user": {
+    "id": 13516,
+    "name": "Nitzan Mordechai"
+   }
+  },
+  {
+   "created_on": "2026-05-05T19:58:11Z",
+   "details": [],
+   "id": 342924,
+   "notes": "Nitzan Mordechai wrote in #note-4:\r\n> /a/nmordech-2026-04-29_15:16:37-rados-wip-nmordech-testing-20260429.100618-distro-default-trial/185415\r\n\r\nI think this should be filed under https://tracker.ceph.com/issues/68770.",
+   "private_notes": false,
+   "updated_on": "2026-05-05T19:58:11Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "Surprised Pikachu : can't scrub muted osd",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2026-05-05T19:58:11Z"
+}

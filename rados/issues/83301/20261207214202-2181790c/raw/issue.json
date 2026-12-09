@@ -1,0 +1,204 @@
+{
+ "assigned_to": {
+  "id": 15904,
+  "name": "yulong shi"
+ },
+ "attachments": [],
+ "author": {
+  "id": 15904,
+  "name": "yulong shi"
+ },
+ "category": {
+  "id": 218,
+  "name": "Monitor"
+ },
+ "closed_on": null,
+ "created_on": "2026-11-19T01:40:26Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Community (dev)"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "710"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": "74038"
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": "scrubbed-2026-12-07"
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": ""
+  }
+ ],
+ "description": "h3. Summary\r\n\r\n@ceph osd pool set <pool> fingerprint_algorithm none@ is rejected, while setting @fingerprint_algorithm@ to an arbitrary string succeeds and stores it in the pool. @dedup_chunk_algorithm@ behaves the same way.\r\n\r\nh3. Steps to reproduce\r\n\r\n<pre>\r\n$ ceph osd pool create test\r\n$ ceph osd pool set test fingerprint_algorithm none\r\nError EINVAL: unrecognized fingerprint_algorithm 'none'\r\n$ ceph osd pool set test fingerprint_algorithm foo\r\nset pool 1 fingerprint_algorithm to foo\r\n\r\n$ ceph osd pool set test dedup_chunk_algorithm none\r\nError EINVAL: unrecognized fingerprint_algorithm 'none'\r\n$ ceph osd pool set test dedup_chunk_algorithm foo\r\nset pool 1 dedup_chunk_algorithm to foo\r\n</pre>\r\n\r\nThe error for @dedup_chunk_algorithm@ also names the wrong option (\"unrecognized fingerprint_algorithm\").\r\n\r\nh3. Root cause\r\n\r\n@pg_pool_t::get_fingerprint_from_str()@ and @pg_pool_t::get_dedup_chunk_algorithm_from_str()@ return 0 (@TYPE_FINGERPRINT_NONE@ / @TYPE_DEDUP_CHUNK_NONE@) for \"none\", and -1 for an unknown value. @OSDMonitor::prepare_command_pool_set()@ checks the result with @if (!alg)@, so the check is inverted: \"none\" is rejected and every unknown value is accepted.\r\n\r\nh3. Impact\r\n\r\n* \"none\" cannot be set explicitly; only @unset@ clears the option.\r\n* An invalid value is stored in the pool. @pg_pool_t::get_fingerprint_type()@ then returns -1, which @PrimaryLogPG::get_fpoid_from_chunk()@ does not treat as @TYPE_FINGERPRINT_NONE@, so it reaches the @default:@ branch of its switch, which is @assert(0)@.\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 83301,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2026-11-19T01:54:37Z",
+   "details": [
+    {
+     "name": "21",
+     "new_value": "74038",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 386480,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-11-19T01:54:37Z",
+   "user": {
+    "id": 15904,
+    "name": "yulong shi"
+   }
+  },
+  {
+   "created_on": "2026-11-25T21:07:39Z",
+   "details": [],
+   "id": 387986,
+   "notes": "fix under review",
+   "private_notes": false,
+   "updated_on": "2026-11-25T21:07:39Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2026-12-07T21:41:38Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": "15904",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 390763,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-12-07T21:41:38Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2026-12-07T21:41:47Z",
+   "details": [
+    {
+     "name": "31",
+     "new_value": "scrubbed-2026-12-07",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 390764,
+   "notes": "Bug scrub: PR 74038 fixes it, but nobody is assigned to it. Who should fix it: yulongshi0816 (on GitHub), as they wrote PR 74038",
+   "private_notes": false,
+   "updated_on": "2026-12-07T21:41:47Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2026-12-07T21:42:02Z",
+   "details": [],
+   "id": 390765,
+   "notes": "waiting for ci approved before merge.",
+   "private_notes": false,
+   "updated_on": "2026-12-07T21:42:02Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "mon: \"osd pool set fingerprint_algorithm/dedup_chunk_algorithm none\" is rejected, while invalid values are accepted",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2026-12-07T21:42:02Z"
+}

@@ -1,0 +1,246 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 7314,
+  "name": "Niklas Hambuechen"
+ },
+ "closed_on": null,
+ "created_on": "2018-05-11T15:32:39Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "OSD"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "On Ceph Luminous, when creating a new bluestore OSD on a block device\r\n\r\n<pre>\r\nceph-osd -i 0 --mkfs --osd-uuid aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa --osd-objectstore bluestore\r\n</pre>\r\n\r\nafter preparing the data directory like this:\r\n\r\n<pre>\r\n# ls -lah /var/lib/ceph/osd/ceph-0\r\ntotal 12K\r\ndrwxr-xr-x 2 ceph nogroup 4.0K May 11 00:36 .\r\ndrwxr-xr-x 3 ceph ceph    4.0K May 11 00:36 ..\r\nlrwxrwxrwx 1 ceph nogroup   10 May 11 00:36 block -> /dev/md125\r\nlrwxrwxrwx 1 ceph nogroup   10 May 11 00:36 block.db -> /dev/md127\r\n-rw------- 1 ceph nogroup   56 May 11 00:38 keyring\r\n</pre>\r\n\r\nand if there's already some `bluestore block device ...` data on `/dev/md125` from some past use of that device in Ceph (check e.g. with `less -f /dev/md125`), then `ceph-osd` will fail with:\r\n\r\n<pre>\r\n2018-05-11 14:32:10.369838 7f9a198aae80 -1 bluestore(/var/lib/ceph/osd/ceph-0) _open_fsid (2) No such file or directory\r\n2018-05-11 14:32:10.369844 7f9a198aae80 -1 bluestore(/var/lib/ceph/osd/ceph-0) mkfs fsck found fatal error: (2) No such file or directory\r\n2018-05-11 14:32:10.369845 7f9a198aae80 -1 OSD::mkfs: ObjectStore::mkfs failed with error (2) No such file or directory\r\n2018-05-11 14:32:10.369879 7f9a198aae80 -1  ** ERROR: error creating empty object store in /var/lib/ceph/osd/ceph-0: (2) No such file or directory\r\n</pre>\r\n\r\nThe issue here is that ceph sees the metadata, and increased logging will show this:\r\n\r\n<pre>\r\n2018-05-11 14:32:10.369809 7f9a198aae80 10 bluestore(/var/lib/ceph/osd/ceph-0/block) _read_bdev_label got bdev(osd_uuid aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa, size 0x9187\r\n7d00000, btime 2018-05-09 00:14:56.959765, desc main, 7 meta)\r\n2018-05-11 14:32:10.369830 7f9a198aae80  1 bluestore(/var/lib/ceph/osd/ceph-0) mkfs already created\r\n2018-05-11 14:32:10.369830 7f9a198aae80  1 bluestore(/var/lib/ceph/osd/ceph-0) _fsck repair (shallow) start\r\n2018-05-11 14:32:10.369838 7f9a198aae80 -1 bluestore(/var/lib/ceph/osd/ceph-0) _open_fsid (2) No such file or directory\r\n2018-05-11 14:32:10.369844 7f9a198aae80 -1 bluestore(/var/lib/ceph/osd/ceph-0) mkfs fsck found fatal error: (2) No such file or directory\r\n2018-05-11 14:32:10.369845 7f9a198aae80 -1 OSD::mkfs: ObjectStore::mkfs failed with error (2) No such file or directory\r\n2018-05-11 14:32:10.369879 7f9a198aae80 -1 ESC[0;31m ** ERROR: error creating empty object store in /var/lib/ceph/osd/ceph-0: (2) No such file or directoryESC[0m\r\n</pre>\r\n\r\nBecause ceph sees this metadata, it thinks that the device is already an OSD, and will start `fsck` (`BlueStore::mkfs()` will `read_meta(\"mkfs_done\", &done)` and call `fsck()`).\r\n\r\nBut the fsck() will fail because the contents of the data directory are incomplete (as shown above).\r\n\r\nA work-around for this is `ceph-volume lvm zap /var/lib/ceph/osd/ceph-0/block`.\r\n\r\nBut the error message for this right now isn't obvious.\r\n\r\nIt would be great if Ceph could:\r\n\r\n* Point out that it found existing data on the OSD, and possibly suggest using `ceph-volume lvm zap` if that's what the user desires (this isn't quite obvious already because that command has \"lvm\" in the name and no LVM is in use in this case)\r\n* Figure out that if all of the files in the data directory are missing, it's probably not sensible to start an fsck\r\n* Provide a flag to ceph-osd to force creating a new bluestore, no matter what's already on the disk, to make it easier to script custom ceph deployments\r\n\r\nThanks!",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 24099,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2018-05-11T15:44:35Z",
+   "details": [],
+   "id": 113039,
+   "notes": "Another related issue I found is that zapping requires root, even when the user executing it already has write permissions on the block device and thus could do the zap without problems:\r\n\r\n<pre>\r\nceph-volume lvm zap /var/lib/ceph/osd/ceph-0/block\r\n-->  SuperUserError: This command needs to be executed with sudo or as root\r\n</pre>",
+   "private_notes": false,
+   "updated_on": "2018-05-11T15:44:35Z",
+   "user": {
+    "id": 7314,
+    "name": "Niklas Hambuechen"
+   }
+  },
+  {
+   "created_on": "2018-05-14T17:05:25Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "39",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "category_id",
+     "new_value": null,
+     "old_value": "57",
+     "property": "attr"
+    }
+   ],
+   "id": 113151,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2018-05-14T17:05:25Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  },
+  {
+   "created_on": "2018-05-16T12:03:19Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "1",
+     "old_value": "39",
+     "property": "attr"
+    }
+   ],
+   "id": 113310,
+   "notes": "This is not a ceph-volume issue, the description of this issue doesn't point to a ceph-volume operation, but rather, a manual deployment of an OSD.\r\n\r\n\"zapping\" or using anything with `ceph-volume lvm` might work only if logical volumes are used. Super user permissions are needed because LVM commands requires it.\r\n\r\nMoving this back to the Ceph backlog.",
+   "private_notes": false,
+   "updated_on": "2018-05-16T12:03:19Z",
+   "user": {
+    "id": 1052,
+    "name": "Alfredo Deza"
+   }
+  },
+  {
+   "created_on": "2018-05-22T11:35:44Z",
+   "details": [],
+   "id": 113745,
+   "notes": "\r\n> Point out that it found existing data on the OSD, and possibly suggest using `ceph-volume lvm zap` if that's what the user desires (this isn't quite obvious already because that command has \"lvm\" in the name and no LVM is in use in this case)\r\n\r\nThis seems like an odd idea -- if someone is doing OSD creation by hand, why would they want to be pointed to a ceph-volume command for zapping?  Surely they're in a position to zap the OSD by hand too?\r\n\r\n> Provide a flag to ceph-osd to force creating a new bluestore, no matter what's already on the disk, to make it easier to script custom ceph deployments\r\n\r\nI'm not sure what the motivation is here: if you're using ceph-volume you already have a zap operation.  If you're not using ceph-volume, you can easily wipe a disk by hand without needing ceph-osd to do it for you.  I'm left unconvinced that we need overwrite/zap functionality in ceph-osd -- what am I missing?",
+   "private_notes": false,
+   "updated_on": "2018-05-22T11:35:44Z",
+   "user": {
+    "id": 1235,
+    "name": "John Spray"
+   }
+  },
+  {
+   "created_on": "2019-04-01T22:30:37Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "subject",
+     "new_value": "osd: Improve workflow when creating OSD on raw block device if there was bluestore data on it before",
+     "old_value": "ceph-osd: Improve workflow when creating OSD on raw block device if there was bluestore data on it before",
+     "property": "attr"
+    },
+    {
+     "name": "start_date",
+     "new_value": null,
+     "old_value": "2018-05-11",
+     "property": "attr"
+    },
+    {
+     "name": "9",
+     "new_value": null,
+     "old_value": "551",
+     "property": "cf"
+    },
+    {
+     "name": "19",
+     "new_value": "OSD",
+     "old_value": null,
+     "property": "cf"
+    }
+   ],
+   "id": 133369,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2019-04-01T22:30:37Z",
+   "user": {
+    "id": 3452,
+    "name": "Patrick Donnelly"
+   }
+  },
+  {
+   "created_on": "2019-10-11T09:08:50Z",
+   "details": [],
+   "id": 148412,
+   "notes": "Triggered the same! WTF ?",
+   "private_notes": false,
+   "updated_on": "2019-10-11T09:08:50Z",
+   "user": {
+    "id": 3524,
+    "name": "\u041c\u0430\u0440\u043a \u041a\u043e\u0440\u0435\u043d\u0431\u0435\u0440\u0433"
+   }
+  },
+  {
+   "created_on": "2020-06-21T14:17:23Z",
+   "details": [],
+   "id": 168676,
+   "notes": "John Spray wrote:\r\n> This seems like an odd idea -- if someone is doing OSD creation by hand, why would they want to be pointed to a ceph-volume command for zapping?  Surely they're in a position to zap the OSD by hand too?\r\n\r\nYes, with \"and possibly suggest using `ceph-volume lvm zap` if that's what the user desires\" I was not suggesting that the user needs to use that tool; I meant it only as a hint that the user needs to do the equivalent of what that tool does (and may optionally use that tool for it, if that's convenient to them).\r\n\r\nI would certainly find that a more useful message than the current <code>No such file or directory</code>.",
+   "private_notes": false,
+   "updated_on": "2020-06-21T14:17:23Z",
+   "user": {
+    "id": 7314,
+    "name": "Niklas Hambuechen"
+   }
+  },
+  {
+   "created_on": "2023-06-21T00:45:43Z",
+   "details": [],
+   "id": 240989,
+   "notes": "I found another reason the same error message can occur:\r\n\r\nIf the block devices are nicely wiped, but the OSD dir (e.g. /var/lib/ceph/osd/ceph-0) still exists with past data.\r\n\r\nIn this case the error message is extra confusing, because it says \"No such file or directory\" when the real error is that there literally is that very directory!",
+   "private_notes": false,
+   "updated_on": "2023-06-21T00:45:43Z",
+   "user": {
+    "id": 7314,
+    "name": "Niklas Hambuechen"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "osd: Improve workflow when creating OSD on raw block device if there was bluestore data on it before",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 2,
+  "name": "Feature"
+ },
+ "updated_on": "2023-06-21T00:45:43Z"
+}

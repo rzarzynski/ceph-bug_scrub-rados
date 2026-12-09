@@ -1,0 +1,149 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 164,
+  "name": "Alexandre Oliva"
+ },
+ "closed_on": null,
+ "created_on": "2013-09-09T13:58:05Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "other"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "OSD"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "Say a pg is to be 4-way replicated across osds [0,1,2,3].\r\n\r\nAFAICT, if any of the osds 0, 1 or 2 hit the toofull threshold before backfilling that osd completes, the pg will remain stuck in backfill_toofull, instead of putting the full osd aside and starting the backfilling of the remaining osds, which would enable further progress and protect data integrity should any of the osds holding the pg fail.\r\n\r\nAFAICT the only way to avoid waiting for the toofull osd to free up space and complete its own backfilling before backfilling the subsequent osds in the replication set is to bring the too-full osd down, which prevents it from participating in recovery of other pgs and even from freeing up space as it becomes available.  Plus, if it remains down for long enough that it becomes out, it will trigger additional recovery, that will slow things down and fill osds up further.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 6262,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2013-10-21T13:21:23Z",
+   "details": [
+    {
+     "name": "tracker_id",
+     "new_value": "7",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 28753,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2013-10-21T13:21:23Z",
+   "user": {
+    "id": 57,
+    "name": "Samuel Just"
+   }
+  },
+  {
+   "created_on": "2019-01-07T22:36:48Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "19",
+     "new_value": "OSD",
+     "old_value": null,
+     "property": "cf"
+    }
+   ],
+   "id": 126971,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2019-01-07T22:36:48Z",
+   "user": {
+    "id": 3452,
+    "name": "Patrick Donnelly"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": "2013-09-09",
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "toofull osd prevents backfilling of other pg replicas",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 7,
+  "name": "Enhancement"
+ },
+ "updated_on": "2019-01-07T22:36:48Z"
+}

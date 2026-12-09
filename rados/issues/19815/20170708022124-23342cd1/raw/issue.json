@@ -1,0 +1,204 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 4597,
+  "name": "hongpeng lu"
+ },
+ "category": {
+  "id": 117,
+  "name": "Performance/Resource Usage"
+ },
+ "closed_on": null,
+ "created_on": "2017-05-01T14:34:43Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "530"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": [
+    "upgrade/kraken-x"
+   ]
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "OSD"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": null
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "Each osd consumes too much memory when i tested ec overwrite. So i watched heap memory with google-perftools. \r\nI found that four function below allocated almost 60MB memory each of them.\r\n\r\n<pre><code class=\"text\">\r\n     0.0   0.0% 100.0%     63.5  12.8% ECUtil::HashInfo::encode\r\n     0.0   0.0% 100.0%     57.6  11.6% SnapSet::encode\r\n     0.0   0.0% 100.0%     57.6  11.6% object_info_t::encode\r\n     0.0   0.0% 100.0%     63.5  12.8% ObjectModDesc::setattrs\r\n</code></pre>\r\n\r\nWhen i reviewed the code, i found the problem in function ECTransaction::generate_transactions.\r\nA\u3001 we encode HashInfo and put it into a bufferlist named old_hinfo. The size of old_hinfo is 4kB. \r\n   and then, insert it to xattr_rollback\r\n<pre><code class=\"cpp\">\r\n  bufferlist old_hinfo;\r\n      ::encode(*hinfo, old_hinfo);\r\n      xattr_rollback[ECUtil::get_hinfo_key()] = old_hinfo;\r\n</code></pre>\r\n\r\nB\u3001we do the same to snapset and object_info_t. \r\n<pre><code class=\"cpp\">\r\n\t\tif (obc) {\r\n\t\t  xattr_rollback.insert(  //attr_cache includes snapset and object_info_t\r\n\t\t\tobc->attr_cache.begin(),\r\n\t\t\tobc->attr_cache.end());\r\n\t\t  obc->attr_cache.clear();\r\n\t\t}\r\n</code></pre>\r\n  snapset and object_info_t was encoded at function PrimaryLogPG::finish_ctx. they has been store in  bufferlist \r\n\r\nindependently, the bufferlist size also 4KB\r\n\r\nC\u3001Eventually, xattr_rollback is inserted into entry->mod_desc.bl.\r\n<pre><code class=\"cpp\">\r\n if (entry && !xattr_rollback.empty()) {\r\n\t\tentry->mod_desc.setattrs(xattr_rollback); //xattr_rollback will be encode into entry->mod_desc.bl.\r\n      }\r\n</code></pre>\r\nuntil now, we have allocated four bufferlist. bufferlists cost at least 16KB spaces, It won't be released until the pg entries destroyed.\r\nIn fact, it only take less then 1kB spaces to store all of they, too many space is watsed. \r\n\r\nI fixed this by trimming entry->mod_desc.bl after attr_cache has been set.\r\nso I add a line at the bottom of function.\r\n<pre><code class=\"cpp\">\r\n      if (!op.is_delete()) {\r\n\t\tbufferlist hbuf;\r\n\t\t::encode(*hinfo, hbuf);\r\n\t\tfor (auto &&i : *transactions) {\r\n\t\t  i.second.setattr(\r\n\t\t\tcoll_t(spg_t(pgid, i.first)),\r\n\t\t\tghobject_t(oid, ghobject_t::NO_GEN, i.first),\r\n\t\t\tECUtil::get_hinfo_key(),\r\n\t\t\thbuf);\r\n\t\t}\r\n      }\r\n\t  entry->mod_desc.trim_bl();\r\n</code></pre>\r\n\r\nand watch heap memory again. \r\nnow is good.\r\n<pre><code class=\"text\">\r\n     0.0   0.0% 100.0%      2.6   1.2% SnapSet::encode\r\n     0.0   0.0% 100.0%      2.6   1.2% object_info_t::encode\r\n     0.0   0.0% 100.0%      0.0   0.0% ECUtil::HashInfo::encode\r\n     0.0   0.0% 100.0%      0.1   0.1% ObjectModDesc::setattrs\r\n</code></pre>\r\n\r\nmore then 200MB memory spaces is saved.\r\n\r\nMaybe we should fix it?",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 19815,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2017-06-17T06:04:39Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "category_id",
+     "new_value": "117",
+     "old_value": null,
+     "property": "attr"
+    },
+    {
+     "name": "19",
+     "new_value": "OSD",
+     "old_value": null,
+     "property": "cf"
+    }
+   ],
+   "id": 93076,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2017-06-17T06:04:39Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  },
+  {
+   "created_on": "2017-06-17T06:05:11Z",
+   "details": [
+    {
+     "name": "subject",
+     "new_value": "Rollback/EC log entries take gratuitous amounts of memoru",
+     "old_value": "A problem about ec module",
+     "property": "attr"
+    }
+   ],
+   "id": 93077,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2017-06-17T06:05:11Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  },
+  {
+   "created_on": "2017-06-19T18:13:59Z",
+   "details": [
+    {
+     "name": "subject",
+     "new_value": "Rollback/EC log entries take gratuitous amounts of memory",
+     "old_value": "Rollback/EC log entries take gratuitous amounts of memoru",
+     "property": "attr"
+    }
+   ],
+   "id": 93327,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2017-06-19T18:13:59Z",
+   "user": {
+    "id": 2544,
+    "name": "Nathan Cutler"
+   }
+  },
+  {
+   "created_on": "2017-07-08T02:21:24Z",
+   "details": [],
+   "id": 94735,
+   "notes": "It seemed that this bug has been fixed at version 12.1.0.\r\n\r\nhttps://github.com/ceph/ceph/commit/9da684316630ac1c087e03ca6ec039bd4222c0bd",
+   "private_notes": false,
+   "updated_on": "2017-07-08T02:21:24Z",
+   "user": {
+    "id": 4597,
+    "name": "hongpeng lu"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": "2017-05-01",
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "Rollback/EC log entries take gratuitous amounts of memory",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2017-07-08T02:21:24Z"
+}

@@ -1,0 +1,242 @@
+{
+ "assigned_to": {
+  "id": 864,
+  "name": "Dan van der Ster"
+ },
+ "attachments": [],
+ "author": {
+  "id": 864,
+  "name": "Dan van der Ster"
+ },
+ "category": {
+  "id": 220,
+  "name": "Stretch Clusters"
+ },
+ "closed_on": null,
+ "created_on": "2026-09-30T17:36:56Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": "umbrella,tentacle,squid"
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "2 - major"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": "72252"
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": ""
+  }
+ ],
+ "description": "If a stretch pool's CRUSH rule takes a device class (step take dc1 class ssd), the stretch peering checks resolve each OSD to the shadow bucket dc1~ssd rather than dc1. While both sites are up this is harmless, because only the number of distinct buckets is checked.\r\n\r\nIn degraded stretch mode the monitors set peering_crush_mandatory_member to the real bucket of the surviving site. The shadow ID never matches it, so every PG of such a pool goes inactive (undersized+peered). After the lost site returns, the PGs stay clean+peered, and the cluster stays in recovering stretch mode indefinitely until ceph osd force_healthy_stretch_mode --yes-i-really-mean-it is run.\r\n\r\nReproduced on 18.2.8 with vstart: two sites, take <site> class ssd rules, and a control pool whose rule has no class. With one site killed, the control pool stayed active and the class-rule pools had 0/16 PGs active. They were still 0/16 five minutes after the site came back. This matches a production outage on a customer stretch cluster.\r\n\r\nThe cause is that pg_pool_t::stretch_set_can_peer() and PeeringState::calc_replicated_acting_stretch() use CrushWrapper::get_parent_of_type(osd, barrier, rule), which returns buckets from the rule's take roots, including shadow roots.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 81216,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2026-09-30T17:52:12Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "13",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "21",
+     "new_value": "72252",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 373352,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-09-30T17:52:12Z",
+   "user": {
+    "id": 864,
+    "name": "Dan van der Ster"
+   }
+  },
+  {
+   "created_on": "2026-09-30T20:05:59Z",
+   "details": [],
+   "id": 373404,
+   "notes": "bug scrub: will look into this.",
+   "private_notes": false,
+   "updated_on": "2026-09-30T20:05:59Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2026-10-06T20:12:30Z",
+   "details": [],
+   "id": 374492,
+   "notes": "Bump up",
+   "private_notes": false,
+   "updated_on": "2026-10-06T20:12:30Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-10-15T19:42:50Z",
+   "details": [],
+   "id": 376282,
+   "notes": "Still under review.",
+   "private_notes": false,
+   "updated_on": "2026-10-15T19:42:50Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2026-10-15T19:43:20Z",
+   "details": [],
+   "id": 376284,
+   "notes": "https://github.com/ceph/ceph/pull/70600/ will reject device class crush rules, we gonna merge this first and then this PR can go in after ... might need some tweaks and rebasing though.",
+   "private_notes": false,
+   "updated_on": "2026-10-15T19:43:20Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2026-10-21T20:06:11Z",
+   "details": [],
+   "id": 377186,
+   "notes": "same",
+   "private_notes": false,
+   "updated_on": "2026-10-21T20:06:11Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2026-10-29T20:09:59Z",
+   "details": [],
+   "id": 380993,
+   "notes": "same",
+   "private_notes": false,
+   "updated_on": "2026-10-29T20:09:59Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2026-10-29T20:11:51Z",
+   "details": [],
+   "id": 380999,
+   "notes": "same",
+   "private_notes": false,
+   "updated_on": "2026-10-29T20:11:51Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2026-11-05T21:30:33Z",
+   "details": [],
+   "id": 383418,
+   "notes": "Ditto.",
+   "private_notes": false,
+   "updated_on": "2026-11-05T21:30:33Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 13,
+  "is_closed": false,
+  "name": "Fix Under Review"
+ },
+ "subject": "stretch mode: PGs of pools with device-class CRUSH rules go inactive in degraded stretch mode and never recover",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2026-11-05T21:30:33Z"
+}

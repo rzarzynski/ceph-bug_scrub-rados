@@ -1,0 +1,66 @@
+{
+ "search": {
+  "found": [
+   {
+    "datetime": "2014-09-04T21:03:13Z",
+    "description": "\"mail thread\":https://www.mail-archive.com/ceph-devel@vger.kernel.org/msg20440.html\r\n<pre>\r\n\r\n(gdb) run\r\nStarting program: /home/dzafman/ceph2/src/.libs/lt-ceph_test_rados_striper_api_aio\r\n[Thread debugging using libthread_db enabled]\r\nUsing host libthread_db library \"/lib/x86_64-linux-gnu/libthread_db.so.1\".\r\nRunning main() from gtest_main.cc\r\n[==========] Running 18 tests from 2 test cases.\r\n[----------] Global test environment set-up.\r\n[----------] 9 tests from StriperTest\r\n[New Thread 0x7ffff3a6a700 (LWP 53422)]\r\n[New Thread 0x7ffff3269700 (LWP 53423)]\r\n[New Thread 0x7ffff2a68700 (LWP 53424)]\r\n[New Thread 0x7ffff2267700 (LWP 53425)]\r\n[New Thread 0x7ffff1a66700 (LWP 53426)]\r\n[New Thread 0x7ffff1265700 (LWP 53427)]\r\n[New Thread 0x7ffff0a64700 (LWP 53428)]\r\n[New Thread 0x7fffebfff700 (LWP 53429)]\r\n[New Thread 0x7fffeb7fe700 (LWP 53430)]\r\n[New Thread 0x7ffff7fda700 (LWP 53431)]\r\n[New Thread 0x7ffff0263700 (LWP 53434)]\r\n[New Thread 0x7fffeaffd700 (LWP 53435)]\r\n[New Thread 0x7fffea7fc700 (LWP 53436)]\r\n[ RUN      ] StriperTest.SimpleWrite\r\n[New Thread 0x7ffff0162700 (LWP 53437)]\r\n[New Thread 0x7fffe9ffb700 (LWP 53440)]\r\n[       OK ] StriperTest.SimpleWrite (1220 ms)\r\n[ RUN      ] StriperTest.WaitForSafe\r\n[New Thread 0x7fffe9efa700 (LWP 53441)]\r\n[New Thread 0x7fffe9df9700 (LWP 53444)]\r\n[       OK ] StriperTest.WaitForSafe (165 ms)\r\n[ RUN      ] StriperTest.RoundTrip\r\n[New Thread 0x7fffe9cf8700 (LWP 53445)]\r\n[New Thread 0x7fffe9bf7700 (LWP 53448)]\r\n\r\nProgram received signal SIGSEGV, Segmentation fault.\r\n[Switching to Thread 0x7fffea7fc700 (LWP 53436)]\r\n0x00007ffff59d3c9a in Mutex::Lock (this=0x68c410, no_lockdep=<optimized out>) at common/Mutex.cc:89\r\n89        if (logger && cct && cct->_conf->mutex_perf_counter)\r\n(gdb) bt\r\n#0  0x00007ffff59d3c9a in Mutex::Lock (this=0x68c410, no_lockdep=<optimized out>) at common/Mutex.cc:89\r\n#1  0x00007ffff557ac5b in libradosstriper::MultiAioCompletionImpl::safe_request (this=0x68c410, r=128) at libradosstriper/MultiAioCompletionImpl.cc:38\r\n#2  0x00007ffff595c42d in librados::C_AioSafe::finish (this=<optimized out>, r=<optimized out>) at ./librados/AioCompletionImpl.h:199\r\n#3  0x00007ffff5938b79 in Context::complete (this=0x7fffbc000c10, r=<optimized out>) at ./include/Context.h:64\r\n#4  0x00007ffff59f8c20 in Finisher::finisher_thread_entry (this=0x663e70) at common/Finisher.cc:59\r\n#5  0x00007ffff5351e9a in start_thread (arg=0x7fffea7fc700) at pthread_create.c:308\r\n#6  0x00007ffff4b6873d in clone () at ../sysdeps/unix/sysv/linux/x86_64/clone.S:112\r\n#7  0x0000000000000000 in ?? ()\r\n</pre>\r\n",
+    "id": 9356,
+    "title": "Bug #9356 (Closed): ceph_test_rados_striper_api_aio Segmentation faults"
+   }
+  ],
+  "query": "libradosstriper::RadosStriperImpl::aio_write_in_open_object",
+  "signatures": [
+   [
+    "function",
+    "libradosstriper::RadosStriperImpl::aio_write_in_open_object"
+   ],
+   [
+    "function",
+    "librados::AioCompletionImpl"
+   ],
+   [
+    "function",
+    "librados::AioCompletion"
+   ],
+   [
+    "function",
+    "librados::Rados::aio_create_completion"
+   ],
+   [
+    "function",
+    "libradosstriper::MultiAioCompletionImplPtr"
+   ],
+   [
+    "function",
+    "libradosstriper::MultiAioCompletionImpl"
+   ],
+   [
+    "function",
+    "librados::IoCtx"
+   ],
+   [
+    "function",
+    "librados::Rados"
+   ],
+   [
+    "function",
+    "libradosstriper::RadosStriper"
+   ],
+   [
+    "function",
+    "libradosstriper::RadosStriper::striper_create"
+   ],
+   [
+    "function",
+    "librados::bufferlist"
+   ],
+   [
+    "function",
+    "librados::IoCtxImpl"
+   ]
+  ]
+ },
+ "seen": [],
+ "since": "2026-12-07T00:00:00Z",
+ "tags": []
+}

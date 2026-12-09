@@ -1,0 +1,1 @@
+Some fields in the peer info remain unchanged after a peer transitions from being the primary.  This information may be helpful in diagnosis of bugs, but is confusing to customers and support who aren't going to check the source code.

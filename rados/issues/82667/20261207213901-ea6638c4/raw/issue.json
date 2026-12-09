@@ -1,0 +1,278 @@
+{
+ "assigned_to": {
+  "id": 16466,
+  "name": "Abraham  Perez"
+ },
+ "attachments": [],
+ "author": {
+  "id": 16461,
+  "name": "Lingfeng Li"
+ },
+ "closed_on": null,
+ "created_on": "2026-11-04T13:01:50Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": "umbrella, tentacle"
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "5 - suggestion"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": "73697"
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": ""
+  }
+ ],
+ "description": "Hi everyone,\r\n\r\nI am new to Ceph, so I may be missing some context about the intended behavior or synchronization here. While reading @NetworkStack::get_worker()@ in @src/msg/async/Stack.cc@, I noticed a possible race affecting worker assignment. I would appreciate any corrections or guidance.\r\n\r\nIn both v17.2.8 and the main branch I checked, the function selects the worker with the lowest @references@ count while holding @pool_spin@, but increments that count after releasing the lock:\r\n\r\n<pre><code class=\"cpp\">\r\npool_spin.lock();\r\nfor (Worker* worker : workers) {\r\n  unsigned worker_load = worker->references.load();\r\n  if (worker_load < min_load) {\r\n    current_best = worker;\r\n    min_load = worker_load;\r\n  }\r\n}\r\npool_spin.unlock();\r\nceph_assert(current_best);\r\n++current_best->references;\r\n</code></pre>\r\n\r\nIf one caller is delayed between unlocking and incrementing, another caller can acquire the lock, observe the unchanged counts, and select the same worker. For example, with two workers initially at @[0, 0]@, two concurrent calls could produce @[2, 0]@ rather than @[1, 1]@. The atomic counter prevents lost increments, but the selection and reservation are not performed together.\r\n\r\nMy understanding is that outgoing connection creation is serialized within a single Messenger, but calls may still overlap between different Messengers sharing a NetworkStack, or between outgoing connection creation and the accept path. Please correct me if another synchronization mechanism prevents this.\r\n\r\nThis appears to be a connection-distribution issue rather than a memory-safety issue. Subsequent allocations may compensate for the imbalance, but existing stable connections are not actively moved for load balancing, so some skew could persist. I have reproduced the interleaving in a small standalone test using Ceph\u2019s @spinlock@, but I have not measured its frequency or performance impact in a running Ceph cluster.\r\n\r\nWould it make sense to move the increment into the critical section, for example:\r\n\r\n<pre><code class=\"cpp\">\r\npool_spin.lock();\r\nfor (Worker* worker : workers) {\r\n  unsigned worker_load = worker->references.load();\r\n  if (worker_load < min_load) {\r\n    current_best = worker;\r\n    min_load = worker_load;\r\n  }\r\n}\r\nif (current_best) {\r\n  ++current_best->references;\r\n}\r\npool_spin.unlock();\r\nceph_assert(current_best);\r\nreturn current_best;\r\n</code></pre>\r\n\r\nThis would make selection and reservation mutually exclusive among calls to @get_worker()@. I understand that other counter updates can still happen concurrently, so this would not make the overall load estimate fully consistent.\r\n\r\nIf this behavior is intentional, or if my reasoning or proposed change is mistaken, I would be grateful if you could point it out. Thank you for your time\u2014I look forward to your suggestions.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 82667,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2026-11-09T20:15:10Z",
+   "details": [],
+   "id": 384063,
+   "notes": "Opened a PR: https://github.com/ceph/ceph/pull/73697 - get_worker() now takes the worker reference before releasing pool_spin, so concurrent callers can no longer pick the same worker (verified by a new ceph_test_async_networkstack test that fails without the fix and passes with it).",
+   "private_notes": false,
+   "updated_on": "2026-11-09T20:15:10Z",
+   "user": {
+    "id": 16466,
+    "name": "Abraham  Perez"
+   }
+  },
+  {
+   "created_on": "2026-11-16T08:14:39Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "2",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "2",
+     "new_value": "umbrella, tentacle",
+     "old_value": "",
+     "property": "cf"
+    },
+    {
+     "name": "21",
+     "new_value": "73697",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 385742,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-11-16T08:14:39Z",
+   "user": {
+    "id": 13516,
+    "name": "Nitzan Mordechai"
+   }
+  },
+  {
+   "created_on": "2026-11-16T08:14:51Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "13",
+     "old_value": "2",
+     "property": "attr"
+    }
+   ],
+   "id": 385743,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-11-16T08:14:51Z",
+   "user": {
+    "id": 13516,
+    "name": "Nitzan Mordechai"
+   }
+  },
+  {
+   "created_on": "2026-11-16T15:23:12Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "34",
+     "property": "attr"
+    }
+   ],
+   "id": 385839,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-11-16T15:23:12Z",
+   "user": {
+    "id": 13516,
+    "name": "Nitzan Mordechai"
+   }
+  },
+  {
+   "created_on": "2026-11-19T20:15:00Z",
+   "details": [],
+   "id": 386629,
+   "notes": "Approved. Already sent to QA.",
+   "private_notes": false,
+   "updated_on": "2026-11-19T20:15:00Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2026-11-25T21:24:31Z",
+   "details": [],
+   "id": 388010,
+   "notes": "QA Approved waiting for CI to pass.",
+   "private_notes": false,
+   "updated_on": "2026-11-25T21:24:31Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2026-12-07T21:38:30Z",
+   "details": [],
+   "id": 390760,
+   "notes": "waiting for jenkins test make check arm64 to pass",
+   "private_notes": false,
+   "updated_on": "2026-12-07T21:38:30Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2026-12-07T21:38:36Z",
+   "details": [
+    {
+     "name": "31",
+     "new_value": "scrubbed-2026-12-07",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 390761,
+   "notes": "Bug scrub: PR 73697 fixes it, but nobody is assigned to it. Who should fix it: abrahamperz (on GitHub), as they wrote PR 73697",
+   "private_notes": false,
+   "updated_on": "2026-12-07T21:38:36Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2026-12-07T21:39:01Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": "16466",
+     "old_value": null,
+     "property": "attr"
+    },
+    {
+     "name": "31",
+     "new_value": "",
+     "old_value": "scrubbed-2026-12-07",
+     "property": "cf"
+    }
+   ],
+   "id": 390762,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-12-07T21:39:01Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 13,
+  "is_closed": false,
+  "name": "Fix Under Review"
+ },
+ "subject": "Possible worker assignment imbalance due to incrementing references outside pool_spin in NetworkStack::get_worker()",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2026-12-07T21:39:01Z"
+}

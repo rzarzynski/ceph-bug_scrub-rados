@@ -1,0 +1,47 @@
+2024-06-03T19:03:37Z Laura Flores: relation relates:  -> 62992
+2024-06-03T19:04:14Z Laura Flores: commented: Has appeared in many past versions according to telemetry: http://telemetry.front.sepia.ceph.com:4000/d/jByk5HaMz/crash-spec-x-ray?var-sig_v2=fe6b159452e3c2754e388ca76076182ad3b0e7a2a542fdc13c866f0b26...
+2024-06-06T03:50:11Z Aishwarya Mathuria: commented: /a/yuriw-2024-06-04_18:11:47-rados-wip-yuri4-testing-2024-05-28-1212-distro-default-smithi/7740885/ /a/yuriw-2024-06-04_18:11:47-rados-wip-yuri4-testing-2024-05-28-1212-distro-default-smithi/7740932
+2024-06-10T18:53:56Z Radoslaw Zarzynski: commented: Scrub note: typically these issues are happening when an OSD is starved on CPU or memory. Have we excluded this cause here?
+2024-06-26T17:34:14Z Aishwarya Mathuria: commented: /a/yuriw-2024-06-25_13:38:23-rados-wip-yuri3-testing-2024-06-24-1110-reef-distro-default-smithi/7771694/
+2024-07-01T18:40:39Z Laura Flores: commented: Note from bug scrub: observing
+2024-08-23T21:28:54Z Laura Flores: commented: Similar one, but with ProtocolV1: /a/yuriw-2024-08-14_14:19:46-rados-wip-yuri6-testing-2024-08-13-1148-reef-distro-default-smithi/7855622 <pre> 2024-08-15T14:52:01.710 INFO:tasks.ceph.osd.4.smithi189....
+2024-08-23T21:29:30Z Laura Flores: Backport: (none) -> reef
+2024-08-23T21:29:30Z Laura Flores: commented: Putting a backport field in, although this may just be resource starvation as stated above.
+2024-09-23T16:53:30Z Sridhar Seshasayee: commented: /a/skanta-2024-09-19_07:49:31-rados-wip-bharath11-testing-2024-09-18-1115-quincy-distro-default-smithi/7912380
+2024-09-23T18:25:54Z Laura Flores: commented: All affected tests are from valgrind. The related issue, also from starvation in valgrind, as https://github.com/ceph/ceph/pull/54492 as the solution, which has yet to be backported. This could also s...
+2024-11-28T08:14:21Z Sridhar Seshasayee: commented: /a/skanta-2024-10-23_23:55:30-rados-wip-bharath2-testing-2024-10-23-1455-reef-distro-default-smithi/7964355
+2024-12-02T19:16:04Z Laura Flores: commented: I created a squid backport for #62992. We will observe if this fixes the issue.
+2024-12-02T19:18:20Z Laura Flores: assigned to: (none) -> 2321
+2024-12-02T19:18:20Z Laura Flores: commented: Ah, it was already backported to reef though: https://tracker.ceph.com/issues/63559 And we are still observing the issue. @rzarzynski any idea who can look at this one?
+2024-12-09T19:39:12Z Radoslaw Zarzynski: status: New -> In Progress
+2024-12-16T19:37:49Z Radoslaw Zarzynski: commented: scrub note: bump up.
+2025-01-09T10:48:42Z Nitzan Mordechai: commented: /a/yuriw-2024-12-06_10:47:27-rados-wip-yuri2-testing-2024-12-05-0806-reef-distro-default-smithi/8023064
+2025-01-13T19:02:11Z Radoslaw Zarzynski: commented: scrub note: bump up.
+2025-01-17T00:00:56Z Radoslaw Zarzynski: commented: The backtrace in comment no. 7 is still about the internal, intra-OSD hearbeats between threads: <pre> 2024-08-15T14:52:01.710 INFO:tasks.ceph.osd.4.smithi189.stderr: 1: (ceph::__ceph_abort(char const...
+2025-01-22T04:07:38Z Laura Flores: commented: /a/yuriw-2025-01-14_16:14:11-rados-wip-yuri6-testing-2025-01-13-1111-reef-distro-default-smithi/8076318
+2025-01-27T19:24:39Z Radoslaw Zarzynski: commented: scrub note: perhaps we should either 1) increase the itmeout even further or 2) disable the internal thd heartbeats entirely when on valgrind.
+2025-01-27T21:54:34Z Radoslaw Zarzynski: assigned to: 2321 -> 15031
+2025-01-27T21:54:34Z Radoslaw Zarzynski: commented: Hi @naveen.naidu@ibm.com! Would you mind taking a look on this?
+2025-02-03T08:59:13Z Nitzan Mordechai: commented: /a/nmordech-2025-02-02_05:50:57-rados-wip-yuri7-testing-2025-01-30-0657-reef-distro-default-smithi/8109912
+2025-02-03T18:38:51Z Laura Flores: commented: @naveen.naidu@ibm.com how do you feel about this one? Do you need any help or extra context?
+2025-02-04T15:49:32Z Naveen Naidu: commented: Apologies folks, missed the ping! Adding this to my list.
+2025-02-10T19:26:54Z Radoslaw Zarzynski: commented: scrub note: bump up.
+2025-02-18T22:14:10Z Laura Flores: commented: Note from bug scrub: still in progress
+2025-02-24T10:53:43Z Nitzan Mordechai: commented: /a/skanta-2025-02-23_04:07:58-rados-wip-bharath10-testing-2025-02-18-1659-reef-distro-default-smithi/8148327
+2025-02-24T19:00:55Z Laura Flores: commented: Bug scrub note: in progress
+2025-02-24T19:25:50Z Radoslaw Zarzynski: commented: scrub note: it's about pinging the timeout further up or even disabling the heatbeatmap with valgrind.
+2025-03-05T07:11:54Z Nitzan Mordechai: commented: /a/yuriw-2025-02-12_15:34:28-rados-wip-yuri4-testing-2025-02-08-0943-reef-distro-default-smithi/8126851
+2025-03-10T18:47:50Z Laura Flores: commented: Bump up
+2025-03-17T18:47:54Z Laura Flores: commented: Bump up
+2025-03-19T13:29:58Z Shraddha Agrawal: commented: /a/skanta-2025-02-27_06:37:29-rados-wip-bharath5-testing-2025-02-26-1218-reef-distro-default-smithi/8157169
+2025-03-24T18:24:34Z Laura Flores: priority: Normal -> Low
+2025-03-24T18:24:34Z Laura Flores: commented: Radoslaw Zarzynski wrote in #note-29: > scrub note: it's about pinging the timeout further up or even disabling the heatbeatmap with valgrind. We want to pursue this adjustment, but labeling this as l...
+2025-03-25T11:39:11Z Sridhar Seshasayee: commented: /a/skanta-2025-03-23_06:44:02-rados-wip-bharath4-testing-2025-03-23-0636-reef-distro-default-smithi/8203972 and /a/skanta-2025-03-23_15:32:18-rados-wip-bharath4-testing-2025-03-23-0636-reef-distro-def...
+2025-04-18T17:33:08Z Laura Flores: commented: /a/yuriw-2025-04-17_20:50:02-rados-wip-yuri-testing-2025-04-17-0918-reef-distro-default-smithi/8246408
+2025-04-18T17:33:37Z Laura Flores: relation relates:  -> 70582
+2025-04-29T08:08:14Z Nitzan Mordechai: commented: /a/yuriw-2025-04-23_17:31:54-rados-wip-yuri8-testing-2025-04-23-0802-reef-distro-default-smithi/8256055
+2025-05-02T21:48:52Z Laura Flores: commented: /a/yuriw-2025-05-01_16:01:40-rados-reef-release-distro-default-smithi/8267609
+2025-10-22T10:07:06Z Nitzan Mordechai: commented: /a/skanta-2025-10-17_10:46:48-rados-wip-bharath11-testing-2025-10-15-1532-reef-distro-default-smithi/8557802/
+2025-11-17T20:01:22Z Laura Flores: relation relates: 70582 ->
+2025-11-17T20:01:44Z Laura Flores: relation duplicated:  -> 70582
+2026-04-08T12:30:04Z Konstantin Shalygin: Backport: reef -> (none)

@@ -1,0 +1,168 @@
+{
+ "attachments": [
+  {
+   "author": {
+    "id": 11796,
+    "name": "Arthur S"
+   },
+   "content_type": "application/x-zip-compressed",
+   "content_url": "https://tracker.ceph.com/attachments/download/5284/log.zip",
+   "created_on": "2020-12-10T12:46:40Z",
+   "description": "",
+   "filename": "log.zip",
+   "filesize": 149805,
+   "id": 5284
+  }
+ ],
+ "author": {
+  "id": 11796,
+  "name": "Arthur S"
+ },
+ "closed_on": null,
+ "created_on": "2020-12-10T12:52:14Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Community (user)"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "599"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "OSD"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "All 3 OSD's hosting the same PG went down and could not restart directly (after a while it was possible), but this had impact on the cluster since this pg was down. All OSDS had the same error message (Error 17).\r\n\r\n    -4> 2020-12-09T20:48:39.960+0000 7fcb3a889700 -1 bluestore(/var/lib/ceph/osd/ceph-68) _txc_add_transaction error (17) File exists not handled on operation 38 (op 0, counting from 0)\r\n    -3> 2020-12-09T20:48:39.960+0000 7fcb3a889700 -1 bluestore(/var/lib/ceph/osd/ceph-68) unexpected error code\r\n    -2> 2020-12-09T20:48:39.960+0000 7fcb3a889700  0 _dump_transaction transaction dump:\r\n{\r\n    \"ops\": [\r\n        {\r\n            \"op_num\": 0,\r\n            \"op_name\": \"op_coll_move_rename\",\r\n            \"old_collection\": \"19.3s2_head\",\r\n            \"old_oid\": \"2#19:c29f9b10:::100008335f5.00000000:head#\",\r\n            \"new_collection\": \"19.3s2_head\",\r\n            \"new_oid\": \"2#19:c29f9b10:::100008335f5.00000000:head#605e\"\r\n        },\r\n        {\r\n            \"op_num\": 1,\r\n            \"op_name\": \"create\",\r\n            \"collection\": \"19.3s2_head\",\r\n            \"oid\": \"2#19:c29f9b10:::100008335f5.00000000:head#\"\r\n        },\r\n        {\r\n            \"op_num\": 2,\r\n            \"op_name\": \"setattrs\",\r\n            \"collection\": \"19.3s2_head\",\r\n            \"oid\": \"2#19:c29f9b10:::100008335f5.00000000:head#\",\r\n            \"attr_lens\": {\r\n                \"_\": 275,\r\n                \"_layout\": 30,\r\n                \"_parent\": 184,\r\n                \"snapset\": 35\r\n            }\r\n        },\r\n        {\r\n            \"op_num\": 3,\r\n            \"op_name\": \"setattr\",\r\n            \"collection\": \"19.3s2_head\",\r\n            \"oid\": \"2#19:c29f9b10:::100008335f5.00000000:head#\",\r\n            \"name\": \"hinfo_key\",\r\n            \"length\": 30\r\n        }\r\n    ]\r\n}\r\n\r\n    -1> 2020-12-09T20:48:39.965+0000 7fcb3a889700 -1 /home/jenkins-build/build/workspace/ceph-build/ARCH/x86_64/AVAILABLE_ARCH/x86_64/AVAILABLE_DIST/centos8/DIST/centos8/MACHINE_SIZE/gigantic/release/15.2.5/rpm/el8/BUILD/ceph-15.2.5/src/os/bluestore/BlueStore.cc: In function 'void BlueStore::_txc_add_transaction(BlueStore::TransContext*, ObjectStore::Transaction*)' thread 7fcb3a889700 time 2020-12-09T20:48:39.961244+0000\r\n/home/jenkins-build/build/workspace/ceph-build/ARCH/x86_64/AVAILABLE_ARCH/x86_64/AVAILABLE_DIST/centos8/DIST/centos8/MACHINE_SIZE/gigantic/release/15.2.5/rpm/el8/BUILD/ceph-15.2.5/src/os/bluestore/BlueStore.cc: 12874: ceph_abort_msg(\"unexpected error\")\r\n\r\n ceph version 15.2.5 (2c93eff00150f0cc5f106a559557a58d3d7b6f1f) octopus (stable)\r\n 1: (ceph::__ceph_abort(char const*, int, char const*, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)+0xe5) [0x559cd31514fe]\r\n 2: (BlueStore::_txc_add_transaction(BlueStore::TransContext*, ceph::os::Transaction*)+0x1507) [0x559cd3720d87]\r\n 3: (BlueStore::queue_transactions(boost::intrusive_ptr<ObjectStore::CollectionImpl>&, std::vector<ceph::os::Transaction, std::allocator<ceph::os::Transaction> >&, boost::intrusive_ptr<TrackedOp>, ThreadPool::TPHandle*)+0x407) [0x559cd3722f47]\r\n 4: (non-virtual thunk to PrimaryLogPG::queue_transactions(std::vector<ceph::os::Transaction, std::allocator<ceph::os::Transaction> >&, boost::intrusive_ptr<OpRequest>)+0x58) [0x559cd33d7308]\r\n 5: (ECBackend::handle_sub_write(pg_shard_t, boost::intrusive_ptr<OpRequest>, ECSubWrite&, ZTracer::Trace const&)+0xd1d) [0x559cd3593a7d]\r\n 6: (ECBackend::_handle_message(boost::intrusive_ptr<OpRequest>)+0x306) [0x559cd35a9d76]\r\n 7: (PGBackend::handle_message(boost::intrusive_ptr<OpRequest>)+0x52) [0x559cd3403db2]\r\n 8: (PrimaryLogPG::do_request(boost::intrusive_ptr<OpRequest>&, ThreadPool::TPHandle&)+0x5de) [0x559cd33acd9e]\r\n\r\n 9: (OSD::dequeue_op(boost::intrusive_ptr<PG>, boost::intrusive_ptr<OpRequest>, ThreadPool::TPHandle&)+0x309) [0x559cd3234109]\r\n 10: (ceph::osd::scheduler::PGOpItem::run(OSD*, OSDShard*, boost::intrusive_ptr<PG>&, ThreadPool::TPHandle&)+0x68) [0x559cd348fbd8]\r\n 11: (OSD::ShardedOpWQ::_process(unsigned int, ceph::heartbeat_handle_d*)+0x12ef) [0x559cd32515df]\r\n 12: (ShardedThreadPool::shardedthreadpool_worker(unsigned int)+0x5c4) [0x559cd388a324]\r\n 13: (ShardedThreadPool::WorkThreadSharded::entry()+0x14) [0x559cd388cf84]\r\n 14: (()+0x82de) [0x7fcb601222de]\r\n 15: (clone()+0x43) [0x7fcb5ee59e83]\r\n\r\n     0> 2020-12-09T20:48:39.971+0000 7fcb3a889700 -1 *** Caught signal (Aborted) **\r\n in thread 7fcb3a889700 thread_name:tp_osd_tp\r\n\r\n ceph version 15.2.5 (2c93eff00150f0cc5f106a559557a58d3d7b6f1f) octopus (stable)\r\n 1: (()+0x12dd0) [0x7fcb6012cdd0]\r\n 2: (gsignal()+0x10f) [0x7fcb5ed9570f]\r\n 3: (abort()+0x127) [0x7fcb5ed7fb25]\r\n 4: (ceph::__ceph_abort(char const*, int, char const*, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)+0x1b6) [0x559cd31515cf]\r\n 5: (BlueStore::_txc_add_transaction(BlueStore::TransContext*, ceph::os::Transaction*)+0x1507) [0x559cd3720d87]\r\n 6: (BlueStore::queue_transactions(boost::intrusive_ptr<ObjectStore::CollectionImpl>&, std::vector<ceph::os::Transaction, std::allocator<ceph::os::Transaction> >&, boost::intrusive_ptr<TrackedOp>, ThreadPool::TPHandle*)+0x407) [0x559cd3722f47]\r\n 7: (non-virtual thunk to PrimaryLogPG::queue_transactions(std::vector<ceph::os::Transaction, std::allocator<ceph::os::Transaction> >&, boost::intrusive_ptr<OpRequest>)+0x58) [0x559cd33d7308]\r\n 8: (ECBackend::handle_sub_write(pg_shard_t, boost::intrusive_ptr<OpRequest>, ECSubWrite&, ZTracer::Trace const&)+0xd1d) [0x559cd3593a7d]\r\n 9: (ECBackend::_handle_message(boost::intrusive_ptr<OpRequest>)+0x306) [0x559cd35a9d76]\r\n 10: (PGBackend::handle_message(boost::intrusive_ptr<OpRequest>)+0x52) [0x559cd3403db2]\r\n 11: (PrimaryLogPG::do_request(boost::intrusive_ptr<OpRequest>&, ThreadPool::TPHandle&)+0x5de) [0x559cd33acd9e]\r\n 12: (OSD::dequeue_op(boost::intrusive_ptr<PG>, boost::intrusive_ptr<OpRequest>, ThreadPool::TPHandle&)+0x309) [0x559cd3234109]\r\n 13: (ceph::osd::scheduler::PGOpItem::run(OSD*, OSDShard*, boost::intrusive_ptr<PG>&, ThreadPool::TPHandle&)+0x68) [0x559cd348fbd8]\r\n 14: (OSD::ShardedOpWQ::_process(unsigned int, ceph::heartbeat_handle_d*)+0x12ef) [0x559cd32515df]\r\n 15: (ShardedThreadPool::shardedthreadpool_worker(unsigned int)+0x5c4) [0x559cd388a324]\r\n 16: (ShardedThreadPool::WorkThreadSharded::entry()+0x14) [0x559cd388cf84]\r\n 17: (()+0x82de) [0x7fcb601222de]\r\n 18: (clone()+0x43) [0x7fcb5ee59e83]\r\n\r\n\r\n\r\n{\r\n    \"crash_id\": \"2020-12-09T20:48:39.971606Z_c7487445-d5b3-4cef-973e-83d4b481dd6a\",\r\n    \"timestamp\": \"2020-12-09T20:48:39.971606Z\",\r\n    \"process_name\": \"ceph-osd\",\r\n    \"entity_name\": \"osd.68\",\r\n    \"ceph_version\": \"15.2.5\",\r\n    \"utsname_hostname\": \"ceph-node-3\",\r\n    \"utsname_sysname\": \"Linux\",\r\n    \"utsname_release\": \"4.18.0-193.14.2.el8_2.x86_64\",\r\n    \"utsname_version\": \"#1 SMP Sun Jul 26 03:54:29 UTC 2020\",\r\n    \"utsname_machine\": \"x86_64\",\r\n    \"os_name\": \"CentOS Linux\",\r\n    \"os_id\": \"centos\",\r\n    \"os_version_id\": \"8\",\r\n    \"os_version\": \"8 (Core)\",\r\n    \"assert_condition\": \"abort\",\r\n    \"assert_func\": \"void BlueStore::_txc_add_transaction(BlueStore::TransContext*, ObjectStore::Transaction*)\",\r\n    \"assert_file\": \"/home/jenkins-build/build/workspace/ceph-build/ARCH/x86_64/AVAILABLE_ARCH/x86_64/AVAILABLE_DIST/centos8/DIST/centos8/MACHINE_SIZE/gigantic/release/15.2.5/rpm/el8/BUILD/ceph-15.2.5/src/os/bluestore/BlueStore.cc\",\r\n    \"assert_line\": 12874,\r\n    \"assert_thread_name\": \"tp_osd_tp\",\r\n    \"assert_msg\": \"/home/jenkins-build/build/workspace/ceph-build/ARCH/x86_64/AVAILABLE_ARCH/x86_64/AVAILABLE_DIST/centos8/DIST/centos8/MACHINE_SIZE/gigantic/release/15.2.5/rpm/el8/BUILD/ceph-15.2.5/src/os/bluestore/BlueStore.cc: In function 'void BlueStore::_txc_add_transaction(BlueStore::TransContext*, ObjectStore::Transaction*)' thread 7fcb3a889700 time 2020-12-09T20:48:39.961244+0000\\n/home/jenkins-build/build/workspace/ceph-build/ARCH/x86_64/AVAILABLE_ARCH/x86_64/AVAILABLE_DIST/centos8/DIST/centos8/MACHINE_SIZE/gigantic/release/15.2.5/rpm/el8/BUILD/ceph-15.2.5/src/os/bluestore/BlueStore.cc: 12874: ceph_abort_msg(\\\"unexpected error\\\")\\n\",\r\n    \"backtrace\": [\r\n        \"(()+0x12dd0) [0x7fcb6012cdd0]\",\r\n        \"(gsignal()+0x10f) [0x7fcb5ed9570f]\",\r\n        \"(abort()+0x127) [0x7fcb5ed7fb25]\",\r\n        \"(ceph::__ceph_abort(char const*, int, char const*, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)+0x1b6) [0x559cd31515cf]\",\r\n        \"(BlueStore::_txc_add_transaction(BlueStore::TransContext*, ceph::os::Transaction*)+0x1507) [0x559cd3720d87]\",\r\n        \"(BlueStore::queue_transactions(boost::intrusive_ptr<ObjectStore::CollectionImpl>&, std::vector<ceph::os::Transaction, std::allocator<ceph::os::Transaction> >&, boost::intrusive_ptr<TrackedOp>, ThreadPool::TPHandle*)+0x407) [0x559cd3722f47]\",\r\n        \"(non-virtual thunk to PrimaryLogPG::queue_transactions(std::vector<ceph::os::Transaction, std::allocator<ceph::os::Transaction> >&, boost::intrusive_ptr<OpRequest>)+0x58) [0x559cd33d7308]\",\r\n        \"(ECBackend::handle_sub_write(pg_shard_t, boost::intrusive_ptr<OpRequest>, ECSubWrite&, ZTracer::Trace const&)+0xd1d) [0x559cd3593a7d]\",\r\n        \"(ECBackend::_handle_message(boost::intrusive_ptr<OpRequest>)+0x306) [0x559cd35a9d76]\",\r\n        \"(PGBackend::handle_message(boost::intrusive_ptr<OpRequest>)+0x52) [0x559cd3403db2]\",\r\n        \"(PrimaryLogPG::do_request(boost::intrusive_ptr<OpRequest>&, ThreadPool::TPHandle&)+0x5de) [0x559cd33acd9e]\",\r\n        \"(OSD::dequeue_op(boost::intrusive_ptr<PG>, boost::intrusive_ptr<OpRequest>, ThreadPool::TPHandle&)+0x309) [0x559cd3234109]\",\r\n        \"(ceph::osd::scheduler::PGOpItem::run(OSD*, OSDShard*, boost::intrusive_ptr<PG>&, ThreadPool::TPHandle&)+0x68) [0x559cd348fbd8]\",\r\n        \"(OSD::ShardedOpWQ::_process(unsigned int, ceph::heartbeat_handle_d*)+0x12ef) [0x559cd32515df]\",\r\n        \"(ShardedThreadPool::shardedthreadpool_worker(unsigned int)+0x5c4) [0x559cd388a324]\",\r\n        \"(ShardedThreadPool::WorkThreadSharded::entry()+0x14) [0x559cd388cf84]\",\r\n        \"(()+0x82de) [0x7fcb601222de]\",\r\n        \"(clone()+0x43) [0x7fcb5ee59e83]\"\r\n    ]\r\n}\r\n\r\n\r\nceph pg map 19.3:\r\nosdmap e36104 pg 19.3 (19.3) -> up [12,27,68] acting [12,27,68]\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 48540,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2020-12-11T22:16:54Z",
+   "details": [
+    {
+     "name": "subject",
+     "new_value": "_txc_add_transaction error (17) File exists not handled on operation",
+     "old_value": "3 OSD's crashed (hosting same PG 19.3). _txc_add_transaction error (17) File exists not handled on operation",
+     "property": "attr"
+    },
+    {
+     "name": "status_id",
+     "new_value": "11",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 181155,
+   "notes": "Can you provide osd logs with debug_osd=20? It is very hard to tell what's causing the crash without enough logs.",
+   "private_notes": false,
+   "updated_on": "2020-12-11T22:16:54Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  },
+  {
+   "created_on": "2020-12-21T10:15:47Z",
+   "details": [],
+   "id": 181713,
+   "notes": "I have not seen this behavior anymore, so I would suggest to archive this issue for reference until it happens again (and then change logging levels).",
+   "private_notes": false,
+   "updated_on": "2020-12-21T10:15:47Z",
+   "user": {
+    "id": 11796,
+    "name": "Arthur S"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 11,
+  "is_closed": false,
+  "name": "Need More Info"
+ },
+ "subject": "_txc_add_transaction error (17) File exists not handled on operation",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2020-12-21T10:15:47Z"
+}

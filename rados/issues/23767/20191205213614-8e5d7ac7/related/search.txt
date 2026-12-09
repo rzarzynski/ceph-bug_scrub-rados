@@ -1,0 +1,6 @@
+signature: function: librados::RadosClient::ping_monitor
+query: librados::RadosClient::ping_monitor
+found: 81400: Bug #81400 (Backporting): "ceph ping mon.X" segfaults: MonClient::ping_monitor() releases its connection after deleting the messenger
+excerpt: 81400: <pre> MonClient::ping_monitor() creates a temporary messenger and a ConnectionRef to the monitor. At the end it marks the connection down, shuts down and deletes the messenger, and returns; the ConnectionRef goes out of scope only then. That is the last reference, so ~AsyncConnection runs after the 
+found: 10711: Bug #10711 (Rejected): ceph.in: connect before ping_monitor
+excerpt: 10711: [root@ceph ~]# ceph ping mon.a Error connecting to cluster: ObjectNotFound

@@ -1,0 +1,180 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 5960,
+  "name": "Yong Wang"
+ },
+ "closed_on": null,
+ "created_on": "2018-02-01T05:32:11Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "other"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "542"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": null
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "Hi all,\r\nWe have 3 nodes ceph cluster, version 10.2.10. \r\nnew installing enviroment and prosessional rpms from download.ceph.com.\r\nWe had a test found that pg status keep always peering and stucked,\r\nutil I restart the pg mapped primary osd. \r\nThe restarted osd number is 22 at the node that cables is pulled and put.\r\nI think it maybe a serious bug,due to the status will keeped util no end.\r\n\r\n\r\n\r\n\r\n\r\n\r\n 2018-02-01 11:56:43.818399 7eff4d08e700  0 log_channel(cluster) log [WRN] : 1 slow requests, 1 included below; oldest blocked        for > 30.117346 secs\r\n101712 2018-02-01 11:56:43.818405 7eff4d08e700  0 log_channel(cluster) log [WRN] : slow request 30.117346 seconds old, received at 20       18-02-01 11:56:13.701020: osd_op(client.3478190.1:2007253 51.5f8eefc9 10000000115.00004605 [write 1933312~4096 [1@-1]] snapc 1       =[] ondisk+write+known_if_redirected e18185) currently waiting for peered\r\n101713 2018-02-01 11:56:44.818547 7eff4d08e700  0 log_channel(cluster) log [WRN] : 3 slow requests, 2 included below; oldest blocked        for > 31.117467 secs\r\n101714 2018-02-01 11:56:44.818557 7eff4d08e700  0 log_channel(cluster) log [WRN] : slow request 30.825603 seconds old, received at 20       18-02-01 11:56:13.992885: osd_op(client.3447345.1:1513575 51.c2291f3e 100000004b9.00002522 [write 0~2785280 [1@-1]] snapc 1=[]        ondisk+write+known_if_redirected e18185) currently waiting for peered\r\n101715 2018-02-01 11:56:44.818562 7eff4d08e700  0 log_channel(cluster) log [WRN] : slow request 30.405136 seconds old, received at 20       18-02-01 11:56:14.413352: osd_op(client.3447345.1:1513752 51.c2291f3e 100000004b9.00002522 [write 2785280~4096 [1@-1]] snapc 1       =[] ondisk+write+known_if_redirected e18185) currently waiting for peered\r\n101716 2018-02-01 11:56:47.437123 7eff4d88f700  0 -- 10.0.20.92:6914/6011090 >> 10.0.20.92:6802/8022975 conn(0x7efee6b1b000 sd=-1 :-1        s=STATE_WAIT pgs=0 cs=0 l=0).fault with nothing to send, going to standby\r\n101717 2018-02-01 11:56:47.437161 7eff4f893700  0 -- 10.0.20.92:6914/6011090 >> 10.0.20.92:6802/8022975 conn(0x7efed44c5000 sd=2209 :       6914 s=STATE_ACCEPTING_WAIT_CONNECT_MSG_AUTH pgs=0 cs=0 l=0).handle_connect_msg accept connect_seq 0 vs existing csq=0 existin       g_state=STATE_STANDBY\r\n101718 2018-02-01 11:56:47.437223 7eff4f893700  0 -- 10.0.20.92:6914/6011090 >> 10.0.20.92:6802/8022975 conn(0x7efed44c5000 sd=2209 :       6914 s=STATE_ACCEPTING_WAIT_CONNECT_MSG_AUTH pgs=0 cs=0 l=0).handle_connect_msg accept connect_seq 1 vs existing csq=0 existin       g_state=STATE_STANDBY                                                                                                         \r\n101719 2018-02-01 11:56:53.819381 7eff4d08e700  0 log_channel(cluster) log [WRN] : 4 slow requests, 1 included below; oldest blocked        for > 40.118314 secs\r\n101720 2018-02-01 11:56:53.819388 7eff4d08e700  0 log_channel(cluster) log [WRN] : slow request 30.451847 seconds old, received at 20       18-02-01 11:56:23.367488: osd_op(mds.0.485:38951 51.ae313465 (undecoded) ack+read+rwordered+known_if_redirected+full_force e18       185) currently waiting for peered\r\n\r\n\r\n\r\nPull the cable,5mins later,Put back to the cable\uff0cpg stuck a long time ulitl to restart ceph-osd.\r\n\r\n\r\n\r\nceph -s\r\n    cluster 11fc0e41-cb88-4002-a115-571a3f616b7a\r\n     health HEALTH_WARN\r\n            7 pgs peering\r\n            7 pgs stuck inactive\r\n            7 pgs stuck unclean\r\n            46 requests are blocked > 32 sec\r\n     monmap e1: 3 mons at {node92=10.0.20.92:6789/0,node93=10.0.20.93:6789/0,node94=10.0.20.94:6789/0}\r\n            election epoch 928, quorum 0,1,2 node92,node93,node94\r\n      fsmap e489: 1/1/1 up {0=node93=up:active}, 1 up:standby\r\n     osdmap e18196: 75 osds: 75 up, 75 in\r\n            flags sortbitwise,require_jewel_osds\r\n      pgmap v904368: 4856 pgs, 10 pools, 22024 GB data, 5511 kobjects\r\n            44106 GB used, 87579 GB / 128 TB avail\r\n                4849 active+clean\r\n                   7 peering\r\n\r\n\r\n\r\n ceph health detail\r\nHEALTH_WARN 7 pgs peering; 7 pgs stuck inactive; 7 pgs stuck unclean; 46 requests are blocked > 32 sec; 2 osds have slow requests\r\npg 51.bb8 is stuck inactive for 4444.964483, current state peering, last acting [22,61]\r\npg 51.10a5 is stuck inactive for 4462.902957, current state peering, last acting [61,22]\r\npg 51.108e is stuck inactive for 4511.913559, current state peering, last acting [61,22]\r\npg 51.465 is stuck inactive for 4444.965214, current state peering, last acting [22,61]\r\npg 51.dc8 is stuck inactive for 4447.723889, current state peering, last acting [61,22]\r\npg 51.f3e is stuck inactive for 4444.964224, current state peering, last acting [22,61]\r\npg 51.fc9 is stuck inactive for 4444.965689, current state peering, last acting [22,61]\r\npg 51.bb8 is stuck unclean for 4447.129294, current state peering, last acting [22,61]\r\npg 51.10a5 is stuck unclean for 4462.903174, current state peering, last acting [61,22]\r\npg 51.108e is stuck unclean for 4767.972795, current state peering, last acting [61,22]\r\npg 51.465 is stuck unclean for 4461.220115, current state peering, last acting [22,61]\r\npg 51.dc8 is stuck unclean for 4767.973020, current state peering, last acting [61,22]\r\npg 51.f3e is stuck unclean for 4468.751189, current state peering, last acting [22,61]\r\npg 51.fc9 is stuck unclean for 4446.945741, current state peering, last acting [22,61]\r\npg 51.fc9 is peering, acting [22,61]\r\npg 51.f3e is peering, acting [22,61]\r\npg 51.dc8 is peering, acting [61,22]\r\npg 51.465 is peering, acting [22,61]\r\npg 51.108e is peering, acting [61,22]\r\npg 51.10a5 is peering, acting [61,22]\r\npg 51.bb8 is peering, acting [22,61]\r\n16 ops are blocked > 8388.61 sec on osd.61\r\n6 ops are blocked > 4194.3 sec on osd.61\r\n17 ops are blocked > 8388.61 sec on osd.22\r\n7 ops are blocked > 4194.3 sec on osd.22\r\n2 osds have slow requests\r\n\r\n ceph daemon mon.node94 mon_status\r\n{\r\n    \"name\": \"node94\",\r\n    \"rank\": 2,\r\n    \"state\": \"peon\",\r\n    \"election_epoch\": 928,\r\n    \"quorum\": [\r\n        0,\r\n        1,\r\n        2\r\n    ],\r\n    \"outside_quorum\": [],\r\n    \"extra_probe_peers\": [],\r\n    \"sync_provider\": [],\r\n    \"monmap\": {\r\n        \"epoch\": 1,\r\n        \"fsid\": \"11fc0e41-cb88-4002-a115-571a3f616b7a\",\r\n        \"modified\": \"2018-01-04 15:38:07.948152\",\r\n        \"created\": \"2018-01-04 15:38:07.948152\",\r\n        \"mons\": [\r\n            {\r\n                \"rank\": 0,\r\n                \"name\": \"node92\",\r\n                \"addr\": \"10.0.20.92:6789\\/0\"\r\n            },\r\n            {\r\n                \"rank\": 1,\r\n                \"name\": \"node93\",\r\n                \"addr\": \"10.0.20.93:6789\\/0\"\r\n            },\r\n            {\r\n                \"rank\": 2,\r\n                \"name\": \"node94\",\r\n                \"addr\": \"10.0.20.94:6789\\/0\"\r\n            }\r\n        ]\r\n    }\r\n}\r\n\r\n\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "fixed_version": {
+  "id": 547,
+  "name": "v10.2.11"
+ },
+ "id": 22848,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2018-02-01T05:42:45Z",
+   "details": [],
+   "id": 106327,
+   "notes": "why pgs status  is peering alawys, I could sure that such as monitor osd both ok.\r\n\r\nthose pg state machine should work normally, but now the status peering should wait what? \r\n\r\nIf it can not  get something to explain it, it must a bug.",
+   "private_notes": false,
+   "updated_on": "2018-02-01T05:42:45Z",
+   "user": {
+    "id": 5960,
+    "name": "Yong Wang"
+   }
+  },
+  {
+   "created_on": "2018-02-05T19:09:12Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "category_id",
+     "new_value": null,
+     "old_value": "2",
+     "property": "attr"
+    }
+   ],
+   "id": 106829,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2018-02-05T19:09:12Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  },
+  {
+   "created_on": "2018-02-07T21:44:46Z",
+   "details": [],
+   "id": 107093,
+   "notes": "Which cable are you pulling? Do you have logs from the monitors and osds? The default failure detection timeouts can be up to 15 minutes for a small cluster.",
+   "private_notes": false,
+   "updated_on": "2018-02-07T21:44:46Z",
+   "user": {
+    "id": 58,
+    "name": "Josh Durgin"
+   }
+  },
+  {
+   "created_on": "2018-02-08T00:51:46Z",
+   "details": [],
+   "id": 107111,
+   "notes": "Hi Josh Durginm,\r\n1.They both are fibre-optical cable in our networkcard. \r\n2.Log files cann't be found yet,due to attachment file is limited to small.\r\nI have checked all the monitor and osd logs besides for the previous logs already pasted, remaining logs very little and  it seems to be ok.\r\n3.osd heartbeat check should be ok, due to no error communicated logs shown.\r\nThose pgs keep peering and stuck status due to we put back the cable.If we keep cable out,pgs will be not peering and stucked.\r\nWhy default failure detection timeouts  near to 15 minutes? Is there have some configure arguments for adjusting about the detection timeouts minutes.\r\nWe haven't waited to 15minutes,but the period is too long.\r\nThe 15mintues latency will cause to many IOs failed.\r\nTks.\r\n\r\n\r\n",
+   "private_notes": false,
+   "updated_on": "2018-02-08T00:51:46Z",
+   "user": {
+    "id": 5960,
+    "name": "Yong Wang"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": "2018-02-01",
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": " Pull the cable,5mins later,Put back to the cable\uff0cpg stuck a long time ulitl to restart ceph-osd",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2018-02-08T00:51:46Z"
+}

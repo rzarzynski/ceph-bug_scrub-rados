@@ -1,0 +1,238 @@
+{
+ "assigned_to": {
+  "id": 2566,
+  "name": "Brad Hubbard"
+ },
+ "attachments": [],
+ "author": {
+  "id": 967,
+  "name": "Robert Sander"
+ },
+ "category": {
+  "id": 114,
+  "name": "Scrub/Repair"
+ },
+ "closed_on": null,
+ "created_on": "2018-07-19T08:36:39Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Community (user)"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "1 - critical"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "559"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": null
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "Hi,\r\n\r\na deep scrub revealed 59 active+clean+inconsistent PGs at one customer's cluster and 50 active+clean+inconsistent PGs at another customer's cluster.\r\n\r\nThis was after upgrading to 12.2.7.\r\n\r\nThe PGs belong to pools that hold qemu+rbd images.\r\n\r\n\"ceph pd repair\" does not work as data_digests seem not to match:\r\n\r\n2018-07-19 09:47:49.945406 osd.4 [ERR] 3.1 shard 2: soid 3:804f3088:::rb.0.7dccf5.238e1f29.000000003254:head data_digest 0x39c70649 != data_digest 0xe1be12c4 from auth oi 3:804f3088:::rb.0.7dccf5.238e1f29.000000003254:head(21955'1832257 client.152883867.0:435732 dirty|data_digest|omap_digest s 4194304 uv 1832257 dd e1be12c4 od ffffffff alloc_hint [4194304 4194304 0])\r\n\r\nWe started to \"out\" one OSD and are waiting for the backfilling now (as suggested in https://access.redhat.com/solutions/1460213), but this is a very time consuming procedure.\r\n\r\nWhat can we do?",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 24994,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2018-07-19T12:57:04Z",
+   "details": [],
+   "id": 117308,
+   "notes": "I have now added \"osd skip data digest = true\" as per release notes and restarted all OSDs.\r\n\r\nI still have inconsistent PGs, but 25 less:\r\n\r\nroot@ceph01:~# ceph health detail\r\nHEALTH_ERR noout flag(s) set; 180 scrub errors; Possible data damage: 34 pgs inconsistent\r\nOSDMAP_FLAGS noout flag(s) set\r\nOSD_SCRUB_ERRORS 180 scrub errors\r\nPG_DAMAGED Possible data damage: 34 pgs inconsistent\r\n    pg 2.53 is active+clean+inconsistent, acting [1,5,8]\r\n    pg 2.182 is active+clean+inconsistent, acting [9,3,6]\r\n    pg 2.18a is active+clean+inconsistent, acting [0,4,16]\r\n    pg 2.1dd is active+clean+inconsistent, acting [12,11,7]\r\n    pg 3.c is active+clean+inconsistent, acting [15,3,2]\r\n    pg 3.13 is active+clean+inconsistent, acting [1,17,14]\r\n    pg 3.20 is active+clean+inconsistent, acting [4,15,0]\r\n    pg 3.2e is active+clean+inconsistent, acting [14,2,7]\r\n    pg 3.3d is active+clean+inconsistent, acting [10,7,12]\r\n    pg 3.50 is active+clean+inconsistent, acting [7,5,0]\r\n    pg 3.5f is active+clean+inconsistent, acting [4,2,16]\r\n    pg 3.85 is active+clean+inconsistent, acting [4,16,1]\r\n    pg 3.89 is active+clean+inconsistent, acting [9,7,3]\r\n    pg 3.8d is active+clean+inconsistent, acting [10,12,8]\r\n    pg 3.90 is active+clean+inconsistent, acting [8,10,12]\r\n    pg 3.a8 is active+clean+inconsistent, acting [7,11,14]\r\n    pg 3.aa is active+clean+inconsistent, acting [1,3,7]\r\n    pg 3.b4 is active+clean+inconsistent, acting [9,17,13]\r\n    pg 3.ce is active+clean+inconsistent, acting [3,15,1]\r\n    pg 3.102 is active+clean+inconsistent, acting [13,2,6]\r\n    pg 3.120 is active+clean+inconsistent, acting [0,13,16]\r\n    pg 3.121 is active+clean+inconsistent, acting [1,16,4]\r\n    pg 3.12c is active+clean+inconsistent, acting [11,4,8]\r\n    pg 3.149 is active+clean+inconsistent, acting [12,0,8]\r\n    pg 3.16a is active+clean+inconsistent, acting [3,11,16]\r\n    pg 3.16e is active+clean+inconsistent, acting [14,0,8]\r\n    pg 3.170 is active+clean+inconsistent, acting [10,14,17]\r\n    pg 3.176 is active+clean+inconsistent, acting [9,7,12]\r\n    pg 3.18d is active+clean+inconsistent, acting [4,11,15]\r\n    pg 3.1a8 is active+clean+inconsistent, acting [7,2,14]\r\n    pg 3.1a9 is active+clean+inconsistent, acting [2,12,16]\r\n    pg 3.1c2 is active+clean+inconsistent, acting [7,2,5]\r\n    pg 3.1d7 is active+clean+inconsistent, acting [13,10,16]\r\n    pg 3.1df is active+clean+inconsistent, acting [12,15,1]\r\n",
+   "private_notes": false,
+   "updated_on": "2018-07-19T12:57:04Z",
+   "user": {
+    "id": 967,
+    "name": "Robert Sander"
+   }
+  },
+  {
+   "created_on": "2018-07-20T01:39:52Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": "2566",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 117334,
+   "notes": "Can you post the output of 'rados list-inconsistent-obj 2.53 --format=json-pretty' ?",
+   "private_notes": false,
+   "updated_on": "2018-07-20T01:39:52Z",
+   "user": {
+    "id": 2566,
+    "name": "Brad Hubbard"
+   }
+  },
+  {
+   "created_on": "2018-07-20T07:31:39Z",
+   "details": [],
+   "id": 117343,
+   "notes": "<pre>\r\nroot@ceph01:~# rados list-inconsistent-obj 2.53 --format=json-pretty\r\nNo scrub information available for pg 2.53\r\nerror 2: (2) No such file or directory\r\n</pre>\r\n\r\nbut\r\n\r\n<pre>\r\nroot@ceph01:~# rados list-inconsistent-obj 2.34 --format=json-pretty\r\n{\r\n    \"epoch\": 23687,\r\n    \"inconsistents\": [\r\n        {\r\n            \"object\": {\r\n                \"name\": \"rbd_data.4048d8238e1f29.00000000000002e6\",\r\n                \"nspace\": \"\",\r\n                \"locator\": \"\",\r\n                \"snap\": \"head\",\r\n                \"version\": 14379192\r\n            },\r\n            \"errors\": [],\r\n            \"union_shard_errors\": [\r\n                \"data_digest_mismatch_info\"\r\n            ],\r\n            \"selected_object_info\": {\r\n                \"oid\": {\r\n                    \"oid\": \"rbd_data.4048d8238e1f29.00000000000002e6\",\r\n                    \"key\": \"\",\r\n                    \"snapid\": -2,\r\n                    \"hash\": 2610901044,\r\n                    \"max\": 0,\r\n                    \"pool\": 2,\r\n                    \"namespace\": \"\"\r\n                },\r\n                \"version\": \"21894'14379192\",\r\n                \"prior_version\": \"21894'14379189\",\r\n                \"last_reqid\": \"client.152740563.0:21585\",\r\n                \"user_version\": 14379192,\r\n                \"size\": 4194304,\r\n                \"mtime\": \"2018-07-16 02:01:20.077747\",\r\n                \"local_mtime\": \"2018-07-16 02:01:20.091105\",\r\n                \"lost\": 0,\r\n                \"flags\": [\r\n                    \"dirty\",\r\n                    \"data_digest\",\r\n                    \"omap_digest\"\r\n                ],\r\n                \"legacy_snaps\": [],\r\n                \"truncate_seq\": 0,\r\n                \"truncate_size\": 0,\r\n                \"data_digest\": \"0x3e0e156f\",\r\n                \"omap_digest\": \"0xffffffff\",\r\n                \"expected_object_size\": 0,\r\n                \"expected_write_size\": 0,\r\n                \"alloc_hint_flags\": 0,\r\n                \"manifest\": {\r\n                    \"type\": 0,\r\n                    \"redirect_target\": {\r\n                        \"oid\": \"\",\r\n                        \"key\": \"\",\r\n                        \"snapid\": 0,\r\n                        \"hash\": 0,\r\n                        \"max\": 0,\r\n                        \"pool\": -9223372036854775808,\r\n                        \"namespace\": \"\"\r\n                    }\r\n                },\r\n                \"watchers\": {}\r\n            },\r\n            \"shards\": [\r\n                {\r\n                    \"osd\": 2,\r\n                    \"primary\": false,\r\n                    \"errors\": [\r\n                        \"data_digest_mismatch_info\"\r\n                    ],\r\n                    \"size\": 4194304,\r\n                    \"omap_digest\": \"0xffffffff\",\r\n                    \"data_digest\": \"0x4a292cfd\"\r\n                },\r\n                {\r\n                    \"osd\": 4,\r\n                    \"primary\": false,\r\n                    \"errors\": [\r\n                        \"data_digest_mismatch_info\"\r\n                    ],\r\n                    \"size\": 4194304,\r\n                    \"omap_digest\": \"0xffffffff\",\r\n                    \"data_digest\": \"0x4a292cfd\"\r\n                },\r\n                {\r\n                    \"osd\": 16,\r\n                    \"primary\": true,\r\n                    \"errors\": [\r\n                        \"data_digest_mismatch_info\"\r\n                    ],\r\n                    \"size\": 4194304,\r\n                    \"omap_digest\": \"0xffffffff\",\r\n                    \"data_digest\": \"0x4a292cfd\"\r\n                }\r\n            ]\r\n        }\r\n    ]\r\n}\r\n</pre>\r\n\r\nwith \r\n\r\n<pre>\r\nroot@ceph01:~# ceph health detail\r\nHEALTH_ERR 276 scrub errors; Possible data damage: 55 pgs inconsistent\r\nOSD_SCRUB_ERRORS 276 scrub errors\r\nPG_DAMAGED Possible data damage: 55 pgs inconsistent\r\n    pg 2.34 is active+clean+inconsistent, acting [16,4,2]\r\n    pg 2.44 is active+clean+inconsistent, acting [14,8,2]\r\n    pg 2.53 is active+clean+inconsistent, acting [1,5,8]\r\n    pg 2.87 is active+clean+inconsistent, acting [13,7,2]\r\n    pg 2.ec is active+clean+inconsistent, acting [7,2,14]\r\n    pg 2.182 is active+clean+inconsistent, acting [9,3,6]\r\n    pg 2.18a is active+clean+inconsistent, acting [0,4,16]\r\n    pg 2.1c4 is active+clean+inconsistent, acting [13,15,9]\r\n    pg 3.c is active+clean+inconsistent, acting [15,3,2]\r\n    pg 3.13 is active+clean+inconsistent, acting [1,17,14]\r\n    pg 3.1a is active+clean+inconsistent, acting [8,5,9]\r\n    pg 3.1c is active+clean+inconsistent, acting [14,0,15]\r\n    pg 3.20 is active+clean+inconsistent, acting [4,15,0]\r\n    pg 3.2e is active+clean+inconsistent, acting [14,2,7]\r\n    pg 3.32 is active+clean+inconsistent, acting [3,0,6]\r\n    pg 3.3d is active+clean+inconsistent, acting [10,7,12]\r\n    pg 3.50 is active+clean+inconsistent, acting [7,5,0]\r\n    pg 3.5a is active+clean+inconsistent, acting [14,10,17]\r\n    pg 3.5f is active+clean+inconsistent, acting [4,2,16]\r\n    pg 3.7e is active+clean+inconsistent, acting [9,16,5]\r\n    pg 3.85 is active+clean+inconsistent, acting [4,16,1]\r\n    pg 3.89 is active+clean+inconsistent, acting [9,7,3]\r\n    pg 3.8d is active+clean+inconsistent, acting [10,12,8]\r\n    pg 3.90 is active+clean+inconsistent, acting [8,10,12]\r\n    pg 3.a8 is active+clean+inconsistent, acting [7,11,14]\r\n    pg 3.aa is active+clean+inconsistent, acting [1,3,7]\r\n    pg 3.b4 is active+clean+inconsistent, acting [9,17,13]\r\n    pg 3.ce is active+clean+inconsistent, acting [3,15,1]\r\n    pg 3.d8 is active+clean+inconsistent, acting [12,9,8]\r\n    pg 3.dc is active+clean+inconsistent, acting [0,5,15]\r\n    pg 3.102 is active+clean+inconsistent, acting [13,2,6]\r\n    pg 3.11e is active+clean+inconsistent, acting [11,13,16]\r\n    pg 3.120 is active+clean+inconsistent, acting [0,13,16]\r\n    pg 3.121 is active+clean+inconsistent, acting [1,16,4]\r\n    pg 3.12c is active+clean+inconsistent, acting [11,4,8]\r\n    pg 3.149 is active+clean+inconsistent, acting [12,0,8]\r\n    pg 3.16a is active+clean+inconsistent, acting [3,11,16]\r\n    pg 3.16e is active+clean+inconsistent, acting [14,0,8]\r\n    pg 3.170 is active+clean+inconsistent, acting [10,14,17]\r\n    pg 3.176 is active+clean+inconsistent, acting [9,7,12]\r\n    pg 3.18d is active+clean+inconsistent, acting [4,11,15]\r\n    pg 3.1a7 is active+clean+inconsistent, acting [11,8,4]\r\n    pg 3.1a8 is active+clean+inconsistent, acting [7,2,14]\r\n    pg 3.1a9 is active+clean+inconsistent, acting [2,12,16]\r\n    pg 3.1ac is active+clean+inconsistent, acting [2,17,13]\r\n    pg 3.1c2 is active+clean+inconsistent, acting [7,2,5]\r\n    pg 3.1c9 is active+clean+inconsistent, acting [16,10,4]\r\n    pg 3.1d5 is active+clean+inconsistent, acting [0,4,8]\r\n    pg 3.1d6 is active+clean+inconsistent, acting [3,0,17]\r\n    pg 3.1d7 is active+clean+inconsistent, acting [13,10,16]\r\n    pg 3.1dd is active+clean+inconsistent, acting [14,2,8]\r\n</pre>\r\n\r\ni.e. 21 new inconsistent PGs after this nights deep scrub runs.",
+   "private_notes": false,
+   "updated_on": "2018-07-20T07:31:39Z",
+   "user": {
+    "id": 967,
+    "name": "Robert Sander"
+   }
+  },
+  {
+   "created_on": "2018-07-21T16:12:32Z",
+   "details": [],
+   "id": 117484,
+   "notes": "I have the same issue",
+   "private_notes": false,
+   "updated_on": "2018-07-21T16:12:32Z",
+   "user": {
+    "id": 8075,
+    "name": "Anton Neubauer"
+   }
+  },
+  {
+   "created_on": "2018-07-22T22:09:57Z",
+   "details": [],
+   "id": 117509,
+   "notes": "In the case of pg 2.34 above where the only error is \"data_digest_mismatch_info\" and all the data digests except the one in the selected_object_info are the same you should be able to resolve it with the following procedure.\r\n\r\n1. rados -p [name_of_pool_2] setomapval rbd_data.4048d8238e1f29.00000000000002e6 temporary-key anything\r\n2. ceph pg deep-scrub 2.34\r\n3. Wait for the scrub to finish\r\n4. rados -p [name_of_pool_2] rmomapkey rbd_data.4048d8238e1f29.00000000000002e6 temporary-key\r\n\r\nThis should work on any pg that satisfies the criteria above. If you have pgs with different errors, such as \"data_digest_mismatch\" (not \"data_digest_mismatch_info\") post the list-inconsistent-obj output here. If you are getting the \"No such file or directory\" error try completing a scrub specifically on that pg before issuing the command.",
+   "private_notes": false,
+   "updated_on": "2018-07-22T22:09:57Z",
+   "user": {
+    "id": 2566,
+    "name": "Brad Hubbard"
+   }
+  },
+  {
+   "created_on": "2018-07-23T08:10:10Z",
+   "details": [],
+   "id": 117514,
+   "notes": "Brad Hubbard wrote:\r\n\r\n> 1. rados -p [name_of_pool_2] setomapval rbd_data.4048d8238e1f29.00000000000002e6 temporary-key anything\r\n> 2. ceph pg deep-scrub 2.34\r\n> 3. Wait for the scrub to finish\r\n> 4. rados -p [name_of_pool_2] rmomapkey rbd_data.4048d8238e1f29.00000000000002e6 temporary-key\r\n\r\nI have applied this procedure on a test cluster with the same issue without any luck:\r\n\r\n<pre>root@ceph05:/var/log/ceph# ceph health detail\r\nHEALTH_ERR 1 filesystem is degraded; 2 mds daemons damaged; noout flag(s) set; 6 scrub errors; Possible data damage: 2 pgs inconsistent\r\nFS_DEGRADED 1 filesystem is degraded\r\n    fs cephfs is degraded\r\nMDS_DAMAGE 2 mds daemons damaged\r\n    fs cephfs mds.0 is damaged\r\n    fs cephfs mds.1 is damaged\r\nOSDMAP_FLAGS noout flag(s) set\r\nOSD_SCRUB_ERRORS 6 scrub errors\r\nPG_DAMAGED Possible data damage: 2 pgs inconsistent\r\n    pg 2.14 is active+clean+inconsistent, acting [2,4,0]\r\n    pg 2.17 is active+clean+inconsistent, acting [6,5,2]\r\nroot@ceph05:/var/log/ceph# rados list-inconsistent-obj 2.14 --format=json-pretty\r\n{\r\n    \"epoch\": 702,\r\n    \"inconsistents\": [\r\n        {\r\n            \"object\": {\r\n                \"name\": \"200.00000000\",\r\n                \"nspace\": \"\",\r\n                \"locator\": \"\",\r\n                \"snap\": \"head\",\r\n                \"version\": 83\r\n            },\r\n            \"errors\": [],\r\n            \"union_shard_errors\": [\r\n                \"data_digest_mismatch_info\"\r\n            ],\r\n            \"selected_object_info\": {\r\n                \"oid\": {\r\n                    \"oid\": \"200.00000000\",\r\n                    \"key\": \"\",\r\n                    \"snapid\": -2,\r\n                    \"hash\": 2219783316,\r\n                    \"max\": 0,\r\n                    \"pool\": 2,\r\n                    \"namespace\": \"\"\r\n                },\r\n                \"version\": \"704'83\",\r\n                \"prior_version\": \"704'82\",\r\n                \"last_reqid\": \"client.11074684.0:1\",\r\n                \"user_version\": 83,\r\n                \"size\": 90,\r\n                \"mtime\": \"2018-07-23 10:06:13.458068\",\r\n                \"local_mtime\": \"2018-07-23 10:06:13.461844\",\r\n                \"lost\": 0,\r\n                \"flags\": [\r\n                    \"dirty\",\r\n                    \"omap\",\r\n                    \"data_digest\"\r\n                ],\r\n                \"legacy_snaps\": [],\r\n                \"truncate_seq\": 0,\r\n                \"truncate_size\": 0,\r\n                \"data_digest\": \"0x2e078a4f\",\r\n                \"omap_digest\": \"0xffffffff\",\r\n                \"expected_object_size\": 0,\r\n                \"expected_write_size\": 0,\r\n                \"alloc_hint_flags\": 0,\r\n                \"manifest\": {\r\n                    \"type\": 0,\r\n                    \"redirect_target\": {\r\n                        \"oid\": \"\",\r\n                        \"key\": \"\",\r\n                        \"snapid\": 0,\r\n                        \"hash\": 0,\r\n                        \"max\": 0,\r\n                        \"pool\": -9223372036854775808,\r\n                        \"namespace\": \"\"\r\n                    }\r\n                },\r\n                \"watchers\": {}\r\n            },\r\n            \"shards\": [\r\n                {\r\n                    \"osd\": 0,\r\n                    \"primary\": false,\r\n                    \"errors\": [\r\n                        \"data_digest_mismatch_info\"\r\n                    ],\r\n                    \"size\": 90,\r\n                    \"omap_digest\": \"0xffffffff\",\r\n                    \"data_digest\": \"0x073cc8d6\"\r\n                },\r\n                {\r\n                    \"osd\": 2,\r\n                    \"primary\": true,\r\n                    \"errors\": [\r\n                        \"data_digest_mismatch_info\"\r\n                    ],\r\n                    \"size\": 90,\r\n                    \"omap_digest\": \"0xffffffff\",\r\n                    \"data_digest\": \"0x073cc8d6\"\r\n                },\r\n                {\r\n                    \"osd\": 4,\r\n                    \"primary\": false,\r\n                    \"errors\": [\r\n                        \"data_digest_mismatch_info\"\r\n                    ],\r\n                    \"size\": 90,\r\n                    \"omap_digest\": \"0xffffffff\",\r\n                    \"data_digest\": \"0x073cc8d6\"\r\n                }\r\n            ]\r\n        }\r\n    ]\r\n}\r\nroot@ceph05:/var/log/ceph# rados -p cephfs_metadata setomapval \"200.00000000\" temporary-key abcdef\r\nroot@ceph05:/var/log/ceph# ceph pg deep-scrub 2.14\r\ninstructing pg 2.14 on osd.2 to deep-scrub</pre>\r\n\r\nThe logfile then contains:\r\n\r\n<pre>2018-07-23 10:05:36.169693 osd.2 [ERR] 2.14 shard 0: soid 2:292cf221:::200.00000000:head data_digest 0x73cc8d6 != data_digest 0x2e078a4f from auth oi 2:292cf221:::200.00000000:head(704'82 client.11064723.0:1 dirty|omap|data_digest s 90 uv 82 dd 2e078a4f alloc_hint [0 0 0])\r\n2018-07-23 10:05:36.169696 osd.2 [ERR] 2.14 shard 2: soid 2:292cf221:::200.00000000:head data_digest 0x73cc8d6 != data_digest 0x2e078a4f from auth oi 2:292cf221:::200.00000000:head(704'82 client.11064723.0:1 dirty|omap|data_digest s 90 uv 82 dd 2e078a4f alloc_hint [0 0 0])\r\n2018-07-23 10:05:36.169704 osd.2 [ERR] 2.14 shard 4: soid 2:292cf221:::200.00000000:head data_digest 0x73cc8d6 != data_digest 0x2e078a4f from auth oi 2:292cf221:::200.00000000:head(704'82 client.11064723.0:1 dirty|omap|data_digest s 90 uv 82 dd 2e078a4f alloc_hint [0 0 0])\r\n2018-07-23 10:05:36.169706 osd.2 [ERR] 2.14 soid 2:292cf221:::200.00000000:head: failed to pick suitable auth object\r\n2018-07-23 10:05:36.169842 osd.2 [ERR] 2.14 deep-scrub 3 errors</pre>\r\n\r\nThe test cluster has \"osd distrust data digest = true\" as it has a mixture of BlueStore and FileStore OSDs.",
+   "private_notes": false,
+   "updated_on": "2018-07-23T08:10:10Z",
+   "user": {
+    "id": 967,
+    "name": "Robert Sander"
+   }
+  },
+  {
+   "created_on": "2018-07-23T09:18:28Z",
+   "details": [],
+   "id": 117518,
+   "notes": "Oops, my mistake, terribly sorry. I gave you the procedure for an omap_digest_mismatch_info error.\r\n\r\nFor the data_digest_mismatch_info error with client activity stopped, read the data from this object and write it again using rados get then rados put. Sorry about my mixing these two up.",
+   "private_notes": false,
+   "updated_on": "2018-07-23T09:18:28Z",
+   "user": {
+    "id": 2566,
+    "name": "Brad Hubbard"
+   }
+  },
+  {
+   "created_on": "2018-07-23T09:54:47Z",
+   "details": [],
+   "id": 117522,
+   "notes": "Brad Hubbard wrote:\r\n\r\n> For the data_digest_mismatch_info error with client activity stopped, read the data from this object and write it again using rados get then rados put. Sorry about my mixing these two up.\r\n\r\nThis worked. I stopped all MDS services to stop client IO on this pool.\r\n\r\nAs this was the cephfs_metadata pool I had to tell the MDS's that they have been repaired after that with \"cph mds repaired <mdsid>\".\r\n\r\n\r\nOn the production cluster the RBD pool is affected. Do I really need to stop the VMs and do the \"get/put\" repair or will the issue resolve itself when the VM does IO on the affected objects?",
+   "private_notes": false,
+   "updated_on": "2018-07-23T09:54:47Z",
+   "user": {
+    "id": 967,
+    "name": "Robert Sander"
+   }
+  },
+  {
+   "created_on": "2018-07-23T10:28:01Z",
+   "details": [],
+   "id": 117525,
+   "notes": "Robert Sander wrote:\r\n\r\n> On the production cluster the RBD pool is affected. Do I really need to stop the VMs and do the \"get/put\" repair or will the issue resolve itself when the VM does IO on the affected objects?\r\n\r\nYou would only need to stop the VM using the image that the object belongs to and yes, as is documented, and as you have already been advised \"These warnings are harmless in the sense that IO is not affected and the replicas are all still in sync. The number\r\nof affected objects is likely to drop (possibly to zero) on their own over time as those objects are modified\" I was under the impression you opened this tracker to get a more immediate solution.\r\n\r\n",
+   "private_notes": false,
+   "updated_on": "2018-07-23T10:28:01Z",
+   "user": {
+    "id": 2566,
+    "name": "Brad Hubbard"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": "2018-07-19",
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "active+clean+inconsistent PGs after Upgrade to 12.2.7 and deep scrub",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2018-07-23T10:28:01Z"
+}

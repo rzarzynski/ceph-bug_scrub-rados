@@ -1,0 +1,1 @@
+ceph mon_status is not consistent with the status command for all other daemons. It would bring consistency to ceph with regards of the ceph daemon status option to change this to "ceph daemon mon.id status".

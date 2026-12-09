@@ -1,0 +1,175 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 14644,
+  "name": "Connor Fawcett"
+ },
+ "closed_on": null,
+ "created_on": "2026-07-14T13:09:15Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": ""
+  }
+ ],
+ "description": "QA run: https://tracker.ceph.com/issues/78089\r\nJob is: /a/skanta-2026-07-12_15:01:05-rados-wip-bharath4-testing-2026-07-09-1342-distro-default-trial/358474\r\n\r\nRunning rados/load-gen-mostlyread.sh. I think the test is finishing:\r\n\r\n<pre>\r\n2026-07-12T15:33:10.140 INFO:tasks.workunit.client.1.trial078.stdout:waiting for all operations to complete\r\n2026-07-12T15:33:10.141 INFO:tasks.workunit.client.1.trial078.stdout:cleaning up objects\r\n</pre>\r\n\r\nMore socket failures being injected in the meantime:\r\n\r\n<pre>\r\n2026-07-12T15:33:52.583 INFO:tasks.workunit.client.1.trial078.stderr:2026-07-12T15:33:52.571+0000 7b734f3dc6c0  0 -- 10.20.193.78:0/3270810148 >> v2:10.20.193.24:6813/3537475920 conn(0x7b73301013a0 msgr2=0x7b73300bdc80 crc :-1 s=STATE_CONNECTION_ESTABLISHED l=1).read_until injecting socket failure\r\n2026-07-12T15:33:52.764 INFO:tasks.workunit.client.1.trial078.stderr:2026-07-12T15:33:52.751+0000 7b734f3dc6c0  0 -- 10.20.193.78:0/3270810148 >> v2:10.20.193.24:6813/3537475920 conn(0x7b7330111320 msgr2=0x7b7330100030 crc :-1 s=STATE_CONNECTION_ESTABLISHED l=1).read_until injecting socket failure\r\n2026-07-12T15:33:52.802 INFO:tasks.workunit.client.0.trial024.stderr:2026-07-12T15:33:52.807+0000 7672216376c0  0 -- 10.20.193.24:0/16069295 >> v2:10.20.193.78:6804/1338171369 conn(0x7672000cf700 msgr2=0x7672000d1dd0 crc :-1 s=STATE_CONNECTION_ESTABLISHED l=1).read_until injecting socket failure\r\n2026-07-12T15:33:55.806 INFO:tasks.workunit.client.1.trial078.stderr:2026-07-12T15:33:55.794+0000 7b734f3dc6c0  0 -- 10.20.193.78:0/3270810148 >> v2:10.20.193.78:6804/1338171369 conn(0x7b7330108120 msgr2=0x7b73301525f0 crc :-1 s=STATE_CONNECTION_ESTABLISHED l=1).read_until injecting socket failure\r\n2026-07-12T15:33:56.233 INFO:tasks.ceph.mgr.y.trial024.stderr:DEBUG:mgr_util:scanning for idle connections...\r\n2026-07-12T15:33:56.233 INFO:tasks.ceph.mgr.y.trial024.stderr:DEBUG:mgr_util:No idle connections to clean up.\r\n2026-07-12T15:33:56.245 INFO:tasks.ceph.mgr.y.trial024.stderr:DEBUG:mgr_util:scanning for idle connections...\r\n2026-07-12T15:33:56.246 INFO:tasks.ceph.mgr.y.trial024.stderr:DEBUG:mgr_util:No idle connections to clean up.\r\n2026-07-12T15:33:56.246 INFO:tasks.ceph.mgr.y.trial024.stderr:DEBUG:mgr_util:scanning for idle connections...\r\n2026-07-12T15:33:56.246 INFO:tasks.ceph.mgr.y.trial024.stderr:DEBUG:mgr_util:No idle connections to clean up.\r\n</pre>\r\n\r\nRemove the mount points, then a pg dump comes in after and fails with ceph-coverage error:\r\n\r\n<pre>\r\n2026-07-12T15:34:52.265 DEBUG:teuthology.orchestra.run.trial078:> sudo rm -rf -- /home/ubuntu/cephtest/mnt.1/client.1/tmp\r\n2026-07-12T15:34:52.314 INFO:tasks.workunit:Stopping ['rados/load-gen-mostlyread.sh'] on client.1...\r\n2026-07-12T15:34:52.314 DEBUG:teuthology.orchestra.run.trial078:> sudo rm -rf -- /home/ubuntu/cephtest/workunits.list.client.1 /home/ubuntu/cephtest/clone.client.1\r\n2026-07-12T15:34:52.683 DEBUG:teuthology.parallel:result is None\r\n2026-07-12T15:34:52.683 DEBUG:teuthology.orchestra.run.trial024:> sudo rm -rf -- /home/ubuntu/cephtest/mnt.0/client.0\r\n2026-07-12T15:34:52.695 INFO:tasks.workunit:Deleted dir /home/ubuntu/cephtest/mnt.0/client.0\r\n2026-07-12T15:34:52.696 DEBUG:teuthology.orchestra.run.trial024:> rmdir -- /home/ubuntu/cephtest/mnt.0\r\n2026-07-12T15:34:52.741 INFO:tasks.workunit:Deleted artificial mount point /home/ubuntu/cephtest/mnt.0/client.0\r\n2026-07-12T15:34:52.741 DEBUG:teuthology.orchestra.run.trial078:> sudo rm -rf -- /home/ubuntu/cephtest/mnt.1/client.1\r\n2026-07-12T15:34:52.750 INFO:tasks.workunit:Deleted dir /home/ubuntu/cephtest/mnt.1/client.1\r\n2026-07-12T15:34:52.751 DEBUG:teuthology.orchestra.run.trial078:> rmdir -- /home/ubuntu/cephtest/mnt.1\r\n2026-07-12T15:34:52.795 INFO:tasks.workunit:Deleted artificial mount point /home/ubuntu/cephtest/mnt.1/client.1\r\n2026-07-12T15:34:52.795 DEBUG:teuthology.run_tasks:Unwinding manager ceph\r\n2026-07-12T15:34:52.809 INFO:tasks.ceph.ceph_manager.ceph:waiting for clean\r\n2026-07-12T15:34:52.810 DEBUG:teuthology.orchestra.run.trial024:> sudo adjust-ulimits ceph-coverage /home/ubuntu/cephtest/archive/coverage timeout 120 ceph --cluster ceph pg dump --format=json\r\n2026-07-12T15:34:52.818 INFO:teuthology.orchestra.run.trial024.stderr:/usr/bin/adjust-ulimits: 16: exec: ceph-coverage: not found\r\n2026-07-12T15:34:52.819 DEBUG:teuthology.orchestra.run:got remote process result: 127\r\n</pre>\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 78215,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2026-07-14T17:28:36Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "25",
+     "old_value": "36",
+     "property": "attr"
+    }
+   ],
+   "id": 354310,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-07-14T17:28:36Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-07-16T15:53:54Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "25",
+     "property": "attr"
+    }
+   ],
+   "id": 355042,
+   "notes": "The owner of the test should look at this first.  If it was something like curl not being found, we'd install it as part of testnode ceph-cm-ansible but if a ceph package isn't getting installed, that needs to be fixed somewhere else.",
+   "private_notes": false,
+   "updated_on": "2026-07-16T15:53:54Z",
+   "user": {
+    "id": 2740,
+    "name": "David Galloway"
+   }
+  },
+  {
+   "created_on": "2026-07-24T22:44:38Z",
+   "details": [],
+   "id": 356898,
+   "notes": "Bump up",
+   "private_notes": false,
+   "updated_on": "2026-07-24T22:44:38Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-07-28T20:12:00Z",
+   "details": [],
+   "id": 357822,
+   "notes": "bump up",
+   "private_notes": false,
+   "updated_on": "2026-07-28T20:12:00Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "tasks/rados_workunit_loadgen_mostlyread fails with \"ceph-coverage: not found\" during teardown",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2026-07-28T20:12:00Z"
+}

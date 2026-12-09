@@ -1,0 +1,28 @@
+<pre>
+ ceph version 15.2.6 (cb8c61a60551b72614257d632a574d420064c17a) octopus (stable)
+ 1: (()+0x12dd0) [0x7fc60ca13dd0]
+ 2: (gsignal()+0x10f) [0x7fc60ae4170f]
+ 3: (abort()+0x127) [0x7fc60ae2bb25]
+ 4: (()+0x9006b) [0x7fc60b7f606b]
+ 5: (()+0x9650c) [0x7fc60b7fc50c]
+ 6: (()+0x96567) [0x7fc60b7fc567]
+ 7: (()+0x967c8) [0x7fc60b7fc7c8]
+ 8: (()+0x92205) [0x7fc60b7f8205]
+ 9: (()+0xc2e6d) [0x7fc60b828e6d]
+ 10: (PosixNetworkStack::spawn_worker(unsigned int, std::function<void ()>&&)+0xf4) [0x7fc60d8d62a4]
+ 11: (NetworkStack::start()+0xd9) [0x7fc60d8d65a9]
+ 12: (AsyncMessenger::AsyncMessenger(ceph::common::CephContext*, entity_name_t, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, unsigned long)+0x9b1) [0x7fc60d882e91]
+ 13: (Messenger::create(ceph::common::CephContext*, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, entity_name_t, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, unsigned long, unsigned long)+0x10b) [0x7fc60d86b94b]
+ 14: (Messenger::create_client_messenger(ceph::common::CephContext*, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >)+0x2fc) [0x7fc60d86bf0c]
+ 15: (MonClient::get_monmap_and_config()+0x86) [0x7fc60d93d446]
+ 16: (()+0xaae00) [0x7fc616d27e00]
+ 17: (rbd::utils::init_rados(librados::v14_2_0::Rados*)+0x2d) [0x56057e6c4a1d]
+ 18: (rbd::utils::init(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, librados::v14_2_0::Rados*, librados::v14_2_0::IoCtx*)+0x27) [0x56057e6c4ad7]
+ 19: (rbd::utils::init_and_open_image(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, bool, librados::v14_2_0::Rados*, librados::v14_2_0::IoCtx*, librbd::Image*)+0x30) [0x56057e6c4b40]
+ 20: (rbd::action::snap::execute_list(boost::program_options::variables_map const&, std::vector<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::allocator<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > > > const&)+0x24c) [0x56057e74f06c]
+ 21: (rbd::Shell::execute(int, char const**)+0xb33) [0x56057e6bed13]
+ 22: (main()+0x29) [0x56057e65ebd9]
+ 23: (__libc_start_main()+0xf3) [0x7fc60ae2d6a3]
+ 24: (_start()+0x2e) [0x56057e689a5e]
+ NOTE: a copy of the executable, or `objdump -rdS <executable>` is needed to interpret this.
+</pre>

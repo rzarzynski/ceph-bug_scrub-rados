@@ -1,0 +1,34 @@
+2019-06-18T23:52:06Z Brad Hubbard: project: 10 -> 36
+2019-06-18T23:52:06Z Brad Hubbard: assigned to: (none) -> 2566
+2019-06-18T23:52:06Z Brad Hubbard: Source: (none) -> Community (user)
+2019-06-18T23:52:06Z Brad Hubbard: Affected Versions: (none) -> 565
+2019-06-18T23:52:06Z Brad Hubbard: ceph-qa-suite: (none) -> rados
+2019-06-18T23:52:06Z Brad Hubbard: commented: Could you provide details of your OS and upload a debug log with debug_osd=20 and a coredump? You can use http://docs.ceph.com/docs/master/man/8/ceph-post-file/ if the files are large and post the ID ...
+2019-06-20T04:03:20Z qingbo han: commented: Brad Hubbard wrote: > Could you provide details of your OS and upload a debug log with debug_osd=20 and a coredump? You can use http://docs.ceph.com/docs/master/man/8/ceph-post-file/ if the files are ...
+2019-06-20T04:05:00Z qingbo han: commented: qingbo han wrote: > Brad Hubbard wrote: > > Could you provide details of your OS and upload a debug log with debug_osd=20 and a coredump? You can use http://docs.ceph.com/docs/master/man/8/ceph-post-f...
+2019-06-24T05:23:01Z Brad Hubbard: commented: Thanks for that. Could you attach the output of "ceph report" please?
+2019-06-24T07:07:31Z qingbo han: attached ceph-report.zip
+2019-06-24T07:07:31Z qingbo han: commented: The output of "ceph report" is in the attachment
+2019-06-25T05:57:21Z Brad Hubbard: commented: could you please install the ceph-debuginfo and valgrind packages and then run the following command? <pre> # valgrind --trace-children=yes --show-reachable=yes --track-origins=yes --read-var-info=yes...
+2019-06-25T07:19:40Z qingbo han: attached leaky.zip
+2019-06-25T07:19:40Z qingbo han: commented: Brad Hubbard wrote: > could you please install the ceph-debuginfo and valgrind packages and then run the following command? > > [...] leaky.log is in the attachment
+2019-06-26T06:31:44Z Brad Hubbard: commented: Hello Han, It's still not clear to me exactly what is going on here. There is some sort of invalid memory access occurring but the specifics are difficult to pinpoint. Can you confirm whether this is ...
+2019-06-26T06:40:34Z qingbo han: attached crushmap.zip
+2019-06-26T06:40:34Z qingbo han: commented: Brad Hubbard wrote: > Hello Han, > > It's still not clear to me exactly what is going on here. There is some sort of invalid memory access occurring but the specifics are difficult to pinpoint. Can yo...
+2019-06-26T22:27:13Z Brad Hubbard: commented: Interesting, thanks Han. Would you mind uploading an sosreport from one node where the failure does happen and one node where the failure does not happen so I can compare the two?
+2019-06-28T03:45:34Z Brad Hubbard: status: New -> Need More Info
+2019-07-02T09:33:25Z qingbo han: commented: Brad Hubbard wrote: > Interesting, thanks Han. > > Would you mind uploading an sosreport from one node where the failure does happen and one node where the failure does not happen so I can compare the...
+2019-07-09T01:58:16Z Brad Hubbard: commented: Hello Han, I don't see any glaring differences in the binaries so far but I did notice this in the dmesg output. <pre> [1231643.832664] ceph[1650]: segfault at 2b0e13823cb8 ip 00002b0e044f1263 sp 0000...
+2019-07-10T06:11:48Z qingbo han: commented: hi Brad Hubbard I failed to reproduce segfault in python several times.I had upload coredump in ceph, the id is 3c92d277-d7a1-4c1a-a06c-d2d836a8e819. Thanks
+2019-07-15T01:29:57Z Brad Hubbard: commented: Still looking into this. The issue in the new core is the same as the original coredump.
+2019-07-16T04:28:44Z Brad Hubbard: commented: Hello Han, Many thanks to Radoslaw Zarzynski for the fruitful discussion we had regarding this issue last night. It allowed me to make considerable progress. Radek pointed out to me that it looked lik...
+2019-07-16T09:18:26Z qingbo han: commented: hi Brad Hubbard： I think your theory is correct. I run ceph pg query correctly when I ulimit -s 16384.You said something unusual about our crushmap, do you need me to provide info ahout crushmap?
+2019-07-17T04:49:33Z Brad Hubbard: commented: qingbo han wrote: > hi Brad Hubbard： > I think your theory is correct. I run ceph pg query correctly when I ulimit -s 16384.You said something unusual about our crushmap, Excellent news Han, thanks! T...
+2019-07-17T04:50:07Z Brad Hubbard: status: Need More Info -> 12
+2019-07-17T04:50:07Z Brad Hubbard: Backport: (none) -> nautilus, mimic, luminous
+2019-07-17T11:05:17Z qingbo han: commented: Hi Brad Hubbard We manually generated some buckets after deployed the cluster.In order to avoid id repetition,we give these buckets very large value
+2019-07-18T04:03:57Z Brad Hubbard: commented: I understand, thanks Han.
+2019-12-05T21:37:01Z Patrick Donnelly: status: 12 -> New
+2024-08-12T09:17:54Z Konstantin Shalygin: Backport: nautilus, mimic, luminous -> nautilus, mimic
+2024-08-12T09:40:54Z Konstantin Shalygin: Backport: nautilus, mimic -> nautilus
+2024-08-12T15:07:25Z Konstantin Shalygin: Backport: nautilus -> (none)

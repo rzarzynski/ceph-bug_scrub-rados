@@ -1,0 +1,220 @@
+{
+ "assigned_to": {
+  "id": 16075,
+  "name": "Lumir Sliva"
+ },
+ "attachments": [],
+ "author": {
+  "id": 16075,
+  "name": "Lumir Sliva"
+ },
+ "closed_on": null,
+ "created_on": "2026-11-06T12:05:51Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": "squid,tentacle,umbrella"
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": "72473"
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": "scrubbed-2026-12-03"
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": ""
+  }
+ ],
+ "description": "@MetricReportMessage@ (carried in @MMgrReport@, decoded by the mgr) and @MetricConfigMessage@ (carried in @MMgrConfigure@, decoded by OSDs and MDSs) map a type value they don't know to @UnknownMetricPayload@ / @UnknownConfigPayload@. The DENC of both calls @ceph_abort()@ (@src/mgr/MetricTypes.h:85@ and @:259@ on main, unchanged since efcebe1eb4ae in 2019).\r\n\r\nSenders only encode types the peer supports (@should_encode()@), so an unknown type can only arrive in a corrupted message. When it does, a single message takes down the mgr, or the OSD/MDS receiving the config.\r\n\r\nI found this while working on https://tracker.ceph.com/issues/68550, where one host corrupts msgr2 secure-mode payloads in 16-byte blocks that still pass GCM. It wasn't seen aborting in that cluster; it was found reading the decode path, and is reproduced with a unit test that garbles the type field of an encoded report and config message:\r\n\r\n<pre>\r\nunittest_mgr_metrictypes: MetricTypes.h: 85: ceph_abort_msg(\"abort() called\")\r\nunittest_mgr_metrictypes --gtest_filter=MetricConfigMessage.*: MetricTypes.h: 259\r\n</pre>\r\n\r\nFix: throw @buffer::malformed_input@ for an unknown type. @decode_message()@ handles it like any other malformed message: the connection is reset and the mgr session reconnects (the mgr resends @MMgrConfigure@ on open).\r\n\r\nPR: https://github.com/ceph/ceph/pull/72473\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 82867,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2026-11-06T12:06:00Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "2",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 383584,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-11-06T12:06:00Z",
+   "user": {
+    "id": 16075,
+    "name": "Lumir Sliva"
+   }
+  },
+  {
+   "created_on": "2026-11-06T12:06:03Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "68550",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 383586,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-11-06T12:06:03Z",
+   "user": {
+    "id": 16075,
+    "name": "Lumir Sliva"
+   }
+  },
+  {
+   "created_on": "2026-11-12T21:38:37Z",
+   "details": [],
+   "id": 385156,
+   "notes": "Approved.",
+   "private_notes": false,
+   "updated_on": "2026-11-12T21:38:37Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2026-11-13T09:47:49Z",
+   "details": [
+    {
+     "name": "2",
+     "new_value": "squid,tentacle,umbrella",
+     "old_value": "tentacle,umbrella",
+     "property": "cf"
+    }
+   ],
+   "id": 385338,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-11-13T09:47:49Z",
+   "user": {
+    "id": 16075,
+    "name": "Lumir Sliva"
+   }
+  },
+  {
+   "created_on": "2026-12-03T21:52:51Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "13",
+     "old_value": "2",
+     "property": "attr"
+    },
+    {
+     "name": "31",
+     "new_value": "scrubbed-2026-12-03",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 389949,
+   "notes": "Bug scrub: PR 72473 is open: the issue could be Fix Under Review. PR is in a QA batch.",
+   "private_notes": false,
+   "updated_on": "2026-12-03T21:52:51Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "relations": [
+  {
+   "delay": null,
+   "id": 26886,
+   "issue_id": 68550,
+   "issue_to_id": 82867,
+   "relation_type": "relates"
+  }
+ ],
+ "start_date": null,
+ "status": {
+  "id": 13,
+  "is_closed": false,
+  "name": "Fix Under Review"
+ },
+ "subject": "mgr, osd, mds: an unknown metric type in MMgrReport/MMgrConfigure aborts the daemon",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2026-12-03T21:52:51Z"
+}

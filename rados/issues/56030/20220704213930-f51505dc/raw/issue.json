@@ -1,0 +1,284 @@
+{
+ "attachments": [
+  {
+   "author": {
+    "id": 13805,
+    "name": "zhouyue zhou"
+   },
+   "content_type": "application/x-gzip",
+   "content_url": "https://tracker.ceph.com/attachments/download/6058/osd.4.log.pg6.11.recovering.gz",
+   "created_on": "2022-06-14T03:43:37Z",
+   "description": "",
+   "filename": "osd.4.log.pg6.11.recovering.gz",
+   "filesize": 130873,
+   "id": 6058
+  },
+  {
+   "author": {
+    "id": 13805,
+    "name": "zhouyue zhou"
+   },
+   "content_type": "application/x-gzip",
+   "content_url": "https://tracker.ceph.com/attachments/download/6070/osd.4.log.pg6.11-2.gz",
+   "created_on": "2022-06-20T06:47:47Z",
+   "description": "part2",
+   "filename": "osd.4.log.pg6.11-2.gz",
+   "filesize": 964247,
+   "id": 6070
+  },
+  {
+   "author": {
+    "id": 13805,
+    "name": "zhouyue zhou"
+   },
+   "content_type": "application/x-gzip",
+   "content_url": "https://tracker.ceph.com/attachments/download/6071/osd.4.log.pg6.11-1.gz",
+   "created_on": "2022-06-20T06:47:52Z",
+   "description": "part1",
+   "filename": "osd.4.log.pg6.11-1.gz",
+   "filesize": 974974,
+   "id": 6071
+  },
+  {
+   "author": {
+    "id": 13805,
+    "name": "zhouyue zhou"
+   },
+   "content_type": "application/x-gzip",
+   "content_url": "https://tracker.ceph.com/attachments/download/6072/osd.4.log.pg6.11-3.gz",
+   "created_on": "2022-06-20T06:47:53Z",
+   "description": "part3",
+   "filename": "osd.4.log.pg6.11-3.gz",
+   "filesize": 658881,
+   "id": 6072
+  }
+ ],
+ "author": {
+  "id": 13805,
+  "name": "zhouyue zhou"
+ },
+ "category": {
+  "id": 124,
+  "name": "Peering"
+ },
+ "closed_on": null,
+ "created_on": "2022-06-14T03:57:32Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Community (dev)"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "630"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": "46708"
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "ceph version: octopus 15.2.13\r\n\r\nin my test cluster, have 6 osds, 3 for bucket index pool,3 for other pools, there are already many objects in the cluster, continuous write 0byte object in background, executing command ceph osd down to a bucket index osd every 30s, can observe pg not in async recovery sometime.\r\n\r\ni try to modify PeeringStat.h/PeeringStat.cc want to fix this problem:\r\nin PeeringStat.cc PeeringState::Active::react(const MInfoRec& infoevt) when the lastest peer active msg back, call choose_acting again to make sure object missing be identified, next if want_acting != acting will jump to NeedActingChange event, pg will do peering again.\r\nin PeeringStat.h struct Primary, add <NeedActingChange, WaitActingChange> transition, if not state machine will Crash.\r\n\r\nquestion 1: is my ceph version is too backward?\r\nquestion 2: if my ceph version is ok, above modification are reasonable and safe?\r\n\r\n<pre>\r\nPeeringState.cc\r\nboost::statechart::result PeeringState::Active::react(const MInfoRec& infoevt)\r\n{\r\n  DECLARE_LOCALS;\r\n  ceph_assert(ps->is_primary());\r\n\r\n  ceph_assert(!ps->acting_recovery_backfill.empty());\r\n  if (infoevt.lease_ack) {\r\n    ps->proc_lease_ack(infoevt.from.osd, *infoevt.lease_ack);\r\n  }\r\n  // don't update history (yet) if we are active and primary; the replica\r\n  // may be telling us they have activated (and committed) but we can't\r\n  // share that until _everyone_ does the same.\r\n  if (ps->is_acting_recovery_backfill(infoevt.from) &&\r\n      ps->peer_activated.count(infoevt.from) == 0) {\r\n    psdout(10) << \" peer osd.\" << infoevt.from\r\n\t       << \" activated and committed\" << dendl;\r\n    ps->peer_activated.insert(infoevt.from);\r\n    ps->blocked_by.erase(infoevt.from.shard);\r\n    pl->publish_stats_to_osd();\r\n    /*\r\n    if (ps->peer_activated.size() == ps->acting_recovery_backfill.size()) {\r\n      all_activated_and_committed();\r\n    }\r\n    */\r\n    psdout(10) << \"Active: pg->peer_activated \" << ps->peer_activated << \" acting_recovery_backfill \" << ps->acting_recovery_backfill << dendl;\r\n    if (ps->peer_activated.size() == ps->acting_recovery_backfill.size()) {\r\n      psdout(10) << \"Active: peer osd.\" << infoevt.from << \" choose_acting again\" << dendl;\r\n      pg_shard_t auth_log_shard;\r\n      bool history_les_bound = false;\r\n      ps->choose_acting(auth_log_shard, false, &history_les_bound);\r\n      psdout(10) << \"Active: peer osd.\" << infoevt.from << \" choose_acting want_acting \" << ps->want_acting << \" ,acting \" << ps->acting << dendl;\r\n      if (!ps->want_acting.empty() && ps->want_acting != ps->acting) {\r\n        psdout(10) << \"Active: got MInfoRec from osd.\" << infoevt.from << \", requesting pg_temp change\" << dendl;\r\n        post_event(NeedActingChange());\r\n      } else {\r\n        psdout(10) << \"Active: peer osd.\" << infoevt.from << \" all_activated_and_committed begin\" << dendl;\r\n        all_activated_and_committed();\r\n        psdout(10) << \"Active: peer osd.\" << infoevt.from << \" all_activated_and_committed end\" << dendl;\r\n      }\r\n    }\r\n  }\r\n  return discard_event();\r\n}\r\n\r\nPeeringState.h\r\nstruct Primary : boost::statechart::state< Primary, Started, Peering >, NamedState {\r\n  explicit Primary(my_context ctx);\r\n  void exit();\r\n\r\n  typedef boost::mpl::list <\r\n    boost::statechart::custom_reaction< ActMap >,\r\n    boost::statechart::custom_reaction< MNotifyRec >,\r\n    boost::statechart::transition< NeedActingChange, WaitActingChange >,\r\n    boost::statechart::custom_reaction<SetForceRecovery>,\r\n    boost::statechart::custom_reaction<UnsetForceRecovery>,\r\n    boost::statechart::custom_reaction<SetForceBackfill>,\r\n    boost::statechart::custom_reaction<UnsetForceBackfill>,\r\n    boost::statechart::custom_reaction<RequestScrub>\r\n    > reactions;\r\n  boost::statechart::result react(const ActMap&);\r\n  boost::statechart::result react(const MNotifyRec&);\r\n  boost::statechart::result react(const SetForceRecovery&);\r\n  boost::statechart::result react(const UnsetForceRecovery&);\r\n  boost::statechart::result react(const SetForceBackfill&);\r\n  boost::statechart::result react(const UnsetForceBackfill&);\r\n  boost::statechart::result react(const RequestScrub&);\r\n};\r\n</pre>",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 56030,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2022-06-14T06:22:48Z",
+   "details": [],
+   "id": 217990,
+   "notes": "i set osd_async_recovery_min_cost = 0 hope async recovery anyway",
+   "private_notes": false,
+   "updated_on": "2022-06-14T06:22:48Z",
+   "user": {
+    "id": 13805,
+    "name": "zhouyue zhou"
+   }
+  },
+  {
+   "created_on": "2022-06-20T06:48:21Z",
+   "details": [
+    {
+     "name": "6071",
+     "new_value": "osd.4.log.pg6.11-1.gz",
+     "old_value": null,
+     "property": "attachment"
+    },
+    {
+     "name": "6070",
+     "new_value": "osd.4.log.pg6.11-2.gz",
+     "old_value": null,
+     "property": "attachment"
+    },
+    {
+     "name": "6072",
+     "new_value": "osd.4.log.pg6.11-3.gz",
+     "old_value": null,
+     "property": "attachment"
+    }
+   ],
+   "id": 218399,
+   "notes": "add more log",
+   "private_notes": false,
+   "updated_on": "2022-06-20T06:48:21Z",
+   "user": {
+    "id": 13805,
+    "name": "zhouyue zhou"
+   }
+  },
+  {
+   "created_on": "2022-06-22T18:17:19Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "13",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "21",
+     "new_value": "46708",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 218703,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2022-06-22T18:17:19Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  },
+  {
+   "created_on": "2022-07-04T21:38:10Z",
+   "details": [
+    {
+     "name": "9",
+     "new_value": null,
+     "old_value": "646",
+     "property": "cf"
+    },
+    {
+     "name": "9",
+     "new_value": "630",
+     "old_value": null,
+     "property": "cf"
+    }
+   ],
+   "id": 219697,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2022-07-04T21:38:10Z",
+   "user": {
+    "id": 1296,
+    "name": "Ilya Dryomov"
+   }
+  },
+  {
+   "created_on": "2022-07-04T21:39:30Z",
+   "details": [
+    {
+     "name": "fixed_version_id",
+     "new_value": null,
+     "old_value": "640",
+     "property": "attr"
+    }
+   ],
+   "id": 219711,
+   "notes": null,
+   "private_notes": false,
+   "updated_on": "2022-07-04T21:39:30Z",
+   "user": {
+    "id": 1296,
+    "name": "Ilya Dryomov"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 13,
+  "is_closed": false,
+  "name": "Fix Under Review"
+ },
+ "subject": "frequently down and up a osd may cause recovery not in asynchronous",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2022-07-04T21:39:30Z"
+}

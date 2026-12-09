@@ -1,0 +1,181 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 4376,
+  "name": "Nokia ceph-users"
+ },
+ "category": {
+  "id": 122,
+  "name": "Dev Interfaces"
+ },
+ "closed_on": null,
+ "created_on": "2023-08-24T12:12:08Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Community (dev)"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "574"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "librados"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "We are facing crash issue in the function rados_aio_write_op_operate().Please find the stack trace below,\r\n\r\ncurrent version which we are using is, ceph version 14.2.2 and librados version librados2-14.2.2-0.el7.x86_64\r\n\r\n_(gdb) bt\r\n#0  0x00007f81f12b8207 in raise () from /lib64/libc.so.6\r\n#1  0x00007f81f12b98f8 in abort () from /lib64/libc.so.6\r\n#2  0x00007f81f12fad27 in __libc_message () from /lib64/libc.so.6\r\n#3  0x00007f81f13015d4 in malloc_printerr () from /lib64/libc.so.6\r\n#4  0x00007f81f1304de4 in _int_malloc () from /lib64/libc.so.6\r\n#5  0x00007f81f13071ac in malloc () from /lib64/libc.so.6\r\n#6  0x00007f81f1bc5ecd in operator new(unsigned long) () from /lib64/libstdc++.so.6\r\n#7  0x00007f81f0fe9dfa in Objecter::_prepare_osd_op(Objecter::Op*) () from /lib64/librados.so.2\r\n#8  0x00007f81f0ff43b8 in Objecter::_send_op(Objecter::Op*) () from /lib64/librados.so.2\r\n#9  0x00007f81f0ff6723 in Objecter::_op_submit(Objecter::Op*, ceph::shunique_lock<std::shared_mutex>&, unsigned long*) () from /lib64/librados.so.2\r\n#10 0x00007f81f10013cd in Objecter::_op_submit_with_budget(Objecter::Op*, ceph::shunique_lock<std::shared_mutex>&, unsigned long*, int*) () from /lib64/librados.so.2\r\n#11 0x00007f81f1001610 in Objecter::op_submit(Objecter::Op*, unsigned long*, int*) () from /lib64/librados.so.2\r\n#12 0x00007f81f0fc6f83 in librados::IoCtxImpl::aio_operate(object_t const&, ObjectOperation*, librados::AioCompletionImpl*, SnapContext const&, int, blkin_trace_info const*) () from /lib64/librados.so.2\r\n#13 0x00007f81f0f88d8f in rados_aio_write_op_operate () from /lib64/librados.so.2_",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 62568,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2023-08-24T12:16:26Z",
+   "details": [],
+   "id": 245087,
+   "notes": "Is there any recommendation to proceed with latest version to overcome this coredump? ",
+   "private_notes": false,
+   "updated_on": "2023-08-24T12:16:26Z",
+   "user": {
+    "id": 4376,
+    "name": "Nokia ceph-users"
+   }
+  },
+  {
+   "created_on": "2023-08-28T18:11:22Z",
+   "details": [],
+   "id": 245263,
+   "notes": "At this stage I'm not sure it's actually a bug (not always coredump indicates a bug).\r\nThe crash was caused by calling @abort()@ within the memory allocator.\r\nI could imagine a situation when this is a result of e.g. exhausted memory.\r\n\r\nAnd BTW, nautilus is EOL, so testing on quincy / reef would really useful.",
+   "private_notes": false,
+   "updated_on": "2023-08-28T18:11:22Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2023-08-31T05:54:20Z",
+   "details": [],
+   "id": 245411,
+   "notes": "We are considering for using quincy/reef to test BTW, Even if the memory is exhausted, the expected response from malloc should be memory allocation failure isn't. instead of crash?",
+   "private_notes": false,
+   "updated_on": "2023-08-31T05:54:20Z",
+   "user": {
+    "id": 4376,
+    "name": "Nokia ceph-users"
+   }
+  },
+  {
+   "created_on": "2023-09-04T08:03:30Z",
+   "details": [],
+   "id": 245536,
+   "notes": "Hi, Any feedback ?",
+   "private_notes": false,
+   "updated_on": "2023-09-04T08:03:30Z",
+   "user": {
+    "id": 4376,
+    "name": "Nokia ceph-users"
+   }
+  },
+  {
+   "created_on": "2023-09-13T18:57:10Z",
+   "details": [],
+   "id": 246215,
+   "notes": "<pre>\r\n#3 0x00007f81f13015d4 in malloc_printerr () from /lib64/libc.so.6\r\n</pre>\r\n\r\nWhat if in order to print an error msg a malloc implementation / libc needs a dynamic allocation? ;-)",
+   "private_notes": false,
+   "updated_on": "2023-09-13T18:57:10Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "Coredump in rados_aio_write_op_operate",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2023-09-13T18:57:10Z"
+}

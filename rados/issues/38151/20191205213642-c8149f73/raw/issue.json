@@ -1,0 +1,151 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 3,
+  "name": "Sage Weil"
+ },
+ "closed_on": null,
+ "created_on": "2019-02-01T18:08:47Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "<pre>\r\nint KeyServer::_build_session_auth_info(uint32_t service_id,\r\n\t\t\t\t\tconst AuthTicket& parent_ticket,\r\n\t\t\t\t\tCephXSessionAuthInfo& info)\r\n{\r\n  info.service_id = service_id;\r\n  info.ticket = parent_ticket;\r\n  info.ticket.init_timestamps(ceph_clock_now(),\r\n\t\t\t      cct->_conf->auth_service_ticket_ttl);\r\n</pre>\r\nbut the caller also does this\r\n<pre>\r\n\t      key_server->build_session_auth_info(\r\n\t\tservice_id,\r\n\t\tinfo.ticket,\r\n\t\tsvc_info);\r\n\t      svc_info.validity += cct->_conf->auth_service_ticket_ttl;\r\n</pre>\r\nin CephxServiceHandler.cc",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 38151,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2019-08-21T19:36:03Z",
+   "details": [
+    {
+     "name": "priority_id",
+     "new_value": "4",
+     "old_value": "5",
+     "property": "attr"
+    }
+   ],
+   "id": 143813,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2019-08-21T19:36:03Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  },
+  {
+   "created_on": "2019-12-05T21:36:42Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "1",
+     "old_value": "12",
+     "property": "attr"
+    }
+   ],
+   "id": 153412,
+   "notes": null,
+   "private_notes": false,
+   "updated_on": "2019-12-05T21:36:42Z",
+   "user": {
+    "id": 3452,
+    "name": "Patrick Donnelly"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "cephx: service ticket validity dobuled",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2019-12-05T21:36:42Z"
+}

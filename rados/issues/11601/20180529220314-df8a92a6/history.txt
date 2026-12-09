@@ -1,0 +1,9 @@
+2015-05-12T20:41:31Z Samuel Just: fixed version: 471 -> (none)
+2015-05-12T22:07:53Z Samuel Just: commented: The most obvious problem is that crush/ uses raw pointers which seems to preclude putting the OSDMaps in memory shared across OSDs. Hmm
+2015-05-13T08:00:33Z Haomai Wang: commented: Do you mean we need to share a memory region between different osd processes on the same host?
+2015-05-13T17:25:58Z Greg Farnum: commented: That's the idea, yes. See CERN's 30PB test results: https://cds.cern.ch/record/2015206/files/CephScaleTestMarch2015.pdf
+2018-02-05T19:32:15Z Patrick Donnelly: project: 1 -> 36
+2018-02-05T19:32:15Z Patrick Donnelly: subject: Share cached osdmaps across osd daemons -> osd: share cached osdmaps across osd daemons
+2018-05-27T17:58:54Z Chuong Le: attached CephScaleTestMarch2015.pdf
+2018-05-27T17:58:54Z Chuong Le: commented: Attached the file CephScaleTestMarch2015.pdf Do we have any plan for this guys?
+2018-05-29T22:03:14Z Greg Farnum: commented: A vague possibility that the future seastar-based OSD may run each logical disk OSD inside a single process, which could share maps — but nothing concrete yet.

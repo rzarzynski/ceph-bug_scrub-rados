@@ -1,0 +1,1 @@
+There are a number of places where the OSD subscribes to a map and forces the MonClient to renew its subscription. I think most of those places probably don't need to force, since outstanding subscriptions are usually in-flight to the monitor already, and are re-sent if we re-connect. Verify that behavior and remove the forcing where possible.

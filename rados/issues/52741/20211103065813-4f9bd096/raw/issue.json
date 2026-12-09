@@ -1,0 +1,172 @@
+{
+ "assigned_to": {
+  "id": 10204,
+  "name": "Ronen Friedman"
+ },
+ "attachments": [],
+ "author": {
+  "id": 2290,
+  "name": "Mykola Golub"
+ },
+ "closed_on": null,
+ "created_on": "2021-09-27T08:49:39Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "Steps to reproduce:\r\n\r\n- Create a pool (either replicated or erasure)\r\n- Introduce an inconsistency (e.g. put an object and then remove one replica or shard)\r\n- Run pg deep-scrub to detect the inconsistency and the pg enter 'active+clean+inconsistent' state\r\n- Restart the primary osd.\r\n- After the osd is up again and the pg is peered it is in 'active+clean' state.\r\n\r\nThe expected result: the pg 'inconsistent' state is not lost after the primary osd restart.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 52741,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2021-09-27T09:17:16Z",
+   "details": [],
+   "id": 203580,
+   "notes": "Just a note. I see that to re-detect inconsistency just running scrub (not deep-scrub) is enough, which is supposed to be run every day, so I am not sure if it is a bug or expected behavior.",
+   "private_notes": false,
+   "updated_on": "2021-09-27T09:17:16Z",
+   "user": {
+    "id": 2290,
+    "name": "Mykola Golub"
+   }
+  },
+  {
+   "created_on": "2021-09-27T19:18:41Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": "10204",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 203605,
+   "notes": "Can you please verify this behavior?",
+   "private_notes": false,
+   "updated_on": "2021-09-27T19:18:41Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  },
+  {
+   "created_on": "2021-11-03T03:24:24Z",
+   "details": [],
+   "id": 205348,
+   "notes": "What is the way you remove replica? ",
+   "private_notes": false,
+   "updated_on": "2021-11-03T03:24:24Z",
+   "user": {
+    "id": 9953,
+    "name": "Yite Gu"
+   }
+  },
+  {
+   "created_on": "2021-11-03T06:58:13Z",
+   "details": [],
+   "id": 205357,
+   "notes": "yite gu wrote:\r\n> What is the way you remove replica?\r\n\r\nIn my case it was filestore so I just remove the file on the fs. With bluestore I would use ceph-objectstore-tool for this. But I don't think the nature of inconsistency is important here. The first time I noticed the issue was when I was investigating an inconsistency introduced by invalid hinfo, and then later when checking it was easily reproducible I was introducing an inconsistency by just removing a replica.",
+   "private_notes": false,
+   "updated_on": "2021-11-03T06:58:13Z",
+   "user": {
+    "id": 2290,
+    "name": "Mykola Golub"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "pg inconsistent state is lost after the primary osd restart",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2021-11-03T06:58:13Z"
+}

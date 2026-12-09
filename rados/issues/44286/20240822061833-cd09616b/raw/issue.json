@@ -1,0 +1,367 @@
+{
+ "attachments": [
+  {
+   "author": {
+    "id": 2199,
+    "name": "Paul Emmerich"
+   },
+   "content_type": "application/json",
+   "content_url": "https://tracker.ceph.com/attachments/download/4712/pg-query.json",
+   "created_on": "2020-02-25T14:22:39Z",
+   "description": "",
+   "filename": "pg-query.json",
+   "filesize": 20543,
+   "id": 4712
+  }
+ ],
+ "author": {
+  "id": 2199,
+  "name": "Paul Emmerich"
+ },
+ "closed_on": null,
+ "created_on": "2020-02-25T14:23:25Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": "59348"
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "We've got a cluster with a 3/2 size/min_size replicated cache pool in front of an erasure coded pool used for RBD.\r\n\r\nRestarting OSDs sometimes results in unfound objects, example:\r\n\r\n<pre>\r\n2/543658058 objects unfound (0.000%)\r\npg 19.12 has 1 unfound objects\r\npg 19.2d has 1 unfound objects\r\n \r\nPossible data damage: 2 pgs recovery_unfound\r\npg 19.12 is active+recovery_unfound+undersized+degraded+remapped, acting [299,310], 1 unfound\r\npg 19.2d is active+recovery_unfound+undersized+degraded+remapped, acting [290,309], 1 unfound\r\n \r\n# ceph pg 19.12 list_unfound\r\n{\r\n    \"num_missing\": 1,\r\n    \"num_unfound\": 1,\r\n    \"objects\": [\r\n        {\r\n            \"oid\": {\r\n                \"oid\": \"hit_set_19.12_archive_2020-02-25 13:43:50.256316Z_2020-02-25 13:43:50.325825Z\",\r\n                \"key\": \"\",\r\n                \"snapid\": -2,\r\n                \"hash\": 18,\r\n                \"max\": 0,\r\n                \"pool\": 19,\r\n                \"namespace\": \".ceph-internal\"\r\n            },\r\n            \"need\": \"3312398'55868341\",\r\n            \"have\": \"0'0\",\r\n            \"flags\": \"none\",\r\n            \"locations\": []\r\n        }\r\n    ],\r\n    \"more\": false\r\n}\r\n</pre>\r\n\r\nBoth PGs affected here share an OSD (the one that's offline).\r\nThe cache tiering agent is busy flushing with around 300-500 MB/s while this happens.\r\n\r\nThe unfound objects stay unfound even after all OSDs are back online. The affected PG never goes below 2 online OSDs.\r\nRestarting the OSDs does not change the state, so it's not an instance of https://tracker.ceph.com/issues/37439 \r\n\r\n\r\n\r\nCeph version 14.2.6 (restarting to upgrade to 14.2.7). Also seen on 14.2.4 a few months ago.\r\n\r\n\r\nAttached is a pg query on a PG in that state (from an earlier instance of this issue, also 14.2.6)\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 44286,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2020-04-27T11:51:13Z",
+   "details": [],
+   "id": 164244,
+   "notes": "Issue still present on 14.2.8.",
+   "private_notes": false,
+   "updated_on": "2020-04-27T11:51:13Z",
+   "user": {
+    "id": 10402,
+    "name": "Preben Berg"
+   }
+  },
+  {
+   "created_on": "2020-05-04T15:25:11Z",
+   "details": [],
+   "id": 164812,
+   "notes": "this occasionally comes up on the mailing list as well. it's not reproducible on my test setup, though :(",
+   "private_notes": false,
+   "updated_on": "2020-05-04T15:25:11Z",
+   "user": {
+    "id": 2199,
+    "name": "Paul Emmerich"
+   }
+  },
+  {
+   "created_on": "2021-02-26T15:30:21Z",
+   "details": [],
+   "id": 186065,
+   "notes": "We even hit that bug twice today by rebooting two of our cache servers.\r\n\r\nWhat's interesting is that only hit_set objects ever went missing. What's even more peculiar is the timestamps in their object IDs are from the downtime of the host, but they are only reported unfound *after* the host rejoined the cluster.\r\n\r\nSo either the objects were never created in the first place (but Ceph somehow assumes that they must exist), or they are created on another host but then somehow get lost during recovery. But since the cache pool has a size of 2, the latter seems highly implausible.\r\n\r\nBTW, this happened on version 14.2.16, and after understanding the situation we simply marked the objects lost without any apparent adverse consequences.",
+   "private_notes": false,
+   "updated_on": "2021-02-26T15:30:21Z",
+   "user": {
+    "id": 7307,
+    "name": "Jan-Philipp Litza"
+   }
+  },
+  {
+   "created_on": "2021-08-03T12:39:40Z",
+   "details": [],
+   "id": 200385,
+   "notes": "Jan-Philipp Litza wrote:\r\n> We even hit that bug twice today by rebooting two of our cache servers.\r\n> \r\n> What's interesting is that only hit_set objects ever went missing. What's even more peculiar is the timestamps in their object IDs are from the downtime of the host, but they are only reported unfound *after* the host rejoined the cluster.\r\n> \r\n> So either the objects were never created in the first place (but Ceph somehow assumes that they must exist), or they are created on another host but then somehow get lost during recovery. But since the cache pool has a size of 2, the latter seems highly implausible.\r\n> \r\n> BTW, this happened on version 14.2.16, and after understanding the situation we simply marked the objects lost without any apparent adverse consequences.\r\n\r\nI can confirm at 14.2.22 it still occurs. ",
+   "private_notes": false,
+   "updated_on": "2021-08-03T12:39:40Z",
+   "user": {
+    "id": 1548,
+    "name": "Pawel Stefanski"
+   }
+  },
+  {
+   "created_on": "2021-11-23T13:53:27Z",
+   "details": [],
+   "id": 206470,
+   "notes": "Update: Also happens with 16.2.5 :-(",
+   "private_notes": false,
+   "updated_on": "2021-11-23T13:53:27Z",
+   "user": {
+    "id": 7307,
+    "name": "Jan-Philipp Litza"
+   }
+  },
+  {
+   "created_on": "2021-12-19T19:56:54Z",
+   "details": [],
+   "id": 207593,
+   "notes": "the problem still exists on 15.2.15.\r\nI've also got replicated size 3 min_size 2.\r\nthe problem occurs only when one OSD is restarted.\r\n",
+   "private_notes": false,
+   "updated_on": "2021-12-19T19:56:54Z",
+   "user": {
+    "id": 12998,
+    "name": "marek czardybon"
+   }
+  },
+  {
+   "created_on": "2024-07-22T08:43:49Z",
+   "details": [],
+   "id": 269665,
+   "notes": "And happened again, the situation:\r\n\r\n1. cluster running a long time with cache overlay set as writeback (pool with size=3, min_size=2)\r\n2. recently (a week ago) changed to readproxy during the cache overlay removal procedure\r\n3. slow ops arised with mentioned a osd.155\r\n4. osd.155 was restarted and during shutdown this appeared\r\n\r\n<pre>\r\n2024-07-21T20:31:20.642+0000 7f4e0846e700  1 osd.155 pg_epoch: 5370473 pg[12.8( v 5370466'17573857 lc 5370375'17567918 (5370464'17571176,5370466'17573857] local-lis/les=5338648/5338649 n=4939 ec=50966/50966 lis/c=5338648/5338648 les/c/f=5338649/5338649/0 sis=5370473) [155,172,162]/[162] r=-1 lpr=5370473 pi=[5338648,5370473)/1 luod=0'0 lua=5370453'17569448 crt=5370466'17573857 mlcod 0'0 active+remapped m=1 mbc={}] start_peering_interval up [155,172,162] -> [155,172,162], acting [162,172] -> [162], acting_primary 162 -> 162, up_primary 155 -> 155, role -1 -> -1, features acting 4540138320759226367 upacting 4540138320759226367\r\n2024-07-21T20:31:20.642+0000 7f4e0846e700  1 osd.155 pg_epoch: 5370473 pg[12.8( v 5370466'17573857 lc 5370375'17567918 (5370464'17571176,5370466'17573857] local-lis/les=5338648/5338649 n=4939 ec=50966/50966 lis/c=5338648/5338648 les/c/f=5338649/5338649/0 sis=5370473) [155,172,162]/[162] r=-1 lpr=5370473 pi=[5338648,5370473)/1 crt=5370466'17573857 mlcod 0'0 remapped NOTIFY m=1 mbc={}] state<Start>: transitioning to Stray\r\n2024-07-21T20:31:21.746+0000 7f4e04466700  1 osd.155 pg_epoch: 5370474 pg[12.8( v 5370466'17573857 lc 5370375'17567918 (5370464'17571176,5370466'17573857] local-lis/les=5338648/5338649 n=4939 ec=50966/50966 lis/c=5370455/5338648 les/c/f=5370456/5338649/0 sis=5370474 pruub=7.351997852s) [155,172,162] r=0 lpr=5370474 pi=[5338648,5370474)/1 crt=5370466'17573857 mlcod 0'0 unknown NOTIFY pruub 272.847076416s@ m=1 mbc={}] start_peering_interval up [155,172,162] -> [155,172,162], acting [162] -> [155,172,162], acting_primary 162 -> 155, up_primary 155 -> 155, role -1 -> 0, features acting 4540138320759226367 upacting 4540138320759226367\r\n2024-07-21T20:31:21.746+0000 7f4e04466700  1 osd.155 pg_epoch: 5370474 pg[12.8( v 5370466'17573857 lc 5370375'17567918 (5370464'17571176,5370466'17573857] local-lis/les=5338648/5338649 n=4939 ec=50966/50966 lis/c=5370455/5338648 les/c/f=5370456/5338649/0 sis=5370474 pruub=7.351997852s) [155,172,162] r=0 lpr=5370474 pi=[5338648,5370474)/1 crt=5370466'17573857 mlcod 0'0 unknown pruub 272.847076416s@ m=1 mbc={}] state<Start>: transitioning to Primary\r\n2024-07-21T20:31:22.826+0000 7f4e04466700  0 osd.155 pg_epoch: 5370475 pg[12.8( v 5370466'17573857 lc 0'0 (5370464'17571176,5370466'17573857] local-lis/les=5370474/5370475 n=4939 ec=50966/50966 lis/c=5370474/5338648 les/c/f=5370475/5338649/0 sis=5370474) [155,172,162] r=0 lpr=5370474 pi=[5338648,5370474)/1 crt=5370466'17573857 lcod 5370375'17567918 mlcod 0'0 active+recovering+degraded rops=1 m=1 u=1 mbc={255={(0+0)=1}}] on_failed_pull 12:10000000:.ceph-internal::hit_set_12.8_archive_2024-07-21 20%3a26%3a34.780240Z_2024-07-21 20%3a26%3a34.894503Z:head from shard 172, reps on  unfound? 1\r\n2024-07-21T20:32:11.495+0000 7f4e04466700 -1 log_channel(cluster) log [ERR] : 12.8 has 1 objects unfound and apparently lost\r\n</pre>\r\n\r\nthen unfounds were found also on other \".ceph-internal::hit_set_12.8_archive_2024-07-21\" objects that I had to delete.\r\n",
+   "private_notes": false,
+   "updated_on": "2024-07-22T08:43:49Z",
+   "user": {
+    "id": 1548,
+    "name": "Pawel Stefanski"
+   }
+  },
+  {
+   "created_on": "2024-07-22T12:45:13Z",
+   "details": [],
+   "id": 269676,
+   "notes": "With both cache tiering and the releases mentioned deprecated I suspect that this will never see action.  @zdover does that warrant closing?",
+   "private_notes": false,
+   "updated_on": "2024-07-22T12:45:13Z",
+   "user": {
+    "id": 4644,
+    "name": "Anthony D'Atri"
+   }
+  },
+  {
+   "created_on": "2024-07-22T12:59:34Z",
+   "details": [],
+   "id": 269677,
+   "notes": "Just to mention - I'm running ceph version 17.2.7 (b12291d110049b2f35e32e0de30d70e9a4c060d2) quincy (stable)\r\n\r\nI do understand that the cache tier is depracated feature, but still a lot of instalations running on quincy. Maybe some warning or heads-up in docs would be nice.\r\n\r\nWorkaround with deleting the missing/unfound objects is safe imho (as long as the objects are a part of `.ceph-internal::hit_set_PGID_archive_`.",
+   "private_notes": false,
+   "updated_on": "2024-07-22T12:59:34Z",
+   "user": {
+    "id": 1548,
+    "name": "Pawel Stefanski"
+   }
+  },
+  {
+   "created_on": "2024-07-29T17:47:09Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "11",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 270534,
+   "notes": "Note from bug scrub:\r\n\r\n@pejotes there is already a note in the quincy docs about cache tiering being deprecated: https://docs.ceph.com/en/quincy/rados/operations/cache-tiering/\r\n\r\nIs there something additional you think should be added?",
+   "private_notes": false,
+   "updated_on": "2024-07-29T17:47:09Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2024-08-05T18:53:48Z",
+   "details": [],
+   "id": 271357,
+   "notes": "Bump up: Need more info about what in the docs is missing.",
+   "private_notes": false,
+   "updated_on": "2024-08-05T18:53:48Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2024-08-12T19:10:00Z",
+   "details": [],
+   "id": 273694,
+   "notes": "Bump up",
+   "private_notes": false,
+   "updated_on": "2024-08-12T19:10:00Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2024-08-13T13:09:18Z",
+   "details": [],
+   "id": 273804,
+   "notes": "hi Laura, sorry for a late message, vacation period here :-)\r\nYes, there is a note about cache tiering being deprecated and many current users may (as we are) head to reef upgrade, so dropping this tier is required. During the procedure we encountered (and others as reported above) situation when objects from a hitset list get lost, this happened twice of us (on two tries ;-) ) and while just dropping them by marking lost is went perfectly fine for us I can totally understand stress level and possible frustration of any operator going that path and having the same issue.\r\n \r\nSo I recommend to include simple reference to this tracker as a workaround solution for any operator impacted by lost objects from \".ceph-internal::hit_set_\" list objects during cache tier removal.",
+   "private_notes": false,
+   "updated_on": "2024-08-13T13:09:18Z",
+   "user": {
+    "id": 1548,
+    "name": "Pawel Stefanski"
+   }
+  },
+  {
+   "created_on": "2024-08-19T17:47:46Z",
+   "details": [],
+   "id": 274371,
+   "notes": "@zdover: would you mind the doc improvement?",
+   "private_notes": false,
+   "updated_on": "2024-08-19T17:47:46Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2024-08-20T12:26:42Z",
+   "details": [],
+   "id": 274462,
+   "notes": "Radoslaw Zarzynski wrote in #note-14:\n> @zdover: would you mind the doc improvement?\n\n@rzarzynski, I'm going to update the Quincy documentation with the console output and a note that explains that there has been a case in which the unfound objects were marked lost without any adverse consequences. There's unlikely to be a very high cost attached to the task of backporting this update from the Quincy release branch to earlier release branches. Let me know what you think.\n\nProbably the Reef documentation should contain an explanation of this situation, intended to be read by people who are upgrading from Quincy to Reef. I think that this means creating two different documents (one for Reef and one for Quincy), but that should be fine as long as it is handled correctly.\n\nI'll make you a reviewer of the change to the documentation. That way we can be sure that I'm not misrepresenting the technical situation.",
+   "private_notes": false,
+   "updated_by": {
+    "id": 10610,
+    "name": "Zac Dover"
+   },
+   "updated_on": "2024-08-20T12:28:56Z",
+   "user": {
+    "id": 10610,
+    "name": "Zac Dover"
+   }
+  },
+  {
+   "created_on": "2024-08-20T12:49:47Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "13",
+     "old_value": "11",
+     "property": "attr"
+    },
+    {
+     "name": "21",
+     "new_value": "59348",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 274481,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-08-20T12:49:47Z",
+   "user": {
+    "id": 10610,
+    "name": "Zac Dover"
+   }
+  },
+  {
+   "created_on": "2024-08-20T14:25:58Z",
+   "details": [],
+   "id": 274516,
+   "notes": "@pejotes: Hi Pawe\u0142! Would you mind taking a look as well?",
+   "private_notes": false,
+   "updated_on": "2024-08-20T14:25:58Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2024-08-22T06:18:33Z",
+   "details": [],
+   "id": 274660,
+   "notes": "Looks good - as you perfectly described Zac it's about awareness and help to migrate out of cache layer, we can expect there will be more users doing that right now when upgrading to Reef so a note around that would be perfect as well.",
+   "private_notes": false,
+   "updated_on": "2024-08-22T06:18:33Z",
+   "user": {
+    "id": 1548,
+    "name": "Pawel Stefanski"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 13,
+  "is_closed": false,
+  "name": "Fix Under Review"
+ },
+ "subject": "Cache tiering shows unfound objects after OSD reboots",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2024-08-22T06:18:33Z"
+}

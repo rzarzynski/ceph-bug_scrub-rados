@@ -1,0 +1,168 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 3,
+  "name": "Sage Weil"
+ },
+ "category": {
+  "id": 117,
+  "name": "Performance/Resource Usage"
+ },
+ "closed_on": null,
+ "created_on": "2017-04-19T17:20:02Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "Monitor"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": null
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "<pre>\r\n  <kind>Leak_DefinitelyLost</kind>\r\n  <xwhat>\r\n    <text>889 (344 direct, 545 indirect) bytes in 1 blocks are definitely lost in loss record 77 of 83</text>\r\n    <leakedbytes>889</leakedbytes>\r\n    <leakedblocks>1</leakedblocks>\r\n  </xwhat>\r\n  <stack>\r\n    <frame>\r\n      <ip>0x9C2D203</ip>\r\n      <obj>/usr/lib64/valgrind/vgpreload_memcheck-amd64-linux.so</obj>\r\n      <fn>operator new(unsigned long)</fn>\r\n      <dir>/builddir/build/BUILD/valgrind-3.11.0/coregrind/m_replacemalloc</dir>\r\n      <file>vg_replace_malloc.c</file>\r\n      <line>334</line>\r\n    </frame>\r\n    <frame>\r\n      <ip>0x456D88</ip>\r\n      <obj>/usr/bin/ceph-mon</obj>\r\n      <fn>new_session</fn>\r\n      <dir>/usr/src/debug/ceph-12.0.0-2689-gcd26e98/src/mon</dir>\r\n      <file>Session.h</file>\r\n      <line>131</line>\r\n    </frame>\r\n    <frame>\r\n      <ip>0x456D88</ip>\r\n      <obj>/usr/bin/ceph-mon</obj>\r\n      <fn>Monitor::_ms_dispatch(Message*)</fn>\r\n      <dir>/usr/src/debug/ceph-12.0.0-2689-gcd26e98/src/mon</dir>\r\n      <file>Monitor.cc</file>\r\n      <line>3683</line>\r\n    </frame>\r\n    <frame>\r\n      <ip>0x47BAE2</ip>\r\n      <obj>/usr/bin/ceph-mon</obj>\r\n      <fn>Monitor::ms_dispatch(Message*)</fn>\r\n      <dir>/usr/src/debug/ceph-12.0.0-2689-gcd26e98/src/mon</dir>\r\n      <file>Monitor.h</file>\r\n      <line>882</line>\r\n    </frame>\r\n    <frame>\r\n      <ip>0x8343B1</ip>\r\n      <obj>/usr/bin/ceph-mon</obj>\r\n      <fn>ms_deliver_dispatch</fn>\r\n      <dir>/usr/src/debug/ceph-12.0.0-2689-gcd26e98/src/msg</dir>\r\n      <file>Messenger.h</file>\r\n      <line>602</line>\r\n    </frame>\r\n</pre>\r\n/a/sage-2017-04-19_13:19:00-rados-wip-past-intervals---basic-smithi/1044201",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 19695,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2017-06-17T05:42:57Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "category_id",
+     "new_value": "117",
+     "old_value": null,
+     "property": "attr"
+    },
+    {
+     "name": "priority_id",
+     "new_value": "4",
+     "old_value": "5",
+     "property": "attr"
+    },
+    {
+     "name": "19",
+     "new_value": "Monitor",
+     "old_value": null,
+     "property": "cf"
+    }
+   ],
+   "id": 93060,
+   "notes": "Has this reproduced? I thought valgrind was clean enough we notice new leaks.",
+   "private_notes": false,
+   "updated_on": "2017-06-17T05:42:57Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  },
+  {
+   "created_on": "2017-07-04T05:35:53Z",
+   "details": [],
+   "id": 94230,
+   "notes": "/a/kchai-2017-07-04_04:14:45-rados-wip-20432-kefu-distro-basic-mira/1357985/remote/mira112/log/valgrind/mon.a.log.gz",
+   "private_notes": false,
+   "updated_on": "2017-07-04T05:35:53Z",
+   "user": {
+    "id": 2317,
+    "name": "Kefu Chai"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": "2017-04-19",
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "mon: leaked session",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2017-07-04T05:35:53Z"
+}

@@ -1,0 +1,170 @@
+{
+ "attachments": [
+  {
+   "author": {
+    "id": 6521,
+    "name": "Marcin \u015aliwi\u0144ski"
+   },
+   "content_type": "application/gzip",
+   "content_url": "https://tracker.ceph.com/attachments/download/5236/report.txt.gz",
+   "created_on": "2020-11-10T20:08:17Z",
+   "description": "ceph report",
+   "filename": "report.txt.gz",
+   "filesize": 88148,
+   "id": 5236
+  }
+ ],
+ "author": {
+  "id": 6521,
+  "name": "Marcin \u015aliwi\u0144ski"
+ },
+ "closed_on": null,
+ "created_on": "2020-11-10T20:13:28Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Community (user)"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "602"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "We have cluster running on 14.2.13 (some osd's are on 14.2.9, they are on Debian). Cluster is in active+clean state, are OSDs are up. \r\nWe can't get it to trim osdmaps:\r\n\r\nroot@monb01:~# ceph report | jq .osdmap_first_committed\r\nreport 1115531697\r\n67114\r\nroot@monb01:~# ceph report | jq .osdmap_last_committed\r\nreport 2573211981\r\n72592\r\nroot@monb01:~#\r\n\r\nWe did setup 'require_min_compat_client luminous' and 'require_osd_release nautilus'\r\nI tried to find similar bugs but it was either dead OSD, missing 'require_osd_release' or fixed by restarting MON's. We tried all that without success.\r\nThere's also our post on ceph-users: https://lists.ceph.io/hyperkitty/list/ceph-users@ceph.io/thread/ROINIUNPI36Z24YWGAYF6ZZB7LMQ6EZE/\r\n\r\nWe consider it as bug because our cluster died due to the issue few days ago, and we had to add \"osd_map_cache_size = 5000\" to ceph.conf on all OSD nodes as a temporary solution.\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "fixed_version": {
+  "id": 602,
+  "name": "v14.2.13"
+ },
+ "id": 48172,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2020-11-16T12:09:37Z",
+   "details": [],
+   "id": 179265,
+   "notes": "So, we managed to  find the reason, and it's weird.\r\n\r\nCluster is not trimming osdmaps because it thinks that all PGs from one of the pools are still creating, but, at the same time they are reported as created and are used by that cluster. \r\n\r\nFor example, from log:\r\n2020-11-16 12:57:00.514 7f131496f700 10 mon.monb01@0(probing).osd e72792 update_creating_pgs will instruct osd.265 to create 28.3ff@67698\r\n2020-11-16 12:57:25.982 7f1315971700 10 mon.monb01@0(leader).osd e72792 update_creating_pgs will instruct osd.265 to create 28.3ff@72792\r\n\r\nBut:\r\nroot@monb01:/var/log/ceph# ceph pg dump |grep 28.3ff\r\ndumped all\r\n28.3ff     3841                  0        0         0       0 15970230272           0          0 3028     3028                active+clean 2020-11-16 05:38:27.338826      72792'87928     72792:335764 [265,277,282]        265 [265,277,282]            265      72792'85741 2020-11-16 05:38:27.338783      72588'79082 2020-11-10 18:42:43.182436             0 \r\nroot@monb01:/var/log/ceph#\r\n\r\nroot@monb01:/var/log/ceph# ceph health detail\r\nHEALTH_OK\r\nroot@monb01:/var/log/ceph# \r\n",
+   "private_notes": false,
+   "updated_on": "2020-11-16T12:09:37Z",
+   "user": {
+    "id": 6521,
+    "name": "Marcin \u015aliwi\u0144ski"
+   }
+  },
+  {
+   "created_on": "2021-05-09T03:39:51Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "category_id",
+     "new_value": null,
+     "old_value": "3",
+     "property": "attr"
+    }
+   ],
+   "id": 194432,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2021-05-09T03:39:51Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "Nautilus 14.2.13 osdmap not trimming on clean cluster",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2021-05-09T03:39:51Z"
+}

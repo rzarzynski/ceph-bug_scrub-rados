@@ -1,0 +1,163 @@
+{
+ "attachments": [
+  {
+   "author": {
+    "id": 9807,
+    "name": "Lee Leahu"
+   },
+   "content_type": "text/x-patch",
+   "content_url": "https://tracker.ceph.com/attachments/download/4618/0001-Don-t-compile-isal_compress-if-don-t-have-SSE4_1.patch",
+   "created_on": "2019-12-01T01:22:01Z",
+   "description": "Don't compile isal_compress if don't have SSE4_1",
+   "filename": "0001-Don-t-compile-isal_compress-if-don-t-have-SSE4_1.patch",
+   "filesize": 1232,
+   "id": 4618
+  }
+ ],
+ "author": {
+  "id": 9807,
+  "name": "Lee Leahu"
+ },
+ "closed_on": null,
+ "created_on": "2019-12-01T01:23:12Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Community (user)"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "570",
+    "569"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "EC plugins"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "When Ceph is built without support for CPU feature SSE4_1  (HAVE_INTEL_SSE4_1), the CMake build system does not link ZlibCompressor with the ISA-L GZIP library.  However, the ZlibCompressor is still built with the isal_compress function, which references the non-existent ISA-L GZIP library.  This causes the unittest_compression test to fail, due to the error: 'undefined symbol: isal_deflate'.\r\n\r\nTo fix this, in the ZlibCompressor.cc file, the two lines which read '#if __x86_64__ && defined(HAVE_BETTER_YASM_ELF64)'....   just add the ' && defined(HAVE_INTEL_SSE4_1)' test to the end.  That is sufficient to make the unittest_compression test pass.\r\n\r\nThis affects Ceph 12.2.12 and Git master.\r\n\r\nI attached a patch with the fix.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 43067,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2019-12-09T22:07:55Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "category_id",
+     "new_value": null,
+     "old_value": "86",
+     "property": "attr"
+    },
+    {
+     "name": "19",
+     "new_value": "EC plugins",
+     "old_value": null,
+     "property": "cf"
+    }
+   ],
+   "id": 153965,
+   "notes": "Thanks Lee!\r\n\r\nWe generally do patch contributions through Github; can you submit a PR there?\r\nIf not, we need a specific Signed-off-by statement from you in accordance with https://github.com/ceph/ceph/blob/master/SubmittingPatches.rst#id1",
+   "private_notes": false,
+   "updated_on": "2019-12-09T22:07:55Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "Git Master: src/compressor/zlib/ZlibCompressor.cc / src/compressor/zlib/CMakeLists.txt",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2019-12-09T22:07:55Z"
+}

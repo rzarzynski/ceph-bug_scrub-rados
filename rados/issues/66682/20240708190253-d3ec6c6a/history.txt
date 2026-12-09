@@ -1,0 +1,10 @@
+2024-06-25T09:58:25Z jianwei zhang: commented: client_res=150*0.6=90MB cost_per_io=150/200=0.75MB bench_io_size=0.5MB（less than 0.75） IOPS=1/(0.75/90)=120（200*0.6=120) BW=120*0.5=60MBps （bench bw=63MBps）
+2024-06-25T11:12:12Z jianwei zhang: commented: The following scenario better illustrates the problem: <pre> # cat shell/test_512KB_bench.sh #!/bin/sh rados --client_is_internal=false --client_sub_type=client --osd_client_op_priority=63 bench 180 w...
+2024-06-25T12:13:44Z jianwei zhang: commented: test-3: This set of tests is very convincing! 1. background_store_db/background_recovery/background_best_effort have all met the reservation, 2. However, client_res has not been met, (1) io_size=512KB...
+2024-06-25T12:55:22Z jianwei zhang: commented: I seriously doubt that mclock reservation is not working properly! https://github.com/ceph/dmclock
+2024-06-25T19:22:56Z Radoslaw Zarzynski: assigned to: (none) -> 10181
+2024-06-25T19:22:56Z Radoslaw Zarzynski: commented: scrub note: CC: @sseshasa and @mohit84.
+2024-06-26T02:45:14Z jianwei zhang: commented: feat add client_sub_type for test mclock qos by rados bench https://github.com/ceph/ceph/pull/58269
+2024-06-28T12:02:59Z Sridhar Seshasayee: commented: @jianwei1216@qq.com Can you try running the test with 1 OSD shard but with multiple worker threads? You could maintain the same overall thread count i.e., set osd_op_num_shards_hdd = 1 and osd_op_num_...
+2024-07-01T18:28:17Z Laura Flores: commented: Note from bug scrub: work in progress.
+2024-07-08T19:02:53Z Laura Flores: status: New -> Need More Info

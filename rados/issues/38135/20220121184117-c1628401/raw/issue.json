@@ -1,0 +1,316 @@
+{
+ "assigned_to": {
+  "id": 2566,
+  "name": "Brad Hubbard"
+ },
+ "attachments": [
+  {
+   "author": {
+    "id": 9875,
+    "name": "Bengen Tan"
+   },
+   "content_type": "text/x-sh",
+   "content_url": "https://tracker.ceph.com/attachments/download/3940/create_rbd.sh",
+   "created_on": "2019-02-01T00:10:47Z",
+   "description": "",
+   "filename": "create_rbd.sh",
+   "filesize": 5768,
+   "id": 3940
+  },
+  {
+   "author": {
+    "id": 9875,
+    "name": "Bengen Tan"
+   },
+   "content_type": "text/x-sh",
+   "content_url": "https://tracker.ceph.com/attachments/download/3941/create_snapshot.sh",
+   "created_on": "2019-02-01T00:10:47Z",
+   "description": "",
+   "filename": "create_snapshot.sh",
+   "filesize": 7808,
+   "id": 3941
+  },
+  {
+   "author": {
+    "id": 9875,
+    "name": "Bengen Tan"
+   },
+   "content_type": "text/x-sh",
+   "content_url": "https://tracker.ceph.com/attachments/download/3942/delete_random_snapshot.sh",
+   "created_on": "2019-02-01T00:10:47Z",
+   "description": "",
+   "filename": "delete_random_snapshot.sh",
+   "filesize": 2072,
+   "id": 3942
+  },
+  {
+   "author": {
+    "id": 9875,
+    "name": "Bengen Tan"
+   },
+   "content_type": "text/x-sh",
+   "content_url": "https://tracker.ceph.com/attachments/download/3943/snapshot_action.sh",
+   "created_on": "2019-02-01T00:10:47Z",
+   "description": "",
+   "filename": "snapshot_action.sh",
+   "filesize": 3563,
+   "id": 3943
+  }
+ ],
+ "author": {
+  "id": 9875,
+  "name": "Bengen Tan"
+ },
+ "category": {
+  "id": 118,
+  "name": "Snapshots"
+ },
+ "closed_on": null,
+ "created_on": "2019-01-31T23:53:46Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Community (user)"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "2 - major"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "562"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": [
+    "rbd"
+   ]
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "We observe Ceph is in HEALTH_ERR status with inconsistent PG after some rbd snapshot creating/removing task. Here are the environments and steps:\r\n1, The ceph cluster has 108 OSDs.\r\n2, Create a pool with 2048 PGs.\r\n3, Generate 500K RBDs in the pool, each RBD is 20G\r\n4, After the ceph performs some deep-scrub, the cluster is in HEALTH_OK status\r\n5, Create snapshots for those RBDs, total snapshots are around 1.2M.\r\n6, Make sure the Ceph cluster is in HEALTH_OK\r\n7, Randomly creating and removing snapshot in parallel. We have about 6 clients do the creating/removing\r\n8, We observe some snaptrim_wait, after about 12 hrs, we got about 3 inconsistent PGs.\r\nComparing to Ceph 12, we have 100K RBDs, with about 2M snapshots, we only get 1 inconsistent PG, with some crashed OSDs.\r\nIf need more details, please kindly let me know and I am happy to provide the test script and the detail.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 38135,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2019-02-01T00:12:03Z",
+   "details": [
+    {
+     "name": "3940",
+     "new_value": "create_rbd.sh",
+     "old_value": null,
+     "property": "attachment"
+    },
+    {
+     "name": "3941",
+     "new_value": "create_snapshot.sh",
+     "old_value": null,
+     "property": "attachment"
+    },
+    {
+     "name": "3942",
+     "new_value": "delete_random_snapshot.sh",
+     "old_value": null,
+     "property": "attachment"
+    },
+    {
+     "name": "3943",
+     "new_value": "snapshot_action.sh",
+     "old_value": null,
+     "property": "attachment"
+    }
+   ],
+   "id": 128572,
+   "notes": "1, create_rbd.sh, this is for creating rbds\r\n2, create_snapshot.sh, this is for creating snapshots\r\n3, delete_random_snapshot.sh, this is for deleting random snapshots\r\n4, snapshot_action.sh, this performs creating and deleting snapshots in parallel. ",
+   "private_notes": false,
+   "updated_on": "2019-02-01T00:12:03Z",
+   "user": {
+    "id": 9875,
+    "name": "Bengen Tan"
+   }
+  },
+  {
+   "created_on": "2019-02-04T22:09:05Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "category_id",
+     "new_value": "118",
+     "old_value": "35",
+     "property": "attr"
+    }
+   ],
+   "id": 128706,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2019-02-04T22:09:05Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  },
+  {
+   "created_on": "2019-02-06T22:10:49Z",
+   "details": [
+    {
+     "name": "priority_id",
+     "new_value": "6",
+     "old_value": "4",
+     "property": "attr"
+    }
+   ],
+   "id": 128908,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2019-02-06T22:10:49Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  },
+  {
+   "created_on": "2019-02-06T22:11:01Z",
+   "details": [
+    {
+     "name": "priority_id",
+     "new_value": "5",
+     "old_value": "6",
+     "property": "attr"
+    }
+   ],
+   "id": 128909,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2019-02-06T22:11:01Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  },
+  {
+   "created_on": "2019-08-29T23:30:40Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": "2566",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 144901,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2019-08-29T23:30:40Z",
+   "user": {
+    "id": 2566,
+    "name": "Brad Hubbard"
+   }
+  },
+  {
+   "created_on": "2022-01-21T18:41:17Z",
+   "details": [
+    {
+     "name": "priority_id",
+     "new_value": "4",
+     "old_value": "5",
+     "property": "attr"
+    }
+   ],
+   "id": 208918,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2022-01-21T18:41:17Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "Ceph is in HEALTH_ERR status with inconsistent PG after some rbd snapshot creating/removing task.",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2022-01-21T18:41:17Z"
+}

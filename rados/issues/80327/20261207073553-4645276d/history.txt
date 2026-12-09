@@ -1,0 +1,33 @@
+2026-09-08T08:01:14Z Manuel Lausch: Regression: 0 -> 1
+2026-09-08T08:01:14Z Manuel Lausch: Affected Versions: (none) -> 711
+2026-09-08T11:13:28Z Radoslaw Zarzynski: priority: Normal -> Urgent
+2026-09-08T17:57:14Z Neha Ojha: commented: Could you please attach the logs you've captured to this tracker ticket?
+2026-09-08T19:10:41Z Laura Flores: status: New -> Need More Info
+2026-09-09T10:33:27Z Manuel Lausch: attached osd-1563.log.xz
+2026-09-09T10:33:27Z Manuel Lausch: attached osd-2170.log.xz
+2026-09-09T10:33:27Z Manuel Lausch: commented: attached the osd log of the primary and the osd with the replica which obviously are impacted with this issue. the osds are from this replicaset pg 1.33a is stuck inactive for 74s, current state activ...
+2026-09-09T14:58:08Z Radoslaw Zarzynski: status: Need More Info -> In Progress
+2026-09-09T17:02:52Z Prashant D: commented: The PG 1.33a has acting set [2170, 1563, 1926, 2038] with osd.2170 as primary and osd.1563 as the rejoining replica. [1] At 13:34:16.926, osd.1563 shuts down cleanly for pg[1.33a], exiting ReplicaActi...
+2026-09-15T19:03:35Z Laura Flores: assigned to: (none) -> 2321
+2026-09-15T19:03:35Z Laura Flores: commented: Scrub note: investigation is ongoing. @rzarzynski I believe you are working on it; please reassign if not the case.
+2026-09-16T14:41:28Z Radoslaw Zarzynski: commented: The unit test showing @PeeringState@ that got stuck at @GetInfo@ due to a network condition catches up after all messages are ultimately delivered is here: https://github.com/ceph/ceph/pull/71832. I h...
+2026-09-23T19:11:44Z Laura Flores: commented: Scrub note: I added a review to the PR.
+2026-09-30T19:09:46Z Radoslaw Zarzynski: commented: Sent the unit test into QA.
+2026-09-30T19:49:19Z Kamoltat (Junior) Sirivadhna: Pull request ID: (none) -> 72259
+2026-09-30T19:50:40Z Kamoltat (Junior) Sirivadhna: status: In Progress -> Pending Backport
+2026-09-30T19:50:40Z Kamoltat (Junior) Sirivadhna: Backport: (none) -> umbrella, tentacle, squid
+2026-09-30T19:50:40Z Kamoltat (Junior) Sirivadhna: commented: Note that we will not revert in main because we want to keep the problematic commits there to observe more issues. However, released versions: umbrella, tentacle and squid will get back-ported.
+2026-09-30T19:54:45Z Kamoltat (Junior) Sirivadhna: commented: This is the problematic PR that we are reverting: https://github.com/ceph/ceph/pull/64122
+2026-10-01T00:55:40Z Upkeep Bot: relation copied_to:  -> 81234
+2026-10-01T00:55:46Z Upkeep Bot: relation copied_to:  -> 81235
+2026-10-01T00:55:55Z Upkeep Bot: relation copied_to:  -> 81236
+2026-10-01T00:56:00Z Upkeep Bot: status: Pending Backport -> Backporting
+2026-10-01T00:56:00Z Upkeep Bot: Upkeep Timestamp: (none) -> 2026-10-01T00:55:59+00:00
+2026-10-13T21:26:51Z Dan van der Ster: commented: The status is Backporting and the squid/tentacle/umbrella backport tickets (#81234-#81236) exist, but the main fix https://github.com/ceph/ceph/pull/72259 is still open and marked DNM. Should this go ...
+2026-11-12T00:37:29Z Upkeep Bot: status: Backporting -> Resolved
+2026-11-12T00:37:29Z Upkeep Bot: Upkeep Timestamp: 2026-10-01T00:55:59+00:00 -> 2026-11-12T00:37:28+00:00
+2026-11-13T20:50:33Z Joshua Hoblitt: commented: I encountered this issue in production updating 19.2.4 -> 19.2.7 and then was confused to find that this defect is still present on the main even though the fix had been "backported" (not technically ...
+2026-11-13T23:13:40Z Kamoltat (Junior) Sirivadhna: status: Resolved -> Fix Under Review
+2026-11-18T20:38:48Z Radoslaw Zarzynski: commented: Let's have this in main finally.
+2026-11-25T20:11:52Z Radoslaw Zarzynski: commented: Went into QA.
+2026-12-07T07:35:53Z Nitzan Mordechai: commented: /a/skanta-2026-12-01_06:05:47-rados-wip-bharath3-testing-20261127.055027-main-distro-default-trial/810793

@@ -1,0 +1,182 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 864,
+  "name": "Dan van der Ster"
+ },
+ "closed_on": null,
+ "created_on": "2021-02-02T15:01:57Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "2 - major"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "598"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "With a 14.2.11 cluster, I found a strange case where using the nautilus optimal tunables, the default choose_total_tries is not enough to find 3 OSDs for all PGs.\r\nAnd some PGs are degraded but not shown as such!\r\n\r\nHere is the tree:\r\n<pre>\r\n# ceph osd tree\r\nID  CLASS WEIGHT    TYPE NAME                               STATUS REWEIGHT PRI-AFF\r\n-13               0 root drain\r\n -1       694.59943 root default\r\n -4       163.73932     room 0513-R-0050\r\n-18        54.57977         rack RJ47\r\n-17        54.57977             host p05151113613837\r\n 76   hdd   2.72899                 osd.76                      up        0 1.00000\r\n 85   hdd   2.72899                 osd.85                      up        0 1.00000\r\n 86   hdd   2.72899                 osd.86                      up        0 1.00000\r\n 87   hdd   2.72899                 osd.87                      up        0 1.00000\r\n 93   hdd   2.72899                 osd.93                      up        0 1.00000\r\n 94   hdd   2.72899                 osd.94                      up        0 1.00000\r\n 95   hdd   2.72899                 osd.95                      up        0 1.00000\r\n 96   hdd   2.72899                 osd.96                      up        0 1.00000\r\n 97   hdd   2.72899                 osd.97                      up        0 1.00000\r\n101   hdd   2.72899                 osd.101                     up        0 1.00000\r\n102   hdd   2.72899                 osd.102                     up        0 1.00000\r\n103   hdd   2.72899                 osd.103                     up        0 1.00000\r\n104   hdd   2.72899                 osd.104                     up        0 1.00000\r\n105   hdd   2.72899                 osd.105                     up        0 1.00000\r\n106   hdd   2.72899                 osd.106                     up        0 1.00000\r\n107   hdd   2.72899                 osd.107                     up        0 1.00000\r\n108   hdd   2.72899                 osd.108                     up        0 1.00000\r\n109   hdd   2.72899                 osd.109                     up        0 1.00000\r\n110   hdd   2.72899                 osd.110                     up        0 1.00000\r\n111   hdd   2.72899                 osd.111                     up        0 1.00000\r\n-12        54.57977         rack RJ55\r\n-11        54.57977             host p05151113748698\r\n  0   hdd   2.72899                 osd.0                       up  1.00000 1.00000\r\n  8   hdd   2.72899                 osd.8                       up  1.00000 1.00000\r\n 14   hdd   2.72899                 osd.14                      up  1.00000 1.00000\r\n 17   hdd   2.72899                 osd.17                      up  1.00000 1.00000\r\n 19   hdd   2.72899                 osd.19                      up  1.00000 1.00000\r\n 20   hdd   2.72899                 osd.20                      up  1.00000 1.00000\r\n 21   hdd   2.72899                 osd.21                      up  1.00000 1.00000\r\n 26   hdd   2.72899                 osd.26                      up  1.00000 1.00000\r\n 30   hdd   2.72899                 osd.30                      up  1.00000 1.00000\r\n 33   hdd   2.72899                 osd.33                      up  1.00000 1.00000\r\n 34   hdd   2.72899                 osd.34                      up  1.00000 1.00000\r\n 37   hdd   2.72899                 osd.37                      up  1.00000 1.00000\r\n 42   hdd   2.72899                 osd.42                      up  1.00000 1.00000\r\n 44   hdd   2.72899                 osd.44                      up  1.00000 1.00000\r\n 45   hdd   2.72899                 osd.45                      up  1.00000 1.00000\r\n 47   hdd   2.72899                 osd.47                      up  1.00000 1.00000\r\n 52   hdd   2.72899                 osd.52                      up  1.00000 1.00000\r\n 69   hdd   2.72899                 osd.69                      up  1.00000 1.00000\r\n 72   hdd   2.72899                 osd.72                      up  1.00000 1.00000\r\n 73   hdd   2.72899                 osd.73                      up  1.00000 1.00000\r\n-22        54.57977         rack RJ57\r\n-21        54.57977             host p05151113782262\r\n112   hdd   2.72899                 osd.112                     up  1.00000 1.00000\r\n113   hdd   2.72899                 osd.113                     up  1.00000 1.00000\r\n114   hdd   2.72899                 osd.114                     up  1.00000 1.00000\r\n115   hdd   2.72899                 osd.115                     up  1.00000 1.00000\r\n116   hdd   2.72899                 osd.116                     up  1.00000 1.00000\r\n117   hdd   2.72899                 osd.117                     up  1.00000 1.00000\r\n118   hdd   2.72899                 osd.118                     up  1.00000 1.00000\r\n119   hdd   2.72899                 osd.119                     up  1.00000 1.00000\r\n120   hdd   2.72899                 osd.120                     up  1.00000 1.00000\r\n121   hdd   2.72899                 osd.121                     up  1.00000 1.00000\r\n122   hdd   2.72899                 osd.122                     up  1.00000 1.00000\r\n123   hdd   2.72899                 osd.123                     up  1.00000 1.00000\r\n124   hdd   2.72899                 osd.124                     up  1.00000 1.00000\r\n125   hdd   2.72899                 osd.125                     up  1.00000 1.00000\r\n126   hdd   2.72899                 osd.126                     up  1.00000 1.00000\r\n127   hdd   2.72899                 osd.127                     up  1.00000 1.00000\r\n128   hdd   2.72899                 osd.128                     up  1.00000 1.00000\r\n129   hdd   2.72899                 osd.129                     up  1.00000 1.00000\r\n130   hdd   2.72899                 osd.130                     up  1.00000 1.00000\r\n131   hdd   2.72899                 osd.131                     up  1.00000 1.00000\r\n -5       530.86011     room 0513-S-0034\r\n -3       530.86011         rack SJ07\r\n -2       530.86011             host cephdata20b-106a771b77\r\n  1   hdd  11.05959                 osd.1                       up  1.00000 1.00000\r\n  2   hdd  11.05959                 osd.2                       up  1.00000 1.00000\r\n  3   hdd  11.05959                 osd.3                       up  1.00000 1.00000\r\n  4   hdd  11.05959                 osd.4                       up  1.00000 1.00000\r\n  5   hdd  11.05959                 osd.5                       up  1.00000 1.00000\r\n  6   hdd  11.05959                 osd.6                       up  1.00000 1.00000\r\n  7   hdd  11.05959                 osd.7                       up  1.00000 1.00000\r\n  9   hdd  11.05959                 osd.9                       up  1.00000 1.00000\r\n 10   hdd  11.05959                 osd.10                      up  1.00000 1.00000\r\n 11   hdd  11.05959                 osd.11                      up  1.00000 1.00000\r\n 12   hdd  11.05959                 osd.12                      up  1.00000 1.00000\r\n 13   hdd  11.05959                 osd.13                      up  1.00000 1.00000\r\n 15   hdd  11.05959                 osd.15                      up  1.00000 1.00000\r\n 16   hdd  11.05959                 osd.16                      up  1.00000 1.00000\r\n 18   hdd  11.05959                 osd.18                      up  1.00000 1.00000\r\n 22   hdd  11.05959                 osd.22                      up  1.00000 1.00000\r\n 23   hdd  11.05959                 osd.23                      up  1.00000 1.00000\r\n 24   hdd  11.05959                 osd.24                      up  1.00000 1.00000\r\n 25   hdd  11.05959                 osd.25                      up  1.00000 1.00000\r\n 27   hdd  11.05959                 osd.27                      up  1.00000 1.00000\r\n 28   hdd  11.05959                 osd.28                      up  1.00000 1.00000\r\n 29   hdd  11.05959                 osd.29                      up  1.00000 1.00000\r\n 31   hdd  11.05959                 osd.31                      up  1.00000 1.00000\r\n 32   hdd  11.05959                 osd.32                      up  1.00000 1.00000\r\n 35   hdd  11.05959                 osd.35                      up  1.00000 1.00000\r\n 36   hdd  11.05959                 osd.36                      up  1.00000 1.00000\r\n 38   hdd  11.05959                 osd.38                      up  1.00000 1.00000\r\n 39   hdd  11.05959                 osd.39                      up  1.00000 1.00000\r\n 40   hdd  11.05959                 osd.40                      up  1.00000 1.00000\r\n 41   hdd  11.05959                 osd.41                      up  1.00000 1.00000\r\n 43   hdd  11.05959                 osd.43                      up  1.00000 1.00000\r\n 46   hdd  11.05959                 osd.46                      up  1.00000 1.00000\r\n 48   hdd  11.05959                 osd.48                      up  1.00000 1.00000\r\n 49   hdd  11.05959                 osd.49                      up  1.00000 1.00000\r\n 50   hdd  11.05959                 osd.50                      up  1.00000 1.00000\r\n 51   hdd  11.05959                 osd.51                      up  1.00000 1.00000\r\n 53   hdd  11.05959                 osd.53                      up  1.00000 1.00000\r\n 54   hdd  11.05959                 osd.54                      up  1.00000 1.00000\r\n 55   hdd  11.05959                 osd.55                      up  1.00000 1.00000\r\n 56   hdd  11.05959                 osd.56                      up  1.00000 1.00000\r\n 57   hdd  11.05959                 osd.57                      up  1.00000 1.00000\r\n 58   hdd  11.05959                 osd.58                      up  1.00000 1.00000\r\n 59   hdd  11.05959                 osd.59                      up  1.00000 1.00000\r\n 60   hdd  11.05959                 osd.60                      up  1.00000 1.00000\r\n 61   hdd  11.05959                 osd.61                      up  1.00000 1.00000\r\n 62   hdd  11.05959                 osd.62                      up  1.00000 1.00000\r\n 63   hdd  11.05959                 osd.63                      up  1.00000 1.00000\r\n 64   hdd  11.05959                 osd.64                      up  1.00000 1.00000\r\n</pre>\r\n\r\nAll of the osds in host p05151113613837 were marked out days ago and most PGs backfilled elsewhere.\r\nAnd the OSDs in p05151113613837  can be up or down -- starting or stopping those osds doesn't affect what I'll write below.\r\n\r\n\r\nPools are 3x replicated with a simple rule to replicate across hosts from default root:\r\n<pre>\r\npool 173 'cephfs_data' replicated size 3 min_size 2 crush_rule 0 object_hash rjenkins pg_num 256 pgp_num 256 last_change 342059 flags hashpspool,nodelete,nopgchange,nosizechange,selfmanaged_snaps stripe_width 0 compression_algorithm zstd compression_mode none application cephfs\r\npool 174 'cephfs_metadata' replicated size 3 min_size 2 crush_rule 0 object_hash rjenkins pg_num 256 pgp_num 256 last_change 342060 flags hashpspool,nodelete,nopgchange,nosizechange stripe_width 0 deep_scrub_interval 604800 pg_autoscale_bias 100 scrub_max_interval 604800 scrub_min_interval 86400 application cephfs\r\npool 179 'tapetest' replicated size 3 min_size 2 crush_rule 0 object_hash rjenkins pg_num 32 pgp_num 32 autoscale_mode on last_change 342062 lfor 0/303646/311385 flags hashpspool,nodelete,nopgchange,nosizechange stripe_width 0 application cta\r\npool 183 'eospps' replicated size 3 min_size 2 crush_rule 0 object_hash rjenkins pg_num 32 pgp_num 32 autoscale_mode on last_change 342063 lfor 0/300253/311387 flags hashpspool,nodelete,nopgchange,nosizechange,selfmanaged_snaps stripe_width 0 application eos\r\n</pre>\r\n\r\n\r\nProblem A:\r\n\r\nSeveral PGs are stuck active+undersized+degraded and several other PGs are stuck active+clean+remapped:\r\n:\r\n\r\n<pre>\r\n# ceph pg ls undersized\r\nPG     OBJECTS DEGRADED MISPLACED UNFOUND BYTES       OMAP_BYTES* OMAP_KEYS* LOG  STATE                      SINCE VERSION         REPORTED        UP          ACTING      SCRUB_STAMP                DEEP_SCRUB_STAMP\r\n173.11  128172   128172         0       0 35015262966           0          0 3099 active+undersized+degraded    2m 348705'44714700 348705:69588008  [16,45]p16  [16,45]p16 2021-02-01 23:14:07.895966 2021-01-30 18:40:12.078605\r\n173.54  127846   127846         0       0 34763230317           0          0 3074 active+undersized+degraded    2m 348705'47023180 348705:68195726  [29,37]p29  [29,37]p29 2021-02-01 23:41:57.834821 2021-02-01 23:41:57.834821\r\n173.da  127112   127112         0       0 35179867232           0          0 3070 active+undersized+degraded    2m 348705'45398574 348705:66752382  [15,69]p15  [15,69]p15 2021-02-01 15:51:20.605883 2021-01-29 18:54:59.173094\r\n173.e1  127513   127513         0       0 35736987192           0          0 3022 active+undersized+degraded    2m 348705'46732368 348705:65452108 [62,123]p62 [62,123]p62 2021-02-01 19:38:59.001676 2021-01-26 15:45:15.061754\r\n174.4b   18219    18219         0       0    12582912    37185174      75873 3058 active+undersized+degraded    2m 348660'13700480 348704:14796045 [62,127]p62 [62,127]p62 2021-02-01 11:00:17.618501 2021-01-26 00:50:47.631000\r\n174.54   18161    18161         0       0     4194304    40213710      81595 3030 active+undersized+degraded    2m 348524'13523550 348704:14671548  [53,45]p53  [53,45]p53 2021-02-01 21:17:53.439965 2021-02-01 21:17:53.439965\r\n174.8a   18174    18174         0       0     8388608    36977086      74759 3029 active+undersized+degraded    2m 348524'13526179 348704:14534279 [53,130]p53 [53,130]p53 2021-02-01 13:43:11.968673 2021-01-30 02:52:39.605898\r\n</pre>\r\n\r\n<pre>\r\n# ceph pg ls remapped\r\n...\r\n179.6        1        0         1       0          22           0          0    0\r\n active+clean+remapped    8m   250376'293285  348710:1627158 [62,121]p62  [62,121,26]p62 2021-02-01 13:57:31.492398 2021-01-29 09:58:50.208557\r\n179.e        4        0         4       0         608           0          0    0\r\n active+clean+remapped    8m   250376'293285  348710:1627170 [40,113]p40  [40,113,17]p40 2021-02-01 17:42:14.190548 2021-02-01 17:42:14.190548\r\n183.12      14        0        14       0    54542336           0          0    0\r\n active+clean+remapped    8m    248986'46016    348710:85761 [49,129]p49   [49,129,0]p49 2021-02-01 15:51:49.357897 2021-01-26 01:36:48.023650\r\n</pre>\r\n\r\n\r\nLet's look at those active+clean+remapped PGs first. The peer_info for 179.e includes osd.17: https://termbin.com/oa1k\r\nI don't know how to query which PGs an OSD thinks it owns (via the asok). \r\nBut if I restart osd.17 then this PG becomes degraded:\r\n\r\n<pre>\r\n# ceph osd down 17\r\nmarked down osd.17.\r\n# sleep 30\r\n# ceph pg ls | grep 179.e\r\n179.e        4        4         0       0         608           0          0    0         active+undersized+degraded   18s    250376'293285   348774:1627177       [5,113]p5       [5,113]p5 2021-02-01 17:42:14.190548 2021-02-01 17:42:14.190548\r\n</pre>\r\n\r\nSo looks like the peer info is stale for that PG? I thought maybe the peer info is stale because the pools are idle -- but I ran some rados bench's on the relevant pools and the PGs stay active+clean+remapped until the osd in the stale peer info is restarted.\r\n\r\n\r\nBut then I restart osd.5 (the primary for PG 179.e), and then the PG switches back to active+remapped+clean!!\r\n\r\n<pre>\r\n# ceph pg ls | grep 179.e\r\n179.e        4        4         0       0         608           0          0    0         active+undersized+degraded    6m    250376'293285   348780:1627183       [5,113]p5       [5,113]p5 2021-02-01 17:42:14.190548 2021-02-01 17:42:14.190548\r\n# ceph osd down 5\r\nmarked down osd.5.\r\n# sleep 30\r\n# ceph pg ls | grep 179.e\r\n179.e        4        0         4       0         608           0          0    0\r\n    active+clean+remapped   26s    250376'293285   348787:1627195       [5,113]p5    [5,113,17]p5 2021-02-01 17:42:14.190548 2021-02-01 17:42:14.190548\r\n</pre>\r\n\r\n\r\nSo that represents some very strange peering issue, doesn't it?\r\n\r\n------------------\r\n\r\nProblem B:\r\n\r\nThose PGs really are undersized because crush can't find 3 OSDs.\r\nBut if I inject a crush map with `tunable choose_total_tries 200` then all of those strange PGs start backfilling, e.g. :\r\n\r\n<pre>\r\n174.8a   18174        0     16830       0     8388608    36977086      74759 3029 active+remapped+backfilling   63s 348524'13526179 348725:14537005 [53,130,33]p53 [53,130,102]p53 2021-02-01 13:43:11.968673 2021-01-30 02:52:39.605898\r\n</pre>\r\n\r\n\r\n\r\nShould we increase the default choose_total_tries ?\r\n\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 49104,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2021-02-05T23:24:02Z",
+   "details": [],
+   "id": 184525,
+   "notes": "I don't see an issue with increasing choose_total_tries as long as it not a very high value.\r\nRegarding Problem A, will it be possible for you to share osd logs with debug_osd=20 to demonstrate the issue?",
+   "private_notes": false,
+   "updated_on": "2021-02-05T23:24:02Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  },
+  {
+   "created_on": "2021-02-19T13:53:15Z",
+   "details": [],
+   "id": 185488,
+   "notes": "Neha Ojha wrote:\r\n> Regarding Problem A, will it be possible for you to share osd logs with debug_osd=20 to demonstrate the issue?\r\n\r\nOK, starting with this choose_total_tries = 50 I have\r\n<pre>\r\n    pgs:     1064935/79517613 objects misplaced (1.339%)\r\n             975 active+clean\r\n             26  active+clean+remapped\r\n             19  active+clean+scrubbing\r\n             4   active+clean+scrubbing+deep+repair\r\n             1   active+clean+remapped+scrubbing\r\n</pre>\r\n\r\nHere is the first remapped PG:\r\n<pre>\r\n38.17      343        0       343       0  2840652338         126          6 3016\r\n active+clean+remapped    2m    350262'46683   350353:411428  [36,26]p36 [36,26,116]p36 2021-02-19 01:37:34.661932 2021-02-16 15:59:54.108288\r\n</pre>\r\n\r\nThen I enabled debug_osd 20 everywhere and downed osd 36:\r\n\r\n<pre>\r\n# ceph osd down 36\r\nmarked down osd.36.\r\n# ceph pg ls remapped | head\r\nPG     OBJECTS DEGRADED MISPLACED UNFOUND BYTES       OMAP_BYTES* OMAP_KEYS* LOG  STATE                           SINCE VERSION         REPORTED        UP          ACTING         SCRUB_STAMP                DEEP_SCRUB_STAMP\r\n38.17      343        0       343       0  2840652338         126          6 3016\r\n active+clean+remapped   37s    350262'46683   350359:411440  [36,26]p36 [36,26,116]p36 2021-02-19 01:37:34.661932 2021-02-16 15:59:54.108288\r\n</pre>\r\n\r\nThe PG is not yet undersized ^^.\r\n\r\nNow I down osd.116 then the PG becomes undersized:\r\n\r\n<pre>\r\n# ceph osd down 116\r\nmarked down osd.116.\r\n# ceph pg ls undersized | head\r\nPG    OBJECTS DEGRADED MISPLACED UNFOUND BYTES       OMAP_BYTES* OMAP_KEYS* LOG  STATE                      SINCE VERSION         REPORTED        UP         ACTING     SCRUB_STAMP                DEEP_SCRUB_STAMP\r\n38.17     343      343         0       0  2840652338         126          6 3016 active+undersized+degraded   31s    350262'46683   350363:411452 [36,26]p36 [36,26]p36 2021-02-19 01:37:34.661932 2021-02-16 15:59:54.108288\r\n</pre>\r\n\r\nAnd I down osd.36 again and the PG is no longer undersized:\r\n<pre>\r\n# ceph osd down 36\r\nmarked down osd.36.\r\n# ceph pg ls remapped | head\r\nPG     OBJECTS DEGRADED MISPLACED UNFOUND BYTES       OMAP_BYTES* OMAP_KEYS* LOG  STATE                           SINCE VERSION         REPORTED        UP          ACTING         SCRUB_STAMP                DEEP_SCRUB_STAMP\r\n38.17      343        0       343       0  2840652338         126          6 3016\r\n active+clean+remapped   17s    350262'46683   350369:411463  [36,26]p36 [36,26,116]p36 2021-02-19 01:37:34.661932 2021-02-16 15:59:54.108288\r\n</pre>\r\n\r\nFinally i injected the crushmap with choose_total_tries = 200 and the PG is no longer remapped:\r\n\r\n<pre>\r\n# ceph osd set\r\ncrushmap -i crush.map.200\r\n77959\r\n# ceph pg ls | grep 38.17\r\n38.17      343        0         0       0  2840652338         126          6 3016\r\n             active+clean   45s     350262'46683    350372:411476  [36,26,116]p36  [36,26,116]p36 2021-02-19 01:37:34.661932 2021-02-16 15:59:54.108288\r\n</pre>\r\n\r\nThe logs for those three osds, plus the crushmaps, plus ceph.log are posted:   ceph-post-file: 3c5ec76e-6f8c-4fbf-997f-de4a0af2897e\r\n\r\ndebug_osd=20 begins at `2021-02-19 14:39:08` in those logs.\r\n\r\nThanks!",
+   "private_notes": false,
+   "updated_on": "2021-02-19T13:53:15Z",
+   "user": {
+    "id": 864,
+    "name": "Dan van der Ster"
+   }
+  },
+  {
+   "created_on": "2021-03-03T18:48:17Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "18",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 186492,
+   "notes": "Thanks for the detailed logs!\r\n\r\nFirstly, the pg dump output can sometimes be a little laggy, so I am basing my assessment on the logs you've provided.\r\n\r\nThe log line including \"handle_advance_map\" shows us the UP/ACTING osds associated with a particular osdmap change. Note that the acting set may change after peering.\r\n\r\nThis corresponds to the time when osd.36 was brought down. Until this time, UP/ACTING = [36,26]/[36,26,116] STATE=active+clean+remapped. This is because the acting set has 3 osds, and hence we aren't undersized\r\n\r\n<pre>\r\n2021-02-19 14:40:27.869 7fc96e97c700 10 osd.36 pg_epoch: 350354 pg[38.17( v 350262'46683 (344642'43667,350262'46683] local-lis/les=350348/350349 n=343 ec=311391/19547 lis/c 350348/350348 les/c/f 350349/350349/0 350347/350348/350305) [36,26]/[36,26,116] r=0 lpr=350348 crt=350262'46683 lcod 0'0 mlcod 0'0 active+clean+remapped] handle_advance_map [26]/[26,116] -- 26/26\r\n2021-02-19 14:40:27.869 7fc96e97c700 20 osd.36 pg_epoch: 350355 pg[38.17( v 350262'46683 (344642'43667,350262'46683] local-lis/les=350348/350349 n=343 ec=311391/19547 lis/c 350348/350348 les/c/f 350349/350349/0 350347/350348/350305) [36,26]/[36,26,116] r=0 lpr=350348 crt=350262'46683 lcod 0'0 mlcod 0'0 active+clean+remapped] new interval newup [26] newacting [26,116]\r\n2021-02-19 14:40:27.869 7fc96e97c700 10 osd.36 pg_epoch: 350355 pg[38.17( v 350262'46683 (344642'43667,350262'46683] local-lis/les=350348/350349 n=343 ec=311391/19547 lis/c 350348/350348 les/c/f 350349/350349/0 350347/350348/350305) [36,26]/[36,26,116] r=0 lpr=350348 crt=350262'46683 lcod 0'0 mlcod 0'0 active+clean+remapped] state<Started/Primary/Active>: Active advmap interval change, fast return\r\n2021-02-19 14:40:27.869 7fc96e97c700 10 osd.36 pg_epoch: 350355 pg[38.17( v 350262'46683 (344642'43667,350262'46683] local-lis/les=350348/350349 n=343 ec=311391/19547 lis/c 350348/350348 les/c/f 350349/350349/0 350347/350348/350305) [36,26]/[36,26,116] r=0 lpr=350348 crt=350262'46683 lcod 0'0 mlcod 0'0 active+clean+remapped] state<Started>: Started advmap\r\n2021-02-19 14:40:27.869 7fc96e97c700 20 osd.36 pg_epoch: 350355 pg[38.17( v 350262'46683 (344642'43667,350262'46683] local-lis/les=350348/350349 n=343 ec=311391/19547 lis/c 350348/350348 les/c/f 350349/350349/0 350347/350348/350305) [36,26]/[36,26,116] r=0 lpr=350348 crt=350262'46683 lcod 0'0 mlcod 0'0 active+clean+remapped] new interval newup [26] newacting [26,116]\r\n2021-02-19 14:40:27.869 7fc96e97c700 10 osd.36 pg_epoch: 350355 pg[38.17( v 350262'46683 (344642'43667,350262'46683] local-lis/les=350348/350349 n=343 ec=311391/19547 lis/c 350348/350348 les/c/f 350349/350349/0 350347/350348/350305) [36,26]/[36,26,116] r=0 lpr=350348 crt=350262'46683 lcod 0'0 mlcod 0'0 active+clean+remapped] state<Started>: should_restart_peering, transitioning to Reset\r\n2021-02-19 14:40:27.869 7fc96e97c700  5 osd.36 pg_epoch: 350355 pg[38.17( v 350262'46683 (344642'43667,350262'46683] local-lis/les=350348/350349 n=343 ec=311391/19547 lis/c 350348/350348 les/c/f 350349/350349/0 350347/350348/350305) [36,26]/[36,26,116] r=0 lpr=350348 crt=350262'46683 lcod 0'0 mlcod 0'0 active+clean+remapped] exit Started/Primary/Active/Clean 291.539228 16 0.000182\r\n</pre>\r\n\r\nsince 36 is down, 26 becomes that primary and UP/ACTING = [26]/[26,116] STATE = active+undersized+remapped (due to one less peer in the acting set)\r\n\r\n<pre>\r\n2021-02-19 14:40:23.845 7f3a9e1fa700 10 osd.26 pg_epoch: 350354 pg[38.17( v 350262'46683 (344642'43667,350262'46683] local-lis/les=350348/350349 n=343 ec=311391/19547 lis/c 350348/350348 les/c/f 350349/350349/0 350347/350348/350305) [36,26]/[36,26,116] r=1 lpr=350348 luod=0'0 crt=350262'46683 lcod 0'0 active+remapped mbc={}] handle_advance_map [26]/[26,116] -- 26/26\r\n2021-02-19 14:40:23.846 7f3a9e1fa700 10 osd.26 pg_epoch: 350355 pg[38.17( v 350262'46683 (344642'43667,350262'46683] local-lis/les=350348/350349 n=343 ec=311391/19547 lis/c 350348/350348 les/c/f 350349/350349/0 350355/350355/350355) [26]/[26,116] r=0 lpr=350355 pi=[350348,350355)/1 crt=350262'46683 lcod 0'0 mlcod 0'0 remapped+peering mbc={}] build_prior  prior osd.36 is down\r\n2021-02-19 14:40:24.668 7f3a9e1fa700 20 osd.26 pg_epoch: 350356 pg[38.17( v 350262'46683 (344642'43667,350262'46683] local-lis/les=350355/350356 n=343 ec=311391/19547 lis/c 350355/350348 les/c/f 350356/350349/0 350355/350355/350355) [26]/[26,116] r=0 lpr=350355 pi=[350348,350355)/1 crt=350262'46683 lcod 0'0 mlcod 0'0 active+undersized+remapped mbc={}] _update_calc_stats actingset 26,116 upset 26 acting_recovery_backfill 26,116\r\n</pre>\r\n\r\nosd.36 brought back\r\n\r\n<pre>\r\n2021-02-19 14:40:28.751 7f3a9e1fa700 10 osd.26 pg_epoch: 350356 pg[38.17( v 350262'46683 (344642'43667,350262'46683] local-lis/les=350355/350356 n=343 ec=311391/19547 lis/c 350355/350348 les/c/f 350356/350349/0 350355/350355/350355) [26]/[26,116] r=0 lpr=350355 pi=[350348,350355)/1 crt=350262'46683 lcod 0'0 mlcod 0'0 active+undersized+remapped mbc={}] handle_advance_map [36,26]/[26,116] -- 36/26\r\n2021-02-19 14:40:28.751 7f3a9e1fa700  1 osd.26 pg_epoch: 350357 pg[38.17( v 350262'46683 (344642'43667,350262'46683] local-lis/les=350355/350356 n=343 ec=311391/19547 lis/c 350355/350348 les/c/f 350356/350349/0 350357/350357/350355) [36,26]/[26,116] r=0 lpr=350357 pi=[350348,350357)/1 luod=0'0 crt=350262'46683 lcod 0'0 mlcod 0'0 active+remapped mbc={}] start_peering_interval up [26] -> [36,26], acting [26,116] -> [26,116], acting_primary 26 -> 26, up_primary 26 -> 36, role 0 -> 0, features acting 4611087854031667199 upacting 4611087854031667199\r\n2021-02-19 14:40:29.754 7f3a9e1fa700 20 osd.26 pg_epoch: 350358 pg[38.17( v 350262'46683 (344642'43667,350262'46683] local-lis/les=350355/350356 n=343 ec=311391/19547 lis/c 350355/350348 les/c/f 350356/350349/0 350357/350357/350355) [36,26]/[26,116] r=0 lpr=350357 pi=[350348,350357)/1 crt=350262'46683 lcod 0'0 mlcod 0'0 remapped mbc={}] new interval newup [36,26] newacting [36,26,116]\r\n</pre>\r\n\r\nosd.36 becomes the primary again and STATE = active+clean+remapped\r\n\r\n<pre>\r\n2021-02-19 14:40:30.870 7fc96e97c700 20 osd.36 pg_epoch: 350359 pg[38.17( v 350262'46683 (344642'43667,350262'46683] local-lis/les=350358/350359 n=343 ec=311391/19547 lis/c 350358/350358 les/c/f 350359/350359/0 350357/350358/350358) [36,26]/[36,26,116] r=0 lpr=350358 crt=350262'46683 lcod 0'0 mlcod 0'0 active+clean+remapped] _update_calc_stats actingset 26,36,116 upset 26,36 acting_recovery_backfill 26,36,116\r\n</pre>\r\n\r\nSimilarly, we'll see the pg go to undersized when osd.116 is brought down.\r\n\r\nWe can clearly see that choose_total_tries has a part to play here since when you changed it to 200, we see osd.116 in the up set.\r\n\r\n<pre>\r\n2021-02-19 14:44:21.086 7fc96e97c700 10 osd.36 pg_epoch: 350369 pg[38.17( v 350262'46683 (344642'43667,350262'46683] local-lis/les=350368/350369 n=343 ec=311391/19547 lis/c 350368/350368 les/c/f 350369/350369/0 350367/350368/350368) [36,26]/[36,26,116] r=0 lpr=350368 crt=350262'46683 lcod 0'0 mlcod 0'0 active+clean+remapped] handle_advance_map [36,26,116]/[36,26,116] -- 36/36\r\n2021-02-19 14:44:21.086 7fc96e97c700 20 osd.36 pg_epoch: 350370 pg[38.17( v 350262'46683 (344642'43667,350262'46683] local-lis/les=350368/350369 n=343 ec=311391/19547 lis/c 350368/350368 les/c/f 350369/350369/0 350367/350368/350368) [36,26]/[36,26,116] r=0 lpr=350368 crt=350262'46683 lcod 0'0 mlcod 0'0 active+clean+remapped] new interval newup [36,26,116] newacting [36,26,116]\r\n</pre>\r\n\r\nThere have been other reports about the need to increase the value of choose_total_tries for crush to try harder to find placement targets(when pgs are in active+clean+remapped). In the past, we increased the default from 19 to 50, perhaps, we can make even higher now, maybe 100.",
+   "private_notes": false,
+   "updated_on": "2021-03-03T18:48:17Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  },
+  {
+   "created_on": "2021-03-03T22:14:25Z",
+   "details": [],
+   "id": 186504,
+   "notes": "Thanks for the analysis Neha.\r\n\r\nSomething that perhaps wasn't clear in comment 2 -- in each case where I print the `ceph pg ls` output, this is the steady state after all three osds are again up and all pgs have re-peered. To me it is strange that the pg stays \"undersized\" even long after all the needed OSDs are back up.\r\n\r\nDown/up of a non primary, e.g. osd.116, makes the PG go undersized and it stays that way.\r\nDown/up of the primary osd 36 then \"fixes\" the pg: it is active+clean after this, without even needing any recovery.\r\n\r\nDo you understand why the PG remains undersized after we down/up osd.116 ?\r\nTo me it looks like 116 isn't correctly advertising that it has the pg contents when it boots. And that somehow reminds me of #46847\r\n\r\nDown/up of osd.116 was triggered here, in case it helps with finding the relevant sections of the osd logs:\r\n<pre>\r\n2021-02-19 14:42:09.952790 mon.cephdwight-mon-1633994557 (mon.0) 5275077 : cluster [INF] osd.116 [v2:128.142.23.102:6802/2682786,v1:128.142.23.102:6811/2682786] boot\r\n2021-02-19 14:42:09.830519 osd.116 (osd.116) 1 : cluster [WRN] Monitor daemon marked osd.116 down, but it is still running\r\n2021-02-19 14:42:09.830536 osd.116 (osd.116) 2 : cluster [DBG] map e350361 wrongly marked me down at e350360\r\n</pre>\r\nI checked osd.36's log at that time, and indeed I don't see 116 joining the up set even though it is up!",
+   "private_notes": false,
+   "updated_on": "2021-03-03T22:14:25Z",
+   "user": {
+    "id": 864,
+    "name": "Dan van der Ster"
+   }
+  },
+  {
+   "created_on": "2021-04-14T11:31:58Z",
+   "details": [],
+   "id": 190321,
+   "notes": "\"Problem A\" is probably a dupe of #46847",
+   "private_notes": false,
+   "updated_on": "2021-04-14T11:31:58Z",
+   "user": {
+    "id": 864,
+    "name": "Dan van der Ster"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 18,
+  "is_closed": false,
+  "name": "Triaged"
+ },
+ "subject": "crush weirdness: degraded PGs not marked as such, and choose_total_tries = 50 is too low for this cluster",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2021-04-14T11:31:58Z"
+}

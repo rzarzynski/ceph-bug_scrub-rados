@@ -1,0 +1,141 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 11954,
+  "name": "Matthew Darwin"
+ },
+ "category": {
+  "id": 112,
+  "name": "Code Hygiene"
+ },
+ "closed_on": null,
+ "created_on": "2022-07-04T20:18:05Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Community (user)"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "652"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "Monitor",
+    "OSD"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "Using debian packages:\r\n\r\nceph-osd     17.2.1-1~bpo11+1\r\nceph-volume  17.2.1-1~bpo11+1 \r\n\r\nEvery day some job runs which triggers 2 security notifications.  The contents are:\r\n\r\nhostname : Jul  4 00:04:39 : ceph : a password is required ; PWD=/ ; USER=root ; COMMAND=smartctl -x --json=o /dev/nvme0n1\r\nhostname : Jul  4 00:04:41 : ceph : a password is required ; PWD=/ ; USER=root ; COMMAND=nvme 0x1344 smart-log-add --json /dev/nvme0n1\r\n\r\nNeither smartctl nor nvme are actually installed.  The debian package doesn't depend on them. Either the dependencies should be required or script running these commands should first check if the tools exist.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 56463,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2022-07-13T18:31:15Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "18",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 220333,
+   "notes": "They are called from @block_device_get_metrics()@ in @common/blkdev.cc@.",
+   "private_notes": false,
+   "updated_on": "2022-07-13T18:31:15Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 18,
+  "is_closed": false,
+  "name": "Triaged"
+ },
+ "subject": "osd nodes with NVME try to run `smartctl` and `nvme` even when the tools are not installed",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2022-07-13T18:31:15Z"
+}

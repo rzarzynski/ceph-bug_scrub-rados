@@ -1,0 +1,204 @@
+{
+ "assigned_to": {
+  "id": 2290,
+  "name": "Mykola Golub"
+ },
+ "attachments": [],
+ "author": {
+  "id": 2290,
+  "name": "Mykola Golub"
+ },
+ "closed_on": null,
+ "created_on": "2018-10-30T14:33:13Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "If during a pg scrub a snap mapper error is detected in PG::_scan_snaps, on repair `ObjectStore::apply_transactions` is called with the pg lock hold, which might lead to a deadlock: the apply_transactions is waiting for the callback, which is successfully queued to the filestore apply finisher, but can't be executed because the finisher is busy executing a callback that is waiting for the pg lock to releases. See more details on ceph-devel [1].\r\n\r\nThe master and mimic are not affected as it has been fixed during os,osd refactoring. To fix this in jewel we need to partially backport\r\n907b6281e99ece3677dd7b012cf4955731db6120 (\"apply_transaction -> queue_transaction\" change for PG::_scan_snaps) and ea531df216c65a3773a55b5f6c42af20e5004263 (wait for repair to apply).\r\n\r\n[1] https://www.spinics.net/lists/ceph-devel/msg43434.html\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 36631,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2018-10-31T11:41:39Z",
+   "details": [
+    {
+     "name": "16",
+     "new_value": "jewel",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 123902,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2018-10-31T11:41:39Z",
+   "user": {
+    "id": 2544,
+    "name": "Nathan Cutler"
+   }
+  },
+  {
+   "created_on": "2019-10-03T16:18:51Z",
+   "details": [
+    {
+     "name": "tracker_id",
+     "new_value": "1",
+     "old_value": "9",
+     "property": "attr"
+    },
+    {
+     "name": "subject",
+     "new_value": "potential deadlock in PG::_scan_snaps when repairing snap mapper",
+     "old_value": "jewel: potential deadlock in PG::_scan_snaps when repairing snap mapper",
+     "property": "attr"
+    },
+    {
+     "name": "done_ratio",
+     "new_value": "0",
+     "old_value": null,
+     "property": "attr"
+    },
+    {
+     "name": "2",
+     "new_value": "luminous",
+     "old_value": null,
+     "property": "cf"
+    },
+    {
+     "name": "13",
+     "new_value": "0",
+     "old_value": null,
+     "property": "cf"
+    },
+    {
+     "name": "4",
+     "new_value": "3 - minor",
+     "old_value": null,
+     "property": "cf"
+    }
+   ],
+   "id": 147611,
+   "notes": "jewel is EOL - @Mykola, does any of this apply to luminous?",
+   "private_notes": false,
+   "updated_on": "2019-10-03T16:18:51Z",
+   "user": {
+    "id": 2544,
+    "name": "Nathan Cutler"
+   }
+  },
+  {
+   "created_on": "2024-08-11T17:05:14Z",
+   "details": [
+    {
+     "name": "2",
+     "new_value": "",
+     "old_value": "luminous",
+     "property": "cf"
+    }
+   ],
+   "id": 272695,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-08-11T17:05:14Z",
+   "user": {
+    "id": 4673,
+    "name": "Konstantin Shalygin"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 2,
+  "is_closed": false,
+  "name": "In Progress"
+ },
+ "subject": "potential deadlock in PG::_scan_snaps when repairing snap mapper",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2024-08-11T17:05:14Z"
+}

@@ -1,0 +1,230 @@
+{
+ "assigned_to": {
+  "id": 2321,
+  "name": "Radoslaw Zarzynski"
+ },
+ "attachments": [],
+ "author": {
+  "id": 3,
+  "name": "Sage Weil"
+ },
+ "closed_on": "2020-10-30T21:27:42Z",
+ "created_on": "2020-01-30T16:40:14Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "<pre>\r\n  <kind>Leak_DefinitelyLost</kind>\r\n  <xwhat>\r\n    <text>12,718 (624 direct, 12,094 indirect) bytes in 1 blocks are definitely lost in loss record 42 of 45</text>\r\n    <leakedbytes>12718</leakedbytes>\r\n    <leakedblocks>1</leakedblocks>\r\n  </xwhat>\r\n  <stack>\r\n    <frame>\r\n      <ip>0xA80E556</ip>\r\n      <obj>/usr/libexec/valgrind/vgpreload_memcheck-amd64-linux.so</obj>\r\n      <fn>operator new(unsigned long)</fn>\r\n      <dir>/builddir/build/BUILD/valgrind-3.15.0/coregrind/m_replacemalloc</dir>\r\n      <file>vg_replace_malloc.c</file>\r\n      <line>344</line>\r\n    </frame>\r\n    <frame>\r\n      <ip>0x6CA120</ip>\r\n      <obj>/usr/bin/ceph-osd</obj>\r\n      <fn>boost::intrusive_ptr&lt;Session&gt; ceph::make_ref&lt;Session, CephContext*&amp;, Connection*&gt;(CephContext*&amp;, Connection*&amp;&amp;) [clone .isra.4674]</fn>\r\n      <dir>/usr/src/debug/ceph-15.0.0-10071.g5b5a3a3.el8.x86_64/src/common</dir>\r\n      <file>ref.h</file>\r\n      <line>26</line>\r\n    </frame>\r\n    <frame>\r\n      <ip>0x6F4626</ip>\r\n      <obj>/usr/bin/ceph-osd</obj>\r\n      <fn>OSD::ms_handle_authentication(Connection*)</fn>\r\n      <dir>/usr/src/debug/ceph-15.0.0-10071.g5b5a3a3.el8.x86_64/src/osd</dir>\r\n      <file>OSD.cc</file>\r\n      <line>7104</line>\r\n    </frame>\r\n    <frame>\r\n      <ip>0xF1BB44</ip>\r\n      <obj>/usr/bin/ceph-osd</obj>\r\n      <fn>MonClient::handle_auth_request(Connection*, AuthConnectionMeta*, bool, unsigned int, ceph::buffer::v14_2_0::list const&amp;, ceph::buffer::v14_2_0::list*)</fn>\r\n      <dir>/usr/src/debug/ceph-15.0.0-10071.g5b5a3a3.el8.x86_64/src/mon</dir>\r\n      <file>MonClient.cc</file>\r\n      <line>1638</line>\r\n    </frame>\r\n    <frame>\r\n      <ip>0x10BC38F</ip>\r\n      <obj>/usr/bin/ceph-osd</obj>\r\n      <fn>ProtocolV2::_handle_auth_request(ceph::buffer::v14_2_0::list&amp;, bool)</fn>\r\n      <dir>/usr/src/debug/ceph-15.0.0-10071.g5b5a3a3.el8.x86_64/src/msg/async</dir>\r\n      <file>ProtocolV2.cc</file>\r\n      <line>2205</line>\r\n    </frame>\r\n    <frame>\r\n      <ip>0x10BCFB5</ip>\r\n      <obj>/usr/bin/ceph-osd</obj>\r\n      <fn>ProtocolV2::handle_auth_request(ceph::buffer::v14_2_0::list&amp;)</fn>\r\n      <dir>/usr/src/debug/ceph-15.0.0-10071.g5b5a3a3.el8.x86_64/src/msg/async</dir>\r\n      <file>ProtocolV2.cc</file>\r\n      <line>2177</line>\r\n    </frame>\r\n    <frame>\r\n      <ip>0x10C5D02</ip>\r\n      <obj>/usr/bin/ceph-osd</obj>\r\n      <fn>ProtocolV2::handle_frame_payload()</fn>\r\n      <dir>/usr/src/debug/ceph-15.0.0-10071.g5b5a3a3.el8.x86_64/src/msg/async</dir>\r\n      <file>ProtocolV2.cc</file>\r\n      <line>1238</line>\r\n    </frame>\r\n    <frame>\r\n      <ip>0x10C5FEF</ip>\r\n      <obj>/usr/bin/ceph-osd</obj>\r\n      <fn>ProtocolV2::handle_read_frame_dispatch()</fn>\r\n      <dir>/usr/src/debug/ceph-15.0.0-10071.g5b5a3a3.el8.x86_64/src/msg/async</dir>\r\n      <file>ProtocolV2.cc</file>\r\n      <line>1150</line>\r\n    </frame>\r\n    <frame>\r\n      <ip>0x10C65C4</ip>\r\n      <obj>/usr/bin/ceph-osd</obj>\r\n      <fn>ProtocolV2::handle_read_frame_epilogue_main(std::unique_ptr&lt;ceph::buffer::v14_2_0::ptr_node, ceph::buffer::v14_2_0::ptr_node::disposer&gt;&amp;&amp;, int)</fn>\r\n      <dir>/usr/src/debug/ceph-15.0.0-10071.g5b5a3a3.el8.x86_64/src/msg/async</dir>\r\n      <file>ProtocolV2.cc</file>\r\n      <line>1376</line>\r\n    </frame>\r\n    <frame>\r\n      <ip>0x10ACD7B</ip>\r\n      <obj>/usr/bin/ceph-osd</obj>\r\n      <fn>ProtocolV2::run_continuation(Ct&lt;ProtocolV2&gt;&amp;)</fn>\r\n      <dir>/usr/src/debug/ceph-15.0.0-10071.g5b5a3a3.el8.x86_64/src/msg/async</dir>\r\n      <file>ProtocolV2.cc</file>\r\n      <line>45</line>\r\n    </frame>\r\n    <frame>\r\n      <ip>0x1083158</ip>\r\n      <obj>/usr/bin/ceph-osd</obj>\r\n      <fn>operator()</fn>\r\n      <dir>/usr/include/c++/8/bits</dir>\r\n      <file>std_function.h</file>\r\n      <line>687</line>\r\n    </frame>\r\n    <frame>\r\n      <ip>0x1083158</ip>\r\n      <obj>/usr/bin/ceph-osd</obj>\r\n      <fn>AsyncConnection::process()</fn>\r\n      <dir>/usr/src/debug/ceph-15.0.0-10071.g5b5a3a3.el8.x86_64/src/msg/async</dir>\r\n      <file>AsyncConnection.cc</file>\r\n      <line>457</line>\r\n    </frame>\r\n...\r\n</pre>\r\n/a/sage-2020-01-29_20:14:58-rados-wip-sage-testing-2020-01-29-1034-distro-basic-smithi/4718270",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 43915,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2020-09-16T14:10:27Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "47440",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 175214,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2020-09-16T14:10:27Z",
+   "user": {
+    "id": 10543,
+    "name": "Deepika Upadhyay"
+   }
+  },
+  {
+   "created_on": "2020-10-30T21:27:27Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": null,
+     "old_value": "47440",
+     "property": "relation"
+    }
+   ],
+   "id": 178303,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2020-10-30T21:27:27Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  },
+  {
+   "created_on": "2020-10-30T21:27:42Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "9",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 178305,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2020-10-30T21:27:42Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  },
+  {
+   "created_on": "2021-05-27T11:07:13Z",
+   "details": [],
+   "id": 196059,
+   "notes": "remote/*/log/valgrind/osd.6.log.gz\r\n<pre>\r\n   <frame>\r\n      <ip>0x6B7F69</ip>\r\n      <obj>/usr/bin/ceph-osd</obj>\r\n      <fn>OSD::ms_handle_authentication(Connection*)</fn>\r\n      <dir>/usr/src/debug/ceph-14.2.21-257-gfce0bffa/src/osd</dir>\r\n      <file>OSD.cc</file>\r\n      <line>7633</line>\r\n    </frame>\r\n    <frame>\r\n      <ip>0xE0840D</ip>\r\n      <obj>/usr/bin/ceph-osd</obj>\r\n      <fn>Messenger::ms_deliver_verify_authorizer(Connection*, int, int, ceph::buffer::v14_2_0::list&amp;, ceph::buffer::v14_2_0::list&amp;, bool&amp;, CryptoKey&amp;, std::string*, std::unique_ptr&lt;AuthAuthorizerChallenge, std::default_delete&lt;AuthAuthorizerChallenge&gt; &gt;*)</fn>\r\n      <dir>/usr/src/debug/ceph-14.2.21-257-gfce0bffa/src/msg</dir>\r\n      <file>Messenger.cc</file>\r\n      <line>160</line>\r\n    </frame>\r\n    <frame>\r\n      <ip>0xFCA664</ip>\r\n      <obj>/usr/bin/ceph-osd</obj>\r\n      <fn>Pipe::accept()</fn>\r\n      <dir>/usr/src/debug/ceph-14.2.21-257-gfce0bffa/src/msg/simple</dir>\r\n      <file>Pipe.cc</file>\r\n      <line>527</line>\r\n    </frame>\r\n    <frame>\r\n      <ip>0xFD135F</ip>\r\n      <obj>/usr/bin/ceph-osd</obj>\r\n      <fn>Pipe::reader()</fn>\r\n      <dir>/usr/src/debug/ceph-14.2.21-257-gfce0bffa/src/msg/simple</dir>\r\n      <file>Pipe.cc</file>\r\n      <line>1656</line>\r\n    </frame>\r\n    <frame>\r\n      <ip>0xFD32DC</ip>\r\n      <obj>/usr/bin/ceph-osd</obj>\r\n      <fn>Pipe::Reader::entry()</fn>\r\n</pre>\r\n\r\nhttp://qa-proxy.ceph.com/teuthology/yuriw-2021-05-25_18:52:10-rados-wip-yuri-testing-2021-05-25-0847-nautilus-distro-basic-smithi/6134350/teuthology.log",
+   "private_notes": false,
+   "updated_on": "2021-05-27T11:07:13Z",
+   "user": {
+    "id": 10543,
+    "name": "Deepika Upadhyay"
+   }
+  },
+  {
+   "created_on": "2022-03-16T19:24:40Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "1",
+     "old_value": "9",
+     "property": "attr"
+    },
+    {
+     "name": "priority_id",
+     "new_value": "4",
+     "old_value": "5",
+     "property": "attr"
+    }
+   ],
+   "id": 212089,
+   "notes": "/a//yuriw-2022-03-14_18:49:17-rados-wip-yuri2-testing-2022-03-14-0946-quincy-distro-default-smithi/6736781/remote/smithi067/log/valgrind/osd.2.log.gz ",
+   "private_notes": false,
+   "updated_on": "2022-03-16T19:24:40Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  },
+  {
+   "created_on": "2022-04-04T18:00:18Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": "2321",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 214018,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2022-04-04T18:00:18Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "leaked Session (alloc from OSD::ms_handle_authentication)",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2022-04-04T18:00:18Z"
+}

@@ -1,0 +1,347 @@
+{
+ "assigned_to": {
+  "id": 4644,
+  "name": "Anthony D'Atri"
+ },
+ "attachments": [],
+ "author": {
+  "id": 807,
+  "name": "Chris Holcombe"
+ },
+ "closed_on": null,
+ "created_on": "2018-04-17T02:09:47Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": "umbrella,tentacle"
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "506",
+    "528"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": "73295"
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": "scrubbed-2026-12-07"
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": ""
+  }
+ ],
+ "description": "I've been building rust bindings for librbd against ceph jewel and luminous.  I found out by accident that if a cephx user with just mon 'r' access is being used then trying to obtain and ioctx to any of the rbd pools hangs forever with futex wait.  It was definitely unexpected.  I had expected it to return something like EPERM or EACCES.  strace -f on the process shows it just spinning in with futex wait occurring forever.  Not sure if this is a bug or just a documentation thing.  I'm leaning towards bug.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "fixed_version": {
+  "id": 551,
+  "name": "v12.2.5"
+ },
+ "id": 23765,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2018-05-11T18:16:16Z",
+   "details": [
+    {
+     "name": "tracker_id",
+     "new_value": "6",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "project_id",
+     "new_value": "9",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "category_id",
+     "new_value": null,
+     "old_value": "19",
+     "property": "attr"
+    }
+   ],
+   "id": 113045,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2018-05-11T18:16:16Z",
+   "user": {
+    "id": 2027,
+    "name": "Jason Dillaman"
+   }
+  },
+  {
+   "created_on": "2018-05-11T18:19:43Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "9",
+     "property": "attr"
+    }
+   ],
+   "id": 113047,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2018-05-11T18:19:43Z",
+   "user": {
+    "id": 2027,
+    "name": "Jason Dillaman"
+   }
+  },
+  {
+   "created_on": "2026-10-30T15:18:02Z",
+   "details": [
+    {
+     "name": "tracker_id",
+     "new_value": "1",
+     "old_value": "6",
+     "property": "attr"
+    },
+    {
+     "name": "status_id",
+     "new_value": "13",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "2",
+     "new_value": "umbrella,tentacle",
+     "old_value": "",
+     "property": "cf"
+    },
+    {
+     "name": "21",
+     "new_value": "73295",
+     "old_value": null,
+     "property": "cf"
+    },
+    {
+     "name": "13",
+     "new_value": "0",
+     "old_value": null,
+     "property": "cf"
+    },
+    {
+     "name": "4",
+     "new_value": "3 - minor",
+     "old_value": null,
+     "property": "cf"
+    }
+   ],
+   "id": 381178,
+   "notes": "Reproduced on Reef 18.2.8: with a key that has only mon 'allow r', rados ls and rbd ls hang; with osd caps for another pool they fail at once with EPERM. Since the fix for https://tracker.ceph.com/issues/62382 an OSD rejects the session of a client with no osd caps, so the client reconnects forever. Draft PR https://github.com/ceph/ceph/pull/73295 keeps the session with no grants so each op fails with EPERM, and adds a check to test_pool_access.sh. Changed the type to Bug, since this is code, not docs.",
+   "private_notes": false,
+   "updated_on": "2026-10-30T15:18:02Z",
+   "user": {
+    "id": 4644,
+    "name": "Anthony D'Atri"
+   }
+  },
+  {
+   "created_on": "2026-10-30T16:03:20Z",
+   "details": [
+    {
+     "name": "2",
+     "new_value": "umbrella,tentacle,squid",
+     "old_value": "umbrella,tentacle",
+     "property": "cf"
+    }
+   ],
+   "id": 381192,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-10-30T16:03:20Z",
+   "user": {
+    "id": 4644,
+    "name": "Anthony D'Atri"
+   }
+  },
+  {
+   "created_on": "2026-11-06T14:39:07Z",
+   "details": [
+    {
+     "name": "2",
+     "new_value": "umbrella,tentacle",
+     "old_value": "umbrella,tentacle,squid",
+     "property": "cf"
+    }
+   ],
+   "id": 383597,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-11-06T14:39:07Z",
+   "user": {
+    "id": 4644,
+    "name": "Anthony D'Atri"
+   }
+  },
+  {
+   "created_on": "2026-11-12T21:21:38Z",
+   "details": [],
+   "id": 385137,
+   "notes": "PR is under review.",
+   "private_notes": false,
+   "updated_on": "2026-11-12T21:21:38Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-11-19T21:07:29Z",
+   "details": [],
+   "id": 386683,
+   "notes": "Needs re-review, on @TOREVIEW@.",
+   "private_notes": false,
+   "updated_on": "2026-11-19T21:07:29Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2026-11-25T21:28:48Z",
+   "details": [],
+   "id": 388021,
+   "notes": "Bump up.",
+   "private_notes": false,
+   "updated_on": "2026-11-25T21:28:48Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-12-07T21:35:17Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": "4644",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 390757,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-12-07T21:35:17Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2026-12-07T21:36:30Z",
+   "details": [],
+   "id": 390758,
+   "notes": "needs re-review from @rzarzynski ",
+   "private_notes": false,
+   "updated_on": "2026-12-07T21:36:30Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2026-12-07T21:36:43Z",
+   "details": [
+    {
+     "name": "31",
+     "new_value": "scrubbed-2026-12-07",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 390759,
+   "notes": "Bug scrub: PR 73295 fixes it, but nobody is assigned to it. Who should fix it: anthonyeleven (on GitHub), as they wrote PR 73295",
+   "private_notes": false,
+   "updated_on": "2026-12-07T21:36:43Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 13,
+  "is_closed": false,
+  "name": "Fix Under Review"
+ },
+ "subject": "librbd hangs if permissions are incorrect",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2026-12-07T21:36:43Z"
+}

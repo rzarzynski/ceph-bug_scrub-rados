@@ -1,0 +1,17 @@
+signature: assert: miter == missing.get_items().end() || (miter->second.need == i->version && miter->second.have == eversion_t())
+signature: function: PGLog::read_log_and_missing
+signature: function: ObjectStore::CollectionHandle
+signature: function: ObjectStore::CollectionImpl
+signature: function: OSD::load_pgs
+signature: function: OSD::init
+query: miter missing.get_items().end() (miter->second.need i->version miter->second.have
+found: 69903: Bug #69903 (Closed): ec_optimisations_main branch: src/osd/PGLog.h: 1585: FAILED ceph_assert(miter == missing.get_items().end() || (miter->second.need == i->version && miter->second.have == eversion_t())
+excerpt: 69903: Note: this is running the ec_optimisations_main branch: https://github.com/aainscow/ceph/tree/ec_optimisations_main Please do not add comments/occurrences unless you are based on the *ec_optimisations_branch* Teuthology test: teuthology-suite -m smithi -c wip-aainscow-for-lee-sanders19 -s rados -p 9
+found: 69540: Bug #69540 (Duplicate): src/osd/PGLog.h: 1574: FAILED ceph_assert(miter == missing.get_items().end() || (miter->second.need == i->version && miter->second.have == eversion_t()))
+excerpt: 69540: Observed during squid testing https://pulpito.ceph.com/akupczyk-2024-12-19_15:00:03-rados-aclamk-testing-ganymede-2024-12-19-0859-distro-default-smithi/8044793/ The test is thrashing: "rados/thrash/{0-size-min-size-overrides/2-size-2-min-size 1-pg-log-overrides/normal_pg_log 2-recovery-overrides/{mo
+found: 49136: Bug #49136 (Duplicate): osd/PGLog.h: FAILED ceph_assert(miter == missing.get_items().end() || (miter->second.need == i->version && miter->second.have == eversion_t()))
+excerpt: 49136: <pre> 2021-01-30T21:31:16.097+0000 7fbc26ab6200 20 bluestore(/var/lib/ceph/osd/ceph-2).collection(3.4_head 0x5557763d7c20) r -2 v.len 0 2021-01-30T21:31:16.097+0000 7fbc26ab6200 10 bluestore(/var/lib/ceph/osd/ceph-2) getattr 3.4_head #3:213ad94e:::benchmark_data_smithi167_38812_object108666:head# _ 
+found: 45702: Bug #45702 (Resolved): PGLog::read_log_and_missing: ceph_assert(miter == missing.get_items().end() || (miter->second.need == i->version && miter->second.have == eversion_t()))
+excerpt: 45702: /a/yuriw-2020-05-22_19:55:53-rados-wip-yuri-master_5.22.20-distro-basic-smithi/5083350 <pre> 2020-05-23T00:02:13.848 INFO:tasks.ceph.osd.6.smithi096.stderr:/home/jenkins-build/build/workspace/ceph-dev-new-build/ARCH/x86_64/AVAILABLE_ARCH/x86_64/AVAILABLE_DIST/centos8/DIST/centos8/MACHINE_SIZE/gigant
+found: 20874: Bug #20874 (Can't reproduce): osd/PGLog.h: 1386: FAILED assert(miter == missing.get_items().end() || (miter->second.need == i->versi on && miter->second.have == eversion_t()))
+excerpt: 20874: <pre> -8> 2017-08-02 03:05:27.287926 7f45b9a56d00 15 read_log_and_missing missing 259'1095 (218'220) delete 5:bcbee507:::benchmark_data_smithi017_174432_object3591:head by client.4721.0:20327 2017-08-02 02:51:47.936987 0 (have 218'220) -7> 2017-08-02 03:05:27.287933 7f45b9a56d00 15 bluestore(/var/li

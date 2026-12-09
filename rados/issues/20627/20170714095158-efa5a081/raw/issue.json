@@ -1,0 +1,106 @@
+{
+ "assigned_to": {
+  "id": 1235,
+  "name": "John Spray"
+ },
+ "attachments": [],
+ "author": {
+  "id": 1235,
+  "name": "John Spray"
+ },
+ "closed_on": null,
+ "created_on": "2017-07-14T09:51:58Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": null
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "Post-https://github.com/ceph/ceph/pull/16211, we should use set_daemon_default for this:\r\n\r\n<pre>\r\n  // Set some defaults based on code type\r\n  switch (code_env) {\r\n  case CODE_ENVIRONMENT_DAEMON:\r\n    conf->set_val_or_die(\"daemonize\", \"true\");\r\n    conf->set_val_or_die(\"log_to_stderr\", \"false\");\r\n    conf->set_val_or_die(\"err_to_stderr\", \"true\");\r\n\r\n    // different default keyring locations for osd and mds.  this is\r\n    // for backward compatibility.  moving forward, we want all keyrings\r\n    // in these locations.  the mon already forces $mon_data/keyring.\r\n    if (conf->name.is_mds())\r\n      conf->set_val(\"keyring\", \"$mds_data/keyring\", false);\r\n    else if (conf->name.is_osd())\r\n      conf->set_val(\"keyring\", \"$osd_data/keyring\", false);\r\n    break;\r\n\r\n  case CODE_ENVIRONMENT_UTILITY_NODOUT:\r\n  case CODE_ENVIRONMENT_LIBRARY:\r\n    conf->set_val_or_die(\"log_to_stderr\", \"false\");\r\n    conf->set_val_or_die(\"err_to_stderr\", \"false\");\r\n    conf->set_val_or_die(\"log_flush_on_exit\", \"false\");\r\n    break;\r\n\r\n  default:\r\n    break;\r\n  }\r\n\r\n  if (flags & CINIT_FLAG_UNPRIVILEGED_DAEMON_DEFAULTS) {\r\n    // do nothing special!  we used to do no default log, pid_file,\r\n    // admin_socket, but changed our minds.  let's make ceph-fuse\r\n    // and radosgw use the same defaults as ceph-{osd,mon,mds,...}\r\n  } else if (code_env != CODE_ENVIRONMENT_DAEMON) {\r\n    // no default log, pid_file, admin_socket\r\n    conf->set_val_or_die(\"pid_file\", \"\");\r\n    conf->set_val_or_die(\"admin_socket\", \"\");\r\n    conf->set_val_or_die(\"log_file\", \"\");\r\n    // use less memory for logs\r\n    conf->set_val_or_die(\"log_max_recent\", \"500\");\r\n  }\r\n</pre>\r\n\r\nDepends on updating CepContext+md_config_t constructor to take code_environment_t, so that they can decide on whether something's a daemon the same way common_preinit currently does.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 20627,
+ "is_private": false,
+ "journals": [],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": "2017-07-14",
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "Clean config special cases out of common_preinit",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 7,
+  "name": "Enhancement"
+ },
+ "updated_on": "2017-07-14T09:51:58Z"
+}

@@ -1,0 +1,20 @@
+signature: function: ReplicatedPG::on_local_recover
+signature: function: ObjectStore::Transaction
+signature: function: ReplicatedBackend::handle_push
+signature: function: ReplicatedBackend::_do_push
+signature: function: ReplicatedBackend::handle_message
+signature: function: ReplicatedPG::do_request
+signature: function: ThreadPool::TPHandle
+signature: function: OSD::dequeue_op
+signature: function: OSD::ShardedOpWQ::_process
+signature: function: ShardedThreadPool::shardedthreadpool_worker
+signature: function: ShardedThreadPool::WorkThreadSharded::entry
+query: ReplicatedPG::on_local_recover
+found: 24652: Bug #24652 (Won't Fix): OSD crashes when repairing pg
+excerpt: 24652: After a deep-scrub on the primary OSD for the pg we get: <pre> 2018-06-25 14:13:39.261196 7fbc0c821700 0 log_channel(cluster) log [INF] : 0.20 deep-scrub starts 2018-06-25 14:14:11.362752 7fbc0c821700 -1 log_channel(cluster) log [ERR] : 0.20 shard 31 missing d5bd3420/rbd_data.15cec2ae8944a.000000000
+found: 17645: Bug #17645 (Can't reproduce): "terminate called after throwing an instance of 'std::out_of_range'" in upgrade:jewel-x-master-distro-basic-vps
+excerpt: 17645: Run: http://pulpito.ceph.com/teuthology-2016-10-20_04:20:02-upgrade:jewel-x-master-distro-basic-vps/ Job: 486914 Logs: http://qa-proxy.ceph.com/teuthology/teuthology-2016-10-20_04:20:02-upgrade:jewel-x-master-distro-basic-vps/486914/teuthology.log <pre> 2016-10-20T07:05:01.450 INFO:tasks.ceph.osd.3.
+found: 13097: Tasks #13097 (Closed): replicatedPG:the assert occurs in the fuction ReplicatedPG::on_local_recover.
+excerpt: 13097: -7> 2015-08-28 17:56:08.179961 7fa382c26700 5 -- op tracker -- seq: 387, time: 2015-08-28 17:56:08.179961, event: started, op: pg_notify(7.10d(5) epoch 3032) -6> 2015-08-28 17:56:08.194586 7fa36f6ed700 1 -- 192.168.17.92:6800/33615 <== osd.8 192.168.17.91:6801/27312 33 ==== MOSDPGPush(7.1f0 3032 [Pu
+found: 8008: Bug #8008 (Resolved): osd/ReplicatedPG.cc: 258: FAILED assert(missing_loc.needs_recovery(hoid)) during pg repair
+excerpt: 8008: Here is the log from crashed OSD: <pre> -2> 2014-04-07 22:01:14.289703 7fc4a1488700 5 -- op tracker -- , seq: 80287, time: 2014-04-07 22:01:14.289703, event: waiting_for_osdmap, request: MOSDPGPush(2.1a 14605 [PushOp(82 21b31a/rb.0.6761c.238e1f29.00000000a05a/head//2, version: 13702'40924, data_incl

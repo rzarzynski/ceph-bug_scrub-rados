@@ -1,0 +1,21 @@
+signature: function: bufferlist::iterator
+signature: function: bufferlist::const_iterator
+query: bufferlist::iterator
+found: 84218: Cleanup #84218 (New): rbd,common: skip redundant zero-fill loop on object map growth
+excerpt: 84218: h2. Summary When growing an RBD object map, @object_map_resize()@ (@src/cls/rbd/cls_rbd.cc@) and @ResizeRequest::resize()@ (@src/librbd/object_map/ResizeRequest.cc@) iterate over every newly added element to write @default_state@ after calling @BitVector<2>::resize()@. Because @BitVector::Reference:
+found: 66285: Bug #66285 (Resolved): osd, mon: decoders of OSDMap use old version for comparison of with struct_compat of DECODE_START
+excerpt: 66285: In https://github.com/ceph/ceph/commit/e9921ee76c060122d64e61a2fe483318a49bc0a9 new revisions for client-usable data of `OSDMap` (rev 10) and `OSDMap::Incremental` (rev 9) have been introduced. However, corresponding `DECODE_START` in decoders haven't been bumped up. The net effect is a blur between
+found: 54430: Bug #54430 (Resolved): kclient: couldn't properly handle higher version of reply messages
+excerpt: 54430: <pre> <6>[ 6811.719527] libceph: mon0 (1)10.72.47.117:40066 session established <6>[ 6811.723384] libceph: client4230 fsid 936b980d-f8b0-4f4e-9f4c-7417be0857e7 <3>[ 6815.327703] ceph: problem parsing dir contents -5 <3>[ 6815.327753] ceph: mds parse_reply err -5 <3>[ 6815.327756] ceph: mdsc_handle_r
+found: 39525: Bug #39525 (Resolved): lz4 compressor corrupts data when buffers are unaligned
+excerpt: 39525: In conjunction with taking a new storage server online we observed that 5 out of the 6 SSDs we use to store metadata (with 3-fold replication) went offline, and crash every time they try to restart with an abort signal in OSDMap::decode, which means our CephFS storage is no longer available. Here is
+found: 25131: Feature #25131 (Resolved): mds: optimize the way how max export size is enforced
+excerpt: 25131: Current way of enforcing export size is checking export size after subtree gets frozen. It may freeze a large subtree, but only exports small portion of the subtree.
+found: 23238: Bug #23238 (Resolved): master no longer builds on s390x
+excerpt: 23238: Build of recent master fail on s390x. This is a regression. Presumably the regression was introduced by recent refactoring - possibly 46de629c3d0bfae5eba3f6b810808938b5a9af1f The failure manifests itself in the s390x build log like so: <pre> [ 593s] [ 12%] Building CXX object src/CMakeFiles/crush_ob
+found: 21197: Bug #21197 (Resolved): crash on DaemonPerfCounters::update
+excerpt: 21197: <pre> -1> 2017-08-31 17:11:27.825845 7f2f0f390700 4 mgr.server handle_report from 0x55cadc00e800 mds,b 0> 2017-08-31 17:11:27.846157 7f2f0f390700 -1 *** Caught signal (Aborted) ** in thread 7f2f0f390700 thread_name:ms_dispatch ceph version 12.1.2-1333-gb8aafc6 (b8aafc63ce9b8af3be065449cba78f5d8cb6ee
+found: 19601: Cleanup #19601 (Resolved): mon: handle cases where store->get() may return error or empty bl
+excerpt: 19601: These are present in current master (41f0dd1d27b654c2f67a7ea710741fffb9aa5a01) <pre><code class="cpp"> void Monitor::handle_sync_get_chunk(MonOpRequestRef op) [...] store->get(paxos->get_name(), sp.last_committed, bl); // TODO: what if store->get returns error or empty bl? tx->put(paxos->get_name(),
+found: 18266: Bug #18266 (Resolved): MOSDPGTrim wrongly decode during backfill
+excerpt: 18266: I have pg 3.0 distribute on [1,2,4], and backfilling to osd.5 during the backfill, i saw the osd.1 receive the MOSDPGTrim from osd.5, but it can not find it in local pg_map, which confused me. from osd.5 log, the spg_t is 3.0s0, but in osd.1 the spg_t is 3.0 here is the log: 2016-12-16 15:28:08.1250

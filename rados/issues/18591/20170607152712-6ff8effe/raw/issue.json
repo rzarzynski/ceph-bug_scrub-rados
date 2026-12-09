@@ -1,0 +1,171 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 2725,
+  "name": "Shinobu Kinjo"
+ },
+ "category": {
+  "id": 116,
+  "name": "EC Pools"
+ },
+ "closed_on": null,
+ "created_on": "2017-01-18T20:21:07Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Development"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": [
+    "rados"
+   ]
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "ceph cli"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": null
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "# ./bin/ceph -v\r\nceph version 11.1.0-6210-gfcb8df1 (fcb8df1b57a9fcff75fa7496485f2ac5e85e7973)\r\n\r\n# ./bin/ceph osd pool ls detail | grep erasure\r\npool 2 'testpool' erasure size 5 min_size 4 crush_ruleset 1 object_hash rjenkins pg_num 8 pgp_num 8 last_change 31 flags hashpspool stripe_width 4128\r\n\r\n+*RESULT*+\r\n# ./bin/rados -p testpool put 16MiB_OBJ /tmp/16M \r\n\r\n# ./bin/rados -p testpool put 8MiB_OBJ /tmp/8M \r\n\r\n# ./bin/rados -p testpool put 4MiB_OBJ /tmp/4M \r\n\r\n# ./bin/rados -p testpool put 2MiB_OBJ /tmp/2M \r\n\r\n# ./bin/rados -p testpool put --striper 4MiB_STRIPED /tmp/4M\r\n\r\n# ./bin/rados -p testpool put --striper 2MiB_STRIPED /tmp/2M\r\n\r\n# ./bin/rados -p testpool put --striper 8MiB_STRIPED /tmp/8M\r\n_*error putting testpool/8MiB_STRIPED: (95) Operation not supported*_\r\n\r\n# ./bin/rados -p testpool put --striper 16MiB_STRIPED /tmp/16M \r\n_*error putting testpool/16MiB_STRIPED: (95) Operation not supported*_\r\n\r\n+*But there are:*+\r\n# ./bin/rados -p testpool ls | egrep '8MiB_STRIPED|16MiB_STRIPED'\r\n16MiB_STRIPED.0000000000000001\r\n16MiB_STRIPED.0000000000000002\r\n8MiB_STRIPED.0000000000000001\r\n16MiB_STRIPED.0000000000000000\r\n8MiB_STRIPED.0000000000000000",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 18591,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2017-01-30T15:41:54Z",
+   "details": [
+    {
+     "name": "1",
+     "new_value": "Development",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 85148,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2017-01-30T15:41:54Z",
+   "user": {
+    "id": 2725,
+    "name": "Shinobu Kinjo"
+   }
+  },
+  {
+   "created_on": "2017-06-07T15:27:12Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "category_id",
+     "new_value": "116",
+     "old_value": null,
+     "property": "attr"
+    },
+    {
+     "name": "19",
+     "new_value": "ceph cli",
+     "old_value": null,
+     "property": "cf"
+    }
+   ],
+   "id": 92355,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2017-06-07T15:27:12Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": "2017-01-19",
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "Putting objects which are larger than 4MiB in EC pool displays `(95) Operation not supported` but there are objects",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2017-06-07T15:27:12Z"
+}

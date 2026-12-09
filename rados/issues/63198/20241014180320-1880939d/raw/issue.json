@@ -1,0 +1,382 @@
+{
+ "assigned_to": {
+  "id": 13065,
+  "name": "Laura Flores"
+ },
+ "attachments": [],
+ "author": {
+  "id": 10217,
+  "name": "Kamoltat (Junior) Sirivadhna"
+ },
+ "closed_on": null,
+ "created_on": "2023-10-13T14:45:28Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "/a/ksirivad-2023-10-13_01:58:36-rados-wip-ksirivad-fix-63183-distro-default-smithi/7423809/teuthology.log\r\n\r\n<pre>\r\n2023-10-13T05:29:39.337 DEBUG:teuthology.orchestra.run:got remote process result: 124\r\n2023-10-13T05:29:39.338 ERROR:teuthology.run_tasks:Manager failed: thrashosds\r\nTraceback (most recent call last):\r\n  File \"/home/teuthworker/src/git.ceph.com_teuthology_8cdab074dcca9a68965bc5a50e9c30b691949723/teuthology/run_tasks.py\", line 154, in run_tasks\r\n    suppress = manager.__exit__(*exc_info)\r\n  File \"/usr/lib/python3.8/contextlib.py\", line 120, in __exit__\r\n    next(self.gen)\r\n  File \"/home/teuthworker/src/github.com_ceph_ceph-c_5d1b5da21591c57cb0cbbbc8775b6ea0ced953a4/qa/tasks/thrashosds.py\", line 215, in task\r\n    cluster_manager.wait_for_all_osds_up()\r\n  File \"/home/teuthworker/src/github.com_ceph_ceph-c_5d1b5da21591c57cb0cbbbc8775b6ea0ced953a4/qa/tasks/ceph_manager.py\", line 2792, in wait_for_all_osds_up\r\n    while not self.are_all_osds_up():\r\n  File \"/home/teuthworker/src/github.com_ceph_ceph-c_5d1b5da21591c57cb0cbbbc8775b6ea0ced953a4/qa/tasks/ceph_manager.py\", line 2782, in are_all_osds_up\r\n    x = self.get_osd_dump()\r\n  File \"/home/teuthworker/src/github.com_ceph_ceph-c_5d1b5da21591c57cb0cbbbc8775b6ea0ced953a4/qa/tasks/ceph_manager.py\", line 2545, in get_osd_dump\r\n    return self.get_osd_dump_json()['osds']\r\n  File \"/home/teuthworker/src/github.com_ceph_ceph-c_5d1b5da21591c57cb0cbbbc8775b6ea0ced953a4/qa/tasks/ceph_manager.py\", line 2537, in get_osd_dump_json\r\n    out = self.raw_cluster_cmd('osd', 'dump', '--format=json')\r\n  File \"/home/teuthworker/src/github.com_ceph_ceph-c_5d1b5da21591c57cb0cbbbc8775b6ea0ced953a4/qa/tasks/ceph_manager.py\", line 1611, in raw_cluster_cmd\r\n    return self.run_cluster_cmd(**kwargs).stdout.getvalue()\r\n  File \"/home/teuthworker/src/github.com_ceph_ceph-c_5d1b5da21591c57cb0cbbbc8775b6ea0ced953a4/qa/tasks/ceph_manager.py\", line 1602, in run_cluster_cmd\r\n    return self.controller.run(**kwargs)\r\n  File \"/home/teuthworker/src/git.ceph.com_teuthology_8cdab074dcca9a68965bc5a50e9c30b691949723/teuthology/orchestra/remote.py\", line 522, in run\r\n    r = self._runner(client=self.ssh, name=self.shortname, **kwargs)\r\n  File \"/home/teuthworker/src/git.ceph.com_teuthology_8cdab074dcca9a68965bc5a50e9c30b691949723/teuthology/orchestra/run.py\", line 455, in run\r\n    r.wait()\r\n  File \"/home/teuthworker/src/git.ceph.com_teuthology_8cdab074dcca9a68965bc5a50e9c30b691949723/teuthology/orchestra/run.py\", line 161, in wait\r\n    self._raise_for_status()\r\n  File \"/home/teuthworker/src/git.ceph.com_teuthology_8cdab074dcca9a68965bc5a50e9c30b691949723/teuthology/orchestra/run.py\", line 181, in _raise_for_status\r\n    raise CommandFailedError(\r\nteuthology.exceptions.CommandFailedError: Command failed on smithi072 with status 124: 'sudo adjust-ulimits ceph-coverage /home/ubuntu/cephtest/archive/coverage timeout 120 ceph --cluster ceph osd dump --format=json'\r\n2023-10-13T05:29:39.347 DEBUG:teuthology.run_tasks:Unwinding manager ceph\r\n2023-10-13T05:29:39.356 INFO:tasks.ceph.ceph_manager.ceph:waiting for clean\r\n</pre>",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 63198,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2023-10-23T17:39:53Z",
+   "details": [],
+   "id": 248860,
+   "notes": "Looks like the test already failed much earlier\r\n\r\n<pre>\r\n2023-10-13T04:28:32.682 INFO:tasks.ceph.ceph_manager.ceph:PG 46.3 is not active+clean\r\n2023-10-13T04:28:32.683 INFO:tasks.ceph.ceph_manager.ceph:PG 22.0 is not active+clean\r\n2023-10-13T04:28:32.683 INFO:tasks.ceph.ceph_manager.ceph:PG 22.12 is not active+clean\r\n2023-10-13T04:28:32.684 INFO:tasks.ceph.ceph_manager.ceph:PG 21.1a is not active+clean\r\n...\r\n2023-10-13T04:28:32.685 INFO:tasks.thrashosds.thrasher:Traceback (most recent call last):\r\n  File \"/home/teuthworker/src/github.com_ceph_ceph-c_5d1b5da21591c57cb0cbbbc8775b6ea0ced953a4/qa/tasks/ceph_manager.py\", line 190, in wrapper\r\n    return func(self)\r\n  File \"/home/teuthworker/src/github.com_ceph_ceph-c_5d1b5da21591c57cb0cbbbc8775b6ea0ced953a4/qa/tasks/ceph_manager.py\", line 1409, in _do_thrash\r\n    self.ceph_manager.wait_for_recovery(\r\n  File \"/home/teuthworker/src/github.com_ceph_ceph-c_5d1b5da21591c57cb0cbbbc8775b6ea0ced953a4/qa/tasks/ceph_manager.py\", line 2854, in wait_for_recovery\r\n    assert now - start < timeout, \\\r\nAssertionError: wait_for_recovery: failed before timeout expired\r\n</pre>",
+   "private_notes": false,
+   "updated_on": "2023-10-23T17:39:53Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  },
+  {
+   "created_on": "2024-02-16T16:08:42Z",
+   "details": [
+    {
+     "name": "subject",
+     "new_value": "rados/thrash: AssertionError: wait_for_recovery: failed before timeout expired",
+     "old_value": "Command failed: ceph --cluster ceph osd dump --format=json",
+     "property": "attr"
+    }
+   ],
+   "id": 254910,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-02-16T16:08:42Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2024-02-16T16:09:01Z",
+   "details": [],
+   "id": 254911,
+   "notes": "/a/yuriw-2024-02-15_15:09:46-rados-wip-yuri5-testing-2024-02-14-1335-distro-default-smithi/7561084",
+   "private_notes": false,
+   "updated_on": "2024-02-16T16:09:01Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2024-02-26T19:17:50Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": "13065",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 255411,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-02-26T19:17:50Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2024-03-21T07:47:57Z",
+   "details": [],
+   "id": 257621,
+   "notes": "/a/yuriw-2024-03-19_00:09:45-rados-wip-yuri5-testing-2024-03-18-1144-distro-default-smithi/7609848",
+   "private_notes": false,
+   "updated_on": "2024-03-21T07:47:57Z",
+   "user": {
+    "id": 12136,
+    "name": "Aishwarya Mathuria"
+   }
+  },
+  {
+   "created_on": "2024-03-25T18:18:20Z",
+   "details": [],
+   "id": 258064,
+   "notes": "Bump up but not terribly high prio.",
+   "private_notes": false,
+   "updated_on": "2024-03-25T18:18:20Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2024-04-30T19:56:14Z",
+   "details": [],
+   "id": 261290,
+   "notes": "/a/yuriw-2024-04-20_15:32:38-rados-wip-yuriw-testing-20240419.185239-main-distro-default-smithi/7664923\r\n<pre>\r\n2024-04-20T18:32:31.959 INFO:tasks.ceph.ceph_manager.ceph:PG 7.1b is not active+clean\r\n2024-04-20T18:32:31.959 INFO:tasks.ceph.ceph_manager.ceph:{'pgid': '7.1b', 'version': \"0'0\", 'reported_seq': 1304, 'reported_epoch': 1285, 'state': 'active+clean+remapped', 'last_fresh': '2024-04-20T18:32:25.425840+0000', 'last_change': '2024-04-20T18:29:34.627792+0000', 'last_active': '2024-04-20T18:32:25.425840+0000', 'last_peered': '2024-04-20T18:32:25.425840+0000', 'last_clean': '2024-04-20T18:32:25.425840+0000', 'last_became_active': '2024-04-20T18:12:06.247961+0000', 'last_became_peered': '2024-04-20T18:12:06.247961+0000', 'last_unstale': '2024-04-20T18:32:25.425840+0000', 'last_undegraded': '2024-04-20T18:32:25.425840+0000', 'last_fullsized': '2024-04-20T18:32:25.425840+0000', 'mapping_epoch': 649, 'log_start': \"0'0\", 'ondisk_log_start': \"0'0\", 'created': 62, 'last_epoch_clean': 650, 'parent': '0.0', 'parent_split_bits': 0, 'last_scrub': \"0'0\", 'last_scrub_stamp': '2024-04-20T18:29:34.627661+0000', 'last_deep_scrub': \"0'0\", 'last_deep_scrub_stamp': '2024-04-20T18:08:16.466604+0000', 'last_clean_scrub_stamp': '2024-04-20T18:29:34.627661+0000', 'objects_scrubbed': 0, 'log_size': 0, 'log_dups_size': 0, 'ondisk_log_size': 0, 'stats_invalid': False, 'dirty_stats_invalid': False, 'omap_stats_invalid': False, 'hitset_stats_invalid': False, 'hitset_bytes_stats_invalid': False, 'pin_stats_invalid': False, 'manifest_stats_invalid': False, 'snaptrimq_len': 0, 'last_scrub_duration': 1, 'scrub_schedule': 'periodic scrub scheduled @ 2024-04-20T18:32:27.754898+0000', 'scrub_duration': 3, 'objects_trimmed': 0, 'snaptrim_duration': 0, 'stat_sum': {'num_bytes': 0, 'num_objects': 0, 'num_object_clones': 0, 'num_object_copies': 0, 'num_objects_missing_on_primary': 0, 'num_objects_missing': 0, 'num_objects_degraded': 0, 'num_objects_misplaced': 0, 'num_objects_unfound': 0, 'num_objects_dirty': 0, 'num_whiteouts': 0, 'num_read': 0, 'num_read_kb': 0, 'num_write': 0, 'num_write_kb': 0, 'num_scrub_errors': 0, 'num_shallow_scrub_errors': 0, 'num_deep_scrub_errors': 0, 'num_objects_recovered': 0, 'num_bytes_recovered': 0, 'num_keys_recovered': 0, 'num_objects_omap': 0, 'num_objects_hit_set_archive': 0, 'num_bytes_hit_set_archive': 0, 'num_flush': 0, 'num_flush_kb': 0, 'num_evict': 0, 'num_evict_kb': 0, 'num_promote': 0, 'num_flush_mode_high': 0, 'num_flush_mode_low': 0, 'num_evict_mode_some': 0, 'num_evict_mode_full': 0, 'num_objects_pinned': 0, 'num_legacy_snapsets': 0, 'num_large_omap_objects': 0, 'num_objects_manifest': 0, 'num_omap_bytes': 0, 'num_omap_keys': 0, 'num_objects_repaired': 0}, 'up': [8], 'acting': [8, 9], 'avail_no_missing': ['8', '9'], 'object_location_counts': [], 'blocked_by': [], 'up_primary': 8, 'acting_primary': 8, 'purged_snaps': []}\r\n2024-04-20T18:32:31.960 INFO:tasks.thrashosds.thrasher:Traceback (most recent call last):\r\n  File \"/home/teuthworker/src/github.com_ceph_ceph-c_36c371567dddacf6207ea36f2535396ab31415fc/qa/tasks/ceph_manager.py\", line 190, in wrapper\r\n    return func(self)\r\n  File \"/home/teuthworker/src/github.com_ceph_ceph-c_36c371567dddacf6207ea36f2535396ab31415fc/qa/tasks/ceph_manager.py\", line 1453, in _do_thrash\r\n    self.ceph_manager.wait_for_recovery(\r\n  File \"/home/teuthworker/src/github.com_ceph_ceph-c_36c371567dddacf6207ea36f2535396ab31415fc/qa/tasks/ceph_manager.py\", line 2918, in wait_for_recovery\r\n    assert now - start < timeout, \\\r\nAssertionError: wait_for_recovery: failed before timeout expired\r\n</pre>",
+   "private_notes": false,
+   "updated_on": "2024-04-30T19:56:14Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2024-05-03T05:40:52Z",
+   "details": [],
+   "id": 261597,
+   "notes": "/a/yuriw-2024-04-30_14:17:59-rados-wip-yuri5-testing-2024-04-17-1400-distro-default-smithi/7680980/\n/a/yuriw-2024-04-30_14:17:59-rados-wip-yuri5-testing-2024-04-17-1400-distro-default-smithi/7680983/",
+   "private_notes": false,
+   "updated_by": {
+    "id": 12136,
+    "name": "Aishwarya Mathuria"
+   },
+   "updated_on": "2024-05-03T06:55:52Z",
+   "user": {
+    "id": 12136,
+    "name": "Aishwarya Mathuria"
+   }
+  },
+  {
+   "created_on": "2024-05-06T17:54:46Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "2",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 261804,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-05-06T17:54:46Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2024-05-08T17:32:05Z",
+   "details": [],
+   "id": 262111,
+   "notes": "/a/yuriw-2024-05-02_23:59:28-rados-wip-yuriw11-testing-20240501.200505-squid-distro-default-smithi/7686989",
+   "private_notes": false,
+   "updated_on": "2024-05-08T17:32:05Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2024-05-13T17:44:53Z",
+   "details": [],
+   "id": 262613,
+   "notes": "Note from bug scrub: Analysis in progress.",
+   "private_notes": false,
+   "updated_on": "2024-05-13T17:44:53Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2024-05-15T09:54:50Z",
+   "details": [],
+   "id": 262764,
+   "notes": "Seen on Squid:\r\n/a/yuriw-2024-05-14_00:32:08-rados-wip-yuri4-testing-2024-04-29-0642-distro-default-smithi/7705408\r\n\r\nIssue https://tracker.ceph.com/issues/64866 was also seen in the above test.",
+   "private_notes": false,
+   "updated_on": "2024-05-15T09:54:50Z",
+   "user": {
+    "id": 10181,
+    "name": "Sridhar Seshasayee"
+   }
+  },
+  {
+   "created_on": "2024-05-20T23:07:13Z",
+   "details": [],
+   "id": 263264,
+   "notes": "In job /a/yuriw-2024-04-30_14:17:59-rados-wip-yuri5-testing-2024-04-17-1400-distro-default-smithi/7680983/, the last health state showed three \"undersized+peered\" pgs:\r\n<pre>\r\n/a/yuriw-2024-04-30_14:17:59-rados-wip-yuri5-testing-2024-04-17-1400-distro-default-smithi/7680983/\r\n\r\n{\r\n  \"fsid\": \"d7b7ec4f-715e-4dce-9022-a54f64cff2a8\",\r\n  \"health\": {\r\n    \"status\": \"HEALTH_WARN\",\r\n    \"checks\": {\r\n      \"OSDMAP_FLAGS\": {\r\n        \"severity\": \"HEALTH_WARN\",\r\n        \"summary\": {\r\n          \"message\": \"noscrub,nodeep-scrub flag(s) set\",\r\n          \"count\": 20\r\n        },\r\n        \"muted\": false\r\n      },\r\n      \"PG_AVAILABILITY\": {\r\n        \"severity\": \"HEALTH_WARN\",\r\n        \"summary\": {\r\n          \"message\": \"Reduced data availability: 3 pgs inactive\",\r\n          \"count\": 3\r\n        },\r\n        \"muted\": false\r\n      },\r\n      \"PG_DEGRADED\": {\r\n        \"severity\": \"HEALTH_WARN\",\r\n        \"summary\": {\r\n          \"message\": \"Degraded data redundancy: 1/141 objects degraded (0.709%), 1 pg degraded, 32 pgs undersized\",\r\n          \"count\": 33\r\n        },\r\n        \"muted\": false\r\n      },\r\n      \"POOL_APP_NOT_ENABLED\": {\r\n        \"severity\": \"HEALTH_WARN\",\r\n        \"summary\": {\r\n          \"message\": \"3 pool(s) do not have an application enabled\",\r\n          \"count\": 3\r\n        },\r\n        \"muted\": false\r\n      }\r\n    },\r\n    \"mutes\": []\r\n  },\r\n  \"election_epoch\": 8,\r\n  \"quorum\": [\r\n    0,\r\n    1,\r\n    2\r\n  ],\r\n  \"quorum_names\": [\r\n    \"a\",\r\n    \"b\",\r\n    \"c\"\r\n  ],\r\n  \"quorum_age\": 2921,\r\n  \"monmap\": {\r\n    \"epoch\": 1,\r\n    \"min_mon_release_name\": \"squid\",\r\n    \"num_mons\": 3\r\n  },\r\n  \"osdmap\": {\r\n    \"epoch\": 2122,\r\n    \"num_osds\": 16,\r\n    \"num_up_osds\": 16,\r\n    \"osd_up_since\": 1714491421,\r\n    \"num_in_osds\": 2,\r\n    \"osd_in_since\": 1714491680,\r\n    \"num_remapped_pgs\": 49\r\n  },\r\n  \"pgmap\": {\r\n    \"pgs_by_state\": [\r\n      {\r\n        \"state_name\": \"active+clean+remapped\",\r\n        \"count\": 49\r\n      },\r\n      {\r\n        \"state_name\": \"active+undersized\",\r\n        \"count\": 28\r\n      },\r\n      {\r\n        \"state_name\": \"undersized+peered\",\r\n        \"count\": 3\r\n      },\r\n      {\r\n        \"state_name\": \"active+undersized+degraded\",\r\n        \"count\": 1\r\n      }\r\n    ],\r\n    \"num_pgs\": 81,\r\n    \"num_pools\": 5,\r\n    \"num_objects\": 47,\r\n    \"data_bytes\": 4590667,\r\n    \"bytes_used\": 174608384,\r\n    \"bytes_avail\": 193098919936,\r\n    \"bytes_total\": 193273528320,\r\n    \"inactive_pgs_ratio\": 0.03703703731298447,\r\n    \"degraded_objects\": 1,\r\n    \"degraded_total\": 141,\r\n    \"degraded_ratio\": 0.0070921985815602835,\r\n    \"misplaced_objects\": 46,\r\n    \"misplaced_total\": 141,\r\n    \"misplaced_ratio\": 0.3262411347517731\r\n  },\r\n  \"fsmap\": {\r\n    \"epoch\": 1,\r\n    \"by_rank\": [],\r\n    \"up:standby\": 0\r\n  },\r\n  \"mgrmap\": {\r\n    \"available\": true,\r\n    \"num_standbys\": 1,\r\n    \"modules\": [\r\n      \"iostat\",\r\n      \"nfs\",\r\n      \"restful\"\r\n    ],\r\n    \"services\": {}\r\n  },\r\n  \"servicemap\": {\r\n    \"epoch\": 30,\r\n    \"modified\": \"2024-04-30T16:00:49.220070+0000\",\r\n    \"services\": {}\r\n  },\r\n  \"progress_events\": {}\r\n}\r\n</pre>\r\n\r\nI chose to focus on pg 9.9, one of the \"undersized+peered\" pgs:\r\n<pre>\r\n2024-04-30T15:48:39.312 INFO:tasks.ceph.ceph_manager.ceph:PG 9.9 is not active+clean\r\n2024-04-30T15:48:39.312 INFO:tasks.ceph.ceph_manager.ceph:{'pgid': '9.9', 'version': \"0'0\", 'reported_seq': 1223, 'reported_epoch': 1152, 'state': 'undersized+peered', 'last_fresh': '2024-04-30T15:48:32.572917+0000', 'last_change': '2024-04-30T15:28:33.234925+0000', 'last_active': '2024-04-30T15:28:32.224347+0000', 'last_peered': '2024-04-30T15:48:32.572917+0000', 'last_clean': '2024-04-30T15:28:32.224347+0000', 'last_became_active': '0.000000', 'last_became_peered': '2024-04-30T15:28:33.234925+0000', 'last_unstale': '2024-04-30T15:48:32.572917+0000', 'last_undegraded': '2024-04-30T15:48:32.572917+0000', 'last_fullsized': '2024-04-30T15:28:33.233883+0000', 'mapping_epoch': 536, 'log_start': \"0'0\", 'ondisk_log_start': \"0'0\", 'created': 536, 'last_epoch_clean': 0, 'parent': '0.0', 'parent_split_bits': 0, 'last_scrub': \"0'0\", 'last_scrub_stamp': '2024-04-30T15:28:32.224347+0000', 'last_deep_scrub': \"0'0\", 'last_deep_scrub_stamp': '2024-04-30T15:28:32.224347+0000', 'last_clean_scrub_stamp': '2024-04-30T15:28:32.224347+0000', 'objects_scrubbed': 0, 'log_size': 0, 'log_dups_size': 0, 'ondisk_log_size': 0, 'stats_invalid': False, 'dirty_stats_invalid': False, 'omap_stats_invalid': False, 'hitset_stats_invalid': False, 'hitset_bytes_stats_invalid': False, 'pin_stats_invalid': False, 'manifest_stats_invalid': False, 'snaptrimq_len': 0, 'last_scrub_duration': 0, 'scrub_schedule': 'periodic scrub scheduled @ 2024-04-30T15:48:37.486139+0000', 'scrub_duration': 0, 'objects_trimmed': 0, 'snaptrim_duration': 0, 'stat_sum': {'num_bytes': 0, 'num_objects': 0, 'num_object_clones': 0, 'num_object_copies': 0, 'num_objects_missing_on_primary': 0, 'num_objects_missing': 0, 'num_objects_degraded': 0, 'num_objects_misplaced': 0, 'num_objects_unfound': 0, 'num_objects_dirty': 0, 'num_whiteouts': 0, 'num_read': 0, 'num_read_kb': 0, 'num_write': 0, 'num_write_kb': 0, 'num_scrub_errors': 0, 'num_shallow_scrub_errors': 0, 'num_deep_scrub_errors': 0, 'num_objects_recovered': 0, 'num_bytes_recovered': 0, 'num_keys_recovered': 0, 'num_objects_omap': 0, 'num_objects_hit_set_archive': 0, 'num_bytes_hit_set_archive': 0, 'num_flush': 0, 'num_flush_kb': 0, 'num_evict': 0, 'num_evict_kb': 0, 'num_promote': 0, 'num_flush_mode_high': 0, 'num_flush_mode_low': 0, 'num_evict_mode_some': 0, 'num_evict_mode_full': 0, 'num_objects_pinned': 0, 'num_legacy_snapsets': 0, 'num_large_omap_objects': 0, 'num_objects_manifest': 0, 'num_omap_bytes': 0, 'num_omap_keys': 0, 'num_objects_repaired': 0}, 'up': [8], 'acting': [8], 'avail_no_missing': ['8'], 'object_location_counts': [], 'blocked_by': [], 'up_primary': 8, 'acting_primary': 8, 'purged_snaps': []}\r\n</pre>\r\n\r\nIn the log on osd.5 (the primary of pg 9.9), I found a message that said recovery raced:\r\n<pre>\r\n2024-04-30T15:48:38.558+0000 7f564dfff640 10 osd.8 pg_epoch: 1156 pg[9.9( empty local-lis/les=0/0 n=0 ec=536/536 lis/c=0/0 les/c/f=0/0/0 sis=536) [8] r=0 lpr=536 crt=0'0 mlcod 0'0 undersized+peered mbc={}] recovery raced and were queued twice, ignoring!\r\n</pre>\r\n\r\nI found the same issue in job /a/yuriw-2024-04-30_14:17:59-rados-wip-yuri5-testing-2024-04-17-1400-distro-default-smithi/7680983. Health reported two \"undresized+peered\" pgs:\r\n<pre>\r\n{\r\n  \"fsid\": \"1956bbde-6bdd-462a-8670-32191708a966\",\r\n  \"health\": {\r\n    \"status\": \"HEALTH_WARN\",\r\n    \"checks\": {\r\n      \"OSDMAP_FLAGS\": {\r\n        \"severity\": \"HEALTH_WARN\",\r\n        \"summary\": {\r\n          \"message\": \"noscrub,nodeep-scrub flag(s) set\",\r\n          \"count\": 20\r\n        },\r\n        \"muted\": false\r\n      },\r\n      \"PG_AVAILABILITY\": {\r\n        \"severity\": \"HEALTH_WARN\",\r\n        \"summary\": {\r\n          \"message\": \"Reduced data availability: 2 pgs inactive\",\r\n          \"count\": 2\r\n        },\r\n        \"muted\": false\r\n      },\r\n      \"PG_DEGRADED\": {\r\n        \"severity\": \"HEALTH_WARN\",\r\n        \"summary\": {\r\n          \"message\": \"Degraded data redundancy: 2 pgs undersized\",\r\n          \"count\": 2\r\n        },\r\n        \"muted\": false\r\n      }\r\n    },\r\n    \"mutes\": []\r\n  },\r\n  \"election_epoch\": 6,\r\n  \"quorum\": [\r\n    0,\r\n    1,\r\n    2\r\n  ],\r\n  \"quorum_names\": [\r\n    \"a\",\r\n    \"b\",\r\n    \"c\"\r\n  ],\r\n  \"quorum_age\": 1891,\r\n  \"monmap\": {\r\n    \"epoch\": 1,\r\n    \"min_mon_release_name\": \"squid\",\r\n    \"num_mons\": 3\r\n  },\r\n  \"osdmap\": {\r\n    \"epoch\": 1156,\r\n    \"num_osds\": 16,\r\n    \"num_up_osds\": 16,\r\n    \"osd_up_since\": 1714490624,\r\n    \"num_in_osds\": 2,\r\n    \"osd_in_since\": 1714490877,\r\n    \"num_remapped_pgs\": 0\r\n  },\r\n  \"pgmap\": {\r\n    \"pgs_by_state\": [\r\n      {\r\n        \"state_name\": \"active+clean\",\r\n        \"count\": 23\r\n      },\r\n      {\r\n        \"state_name\": \"undersized+peered\",\r\n        \"count\": 2\r\n      }\r\n    ],\r\n    \"num_pgs\": 25,\r\n    \"num_pools\": 3,\r\n    \"num_objects\": 14,\r\n    \"data_bytes\": 1376800,\r\n    \"bytes_used\": 982900736,\r\n    \"bytes_avail\": 192290627584,\r\n    \"bytes_total\": 193273528320,\r\n    \"inactive_pgs_ratio\": 0.07999999821186066\r\n  },\r\n  \"fsmap\": {\r\n    \"epoch\": 1,\r\n    \"by_rank\": [],\r\n    \"up:standby\": 0\r\n  },\r\n  \"mgrmap\": {\r\n    \"available\": true,\r\n    \"num_standbys\": 1,\r\n    \"modules\": [\r\n      \"iostat\",\r\n      \"nfs\",\r\n      \"restful\"\r\n    ],\r\n    \"services\": {}\r\n  },\r\n  \"servicemap\": {\r\n    \"epoch\": 38,\r\n    \"modified\": \"2024-04-30T15:48:35.863706+0000\",\r\n    \"services\": {\r\n      \"osd\": {\r\n        \"daemons\": {\r\n          \"3\": {\r\n            \"start_epoch\": 0,\r\n            \"start_stamp\": \"0.000000\",\r\n            \"gid\": 0,\r\n            \"addr\": \"(unrecognized address family 0)/0\",\r\n            \"metadata\": {},\r\n            \"task_status\": {}\r\n          },\r\n          \"15\": {\r\n            \"start_epoch\": 0,\r\n            \"start_stamp\": \"0.000000\",\r\n            \"gid\": 0,\r\n            \"addr\": \"(unrecognized address family 0)/0\",\r\n            \"metadata\": {},\r\n            \"task_status\": {}\r\n          },\r\n          \"summary\": \"\"\r\n        }\r\n      }\r\n    }\r\n  },\r\n  \"progress_events\": {}\r\n}\r\n</pre>\r\n\r\nI chose to focus on pg 338.19:\r\n<pre>\r\n2024-04-30T16:03:18.082 INFO:tasks.ceph.ceph_manager.ceph:PG 338.19 is not active+clean\r\n2024-04-30T16:03:18.083 INFO:tasks.ceph.ceph_manager.ceph:{'pgid': '338.19', 'version': \"0'0\", 'reported_seq': 1370, 'reported_epoch': 2118, 'state': 'undersized+peered', 'last_fresh': '2024-04-30T16:03:12.216629+0000', 'last_change': '2024-04-30T15:41:32.624219+0000', 'last_active': '2024-04-30T15:41:31.404002+0000', 'last_peered': '2024-04-30T16:03:12.216629+0000', 'last_clean': '2024-04-30T15:41:31.404002+0000', 'last_became_active': '0.000000', 'last_became_peered': '2024-04-30T15:41:32.624219+0000', 'last_unstale': '2024-04-30T16:03:12.216629+0000', 'last_undegraded': '2024-04-30T16:03:12.216629+0000', 'last_fullsized': '2024-04-30T15:41:32.523134+0000', 'mapping_epoch': 1420, 'log_start': \"0'0\", 'ondisk_log_start': \"0'0\", 'created': 1420, 'last_epoch_clean': 0, 'parent': '0.0', 'parent_split_bits': 0, 'last_scrub': \"0'0\", 'last_scrub_stamp': '2024-04-30T15:41:31.404002+0000', 'last_deep_scrub': \"0'0\", 'last_deep_scrub_stamp': '2024-04-30T15:41:31.404002+0000', 'last_clean_scrub_stamp': '2024-04-30T15:41:31.404002+0000', 'objects_scrubbed': 0, 'log_size': 0, 'log_dups_size': 0, 'ondisk_log_size': 0, 'stats_invalid': False, 'dirty_stats_invalid': False, 'omap_stats_invalid': False, 'hitset_stats_invalid': False, 'hitset_bytes_stats_invalid': False, 'pin_stats_invalid': False, 'manifest_stats_invalid': False, 'snaptrimq_len': 0, 'last_scrub_duration': 0, 'scrub_schedule': 'periodic scrub scheduled @ 2024-04-30T16:03:14.055752+0000', 'scrub_duration': 0, 'objects_trimmed': 0, 'snaptrim_duration': 0, 'stat_sum': {'num_bytes': 0, 'num_objects': 0, 'num_object_clones': 0, 'num_object_copies': 0, 'num_objects_missing_on_primary': 0, 'num_objects_missing': 0, 'num_objects_degraded': 0, 'num_objects_misplaced': 0, 'num_objects_unfound': 0, 'num_objects_dirty': 0, 'num_whiteouts': 0, 'num_read': 0, 'num_read_kb': 0, 'num_write': 0, 'num_write_kb': 0, 'num_scrub_errors': 0, 'num_shallow_scrub_errors': 0, 'num_deep_scrub_errors': 0, 'num_objects_recovered': 0, 'num_bytes_recovered': 0, 'num_keys_recovered': 0, 'num_objects_omap': 0, 'num_objects_hit_set_archive': 0, 'num_bytes_hit_set_archive': 0, 'num_flush': 0, 'num_flush_kb': 0, 'num_evict': 0, 'num_evict_kb': 0, 'num_promote': 0, 'num_flush_mode_high': 0, 'num_flush_mode_low': 0, 'num_evict_mode_some': 0, 'num_evict_mode_full': 0, 'num_objects_pinned': 0, 'num_legacy_snapsets': 0, 'num_large_omap_objects': 0, 'num_objects_manifest': 0, 'num_omap_bytes': 0, 'num_omap_keys': 0, 'num_objects_repaired': 0}, 'up': [5], 'acting': [5], 'avail_no_missing': ['5'], 'object_location_counts': [], 'blocked_by': [], 'up_primary': 5, 'acting_primary': 5, 'purged_snaps': []}\r\n</pre>\r\n\r\nI found the same \"recovery raced\" message in the primary osd log:\r\n<pre>\r\n2024-04-30T15:41:47.137+0000 7f826170c640 10 osd.5 pg_epoch: 1433 pg[338.19( empty local-lis/les=0/0 n=0 ec=1420/1420 lis/c=0/0 les/c/f=0/0/0 sis=1420) [5] r=0 lpr=1420 crt=0'0 mlcod 0'0 undersized+peered mbc={}] recovery raced and were queued twice, ignoring!\r\n</pre>\r\n\r\nI'm still in progress investigating what this means and/or whether this is a true bug.",
+   "private_notes": false,
+   "updated_on": "2024-05-20T23:07:13Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2024-06-21T21:35:15Z",
+   "details": [],
+   "id": 266388,
+   "notes": "/a/lflores-2024-06-18_23:03:53-rados-squid-release-distro-default-smithi/7762797",
+   "private_notes": false,
+   "updated_on": "2024-06-21T21:35:15Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2024-07-19T17:45:23Z",
+   "details": [],
+   "id": 269520,
+   "notes": "/a/yuriw-2024-07-17_13:32:02-rados-wip-yuri12-testing-2024-07-16-1122-distro-default-smithi/7805496",
+   "private_notes": false,
+   "updated_on": "2024-07-19T17:45:23Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2024-09-22T05:36:47Z",
+   "details": [],
+   "id": 276929,
+   "notes": "https://pulpito.ceph.com/rfriedma-2024-09-21_17:35:20-rados-wip-rf-qprio-w-qa-distro-default-smithi/7914223/\r\n\r\n(seems to me that it's a real bug)",
+   "private_notes": false,
+   "updated_on": "2024-09-22T05:36:47Z",
+   "user": {
+    "id": 10204,
+    "name": "Ronen Friedman"
+   }
+  },
+  {
+   "created_on": "2024-09-23T18:56:33Z",
+   "details": [],
+   "id": 277030,
+   "notes": "From the log entry quoted in comment 13 we can see the reason why the PG went `undersized` \u2013 the acting :\r\n\r\n<pre>\r\n'up': [5], 'acting': [5], 'avail_no_missing': ['5'], 'object_location_counts': [], 'blocked_by': [], 'up_primary': 5, 'acting_primary': 5\r\n</pre>\r\n\r\nAs the problem was pretty isolated (2 undersized, many more active), this might be an instance of CRUSH running out of available retries (eee: https://bugzilla.redhat.com/show_bug.cgi?id=2310830). If we had the OSDMap, we would have been able to verify with the `crushtool  --show-choose-tries`.",
+   "private_notes": false,
+   "updated_on": "2024-09-23T18:56:33Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2024-10-02T16:45:13Z",
+   "details": [],
+   "id": 277801,
+   "notes": "I might need to modify the test to dump the json of the OSDMap.",
+   "private_notes": false,
+   "updated_on": "2024-10-02T16:45:13Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2024-10-07T20:37:55Z",
+   "details": [],
+   "id": 278078,
+   "notes": "scrub note: bump up.",
+   "private_notes": false,
+   "updated_on": "2024-10-07T20:37:55Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2024-10-14T18:03:20Z",
+   "details": [],
+   "id": 278650,
+   "notes": "scrub note: bump up.",
+   "private_notes": false,
+   "updated_on": "2024-10-14T18:03:20Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 2,
+  "is_closed": false,
+  "name": "In Progress"
+ },
+ "subject": "rados/thrash: AssertionError: wait_for_recovery: failed before timeout expired",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2024-10-14T18:03:20Z"
+}

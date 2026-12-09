@@ -1,0 +1,136 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 640,
+  "name": "Kyle Bader"
+ },
+ "category": {
+  "id": 116,
+  "name": "EC Pools"
+ },
+ "closed_on": null,
+ "created_on": "2026-10-27T22:14:17Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": "73175"
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": ""
+  }
+ ],
+ "description": "In a pool with EC optimizations, the primary reads the shards of an\r\nobject. Sometimes one shard's object store fails the read with EIO,\r\nbecause of a checksum or media error. If enough other shards remain,\r\nthe primary decodes the data without that shard. It then only writes\r\nthis to the cluster log:\r\n\r\n<pre>\r\nError(s) ignored for <object> enough copies available\r\n</pre>\r\n\r\nThe damaged copy stays until a deep scrub with repair. Each read of the\r\nobject until then pays for a parity decode. In a replicated pool, a\r\nread error on the primary repairs the object at once\r\n(rep_repair_primary_object()).\r\n\r\nh3. Fix\r\n\r\n* A new option, osd_ec_repair_on_read (default true), lets a clean PG\r\n  mark the object missing on the damaged shard and recover it.\r\n* Only a PG in which k+1 undamaged shards hold the object repairs this\r\n  way, so that the recovery survives one more error.\r\n* The new perf counter ec_read_repair counts the repairs.\r\n\r\nThe new standalone test TEST_ec_repair_on_read in test-erasure-eio.sh\r\ncovers it.\r\n\r\nAffected versions: main\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 82193,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2026-10-27T22:31:09Z",
+   "details": [
+    {
+     "name": "21",
+     "new_value": "73175",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 380243,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-10-27T22:31:09Z",
+   "user": {
+    "id": 640,
+    "name": "Kyle Bader"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "osd: an EC client read decodes around a shard with a media error, but nothing repairs the shard",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2026-10-27T22:31:09Z"
+}

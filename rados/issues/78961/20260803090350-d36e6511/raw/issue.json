@@ -1,0 +1,172 @@
+{
+ "assigned_to": {
+  "id": 15031,
+  "name": "Naveen Naidu"
+ },
+ "attachments": [],
+ "author": {
+  "id": 15031,
+  "name": "Naveen Naidu"
+ },
+ "closed_on": null,
+ "created_on": "2026-08-03T09:00:34Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": "68754"
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": ""
+  }
+ ],
+ "description": "h3. Introduction\r\n\r\nThe scrubber has no distributed-tracing instrumentation today. Diagnosing a slow or stuck scrub means correlating dout lines across the primary OSD and every replica by hand \u2014 there is no single view showing how long a scrub spent in each FSM state, or where a chunk stalled (reservation, range block, sleep, waiting on replica maps, digest updates). Ceph already ships an OpenTelemetry/Jaeger integration (src/common/tracer.h); this ticket extends it to the scrubber.\r\n\r\nh3. Goal\r\n\r\nEmit one distributed trace per scrub session spanning the primary and all participating replicas, with a span per ScrubMachine state, inspectable in Jaeger.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 78961,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2026-08-03T09:03:35Z",
+   "details": [],
+   "id": 358597,
+   "notes": "Some notes that helped in implementing this feature:\r\n1. https://docs.google.com/document/d/1BWawrL3kxu_g0a1vTGrj2ABTPnnw0Igua0rF5NJJrwU/edit?usp=sharing\r\n2. https://docs.google.com/document/d/1xVLF1i-RTo8fNrNMK2npQb-lNZX-76u5u2kOne8yuPo/edit?usp=sharing\r\n3. https://github.com/ronen-fr/log_to_trace - Sample implementation by Ronen on what spans makes sense",
+   "private_notes": false,
+   "updated_on": "2026-08-03T09:03:35Z",
+   "user": {
+    "id": 15031,
+    "name": "Naveen Naidu"
+   }
+  },
+  {
+   "created_on": "2026-08-03T09:03:50Z",
+   "details": [
+    {
+     "name": "parent_id",
+     "new_value": null,
+     "old_value": "68754",
+     "property": "attr"
+    },
+    {
+     "name": "21",
+     "new_value": "68754",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 358598,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-08-03T09:03:50Z",
+   "user": {
+    "id": 15031,
+    "name": "Naveen Naidu"
+   }
+  },
+  {
+   "created_on": "2026-09-10T15:59:24Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "80456",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 369299,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-09-10T15:59:24Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "relations": [
+  {
+   "delay": null,
+   "id": 25819,
+   "issue_id": 78961,
+   "issue_to_id": 80456,
+   "relation_type": "relates"
+  }
+ ],
+ "start_date": null,
+ "status": {
+  "id": 2,
+  "is_closed": false,
+  "name": "In Progress"
+ },
+ "subject": "Add OpenTelemetry tracing for scrub operations",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 7,
+  "name": "Enhancement"
+ },
+ "updated_on": "2026-08-03T09:03:50Z"
+}

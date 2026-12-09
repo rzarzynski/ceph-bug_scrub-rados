@@ -1,0 +1,154 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 7593,
+  "name": "Nayana Thorat"
+ },
+ "closed_on": null,
+ "created_on": "2018-06-20T05:33:46Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Development"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "550"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": [
+    "ceph-deploy"
+   ]
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": null
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "We are trying to setup ceph cluster on s390x platform. \r\n\r\nceph-mon service crashed with an error: *** Caught signal (Aborted) **\r\n in thread 3ffad872eb0 thread_name:ceph-mon\r\n\r\nCommand:\r\nsudo /usr/local/bin/ceph-mon -f --cluster ceph --id mon1 --setuser ceph --setgroup ceph\r\n\r\nTrace:\r\nterminate called after throwing an instance of 'ceph::buffer::end_of_buffer'\r\n  what():  buffer::end_of_buffer\r\n*** Caught signal (Aborted) **\r\n in thread 3ffad872eb0 thread_name:ceph-mon\r\n ceph version 12.2.4 (52085d5249a80c5f5121a76d6288429f35e4e77b) luminous (stable)\r\n 1: (()+0x95636c) [0x139bd636c]\r\n 2: [0x3ffc6cf96ce]\r\n 3: (gsignal()+0x30) [0x3ffaccb81b8]\r\n 4: (abort()+0x14e) [0x3ffaccb9726]\r\n 5: (__gnu_cxx::__verbose_terminate_handler()+0x19c) [0x3ffad0a8e2c]\r\n 6: (()+0xa6776) [0x3ffad0a6776]\r\n 7: (()+0xa67d8) [0x3ffad0a67d8]\r\n 8: (__cxa_rethrow()+0x64) [0x3ffad0a6adc]\r\n 9: (CrushWrapper::decode(ceph::buffer::list::iterator&)+0xdb2) [0x139b4d442]\r\n 10: (OSDMap::decode(ceph::buffer::list::iterator&)+0x3b4) [0x13998e9d4]\r\n 11: (OSDMap::decode(ceph::buffer::list&)+0x44) [0x1399910dc]\r\n 12: (OSDMap::apply_incremental(OSDMap::Incremental const&)+0x1460) [0x139992568]\r\n 13: (OSDMonitor::encode_pending(std::shared_ptr<MonitorDBStore::Transaction>)+0x212) [0x1397a8302]\r\n 14: (PaxosService::propose_pending()+0x2be) [0x13976a89e]\r\n 15: (PaxosService::_active()+0x2be) [0x13976af86]\r\n 16: (PaxosService::election_finished()+0x168) [0x13976b740]\r\n 17: (Monitor::_finish_svc_election()+0x44) [0x1395f296c]\r\n 18: (Monitor::win_election(unsigned int, std::set<int, std::less<int>, std::allocator<int> >&, unsigned long, mon_feature_t const&, std::map<int, std::map<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::less<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > >, std::allocator<std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > > > >, std::less<int>, std::allocator<std::pair<int const, std::map<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::less<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > >, std::allocator<std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > > > > > > > const&)+0x2ee) [0x13961b91e]\r\n 19: (Monitor::win_standalone_election()+0x2c0) [0x13961cab8]\r\n 20: (Monitor::bootstrap()+0xa5c) [0x13961d63c]\r\n 21: (Monitor::init()+0x24a) [0x13961da02]\r\n 22: (main()+0x4a8a) [0x139560572]\r\n 23: (__libc_start_main()+0x10e) [0x3ffacca2ece]\r\n 24: (()+0x366b74) [0x1395e6b74]\r\n2018-06-20 01:07:33.716940 3ffad872eb0 -1 *** Caught signal (Aborted) **\r\n in thread 3ffad872eb0 thread_name:ceph-mon\r\n\r\n ceph version 12.2.4 (52085d5249a80c5f5121a76d6288429f35e4e77b) luminous (stable)\r\n 1: (()+0x95636c) [0x139bd636c]\r\n 2: [0x3ffc6cf96ce]\r\n 3: (gsignal()+0x30) [0x3ffaccb81b8]\r\n 4: (abort()+0x14e) [0x3ffaccb9726]\r\n 5: (__gnu_cxx::__verbose_terminate_handler()+0x19c) [0x3ffad0a8e2c]\r\n 6: (()+0xa6776) [0x3ffad0a6776]\r\n 7: (()+0xa67d8) [0x3ffad0a67d8]\r\n 8: (__cxa_rethrow()+0x64) [0x3ffad0a6adc]\r\n 9: (CrushWrapper::decode(ceph::buffer::list::iterator&)+0xdb2) [0x139b4d442]\r\n 10: (OSDMap::decode(ceph::buffer::list::iterator&)+0x3b4) [0x13998e9d4]\r\n 11: (OSDMap::decode(ceph::buffer::list&)+0x44) [0x1399910dc]\r\n 12: (OSDMap::apply_incremental(OSDMap::Incremental const&)+0x1460) [0x139992568]\r\n 13: (OSDMonitor::encode_pending(std::shared_ptr<MonitorDBStore::Transaction>)+0x212) [0x1397a8302]\r\n 14: (PaxosService::propose_pending()+0x2be) [0x13976a89e]\r\n 15: (PaxosService::_active()+0x2be) [0x13976af86]\r\n 16: (PaxosService::election_finished()+0x168) [0x13976b740]\r\n 17: (Monitor::_finish_svc_election()+0x44) [0x1395f296c]\r\n 18: (Monitor::win_election(unsigned int, std::set<int, std::less<int>, std::allocator<int> >&, unsigned long, mon_feature_t const&, std::map<int, std::map<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::less<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > >, std::allocator<std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > > > >, std::less<int>, std::allocator<std::pair<int const, std::map<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::less<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > >, std::allocator<std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > > > > > > > const&)+0x2ee) [0x13961b91e]\r\n 19: (Monitor::win_standalone_election()+0x2c0) [0x13961cab8]\r\n 20: (Monitor::bootstrap()+0xa5c) [0x13961d63c]\r\n 21: (Monitor::init()+0x24a) [0x13961da02]\r\n 22: (main()+0x4a8a) [0x139560572]\r\n 23: (__libc_start_main()+0x10e) [0x3ffacca2ece]\r\n 24: (()+0x366b74) [0x1395e6b74]\r\n NOTE: a copy of the executable, or `objdump -rdS <executable>` is needed to interpret this.\r\n\r\n     0> 2018-06-20 01:07:33.716940 3ffad872eb0 -1 *** Caught signal (Aborted) **\r\n in thread 3ffad872eb0 thread_name:ceph-mon\r\n\r\n\r\n\r\nThis command is getting executed from ceph-admin through:\r\n ceph-deploy --verbose mon create-initial",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 24593,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2018-06-20T08:40:40Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "subject",
+     "new_value": "s390x: Ceph Monitor crashed with Caught signal (Aborted)",
+     "old_value": " Ceph Monitor crashed with Caught signal (Aborted)",
+     "property": "attr"
+    },
+    {
+     "name": "category_id",
+     "new_value": null,
+     "old_value": "3",
+     "property": "attr"
+    },
+    {
+     "name": "4",
+     "new_value": "3 - minor",
+     "old_value": "1 - critical",
+     "property": "cf"
+    }
+   ],
+   "id": 115393,
+   "notes": "I expect that only people in possession of s390x hardware will be able to debug this\r\n\r\nI see that there is another ticket about s390x support in general here: http://tracker.ceph.com/issues/23822",
+   "private_notes": false,
+   "updated_on": "2018-06-20T08:40:40Z",
+   "user": {
+    "id": 1235,
+    "name": "John Spray"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": "2018-06-20",
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "s390x: Ceph Monitor crashed with Caught signal (Aborted)",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2018-06-20T08:40:40Z"
+}

@@ -1,0 +1,26 @@
+signature: function: BlueStore::_do_alloc_write
+signature: function: BlueStore::TransContext
+signature: function: BlueStore::CollectionRef
+signature: function: BlueStore::OnodeRef
+signature: function: BlueStore::WriteContext
+query: BlueStore::_do_alloc_write
+found: 72323: Bug #72323 (New): [ Bluestore Compression ] Data compressed for all values of compression_required_ratio parameter
+excerpt: 72323: Description of problem: We are observing compression is not honouring compression_required_ratio parameter and compresses the data written to pool for any value of compression_required_ratio. As per the documentation https://docs.ceph.com/en/latest/rados/configuration/bluestore-config-ref/#inline-co
+found: 69507: Bug #69507 (Resolved): BlueStore might reload compression plugin over and over
+excerpt: 69507: Indeed BlueStore::_decompress and BlueStore::_do_alloc_write methods keep calling Compressor::create() when desired compression algorithm is different from store's default one. Hence per-pool compression and/or non-default decompression result in suboptimal compressor plugin usage.
+found: 62509: Bug #62509 (Duplicate): os/bluestore: suspect performance bottleneck on allocator
+excerpt: 62509: <pre> - 47.94% 0.45% tp_osd_tp ceph-osd [.] OSD::ShardedOpWQ::_process - 47.50% OSD::ShardedOpWQ::_process - 33.92% ceph::osd::scheduler::PGOpItem::run - 33.54% OSD::dequeue_op - 32.87% PrimaryLogPG::do_request - 17.40% PrimaryLogPG::do_op - 15.06% PrimaryLogPG::execute_ctx - 11.31% PrimaryLogPG::is
+found: 60655: Bug #60655 (New): crash: ceph_crc32c_sctp()
+excerpt: 60655: http://telemetry.front.sepia.ceph.com:4000/d/jByk5HaMz/crash-spec-x-ray?orgId=1&var-sig_v2=2a800c486e71f463ef3b82b5add7f1e5c190f551e6d83886a914050d4fb3bdf9 Sanitized backtrace: <pre> ceph_crc32c_sctp() ceph::buffer::list::iterator_impl<true>::crc32c(unsigned long, unsigned int) bluestore_blob_t::cal
+found: 60357: Bug #60357 (New): crash: boost::intrusive::bstree_impl<boost::intrusive::bhtraits<BlueStore::Extent, boost::intrusive::rbtree_node_traits<void*, true>, (boost::intrusive::link_mode_type), boost::intrusive::dft_tag, 3u>, void, void, unsigned long, true, (boost::intrusive::a
+excerpt: 60357: http://telemetry.front.sepia.ceph.com:4000/d/jByk5HaMz/crash-spec-x-ray?orgId=1&var-sig_v2=7a5ad1170d0306c78012df5f9897a4418c41dc1f9b7b16c2924db7023fd292da Sanitized backtrace: <pre> boost::intrusive::bstree_impl<boost::intrusive::bhtraits<BlueStore::Extent, boost::intrusive::rbtree_node_traits<void
+found: 60353: Bug #60353 (New): crash: bool BlueStore::ExtentMap::spans_shard(uint32_t, uint32_t): assert(s >= 0)
+excerpt: 60353: http://telemetry.front.sepia.ceph.com:4000/d/jByk5HaMz/crash-spec-x-ray?orgId=1&var-sig_v2=90d74768a6fb792c5a7a39a417604695578d69a1dfeafa6f32fa34bf5f1ac4cd Assert condition: s >= 0 Assert function: bool BlueStore::ExtentMap::spans_shard(uint32_t, uint32_t) Sanitized backtrace: <pre> BlueStore::Exten
+found: 60352: Bug #60352 (New): crash: bool BlueStore::ExtentMap::spans_shard(uint32_t, uint32_t): assert(s >= 0)
+excerpt: 60352: http://telemetry.front.sepia.ceph.com:4000/d/jByk5HaMz/crash-spec-x-ray?orgId=1&var-sig_v2=def55174167eb54817495efd62d0369938fe439ef50552397b78b37cff953233 Assert condition: s >= 0 Assert function: bool BlueStore::ExtentMap::spans_shard(uint32_t, uint32_t) Sanitized backtrace: <pre> BlueStore::Exten
+found: 60351: Bug #60351 (New): crash: bool BlueStore::ExtentMap::spans_shard(uint32_t, uint32_t): assert(s >= 0)
+excerpt: 60351: http://telemetry.front.sepia.ceph.com:4000/d/jByk5HaMz/crash-spec-x-ray?orgId=1&var-sig_v2=0d3a985ca636afa31d87b70f9ccdc7efe895cfc619d533fa578254240754474f Assert condition: s >= 0 Assert function: bool BlueStore::ExtentMap::spans_shard(uint32_t, uint32_t) Sanitized backtrace: <pre> BlueStore::Exten
+found: 60108: Bug #60108 (New): crash: void AvlAllocator::_remove_from_tree(uint64_t, uint64_t): assert(rs != range_tree.end())
+excerpt: 60108: http://telemetry.front.sepia.ceph.com:4000/d/jByk5HaMz/crash-spec-x-ray?orgId=1&var-sig_v2=3c343c50bc64082eef645a5dec6431ce3312136c5465d46be8ad72ebd7e3caae Assert condition: rs != range_tree.end() Assert function: void AvlAllocator::_remove_from_tree(uint64_t, uint64_t) Sanitized backtrace: <pre> Av
+found: 60008: Bug #60008 (New): crash: void AvlAllocator::_remove_from_tree(uint64_t, uint64_t): assert(rs->start <= start)
+excerpt: 60008: http://telemetry.front.sepia.ceph.com:4000/d/jByk5HaMz/crash-spec-x-ray?orgId=1&var-sig_v2=fa26b9478a1fa05ce58c8c4aef9adebe6eff4b7e7edbc0c7ec7b83125d647e90 Assert condition: rs->start <= start Assert function: void AvlAllocator::_remove_from_tree(uint64_t, uint64_t) Sanitized backtrace: <pre> AvlAll

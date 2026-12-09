@@ -1,0 +1,202 @@
+{
+ "attachments": [
+  {
+   "author": {
+    "id": 6998,
+    "name": "Michal Cila"
+   },
+   "content_type": "text/plain",
+   "content_url": "https://tracker.ceph.com/attachments/download/3523/pg_query.txt",
+   "created_on": "2018-06-25T07:44:44Z",
+   "description": "",
+   "filename": "pg_query.txt",
+   "filesize": 6468,
+   "id": 3523
+  },
+  {
+   "author": {
+    "id": 6998,
+    "name": "Michal Cila"
+   },
+   "content_type": "text/plain",
+   "content_url": "https://tracker.ceph.com/attachments/download/3524/radosgw_ceph_conf.txt",
+   "created_on": "2018-06-25T07:50:08Z",
+   "description": "",
+   "filename": "radosgw_ceph_conf.txt",
+   "filesize": 1943,
+   "id": 3524
+  },
+  {
+   "author": {
+    "id": 6998,
+    "name": "Michal Cila"
+   },
+   "content_type": "text/plain",
+   "content_url": "https://tracker.ceph.com/attachments/download/3525/ceph_conf.txt",
+   "created_on": "2018-06-25T07:50:08Z",
+   "description": "",
+   "filename": "ceph_conf.txt",
+   "filesize": 1939,
+   "id": 3525
+  }
+ ],
+ "author": {
+  "id": 6998,
+  "name": "Michal Cila"
+ },
+ "closed_on": null,
+ "created_on": "2018-06-25T07:53:30Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "2 - major"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "551"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": null
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "Hi,\r\n\r\nwe use Ceph RadosGW for storing and serving milions of small images. Everything is working well until recovery is running and there is at least 1 degraded object in the cluster. After that upload (PUT requests) stops working and we're getting: Client.Timeout exceeded while awaiting headers\r\n\r\nOur cluster is installed on Ubuntu 16.04. We're using Luminous with Bluestore, v12.2.5, 3x OSD+MON nodes (each has 6x 1TB Samsung SSD + blockdb on Kingston V300 480GB) + 1 RGW node.\r\n\r\nCluster state when upload is not working:\r\n\r\n<pre>\r\n  cluster:\r\n    id:     e2518c9d-0552-4cee-9dad-d176c2f79a8f\r\n    health: HEALTH_WARN\r\n            13250795/68251224 objects misplaced (19.415%)\r\n            Degraded data redundancy: 1/68251224 objects degraded (0.000%), 1 pg degraded\r\n \r\n  services:\r\n    mon: 3 daemons, quorum ceph-backup-ssd1,ceph-backup-ssd2,ceph-backup-ssd3\r\n    mgr: ceph-backup-ssd2(active), standbys: ceph-backup-ssd3, ceph-backup-ssd1\r\n    osd: 18 osds: 18 up, 18 in; 368 remapped pgs\r\n    rgw: 4 daemons active\r\n \r\n  data:\r\n    pools:   6 pools, 1184 pgs\r\n    objects: 33325k objects, 1025 GB\r\n    usage:   2689 GB used, 14075 GB / 16765 GB avail\r\n    pgs:     1/68251224 objects degraded (0.000%)\r\n             13250795/68251224 objects misplaced (19.415%)\r\n             815 active+clean\r\n             365 active+remapped+backfill_wait\r\n             3   active+remapped+backfilling\r\n             1   active+recovering+degraded\r\n \r\n  io:\r\n    client:   638 B/s rd, 0 op/s rd, 0 op/s wr\r\n    recovery: 34251 kB/s, 1095 objects/s\r\n</pre>\r\n\r\nhealth detail:\r\n\r\n<pre>\r\nHEALTH_WARN 13160078/68251224 objects misplaced (19.282%); Degraded data redundancy: 1/68251224 objects degraded (0.000%), 1 pg degraded\r\nOBJECT_MISPLACED 13160078/68251224 objects misplaced (19.282%)\r\nPG_DEGRADED Degraded data redundancy: 1/68251224 objects degraded (0.000%), 1 pg degraded\r\n    pg 14.1 is active+recovering+degraded, acting [14,5]\r\n</pre>\r\n\r\nAffected pg's query is attached in pg_query.txt file.\r\n\r\nI checked radosgw logs with debug enabled and compared logs when uploading is working and when it's not working and the only difference is that these lines are there when upload *is* working:\r\n\r\n<pre>\r\n2018-06-25 09:07:05.599764 7fa8ed156700 20 get_obj_state: rctx=0x7fa8ed14ee70 obj=prod:monitoringprod1 state=0x55bbe07ce208 s->prefetch_data=0\r\n2018-06-25 09:07:05.601909 7fa8ed156700 10 manifest: total_size = 140768\r\n2018-06-25 09:07:05.602082 7fa8ed156700 20 get_obj_state: setting s->obj_tag to d1891381-8dc4-4f9b-bddc-ad2fc3baf791.843179.890853\r\n2018-06-25 09:07:05.602305 7fa8ed156700 20 get_obj_state: rctx=0x7fa8ed14ee70 obj=prod:monitoringprod1 state=0x55bbe07ce208 s->prefetch_data=0\r\n2018-06-25 09:07:05.602916 7fa8ed156700 10 setting object write_tag=d1891381-8dc4-4f9b-bddc-ad2fc3baf791.843179.890854\r\n2018-06-25 09:07:05.610445 7fa8ed156700  2 req 890854:0.055985:s3:PUT /prod/monitoringprod1:put_obj:completing\r\n2018-06-25 09:07:05.610779 7fa8ed156700  2 req 890854:0.056353:s3:PUT /prod/monitoringprod1:put_obj:op status=0\r\n2018-06-25 09:07:05.610895 7fa8ed156700  2 req 890854:0.056468:s3:PUT /prod/monitoringprod1:put_obj:http status=200\r\n2018-06-25 09:07:05.611043 7fa8ed156700  1 ====== req done req=0x7fa8ed1502c0 op status=0 http_status=200 ======\r\n2018-06-25 09:07:05.611302 7fa8ed156700  1 civetweb: 0x55bbd7f41000: 62.240.183.203 - - [25/Jun/2018:09:07:05 +0200] \"PUT /prod/monitoringprod1 HTTP/1.1\" 200 0 - aws-sdk-nodejs/2.133.0 linux/v4.2.6 callback\r\n</pre>\r\n\r\nceph.conf for MON+OSD nodes is attached in ceph_conf.txt and radosgw's ceph.conf is attached in radosgw_ceph_conf.txt\r\n\r\nThanks for any ideas what could be wrong!",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 24645,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2018-06-28T17:53:47Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "10",
+     "property": "attr"
+    }
+   ],
+   "id": 115839,
+   "notes": "When the cluster is in recovery this is expected that we're waiting for the OSDs to respond",
+   "private_notes": false,
+   "updated_on": "2018-06-28T17:53:47Z",
+   "user": {
+    "id": 1914,
+    "name": "Abhishek Lekshmanan"
+   }
+  },
+  {
+   "created_on": "2018-07-03T08:14:09Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "22072",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 116077,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2018-07-03T08:14:09Z",
+   "user": {
+    "id": 2544,
+    "name": "Nathan Cutler"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "relations": [
+  {
+   "delay": null,
+   "id": 5299,
+   "issue_id": 24645,
+   "issue_to_id": 22072,
+   "relation_type": "relates"
+  }
+ ],
+ "start_date": "2018-06-25",
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "Upload to radosgw fails when there are degraded objects",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2018-06-28T17:53:46Z"
+}

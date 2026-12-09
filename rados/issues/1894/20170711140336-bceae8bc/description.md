@@ -1,0 +1,1 @@
+Right now the monitor doesn't really detect if it starts breaking. It should (probably using the HeartbeatMap thingy) and respond in some appropriate way (removing self from quorum until all threads are resolved, asserting, who knows).

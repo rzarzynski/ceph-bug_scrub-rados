@@ -1,0 +1,409 @@
+{
+ "assigned_to": {
+  "id": 2321,
+  "name": "Radoslaw Zarzynski"
+ },
+ "attachments": [],
+ "author": {
+  "id": 4613,
+  "name": "Adam Kupczyk"
+ },
+ "closed_on": null,
+ "created_on": "2025-02-05T19:02:27Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "4 - irritation"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": ""
+  }
+ ],
+ "description": "Observed during:\r\nhttps://pulpito.ceph.com/akupczyk-2025-02-03_16:48:13-rados-aclamk-testing-nauvoo-2025-01-29-1806-b-distro-default-smithi/8112090/\r\n\r\nI seems like admin socket command was delivered to mon.i .\r\nLogs indicate that mon.i is up and running.\r\nI am unable to see in the log if command was received and processed. \r\nNevertheless thrash_store function fails.\r\n\r\n<pre>\r\n2025-02-04T01:33:57.551 INFO:tasks.mon_thrash.mon_thrasher:thrashing mon.i\r\n2025-02-04T01:33:57.551 INFO:tasks.mon_thrash.mon_thrasher:thrashing mon.i store\r\n2025-02-04T01:33:57.551 DEBUG:teuthology.orchestra.run.smithi078:> sudo adjust-ulimits ceph-coverage /home/ubuntu/cephtest/archive/coverage timeout 120 ceph --cluster ceph tell mon.i sync_force --yes-i-really-mean-it\r\n.....\r\n2025-02-04T01:34:13.731 INFO:teuthology.orchestra.run.smithi078.stderr:Error ENXIO: problem getting command descriptions from mon.i\r\n2025-02-04T01:34:13.735 DEBUG:teuthology.orchestra.run:got remote process result: 6\r\n2025-02-04T01:34:13.735 ERROR:tasks.mon_thrash.mon_thrasher:exception:\r\nTraceback (most recent call last):\r\n  File \"/home/teuthworker/src/git.ceph.com_ceph-c_d863f9e916bc083d1553fc081d7170efbf9c8a47/qa/tasks/mon_thrash.py\", line 272, in do_thrash\r\n    self._do_thrash()\r\n  File \"/home/teuthworker/src/git.ceph.com_ceph-c_d863f9e916bc083d1553fc081d7170efbf9c8a47/qa/tasks/mon_thrash.py\", line 351, in _do_thrash\r\n    self.thrash_store(mon)\r\n  File \"/home/teuthworker/src/git.ceph.com_ceph-c_d863f9e916bc083d1553fc081d7170efbf9c8a47/qa/tasks/mon_thrash.py\", line 195, in thrash_store\r\n    out = self.manager.raw_cluster_cmd(\r\n  File \"/home/teuthworker/src/git.ceph.com_ceph-c_d863f9e916bc083d1553fc081d7170efbf9c8a47/qa/tasks/ceph_manager.py\", line 1696, in raw_cluster_cmd\r\n    return self.run_cluster_cmd(**kwargs).stdout.getvalue()\r\n......\r\nteuthology.exceptions.CommandFailedError: Command failed on smithi078 with status 6: 'sudo adjust-ulimits ceph-coverage /home/ubuntu/cephtest/archive/coverage timeout 120 ceph --cluster ceph tell mon.i sync_force --yes-i-really-mean-it'\r\n</pre>",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 69827,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2025-02-10T19:19:44Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": "15218",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 286449,
+   "notes": "Hi Chunmei! Would you mind taking a look?\nVery low priority.",
+   "private_notes": false,
+   "updated_by": {
+    "id": 13065,
+    "name": "Laura Flores"
+   },
+   "updated_on": "2025-02-18T22:15:17Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2025-02-18T22:16:16Z",
+   "details": [],
+   "id": 287359,
+   "notes": "Note from scrub: in progress",
+   "private_notes": false,
+   "updated_on": "2025-02-18T22:16:16Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2025-02-24T19:19:51Z",
+   "details": [],
+   "id": 288367,
+   "notes": "Bump up",
+   "private_notes": false,
+   "updated_on": "2025-02-24T19:19:51Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2025-03-03T19:43:32Z",
+   "details": [],
+   "id": 289215,
+   "notes": "Bump up",
+   "private_notes": false,
+   "updated_on": "2025-03-03T19:43:32Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2025-03-10T19:07:59Z",
+   "details": [],
+   "id": 289832,
+   "notes": "Hey @liucm have you had a chance to look at this one yet? Writing from bug scrub.",
+   "private_notes": false,
+   "updated_on": "2025-03-10T19:07:59Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2025-03-17T18:36:13Z",
+   "details": [],
+   "id": 290625,
+   "notes": "There is no many place where `ENXIO` can be generated. The only interesting from this case's perspective is in `MonClient`:\r\n\r\n<pre>\r\nint monc_error_category::from_code(int ev) const noexcept {\r\n  // ...\r\n  case monc_errc::mon_unavailable:\r\n    return -ENXIO;\r\n  }     \r\n  return -EDOM; \r\n}\r\n</pre>\r\n\r\nThe error is triggered locally, on client which explain why the monitor is in so good shape.\r\n\r\n<pre>\r\nvoid MonClient::_send_command(MonCommand *r)\r\n{\r\n  if (r->is_tell()) {\r\n    ++r->send_attempts;\r\n    if (r->send_attempts > cct->_conf->mon_client_directed_command_retry) {\r\n      _finish_command(r, monc_errc::mon_unavailable, \"mon unavailable\", {});\r\n      return;\r\n    }\r\n</pre>\r\n\r\nJust a network issue?",
+   "private_notes": false,
+   "updated_on": "2025-03-17T18:36:13Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2025-04-14T15:57:53Z",
+   "details": [],
+   "id": 293005,
+   "notes": "/a/lflores-2025-04-11_19:10:45-rados-wip-lflores-testing-3-2025-04-11-1140-distro-default-smithi/8236071\r\n<pre>\r\n2025-04-11T22:03:32.727 INFO:teuthology.orchestra.run.smithi033.stderr:2025-04-11T22:03:32.725+0000 7f790affd640  1 -- 172.21.15.33:0/2670119760 >> v1:172.21.15.33:6789/0 conn(0x7f78fc025e50 legacy=0x7f78fc023b90 unknown :-1 s=STATE_CONNECTION_ESTABLISHED l=1).mark_down\r\n2025-04-11T22:03:32.727 INFO:teuthology.orchestra.run.smithi033.stderr:2025-04-11T22:03:32.725+0000 7f790affd640  1 -- 172.21.15.33:0/2670119760 >> v1:172.21.15.33:6789/0 conn(0x7f78fc025e50 legacy=0x7f78fc023b90 unknown :-1 s=STATE_CLOSED l=1).mark_down\r\n2025-04-11T22:03:32.727 INFO:teuthology.orchestra.run.smithi033.stderr:Error ENXIO: problem getting command descriptions from mon.a\r\n2025-04-11T22:03:32.730 DEBUG:teuthology.orchestra.run:got remote process result: 6\r\n2025-04-11T22:03:32.731 ERROR:tasks.mon_thrash.mon_thrasher:exception:\r\nTraceback (most recent call last):\r\n  File \"/home/teuthworker/src/github.com_ceph_ceph-c_53db63c25c110e0783b285a87917757e2216986c/qa/tasks/mon_thrash.py\", line 272, in do_thrash\r\n    self._do_thrash()\r\n  File \"/home/teuthworker/src/github.com_ceph_ceph-c_53db63c25c110e0783b285a87917757e2216986c/qa/tasks/mon_thrash.py\", line 351, in _do_thrash\r\n    self.thrash_store(mon)\r\n  File \"/home/teuthworker/src/github.com_ceph_ceph-c_53db63c25c110e0783b285a87917757e2216986c/qa/tasks/mon_thrash.py\", line 195, in thrash_store\r\n    out = self.manager.raw_cluster_cmd(\r\n  File \"/home/teuthworker/src/github.com_ceph_ceph-c_53db63c25c110e0783b285a87917757e2216986c/qa/tasks/ceph_manager.py\", line 1696, in raw_cluster_cmd\r\n    return self.run_cluster_cmd(**kwargs).stdout.getvalue()\r\n  File \"/home/teuthworker/src/github.com_ceph_ceph-c_53db63c25c110e0783b285a87917757e2216986c/qa/tasks/ceph_manager.py\", line 1687, in run_cluster_cmd\r\n    return self.controller.run(**kwargs)\r\n  File \"/home/teuthworker/src/git.ceph.com_teuthology_dc15ac4a651ab5968cb4ffaa9ef0ff1a02484ea2/teuthology/orchestra/remote.py\", line 535, in run\r\n    r = self._runner(client=self.ssh, name=self.shortname, **kwargs)\r\n  File \"/home/teuthworker/src/git.ceph.com_teuthology_dc15ac4a651ab5968cb4ffaa9ef0ff1a02484ea2/teuthology/orchestra/run.py\", line 461, in run\r\n    r.wait()\r\n  File \"/home/teuthworker/src/git.ceph.com_teuthology_dc15ac4a651ab5968cb4ffaa9ef0ff1a02484ea2/teuthology/orchestra/run.py\", line 161, in wait\r\n    self._raise_for_status()\r\n  File \"/home/teuthworker/src/git.ceph.com_teuthology_dc15ac4a651ab5968cb4ffaa9ef0ff1a02484ea2/teuthology/orchestra/run.py\", line 181, in _raise_for_status\r\n    raise CommandFailedError(\r\nteuthology.exceptions.CommandFailedError: Command failed on smithi033 with status 6: 'sudo adjust-ulimits ceph-coverage /home/ubuntu/cephtest/archive/coverage timeout 120 ceph --cluster ceph tell mon.a sync_force --yes-i-really-mean-it'\r\n</pre>",
+   "private_notes": false,
+   "updated_on": "2025-04-14T15:57:53Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2025-04-14T18:43:16Z",
+   "details": [],
+   "id": 293014,
+   "notes": "scrub note: observing for reoccurrences.",
+   "private_notes": false,
+   "updated_on": "2025-04-14T18:43:16Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2025-04-16T22:42:45Z",
+   "details": [],
+   "id": 293310,
+   "notes": "/a/lflores-2025-04-11_19:10:45-rados-wip-lflores-testing-3-2025-04-11-1140-distro-default-smithi/8236071",
+   "private_notes": false,
+   "updated_on": "2025-04-16T22:42:45Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2025-04-21T21:37:16Z",
+   "details": [],
+   "id": 293583,
+   "notes": "Bump up",
+   "private_notes": false,
+   "updated_on": "2025-04-21T21:37:16Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2025-05-06T17:08:52Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": null,
+     "old_value": "15218",
+     "property": "attr"
+    }
+   ],
+   "id": 294809,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2025-05-06T17:08:52Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2025-06-19T21:44:03Z",
+   "details": [],
+   "id": 297810,
+   "notes": "/a/skanta-2025-06-12_09:21:16-rados-wip-bharath2-testing-2025-06-10-0545-distro-default-smithi/8324808\r\n<pre>\r\n2025-06-14T18:41:22.350 INFO:teuthology.orchestra.run.smithi016.stderr:2025-06-14T18:41:22.347+0000 7f3c7e7fc640 20 monclient: _un_backoff reopen_interval_multipler now 1\r\n2025-06-14T18:41:22.351 INFO:teuthology.orchestra.run.smithi016.stderr:2025-06-14T18:41:22.351+0000 7f3c9ed76640  1 -- 172.21.15.16:0/3998766958 >> v1:172.21.15.16:6790/0 conn(0x7f3c6408ce90 legacy=0x7f3c6408d290 unknown :-1 s=STATE_CONNECTION_ESTABLISHED l=1).operator() setting up a delay queue\r\n2025-06-14T18:41:23.354 INFO:teuthology.orchestra.run.smithi016.stderr:2025-06-14T18:41:23.347+0000 7f3c7e7fc640 10 monclient: tick\r\n2025-06-14T18:41:23.354 INFO:teuthology.orchestra.run.smithi016.stderr:2025-06-14T18:41:23.347+0000 7f3c7e7fc640 10 monclient: _check_auth_tickets\r\n2025-06-14T18:41:23.354 INFO:teuthology.orchestra.run.smithi016.stderr:2025-06-14T18:41:23.347+0000 7f3c7e7fc640 20 monclient: _check_auth_rotating not needed by client.admin\r\n2025-06-14T18:41:24.349 INFO:teuthology.orchestra.run.smithi016.stderr:2025-06-14T18:41:24.347+0000 7f3c7e7fc640 10 monclient: tick\r\n2025-06-14T18:41:24.349 INFO:teuthology.orchestra.run.smithi016.stderr:2025-06-14T18:41:24.347+0000 7f3c7e7fc640 10 monclient: _check_auth_tickets\r\n2025-06-14T18:41:24.350 INFO:teuthology.orchestra.run.smithi016.stderr:2025-06-14T18:41:24.347+0000 7f3c7e7fc640 20 monclient: _check_auth_rotating not needed by client.admin\r\n2025-06-14T18:41:25.350 INFO:teuthology.orchestra.run.smithi016.stderr:2025-06-14T18:41:25.347+0000 7f3c7e7fc640 10 monclient: tick\r\n2025-06-14T18:41:25.350 INFO:teuthology.orchestra.run.smithi016.stderr:2025-06-14T18:41:25.347+0000 7f3c7e7fc640 10 monclient: _check_auth_tickets\r\n2025-06-14T18:41:25.350 INFO:teuthology.orchestra.run.smithi016.stderr:2025-06-14T18:41:25.347+0000 7f3c7e7fc640 20 monclient: _check_auth_rotating not needed by client.admin\r\n2025-06-14T18:41:25.350 INFO:teuthology.orchestra.run.smithi016.stderr:2025-06-14T18:41:25.347+0000 7f3c7e7fc640  5 monclient: _check_tell_commands timeout tell command 1\r\n2025-06-14T18:41:25.350 INFO:teuthology.orchestra.run.smithi016.stderr:2025-06-14T18:41:25.347+0000 7f3c7e7fc640 10 monclient: _finish_command 1 = monc:6 mon unavailable\r\n2025-06-14T18:41:25.350 INFO:teuthology.orchestra.run.smithi016.stderr:2025-06-14T18:41:25.347+0000 7f3c7e7fc640  1 -- 172.21.15.16:0/3998766958 >> v1:172.21.15.16:6790/0 conn(0x7f3c6408ce90 legacy=0x7f3c6408d290 unknown :-1 s=STATE_CONNECTION_ESTABLISHED l=1).mark_down\r\n2025-06-14T18:41:25.350 INFO:teuthology.orchestra.run.smithi016.stderr:2025-06-14T18:41:25.347+0000 7f3c7e7fc640  1 -- 172.21.15.16:0/3998766958 >> v1:172.21.15.16:6790/0 conn(0x7f3c6408ce90 legacy=0x7f3c6408d290 unknown :-1 s=STATE_CLOSED l=1).mark_down\r\n2025-06-14T18:41:25.350 INFO:teuthology.orchestra.run.smithi016.stderr:2025-06-14T18:41:25.347+0000 7f3c9f577640  1 -- 172.21.15.16:0/3998766958 reap_dead start\r\n2025-06-14T18:41:25.350 INFO:teuthology.orchestra.run.smithi016.stderr:Error ENXIO: problem getting command descriptions from mon.b\r\n2025-06-14T18:41:25.355 DEBUG:teuthology.orchestra.run:got remote process result: 6\r\n2025-06-14T18:41:25.356 ERROR:tasks.mon_thrash.mon_thrasher:exception:\r\nTraceback (most recent call last):\r\n  File \"/home/teuthworker/src/github.com_ceph_ceph-c_faff8cee24632b6600c7f987139f29c792e0096c/qa/tasks/mon_thrash.py\", line 272, in do_thrash\r\n    self._do_thrash()\r\n  File \"/home/teuthworker/src/github.com_ceph_ceph-c_faff8cee24632b6600c7f987139f29c792e0096c/qa/tasks/mon_thrash.py\", line 351, in _do_thrash\r\n    self.thrash_store(mon)\r\n  File \"/home/teuthworker/src/github.com_ceph_ceph-c_faff8cee24632b6600c7f987139f29c792e0096c/qa/tasks/mon_thrash.py\", line 195, in thrash_store\r\n    out = self.manager.raw_cluster_cmd(\r\n  File \"/home/teuthworker/src/github.com_ceph_ceph-c_faff8cee24632b6600c7f987139f29c792e0096c/qa/tasks/ceph_manager.py\", line 1696, in raw_cluster_cmd\r\n    return self.run_cluster_cmd(**kwargs).stdout.getvalue()\r\n  File \"/home/teuthworker/src/github.com_ceph_ceph-c_faff8cee24632b6600c7f987139f29c792e0096c/qa/tasks/ceph_manager.py\", line 1687, in run_cluster_cmd\r\n    return self.controller.run(**kwargs)\r\n  File \"/home/teuthworker/src/git.ceph.com_teuthology_eaeb97003cfc43fc86754e4e45e7b398c784dedf/teuthology/orchestra/remote.py\", line 535, in run\r\n    r = self._runner(client=self.ssh, name=self.shortname, **kwargs)\r\n  File \"/home/teuthworker/src/git.ceph.com_teuthology_eaeb97003cfc43fc86754e4e45e7b398c784dedf/teuthology/orchestra/run.py\", line 461, in run\r\n    r.wait()\r\n  File \"/home/teuthworker/src/git.ceph.com_teuthology_eaeb97003cfc43fc86754e4e45e7b398c784dedf/teuthology/orchestra/run.py\", line 161, in wait\r\n    self._raise_for_status()\r\n  File \"/home/teuthworker/src/git.ceph.com_teuthology_eaeb97003cfc43fc86754e4e45e7b398c784dedf/teuthology/orchestra/run.py\", line 181, in _raise_for_status\r\n    raise CommandFailedError(\r\nteuthology.exceptions.CommandFailedError: Command failed on smithi016 with status 6: 'sudo adjust-ulimits ceph-coverage /home/ubuntu/cephtest/archive/coverage timeout 120 ceph --cluster ceph tell mon.b sync_force --yes-i-really-mean-it'\r\n</pre>",
+   "private_notes": false,
+   "updated_on": "2025-06-19T21:44:03Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2025-06-23T18:10:32Z",
+   "details": [],
+   "id": 298072,
+   "notes": "If we can exclude @mon.b@ being the dead, it might be just a networking issue.",
+   "private_notes": false,
+   "updated_on": "2025-06-23T18:10:32Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2025-07-01T19:02:59Z",
+   "details": [],
+   "id": 299498,
+   "notes": "/a/yuriw-2025-06-28_18:55:21-rados-wip-yuri-testing-2025-06-28-0812-distro-default-smithi/8355184",
+   "private_notes": false,
+   "updated_on": "2025-07-01T19:02:59Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2025-07-07T21:43:02Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": "12136",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 300165,
+   "notes": "Hi @amathuri! Would you mind taking a look?",
+   "private_notes": false,
+   "updated_on": "2025-07-07T21:43:02Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2025-07-08T18:37:56Z",
+   "details": [],
+   "id": 300747,
+   "notes": "So far, the only occurrences have been on main.",
+   "private_notes": false,
+   "updated_by": {
+    "id": 13065,
+    "name": "Laura Flores"
+   },
+   "updated_on": "2025-07-08T18:38:28Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2025-07-14T18:24:59Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": "2321",
+     "old_value": "12136",
+     "property": "attr"
+    }
+   ],
+   "id": 307996,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2025-07-14T18:24:59Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2025-07-21T18:13:49Z",
+   "details": [],
+   "id": 313359,
+   "notes": "Bump up.",
+   "private_notes": false,
+   "updated_on": "2025-07-21T18:13:49Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2025-08-13T21:31:22Z",
+   "details": [],
+   "id": 317178,
+   "notes": "/a/skanta-2025-08-05_03:51:26-rados-wip-bharath9-testing-2025-08-05-0506-distro-default-smithi/8424384",
+   "private_notes": false,
+   "updated_on": "2025-08-13T21:31:22Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2025-11-24T20:58:55Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "45761",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 327893,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2025-11-24T20:58:55Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "relations": [
+  {
+   "delay": null,
+   "id": 22937,
+   "issue_id": 45761,
+   "issue_to_id": 69827,
+   "relation_type": "relates"
+  }
+ ],
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "Admin socket command not delivered to mon OR thrash_store does not work",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2025-08-13T21:31:22Z"
+}

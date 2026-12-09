@@ -1,0 +1,213 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 6001,
+  "name": "Pietari Hyv\u00e4rinen"
+ },
+ "category": {
+  "id": 116,
+  "name": "EC Pools"
+ },
+ "closed_on": null,
+ "created_on": "2021-04-14T13:21:36Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Community (user)"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "618"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "<pre><code class=\"text\">\r\n# ceph osd erasure-code-profile set CLAY8-4-11 plugin=clay k=8 m=4 d=11 crush-failure-domain=host\r\n# ceph osd pool create clay8-4-11 erasure CLAY8-4-11\r\n</code></pre>\r\n\r\n(meanwhile 1/5 mons goes down.)\r\n\r\nload: clay pool 'clay8-4-11' created\r\n\r\n\r\n<pre><code class=\"text\">\r\n# ceph crash info 2021-04-14T12:21:16.238842Z_19631c22-0260-4d8d-a3f7-d9a163522bc9\r\n{\r\n    \"assert_condition\": \"(*__errno_location ()) == 4\",\r\n    \"assert_file\": \"/home/jenkins-build/build/workspace/ceph-build/ARCH/x86_64/AVAILABLE_ARCH/x86_64/AVAILABLE_DIST/centos8/DIST/centos8/MACHINE_SIZE/gigantic/release/16.2.0/rpm/el8/BUILD/ceph-16.2.0/src/common/fork_function.h\",\r\n    \"assert_func\": \"int fork_function(int, std::ostream&, std::function<signed char()>)\",\r\n    \"assert_line\": 38,\r\n    \"assert_msg\": \"/home/jenkins-build/build/workspace/ceph-build/ARCH/x86_64/AVAILABLE_ARCH/x86_64/AVAILABLE_DIST/centos8/DIST/centos8/MACHINE_SIZE/gigantic/release/16.2.0/rpm/el8/BUILD/ceph-16.2.0/src/common/fork_function.h: In function 'int fork_function(int, std::ostream&, std::function<signed char()>)' thread 7fe067c7e700 time 2021-04-14T12:21:16.228050+0000\\n/home/jenkins-build/build/workspace/ceph-build/ARCH/x86_64/AVAILABLE_ARCH/x86_64/AVAILABLE_DIST/centos8/DIST/centos8/MACHINE_SIZE/gigantic/release/16.2.0/rpm/el8/BUILD/ceph-16.2.0/src/common/fork_function.h: 38: FAILED ceph_assert((*__errno_location ()) == 4)\\n\",\r\n    \"assert_thread_name\": \"fn_monstore\",\r\n    \"backtrace\": [\r\n        \"/lib64/libpthread.so.0(+0x12b20) [0x7fe075a60b20]\",\r\n        \"gsignal()\",\r\n        \"abort()\",\r\n        \"(ceph::__ceph_assert_fail(char const*, char const*, int, char const*)+0x1a9) [0x7fe077f66399]\",\r\n        \"/usr/lib64/ceph/libceph-common.so.2(+0x276562) [0x7fe077f66562]\",\r\n        \"(CrushTester::test_with_fork(int)+0x796) [0x7fe078512e46]\",\r\n        \"(OSDMonitor::prepare_new_pool(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >&, int, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, unsigned int, unsigned int, unsigned int, unsigned long, unsigned long, float, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, unsigned int, unsigned long, OSDMonitor::FastReadType, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::ostream*)+0x42c) [0x558965d0176c]\",\r\n        \"(OSDMonitor::prepare_command_impl(boost::intrusive_ptr<MonOpRequest>, std::map<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, boost::variant<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, bool, long, double, std::vector<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::allocator<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > > >, std::vector<long, std::allocator<long> >, std::vector<double, std::allocator<double> > >, std::less<void>, std::allocator<std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const, boost::variant<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, bool, long, double, std::vector<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::allocator<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > > >, std::vector<long, std::allocator<long> >, std::vector<double, std::allocator<double> > > > > > const&)+0x184fa) [0x558965d2994a]\",\r\n        \"(OSDMonitor::prepare_command(boost::intrusive_ptr<MonOpRequest>)+0xf4) [0x558965d34e44]\",\r\n        \"(OSDMonitor::prepare_update(boost::intrusive_ptr<MonOpRequest>)+0x373) [0x558965d390b3]\",\r\n        \"(PaxosService::dispatch(boost::intrusive_ptr<MonOpRequest>)+0xa6d) [0x558965cba8ed]\",\r\n        \"(PaxosService::C_RetryMessage::_finish(int)+0x64) [0x558965c0ed34]\",\r\n        \"(C_MonOp::finish(int)+0x49) [0x558965bad9e9]\",\r\n        \"(Context::complete(int)+0xd) [0x558965baaf6d]\",\r\n        \"(void finish_contexts<std::__cxx11::list<Context*, std::allocator<Context*> > >(ceph::common::CephContext*, std::__cxx11::list<Context*, std::allocator<Context*> >&, int)+0xa5) [0x558965bd6a55]\",\r\n        \"(PaxosService::_active()+0x1cb) [0x558965cbb7fb]\",\r\n        \"(Context::complete(int)+0xd) [0x558965baaf6d]\",\r\n        \"(void finish_contexts<std::__cxx11::list<Context*, std::allocator<Context*> > >(ceph::common::CephContext*, std::__cxx11::list<Context*, std::allocator<Context*> >&, int)+0xa5) [0x558965bd6a55]\",\r\n        \"(Paxos::finish_round()+0x169) [0x558965cb20e9]\",\r\n        \"(Paxos::commit_finish()+0x8c0) [0x558965cb4c10]\",\r\n        \"(C_Committed::finish(int)+0x45) [0x558965cb8845]\",\r\n        \"(Context::complete(int)+0xd) [0x558965baaf6d]\",\r\n        \"(MonitorDBStore::C_DoTransaction::finish(int)+0x98) [0x558965cb8568]\",\r\n        \"(Context::complete(int)+0xd) [0x558965baaf6d]\",\r\n        \"(Finisher::finisher_thread_entry()+0x1a5) [0x7fe078005485]\",\r\n        \"/lib64/libpthread.so.0(+0x814a) [0x7fe075a5614a]\",\r\n        \"clone()\"\r\n    ],\r\n    \"ceph_version\": \"16.2.0\",\r\n    \"crash_id\": \"2021-04-14T12:21:16.238842Z_19631c22-0260-4d8d-a3f7-d9a163522bc9\",\r\n    \"entity_name\": \"mon.devel-mon0\",\r\n    \"os_id\": \"centos\",\r\n    \"os_name\": \"CentOS Linux\",\r\n    \"os_version\": \"8\",\r\n    \"os_version_id\": \"8\",\r\n    \"process_name\": \"ceph-mon\",\r\n    \"stack_sig\": \"cab9fae193e00d677d17df21977fd8ff289735b590a62f5d80d50397bfbd9a84\",\r\n    \"timestamp\": \"2021-04-14T12:21:16.238842Z\",\r\n    \"utsname_hostname\": \"devel-mon0.novalocal\",\r\n    \"utsname_machine\": \"x86_64\",\r\n    \"utsname_release\": \"4.18.0-147.3.1.el8_1.x86_64\",\r\n    \"utsname_sysname\": \"Linux\",\r\n    \"utsname_version\": \"#1 SMP Fri Jan 3 23:55:26 UTC 2020\"\r\n}\r\n</code></pre>\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 50355,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2021-04-14T13:23:30Z",
+   "details": [],
+   "id": 190326,
+   "notes": "Maybe related #46266.\r\n\r\njerasure pool creation is successfull ( without mon crash).",
+   "private_notes": false,
+   "updated_on": "2021-04-14T13:23:30Z",
+   "user": {
+    "id": 6001,
+    "name": "Pietari Hyv\u00e4rinen"
+   }
+  },
+  {
+   "created_on": "2021-04-21T06:36:26Z",
+   "details": [
+    {
+     "name": "fixed_version_id",
+     "new_value": "621",
+     "old_value": "619",
+     "property": "attr"
+    }
+   ],
+   "id": 192163,
+   "notes": null,
+   "private_notes": false,
+   "updated_on": "2021-04-21T06:36:26Z",
+   "user": {
+    "id": 789,
+    "name": "Lo\u00efc Dachary"
+   }
+  },
+  {
+   "created_on": "2021-05-05T14:21:19Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "category_id",
+     "new_value": null,
+     "old_value": "3",
+     "property": "attr"
+    }
+   ],
+   "id": 194008,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2021-05-05T14:21:19Z",
+   "user": {
+    "id": 3,
+    "name": "Sage Weil"
+   }
+  },
+  {
+   "created_on": "2021-05-11T08:13:53Z",
+   "details": [
+    {
+     "name": "fixed_version_id",
+     "new_value": null,
+     "old_value": "621",
+     "property": "attr"
+    }
+   ],
+   "id": 194681,
+   "notes": null,
+   "private_notes": false,
+   "updated_on": "2021-05-11T08:13:53Z",
+   "user": {
+    "id": 789,
+    "name": "Lo\u00efc Dachary"
+   }
+  },
+  {
+   "created_on": "2021-09-21T20:33:10Z",
+   "details": [
+    {
+     "name": "category_id",
+     "new_value": "116",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 203397,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2021-09-21T20:33:10Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "Monitor node crashing while creating new clay pool",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2021-09-21T20:33:10Z"
+}

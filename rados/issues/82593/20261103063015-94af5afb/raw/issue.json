@@ -1,0 +1,104 @@
+{
+ "assigned_to": {
+  "id": 16108,
+  "name": "Prachi  Lasurkar"
+ },
+ "attachments": [],
+ "author": {
+  "id": 16108,
+  "name": "Prachi  Lasurkar"
+ },
+ "closed_on": null,
+ "created_on": "2026-11-03T06:30:15Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": ""
+  }
+ ],
+ "description": "A 0-weight CRUSH rule when applied can result in a pool having no eligible OSDs consequently make the pool's data unavailable.\r\n\r\nFor eg in this case:\r\nExisting RGW index pools were using HDD-based CRUSH rules.\r\nA new CRUSH rule was created for the RGW index pool to use SSD OSDs.\r\nNew OSDs were added with a default CRUSH weight of 0.\r\nThe RGW index pool was changed from the HDD-based rule to the SSD-based rule.\r\nSince the SSD OSDs had a CRUSH weight of 0, the pool had no eligible OSDs, resulting in data unavailability/outage.\r\n\r\nAsk:\r\nCeph should warn users when a 0-weight CRUSH rule is in use and require explicit confirmation (with --yes-i-really-really-mean-it argument) before applying such a rule to a pool.\r\n\r\nScenario 1 - Warning when a 0-weight rule is\u202falready in use \r\nThis covers the case where the situation has already happened  \r\ni.e  A pool is already pointing to a CRUSH rule whose OSDs all have weight=0. Ceph should detect this and surface a warning in cluster health. \r\nceph status  \u2192  HEALTH_WARN  \u2192  \"pool 'rgw-index' crush rule 'ssd-rule' has no eligible OSDs (all weights are 0)\" \r\n\r\nScenario 2 - Warning +\u202f--yes-i-really-really-mean-it\u202fwhen\u202fapplying\u202fa 0-weight rule \r\nThis is the prevention side. Before the pool is changed, Ceph checks the new rule, detects all-zero weights, and blocks the command with an explicit warning.  \r\nBlock\u202fceph osd pool set <pool> crush_rule <rule>\u202fwith a descriptive error and require\u202f--yes-i-really-really-mean-it\u202fwhen the new rule has all-zero OSD weight. \r\n \r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "fixed_version": {
+  "id": 717,
+  "name": "v24.0.0"
+ },
+ "id": 82593,
+ "is_private": false,
+ "journals": [],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 2,
+  "is_closed": false,
+  "name": "In Progress"
+ },
+ "subject": "Add warnings and confirmation when apply 0-weight CRUSH rules to pool",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 2,
+  "name": "Feature"
+ },
+ "updated_on": "2026-11-03T06:30:15Z"
+}

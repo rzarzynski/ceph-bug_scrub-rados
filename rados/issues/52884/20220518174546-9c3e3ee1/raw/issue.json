@@ -1,0 +1,212 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 13267,
+  "name": "jianwei zhang"
+ },
+ "category": {
+  "id": 124,
+  "name": "Peering"
+ },
+ "closed_on": null,
+ "created_on": "2021-10-11T05:28:44Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "1 - critical"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": "2021-10-08"
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "607"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": "46281"
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "Reproduce:\r\n(1) ceph cluster not running any client IO\r\n(2) only ceph osd in osd.14 operation ( add new osd to cluster)\r\n\r\nReason:\r\n(1) There is no data on the new OSD, it is empty OSD;\r\n(2) The new OSD requires a full copy from primary OSD;\r\n(3) If primary OSD's PGlog entries count < osd_min_pg_log_entries(3000), /// this is the case important point\r\nThe primary OSD thinks the new OSD can recovery by PGlog\r\n(4) primary OSD send PGlog to new OSD,\r\n(5) new OSD receive PGlog, it has two ways to handle these PGlog:\r\n /// one way is backfill, directly claim pglog\r\n /// one way is recovery, loop pglog to merge\r\n(6) The recovery way(loop pglog to merge ) average handle latency is 109ms\r\nThe backfill way(directly claim pglog) average handle latency is 14ms\r\n\r\n(7) So we should use backfill instead of recovery for add new OSD\r\n\r\nSigned-off-by: Jianwei Zhang jianwei1216@qq.com",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 52884,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2021-10-11T05:29:15Z",
+   "details": [],
+   "id": 204142,
+   "notes": "https://github.com/ceph/ceph/pull/43482",
+   "private_notes": false,
+   "updated_on": "2021-10-11T05:29:15Z",
+   "user": {
+    "id": 13267,
+    "name": "jianwei zhang"
+   }
+  },
+  {
+   "created_on": "2021-10-11T22:08:37Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "13",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 204163,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2021-10-11T22:08:37Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  },
+  {
+   "created_on": "2021-10-21T05:54:31Z",
+   "details": [
+    {
+     "name": "fixed_version_id",
+     "new_value": null,
+     "old_value": "638",
+     "property": "attr"
+    }
+   ],
+   "id": 204657,
+   "notes": null,
+   "private_notes": false,
+   "updated_on": "2021-10-21T05:54:31Z",
+   "user": {
+    "id": 789,
+    "name": "Lo\u00efc Dachary"
+   }
+  },
+  {
+   "created_on": "2022-05-16T09:40:02Z",
+   "details": [],
+   "id": 216251,
+   "notes": "https://github.com/ceph/ceph/pull/46281\r\n\r\nadd codes for master branch",
+   "private_notes": false,
+   "updated_on": "2022-05-16T09:40:02Z",
+   "user": {
+    "id": 13267,
+    "name": "jianwei zhang"
+   }
+  },
+  {
+   "created_on": "2022-05-17T01:38:02Z",
+   "details": [],
+   "id": 216308,
+   "notes": "<pre><code class=\"text\">\r\n    osd: optimize pg peering latency when add new osd that need backfill\r\n    \r\n    set last_backfill to MIN when creating pg\r\n    \r\n    This happens when the newly created(caused by adding or deleting osd)\r\n    pg has its pglog (head, tail) that is empty pglog(0,0),\r\n    but it still continuous with the authoritative log(0, 3000),\r\n    In this case, we use backfill instead of recovery.\r\n    \r\n    If the authoritative log (6000,9000), that is, tail > 3000,\r\n    then the newly created pg (0,0) will naturally go directly to the backfill path,\r\n    because there is no intersection between the two.\r\n    \r\n    If the osd is offline for a short time,\r\n    the pg on it will still be continuous with the authoritative log.\r\n    In this case, the recovery path will still be taken, not backfill.\r\n    \r\n    There are 2 benefits\r\n    1. Backfill has lower latency than recovery in processing pglog during peering\r\n    2. When choose_acting, the backfill osd will not be considered,\r\n       when osd is continuously added/deleted, the number of acting changes can be reduced.\r\n    \r\n    Fix : https://tracker.ceph.com/issues/52884\r\n    \r\n    Signed-off-by: Jianwei Zhang <jianwei1216@qq.com>\r\n</code></pre>\r\n",
+   "private_notes": false,
+   "updated_on": "2022-05-17T01:38:02Z",
+   "user": {
+    "id": 13267,
+    "name": "jianwei zhang"
+   }
+  },
+  {
+   "created_on": "2022-05-18T17:45:46Z",
+   "details": [
+    {
+     "name": "21",
+     "new_value": "46281",
+     "old_value": "43482",
+     "property": "cf"
+    }
+   ],
+   "id": 216425,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2022-05-18T17:45:46Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 13,
+  "is_closed": false,
+  "name": "Fix Under Review"
+ },
+ "subject": "osd: optimize pg peering latency when add new osd that need backfill",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2022-05-18T17:45:46Z"
+}

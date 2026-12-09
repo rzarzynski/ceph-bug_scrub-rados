@@ -1,0 +1,412 @@
+{
+ "assigned_to": {
+  "id": 13065,
+  "name": "Laura Flores"
+ },
+ "attachments": [],
+ "author": {
+  "id": 11750,
+  "name": "Denis Polom"
+ },
+ "closed_on": null,
+ "created_on": "2024-06-27T20:51:24Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Community (user)"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": "squid"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "666"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": ""
+  }
+ ],
+ "description": "Hi guys, \r\nwe had planned DC outage and we set noout and norebalance flags on our Ceph Quincy 17.2.7 cluster with DC as failure domain, balancer with upmap and perfectly balanced. Cluster has 1431 OSDs, 2 mons and 1 mgr in each DC. \r\nAfter our DC goes down we had a lot of inactive PGs because balancer started to move PGs. \r\nOur active MGR was placed in DC that had planned outage. According logs our DC goes down at 10:01 and MGR from another DC took over active state. At 10:02 balancer started with moving PGs.\r\n\r\nFragments of logs are below:\r\n\r\n* mgr1 in DC with outage:\r\n\r\n  * mgr log\r\n<pre>\r\n2024-06-25T10:00:32.757+0200 7f30b3f8a700  0 ms_deliver_dispatch: unhandled message 0x55ff96a72420 mon_map magic: 0 v1\r\nfrom mon.5 v2:10.255.28.16:3300/0\r\n2024-06-25T10:00:36.085+0200 7f30b3f8a700  0 client.0 ms_handle_reset on v2:10.255.28.16:3300/0\r\n2024-06-25T10:00:36.085+0200 7f30b3f8a700  0 client.0 ms_handle_reset on v2:10.255.28.16:3300/0\r\n2024-06-25T10:00:36.173+0200 7f30b3f8a700  0 ms_deliver_dispatch: unhandled message 0x55ff96a72420 mon_map magic: 0 v1 from mon.1 v2:10.255.23.16:3300/0\r\n2024-06-25T10:00:41.005+0200 7f30b3f8a700  0 client.0 ms_handle_reset on v2:10.255.23.16:3300/0\r\n2024-06-25T10:00:41.005+0200 7f30b3f8a700  0 client.0 ms_handle_reset on v2:10.255.23.16:3300/0\r\n2024-06-25T10:00:41.045+0200 7f30b3f8a700  0 ms_deliver_dispatch: unhandled message 0x55ff96a738c0 mon_map magic: 0 v1 from mon.5 v2:10.255.28.16:3300/0\r\n</pre>\r\n\r\n* from mgr that took over the activ state:\r\n\r\n  * journal log\r\n  <pre>\r\nJun 25 10:00:20 tt4-tvmc1.an.iszn.cz ceph-mgr[1637388]: [25/Jun/2024:10:00:20] ENGINE Bus STOPPING\r\nJun 25 10:00:25 tt4-tvmc1.an.iszn.cz ceph-mgr[1637388]: [25/Jun/2024:10:00:25] ENGINE HTTP Server cherrypy._cpwsgi_server.CP>\r\nJun 25 10:00:25 tt4-tvmc1.an.iszn.cz ceph-mgr[1637388]: [25/Jun/2024:10:00:25] ENGINE Stopped thread '_TimeoutMonitor'.\r\nJun 25 10:00:25 tt4-tvmc1.an.iszn.cz ceph-mgr[1637388]: [25/Jun/2024:10:00:25] ENGINE Bus STOPPED\r\nJun 25 10:00:25 tt4-tvmc1.an.iszn.cz ceph-mgr[1637388]: [25/Jun/2024:10:00:25] ENGINE Bus STARTING\r\nJun 25 10:00:25 tt4-tvmc1.an.iszn.cz ceph-mgr[1637388]: [25/Jun/2024:10:00:25] ENGINE Started monitor thread '_TimeoutMonito>\r\nJun 25 10:00:26 tt4-tvmc1.an.iszn.cz ceph-mgr[1637388]: [25/Jun/2024:10:00:26] ENGINE Serving on http://:::9283\r\nJun 25 10:00:26 tt4-tvmc1.an.iszn.cz ceph-mgr[1637388]: [25/Jun/2024:10:00:26] ENGINE Bus STARTED\r\n  </pre>\r\n\r\n  * mgr log\r\n<pre>\r\n2024-06-25T10:01:05.247+0200 7f05130cb700  0 [balancer INFO root] prepared 100/100 changes\r\n2024-06-25T10:01:05.247+0200 7f05130cb700  0 log_channel(balancer) log [INF] : prepared 100/100 changes\r\n2024-06-25T10:01:05.251+0200 7f05130cb700  0 [balancer INFO root] Executing plan auto_2024-06-25_08:01:02\r\n2024-06-25T10:01:05.251+0200 7f05130cb700  0 log_channel(balancer) log [INF] : Executing plan auto_2024-06-25_08:01:02\r\n</pre>\r\n\r\n* monitor log - flags were set before outage:\r\n<pre>\r\n2024-06-25T09:52:10.914+0200 7fd097a16700  0 log_channel(cluster) log [WRN] : Health check update: noout,norebalance flag(s) set (OSDMAP_FLAGS)\r\n</pre>\r\n\r\n\r\nWe had planned DC outages in the past and this didn't happen. \r\nLet me know if you need more details.\r\n\r\nThank you!",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 66734,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2024-06-27T20:53:15Z",
+   "details": [
+    {
+     "name": "description",
+     "new_value": "Hi guys, \r\nwe had planned DC outage and we set noout and norebalance flags on our Ceph Quincy 17.2.7 cluster with DC as failure domain, balancer with upmap and perfectly balanced. Cluster has 1431 OSDs, 2 mons and 1 mgr in each DC. \r\nAfter our DC goes down we had a lot of inactive PGs because balancer started to move PGs. \r\nOur active MGR was placed in DC that had planned outage. According logs our DC goes down at 10:01 and MGR from another DC took over active state. At 10:02 balancer started with moving PGs.\r\n\r\nFragments of logs are below:\r\n\r\n* mgr1 in DC with outage:\r\n\r\n  * mgr log\r\n<pre>\r\n2024-06-25T10:00:32.757+0200 7f30b3f8a700  0 ms_deliver_dispatch: unhandled message 0x55ff96a72420 mon_map magic: 0 v1\r\nfrom mon.5 v2:10.255.28.16:3300/0\r\n2024-06-25T10:00:36.085+0200 7f30b3f8a700  0 client.0 ms_handle_reset on v2:10.255.28.16:3300/0\r\n2024-06-25T10:00:36.085+0200 7f30b3f8a700  0 client.0 ms_handle_reset on v2:10.255.28.16:3300/0\r\n2024-06-25T10:00:36.173+0200 7f30b3f8a700  0 ms_deliver_dispatch: unhandled message 0x55ff96a72420 mon_map magic: 0 v1 from mon.1 v2:10.255.23.16:3300/0\r\n2024-06-25T10:00:41.005+0200 7f30b3f8a700  0 client.0 ms_handle_reset on v2:10.255.23.16:3300/0\r\n2024-06-25T10:00:41.005+0200 7f30b3f8a700  0 client.0 ms_handle_reset on v2:10.255.23.16:3300/0\r\n2024-06-25T10:00:41.045+0200 7f30b3f8a700  0 ms_deliver_dispatch: unhandled message 0x55ff96a738c0 mon_map magic: 0 v1 from mon.5 v2:10.255.28.16:3300/0\r\n</pre>\r\n\r\n* from mgr that took over the activ state:\r\n\r\n  * journal log\r\n  <pre>\r\nJun 25 10:00:20 tt4-tvmc1.an.iszn.cz ceph-mgr[1637388]: [25/Jun/2024:10:00:20] ENGINE Bus STOPPING\r\nJun 25 10:00:25 tt4-tvmc1.an.iszn.cz ceph-mgr[1637388]: [25/Jun/2024:10:00:25] ENGINE HTTP Server cherrypy._cpwsgi_server.CP>\r\nJun 25 10:00:25 tt4-tvmc1.an.iszn.cz ceph-mgr[1637388]: [25/Jun/2024:10:00:25] ENGINE Stopped thread '_TimeoutMonitor'.\r\nJun 25 10:00:25 tt4-tvmc1.an.iszn.cz ceph-mgr[1637388]: [25/Jun/2024:10:00:25] ENGINE Bus STOPPED\r\nJun 25 10:00:25 tt4-tvmc1.an.iszn.cz ceph-mgr[1637388]: [25/Jun/2024:10:00:25] ENGINE Bus STARTING\r\nJun 25 10:00:25 tt4-tvmc1.an.iszn.cz ceph-mgr[1637388]: [25/Jun/2024:10:00:25] ENGINE Started monitor thread '_TimeoutMonito>\r\nJun 25 10:00:26 tt4-tvmc1.an.iszn.cz ceph-mgr[1637388]: [25/Jun/2024:10:00:26] ENGINE Serving on http://:::9283\r\nJun 25 10:00:26 tt4-tvmc1.an.iszn.cz ceph-mgr[1637388]: [25/Jun/2024:10:00:26] ENGINE Bus STARTED\r\n  </pre>\r\n\r\n  * mgr log\r\n<pre>\r\n2024-06-25T10:01:05.247+0200 7f05130cb700  0 [balancer INFO root] prepared 100/100 changes\r\n2024-06-25T10:01:05.247+0200 7f05130cb700  0 log_channel(balancer) log [INF] : prepared 100/100 changes\r\n2024-06-25T10:01:05.251+0200 7f05130cb700  0 [balancer INFO root] Executing plan auto_2024-06-25_08:01:02\r\n2024-06-25T10:01:05.251+0200 7f05130cb700  0 log_channel(balancer) log [INF] : Executing plan auto_2024-06-25_08:01:02\r\n</pre>\r\n\r\n* monitor log - flags were set before outage:\r\n<pre>\r\n2024-06-25T09:52:10.914+0200 7fd097a16700  0 log_channel(cluster) log [WRN] : Health check update: noout,norebalance flag(s) set (OSDMAP_FLAGS)\r\n</pre>\r\n\r\n\r\nWe had planned DC outages in the past and this didn't happen. \r\nLet me know if you need more details.\r\n\r\nThank you!",
+     "old_value": "Hi guys, \r\nwe had planned DC outage and we set noout and norebalance flags on our Ceph Quincy 17.2.7 cluster with DC as failure domain, balancer with upmap and perfectly balanced. Cluster has 1431 OSDs, 2 mons and 1 mgr in each DC. \r\nAfter our DC goes down we had a lot of inactive PGs because balancer started to move PGs. \r\nOur active MGR was placed in DC that had planned outage. According logs our DC goes down at 10:01 and MGR from another DC took over active state. At 10:02 balancer started with moving PGs.\r\n\r\nFragments of logs are below:\r\n\r\n* mgr1 in DC with outage:\r\n\r\n  * journal log\r\n  <pre>\r\nJun 25 10:00:20 tt4-tvmc1.an.iszn.cz ceph-mgr[1637388]: [25/Jun/2024:10:00:20] ENGINE Bus STOPPING\r\nJun 25 10:00:25 tt4-tvmc1.an.iszn.cz ceph-mgr[1637388]: [25/Jun/2024:10:00:25] ENGINE HTTP Server cherrypy._cpwsgi_server.CP>\r\nJun 25 10:00:25 tt4-tvmc1.an.iszn.cz ceph-mgr[1637388]: [25/Jun/2024:10:00:25] ENGINE Stopped thread '_TimeoutMonitor'.\r\nJun 25 10:00:25 tt4-tvmc1.an.iszn.cz ceph-mgr[1637388]: [25/Jun/2024:10:00:25] ENGINE Bus STOPPED\r\nJun 25 10:00:25 tt4-tvmc1.an.iszn.cz ceph-mgr[1637388]: [25/Jun/2024:10:00:25] ENGINE Bus STARTING\r\nJun 25 10:00:25 tt4-tvmc1.an.iszn.cz ceph-mgr[1637388]: [25/Jun/2024:10:00:25] ENGINE Started monitor thread '_TimeoutMonito>\r\nJun 25 10:00:26 tt4-tvmc1.an.iszn.cz ceph-mgr[1637388]: [25/Jun/2024:10:00:26] ENGINE Serving on http://:::9283\r\nJun 25 10:00:26 tt4-tvmc1.an.iszn.cz ceph-mgr[1637388]: [25/Jun/2024:10:00:26] ENGINE Bus STARTED\r\n  </pre>\r\n  * mgr log\r\n<pre>\r\n2024-06-25T10:00:32.757+0200 7f30b3f8a700  0 ms_deliver_dispatch: unhandled message 0x55ff96a72420 mon_map magic: 0 v1\r\nfrom mon.5 v2:10.255.28.16:3300/0\r\n2024-06-25T10:00:36.085+0200 7f30b3f8a700  0 client.0 ms_handle_reset on v2:10.255.28.16:3300/0\r\n2024-06-25T10:00:36.085+0200 7f30b3f8a700  0 client.0 ms_handle_reset on v2:10.255.28.16:3300/0\r\n2024-06-25T10:00:36.173+0200 7f30b3f8a700  0 ms_deliver_dispatch: unhandled message 0x55ff96a72420 mon_map magic: 0 v1 from mon.1 v2:10.255.23.16:3300/0\r\n2024-06-25T10:00:41.005+0200 7f30b3f8a700  0 client.0 ms_handle_reset on v2:10.255.23.16:3300/0\r\n2024-06-25T10:00:41.005+0200 7f30b3f8a700  0 client.0 ms_handle_reset on v2:10.255.23.16:3300/0\r\n2024-06-25T10:00:41.045+0200 7f30b3f8a700  0 ms_deliver_dispatch: unhandled message 0x55ff96a738c0 mon_map magic: 0 v1 from mon.5 v2:10.255.28.16:3300/0\r\n</pre>\r\n\r\n* from mgr that took over the activ state:\r\n<pre>\r\n2024-06-25T10:01:05.247+0200 7f05130cb700  0 [balancer INFO root] prepared 100/100 changes\r\n2024-06-25T10:01:05.247+0200 7f05130cb700  0 log_channel(balancer) log [INF] : prepared 100/100 changes\r\n2024-06-25T10:01:05.251+0200 7f05130cb700  0 [balancer INFO root] Executing plan auto_2024-06-25_08:01:02\r\n2024-06-25T10:01:05.251+0200 7f05130cb700  0 log_channel(balancer) log [INF] : Executing plan auto_2024-06-25_08:01:02\r\n</pre>\r\n\r\n* monitor log - flags were set before outage:\r\n<pre>\r\n2024-06-25T09:52:10.914+0200 7fd097a16700  0 log_channel(cluster) log [WRN] : Health check update: noout,norebalance flag(s) set (OSDMAP_FLAGS)\r\n</pre>\r\n\r\n\r\nWe had planned DC outages in the past and this didn't happen. \r\nLet me know if you need more details.\r\n\r\nThank you!",
+     "property": "attr"
+    }
+   ],
+   "id": 267144,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-06-27T20:53:15Z",
+   "user": {
+    "id": 11750,
+    "name": "Denis Polom"
+   }
+  },
+  {
+   "created_on": "2024-06-27T20:58:32Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 267145,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-06-27T20:58:32Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  },
+  {
+   "created_on": "2024-07-01T18:33:13Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": "13065",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 267456,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-07-01T18:33:13Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2024-07-08T19:04:21Z",
+   "details": [],
+   "id": 268075,
+   "notes": "scrub note: pinging @lflores.",
+   "private_notes": false,
+   "updated_on": "2024-07-08T19:04:21Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2024-07-08T19:15:02Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "10559",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 268077,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-07-08T19:15:02Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2024-07-08T19:27:10Z",
+   "details": [],
+   "id": 268081,
+   "notes": "Hey @dthpulse, I think the `norebalance` flag is getting misused here. I linked the original feature request with the intent behind its use, which is to disallow the primary from backfilling to move the acting set towards the up set.\n\nI'm guessing you have the automatic balancer enabled. Can you share the output of `ceph balancer status` to confirm?\n\nRather than setting `norebalance`, you may want to try setting `ceph balancer off` before a planned outage to turn the automatic balancer off. You can turn it back on at any time with `ceph balancer on`.\n\nWhen the balancer is on, the status looks like this (active=true):\n<pre>\n$ ceph balancer status\n{\n    \"active\": true,\n    \"last_optimize_duration\": \"0:00:00.001755\",\n    \"last_optimize_started\": \"Mon Jul  8 19:21:36 2024\",\n    \"mode\": \"upmap\",\n    \"no_optimization_needed\": true,\n    \"optimize_result\": \"Optimization plan created successfully\",\n    \"plans\": []\n}\n</pre>\n\nWhen the balancer is off, the status looks like this (active=false):\n<pre>\n$ ceph balancer off\n{\n    \"active\": false,\n    \"last_optimize_duration\": \"0:00:00.001755\",\n    \"last_optimize_started\": \"Mon Jul  8 19:21:36 2024\",\n    \"mode\": \"upmap\",\n    \"no_optimization_needed\": true,\n    \"optimize_result\": \"Optimization plan created successfully\",\n    \"plans\": []\n}\n</pre>\n\nHere is more information about the balancer mgr module: https://docs.ceph.com/en/latest/rados/operations/balancer/",
+   "private_notes": false,
+   "updated_by": {
+    "id": 13065,
+    "name": "Laura Flores"
+   },
+   "updated_on": "2024-07-08T19:28:06Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2024-07-08T19:27:24Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "11",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 268082,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-07-08T19:27:24Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2024-07-15T09:23:34Z",
+   "details": [],
+   "id": 268728,
+   "notes": "Hi Laura,\r\n\r\nour mgr balancer is enabled on cluster\r\n<pre>\r\n{\r\n    \"active\": true,\r\n    \"last_optimize_duration\": \"0:04:20.791107\",\r\n    \"last_optimize_started\": \"Sat Jul 13 23:58:24 2024\",\r\n    \"mode\": \"upmap\",\r\n    \"no_optimization_needed\": true,\r\n    \"optimize_result\": \"Unable to find further optimization, or pool(s) pg_num is decreasing, or distribution is already perfect\",\r\n    \"plans\": []\r\n}\r\n</pre>\r\n\r\nI don't understand why norebalance flag shouldn't work as it is on RADOS level which is lower then MGR balancer module. If norebalance is set then cluster shouldn't do balancing at all. We have many other Ceph clusters where we are using these settings and that didn't happend and my experience is that norebalance flag is enough for such a scenarios.\r\n\r\nIn this case there happend something bad. From my observations it could be:\r\n* mgr session takeover (as active was on same DC that was going down)\r\n* and if you take a look to the time\r\n  <pre>\r\n  2024-06-25T10:01:05.251+0200 7f05130cb700  0 [balancer INFO root] Executing plan auto_2024-06-25_08:01:02\r\n  </pre>\r\n  it's executing plan from 08:01:02. Which is different timezone as we are using (CET) and our timezone is set correctly on all cluster nodes (I've checked it, also ntpd is running there to sync).\r\n\r\nSo please try to dive deeper.\r\n\r\nThank you.\r\nDenis",
+   "private_notes": false,
+   "updated_on": "2024-07-15T09:23:34Z",
+   "user": {
+    "id": 11750,
+    "name": "Denis Polom"
+   }
+  },
+  {
+   "created_on": "2024-07-15T18:07:04Z",
+   "details": [],
+   "id": 268809,
+   "notes": "@sjust can you provide some background on how the --norebalance flag is expected to work? Is it really expected to stop operations from the upmap balancer?\r\n\r\nThis aspect needs to be understood in order to dive deeper into this issue.",
+   "private_notes": false,
+   "updated_on": "2024-07-15T18:07:04Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2024-07-19T22:34:59Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "2",
+     "old_value": "11",
+     "property": "attr"
+    }
+   ],
+   "id": 269548,
+   "notes": "After discussing this issue with @sjust, it looks that the \"norebalance\" flag, having been introduced separately from the upmap balancer, was not integrated when it should have been. Given that the name \"norebalance\" implies there is a link, we will add support to the balancer mgr module so the module recognizes when the \"norebalance\" flag is set and stops any balancing actions.\r\n\r\nIn the meantime, if you wish to stop rebalancing actions from the balancer mgr module, you may apply the workaround in https://tracker.ceph.com/issues/66734#note-6.",
+   "private_notes": false,
+   "updated_on": "2024-07-19T22:34:59Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2024-07-19T22:36:53Z",
+   "details": [
+    {
+     "name": "2",
+     "new_value": "quincy,reef,squid",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 269549,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-07-19T22:36:53Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2024-07-20T11:47:57Z",
+   "details": [],
+   "id": 269561,
+   "notes": "Thank you Laura.\r\n\r\nHow strange, that using norebalance flag was enough till this issue happen.\r\n\r\n",
+   "private_notes": false,
+   "updated_on": "2024-07-20T11:47:57Z",
+   "user": {
+    "id": 11750,
+    "name": "Denis Polom"
+   }
+  },
+  {
+   "created_on": "2024-07-22T15:46:48Z",
+   "details": [],
+   "id": 269704,
+   "notes": "Hi Laura,\r\n\r\nhere is the \"proof\" that norebalance flag disables balancing invoked by MGR balancer:\r\n\r\n<pre>\r\n1721658486.6991353 mgr.mgr2 (mgr.354883498) 411 : balancer [INF] Optimize plan auto_2024-07-22_14:28:06\r\n1721658486.6993082 mgr.mgr2 (mgr.354883498) 412 : balancer [INF] Mode upmap, max misplaced 0.500000\r\n1721658486.6995623 mgr.mgr2 (mgr.354883498) 413 : balancer [INF] do_upmap\r\n1721658486.699745 mgr.mgr2 (mgr.354883498) 414 : balancer [INF] pools ['.mgr', 'cephfs_metadata', 'cephfs_data', 'cephfs_lsd_data', 'cephfs_ssd_data', 'cephfs_ec33hdd_data']\r\n1721662995.891823 mgr.mgr2 (mgr.354883498) 3402 : balancer [INF] prepared 48/100 changes\r\n1721662995.8919966 mgr.mgr2 (mgr.354883498) 3403 : balancer [INF] Executing plan auto_2024-07-22_14:28:06\r\n1721662995.8993242 mgr.mgr2 (mgr.354883498) 3404 : balancer [INF] ceph osd pg-upmap-items 11.42 mappings [{'from': 365, 'to': 1310}]\r\n1721662995.8995917 mgr.mgr2 (mgr.354883498) 3405 : balancer [INF] ceph osd pg-upmap-items 11.45 mappings [{'from': 489, 'to': 388}]\r\n1721662995.8998156 mgr.mgr2 (mgr.354883498) 3406 : balancer [INF] ceph osd pg-upmap-items 11.5e mappings [{'from': 1295, 'to': 1310}, {'from': 1309, 'to': 676}]\r\n1721662995.9000225 mgr.mgr2 (mgr.354883498) 3407 : balancer [INF] ceph osd pg-upmap-items 11.a2 mappings [{'from': 1302, 'to': 1343}]\r\n1721662995.9002402 mgr.mgr2 (mgr.354883498) 3408 : balancer [INF] ceph osd pg-upmap-items 11.b0 mappings [{'from': 296, 'to': 1300}, {'from': 463, 'to': 1297}]\r\n1721662995.9004629 mgr.mgr2 (mgr.354883498) 3409 : balancer [INF] ceph osd pg-upmap-items 11.d9 mappings [{'from': 1304, 'to': 1326}]\r\n1721662995.9006732 mgr.mgr2 (mgr.354883498) 3410 : balancer [INF] ceph osd pg-upmap-items 11.e0 mappings [{'from': 334, 'to': 330}]\r\n1721662995.9008925 mgr.mgr2 (mgr.354883498) 3411 : balancer [INF] ceph osd pg-upmap-items 11.110 mappings [{'from': 337, 'to': 1313}]\r\n1721662995.9011035 mgr.mgr2 (mgr.354883498) 3412 : balancer [INF] ceph osd pg-upmap-items 11.163 mappings [{'from': 334, 'to': 1312}, {'from': 332, 'to': 1300}]\r\n1721662995.9013293 mgr.mgr2 (mgr.354883498) 3413 : balancer [INF] ceph osd pg-upmap-items 11.167 mappings [{'from': 337, 'to': 388}]\r\n1721662995.9015365 mgr.mgr2 (mgr.354883498) 3414 : balancer [INF] ceph osd pg-upmap-items 11.18b mappings [{'from': 1302, 'to': 329}]\r\n1721662995.9017613 mgr.mgr2 (mgr.354883498) 3415 : balancer [INF] ceph osd pg-upmap-items 11.1ba mappings [{'from': 1330, 'to': 604}]\r\n1721662995.9019778 mgr.mgr2 (mgr.354883498) 3416 : balancer [INF] ceph osd pg-upmap-items 11.1e8 mappings [{'from': 336, 'to': 1343}]\r\n1721662995.9022014 mgr.mgr2 (mgr.354883498) 3417 : balancer [INF] ceph osd pg-upmap-items 11.209 mappings [{'from': 1294, 'to': 1312}, {'from': 332, 'to': 604}]\r\n1721662995.9024072 mgr.mgr2 (mgr.354883498) 3418 : balancer [INF] ceph osd pg-upmap-items 11.223 mappings [{'from': 1325, 'to': 479}]\r\n1721662995.9026377 mgr.mgr2 (mgr.354883498) 3419 : balancer [INF] ceph osd pg-upmap-items 11.259 mappings [{'from': 489, 'to': 1310}, {'from': 732, 'to': 1345}]\r\n1721662995.9028573 mgr.mgr2 (mgr.354883498) 3420 : balancer [INF] ceph osd pg-upmap-items 11.268 mappings [{'from': 489, 'to': 1306}]\r\n1721662995.9030743 mgr.mgr2 (mgr.354883498) 3421 : balancer [INF] ceph osd pg-upmap-items 11.275 mappings [{'from': 1294, 'to': 388}, {'from': 321, 'to': 335}, {'from': 463, 'to': 784}]\r\n1721662995.9032826 mgr.mgr2 (mgr.354883498) 3422 : balancer [INF] ceph osd pg-upmap-items 11.2cd mappings [{'from': 1325, 'to': 1297}]\r\n1721662995.9034915 mgr.mgr2 (mgr.354883498) 3423 : balancer [INF] ceph osd pg-upmap-items 11.2dd mappings [{'from': 1294, 'to': 371}]\r\n1721662995.903715 mgr.mgr2 (mgr.354883498) 3424 : balancer [INF] ceph osd pg-upmap-items 11.302 mappings [{'from': 1302, 'to': 330}]\r\n1721662995.9039376 mgr.mgr2 (mgr.354883498) 3425 : balancer [INF] ceph osd pg-upmap-items 11.309 mappings [{'from': 336, 'to': 1317}]\r\n1721662995.9041576 mgr.mgr2 (mgr.354883498) 3426 : balancer [INF] ceph osd pg-upmap-items 11.324 mappings [{'from': 319, 'to': 1310}]\r\n1721662995.904378 mgr.mgr2 (mgr.354883498) 3427 : balancer [INF] ceph osd pg-upmap-items 11.34e mappings [{'from': 1330, 'to': 1337}]\r\n1721662995.9045882 mgr.mgr2 (mgr.354883498) 3428 : balancer [INF] ceph osd pg-upmap-items 11.352 mappings [{'from': 462, 'to': 785}]\r\n1721662995.9048011 mgr.mgr2 (mgr.354883498) 3429 : balancer [INF] ceph osd pg-upmap-items 11.3a9 mappings [{'from': 1307, 'to': 1324}]\r\n1721662995.9050157 mgr.mgr2 (mgr.354883498) 3430 : balancer [INF] ceph osd pg-upmap-items 11.3ab mappings [{'from': 1294, 'to': 1312}]\r\n1721662995.9052289 mgr.mgr2 (mgr.354883498) 3431 : balancer [INF] ceph osd pg-upmap-items 11.3ee mappings [{'from': 463, 'to': 1326}]\r\n1721662995.9054754 mgr.mgr2 (mgr.354883498) 3432 : balancer [INF] ceph osd pg-upmap-items 16.0 mappings [{'from': 405, 'to': 441}]\r\n1721662995.9057062 mgr.mgr2 (mgr.354883498) 3433 : balancer [INF] ceph osd pg-upmap-items 16.81e mappings [{'from': 556, 'to': 197}]\r\n1721662995.9059227 mgr.mgr2 (mgr.354883498) 3434 : balancer [INF] ceph osd pg-upmap-items 16.861 mappings [{'from': 921, 'to': 292}]\r\n1721662995.9061294 mgr.mgr2 (mgr.354883498) 3435 : balancer [INF] ceph osd pg-upmap-items 16.1d0d mappings [{'from': 313, 'to': 554}]\r\n1721662995.9063258 mgr.mgr2 (mgr.354883498) 3436 : balancer [INF] ceph osd pg-upmap-items 16.235a mappings [{'from': 1038, 'to': 1260}]\r\n1721662995.9065266 mgr.mgr2 (mgr.354883498) 3437 : balancer [INF] ceph osd pg-upmap-items 16.25d2 mappings [{'from': 914, 'to': 918}]\r\n1721662995.9067247 mgr.mgr2 (mgr.354883498) 3438 : balancer [INF] ceph osd pg-upmap-items 16.3a81 mappings [{'from': 395, 'to': 1052}]\r\n1721662995.9069228 mgr.mgr2 (mgr.354883498) 3439 : balancer [INF] ceph osd pg-upmap-items 16.3f56 mappings [{'from': 418, 'to': 408}]\r\n1721662995.907169 mgr.mgr2 (mgr.354883498) 3440 : balancer [INF] ceph osd rm-pg-upmap-items 11.1ae\r\n1721662995.9073703 mgr.mgr2 (mgr.354883498) 3441 : balancer [INF] ceph osd rm-pg-upmap-items 16.636\r\n1721662995.907575 mgr.mgr2 (mgr.354883498) 3442 : balancer [INF] ceph osd rm-pg-upmap-items 16.6a2\r\n1721662995.9077795 mgr.mgr2 (mgr.354883498) 3443 : balancer [INF] ceph osd rm-pg-upmap-items 16.c40\r\n1721662995.9079876 mgr.mgr2 (mgr.354883498) 3444 : balancer [INF] ceph osd rm-pg-upmap-items 16.d51\r\n1721662995.908198 mgr.mgr2 (mgr.354883498) 3445 : balancer [INF] ceph osd rm-pg-upmap-items 16.1906\r\n1721662995.9084008 mgr.mgr2 (mgr.354883498) 3446 : balancer [INF] ceph osd rm-pg-upmap-items 16.1e5f\r\n1721662995.9086037 mgr.mgr2 (mgr.354883498) 3447 : balancer [INF] ceph osd rm-pg-upmap-items 16.23f4\r\n1721662995.9088058 mgr.mgr2 (mgr.354883498) 3448 : balancer [INF] ceph osd rm-pg-upmap-items 16.2f9d\r\n1721662995.909081 mgr.mgr2 (mgr.354883498) 3449 : balancer [INF] ceph osd rm-pg-upmap-items 16.30fe\r\n1721662995.9093077 mgr.mgr2 (mgr.354883498) 3450 : balancer [INF] ceph osd rm-pg-upmap-items 16.3466\r\n1721662995.9095182 mgr.mgr2 (mgr.354883498) 3451 : balancer [INF] ceph osd rm-pg-upmap-items 16.3a95\r\n</pre>\r\n\r\n<pre>\r\nEvery 2.0s: ceph -s                                                                tt4-tvmc1.ko.iszn.cz: Mon Jul 22 17:46:04 2024\r\n\r\n  cluster:\r\n    id:     758b5744-0066-4718-9a06-3a2b559ed6ed\r\n    health: HEALTH_WARN\r\n            noout,norebalance,noscrub,nodeep-scrub flag(s) set\r\n\r\n  services:\r\n    mon: 6 daemons, quorum mc1an,mc1ko,mc1ng,mc2an,mc2ng,mc2ko (age 3w)\r\n    mgr: mgr2(active, since 88m), standbys: mgr1, mgr3\r\n    mds: 1/1 daemons up, 1 standby, 1 hot standby\r\n    osd: 1431 osds: 1431 up (since 3w), 1431 in (since 10w); 3680 remapped pgs\r\n         flags noout,norebalance,noscrub,nodeep-scrub\r\n\r\n  data:\r\n    volumes: 1/1 healthy\r\n    pools:   6 pools, 19713 pgs\r\n    objects: 573.90M objects, 1.8 PiB\r\n    usage:   3.8 PiB used, 1.5 PiB / 5.3 PiB avail\r\n    pgs:     120579566/3267551712 objects misplaced (3.690%)\r\n             16033 active+clean\r\n             2876  active+remapped+backfill_wait\r\n             804   active+remapped+backfilling\r\n\r\n  io:\r\n    client:   891 B/s rd, 243 B/s wr, 1 op/s rd, 0 op/s wr\r\n\r\n</pre>\r\n\r\n",
+   "private_notes": false,
+   "updated_on": "2024-07-22T15:46:48Z",
+   "user": {
+    "id": 11750,
+    "name": "Denis Polom"
+   }
+  },
+  {
+   "created_on": "2025-02-19T08:12:15Z",
+   "details": [
+    {
+     "name": "2",
+     "new_value": "reef,squid",
+     "old_value": "quincy,reef,squid",
+     "property": "cf"
+    }
+   ],
+   "id": 287458,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2025-02-19T08:12:15Z",
+   "user": {
+    "id": 4673,
+    "name": "Konstantin Shalygin"
+   }
+  },
+  {
+   "created_on": "2026-04-08T12:29:54Z",
+   "details": [
+    {
+     "name": "2",
+     "new_value": "squid",
+     "old_value": "reef,squid",
+     "property": "cf"
+    }
+   ],
+   "id": 339738,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-04-08T12:29:54Z",
+   "user": {
+    "id": 4673,
+    "name": "Konstantin Shalygin"
+   }
+  },
+  {
+   "created_on": "2026-10-22T23:21:45Z",
+   "details": [],
+   "id": 377422,
+   "notes": "I just came across this and thought I would comment since it's still open.\r\n\r\nFrom what I can tell the 'norebalance' flag was confused with the option to disable the upmap balancer ('ceph balancer off').\r\n\r\nThe naming confusion comes from the fact that the 'norebalance' flag existed for a couple years before the upmap balancer was created.  That flag's purpose is to stop backfilling from happening on PGs that are not degraded.\r\n\r\nI believe this ticket can be closed now.\r\n\r\nBryan",
+   "private_notes": false,
+   "updated_on": "2026-10-22T23:21:45Z",
+   "user": {
+    "id": 3323,
+    "name": "Bryan Stillwell"
+   }
+  },
+  {
+   "created_on": "2026-10-29T19:28:55Z",
+   "details": [
+    {
+     "name": "tracker_id",
+     "new_value": "7",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "13",
+     "new_value": null,
+     "old_value": "0",
+     "property": "cf"
+    },
+    {
+     "name": "4",
+     "new_value": null,
+     "old_value": "3 - minor",
+     "property": "cf"
+    }
+   ],
+   "id": 380963,
+   "notes": "Bryan Stillwell wrote in #note-16:\n> I just came across this and thought I would comment since it's still open.\n> \n> From what I can tell the 'norebalance' flag was confused with the option to disable the upmap balancer ('ceph balancer off').\n> \n> The naming confusion comes from the fact that the 'norebalance' flag existed for a couple years before the upmap balancer was created.  That flag's purpose is to stop backfilling from happening on PGs that are not degraded.\n> \n> I believe this ticket can be closed now.\n> \n> Bryan\n\nAgreed, I can still look into documenting this better.",
+   "private_notes": false,
+   "updated_by": {
+    "id": 13065,
+    "name": "Laura Flores"
+   },
+   "updated_on": "2026-10-29T19:29:13Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "relations": [
+  {
+   "delay": null,
+   "id": 19579,
+   "issue_id": 10559,
+   "issue_to_id": 66734,
+   "relation_type": "relates"
+  }
+ ],
+ "start_date": null,
+ "status": {
+  "id": 2,
+  "is_closed": false,
+  "name": "In Progress"
+ },
+ "subject": "MGR balancer ignored norebalance flag and caused inactive PGs",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 7,
+  "name": "Enhancement"
+ },
+ "updated_on": "2026-10-29T19:28:55Z"
+}

@@ -1,0 +1,3 @@
+Do we have any plan to have feature like IBM ceph as multi-cluster or 
+
+Tried adding ceph to ibm ceph using multip cluster but it gave error multi-cluster is not supported on ceph...

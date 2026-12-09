@@ -1,0 +1,21 @@
+signature: function: ObjectCacher::flusher_entry
+signature: function: ObjectCacher::FlusherThread::entry
+query: ObjectCacher::flusher_entry
+found: 70553: Bug #70553 (Backporting): Client: ceph_ll_unlink() after ceph_ll_lookup() hangs ceph_unmount()
+excerpt: 70553: During some tests using the libcephfs proxy, we have seen an issue that happens when ceph_unmount() is called. All operations seem to work fine until we try to unmount the volume. At this point the request gets blocked. We are using a recent version from main branch (commit 844e80bf80). This is the 
+found: 67709: Bug #67709 (New): nautilus ceph-mgr rwlock deadlock
+excerpt: 67709: The write-first read-write lock WRLock deadlocks with the GIL required to execute Python code The thread call stack when deadlock occurs is as follows: <pre> Thread 64 (Thread 0x7f6d0fd06700 (LWP 3196957)): #0 0x00007f6d159a4945 in pthread_cond_wait@@GLIBC_2.3.2 () from /lib64/libpthread.so.0 #1 0x0
+found: 45437: Bug #45437 (Won't Fix): Segmentation fault in ImageCtx and ObjectCacher::FlusherThread of removed image to CephContext
+excerpt: 45437: When an image is opened, it can't be removed without closing it before. (Error: device is busy) However, if the image is opened read only, it is possible to remove the image without closing it. As a result the image object still contains a pointer (at least in "ImageCtx":https://github.com/ceph/ceph
+found: 38346: Bug #38346 (Resolved): luminous->nautilus: test_rbd.TestClone.test_unprotect_with_children: AssertionError: ImageBusy not raised
+excerpt: 38346: <pre> (gdb) bt #0 __GI___pthread_mutex_lock (mutex=0x38) at ../nptl/pthread_mutex_lock.c:65 #1 0x00007f6051b8b1f1 in __gthread_mutex_lock (__mutex=0x38) at /usr/include/x86_64-linux-gnu/c++/7/bits/gthr-default.h:748 #2 std::mutex::lock (this=0x38) at /usr/include/c++/7/bits/std_mutex.h:103 #3 std::u
+found: 24166: Bug #24166 (Can't reproduce): mgr: deadlock between PyModuleRegistry and ms_dispatch and ...
+excerpt: 24166: <pre> (gdb) bt #0 __lll_lock_wait () at ../sysdeps/unix/sysv/linux/x86_64/lowlevellock.S:135 #1 0x00007f824e6dedbd in __GI___pthread_mutex_lock (mutex=0x7ffdf84558b8) at ../nptl/pthread_mutex_lock.c:80 #2 0x00007f824f3a9f49 in Mutex::Lock(bool) () from /usr/lib/ceph/libceph-common.so.0 #3 0x00005571
+found: 16610: Bug #16610 (Resolved): Jewel: segfault in ObjectCacher::FlusherThread
+excerpt: 16610: <pre> 2016-07-07 04:51:40.254481 7fd8debfd700 3 client.466620 ll_write 0x7fd8d8015720 27637744~48608 = 48608 ceph version 10.2.2 (45107e21c568dd033c2f0a3107dec8f0b0e58374) 1: (()+0x297fe2) [0x7fd90c967fe2] 2: (()+0xf7e0) [0x7fd90b3a77e0] 3: (ObjectCacher::bh_write_scattered(std::list<ObjectCacher::B
+found: 14314: Bug #14314 (Can't reproduce): "/log/SubsystemMap.h: 62: FAILED assert(sub < m_subsys.size())" in rados-infernalis-distro-basic-openstack
+excerpt: 14314: Run: http://pulpito.ovh.sepia.ceph.com:8081/teuthology-2016-01-07_21:00:01-rados-infernalis-distro-basic-openstack/ Jobs: 62367 Logs: http://teuthology.ovh.sepia.ceph.com/teuthology/teuthology-2016-01-07_21:00:01-rados-infernalis-distro-basic-openstack/62367/teuthology.log <pre> 2016-01-07T23:46:44.
+found: 13396: Bug #13396 (Resolved): use after free of cct in ObjectCacher::flusher
+excerpt: 13396: So far only seen in hammer-backports, so it may be an issue with a backport. Trying to reproduce now. This is the run: http://149.202.171.88:8081/ubuntu-2015-10-05_16:45:42-rbd-hammer-backports---basic-openstack/26/ ceph_test_librbd crashed after getting to this point: <pre> 2015-10-05T21:55:16.315 
+found: 13138: Bug #13138 (Resolved): Segfault shutting down python-cephfs
+excerpt: 13138: <pre> >>> import cephfs ; c = cephfs.LibCephFS(conffile='') ; c.init() ; c.mount() ; c.shutdown() ; del c >>> ./log/SubsystemMap.h: In function 'bool ceph::log::SubsystemMap::should_gather(unsigned int, int)' thread 7f213f7fe700 time 2015-09-17 11:16:00.553361 ./log/SubsystemMap.h: 62: FAILED assert

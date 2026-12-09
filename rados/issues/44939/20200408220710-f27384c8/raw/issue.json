@@ -1,0 +1,148 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 10222,
+  "name": "Yan Zhao"
+ },
+ "category": {
+  "id": 117,
+  "name": "Performance/Resource Usage"
+ },
+ "closed_on": null,
+ "created_on": "2020-04-04T20:10:52Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Community (user)"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "2 - major"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "Monitor",
+    "OSD"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "This is a ceph deployment with rook release 1.2.7/ceph 14.2.8. After deployment, one of the mon pods and/or osd pods consumes about 50% more memory (RSS) than the other two. All OSD and MON POD runs on the identical hardware or openstack config. The rook ticket has opened for the same issue ( https://github.com/rook/rook/issues/5175 ). This is sunny day case. \r\n\r\n1). pidstat output for each of the ceph-mon process in 3 identical nodes. The \"ceph-mon\" process on control-03 node consumes 50% more memory than the other two. \r\n\r\n\r\n[root@bcmt-control-01 ~/rook245]# pidstat -r -p 3441\r\nLinux 4.18.0-147.5.1.el8_1.x86_64 (bcmt-control-01)     04/04/2020      _x86_64_        (48 CPU)\r\n\r\n07:00:39 PM   UID       PID  minflt/s  majflt/s     VSZ    RSS   %MEM  Command\r\n07:00:39 PM   167      3441     13.33      0.00 1119708 655796   0.25  ceph-mon\r\n\r\n[root@bcmt-control-01 ~/rook245]# ssh -q -i ./0207.pem cloud-user@bcmt-control-02 \"sudo pidstat -r -p 45329\"  | grep ceph-mon\r\n07:01:50 PM   167     45329     10.63      0.00 1117620 648360   0.25  ceph-mon\r\n[root@bcmt-control-01 ~/rook245]# ssh -q -i ./0207.pem cloud-user@bcmt-control-03 \"sudo pidstat -r -p 47131\" | grep ceph-mon\r\n07:02:24 PM   167     47131     18.86      0.00 1508912 983248   0.37  ceph-mon\r\n\r\n2). pmap output for ceph-mon on control-03 node\r\n\r\n47131:   ceph-mon --fsid=1e2e65aa-0bd4-45fc-8517-7244ee30362b --keyring=/etc/ceph/keyring-store/keyring --log-to-stderr=true --err-to-stderr=true --mon-cluster-log-to-stderr=true --log-stderr-prefix=debug  --default-log-to-file=false --default-mon-cluster-log-to-file=false --mon-host=[v2:10.254.92.35:3300,v1:10.254.92.35:6789],[v2:10.254.149.240:3300,v1:10.254.149.240:6789],[v2:10.254.13.209:3300,v1:10.254.13.209:6789] --mon-initial-members=a,b,c --id=a --setuser=ceph --setgroup=ceph --foreground --public-addr=10.\r\nAddress           Kbytes     RSS   Dirty Mode  Mapping\r\n0000557f66cb5000    8180    7596       0 r-x-- ceph-mon\r\n0000557f676b2000     100     100     100 r---- ceph-mon\r\n0000557f676cb000      12      12      12 rw--- ceph-mon\r\n0000557f676ce000      48      40      40 rw---   [ anon ]\r\n0000557f68d1a000 1027016  955852  955852 rw---   [ anon ]\r\n00007fb01623f000       4       0       0 -----   [ anon ]\r\n00007fb016240000    8192      40      40 rw---   [ anon ]\r\n00007fb016a40000       4       0       0 -----   [ anon ]\r\n\r\n...\r\n\r\n---------------- ------- ------- -------\r\ntotal kB         1508916  987536  960424\r\n\r\n3). The ceph-mon memory consumption starts with 373Mi and increased to 954Mi in about 4 hours with traffic. \r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "fixed_version": {
+  "id": 586,
+  "name": "v14.2.8"
+ },
+ "id": 44939,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2020-04-04T20:16:35Z",
+   "details": [],
+   "id": 162541,
+   "notes": "Here's overall memory consumption under traffic.The OSD consumes much more memory as well. \r\n\r\n# knc top pods | egrep \"osd|mon\"\r\nrook-ceph-mon-a-57854657b8-8c8h9                   4m           952Mi           \r\nrook-ceph-mon-b-655d5d4b97-krngs                   5m           634Mi           \r\nrook-ceph-mon-c-6bcffb8cbf-p8nq9                   3m           624Mi           \r\nrook-ceph-osd-0-5f76d76bfb-clpl7                   146m         3408Mi          \r\nrook-ceph-osd-1-d96fbfd8d-s7g5r                    156m         3433Mi          \r\nrook-ceph-osd-2-568d4ccd5b-6kx8r                   154m         3282Mi   ",
+   "private_notes": false,
+   "updated_on": "2020-04-04T20:16:35Z",
+   "user": {
+    "id": 10222,
+    "name": "Yan Zhao"
+   }
+  },
+  {
+   "created_on": "2020-04-08T22:07:10Z",
+   "details": [],
+   "id": 162867,
+   "notes": "What is your mon_memory_target and osd_memory_target?\r\n\r\nUneven memory on the mons is likely due to the leader doing more work/caching more.\r\n\r\nIn general the daemons attempt to stay below their targets, but do not try to maintain even usage with each other. In a busy cluster you should see OSD memory stay close to the target due to memory being used for caching.",
+   "private_notes": false,
+   "updated_on": "2020-04-08T22:07:10Z",
+   "user": {
+    "id": 58,
+    "name": "Josh Durgin"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "The mon and/or osd pod memory consumption is not even. One of them consumes about 50% more. ",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2020-04-08T22:07:10Z"
+}

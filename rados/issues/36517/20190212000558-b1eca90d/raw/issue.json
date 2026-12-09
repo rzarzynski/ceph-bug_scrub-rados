@@ -1,0 +1,217 @@
+{
+ "assigned_to": {
+  "id": 2994,
+  "name": "Jesse Williamson"
+ },
+ "attachments": [
+  {
+   "author": {
+    "id": 120,
+    "name": "Noah Watkins"
+   },
+   "content_type": "text/x-log",
+   "content_url": "https://tracker.ceph.com/attachments/download/3785/osd.0.log",
+   "created_on": "2018-10-24T21:30:54Z",
+   "description": "",
+   "filename": "osd.0.log",
+   "filesize": 578947,
+   "id": 3785
+  }
+ ],
+ "author": {
+  "id": 120,
+  "name": "Noah Watkins"
+ },
+ "closed_on": null,
+ "created_on": "2018-10-18T15:04:24Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "I found a RADOS client causing OSDs to crash running bluestore (haven't tried filestore) producing the following error in the log:\r\n\r\n<pre>\r\n    -3> 2018-10-16 21:36:33.362 7f9cb571c700 -1\r\nbluestore(/home/nwatkins/src/ceph/build/dev/osd0) _txc_add_transaction\r\nerror (39) Directory not empty not handled on operation 21 (op 1,\r\ncounting from 0)\r\n    -2> 2018-10-16 21:36:33.362 7f9cb571c700  0\r\nbluestore(/home/nwatkins/src/ceph/build/dev/osd0) _dump_transaction\r\ntransaction dump:\r\n{\r\n    \"ops\": [\r\n        {\r\n            \"op_num\": 0,\r\n            \"op_name\": \"remove\",\r\n            \"collection\": \"1.5_head\",\r\n            \"oid\": \"#1:a0000000::::head#\"\r\n        },\r\n        {\r\n            \"op_num\": 1,\r\n            \"op_name\": \"rmcoll\",\r\n            \"collection\": \"1.5_head\"\r\n        }\r\n    ]\r\n}\r\n\r\n    -1> 2018-10-16 21:36:33.384 7f9cb571c700 -1\r\n/home/nwatkins/src/ceph/src/os/bluestore/BlueStore.cc: In function\r\n'void BlueStore::_txc_add_transaction(BlueStore::TransContext*,\r\nObjectStore::Transaction*)' thread 7f9cb571c700 time 2018-10-16\r\n21:36:33.363887\r\n/home/nwatkins/src/ceph/src/os/bluestore/BlueStore.cc: 9991: abort()\r\n</pre>\r\n\r\nI'm not sure if this is an exact duplicate, but it is very closely related to http://tracker.ceph.com/issues/15636\r\n\r\nHere is a basic reproducer\r\n\r\n<pre>\r\n#> ceph osd pool create pool 8 8\r\n  librados::ObjectWriteOperation op;\r\n  ceph::bufferlist bl;\r\n  op.setxattr(\"key\", bl);\r\n  ioctx.operate(\"\", &op); <== EMPTY OID\r\n#> ceph osd pool rm pool pool --yes-i-really-really-mean-it\r\n</pre>\r\n\r\nFull trace here:\r\n\r\nhttps://paste.fedoraproject.org/paste/CeugGole8u-tlsWAPJMxyA",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 36517,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2018-10-24T21:17:17Z",
+   "details": [],
+   "id": 123504,
+   "notes": "Noah, the paste doesn't show now, could you paste the trace in the tracker.",
+   "private_notes": false,
+   "updated_on": "2018-10-24T21:17:17Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  },
+  {
+   "created_on": "2018-10-24T21:30:56Z",
+   "details": [
+    {
+     "name": "3785",
+     "new_value": "osd.0.log",
+     "old_value": null,
+     "property": "attachment"
+    }
+   ],
+   "id": 123506,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2018-10-24T21:30:56Z",
+   "user": {
+    "id": 120,
+    "name": "Noah Watkins"
+   }
+  },
+  {
+   "created_on": "2018-10-24T21:31:17Z",
+   "details": [],
+   "id": 123507,
+   "notes": "Attached",
+   "private_notes": false,
+   "updated_on": "2018-10-24T21:31:17Z",
+   "user": {
+    "id": 120,
+    "name": "Noah Watkins"
+   }
+  },
+  {
+   "created_on": "2019-02-04T18:06:26Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": "2994",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 128687,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2019-02-04T18:06:26Z",
+   "user": {
+    "id": 2994,
+    "name": "Jesse Williamson"
+   }
+  },
+  {
+   "created_on": "2019-02-11T21:58:11Z",
+   "details": [],
+   "id": 129116,
+   "notes": "Jesse,\r\n\r\nThis is still a bug in the latest master. Also, it appears to be worse than before--it seems as though raw binary data is leaking out into the log files when the bug is triggered. Here is a full reproducer. Note I'm using a vstart cluster with 3 OSDs. 2 out of the 3 OSDs crashed.\r\n\r\n<pre>\r\n[nwatkins@smash ceph]$ git diff --cached\r\ndiff --git a/src/CMakeLists.txt b/src/CMakeLists.txt\r\nindex c677d4100c..826bbfc32a 100644\r\n--- a/src/CMakeLists.txt\r\n+++ b/src/CMakeLists.txt\r\n@@ -783,3 +783,6 @@ if (IS_DIRECTORY \"${PROJECT_SOURCE_DIR}/.git\")\r\n endif()\r\n \r\n add_subdirectory(script)\r\n+\r\n+add_executable(tracker-36517 tracker_36517.cc)\r\n+target_link_libraries(tracker-36517 librados-cxx global)\r\ndiff --git a/src/blow-up-osd.sh b/src/blow-up-osd.sh\r\nnew file mode 100644\r\nindex 0000000000..b405e58398\r\n--- /dev/null\r\n+++ b/src/blow-up-osd.sh\r\n@@ -0,0 +1,3 @@\r\n+ceph osd pool create pool 8 8\r\n+CEPH_CONF=ceph.conf tracker-36517\r\n+ceph osd pool rm pool pool --yes-i-really-really-mean-it\r\ndiff --git a/src/tracker_36517.cc b/src/tracker_36517.cc\r\nnew file mode 100644\r\nindex 0000000000..924942934b\r\n--- /dev/null\r\n+++ b/src/tracker_36517.cc\r\n@@ -0,0 +1,28 @@\r\n+#include <assert.h>\r\n+#include \"include/rados/librados.hpp\"\r\n+\r\n+int main()\r\n+{\r\n+  librados::Rados rados;\r\n+  librados::IoCtx ioctx;\r\n+\r\n+  int ret = rados.init(NULL);\r\n+  assert(ret == 0);\r\n+\r\n+  ret = rados.conf_read_file(NULL);\r\n+  assert(ret == 0);\r\n+\r\n+  ret = rados.connect();\r\n+  assert(ret == 0);\r\n+\r\n+  ret = rados.ioctx_create(\"pool\", ioctx);\r\n+  assert(ret == 0);\r\n+\r\n+  librados::ObjectWriteOperation op;\r\n+\r\n+  ceph::bufferlist bl;\r\n+  op.setxattr(\"key\", bl);\r\n+  ioctx.operate(\"\", &op);\r\n+\r\n+  return 0;\r\n+}\r\n</pre>",
+   "private_notes": false,
+   "updated_on": "2019-02-11T21:58:11Z",
+   "user": {
+    "id": 120,
+    "name": "Noah Watkins"
+   }
+  },
+  {
+   "created_on": "2019-02-12T00:05:58Z",
+   "details": [],
+   "id": 129129,
+   "notes": "Ok, thank you Noah! Much appreciated. I'll have a look at this soon.",
+   "private_notes": false,
+   "updated_on": "2019-02-12T00:05:58Z",
+   "user": {
+    "id": 2994,
+    "name": "Jesse Williamson"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": "2018-10-18",
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "client crashes osd with empty object name",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2019-02-12T00:05:58Z"
+}

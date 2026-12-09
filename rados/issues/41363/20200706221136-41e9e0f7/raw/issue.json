@@ -1,0 +1,193 @@
+{
+ "assigned_to": {
+  "id": 716,
+  "name": "David Zafman"
+ },
+ "attachments": [],
+ "author": {
+  "id": 716,
+  "name": "David Zafman"
+ },
+ "closed_on": null,
+ "created_on": "2019-08-21T01:16:48Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "\r\nIf a user requests multiple scrubs or deep-scrubs, they should be able to cancel the requests.  It may be that they notice client performance affects.  This is more important for backport once QOS enhancements will keep scrub from having any reduction in client performance.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 41363,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2020-06-30T16:10:59Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "46275",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 169372,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2020-06-30T16:10:59Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  },
+  {
+   "created_on": "2020-07-06T22:11:36Z",
+   "details": [],
+   "id": 169782,
+   "notes": "\r\nPossible implementations:\r\n<pre>\r\n\r\n1. Cancel command like ceph pg 1.0 cancel-scrub (could cancel any scrub/deep-scrub/repair on pg 1.0)\r\n    So we don't need cancel-deep-scrub or cancel-repair\r\n2. When setting noscrub/nodeep-scrub we could cancel running scrubs but allow new user requested scrubs\r\n    May need hacky implementation\r\n    Not intuitive\r\n    How do you cancel a requested scrub after noscrub is already set?  So this may lead us to cancel-scrub command\r\n\r\nWe want to allow manual scrubs while noscrub is set for 2 reasons\r\n  Manual scrubbers (set noscrub and nodeep-scrub) use a cronjob and/or running process to start scrubs\r\n  A user might want a scrub like repair on a cluster without having to wait if OSDs have other scrub reservations\r\n    Set noscrub/nodeep-scrub and then ceph pg x.x repair. Works better with https://tracker.ceph.com/issues/46275. \r\n\r\n</pre>",
+   "private_notes": false,
+   "updated_on": "2020-07-06T22:11:36Z",
+   "user": {
+    "id": 716,
+    "name": "David Zafman"
+   }
+  },
+  {
+   "created_on": "2020-07-06T22:19:20Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "46379",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 169783,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2020-07-06T22:19:20Z",
+   "user": {
+    "id": 716,
+    "name": "David Zafman"
+   }
+  },
+  {
+   "created_on": "2020-12-01T17:32:22Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "39362",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 180354,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2020-12-01T17:32:22Z",
+   "user": {
+    "id": 716,
+    "name": "David Zafman"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "relations": [
+  {
+   "delay": null,
+   "id": 10286,
+   "issue_id": 46275,
+   "issue_to_id": 41363,
+   "relation_type": "relates"
+  },
+  {
+   "delay": null,
+   "id": 10334,
+   "issue_id": 41363,
+   "issue_to_id": 46379,
+   "relation_type": "relates"
+  },
+  {
+   "delay": null,
+   "id": 11285,
+   "issue_id": 39362,
+   "issue_to_id": 41363,
+   "relation_type": "relates"
+  }
+ ],
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "Allow user to cancel scrub requests",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 2,
+  "name": "Feature"
+ },
+ "updated_on": "2020-07-06T22:11:36Z"
+}

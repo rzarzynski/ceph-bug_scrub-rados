@@ -1,0 +1,184 @@
+{
+ "assigned_to": {
+  "id": 13065,
+  "name": "Laura Flores"
+ },
+ "attachments": [],
+ "author": {
+  "id": 13065,
+  "name": "Laura Flores"
+ },
+ "closed_on": null,
+ "created_on": "2023-02-09T23:57:17Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "/a/lflores-2023-02-08_20:25:06-rados-wip-lflores-testing-2023-02-06-1529-distro-default-smithi/7162184\r\n<pre><code class=\"text\">\r\n2023-02-09T06:25:04.977 DEBUG:teuthology.orchestra.run.smithi188:> sudo adjust-ulimits ceph-coverage /home/ubuntu/cephtest/archive/coverage timeout 30 ceph --cluster ceph --admin-daemon /var/run/ceph/ceph-osd.6.asok dump_historic_ops\r\n2023-02-09T06:25:05.018 INFO:tasks.ceph.osd.4.smithi188.stderr:2023-02-09T06:25:05.018+0000 7fe15d04e700 -1 received  signal: Hangup from /usr/bin/python3 /bin/daemon-helper kill ceph-osd -f --cluster ceph -i 4  (PID: 177284) UID: 0\r\n2023-02-09T06:25:05.055 INFO:tasks.thrashosds.thrasher:in_osds:  [] out_osds:  [3, 0, 1, 5, 7, 4, 6, 2] dead_osds:  [] live_osds:  [3, 0, 5, 1, 7, 6, 4, 2]\r\n2023-02-09T06:25:05.055 INFO:tasks.thrashosds.thrasher:choose_action: min_in 4 min_out 0 min_live 2 min_dead 0 chance_down 0.40\r\n2023-02-09T06:25:05.055 INFO:tasks.thrashosds.thrasher:primary_affinity\r\n2023-02-09T06:25:05.088 INFO:tasks.thrashosds.thrasher:Traceback (most recent call last):\r\n  File \"/home/teuthworker/src/github.com_ljflores_ceph_7d92b57b28ac7cab8bd62c6c814011e285b54dfc/qa/tasks/ceph_manager.py\", line 190, in wrapper\r\n    return func(self)\r\n  File \"/home/teuthworker/src/github.com_ljflores_ceph_7d92b57b28ac7cab8bd62c6c814011e285b54dfc/qa/tasks/ceph_manager.py\", line 1422, in _do_thrash\r\n    self.choose_action()()\r\n  File \"/home/teuthworker/src/github.com_ljflores_ceph_7d92b57b28ac7cab8bd62c6c814011e285b54dfc/qa/tasks/ceph_manager.py\", line 652, in primary_affinity\r\n    osd = random.choice(self.in_osds)\r\n  File \"/usr/lib/python3.8/random.py\", line 290, in choice\r\n    raise IndexError('Cannot choose from an empty sequence') from None\r\nIndexError: Cannot choose from an empty sequence\r\n</code></pre>\r\n\r\nThe issue is that in_osds is empty when random.choice tries to pick a random osd id.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 58690,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2023-02-09T23:58:04Z",
+   "details": [],
+   "id": 231251,
+   "notes": "This failure seems sporadic. I reran the same job that failed 50 times, and all succeeded except one, which failed for a different reason.\r\nhttp://pulpito.front.sepia.ceph.com/lflores-2023-02-09_19:24:50-rados-wip-lflores-testing-2023-02-06-1529-distro-default-smithi/",
+   "private_notes": false,
+   "updated_on": "2023-02-09T23:58:04Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2023-02-13T18:16:43Z",
+   "details": [],
+   "id": 231393,
+   "notes": "<pre><code class=\"python\">\r\n    def primary_affinity(self, osd=None):\r\n        self.log(\"primary_affinity\")\r\n        if osd is None:\r\n            osd = random.choice(self.in_osds)\r\n        if random.random() >= .5:\r\n            pa = random.random()\r\n        elif random.random() >= .5:\r\n            pa = 1\r\n        else:\r\n            pa = 0\r\n        self.log('Setting osd %s primary_affinity to %f' % (str(osd), pa))\r\n        self.ceph_manager.raw_cluster_cmd('osd', 'primary-affinity',\r\n                                          str(osd), str(pa))\r\n</code></pre>\r\n\r\n\r\n<pre>\r\n>>> random.choice(None)\r\nTraceback (most recent call last):\r\n  File \"<stdin>\", line 1, in <module>\r\n  File \"/usr/lib64/python3.6/random.py\", line 258, in choice\r\n    i = self._randbelow(len(seq))\r\nTypeError: object of type 'NoneType' has no len()\r\n>>> random.choice([])\r\nTraceback (most recent call last):\r\n  File \"<stdin>\", line 1, in <module>\r\n  File \"/usr/lib64/python3.6/random.py\", line 260, in choice\r\n    raise IndexError('Cannot choose from an empty sequence') from None\r\nIndexError: Cannot choose from an empty sequence\r\n</pre>\r\n\r\nSo @self.in_osds@ is @[]@.",
+   "private_notes": false,
+   "updated_on": "2023-02-13T18:16:43Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2023-02-13T18:18:52Z",
+   "details": [],
+   "id": 231394,
+   "notes": "<pre><code class=\"python\">\r\nclass OSDThrasher(Thrasher):\r\n    \"\"\"\r\n    Object used to thrash Ceph\r\n    \"\"\"\r\n    def __init__(self, manager, config, name, logger):\r\n        # ...\r\n        self.in_osds = osd_status['in']\r\n\r\n</code></pre>\r\n\r\nSo the question is why those OSDs haven't joined the cluster.",
+   "private_notes": false,
+   "updated_on": "2023-02-13T18:18:52Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2023-02-13T19:25:09Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": "13065",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 231406,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2023-02-13T19:25:09Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2023-02-13T22:01:07Z",
+   "details": [],
+   "id": 231415,
+   "notes": "While thrashing OSDs in _do_thrash() (qa/tasks/ceph_manager.py), the task didn't add OSDs back into the cluster after killing/removing them:\r\n\r\n<pre><code class=\"text\">\r\nlflores@teuthology:/a/lflores-2023-02-08_20:25:06-rados-wip-lflores-testing-2023-02-06-1529-distro-default-smithi/7162184$ cat teuthology.log | grep \"Adding osd\"\r\n2023-02-09T06:16:22.945 INFO:tasks.thrashosds.thrasher:Adding osd 1\r\n2023-02-09T06:19:34.997 INFO:tasks.thrashosds.thrasher:Adding osd 7\r\n</code></pre>\r\n\r\nThere should be way more lines of the task adding OSDs back into the cluster. The thrashing code normally checks if there are out OSDs and adds them back in. Continuing to dig into why this didn't happen as expected.\r\n",
+   "private_notes": false,
+   "updated_on": "2023-02-13T22:01:07Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "thrashosds: IndexError: Cannot choose from an empty sequence",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2023-02-13T22:01:07Z"
+}

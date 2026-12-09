@@ -1,0 +1,162 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 10320,
+  "name": "Alexander Kazansky"
+ },
+ "closed_on": null,
+ "created_on": "2019-08-07T16:12:54Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "1 - critical"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "OSD"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "hello. yesterday my cluster go crazy and zeroized action sent for one pg.\r\n\r\nosd.119 pg_epoch: 79413 pg[15.7c1( v 79401'1396074 (78949'1393067,79401'1396074] local-lis/les=79247/79248 n=38552 ec=40508/18370 lis/c 79247/79247 les/c/f 79248/79248/0 79413/79413/79413) [] r=-1 lpr=79413 pi=[79247,79413)/1 luod=0'0 lua=79244'1393968 crt=79401'1396074 lcod 79401'1396073 active mbc={}] start_peering_interval up [20,156,6,119] -> [], acting [20,156,6,119] -> [], acting_primary 20 -> -1, up_primary 20 -> -1, role 3 -> -1, features acting 4611087854031667195 upacting 4611087854031667195\r\n\r\npg 15.7c1 have status unknown.\r\n\r\nafter some hours troubleshuting i resolve problem by using upmap feature\r\nceph osd pg-upmap 15.7c1 osd.6 osd.20 osd.119 osd.156\r\n\r\nin current time this pg have next state \r\n   \"state\": \"active+clean\",\r\n    \"snap_trimq\": \"[]\",\r\n    \"snap_trimq_len\": 0,\r\n    \"epoch\": 80472,\r\n    \"up\": [\r\n        6,\r\n        20,\r\n        119,\r\n        156\r\n    ],\r\n    \"acting\": [\r\n        6,\r\n        20,\r\n        119,\r\n        156\r\n    ],\r\n    \"acting_recovery_backfill\": [\r\n        \"6\",\r\n        \"20\",\r\n        \"119\",\r\n        \"156\"\r\n    ],\r\n    \"info\": {\r\n        \"pgid\": \"15.7c1\",\r\n        \"last_update\": \"80470'1401118\",\r\n        \"last_complete\": \"80470'1401118\",\r\n        \"log_tail\": \"79854'1398068\",\r\n        \"last_user_version\": 1401118,\r\n        \"last_backfill\": \"MAX\",\r\n        \"last_backfill_bitwise\": 1,\r\n        \"purged_snaps\": [],\r\n        \"history\": {\r\n            \"epoch_created\": 40508,\r\n            \"epoch_pool_created\": 18370,\r\n            \"last_epoch_started\": 79864,\r\n            \"last_interval_started\": 79863,\r\n            \"last_epoch_clean\": 79865,\r\n            \"last_interval_clean\": 79863,\r\n            \"last_epoch_split\": 40508,\r\n            \"last_epoch_marked_full\": 0,\r\n            \"same_up_since\": 79863,\r\n            \"same_interval_since\": 79863,\r\n            \"same_primary_since\": 79858,\r\n            \"last_scrub\": \"79867'1399717\",\r\n            \"last_scrub_stamp\": \"2019-08-07 14:00:00.062479\",\r\n            \"last_deep_scrub\": \"79867'1399717\",\r\n            \"last_deep_scrub_stamp\": \"2019-08-07 14:00:00.062479\",\r\n            \"last_clean_scrub_stamp\": \"2019-08-07 14:00:00.062479\"\r\n        },\r\n        \"stats\": {\r\n            \"version\": \"80470'1401118\",\r\n            \"reported_seq\": \"2501969\",\r\n            \"reported_epoch\": \"80472\",\r\n            \"state\": \"active+clean\",\r\n            \"last_fresh\": \"2019-08-07 19:07:26.901482\",\r\n            \"last_change\": \"2019-08-07 14:00:00.062557\",\r\n            \"last_active\": \"2019-08-07 19:07:26.901482\",\r\n            \"last_peered\": \"2019-08-07 19:07:26.901482\",\r\n            \"last_clean\": \"2019-08-07 19:07:26.901482\",\r\n            \"last_became_active\": \"2019-08-07 13:45:40.744977\",\r\n            \"last_became_peered\": \"2019-08-07 13:45:40.744977\",\r\n            \"last_unstale\": \"2019-08-07 19:07:26.901482\",\r\n            \"last_undegraded\": \"2019-08-07 19:07:26.901482\",\r\n            \"last_fullsized\": \"2019-08-07 19:07:26.901482\",\r\n            \"mapping_epoch\": 79863,\r\n            \"log_start\": \"79854'1398068\",\r\n            \"ondisk_log_start\": \"79854'1398068\",\r\n            \"created\": 40508,\r\n            \"last_epoch_clean\": 79865,\r\n            \"parent\": \"0.0\",\r\n            \"parent_split_bits\": 11,\r\n            \"last_scrub\": \"79867'1399717\",\r\n            \"last_scrub_stamp\": \"2019-08-07 14:00:00.062479\",\r\n            \"last_deep_scrub\": \"79867'1399717\",\r\n            \"last_deep_scrub_stamp\": \"2019-08-07 14:00:00.062479\",\r\n            \"last_clean_scrub_stamp\": \"2019-08-07 14:00:00.062479\",\r\n            \"log_size\": 3050,\r\n            \"ondisk_log_size\": 3050,\r\n            \"stats_invalid\": false,\r\n            \"dirty_stats_invalid\": false,\r\n            \"omap_stats_invalid\": false,\r\n            \"hitset_stats_invalid\": false,\r\n            \"hitset_bytes_stats_invalid\": false,\r\n            \"pin_stats_invalid\": false,\r\n            \"manifest_stats_invalid\": false,\r\n            \"snaptrimq_len\": 0,\r\n            \"stat_sum\": {\r\n                \"num_bytes\": 18637781186,\r\n                \"num_objects\": 38676,\r\n                \"num_object_clones\": 0,\r\n                \"num_object_copies\": 154704,\r\n                \"num_objects_missing_on_primary\": 0,\r\n                \"num_objects_missing\": 0,\r\n                \"num_objects_degraded\": 0,\r\n                \"num_objects_misplaced\": 0,\r\n                \"num_objects_unfound\": 0,\r\n                \"num_objects_dirty\": 38676,\r\n                \"num_whiteouts\": 0,\r\n                \"num_read\": 325832,\r\n                \"num_read_kb\": 65142690,\r\n                \"num_write\": 440892,\r\n                \"num_write_kb\": 8590052,\r\n                \"num_scrub_errors\": 0,\r\n                \"num_shallow_scrub_errors\": 0,\r\n                \"num_deep_scrub_errors\": 0,\r\n                \"num_objects_recovered\": 85352,\r\n                \"num_bytes_recovered\": 58676498560,\r\n                \"num_keys_recovered\": 0,\r\n                \"num_objects_omap\": 0,\r\n                \"num_objects_hit_set_archive\": 0,\r\n                \"num_bytes_hit_set_archive\": 0,\r\n                \"num_flush\": 0,\r\n                \"num_flush_kb\": 0,\r\n                \"num_evict\": 0,\r\n                \"num_evict_kb\": 0,\r\n                \"num_promote\": 0,\r\n                \"num_flush_mode_high\": 0,\r\n                \"num_flush_mode_low\": 0,\r\n                \"num_evict_mode_some\": 0,\r\n                \"num_evict_mode_full\": 0,\r\n                \"num_objects_pinned\": 0,\r\n                \"num_legacy_snapsets\": 0,\r\n                \"num_large_omap_objects\": 0,\r\n                \"num_objects_manifest\": 0\r\n            },\r\n            \"up\": [\r\n                6,\r\n                20,\r\n                119,\r\n                156\r\n            ],\r\n            \"acting\": [\r\n                6,\r\n                20,\r\n                119,\r\n                156\r\n            ],\r\n            \"blocked_by\": [],\r\n            \"up_primary\": 6,\r\n            \"acting_primary\": 6,\r\n            \"purged_snaps\": []\r\n        },\r\n        \"empty\": 0,\r\n        \"dne\": 0,\r\n        \"incomplete\": 0,\r\n        \"last_epoch_started\": 79864,\r\n        \"hit_set_history\": {\r\n            \"current_last_update\": \"0'0\",\r\n            \"history\": []\r\n        }\r\n    },\r\n    \"recovery_state\": [\r\n        {\r\n            \"name\": \"Started/Primary/Active\",\r\n            \"enter_time\": \"2019-08-07 13:45:40.663653\",\r\n            \"might_have_unfound\": [\r\n                {\r\n                    \"osd\": \"20\",\r\n                    \"status\": \"already probed\"\r\n                },\r\n                {\r\n                    \"osd\": \"119\",\r\n                    \"status\": \"already probed\"\r\n                },\r\n                {\r\n                    \"osd\": \"156\",\r\n                    \"status\": \"already probed\"\r\n                }\r\n            ],\r\n            \"recovery_progress\": {\r\n                \"backfill_targets\": [],\r\n                \"waiting_on_backfill\": [],\r\n                \"last_backfill_started\": \"MIN\",\r\n                \"backfill_info\": {\r\n                    \"begin\": \"MIN\",\r\n                    \"end\": \"MIN\",\r\n                    \"objects\": []\r\n                },\r\n                \"peer_backfill_info\": [],\r\n                \"backfills_in_flight\": [],\r\n                \"recovering\": [],\r\n                \"pg_backend\": {\r\n                    \"pull_from_peer\": [],\r\n                    \"pushing\": []\r\n                }\r\n            },\r\n            \"scrub\": {\r\n                \"scrubber.epoch_start\": \"79863\",\r\n                \"scrubber.active\": false,\r\n                \"scrubber.state\": \"INACTIVE\",\r\n                \"scrubber.start\": \"MIN\",\r\n                \"scrubber.end\": \"MIN\",\r\n                \"scrubber.max_end\": \"MIN\",\r\n                \"scrubber.subset_last_update\": \"0'0\",\r\n                \"scrubber.deep\": false,\r\n                \"scrubber.waiting_on_whom\": []\r\n            }\r\n        },\r\n        {\r\n            \"name\": \"Started\",\r\n            \"enter_time\": \"2019-08-07 13:45:39.813202\"\r\n        }\r\n    ],\r\nand seems at work. but i dont sure what i do right and i dont know when need do for this pg recovery whitout hard upmap.\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "fixed_version": {
+  "id": 571,
+  "name": "v13.2.6"
+ },
+ "id": 41154,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2019-08-19T21:13:55Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "subject",
+     "new_value": "osd: pg unknown state",
+     "old_value": "pg unknown state",
+     "property": "attr"
+    },
+    {
+     "name": "19",
+     "new_value": "OSD",
+     "old_value": null,
+     "property": "cf"
+    }
+   ],
+   "id": 143478,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2019-08-19T21:13:55Z",
+   "user": {
+    "id": 3452,
+    "name": "Patrick Donnelly"
+   }
+  },
+  {
+   "created_on": "2020-06-22T16:57:22Z",
+   "details": [],
+   "id": 168736,
+   "notes": "I again have this problem.\r\n\r\n<pre>\r\nosd.26 pg_epoch: 237814 pg[14.84( v 237812'23168375 (237586'23165374,237812'23168375] local-lis/les=223376/223377 n=180181 ec=19642/18365 lis/c 223376/223376 les/c/f 223377/223377/206072 237814/237814/237814) [] r=-1 lpr=237814 pi=[223376,237814)/1 luod=0'0 crt=237812'23168375 lcod 237812'23168374 active mbc={}] start_peering_interval up [26,248,253,30] -> [], acting [26,248,253,30] -> [], acting_primary 26 -> -1, up_primary 26 -> -1, role 0 -> -1, features acting 4611087854031667199 upacting 4611087854031667199\r\n2020-06-22 19:18:06 +03:00\tkr01-ceph-93\r\nosd.26 pg_epoch: 237814 pg[14.84( v 237812'23168375 (237586'23165374,237812'23168375] local-lis/les=223376/223377 n=180181 ec=19642/18365 lis/c 223376/223376 les/c/f 223377/223377/206072 237814/237814/237814) [] r=-1 lpr=237814 pi=[223376,237814)/1 crt=237812'23168375 lcod 237812'23168374 unknown NOTIFY mbc={}] state<Start>: transitioning to Stray\r\n2020-06-22 19:18:06 +03:00\tsdc-ceph-182\r\nosd.30 pg_epoch: 237814 pg[14.84( v 237812'23168375 (237586'23165374,237812'23168375] local-lis/les=223376/223377 n=180181 ec=19642/18365 lis/c 223376/223376 les/c/f 223377/223377/206072 237814/237814/237814) [] r=-1 lpr=237814 pi=[223376,237814)/1 crt=237812'23168375 lcod 237812'23168374 unknown NOTIFY mbc={}] state<Start>: transitioning to Stray\r\n2020-06-22 19:18:06 +03:00\tsdc-ceph-182\r\nosd.30 pg_epoch: 237814 pg[14.84( v 237812'23168375 (237586'23165374,237812'23168375] local-lis/les=223376/223377 n=180181 ec=19642/18365 lis/c 223376/223376 les/c/f 223377/223377/206072 237814/237814/237814) [] r=-1 lpr=237814 pi=[223376,237814)/1 luod=0'0 lua=237724'23168348 crt=237812'23168375 lcod 237812'23168374 active mbc={}] start_peering_interval up [26,248,253,30] -> [], acting [26,248,253,30] -> [], acting_primary 26 -> -1, up_primary 26 -> -1, role 3 -> -1, features acting 4611087854031667199 upacting 4611087854031667199\r\n2020-06-22 19:18:06 +03:00\tkr01-ceph-84\r\nosd.248 pg_epoch: 237814 pg[14.84( v 237812'23168375 (237586'23165374,237812'23168375] local-lis/les=223376/223377 n=180181 ec=19642/18365 lis/c 223376/223376 les/c/f 223377/223377/206072 237814/237814/237814) [] r=-1 lpr=237814 pi=[223376,237814)/1 crt=237812'23168375 lcod 237812'23168374 unknown NOTIFY mbc={}] state<Start>: transitioning to Stray\r\n2020-06-22 19:18:06 +03:00\tkr01-ceph-84\r\nosd.248 pg_epoch: 237814 pg[14.84( v 237812'23168375 (237586'23165374,237812'23168375] local-lis/les=223376/223377 n=180181 ec=19642/18365 lis/c 223376/223376 les/c/f 223377/223377/206072 237814/237814/237814) [] r=-1 lpr=237814 pi=[223376,237814)/1 luod=0'0 lua=237724'23168348 crt=237812'23168375 lcod 237812'23168374 active mbc={}] start_peering_interval up [26,248,253,30] -> [], acting [26,248,253,30] -> [], acting_primary 26 -> -1, up_primary 26 -> -1, role 1 -> -1, features acting 4611087854031667199 upacting 4611087854031667199\r\n2020-06-22 19:18:06 +03:00\tsdc-ceph-251\r\nosd.253 pg_epoch: 237814 pg[14.84( v 237812'23168375 (237586'23165374,237812'23168375] local-lis/les=223376/223377 n=180181 ec=19642/18365 lis/c 223376/223376 les/c/f 223377/223377/206072 237814/237814/237814) [] r=-1 lpr=237814 pi=[223376,237814)/1 crt=237812'23168375 lcod 237812'23168374 unknown NOTIFY mbc={}] state<Start>: transitioning to Stray\r\n2020-06-22 19:18:06 +03:00\tsdc-ceph-251\r\nosd.253 pg_epoch: 237814 pg[14.84( v 237812'23168375 (237586'23165374,237812'23168375] local-lis/les=223376/223377 n=180181 ec=19642/18365 lis/c 223376/223376 les/c/f 223377/223377/206072 237814/237814/237814) [] r=-1 lpr=237814 pi=[223376,237814)/1 luod=0'0 lua=237724'23168348 crt=237812'23168375 lcod 237812'23168374 active mbc={}] start_peering_interval up [26,248,253,30] -> [], acting [26,248,253,30] -> [], acting_primary 26 -> -1, up_primary 26 -> -1, role 2 -> -1, features acting 4611087854031667199 upacting 4611087854031667199\r\n</pre>",
+   "private_notes": false,
+   "updated_on": "2020-06-22T16:57:22Z",
+   "user": {
+    "id": 10320,
+    "name": "Alexander Kazansky"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "osd: pg unknown state",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2020-06-22T16:57:22Z"
+}

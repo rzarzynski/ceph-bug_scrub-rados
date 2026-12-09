@@ -1,0 +1,134 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 2740,
+  "name": "David Galloway"
+ },
+ "closed_on": null,
+ "created_on": "2019-04-22T21:17:10Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "560"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "This is on the downstream long-running cluster.  I can grant SSH access to whomever needs it.\r\n\r\nThis bug is similar to http://tracker.ceph.com/issues/10411 except I can't perform the troubleshooting steps because most of the OSDs are bluestore.\r\n\r\nAll the OSDs on reesi004 were lost due to the journals being reused but not zapped prior to re-adding them.  Alfredo created a ticket to fix that.\r\n\r\n<pre>\r\n[root@reesi001 ~]# ceph health detail\r\nHEALTH_ERR noout flag(s) set; 158255/11903128 objects misplaced (1.330%); Reduced data availability: 8 pgs inactive; 2 slow requests are blocked > 32 sec. Implicated osds ; 5 stuck requests are blocked > 4096 sec. Implicated osds 1,3,25,72,85\r\nOSDMAP_FLAGS noout flag(s) set\r\nOBJECT_MISPLACED 158255/11903128 objects misplaced (1.330%)\r\nPG_AVAILABILITY Reduced data availability: 8 pgs inactive\r\n    pg 1.83 is stuck inactive for 4019.820958, current state unknown, last acting []\r\n    pg 1.d2 is stuck inactive for 4019.820958, current state unknown, last acting []\r\n    pg 1.11b is stuck inactive for 4019.820958, current state unknown, last acting []\r\n    pg 1.15e is stuck inactive for 4019.820958, current state unknown, last acting []\r\n    pg 1.169 is stuck inactive for 4019.820958, current state unknown, last acting []\r\n    pg 1.173 is stuck inactive for 4019.820958, current state unknown, last acting []\r\n    pg 1.1a0 is stuck inactive for 4019.820958, current state unknown, last acting []\r\n    pg 1.1ed is stuck inactive for 4019.820958, current state unknown, last acting []\r\nREQUEST_SLOW 2 slow requests are blocked > 32 sec. Implicated osds \r\n    2 ops are blocked > 2097.15 sec\r\nREQUEST_STUCK 5 stuck requests are blocked > 4096 sec. Implicated osds 1,3,25,72,85\r\n    5 ops are blocked > 4194.3 sec\r\n    osds 1,3,25,72,85 have stuck requests > 4194.3 sec\r\n\r\n[root@reesi001 ~]# ceph pg 1.83 query\r\nError ENOENT: i don't have pgid 1.83\r\n\r\n[root@reesi001 ~]# ceph pg 1.83 mark_unfound_lost delete\r\nError ENOENT: i don't have pgid 1.83\r\n\r\n[root@reesi001 ~]# ceph pg force_create_pg 1.83\r\nError ENOTSUP: this command is obsolete\r\n</pre>\r\n\r\nI'm hoping the blocked requests are related.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 39402,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2019-04-29T21:26:31Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 135679,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2019-04-29T21:26:31Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": "2019-04-22",
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "Can't remove ghost PGs",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2019-04-29T21:26:31Z"
+}

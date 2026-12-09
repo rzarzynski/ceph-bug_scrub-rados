@@ -1,0 +1,273 @@
+{
+ "assigned_to": {
+  "id": 13065,
+  "name": "Laura Flores"
+ },
+ "attachments": [
+  {
+   "author": {
+    "id": 10622,
+    "name": "Bo Zhang"
+   },
+   "content_type": "image/png",
+   "content_url": "https://tracker.ceph.com/attachments/download/7537/clipboard-202505121105-oqmzp.png",
+   "created_on": "2025-05-12T03:05:27Z",
+   "description": "ceph_osd_tree",
+   "filename": "clipboard-202505121105-oqmzp.png",
+   "filesize": 42242,
+   "id": 7537,
+   "thumbnail_url": "https://tracker.ceph.com/attachments/thumbnail/7537"
+  },
+  {
+   "author": {
+    "id": 10622,
+    "name": "Bo Zhang"
+   },
+   "content_type": "image/png",
+   "content_url": "https://tracker.ceph.com/attachments/download/7538/clipboard-202505121107-13xqb.png",
+   "created_on": "2025-05-12T03:07:27Z",
+   "description": "calc_pg_upmaps",
+   "filename": "clipboard-202505121107-13xqb.png",
+   "filesize": 308074,
+   "id": 7538,
+   "thumbnail_url": "https://tracker.ceph.com/attachments/thumbnail/7538"
+  },
+  {
+   "author": {
+    "id": 10622,
+    "name": "Bo Zhang"
+   },
+   "content_type": null,
+   "content_url": "https://tracker.ceph.com/attachments/download/7545/osd.map",
+   "created_on": "2025-05-14T11:24:33Z",
+   "description": "",
+   "filename": "osd.map",
+   "filesize": 7117,
+   "id": 7545
+  }
+ ],
+ "author": {
+  "id": 10622,
+  "name": "Bo Zhang"
+ },
+ "closed_on": null,
+ "created_on": "2025-05-12T02:34:47Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "2 - major"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "676"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "Scenario:\r\n  1.When the number of replicas is equal to the number of cluster nodes\uff08The fault domain is host\uff09\r\n  2.The number of OSDs or crush weights of nodes are inconsistent\r\n\r\nWhen the above conditions are met, the calc_pg_upmaps function may not be balanced",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 71274,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2025-05-12T02:45:49Z",
+   "details": [],
+   "id": 295035,
+   "notes": "bash-4.4# ceph osd tree\r\nID   CLASS  WEIGHT   TYPE NAME              STATUS  REWEIGHT  PRI-AFF\r\n-15         0.82867  root data                                       \r\n-16         0.03998      host data_node01                            \r\n  0    hdd  0.00999          osd.0              up   1.00000  1.00000\r\n  1    hdd  0.00999          osd.1              up   1.00000  1.00000\r\n  2    hdd  0.00999          osd.2              up   1.00000  1.00000\r\n  3    hdd  0.00999          osd.3              up   1.00000  1.00000\r\n-19         0.39435      host data_node02                            \r\n  4    hdd  0.09859          osd.4              up   1.00000  1.00000\r\n  5    hdd  0.09859          osd.5              up   1.00000  1.00000\r\n  6    hdd  0.09859          osd.6              up   1.00000  1.00000\r\n  7    hdd  0.09859          osd.7              up   1.00000  1.00000\r\n-21         0.39435      host data_node03                            \r\n  8    hdd  0.09859          osd.8              up   1.00000  1.00000\r\n  9    hdd  0.09859          osd.9              up   1.00000  1.00000\r\n 10    hdd  0.09859          osd.10             up   1.00000  1.00000\r\n 11    hdd  0.09859          osd.11             up   1.00000  1.00000\r\n\r\n\r\nAs shown above, the number of OSDs on each node is the same, and the crush weight of OSD on node 1 is smaller than that on other nodes.\r\nexecute the command: \r\n    CEPH_ARGS=\"--debug osd 30/30 --debug crush 30/30\" bin/osdmaptool osd.map --upmap out.txt --upmap-pool zb_test --upmap-max=100 --upmap-deviation=1\r\n\r\nNo pg_upmap_items are calculated in the end",
+   "private_notes": false,
+   "updated_on": "2025-05-12T02:45:49Z",
+   "user": {
+    "id": 10622,
+    "name": "Bo Zhang"
+   }
+  },
+  {
+   "created_on": "2025-05-12T03:07:59Z",
+   "details": [
+    {
+     "name": "7537",
+     "new_value": "clipboard-202505121105-oqmzp.png",
+     "old_value": null,
+     "property": "attachment"
+    },
+    {
+     "name": "7538",
+     "new_value": "clipboard-202505121107-13xqb.png",
+     "old_value": null,
+     "property": "attachment"
+    }
+   ],
+   "id": 295036,
+   "notes": "  Analyzing the execution process of the calc_pg_upmaps function, when calculating overfull, more_overfull, more_underfull, and underfull, all the osds of data_node01 are placed in overfull.\r\n  According to the existing implementation, the osd in overfull migrates pg to the osd in underfull and more_underfull. Considering the limitation of the fault domain, the correct pg_upmap_items cannot be calculated.\r\n  My idea is that, considering that there may be various special scenarios in the actual production environment, when the migration of osd in overfull to underfull and more_underfull fails, consider migrating osd in overfull to more_overfull and overfull, and add the logic of migrating more_underfull to underfull and more_underfull.\r\n\r\n!clipboard-202505121105-oqmzp.png!\r\n!clipboard-202505121107-13xqb.png!\r\n",
+   "private_notes": false,
+   "updated_on": "2025-05-12T03:07:59Z",
+   "user": {
+    "id": 10622,
+    "name": "Bo Zhang"
+   }
+  },
+  {
+   "created_on": "2025-05-13T19:00:06Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "11",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 295274,
+   "notes": "@ZhangBo can you please attach a copy of the osdmap?\r\n\r\n`ceph osd getmap -o <filename>`",
+   "private_notes": false,
+   "updated_on": "2025-05-13T19:00:06Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2025-05-14T11:39:26Z",
+   "details": [
+    {
+     "name": "7545",
+     "new_value": "osd.map",
+     "old_value": null,
+     "property": "attachment"
+    }
+   ],
+   "id": 295322,
+   "notes": "Laura Flores wrote in #note-3:\r\n> @ZhangBo can you please attach a copy of the osdmap?\r\n> \r\n> `ceph osd getmap -o <filename>`\r\n\r\nceph version 16.2.15-4 (d21fb655e6152c9a22fa65fedc8efcc98917c9b9) pacific (stable)\r\nThe previous osd.map is gone, but the osd.map in the attachment can reproduce this problem. Ideally, even if the number of disks or osd capacity between nodes is inconsistent, the number of osd pgs can be relatively balanced. (Key point: Even if it is not possible to balance between nodes, the balance within the fault domain should also be considered)",
+   "private_notes": false,
+   "updated_on": "2025-05-14T11:39:26Z",
+   "user": {
+    "id": 10622,
+    "name": "Bo Zhang"
+   }
+  },
+  {
+   "created_on": "2025-06-03T18:27:59Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "2",
+     "old_value": "11",
+     "property": "attr"
+    },
+    {
+     "name": "assigned_to_id",
+     "new_value": "13065",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 296454,
+   "notes": "Thanks for the osdmap.",
+   "private_notes": false,
+   "updated_on": "2025-06-03T18:27:59Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2025-06-16T21:39:09Z",
+   "details": [],
+   "id": 297250,
+   "notes": "Bump up",
+   "private_notes": false,
+   "updated_on": "2025-06-16T21:39:09Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 2,
+  "is_closed": false,
+  "name": "In Progress"
+ },
+ "subject": "In some scenarios, the calc_pg_upmaps function cannot be balanced",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2025-06-16T21:39:09Z"
+}

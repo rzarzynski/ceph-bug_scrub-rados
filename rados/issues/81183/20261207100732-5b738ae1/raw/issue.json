@@ -1,0 +1,329 @@
+{
+ "assigned_to": {
+  "id": 16244,
+  "name": "Vitaly Goot"
+ },
+ "attachments": [],
+ "author": {
+  "id": 16244,
+  "name": "Vitaly Goot"
+ },
+ "closed_on": null,
+ "created_on": "2026-09-30T08:13:31Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": " tentacle,umbrella"
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "2 - major"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "713"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "OSD"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": "72228"
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": ""
+  }
+ ],
+ "description": "h3. Summary\r\n\r\nWith @allow_ec_optimizations@, peering can keep a shard that is behind the log tail in the acting set, or choose it as an async recovery target, without making it a backfill target. @activate()@ then resets that shard to empty (@last_backfill@ MIN), but no backfill runs because the shard is not in @backfill_targets@. The PG goes active+clean one shard short, and the first write to it crashes the primary:\r\n\r\n<pre>\r\nsrc/osd/PrimaryLogPG.cc: 578: FAILED ceph_assert(is_backfill_target(peer))\r\n\r\n ceph version 20.2.4-1-g9c87db48603 (9c87db48603b9be1e965965d4527ff4d382288d3) tentacle (stable - RelWithDebInfo)\r\n 1: (ceph::__ceph_assert_fail(char const*, char const*, int, char const*)+0x133) [0x55e4a00ee8eb]\r\n 2: /usr/bin/ceph-osd(+0x3d0135) [0x55e4a0049135]\r\n 3: (ECCommon::RMWPipeline::cache_ready(ECCommon::RMWPipeline::Op&)+0x77a) [0x55e4a060e9ca]\r\n 4: (ECExtentCache::cache_maybe_ready()+0x3af) [0x55e4a063097f]\r\n 5: /usr/bin/ceph-osd(+0x7f9cab) [0x55e4a0472cab]\r\n 6: (ECCommon::ReadPipeline::kick_reads()+0x4f) [0x55e4a0605f7f]\r\n 7: /usr/bin/ceph-osd(+0x983cda) [0x55e4a05fccda]\r\n 8: (ECCommon::ReadPipeline::complete_read_op(ECCommon::ReadOp&&)+0x85) [0x55e4a05f2515]\r\n 9: (ECBackend::handle_sub_read_reply(pg_shard_t, ECSubReadReply&, ZTracer::Trace const&)+0x1f43) [0x55e4a062ccf3]\r\n 10: (ECBackend::_handle_message(boost::intrusive_ptr<OpRequest>)+0x95) [0x55e4a061dae5]\r\n 11: /usr/bin/ceph-osd(+0x7d3b5b) [0x55e4a044cb5b]\r\n 12: (PGBackend::handle_message(boost::intrusive_ptr<OpRequest>)+0x4a) [0x55e4a044fc1a]\r\n 13: (PrimaryLogPG::do_request(boost::intrusive_ptr<OpRequest>&, ThreadPool::TPHandle&)+0x69d) [0x55e4a03961ad]\r\n 14: (OSD::dequeue_op(boost::intrusive_ptr<PG>, boost::intrusive_ptr<OpRequest>, ThreadPool::TPHandle&)+0x1b3) [0x55e4a02d5783]\r\n</pre>\r\n\r\nThe build is v20.2.4 plus a build-only change (compile flags for the bundled opentelemetry-cpp); @src/osd@ is v20.2.4. The peering code involved is unchanged in main.\r\n\r\nThe trigger needs data shards that go unwritten for longer than the PG log, e.g. small objects rewritten in place or overwrites concentrated in one chunk, plus a slow shard during a restart.\r\n\r\nh3. Reproduction\r\n\r\n* 11 hosts x 5 OSDs (bluestore), 8+3 jerasure pool, host failure domain, stripe_width 32 KiB, @allow_ec_overwrites@ and @allow_ec_optimizations@, 512 PGs.\r\n* 11 RBD clients on prefilled 3 GiB images, fio @rw=randwrite bs=4k blockalign=32k iodepth=32@. Every write covers chunk 0 only, so it lists shard 0 and the parity shards. Data shards 1-7 fall behind the log tail while pwlc still covers them.\r\n* SIGKILL all 55 OSDs under load, then restart them host by host, 5 s apart, with the clients still writing.\r\n* On the five OSDs of the first host to restart, from boot until every PG has re-activated: @ms_inject_delay_type=osd@, @ms_inject_delay_max=3@, @ms_inject_delay_probability=1@. This stands in for a slow shard: it keeps the first write of an interval from rolling forward before another shard's up map arrives.\r\n* @debug_osd 10@ during the restart. Detection: match each \"starting backfill to osd.N(s)\" cluster log line with the last \"choose_acting want=... backfill_targets=...\" of that PG. If osd.N(s) is not a backfill target, the PG went clean with that shard empty.\r\n\r\n|_. Build |_. Writes |_. Delay |_. Runs |_. PGs left clean with an empty shard |_. Asserts |\r\n| v20.2.4 | uniform 4 KiB random | no | 3 | 0 | none |\r\n| v20.2.4 | blockalign=32k | no | 5 | 0 | none |\r\n| v20.2.4 | blockalign=32k | yes | 1 | 6 | 4 OSDs, should_send_op |\r\n| v20.2.4 + first version of the fix (GetMissing check when a log arrives, only) | blockalign=32k | yes | 2 | 1 | 1 OSD should_send_op, 5 OSDs Stray::react(MInfoRec) (#79706) |\r\n| v20.2.4 + proposed fix + our fix for #79706 | blockalign=32k | yes | 3 | 0 | none |\r\n\r\nWithout the delay the first write of the interval rolls forward within milliseconds, seconds before the returning shard's map arrives, and the race is not hit.\r\n\r\nh3. What happens\r\n\r\nPG 23.6as0 on v20.2.4, primary osd.3, shard 3 on osd.53 (times UTC):\r\n\r\n<pre>\r\n23:14:55.876 GetInfo          osd.53(3) last_update 24436'1059426; the primary's pwlc for shard 3\r\n                              advances it: \"pwlc can advance both to 24463'1104538\"\r\n23:14:56.960 choose_acting    want=[3,16,6,53,22,30,43,26,NONE,49,39] backfill_targets= (empty)\r\n                              -> osd.53 is judged contiguous and stays in the acting set\r\n23:14:58.521 proc_master_log  get-log shard osd.6(2), log (24531'1104539,24531'1104539],\r\n                              crt 24463'1104538: shards 1-7 \"pwlc rolled forward to\r\n                              24531'1104539,24531'1104539\"\r\n23:15:00.199 GetMissing       proc_replica_log(osd.53): \"cannot apply pwlc from 24531'1104539 to 24531'1104540\"\r\n23:15:00.426 activate         \"starting backfill to osd.53(3) from (24373'1059093,24436'1059426] MAX\r\n                              to 24531'1104540\"\r\n23:15:02.527                  Active/Clean\r\n23:15:04.948                  first write: FAILED ceph_assert(is_backfill_target(peer))\r\n</pre>\r\n\r\n24531'1104539 was the first write of an interval in which shard 3 was down, so it listed every shard. It had not rolled forward on the primary when osd.53 came back, so @choose_acting()@ still worked from the older pwlc.\r\n\r\nThree problems contribute:\r\n\r\n# *pwlc changes between choose_acting() and activate().* GetInfo advances a peer's @last_update@ with the pwlc the primary has at that moment, and @choose_acting()@ decides on it. @proc_master_log()@ -> @consider_adjusting_pwlc()@ can then change pwlc so that it no longer covers the shard (above). Nothing re-checks the decision: the existing @ceph_assert(pi.last_update >= ps->info.log_tail); // or else choose_acting() did a bad thing@ in GetMissing runs before the shard's log arrives, and @activate()@ resets the shard.\r\n# *Contiguity is judged against the wrong tail.* @choose_acting()@ passes @auth_log_shard@ to @calc_ec_acting()@, which compares each shard's @last_update@ with @auth_log_shard@'s log tail. With optimized EC the primary builds its log from @get_log_shard@, and GetLog extends it back only to @get_log_shard@'s tail. In one run (PG 23.d3, v20.2.4 + the first version of the fix) @auth_log_shard@ had a longer log, a shard behind the tail of the log the primary built was chosen as an async recovery target (@backfill_targets= async_recovery_targets=51(1)@), and @activate()@ reset it to empty in the same way. This one does not involve pwlc.\r\n# *consider_adjusting_pwlc() rolls forward to (v, v).* It sets the pwlc of every shard whose range ends before v to (v, v), as if every entry up to v had been a full write. Partial writes in that range skipped some data shards; those shards lose the range that covers their own older @last_update@, look behind, and need a backfill when that @last_update@ is older than the log tail. Only an entry that wrote the shard should restart its range, as @partial_write()@ does when the entries roll forward. This comes from reading the code; it was not observed separately. It runs on the common path, where the log from @get_log_shard@ has no entries past the primary's.\r\n\r\nh3. Proposed fix\r\n\r\nPR: (link), three commits in @src/osd/PeeringState.{cc,h}@:\r\n\r\n# GetMissing checks every acting and async recovery shard that is not a backfill target, on entry and again when its log arrives. If one is behind the log tail, it goes back to GetLog, where @choose_acting()@ makes the shard a backfill target. At most three times per interval; after that it logs at level 0 and carries on as before.\r\n# For optimized EC, @calc_ec_acting()@ judges contiguity against the later of @auth_log_shard@'s tail and the tail the primary will have after GetLog (the earlier of its own tail and @get_log_shard@'s). This is conservative: a shard between the two tails is backfilled rather than recovered from the log.\r\n# @consider_adjusting_pwlc()@ replays the primary's log entries up to v the way @partial_write()@ will: an entry that wrote the shard restarts the range, and one that skipped it extends the range. If the log does not hold every entry in that range, it falls back to (v, v) as before. When rolling back, it keeps the start of the range if that is not after v. The pwlc epoch is not touched, as before.\r\n\r\nResults with these three commits on v20.2.4, plus a fix for the @olog.log.end()@ read in @proc_master_log()@ (#79706; PR #70149), 3 runs of the reproduction above:\r\n* no PG left clean with an empty shard, and no asserts;\r\n* 955 backfills, all to real backfill targets, and no PG stuck in peering;\r\n* the GetMissing check sent 30 PGs back to GetLog and never reached its limit;\r\n* the stricter contiguity tail applied 19 times.\r\n\r\nLimits:\r\n* Only three passing runs, on one cluster, pool and workload, with an injected delay.\r\n* main also has \"osd: pwlc was able to retain values larger than the last_update\" (PR #71579) and \"osd: Divergent logs for pure partial writes should roll back missing list when merged\", which v20.2.4 lacks. The combination on main has not been run through this test.\r\n\r\nh3. Related\r\n\r\n* #79706 / PR #70149: proc_master_log() reads olog.log.end(). We hit it in the same test. The PR for this issue targets main on its own and merges cleanly with #70149. \r\n* Separate, to be filed on its own: after an OSD crash in these runs, a PG could be clean with one object missing on that OSD's shard, and the next sub-write touching the object aborted the OSD (BlueStore ENOENT on setattr). Not addressed here.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 81183,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2026-09-30T08:35:17Z",
+   "details": [
+    {
+     "name": "is_private",
+     "new_value": "0",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 373181,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-09-30T08:35:17Z",
+   "user": {
+    "id": 16244,
+    "name": "Vitaly Goot"
+   }
+  },
+  {
+   "created_on": "2026-09-30T19:29:03Z",
+   "details": [
+    {
+     "name": "21",
+     "new_value": "72228",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 373388,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-09-30T19:29:03Z",
+   "user": {
+    "id": 16244,
+    "name": "Vitaly Goot"
+   }
+  },
+  {
+   "created_on": "2026-09-30T20:27:23Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "13",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 373412,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-09-30T20:27:23Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2026-10-06T20:14:58Z",
+   "details": [],
+   "id": 374497,
+   "notes": "PR under reviews still.",
+   "private_notes": false,
+   "updated_on": "2026-10-06T20:14:58Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-10-15T19:33:14Z",
+   "details": [],
+   "id": 376266,
+   "notes": "PR still under-review",
+   "private_notes": false,
+   "updated_on": "2026-10-15T19:33:14Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2026-10-21T20:43:04Z",
+   "details": [],
+   "id": 377220,
+   "notes": "Kamoltat (Junior) Sirivadhna wrote in #note-5:\r\n> PR still under-review\r\n\r\nSame",
+   "private_notes": false,
+   "updated_on": "2026-10-21T20:43:04Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-10-29T20:00:52Z",
+   "details": [],
+   "id": 380978,
+   "notes": "Still fix under-review, Alex left some comments",
+   "private_notes": false,
+   "updated_on": "2026-10-29T20:00:52Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2026-11-02T21:20:55Z",
+   "details": [],
+   "id": 381763,
+   "notes": "Update after Alex Ainscow's review of PR #72228 (2026-10-27). The PR was force-pushed on 2026-11-02 with a reworked series; the description there is current. Short version for the tracker:\r\n\r\n*Reproducers first.* The series now opens with three @PeeringStateTest@ cases in @src/test/osd/TestPeeringState.cc@ that fail on main: @Issue81183_PwlcRollForward@ (2+2, the pwlc sequence from the description above, the PG ends active+clean with shard 1 empty), @Issue81183_ContiguityTail@ (2+3, a shard between @auth_log_shard@'s tail and @get_log_shard@'s tail becomes an async recovery target and is reset) and @Issue81183_FourShardsBehind@ (5+5, Alex's case: four nonprimary shards come back behind the tail in one interval). The fixture checks after every activation that a shard at @last_backfill@ MIN is a backfill target.\r\n\r\n*What changed in the fix.*\r\n# The GetMissing re-check no longer jumps back to GetLog while logs it requested are still in flight (a late reply could have been taken as the authoritative log). It records the shards that are behind and goes back to GetLog once, after every requested log has arrived, so all of them are handled in one round. @Issue81183_FourShardsBehind@ takes one round for shards 1-4; the first version of the PR left the fourth shard empty after its three rounds.\r\n# The three-round cap is gone. A shard found behind a second time in the same interval is a cluster log error and the PG goes @Incomplete@ instead of activating with a shard it would wipe; it retries GetLog when new peering info arrives.\r\n# @choose_acting()@ and GetLog's @request_log_from@ loop share one helper, @log_tail_after_getlog()@, so a shard the acting set accepts is a shard GetLog really requests logs back to.\r\n# The @consider_adjusting_pwlc()@ commit (problem 3 in the description) is dropped: the scenario it described does not arise, because with EC's oldest-@last_update@ rule the get-log shard is the skipped shard itself whenever its @last_epoch_started@ qualifies, and an absent shard's range is restarted by the interval's first write either way.\r\n\r\n*Testing.* @unittest_peeringstate@ 58/58 with the series, 55/58 on main. On the 55-OSD test cluster from the description (v20.2.4-based tree, 8+3), three runs of the delay procedure with the reworked series: no PG left clean with an empty shard, 726 backfill starts all to real backfill targets, the re-choice fired in 15 PGs and never twice on the same shard, no asserts. Three more all-OSD kills under a different write pattern and no delay were clean as well.\r\n\r\n*Related, filed separately.* During those last runs one PG hit a different, pre-existing assert, @PGLog.h:673 e.version.version > head.version@ on three replicas after activation: a pwlc map rolled back in peering was merged back from a peer's stale copy and published at activation. It does not involve the code of this PR. Tracker and PR to follow; the September \"clean PG, object missing on one shard\" lead in the Related section is still open.\r\n",
+   "private_notes": false,
+   "updated_on": "2026-11-02T21:20:55Z",
+   "user": {
+    "id": 16244,
+    "name": "Vitaly Goot"
+   }
+  },
+  {
+   "created_on": "2026-11-02T22:48:20Z",
+   "details": [],
+   "id": 381766,
+   "notes": "*Related, filed separately.* During those last runs one PG hit a different, pre-existing assert, @PGLog.h:673 e.version.version > head.version@ on three replicas after activation: a pwlc map rolled back in peering was merged back from a peer's stale copy and published at activation. It does not involve the code of this PR. The fix is PR #73412 (https://github.com/ceph/ceph/pull/73412), tracker #82581; the September \"clean PG, object missing on one shard\" lead in the Related section is still open.\r\n",
+   "private_notes": false,
+   "updated_on": "2026-11-02T22:48:20Z",
+   "user": {
+    "id": 16244,
+    "name": "Vitaly Goot"
+   }
+  },
+  {
+   "created_on": "2026-11-05T20:24:46Z",
+   "details": [],
+   "id": 383315,
+   "notes": "PR needs re-review from Alex.",
+   "private_notes": false,
+   "updated_on": "2026-11-05T20:24:46Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-11-05T20:24:54Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": "16244",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 383316,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-11-05T20:24:54Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-11-12T21:31:12Z",
+   "details": [],
+   "id": 385149,
+   "notes": "Laura Flores wrote in #note-10:\r\n> PR needs re-review from Alex.\r\n\r\nSame",
+   "private_notes": false,
+   "updated_on": "2026-11-12T21:31:12Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-11-19T20:57:16Z",
+   "details": [],
+   "id": 386668,
+   "notes": "Needs rebase.",
+   "private_notes": false,
+   "updated_on": "2026-11-19T20:57:16Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2026-11-25T21:23:13Z",
+   "details": [],
+   "id": 388003,
+   "notes": "PR added to a QA batch.",
+   "private_notes": false,
+   "updated_on": "2026-11-25T21:23:13Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-12-07T10:07:32Z",
+   "details": [],
+   "id": 390524,
+   "notes": "/a/skanta-2026-11-22_06:55:25-rados-wip-bharath24-testing-20261121.060642-main-distro-default-trial/782961",
+   "private_notes": false,
+   "updated_on": "2026-12-07T10:07:32Z",
+   "user": {
+    "id": 15114,
+    "name": "Jaya Prakash"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 13,
+  "is_closed": false,
+  "name": "Fix Under Review"
+ },
+ "subject": "FastEC: peering resets an acting shard to empty without backfilling it; PG goes clean and the first write asserts in should_send_op",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2026-12-07T10:07:32Z"
+}

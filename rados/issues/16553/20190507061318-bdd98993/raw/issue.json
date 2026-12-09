@@ -1,0 +1,210 @@
+{
+ "attachments": [
+  {
+   "author": {
+    "id": 3407,
+    "name": "Lazuardi Nasution"
+   },
+   "content_type": "image/png",
+   "content_url": "https://tracker.ceph.com/attachments/download/2404/ceph_osd_dump.png",
+   "created_on": "2016-06-30T10:51:56Z",
+   "description": "",
+   "filename": "ceph_osd_dump.png",
+   "filesize": 42021,
+   "id": 2404,
+   "thumbnail_url": "https://tracker.ceph.com/attachments/thumbnail/2404"
+  }
+ ],
+ "author": {
+  "id": 3407,
+  "name": "Lazuardi Nasution"
+ },
+ "category": {
+  "id": 119,
+  "name": "Tiering"
+ },
+ "closed_on": null,
+ "created_on": "2016-06-30T10:52:49Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "other"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "2 - major"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "507"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "Monitor"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "It seem that the issue related to bug #8882 still happen on Infernalis (v9.2.1). After removing the writeback cache by following procedure on http://docs.ceph.com/docs/infernalis/rados/operations/cache-tiering/ the ex cachepool become has incomplete_clones flag and still leaves min_read_recency_for_promote and min_write_recency_for_promote flags. Beside, the ex storagepool become has lfor flag. Due to this condition (especially incomplete_clones flag on ex cachepool), I cannot use the same cachepool to build new cache tier with following error message.\r\n\r\nError ENOTEMPTY: tier pool {cachepool} has snapshot state; it cannot be added as a tier without breaking the pool\r\n\r\nAnyway, I can delete this ex cachepool. ",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 16553,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2017-05-17T15:48:02Z",
+   "details": [
+    {
+     "name": "subject",
+     "new_value": "Removing Writeback Cache Tier Does not clean up Incomplete_Clones",
+     "old_value": "Removing Writeback Cache Tier Leaves Incomplete_Clones Flag on Infernalis (v9.2.1)",
+     "property": "attr"
+    }
+   ],
+   "id": 91184,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2017-05-17T15:48:02Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  },
+  {
+   "created_on": "2017-06-14T03:23:13Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "category_id",
+     "new_value": "119",
+     "old_value": null,
+     "property": "attr"
+    },
+    {
+     "name": "19",
+     "new_value": "Monitor",
+     "old_value": null,
+     "property": "cf"
+    }
+   ],
+   "id": 92752,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2017-06-14T03:23:13Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  },
+  {
+   "created_on": "2017-08-23T10:20:00Z",
+   "details": [],
+   "id": 97393,
+   "notes": "It looks like I hit same issue on 10.2.9.",
+   "private_notes": false,
+   "updated_on": "2017-08-23T10:20:00Z",
+   "user": {
+    "id": 1787,
+    "name": "Henrik Korkuc"
+   }
+  },
+  {
+   "created_on": "2019-05-07T06:13:18Z",
+   "details": [],
+   "id": 136170,
+   "notes": "Still hit the same issue on 12.2.10",
+   "private_notes": false,
+   "updated_on": "2019-05-07T06:13:18Z",
+   "user": {
+    "id": 10060,
+    "name": "Jun Yang"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": "2016-06-30",
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "Removing Writeback Cache Tier Does not clean up Incomplete_Clones",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2019-05-07T06:13:18Z"
+}

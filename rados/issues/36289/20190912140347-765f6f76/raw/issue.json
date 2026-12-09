@@ -1,0 +1,182 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 2974,
+  "name": "David Turner"
+ },
+ "closed_on": null,
+ "created_on": "2018-10-02T14:37:37Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Community (user)"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "550"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "This is a continuation of [1] this thread from the ML. The only difference we've found is that I'm using CentOS and they're using Ubuntu, but the [2] steps we've used to replace the filestore backend from leveldb to rocksdb has been the same. I end up with a segfault upon restarting the OSD. [3] Here is a full excerpt from the log from starting the OSD to the end of the dump.\r\n\r\nI tried modifying filestore_rocksdb_options by removing compression=kNoCompression as well as setting it to compression=kSnappyCompression. Leaving it with kNoCompression or removing it results in the same segfault in the previous log. Setting it to kSnappyCompression resulted in [4] this being logged and the OSD just failing to start instead of segfaulting.\r\n\r\nI don't know where to go from here and I'm hoping that using rocksdb will help resolve the backfilling problems I'm seeing which seem to be related to omap compaction. I can test any new steps on an OSD in this same cluster. Thank you for your help.\r\n\r\n\r\n\r\n[1] https://www.spinics.net/lists/ceph-users/msg47920.html\r\n\r\n[2] \u25a0 Stop the OSD\r\n\u25a0 mv /var/lib/ceph/osd/ceph-/current/omap /var/lib/ceph/osd/ceph-/omap.orig\r\n\u25a0 ulimit -n 65535\r\n\u25a0 ceph-kvstore-tool leveldb /var/lib/ceph/osd/ceph-/omap.orig store-copy /var/lib/ceph/osd/ceph-/current/omap 10000 rocksdb\r\n\u25a0 ceph-osdomap-tool --omap-path /var/lib/ceph/osd/ceph-/current/omap --command check\r\n\u25a0 sed -i s/leveldb/rocksdb/g /var/lib/ceph/osd/ceph-/superblock\r\n\u25a0 chown ceph.ceph /var/lib/ceph/osd/ceph-/current/omap -R\r\n\u25a0 rm -rf /var/lib/ceph/osd/ceph-/omap.orig\r\n\u25a0 Start the OSD\r\n\r\n[3] https://gist.github.com/drakonstein/fa3ac0ad9b2ec1389c957f95e05b79ed\r\n\r\n[4] 2018-10-01 17:10:37.134930 7f1415dfcd80  0  set rocksdb option compression = kSnappyCompression\r\n2018-10-01 17:10:37.134986 7f1415dfcd80 -1 rocksdb: Invalid argument: Compression type Snappy is not linked with the binary.\r\n2018-10-01 17:10:37.135004 7f1415dfcd80 -1 filestore(/var/lib/ceph/osd/ceph-1) mount(1723): Error initializing rocksdb :\r\n2018-10-01 17:10:37.135020 7f1415dfcd80 -1 osd.1 0 OSD:init: unable to mount object store\r\n2018-10-01 17:10:37.135029 7f1415dfcd80 -1 ESC[0;31m ** ERROR: osd init failed: (1) Operation not permittedESC[0m",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 36289,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2018-10-08T21:08:46Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 122281,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2018-10-08T21:08:46Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  },
+  {
+   "created_on": "2018-11-01T15:35:47Z",
+   "details": [],
+   "id": 123971,
+   "notes": "This seems to be a problem where rocksdb on CentOS doesn't support snappy compression but the ceph-kvstore-tool is converting leveldb to rocksdb with snappy compression.  I haven't found a way to convert the backend without snappy compression.  On Ubuntu rocksdb seems to support snappy, but migrating to Ubuntu isn't really viable for the scope of this.  RHEL might also work for this, but CentOS definitely does not.  Is there a way to update rocksdb on CentOS or possibly change ceph-kvstore-tool to allow disabling snappy while it converts the omap db?",
+   "private_notes": false,
+   "updated_on": "2018-11-01T15:35:47Z",
+   "user": {
+    "id": 2974,
+    "name": "David Turner"
+   }
+  },
+  {
+   "created_on": "2018-11-01T16:44:00Z",
+   "details": [],
+   "id": 123982,
+   "notes": "Looking through the ceph/rocksdb repo I don't see how it's possible for rocksdb to be compiled without snappy support.  I am seeing blocked requests and OSDs being marked down during omap compaction daily with leveldb.  Is there any way we can get some work into making this process viable on CentOS machines?  It's a little over my head at the moment.",
+   "private_notes": false,
+   "updated_on": "2018-11-01T16:44:00Z",
+   "user": {
+    "id": 2974,
+    "name": "David Turner"
+   }
+  },
+  {
+   "created_on": "2019-09-12T13:58:44Z",
+   "details": [],
+   "id": 145959,
+   "notes": "David:\r\n\r\nDid you run into a solution for this?  We're seeing similar issues but the only possible alternative seems to be rebuilding the entire OSD.\r\n\r\nThanks,\r\nMohammed",
+   "private_notes": false,
+   "updated_on": "2019-09-12T13:58:44Z",
+   "user": {
+    "id": 10439,
+    "name": "Mohammed Naser"
+   }
+  },
+  {
+   "created_on": "2019-09-12T14:03:47Z",
+   "details": [],
+   "id": 145960,
+   "notes": "We had to scrap the idea of changing the backend and went for upgrading the OSDs to Bluestore. Our backfilling issue was so bad that we actually moved most of the data to a new cluster first to reduce how full each OSD was from 60% to 30%. That allowed the backfilling to happen without the constant OSDs flapping.",
+   "private_notes": false,
+   "updated_on": "2019-09-12T14:03:47Z",
+   "user": {
+    "id": 2974,
+    "name": "David Turner"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": "2018-10-02",
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "Converting Filestore OSD from leveldb to rocksdb backend on CentOS",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2019-09-12T14:03:47Z"
+}

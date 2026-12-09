@@ -1,0 +1,154 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 5,
+  "name": "Greg Farnum"
+ },
+ "closed_on": null,
+ "created_on": "2013-04-04T10:15:11Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Development"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "OSD"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": null
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "The MDS and monitors allow you to give each daemon a human-readable name which is distinct from their internal system IDs. Users can't do this for the OSD, and it tends to first confuse them, and then drive them nuts.\r\nThis will become more important as deployments get larger and more auto-generated \u2014 admins who bring up an entire cluster at once will end up with IDs that have no correlation to the device they reside on (not even a range of IDs being grouped together, due to initial startup racing), and we don't provide them the information to handle that well at all.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 4650,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2014-09-24T05:25:33Z",
+   "details": [],
+   "id": 41723,
+   "notes": "From a system administration point of view there is no need to know about the OSD id. Naming the OSDs with human readable names will probably encourage users to control the names of the OSDs instead of letting the Ceph cluster manage them in a fully automated way. Or am I missing something ? ",
+   "private_notes": false,
+   "updated_on": "2014-09-24T05:25:33Z",
+   "user": {
+    "id": 789,
+    "name": "Lo\u00efc Dachary"
+   }
+  },
+  {
+   "created_on": "2014-09-24T10:17:09Z",
+   "details": [],
+   "id": 41784,
+   "notes": "We expose OSD IDs in lots of places \u2014\u00a0like error reporting. But users can't specify those IDs (although they could once) and it causes lots of confusion.\r\n\r\nIn particular, there's no easy way to go \"oh, OSDs 7, 43, 89, and 90 are all down. Those live together on host N; it's probably broken!\" Whereas the normal naming scheme for monitors and MDSes, if applied to the OSDs, would result in \"oh, OSDs N.1, N.2, N.3, and N.4 are all down; N is probably broken!\"\r\nLabels which we expose to users should be controllable by the users.",
+   "private_notes": false,
+   "updated_on": "2014-09-24T10:17:09Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  },
+  {
+   "created_on": "2018-07-23T17:06:00Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "subject",
+     "new_value": "osd: separate OSD names from their IDs",
+     "old_value": "separate OSD names from their IDs",
+     "property": "attr"
+    },
+    {
+     "name": "19",
+     "new_value": "OSD",
+     "old_value": null,
+     "property": "cf"
+    }
+   ],
+   "id": 117581,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2018-07-23T17:06:00Z",
+   "user": {
+    "id": 3452,
+    "name": "Patrick Donnelly"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": "2013-04-04",
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "osd: separate OSD names from their IDs",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 2,
+  "name": "Feature"
+ },
+ "updated_on": "2018-07-23T17:06:00Z"
+}

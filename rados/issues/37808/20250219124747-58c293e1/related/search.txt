@@ -1,0 +1,20 @@
+signature: assert: weak_refs.empty()
+signature: function: OSDService::~OSDService
+signature: function: OSD::~OSD
+query: weak_refs.empty()
+found: 38405: Bug #38405 (Duplicate): FAILED ceph_assert(weak_refs.empty()) on osd shutdown
+excerpt: 38405: This has been showing up again in almost every run of the rgw/multisite suite. The main difference in this suite is that it runs with 'wait-for-scrub: false' to cut down on runtimes. Example job with failed assertions in c1.osd.0 c2.osd.0 and c2.osd.2: http://qa-proxy.ceph.com/teuthology/cbodley-201
+found: 21823: Bug #21823 (Can't reproduce): on_flushed: object ... obc still alive (ec + cache tiering)
+excerpt: 21823: <pre> -2114> 2017-10-17 17:17:26.628161 7f23b81b2700 10 osd.1 pg_epoch: 68 pg[2.2s1( v 68'613 (0'0,68'613] local-lis/les=57/58 n=613 ec=19/19 lis/c 57/50 les/c/f 58/51/0 57/57/57) [2147483647,1,0,3] r=1 lpr=57 pi=[50,57)/1 luod=68'612 lua=68'612 crt=68'612 lcod 68'611 mlcod 68'611 active+undersized+
+found: 20000: Bug #20000 (Can't reproduce): osd assert in shared_cache.hpp: 107: FAILED assert(weak_refs.empty())
+excerpt: 20000: version: root@node0:~# ceph -v ceph version 12.0.2 (5a1b6b3269da99a18984c138c23935e5eb96f73e) bluestore+ec+overwrite ,ec-k/m-4/2 2017-05-19 17:14:08.553617 7f290b016c80 -1 /build/ceph-12.0.2/src/common/shared_cache.hpp: In function 'SharedLRU<K, V, C, H>::~SharedLRU() [with K = unsigned int; V = con
+found: 14458: Bug #14458 (Duplicate): "shared_cache.hpp: 104: FAILED assert(weak_refs.empty())" in rados-hammer-distro-basic-mira
+excerpt: 14458: Run: http://pulpito.ceph.com/teuthology-2016-01-20_09:00:09-rados-hammer-distro-basic-mira/ Job: 34745 Logs: http://qa-proxy.ceph.com/teuthology/teuthology-2016-01-20_09:00:09-rados-hammer-distro-basic-mira/34745/teuthology.log <pre> 2016-01-21T00:18:46.603 INFO:tasks.ceph.osd.4.mira057.stderr:2016-
+found: 14265: Bug #14265 (Duplicate): ./common/shared_cache.hpp: 107: FAILED assert(weak_refs.empty())
+excerpt: 14265: <pre> 2016-01-05T10:47:21.695 INFO:tasks.ceph.osd.4.smithi060.stderr:./common/shared_cache.hpp: In function 'SharedLRU<K, V, C, H>::~SharedLRU() [with K = unsigned int; V = const OSDMap; C = std::less<unsigned int>; H = std::hash<unsigned int>]' thread a0a7300 time 2016-01-05 13:47:21.675546 2016-01
+found: 10901: Bug #10901 (Duplicate): FAILED assert(weak_refs.empty()) (outstanding OSDMap ref at shutdown)
+excerpt: 10901: sage-2015-02-15_07:44:23-rados-hammer-distro-basic-multi/757223 2015-02-15 12:59:29.667485 403f1c0 1 -- 10.214.137.128:0/32313 shutdown complete. 2015-02-15 12:59:29.733112 403f1c0 -1 leaked refs: dump_weak_refs 0x41348c8 weak_refs: 11 = 0x2f23f000 with 2 refs dump_weak_refs 0x41348c8 weak_refs: 38 
+found: 10501: Tasks #10501 (Resolved): giant v0.87.1
+excerpt: 10501: h3. integration * branch : https://github.com/ceph/ceph/tree/giant-backports * inventory http://workbench.dachary.org/ceph/ceph-backports/wikis/giant h3. teuthology run commit:6b08a729540c61f3c8b15c5a3ce9382634bf800c (february 2015) * waiting : * OK : rgw, rados, rbd * Not OK : * rgw ** *red* http:/
+found: 7995: Bug #7995 (Can't reproduce): osd shutdown: ./common/shared_cache.hpp: 93: FAILED assert(weak_refs.empty())
+excerpt: 7995: ubuntu@teuthology:/var/lib/teuthworker/archive/teuthology-2014-04-04_02:30:19-rados-master-testing-basic-plana/168602<pre> -3> 2014-04-04 14:53:32.441869 4036900 10 -- 0.0.0.0:6809/31028 wait: waiting for pipes to close -2> 2014-04-04 14:53:32.442008 4036900 10 -- 0.0.0.0:6809/31028 wait: done. -1> 

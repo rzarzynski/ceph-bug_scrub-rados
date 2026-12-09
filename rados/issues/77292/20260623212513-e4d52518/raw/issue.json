@@ -1,0 +1,153 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 15786,
+  "name": "Matty Williams"
+ },
+ "closed_on": null,
+ "created_on": "2026-06-10T09:21:30Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": "69384"
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": ""
+  }
+ ],
+ "description": "Issue: When a transaction truncates an object and then writes to it, the read mask calculation was not being constrained to the truncate range. This caused unnecessary reads of data beyond the truncate point that would be discarded anyway.\r\n\r\nFix: Intersect the to_read mask with the truncate range in ECTransaction::WritePlanObj constructor, ensuring we only read data that will actually be preserved after the truncate.",
+ "done_ratio": 90,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 77292,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2026-06-16T18:59:55Z",
+   "details": [],
+   "id": 349392,
+   "notes": "@mattywilliams: is there any other impact than a performance penalty?",
+   "private_notes": false,
+   "updated_on": "2026-06-16T18:59:55Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2026-06-18T09:21:15Z",
+   "details": [],
+   "id": 349574,
+   "notes": "Yes, there is more than just a performance impact here.\n\nI'm currently investigating a bug where truncating an 8k object to 22k and writing to the object in the same transaction causes multiple OSDs to assert (when the object is checked afterwards for consistency).",
+   "private_notes": false,
+   "updated_by": {
+    "id": 15786,
+    "name": "Matty Williams"
+   },
+   "updated_on": "2026-06-18T09:24:11Z",
+   "user": {
+    "id": 15786,
+    "name": "Matty Williams"
+   }
+  },
+  {
+   "created_on": "2026-06-23T21:25:13Z",
+   "details": [],
+   "id": 350188,
+   "notes": "PR is in draft mode.",
+   "private_notes": false,
+   "updated_on": "2026-06-23T21:25:13Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 2,
+  "is_closed": false,
+  "name": "In Progress"
+ },
+ "subject": "Unnecessary reads beyond truncate point",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2026-06-23T21:25:13Z"
+}

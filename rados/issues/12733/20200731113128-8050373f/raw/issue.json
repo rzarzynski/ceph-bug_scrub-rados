@@ -1,0 +1,200 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 1052,
+  "name": "Alfredo Deza"
+ },
+ "closed_on": null,
+ "created_on": "2015-08-20T12:43:05Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Development"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "Trying to check the health status on a Ceph node:\r\n\r\n<pre>\r\n$ sudo ceph health\r\n2015-08-20 12:34:42.682036 7f10df6a3700  0 librados: client.admin authentication error (1) Operation not permitted\r\nError connecting to cluster: PermissionError\r\n</pre>\r\n\r\nThe contents of /etc/ceph seems correct to me:\r\n\r\n<pre>\r\n$ ls /etc/ceph/\r\nceph.client.admin.keyring  ceph.conf  rbdmap\r\n</pre>\r\n\r\nThe cluster was created with ceph-deploy, three nodes, with three monitors in quorum:\r\n\r\n<pre>\r\nvagrant@node1:~$ sudo ceph --cluster=ceph --admin-daemon /var/run/ceph/ceph-mon.node1.asok mon_status\r\n{\r\n    \"name\": \"node1\",\r\n    \"rank\": 0,\r\n    \"state\": \"leader\",\r\n    \"election_epoch\": 6,\r\n    \"quorum\": [\r\n        0,\r\n        1,\r\n        2\r\n    ],\r\n    \"outside_quorum\": [],\r\n    \"extra_probe_peers\": [\r\n        \"192.168.111.101:6789\\/0\",\r\n        \"192.168.111.102:6789\\/0\"\r\n    ],\r\n    \"sync_provider\": [],\r\n    \"monmap\": {\r\n        \"epoch\": 1,\r\n        \"fsid\": \"cd0ef43d-5228-4189-8bcc-130b84e1c850\",\r\n        \"modified\": \"0.000000\",\r\n        \"created\": \"0.000000\",\r\n        \"mons\": [\r\n            {\r\n                \"rank\": 0,\r\n                \"name\": \"node1\",\r\n                \"addr\": \"192.168.111.100:6789\\/0\"\r\n            },\r\n            {\r\n                \"rank\": 1,\r\n                \"name\": \"node2\",\r\n                \"addr\": \"192.168.111.101:6789\\/0\"\r\n            },\r\n            {\r\n                \"rank\": 2,\r\n                \"name\": \"node3\",\r\n                \"addr\": \"192.168.111.102:6789\\/0\"\r\n            }\r\n        ]\r\n    }\r\n}\r\n</pre>\r\n\r\nNot being able to tell what is going on, tailing the logs hint at the possible problem:\r\n\r\n<pre>\r\n==> /var/log/ceph/ceph-mon.node1.log <==\r\n2015-08-20 12:29:00.633779 7fef19594700  0 cephx server client.admin:  unexpected key: req.key=d70f9358ddd0245d expected_key=1b1c8ba3b3f3bc04\r\n</pre>\r\n\r\nExpectation: The CLI should at least hint to what is the problem with authentication. If cephx is enabled and the keys don't match, or if permissions are wrong, or a file is missing. Similar to the work that was done for #10877",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 12733,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2015-09-08T14:46:49Z",
+   "details": [
+    {
+     "name": "priority_id",
+     "new_value": "5",
+     "old_value": "4",
+     "property": "attr"
+    }
+   ],
+   "id": 58068,
+   "notes": null,
+   "private_notes": false,
+   "updated_on": "2015-09-08T14:46:49Z",
+   "user": {
+    "id": 3,
+    "name": "Sage Weil"
+   }
+  },
+  {
+   "created_on": "2015-09-10T15:03:25Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": "461",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 58277,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2015-09-10T15:03:25Z",
+   "user": {
+    "id": 461,
+    "name": "Joao Eduardo Luis"
+   }
+  },
+  {
+   "created_on": "2015-09-24T15:22:21Z",
+   "details": [],
+   "id": 59116,
+   "notes": "attempt at it: https://github.com/ceph/ceph/pull/6074",
+   "private_notes": false,
+   "updated_on": "2015-09-24T15:22:21Z",
+   "user": {
+    "id": 461,
+    "name": "Joao Eduardo Luis"
+   }
+  },
+  {
+   "created_on": "2020-07-31T11:31:28Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "category_id",
+     "new_value": null,
+     "old_value": "57",
+     "property": "attr"
+    },
+    {
+     "name": "assigned_to_id",
+     "new_value": null,
+     "old_value": "461",
+     "property": "attr"
+    },
+    {
+     "name": "priority_id",
+     "new_value": "3",
+     "old_value": "5",
+     "property": "attr"
+    }
+   ],
+   "id": 172096,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2020-07-31T11:31:28Z",
+   "user": {
+    "id": 461,
+    "name": "Joao Eduardo Luis"
+   }
+  }
+ ],
+ "priority": {
+  "id": 3,
+  "name": "Low"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "cli: error connecting to cluster does not explain the problem",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2020-07-31T11:31:28Z"
+}

@@ -1,0 +1,189 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 6172,
+  "name": "Enrico Labedzki"
+ },
+ "closed_on": null,
+ "created_on": "2018-01-31T13:51:09Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "546"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": null
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "Hi,\r\n\r\ncan't create a simple filestore with help of ceph-disk under ubuntu trusy, please have a look on this...\r\n\r\n<pre>\r\nroot@luminous-node1:~# ceph-disk prepare --filestore --cluster ceph --cluster-uuid 1da14634-950f-4ebf-90c5-6dd7d906c071 --fs-type xfs /dev/sde\r\n/usr/lib/python2.7/dist-packages/ceph_disk/main.py:5653: UserWarning:\r\n*******************************************************************************\r\nThis tool is now deprecated in favor of ceph-volume.\r\nIt is recommended to use ceph-volume for OSD deployments. For details see:\r\n\r\n    http://docs.ceph.com/docs/master/ceph-volume/#migrating\r\n\r\n*******************************************************************************\r\n\r\n  warnings.warn(DEPRECATION_WARNING)\r\nCreating new GPT entries.\r\nCould not create partition 2 from 2048 to 2099199\r\nUnable to set partition 2's name to 'ceph journal'!\r\nCould not change partition 2's type code to 45b0969e-9b03-4f30-b4c6-b4b80ceff106!\r\nError encountered; not saving changes.\r\n'/sbin/sgdisk --new=2:0:+1024M --change-name=2:ceph journal --partition-guid=2:6ddb9c38-e2b5-461d-b992-f859e100a077 --typecode=2:45b0969e-9b03-4f30-b4c6-b4b80ceff106 --mbrtogpt -- /dev/sde' failed with status code 4\r\n</pre>\r\n\r\nceph-volume is currently not a option because he has another open bug http://tracker.ceph.com/issues/22840 which makes it impossible to create a filestore in the normal way.\r\n\r\nAt the moment we do this manually, which is error prone.\r\n\r\n\r\nBest regards\r\nEnrico\r\n\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 22842,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2018-02-01T11:11:12Z",
+   "details": [],
+   "id": 106366,
+   "notes": "I would suspect that something is strange about the disk (non-GPT partition table perhaps?), and you're getting less-than-helpful output from sgdisk.",
+   "private_notes": false,
+   "updated_on": "2018-02-01T11:11:12Z",
+   "user": {
+    "id": 1235,
+    "name": "John Spray"
+   }
+  },
+  {
+   "created_on": "2018-02-01T11:45:27Z",
+   "details": [],
+   "id": 106370,
+   "notes": "John Spray wrote:\r\n> I would suspect that something is strange about the disk (non-GPT partition table perhaps?), and you're getting less-than-helpful output from sgdisk.\r\n\r\nHi John,\r\n\r\nyou are sure, i mean '--change-name=2:ceph journal' isn't in quotes as far as i can see, but it should be maybe, so i tested this manually with quoted naming and it works.\r\n\r\nCurrently i did a test on a fresh ubuntu xenial box...\r\n\r\n<pre>\r\nroot@luminous-node3:/var/lib/ceph/mon/ceph-luminous-node3# /sbin/sgdisk --new=2:0:+10M --change-name='2:ceph journal' --mbrtogpt -- /dev/sdb\r\nSetting name!\r\npartNum is 1\r\nREALLY setting name!\r\nThe operation has completed successfully.\r\nroot@luminous-node3:/var/lib/ceph/mon/ceph-luminous-node3# sgdisk -p /dev/sdb\r\nDisk /dev/sdb: 2097152 sectors, 1024.0 MiB\r\nLogical sector size: 512 bytes\r\nDisk identifier (GUID): AA4C8A7F-B173-42A7-817F-84027B6CA56F\r\nPartition table holds up to 128 entries\r\nFirst usable sector is 34, last usable sector is 2097118\r\nPartitions will be aligned on 2048-sector boundaries\r\nTotal free space is 2076605 sectors (1014.0 MiB)\r\n\r\nNumber  Start (sector)    End (sector)  Size       Code  Name\r\n   2            2048           22527   10.0 MiB    8300  ceph journal\r\n</pre>\r\n\r\n... seems it works if the name is in quotes, also tested this without quotes without success :(.",
+   "private_notes": false,
+   "updated_on": "2018-02-01T11:45:27Z",
+   "user": {
+    "id": 6172,
+    "name": "Enrico Labedzki"
+   }
+  },
+  {
+   "created_on": "2018-02-05T19:11:12Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "category_id",
+     "new_value": null,
+     "old_value": "57",
+     "property": "attr"
+    },
+    {
+     "name": "assigned_to_id",
+     "new_value": "1052",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 106831,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2018-02-05T19:11:12Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  },
+  {
+   "created_on": "2018-02-07T13:08:17Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": null,
+     "old_value": "1052",
+     "property": "attr"
+    }
+   ],
+   "id": 107063,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2018-02-07T13:08:17Z",
+   "user": {
+    "id": 1052,
+    "name": "Alfredo Deza"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": "2018-01-31",
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "(luminous) ceph-disk prepare of simple filestore failed with 'Unable to set partition name' under ubuntu trusty ",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2018-02-07T13:08:17Z"
+}

@@ -1,0 +1,146 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 3452,
+  "name": "Patrick Donnelly"
+ },
+ "closed_on": null,
+ "created_on": "2018-02-13T18:43:57Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Development"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "Monitor"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": null
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "I'm looking into several MON_DOWN failures from\r\n\r\nhttp://pulpito.ceph.com/pdonnell-2018-02-13_17:49:41-kcephfs-wip-pdonnell-testing-20180210.023235-testing-basic-smithi/\r\n\r\nIt's been suggested before that this may be due to memory pressure on the machine since so many daemons are hosted alongside the mons.\r\n\r\nIt'd be useful to get the memory usage of the mon and the available memory on the system periodically to verify this but also to detect low memory in deployments. I think the natural place to do this is in HealthMonitor::check_member_health where we already check disk space:\r\n\r\n2018-02-13 04:53:40.993 7f982eb8c700 10 mon.c@2(peon).health check_member_health avail 99% total 15250 MB, used 110 MB, avail 15139 MB\r\n\r\nThoughts?",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 22992,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2018-02-13T19:30:14Z",
+   "details": [],
+   "id": 107352,
+   "notes": "Turned out it was just the monitor being thrashed (didn't realize we were doing that in kcephfs!): #22993\r\n\r\nStill, memory usage checking may be useful!",
+   "private_notes": false,
+   "updated_on": "2018-02-13T19:30:14Z",
+   "user": {
+    "id": 3452,
+    "name": "Patrick Donnelly"
+   }
+  },
+  {
+   "created_on": "2024-08-12T09:23:07Z",
+   "details": [
+    {
+     "name": "2",
+     "new_value": "",
+     "old_value": "luminous",
+     "property": "cf"
+    }
+   ],
+   "id": 272862,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-08-12T09:23:07Z",
+   "user": {
+    "id": 4673,
+    "name": "Konstantin Shalygin"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "mon: add RAM usage (including avail) to HealthMonitor::check_member_health?",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2024-08-12T09:23:07Z"
+}

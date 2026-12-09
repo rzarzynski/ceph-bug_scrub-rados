@@ -1,0 +1,431 @@
+{
+ "assigned_to": {
+  "id": 2321,
+  "name": "Radoslaw Zarzynski"
+ },
+ "attachments": [],
+ "author": {
+  "id": 4613,
+  "name": "Adam Kupczyk"
+ },
+ "closed_on": null,
+ "created_on": "2025-03-27T17:56:58Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": "scrubbed-2026-12-03"
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "Note, this bug requires manifest objects:\r\n\r\nFrom teuthology.log in the below run:\r\n\r\n<pre>\r\n...\r\n  tasks:\r\n...\r\n  - rados:\r\n      clients:\r\n      - client.0\r\n      dedup_chunk_algo: fastcdc\r\n      dedup_chunk_size: '131072'\r\n      enable_dedup: true\r\n      low_tier_pool: low_tier\r\n...\r\n      set_chunk: true\r\n</pre>\r\n\r\nclient.4658.0:1989 blocks because the most recent clone is unreadable:\r\n\r\n<pre>\r\n -2559> 2025-03-25T14:03:38.811+0000 7f483ad86640 10 osd.15 pg_epoch: 80 pg[4.0( v 64'63 lc 51'38 (0'0,64'63] local-lis/les=79/80 n=5 ec=33/33 lis/c=79/71 les/c/f=80/72/0 sis=79) [15,6] r=0 lpr=79 pi=[71,79)/1 crt=64'63 lcod 48'36 mlcod 0'0 active+recovering rops=2 m=6 mbc={255={(1+1)=4,(2+1)=1}} trimq=[13~2]] operator(): clone 4:00848baf:::smithi18430620-29:c is unreadable, waiting\r\n</pre>\r\n\r\nThis kicks off recovery on 4:00848baf:::smithi18430620-29:c.\r\n\r\nclient.4658.0:1990 then blocks upon trying to lock apparently head:\r\n\r\n<pre>\r\n -2484> 2025-03-25T14:03:38.815+0000 7f483ed8e640 10 osd.15 pg_epoch: 80 pg[4.0( v 64'63 lc 51'38 (0'0,64'63] local-lis/les=79/80 n=5 ec=33/33 lis/c=79/71 les/c/f=80/72/0 sis=79) [15,6] r=0 lpr=79 pi=[71,79)/1 crt=64'63 lcod 48'36 mlcod 0'0 active+recovering rops=3 m=6 mbc={255={(1+1)=4,(2+1)=1}} trimq=[13~2]] do_op osd_op(client.4658.0:1990 4.0 4:00848baf:::smithi18430620-29:head [rollback 9] snapc 15=[15,13,12,11,10,f,e,d,a,9,7,6] ondisk+write+known_if_redirected+supports_pool_eio e79) may_write -> write-ordered flags ondisk+write+known_if_redirected+supports_pool_eio\r\n...\r\n -2472> 2025-03-25T14:03:38.815+0000 7f483ed8e640 20 osd.15 pg_epoch: 80 pg[4.0( v 64'63 lc 51'38 (0'0,64'63] local-lis/les=79/80 n=5 ec=33/33 lis/c=79/71 les/c/f=80/72/0 sis=79) [15,6] r=0 lpr=79 pi=[71,79)/1 crt=64'63 lcod 48'36 mlcod 0'0 active+recovering rops=3 m=6 mbc={255={(1+1)=4,(2+1)=1}} trimq=[13~2]] do_op waiting for rw locks\r\n -2471> 2025-03-25T14:03:38.815+0000 7f483ed8e640 10 osd.15 80 dequeue_op osd_op(client.4658.0:1990 4.0 4:00848baf:::smithi18430620-29:head [rollback 9] snapc 15=[15,13,12,11,10,f,e,d,a,9,7,6] ondisk+write+known_if_redirected+supports_pool_eio e79) v9 finish\r\n</pre>\r\n\r\nThese two are then requeued out of order and we get:\r\n\r\n<pre>\r\nsrc/osd/PrimaryLogPG.cc: 4334: ceph_abort_msg(\"out of order op\")\r\n</pre>\r\n\r\nNoticed in: \r\nhttps://pulpito.ceph.com/akupczyk-2025-03-25_11:54:00-rados-aclamk-wip-ifed-fix-bluefs-reserved2-distro-default-smithi/8208443/\r\n\r\n<pre>\r\n    -1> 2025-03-25T14:03:38.843+0000 7f483ed8e640 -1 ./src/osd/PrimaryLogPG.cc: In function 'void PrimaryLogPG::execute_ctx(PrimaryLogPG::OpContext*)' thread 7f483ed8e640 time 2025-03-25T14:03:38.841615+0000\r\n./src/osd/PrimaryLogPG.cc: 4334: ceph_abort_msg(\"out of order op\")\r\n\r\n ceph version 20.0.0-311-geb461b4f (eb461b4fca243d9ac5885cfa9e5d5bf1b6af1fcb) tentacle (dev)\r\n 1: (ceph::__ceph_abort(char const*, int, char const*, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)+0xb7) [0x5648d63c0c22]\r\n 2: ceph-osd(+0x3a6514) [0x5648d6356514]\r\n 3: (PrimaryLogPG::do_op(boost::intrusive_ptr<OpRequest>&)+0x343a) [0x5648d662105a]\r\n 4: (OSD::dequeue_op(boost::intrusive_ptr<PG>, boost::intrusive_ptr<OpRequest>, ThreadPool::TPHandle&)+0x197) [0x5648d656e7f7]\r\n 5: (ceph::osd::scheduler::PGOpItem::run(OSD*, OSDShard*, boost::intrusive_ptr<PG>&, ThreadPool::TPHandle&)+0x69) [0x5648d67af9e9]\r\n 6: (OSD::ShardedOpWQ::_process(unsigned int, ceph::heartbeat_handle_d*)+0xa76) [0x5648d65798f6]\r\n 7: (ShardedThreadPool::shardedthreadpool_worker(unsigned int)+0x293) [0x5648d6a9da43]\r\n 8: ceph-osd(+0xaedfc4) [0x5648d6a9dfc4]\r\n 9: /lib/x86_64-linux-gnu/libc.so.6(+0x94b43) [0x7f485def8b43]\r\n 10: /lib/x86_64-linux-gnu/libc.so.6(+0x126a00) [0x7f485df8aa00]\r\n</pre>\r\n\r\nExcerpt from previous actions done by the thread:\r\n<pre>\r\n   -48> 2025-03-25T14:03:38.839+0000 7f483ed8e640 20 osd.15 pg_epoch: 80 pg[4.0( v 80'64 lc 62'54 (0'0,80'64] local-lis/les=79/80 n=5 ec=33/33 lis/c=79/71 les/c/f=80/72/0 sis=79) [15,6] r=0 lpr=79 pi=[71,79)/1 pct=64'63 crt=80'64 mlcod 0'0 active+recovering rops=1 m=3 mbc={255={(1+1)=3}} trimq=[13~2]] make_writeable 4:00848baf:::smithi18430620-29:head done, snapset=15=[]:{c=[a,9,7,6]}\r\n   -47> 2025-03-25T14:03:38.839+0000 7f483ed8e640 20 osd.15 pg_epoch: 80 pg[4.0( v 80'64 lc 62'54 (0'0,80'64] local-lis/les=79/80 n=5 ec=33/33 lis/c=79/71 les/c/f=80/72/0 sis=79) [15,6] r=0 lpr=79 pi=[71,79)/1 pct=64'63 crt=80'64 mlcod 0'0 active+recovering rops=1 m=3 mbc={255={(1+1)=3}} trimq=[13~2]] finish_ctx 4:00848baf:::smithi18430620-29:head 0x5648f3457b00 op modify\r\n   -46> 2025-03-25T14:03:38.839+0000 7f483ed8e640 10 osd.15 pg_epoch: 80 pg[4.0( v 80'64 lc 62'54 (0'0,80'64] local-lis/les=79/80 n=5 ec=33/33 lis/c=79/71 les/c/f=80/72/0 sis=79) [15,6] r=0 lpr=79 pi=[71,79)/1 pct=64'63 crt=80'64 mlcod 0'0 active+recovering rops=1 m=3 mbc={255={(1+1)=3}} trimq=[13~2]] get_object_context: found obc in cache: obc(4:00848baf:::smithi18430620-29:c rwstate(none n=0 w=0))\r\n   -45> 2025-03-25T14:03:38.839+0000 7f483ed8e640 10 osd.15 pg_epoch: 80 pg[4.0( v 80'64 lc 62'54 (0'0,80'64] local-lis/les=79/80 n=5 ec=33/33 lis/c=79/71 les/c/f=80/72/0 sis=79) [15,6] r=0 lpr=79 pi=[71,79)/1 pct=64'63 crt=80'64 mlcod 0'0 active+recovering rops=1 m=3 mbc={255={(1+1)=3}} trimq=[13~2]] get_object_context: obc(4:00848baf:::smithi18430620-29:c rwstate(none n=0 w=0)) oi: 4:00848baf:::smithi18430620-29:c(64'60 osd.3.0:36 manifest s 2470596 uv 3 alloc_hint [0 0 0] manifest(chunked {0=(len: 508967 oid: 3:6104ac26:::36e59fa480a4907baed88541cb98e40e01e70ab3c6abda8f94b1dce79a103e61:0 offset: 0 flags: ),508967=(len: 78137 oid: 3:a746c910:::5db3eb5ca8bc0cc57be6d5c01add6129e2c07b0ad4b0a9e84ea0216a16505d79:0 offset: 0 flags: ),587104=(len: 263613 oid: 3:99f8fec1:::bd8a764e9e8954485f12d0cc3ae84dcd54edad82e72b750d5e4f0c9e7ad58a43:0 offset: 0 flags: ),850717=(len: 524288 oid: 3:2f9733d1:::3ddfda8d50c551049ddf1638bd1111a64cb762f80eaa1776ae1064e144aadca6:0 offset: 0 flags: ),1375005=(len: 231110 oid: 3:7e452cf5:::485169f64e1fc475257373f12d4ecc4250f55e60f361b20255f21974bac3daa4:0 offset: 0 flags: ),1606115=(len: 157396 oid: 3:b42a63d0:::3b518b76c01470f41650b9bfe60afe678d9bc175ee3d079dc7e66b74f52cae5b:0 offset: 0 flags: ),1763511=(len: 349759 oid: 3:c38d40b0:::2a7478fbd144b119642404a04aeab27a85de6bdc33ed2b0789bcea58d4085554:0 offset: 0 flags: ),2113270=(len: 357326 oid: 3:9ae2327c:::60a8ec7cf375aa10b051d8a5b6ec164fbe598938bd475e87a2d7d30197d400ef:0 offset: 0 flags: )})) exists: 1 ssc(4:00848baf:::smithi18430620-29:snapdir snapset: 15=[]:{c=[a,9,7,6]} ref: 2 registered: 1 exists: 1)\r\n   -44> 2025-03-25T14:03:38.839+0000 7f483ed8e640 10 osd.15 pg_epoch: 80 pg[4.0( v 80'64 lc 62'54 (0'0,80'64] local-lis/les=79/80 n=5 ec=33/33 lis/c=79/71 les/c/f=80/72/0 sis=79) [15,6] r=0 lpr=79 pi=[71,79)/1 pct=64'63 crt=80'64 mlcod 0'0 active+recovering rops=1 m=3 mbc={255={(1+1)=3}} trimq=[13~2]]  set mtime to 2025-03-25T14:03:37.820267+0000\r\n   -43> 2025-03-25T14:03:38.839+0000 7f483ed8e640 10 osd.15 pg_epoch: 80 pg[4.0( v 80'64 lc 62'54 (0'0,80'64] local-lis/les=79/80 n=5 ec=33/33 lis/c=79/71 les/c/f=80/72/0 sis=79) [15,6] r=0 lpr=79 pi=[71,79)/1 pct=64'63 crt=80'64 mlcod 0'0 active+recovering rops=1 m=3 mbc={255={(1+1)=3}} trimq=[13~2]]  final snapset 15=[]:{c=[a,9,7,6]} in 4:00848baf:::smithi18430620-29:head\r\n   -42> 2025-03-25T14:03:38.839+0000 7f483ed8e640 20 osd.15 pg_epoch: 80 pg[4.0( v 80'64 lc 62'54 (0'0,80'64] local-lis/les=79/80 n=5 ec=33/33 lis/c=79/71 les/c/f=80/72/0 sis=79) [15,6] r=0 lpr=79 pi=[71,79)/1 pct=64'63 crt=80'64 mlcod 0'0 active+recovering rops=1 m=3 mbc={255={(1+1)=3}} trimq=[13~2]] finish_ctx object 4:00848baf:::smithi18430620-29:head marks clean_regions clean_offsets: [(0, 2470596), (2470596, 18446744073707081019)], clean_omap: true, new_object: false\r\n   -41> 2025-03-25T14:03:38.839+0000 7f483ed8e640 20 osd.15 pg_epoch: 80 pg[4.0( v 80'64 lc 62'54 (0'0,80'64] local-lis/les=79/80 n=5 ec=33/33 lis/c=79/71 les/c/f=80/72/0 sis=79) [15,6] r=0 lpr=79 pi=[71,79)/1 pct=64'63 crt=80'64 mlcod 0'0 active+recovering rops=1 m=3 mbc={255={(1+1)=3}} trimq=[13~2]] execute_ctx alloc reply 0x5648f36dca00 result 0\r\n   -40> 2025-03-25T14:03:38.839+0000 7f483ed8e640 10 osd.15 pg_epoch: 80 pg[4.0( v 80'64 lc 62'54 (0'0,80'64] local-lis/les=79/80 n=5 ec=33/33 lis/c=79/71 les/c/f=80/72/0 sis=79) [15,6] r=0 lpr=79 pi=[71,79)/1 pct=64'63 crt=80'64 mlcod 0'0 active+recovering rops=1 m=3 mbc={255={(1+1)=3}} trimq=[13~2]] PeeringState::calc_trim_to_aggressive limit = 64'63\r\n   -39> 2025-03-25T14:03:38.839+0000 7f483ed8e640 20 osd.15 pg_epoch: 80 pg[4.0( v 80'64 lc 62'54 (0'0,80'64] local-lis/les=79/80 n=5 ec=33/33 lis/c=79/71 les/c/f=80/72/0 sis=79) [15,6] r=0 lpr=79 pi=[71,79)/1 pct=64'63 crt=80'64 mlcod 0'0 active+recovering rops=1 m=3 mbc={255={(1+1)=3}} trimq=[13~2]]  op order client.4658 tid 1989 last was 1990\r\n   -38> 2025-03-25T14:03:38.839+0000 7f483ed8e640 -1 osd.15 pg_epoch: 80 pg[4.0( v 80'64 lc 62'54 (0'0,80'64] local-lis/les=79/80 n=5 ec=33/33 lis/c=79/71 les/c/f=80/72/0 sis=79) [15,6] r=0 lpr=79 pi=[71,79)/1 pct=64'63 crt=80'64 mlcod 0'0 active+recovering rops=1 m=3 mbc={255={(1+1)=3}} trimq=[13~2]] bad op order, already applied 1990 > this 1989\r\n\r\n</pre>\r\n\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 70697,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2025-04-01T16:35:16Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": "57",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 292006,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2025-04-01T16:35:16Z",
+   "user": {
+    "id": 57,
+    "name": "Samuel Just"
+   }
+  },
+  {
+   "created_on": "2025-04-01T16:47:31Z",
+   "details": [],
+   "id": 292007,
+   "notes": "TLDR: _enqueue_front 1989 then _enqueue_front 1990\n\n<pre>\n   -40> 2025-03-25T14:03:38.839+0000 7f483ed8e640 10 osd.15 pg_epoch: 80 pg[4.0( v 80'64 lc 62'54 (0'0,80'64] local-lis/les=79/80 n=5 ec=33/33 lis/c=79/71 les/c/f=80/72/0 sis=79) [15,6] r=0 lpr=79 pi=[71,79)/1 pct=64'63 crt=80'64 mlcod 0'0 active+recovering rops=1 m=3 mbc={255={(1+1)=3}} trimq=[13~2]] PeeringState::calc_trim_to_aggressive limit = 64'63\n   -39> 2025-03-25T14:03:38.839+0000 7f483ed8e640 20 osd.15 pg_epoch: 80 pg[4.0( v 80'64 lc 62'54 (0'0,80'64] local-lis/les=79/80 n=5 ec=33/33 lis/c=79/71 les/c/f=80/72/0 sis=79) [15,6] r=0 lpr=79 pi=[71,79)/1 pct=64'63 crt=80'64 mlcod 0'0 active+recovering rops=1 m=3 mbc={255={(1+1)=3}} trimq=[13~2]]  op order client.4658 tid 1989 last was 1990\n   -38> 2025-03-25T14:03:38.839+0000 7f483ed8e640 -1 osd.15 pg_epoch: 80 pg[4.0( v 80'64 lc 62'54 (0'0,80'64] local-lis/les=79/80 n=5 ec=33/33 lis/c=79/71 les/c/f=80/72/0 sis=79) [15,6] r=0 lpr=79 pi=[71,79)/1 pct=64'63 crt=80'64 mlcod 0'0 active+recovering rops=1 m=3 mbc={255={(1+1)=3}} trimq=[13~2]] bad op order, already applied 1990 > this 1989\n./src/osd/PrimaryLogPG.cc: 4334: ceph_abort_msg(\"out of order op\")\n\npg[4.0(\n\n  -547> 2025-03-25T14:03:38.835+0000 7f483ed8e640 20 osd.15 pg_epoch: 80 pg[4.0( v 64'63 lc 62'54 (0'0,64'63] local-lis/les=79/80 n=5 ec=33/33 lis/c=79/71 les/c/f=80/72/0 sis=79) [15,6] r=0 lpr=79 pi=[71,79)/1 crt=64'63 mlcod 0'0 active+recovering rops=1 m=3 mbc={255={(1+1)=3}} trimq=[13~2]]  kicking degraded waiters on 4:00848baf:::smithi18430620-29:c\n  -546> 2025-03-25T14:03:38.835+0000 7f483ed8e640 20 osd.15 pg_epoch: 80 pg[4.0( v 64'63 lc 62'54 (0'0,64'63] local-lis/les=79/80 n=5 ec=33/33 lis/c=79/71 les/c/f=80/72/0 sis=79) [15,6] r=0 lpr=79 pi=[71,79)/1 crt=64'63 mlcod 0'0 active+recovering rops=1 m=3 mbc={255={(1+1)=3}} trimq=[13~2]] requeue_op osd_op(client.4658.0:1991 4.0 4:00848baf:::smithi18430620-29:head [append 0~0] snapc 15=[15,13,12,11,10,f,e,d,a,9,7,6] ond\nisk+write+known_if_redirected+supports_pool_eio e79) v9\n  -545> 2025-03-25T14:03:38.835+0000 7f483ed8e640 20 osd.15 op_wq(0) _enqueue_front OpSchedulerItem(4.0 PGOpItem(op=osd_op(client.4658.0:1991 4.0 4:00848baf:::smithi18430620-29:head [append 0~0] snapc 15=[15,13,12,11,10,f,e,d,a,9,7,6] ondisk+write+known_if_redirected+supports_pool_eio e79) v9) class_id 3 prio 63 cost 0 e80) shuffled w/ OpSchedulerItem(4.0 PGRecovery(pgid=4.0 epoch_queued=80 reserved_pushes=1) class_id 1 pr\nio 5 qos_cost 2310839 cost 2310839 e80 reserved_pushes 1)\n  -544> 2025-03-25T14:03:38.835+0000 7f483ed8e640 20 osd.15 pg_epoch: 80 pg[4.0( v 64'63 lc 62'54 (0'0,64'63] local-lis/les=79/80 n=5 ec=33/33 lis/c=79/71 les/c/f=80/72/0 sis=79) [15,6] r=0 lpr=79 pi=[71,79)/1 crt=64'63 mlcod 0'0 active+recovering rops=1 m=3 mbc={255={(1+1)=3}} trimq=[13~2]] requeue_op osd_op(client.4658.0:1989 4.0 4:00848baf:::smithi18430620-29:head [append 0~0] snapc 15=[15,13,12,11,10,f,e,d,a,9,7,6] ond\nisk+write+known_if_redirected+supports_pool_eio e79) v9\n  -543> 2025-03-25T14:03:38.835+0000 7f483ed8e640 20 osd.15 op_wq(0) _enqueue_front OpSchedulerItem(4.0 PGOpItem(op=osd_op(client.4658.0:1989 4.0 4:00848baf:::smithi18430620-29:head [append 0~0] snapc 15=[15,13,12,11,10,f,e,d,a,9,7,6] ondisk+write+known_if_redirected+supports_pool_eio e79) v9) class_id 3 prio 63 cost 0 e80) shuffled w/ OpSchedulerItem(4.0 PGOpItem(op=osd_op(client.4658.0:1991 4.0 4:00848baf:::smithi1843062\n0-29:head [append 0~0] snapc 15=[15,13,12,11,10,f,e,d,a,9,7,6] ondisk+write+known_if_redirected+supports_pool_eio e79) v9) class_id 3 prio 63 cost 0 e80)\n  -542> 2025-03-25T14:03:38.835+0000 7f483ed8e640 20 osd.15 pg_epoch: 80 pg[4.0( v 64'63 lc 62'54 (0'0,64'63] local-lis/les=79/80 n=5 ec=33/33 lis/c=79/71 les/c/f=80/72/0 sis=79) [15,6] r=0 lpr=79 pi=[71,79)/1 crt=64'63 mlcod 0'0 active+recovering rops=1 m=3 mbc={255={(1+1)=3}} trimq=[13~2]] requeue_op osd_op(client.4658.0:1990 4.0 4:00848baf:::smithi18430620-29:head [rollback 9] snapc 15=[15,13,12,11,10,f,e,d,a,9,7,6] ond\nisk+write+known_if_redirected+supports_pool_eio e79) v9\n</pre>",
+   "private_notes": false,
+   "updated_by": {
+    "id": 57,
+    "name": "Samuel Just"
+   },
+   "updated_on": "2025-04-01T16:49:08Z",
+   "user": {
+    "id": 57,
+    "name": "Samuel Just"
+   }
+  },
+  {
+   "created_on": "2025-04-01T16:50:39Z",
+   "details": [],
+   "id": 292008,
+   "notes": "<pre>\nvoid PrimaryLogPG::on_global_recover(\n  const hobject_t &soid,\n  const object_stat_sum_t &stat_diff,\n  bool is_delete)\n{\n  ...\n  auto degraded_object_entry = waiting_for_degraded_object.find(soid);\n  if (degraded_object_entry != waiting_for_degraded_object.end()) {\n    dout(20) << \" kicking degraded waiters on \" << soid << dendl;\n    requeue_ops(degraded_object_entry->second);\n    waiting_for_degraded_object.erase(degraded_object_entry);\n  }\n</pre>\n\n<pre>\nvoid PG::requeue_ops(list<OpRequestRef> &ls)\n{\n  for (list<OpRequestRef>::reverse_iterator i = ls.rbegin();\n       i != ls.rend();\n       ++i) {\n    requeue_op(*i);\n  }\n  ls.clear();\n}\n</pre>\n\n<pre>\nvoid PG::requeue_op(OpRequestRef op)\n{\n  auto p = waiting_for_map.find(op->get_source());\n  if (p != waiting_for_map.end()) {\n    dout(20) << __func__ << \" \" << *op->get_req()\n             << \" (waiting_for_map \" << p->first << \")\"\n\t     << dendl;\n    p->second.push_front(op);\n  } else {\n    dout(20) << __func__ << \" \" << *op->get_req() << dendl;\n    osd->enqueue_front(\n      OpSchedulerItem(\n        unique_ptr<OpSchedulerItem::OpQueueable>(new PGOpItem(info.pgid, op)),\n\top->get_req()->get_cost(),\n\top->get_req()->get_priority(),\n\top->get_req()->get_recv_stamp(),\n\top->get_req()->get_source().num(),\n\tget_osdmap_epoch()));\n  }\n}\n</pre>\n\nRequeue order looks right, we requeue in front starting with the newest message.  That the above were requeued 1989 first and then 1990 means that they ended up in the wait list in the wrong order.  Continuing to look.",
+   "private_notes": false,
+   "updated_by": {
+    "id": 57,
+    "name": "Samuel Just"
+   },
+   "updated_on": "2025-04-01T17:04:39Z",
+   "user": {
+    "id": 57,
+    "name": "Samuel Just"
+   }
+  },
+  {
+   "created_on": "2025-04-01T19:00:50Z",
+   "details": [],
+   "id": 292017,
+   "notes": "<pre> \n -5147> 2025-03-25T14:03:37.819+0000 7f485b29c640  1 -- v2:172.21.15.184:6801/1095511034 <== client.4658 172.21.15.184:0/1272518425 75 ==== osd_op(client.4658.0:1989 4.0 4.f5d12100 (undecoded) ondisk+write+known_if_redirected+supports_pool_eio e79) ==== 329+0+0 (crc 0 0 0) 0x5648f12d62c0 con 0x5648f2e89c00\n...\n -5143> 2025-03-25T14:03:37.819+0000 7f485b29c640  1 -- v2:172.21.15.184:6801/1095511034 <== client.4658 172.21.15.184:0/1272518425 76 ==== osd_op(client.4658.0:1990 4.0 4.f5d12100 (undecoded) ondisk+write+known_if_redirected+supports_pool_eio e79) ==== 329+0+0 (crc 0 0 0) 0x5648f12d6840 con 0x5648f2e89c00\n</pre>\n\narrived in order\n\n<pre>\n -5128> 2025-03-25T14:03:37.819+0000 7f483ed8e640 10 osd.15 pg_epoch: 79 pg[4.0( v 64'63 lc 0'0 (0'0,64'63] local-lis/les=71/72 n=5 ec=33/33 lis/c=71/71 les/c/f=72/72/0 sis=79) [15,6] r=0 lpr=79 pi=[71,79)/1 crt=64'63 mlcod 0'0 peering m=9 mbc={}] can_handle_while_inactive: osd_op(client.4658.0:1989 4.0 4.f5d12100 (undecoded) ondisk+write+known_if_redirected+supports_pool_eio e79) v9\n...\n -5113> 2025-03-25T14:03:37.819+0000 7f483ed8e640 10 osd.15 pg_epoch: 79 pg[4.0( v 64'63 lc 0'0 (0'0,64'63] local-lis/les=71/72 n=5 ec=33/33 lis/c=71/71 les/c/f=72/72/0 sis=79) [15,6] r=0 lpr=79 pi=[71,79)/1 crt=64'63 mlcod 0'0 peering m=9 mbc={}] can_handle_while_inactive: osd_op(client.4658.0:1991 4.0 4.f5d12100 (undecoded) ondisk+write+known_if_redirected+supports_pool_eio e79) v9\n</pre>\n\nwaiting for peering in order\n\n<pre>\n -3818> 2025-03-25T14:03:38.795+0000 7f483ad86640 20 osd.15 pg_epoch: 80 pg[4.0( v 64'63 lc 44'22 (0'0,64'63] local-lis/les=79/80 n=5 ec=33/33 lis/c=79/71 les/c/f=80/72/0 sis=79) [15,6] r=0 lpr=79 pi=[71,79)/1 crt=64'63 lcod 0'0 mlcod 0'0 active+degraded m=9 mbc={255={(1+1)=5}} trimq=[13~2]] requeue_op osd_op(client.4658.0:1990 4.0 4.f5d12100 (undecoded) ondisk+write+known_if_redirected+supports_pool_eio e79) v9\n -3817> 2025-03-25T14:03:38.795+0000 7f483ed8e640 20 osd.15 op_wq(0) _process 4.0 to_process <> waiting <> waiting_peering {}\n -3816> 2025-03-25T14:03:38.795+0000 7f483ed8e640 20 osd.15 op_wq(0) _process OpSchedulerItem(4.0 PGOpItem(op=osd_op(client.4658.0:1991 4.0 4.f5d12100 (undecoded) ondisk+write+known_if_redirected+supports_pool_eio e79) v9) class_id 3 prio 63 cost 0 e80) queued\n -3815> 2025-03-25T14:03:38.795+0000 7f483ad86640 20 osd.15 op_wq(0) _enqueue_front OpSchedulerItem(4.0 PGOpItem(op=osd_op(client.4658.0:1990 4.0 4.f5d12100 (undecoded) ondisk+write+known_if_redirected+supports_pool_eio e79) v9) class_id 3 prio 63 cost 0 e80) shuffled w/ OpSchedulerItem(4.0 PGOpItem(op=osd_op(client.4658.0:1991 4.0 4.f5d12100 (undecoded) ondisk+write+known_if_redirected+supports_pool_eio e79) v9) class_id 3 prio 63 cost 0 e80)\n -3814> 2025-03-25T14:03:38.795+0000 7f483ad86640 20 osd.15 pg_epoch: 80 pg[4.0( v 64'63 lc 44'22 (0'0,64'63] local-lis/les=79/80 n=5 ec=33/33 lis/c=79/71 les/c/f=80/72/0 sis=79) [15,6] r=0 lpr=79 pi=[71,79)/1 crt=64'63 lcod 0'0 mlcod 0'0 active+degraded m=9 mbc={255={(1+1)=5}} trimq=[13~2]] requeue_op osd_op(client.4658.0:1989 4.0 4.f5d12100 (undecoded) ondisk+write+known_if_redirected+supports_pool_eio e79) v9\n -3813> 2025-03-25T14:03:38.795+0000 7f483ad86640 20 osd.15 op_wq(0) _enqueue_front OpSchedulerItem(4.0 PGOpItem(op=osd_op(client.4658.0:1989 4.0 4.f5d12100 (undecoded) ondisk+write+known_if_redirected+supports_pool_eio e79) v9) class_id 3 prio 63 cost 0 e80) shuffled w/ OpSchedulerItem(4.0 PGOpItem(op=osd_op(client.4658.0:1990 4.0 4.f5d12100 (undecoded) ondisk+write+known_if_redirected+supports_pool_eio e79) v9) class_id 3 prio 63 cost 0 e80)\n</pre>\n\nrequeued in (reverse, correct) order",
+   "private_notes": false,
+   "updated_by": {
+    "id": 57,
+    "name": "Samuel Just"
+   },
+   "updated_on": "2025-04-01T19:12:04Z",
+   "user": {
+    "id": 57,
+    "name": "Samuel Just"
+   }
+  },
+  {
+   "created_on": "2025-04-01T19:10:51Z",
+   "details": [],
+   "id": 292018,
+   "notes": "<pre>\n -3775> 2025-03-25T14:03:38.795+0000 7f483ad86640 20 osd.15 op_wq(0) _process 4.0 to_process <OpSchedulerItem(4.0 PGOpItem(op=osd_op(client.4658.0:1989 4.0 4.f5d12100 (undecoded) ondisk+write+known_if_redirected+supports_pool_eio e79) v9) class_id 3 prio 63 cost 0 e80)> waiting <> waiting_peering {}\n...\n -3751> 2025-03-25T14:03:38.799+0000 7f483ed8e640 10 osd.15 pg_epoch: 80 pg[4.0( v 64'63 lc 44'22 (0'0,64'63] local-lis/les=79/80 n=5 ec=33/33 lis/c=79/71 les/c/f=80/72/0 sis=79) [15,6] r=0 lpr=79 pi=[71,79)/1 crt=64'63 lcod 0'0 mlcod 0'0 active+degraded m=9 mbc={255={(1+1)=5}} trimq=[13~2]] do_op osd_op(client.4658.0:1989 4.0 4:00848baf:::smithi18430620-29:head [append 0~0] snapc 15=[15,13,12,11,10,f,e,d,a,9,7,6] ondisk+write+known_if_redirected+supports_pool_eio e79) may_write -> write-ordered flags ondisk+write+known_if_redirected+supports_pool_eio\n...\n -3746> 2025-03-25T14:03:38.799+0000 7f483ed8e640  7 osd.15 pg_epoch: 80 pg[4.0( v 64'63 lc 44'22 (0'0,64'63] local-lis/les=79/80 n=5 ec=33/33 lis/c=79/71 les/c/f=80/72/0 sis=79) [15,6] r=0 lpr=79 pi=[71,79)/1 crt=64'63 lcod 0'0 mlcod 0'0 active+degraded m=9 mbc={255={(1+1)=5}} trimq=[13~2]] object 4:00848baf:::smithi18430620-29:head v 64'61, recovering.\n...\n -3695> 2025-03-25T14:03:38.799+0000 7f483ed8e640 20 osd.15 op_wq(0) _process 4.0 to_process <OpSchedulerItem(4.0 PGOpItem(op=osd_op(client.4658.0:1990 4.0 4.f5d12100 (undecoded) ondisk+write+known_if_redirected+supports_pool_eio e79) v9) class_id 3 prio 63 cost 0 e80)> waiting <> waiting_peering {}\n...\n -3686> 2025-03-25T14:03:38.799+0000 7f483ad86640 20 osd.15 pg_epoch: 80 pg[4.0( v 64'63 lc 44'22 (0'0,64'63] local-lis/les=79/80 n=5 ec=33/33 lis/c=79/71 les/c/f=80/72/0 sis=79) [15,6] r=0 lpr=79 pi=[71,79)/1 crt=64'63 lcod 0'0 mlcod 0'0 active+recovery_wait+degraded rops=1 m=9 mbc={255={(1+1)=5}} trimq=[13~2]] do_op: op osd_op(client.4658.0:1990 4.0 4:00848baf:::smithi18430620-29:head [rollback 9] snapc 15=[15,13,12,11,10,f,e,d,a,9,7,6] ondisk+write+known_if_redirected+supports_pool_eio e79)\n...\n -3683> 2025-03-25T14:03:38.799+0000 7f483ad86640  7 osd.15 pg_epoch: 80 pg[4.0( v 64'63 lc 44'22 (0'0,64'63] local-lis/les=79/80 n=5 ec=33/33 lis/c=79/71 les/c/f=80/72/0 sis=79) [15,6] r=0 lpr=79 pi=[71,79)/1 crt=64'63 lcod 0'0 mlcod 0'0 active+recovery_wait+degraded rops=1 m=9 mbc={255={(1+1)=5}} trimq=[13~2]] object 4:00848baf:::smithi18430620-29:head v 64'61, already recovering.\n</pre>\n\nWaiting for 4:00848baf:::smithi18430620-29:head in order",
+   "private_notes": false,
+   "updated_by": {
+    "id": 57,
+    "name": "Samuel Just"
+   },
+   "updated_on": "2025-04-01T19:12:21Z",
+   "user": {
+    "id": 57,
+    "name": "Samuel Just"
+   }
+  },
+  {
+   "created_on": "2025-04-01T19:13:03Z",
+   "details": [],
+   "id": 292019,
+   "notes": "<pre>\r\n -2810> 2025-03-25T14:03:38.807+0000 7f483ad86640 20 osd.15 pg_epoch: 80 pg[4.0( v 64'63 lc 48'36 (0'0,64'63] local-lis/les=79/80 n=5 ec=33/33 lis/c=79/71 les/c/f=80/72/0 sis=79) [15,6] r=0 lpr=79 pi=[71,79)/1 crt=64'63 mlcod 0'0 active+recovering rops=2 m=7 mbc={255={(1+1)=4,(2+1)=1}} trimq=[13~2]] requeue_op osd_op(client.4658.0:1990 4.0 4:00848baf:::smithi18430620-29:head [rollback 9] snapc 15=[15,13,12,11,10,f,e,d,a,9,7,6] ondisk+write+known_if_redirected+supports_pool_eio e79) v9\r\n -2809> 2025-03-25T14:03:38.807+0000 7f483ad86640 20 osd.15 op_wq(0) _enqueue_front OpSchedulerItem(4.0 PGOpItem(op=osd_op(client.4658.0:1990 4.0 4:00848baf:::smithi18430620-29:head [rollback 9] snapc 15=[15,13,12,11,10,f,e,d,a,9,7,6] ondisk+write+known_if_redirected+supports_pool_eio e79) v9) class_id 3 prio 63 cost 0 e80)\r\n -2808> 2025-03-25T14:03:38.807+0000 7f483ad86640 20 osd.15 pg_epoch: 80 pg[4.0( v 64'63 lc 48'36 (0'0,64'63] local-lis/les=79/80 n=5 ec=33/33 lis/c=79/71 les/c/f=80/72/0 sis=79) [15,6] r=0 lpr=79 pi=[71,79)/1 crt=64'63 mlcod 0'0 active+recovering rops=2 m=7 mbc={255={(1+1)=4,(2+1)=1}} trimq=[13~2]] requeue_op osd_op(client.4658.0:1989 4.0 4:00848baf:::smithi18430620-29:head [append 0~0] snapc 15=[15,13,12,11,10,f,e,d,a,9,7,6] ondisk+write+known_if_redirected+supports_pool_eio e79) v9\r\n -2807> 2025-03-25T14:03:38.807+0000 7f483ad86640 20 osd.15 op_wq(0) _enqueue_front OpSchedulerItem(4.0 PGOpItem(op=osd_op(client.4658.0:1989 4.0 4:00848baf:::smithi18430620-29:head [append 0~0] snapc 15=[15,13,12,11,10,f,e,d,a,9,7,6] ondisk+write+known_if_redirected+supports_pool_eio e79) v9) class_id 3 prio 63 cost 0 e80)\r\n</pre>\r\n\r\nrequeued in (reverse, correct) order",
+   "private_notes": false,
+   "updated_on": "2025-04-01T19:13:03Z",
+   "user": {
+    "id": 57,
+    "name": "Samuel Just"
+   }
+  },
+  {
+   "created_on": "2025-04-01T19:20:25Z",
+   "details": [],
+   "id": 292020,
+   "notes": "<pre>\r\n -2586> 2025-03-25T14:03:38.811+0000 7f483ad86640 10 osd.15 80 dequeue_op osd_op(client.4658.0:1989 4.0 4:00848baf:::smithi18430620-29:head [append 0~0] snapc 15=[15,13,12,11,10,f,e,d,a,9,7,6] ondisk+write+known_if_redirected+supports_pool_eio e79) v9 prio 63 cost 0 latency 0.995046 osd_op(client.4658.0:1989 4.0 4:00848baf:::smithi18430620-29:head [append 0~0] snapc 15=[15,13,12,11,10,f,e,d,a,9,7,6] ondisk+write+known_if_redirected+supports_pool_eio e79) v9 pg pg[4.0( v 64'63 lc 51'38 (0'0,64'63] local-lis/les=79/80 n=5 ec=33/33 lis/c=79/71 les/c/f=80/72/0 sis=79) [15,6] r=0 lpr=79 pi=[71,79)/1 crt=64'63 lcod 48'36 mlcod 0'0 active+recovering rops=2 m=6 mbc={255={(1+1)=4,(2+1)=1}} trimq=[13~2]]\r\n...\r\n -2558> 2025-03-25T14:03:38.811+0000 7f483ad86640  7 osd.15 pg_epoch: 80 pg[4.0( v 64'63 lc 51'38 (0'0,64'63] local-lis/les=79/80 n=5 ec=33/33 lis/c=79/71 les/c/f=80/72/0 sis=79) [15,6] r=0 lpr=79 pi=[71,79)/1 crt=64'63 lcod 48'36 mlcod 0'0 active+recovering rops=2 m=6 mbc={255={(1+1)=4,(2+1)=1}} trimq=[13~2]] object 4:00848baf:::smithi18430620-29:c v 64'60, recovering.\r\n...\r\n -2499> 2025-03-25T14:03:38.815+0000 7f483ed8e640 10 osd.15 80 dequeue_op osd_op(client.4658.0:1990 4.0 4:00848baf:::smithi18430620-29:head [rollback 9] snapc 15=[15,13,12,11,10,f,e,d,a,9,7,6] ondisk+write+known_if_redirected+supports_pool_eio e79) v9 prio 63 cost 0 latency 0.995900 osd_op(client.4658.0:1990 4.0 4:00848baf:::smithi18430620-29:head [rollback 9] snapc 15=[15,13,12,11,10,f,e,d,a,9,7,6] ondisk+write+known_if_redirected+supports_pool_eio e79) v9 pg pg[4.0( v 64'63 lc 51'38 (0'0,64'63] local-lis/les=79/80 n=5 ec=33/33 lis/c=79/71 les/c/f=80/72/0 sis=79) [15,6] r=0 lpr=79 pi=[71,79)/1 crt=64'63 lcod 48'36 mlcod 0'0 active+recovering rops=3 m=6 mbc={255={(1+1)=4,(2+1)=1}} trimq=[13~2]]\r\n...\r\n -2472> 2025-03-25T14:03:38.815+0000 7f483ed8e640 20 osd.15 pg_epoch: 80 pg[4.0( v 64'63 lc 51'38 (0'0,64'63] local-lis/les=79/80 n=5 ec=33/33 lis/c=79/71 les/c/f=80/72/0 sis=79) [15,6] r=0 lpr=79 pi=[71,79)/1 crt=64'63 lcod 48'36 mlcod 0'0 active+recovering rops=3 m=6 mbc={255={(1+1)=4,(2+1)=1}} trimq=[13~2]] do_op waiting for rw locks\r\n -2471> 2025-03-25T14:03:38.815+0000 7f483ed8e640 10 osd.15 80 dequeue_op osd_op(client.4658.0:1990 4.0 4:00848baf:::smithi18430620-29:head [rollback 9] snapc 15=[15,13,12,11,10,f,e,d,a,9,7,6] ondisk+write+known_if_redirected+supports_pool_eio e79) v9 finish\r\n</pre>\r\n\r\n1989 blocks on 4:00848baf:::smithi18430620-29:c, 1990 on rw locks, apparently.\r\n</pre>\r\n\r\n",
+   "private_notes": false,
+   "updated_on": "2025-04-01T19:20:25Z",
+   "user": {
+    "id": 57,
+    "name": "Samuel Just"
+   }
+  },
+  {
+   "created_on": "2025-04-02T00:35:30Z",
+   "details": [
+    {
+     "name": "subject",
+     "new_value": "PrimaryLogPG::do_recover_adjacent_clones may cause other writes on the same object to reorder ahead of a rollback to a manifest object",
+     "old_value": "src/osd/PrimaryLogPG.cc: 4334: ceph_abort_msg(\"out of order op\")",
+     "property": "attr"
+    },
+    {
+     "name": "description",
+     "new_value": "Note, this bug requires manifest objects:\r\n\r\nFrom teutholopgy.log in the below run:\r\n\r\n<pre>\r\n...\r\n  tasks:\r\n...\r\n  - rados:\r\n      clients:\r\n      - client.0\r\n      dedup_chunk_algo: fastcdc\r\n      dedup_chunk_size: '131072'\r\n      enable_dedup: true\r\n      low_tier_pool: low_tier\r\n...\r\n      set_chunk: true\r\n</pre>\r\n\r\nclient.4658.0:1989 blocks because the most recent clone is unreadable:\r\n\r\n<pre>\r\n -2559> 2025-03-25T14:03:38.811+0000 7f483ad86640 10 osd.15 pg_epoch: 80 pg[4.0( v 64'63 lc 51'38 (0'0,64'63] local-lis/les=79/80 n=5 ec=33/33 lis/c=79/71 les/c/f=80/72/0 sis=79) [15,6] r=0 lpr=79 pi=[71,79)/1 crt=64'63 lcod 48'36 mlcod 0'0 active+recovering rops=2 m=6 mbc={255={(1+1)=4,(2+1)=1}} trimq=[13~2]] operator(): clone 4:00848baf:::smithi18430620-29:c is unreadable, waiting\r\n</pre>\r\n\r\nThis kicks off recovery on 4:00848baf:::smithi18430620-29:c.\r\n\r\nclient.4658.0:1990 then blocks upon trying to lock apparently head:\r\n\r\n<pre>\r\n -2484> 2025-03-25T14:03:38.815+0000 7f483ed8e640 10 osd.15 pg_epoch: 80 pg[4.0( v 64'63 lc 51'38 (0'0,64'63] local-lis/les=79/80 n=5 ec=33/33 lis/c=79/71 les/c/f=80/72/0 sis=79) [15,6] r=0 lpr=79 pi=[71,79)/1 crt=64'63 lcod 48'36 mlcod 0'0 active+recovering rops=3 m=6 mbc={255={(1+1)=4,(2+1)=1}} trimq=[13~2]] do_op osd_op(client.4658.0:1990 4.0 4:00848baf:::smithi18430620-29:head [rollback 9] snapc 15=[15,13,12,11,10,f,e,d,a,9,7,6] ondisk+write+known_if_redirected+supports_pool_eio e79) may_write -> write-ordered flags ondisk+write+known_if_redirected+supports_pool_eio\r\n...\r\n -2472> 2025-03-25T14:03:38.815+0000 7f483ed8e640 20 osd.15 pg_epoch: 80 pg[4.0( v 64'63 lc 51'38 (0'0,64'63] local-lis/les=79/80 n=5 ec=33/33 lis/c=79/71 les/c/f=80/72/0 sis=79) [15,6] r=0 lpr=79 pi=[71,79)/1 crt=64'63 lcod 48'36 mlcod 0'0 active+recovering rops=3 m=6 mbc={255={(1+1)=4,(2+1)=1}} trimq=[13~2]] do_op waiting for rw locks\r\n -2471> 2025-03-25T14:03:38.815+0000 7f483ed8e640 10 osd.15 80 dequeue_op osd_op(client.4658.0:1990 4.0 4:00848baf:::smithi18430620-29:head [rollback 9] snapc 15=[15,13,12,11,10,f,e,d,a,9,7,6] ondisk+write+known_if_redirected+supports_pool_eio e79) v9 finish\r\n</pre>\r\n\r\nThese two are then requeued out of order and we get:\r\n\r\n<pre>\r\nsrc/osd/PrimaryLogPG.cc: 4334: ceph_abort_msg(\"out of order op\")\r\n</pre>\r\n\r\nNoticed in: \r\nhttps://pulpito.ceph.com/akupczyk-2025-03-25_11:54:00-rados-aclamk-wip-ifed-fix-bluefs-reserved2-distro-default-smithi/8208443/\r\n\r\n<pre>\r\n    -1> 2025-03-25T14:03:38.843+0000 7f483ed8e640 -1 ./src/osd/PrimaryLogPG.cc: In function 'void PrimaryLogPG::execute_ctx(PrimaryLogPG::OpContext*)' thread 7f483ed8e640 time 2025-03-25T14:03:38.841615+0000\r\n./src/osd/PrimaryLogPG.cc: 4334: ceph_abort_msg(\"out of order op\")\r\n\r\n ceph version 20.0.0-311-geb461b4f (eb461b4fca243d9ac5885cfa9e5d5bf1b6af1fcb) tentacle (dev)\r\n 1: (ceph::__ceph_abort(char const*, int, char const*, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)+0xb7) [0x5648d63c0c22]\r\n 2: ceph-osd(+0x3a6514) [0x5648d6356514]\r\n 3: (PrimaryLogPG::do_op(boost::intrusive_ptr<OpRequest>&)+0x343a) [0x5648d662105a]\r\n 4: (OSD::dequeue_op(boost::intrusive_ptr<PG>, boost::intrusive_ptr<OpRequest>, ThreadPool::TPHandle&)+0x197) [0x5648d656e7f7]\r\n 5: (ceph::osd::scheduler::PGOpItem::run(OSD*, OSDShard*, boost::intrusive_ptr<PG>&, ThreadPool::TPHandle&)+0x69) [0x5648d67af9e9]\r\n 6: (OSD::ShardedOpWQ::_process(unsigned int, ceph::heartbeat_handle_d*)+0xa76) [0x5648d65798f6]\r\n 7: (ShardedThreadPool::shardedthreadpool_worker(unsigned int)+0x293) [0x5648d6a9da43]\r\n 8: ceph-osd(+0xaedfc4) [0x5648d6a9dfc4]\r\n 9: /lib/x86_64-linux-gnu/libc.so.6(+0x94b43) [0x7f485def8b43]\r\n 10: /lib/x86_64-linux-gnu/libc.so.6(+0x126a00) [0x7f485df8aa00]\r\n</pre>\r\n\r\nExcerpt from previous actions done by the thread:\r\n<pre>\r\n   -48> 2025-03-25T14:03:38.839+0000 7f483ed8e640 20 osd.15 pg_epoch: 80 pg[4.0( v 80'64 lc 62'54 (0'0,80'64] local-lis/les=79/80 n=5 ec=33/33 lis/c=79/71 les/c/f=80/72/0 sis=79) [15,6] r=0 lpr=79 pi=[71,79)/1 pct=64'63 crt=80'64 mlcod 0'0 active+recovering rops=1 m=3 mbc={255={(1+1)=3}} trimq=[13~2]] make_writeable 4:00848baf:::smithi18430620-29:head done, snapset=15=[]:{c=[a,9,7,6]}\r\n   -47> 2025-03-25T14:03:38.839+0000 7f483ed8e640 20 osd.15 pg_epoch: 80 pg[4.0( v 80'64 lc 62'54 (0'0,80'64] local-lis/les=79/80 n=5 ec=33/33 lis/c=79/71 les/c/f=80/72/0 sis=79) [15,6] r=0 lpr=79 pi=[71,79)/1 pct=64'63 crt=80'64 mlcod 0'0 active+recovering rops=1 m=3 mbc={255={(1+1)=3}} trimq=[13~2]] finish_ctx 4:00848baf:::smithi18430620-29:head 0x5648f3457b00 op modify\r\n   -46> 2025-03-25T14:03:38.839+0000 7f483ed8e640 10 osd.15 pg_epoch: 80 pg[4.0( v 80'64 lc 62'54 (0'0,80'64] local-lis/les=79/80 n=5 ec=33/33 lis/c=79/71 les/c/f=80/72/0 sis=79) [15,6] r=0 lpr=79 pi=[71,79)/1 pct=64'63 crt=80'64 mlcod 0'0 active+recovering rops=1 m=3 mbc={255={(1+1)=3}} trimq=[13~2]] get_object_context: found obc in cache: obc(4:00848baf:::smithi18430620-29:c rwstate(none n=0 w=0))\r\n   -45> 2025-03-25T14:03:38.839+0000 7f483ed8e640 10 osd.15 pg_epoch: 80 pg[4.0( v 80'64 lc 62'54 (0'0,80'64] local-lis/les=79/80 n=5 ec=33/33 lis/c=79/71 les/c/f=80/72/0 sis=79) [15,6] r=0 lpr=79 pi=[71,79)/1 pct=64'63 crt=80'64 mlcod 0'0 active+recovering rops=1 m=3 mbc={255={(1+1)=3}} trimq=[13~2]] get_object_context: obc(4:00848baf:::smithi18430620-29:c rwstate(none n=0 w=0)) oi: 4:00848baf:::smithi18430620-29:c(64'60 osd.3.0:36 manifest s 2470596 uv 3 alloc_hint [0 0 0] manifest(chunked {0=(len: 508967 oid: 3:6104ac26:::36e59fa480a4907baed88541cb98e40e01e70ab3c6abda8f94b1dce79a103e61:0 offset: 0 flags: ),508967=(len: 78137 oid: 3:a746c910:::5db3eb5ca8bc0cc57be6d5c01add6129e2c07b0ad4b0a9e84ea0216a16505d79:0 offset: 0 flags: ),587104=(len: 263613 oid: 3:99f8fec1:::bd8a764e9e8954485f12d0cc3ae84dcd54edad82e72b750d5e4f0c9e7ad58a43:0 offset: 0 flags: ),850717=(len: 524288 oid: 3:2f9733d1:::3ddfda8d50c551049ddf1638bd1111a64cb762f80eaa1776ae1064e144aadca6:0 offset: 0 flags: ),1375005=(len: 231110 oid: 3:7e452cf5:::485169f64e1fc475257373f12d4ecc4250f55e60f361b20255f21974bac3daa4:0 offset: 0 flags: ),1606115=(len: 157396 oid: 3:b42a63d0:::3b518b76c01470f41650b9bfe60afe678d9bc175ee3d079dc7e66b74f52cae5b:0 offset: 0 flags: ),1763511=(len: 349759 oid: 3:c38d40b0:::2a7478fbd144b119642404a04aeab27a85de6bdc33ed2b0789bcea58d4085554:0 offset: 0 flags: ),2113270=(len: 357326 oid: 3:9ae2327c:::60a8ec7cf375aa10b051d8a5b6ec164fbe598938bd475e87a2d7d30197d400ef:0 offset: 0 flags: )})) exists: 1 ssc(4:00848baf:::smithi18430620-29:snapdir snapset: 15=[]:{c=[a,9,7,6]} ref: 2 registered: 1 exists: 1)\r\n   -44> 2025-03-25T14:03:38.839+0000 7f483ed8e640 10 osd.15 pg_epoch: 80 pg[4.0( v 80'64 lc 62'54 (0'0,80'64] local-lis/les=79/80 n=5 ec=33/33 lis/c=79/71 les/c/f=80/72/0 sis=79) [15,6] r=0 lpr=79 pi=[71,79)/1 pct=64'63 crt=80'64 mlcod 0'0 active+recovering rops=1 m=3 mbc={255={(1+1)=3}} trimq=[13~2]]  set mtime to 2025-03-25T14:03:37.820267+0000\r\n   -43> 2025-03-25T14:03:38.839+0000 7f483ed8e640 10 osd.15 pg_epoch: 80 pg[4.0( v 80'64 lc 62'54 (0'0,80'64] local-lis/les=79/80 n=5 ec=33/33 lis/c=79/71 les/c/f=80/72/0 sis=79) [15,6] r=0 lpr=79 pi=[71,79)/1 pct=64'63 crt=80'64 mlcod 0'0 active+recovering rops=1 m=3 mbc={255={(1+1)=3}} trimq=[13~2]]  final snapset 15=[]:{c=[a,9,7,6]} in 4:00848baf:::smithi18430620-29:head\r\n   -42> 2025-03-25T14:03:38.839+0000 7f483ed8e640 20 osd.15 pg_epoch: 80 pg[4.0( v 80'64 lc 62'54 (0'0,80'64] local-lis/les=79/80 n=5 ec=33/33 lis/c=79/71 les/c/f=80/72/0 sis=79) [15,6] r=0 lpr=79 pi=[71,79)/1 pct=64'63 crt=80'64 mlcod 0'0 active+recovering rops=1 m=3 mbc={255={(1+1)=3}} trimq=[13~2]] finish_ctx object 4:00848baf:::smithi18430620-29:head marks clean_regions clean_offsets: [(0, 2470596), (2470596, 18446744073707081019)], clean_omap: true, new_object: false\r\n   -41> 2025-03-25T14:03:38.839+0000 7f483ed8e640 20 osd.15 pg_epoch: 80 pg[4.0( v 80'64 lc 62'54 (0'0,80'64] local-lis/les=79/80 n=5 ec=33/33 lis/c=79/71 les/c/f=80/72/0 sis=79) [15,6] r=0 lpr=79 pi=[71,79)/1 pct=64'63 crt=80'64 mlcod 0'0 active+recovering rops=1 m=3 mbc={255={(1+1)=3}} trimq=[13~2]] execute_ctx alloc reply 0x5648f36dca00 result 0\r\n   -40> 2025-03-25T14:03:38.839+0000 7f483ed8e640 10 osd.15 pg_epoch: 80 pg[4.0( v 80'64 lc 62'54 (0'0,80'64] local-lis/les=79/80 n=5 ec=33/33 lis/c=79/71 les/c/f=80/72/0 sis=79) [15,6] r=0 lpr=79 pi=[71,79)/1 pct=64'63 crt=80'64 mlcod 0'0 active+recovering rops=1 m=3 mbc={255={(1+1)=3}} trimq=[13~2]] PeeringState::calc_trim_to_aggressive limit = 64'63\r\n   -39> 2025-03-25T14:03:38.839+0000 7f483ed8e640 20 osd.15 pg_epoch: 80 pg[4.0( v 80'64 lc 62'54 (0'0,80'64] local-lis/les=79/80 n=5 ec=33/33 lis/c=79/71 les/c/f=80/72/0 sis=79) [15,6] r=0 lpr=79 pi=[71,79)/1 pct=64'63 crt=80'64 mlcod 0'0 active+recovering rops=1 m=3 mbc={255={(1+1)=3}} trimq=[13~2]]  op order client.4658 tid 1989 last was 1990\r\n   -38> 2025-03-25T14:03:38.839+0000 7f483ed8e640 -1 osd.15 pg_epoch: 80 pg[4.0( v 80'64 lc 62'54 (0'0,80'64] local-lis/les=79/80 n=5 ec=33/33 lis/c=79/71 les/c/f=80/72/0 sis=79) [15,6] r=0 lpr=79 pi=[71,79)/1 pct=64'63 crt=80'64 mlcod 0'0 active+recovering rops=1 m=3 mbc={255={(1+1)=3}} trimq=[13~2]] bad op order, already applied 1990 > this 1989\r\n\r\n</pre>\r\n\r\n",
+     "old_value": "Noticed in: \r\nhttps://pulpito.ceph.com/akupczyk-2025-03-25_11:54:00-rados-aclamk-wip-ifed-fix-bluefs-reserved2-distro-default-smithi/8208443/\r\n\r\n<pre>\r\n    -1> 2025-03-25T14:03:38.843+0000 7f483ed8e640 -1 ./src/osd/PrimaryLogPG.cc: In function 'void PrimaryLogPG::execute_ctx(PrimaryLogPG::OpContext*)' thread 7f483ed8e640 time 2025-03-25T14:03:38.841615+0000\r\n./src/osd/PrimaryLogPG.cc: 4334: ceph_abort_msg(\"out of order op\")\r\n\r\n ceph version 20.0.0-311-geb461b4f (eb461b4fca243d9ac5885cfa9e5d5bf1b6af1fcb) tentacle (dev)\r\n 1: (ceph::__ceph_abort(char const*, int, char const*, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)+0xb7) [0x5648d63c0c22]\r\n 2: ceph-osd(+0x3a6514) [0x5648d6356514]\r\n 3: (PrimaryLogPG::do_op(boost::intrusive_ptr<OpRequest>&)+0x343a) [0x5648d662105a]\r\n 4: (OSD::dequeue_op(boost::intrusive_ptr<PG>, boost::intrusive_ptr<OpRequest>, ThreadPool::TPHandle&)+0x197) [0x5648d656e7f7]\r\n 5: (ceph::osd::scheduler::PGOpItem::run(OSD*, OSDShard*, boost::intrusive_ptr<PG>&, ThreadPool::TPHandle&)+0x69) [0x5648d67af9e9]\r\n 6: (OSD::ShardedOpWQ::_process(unsigned int, ceph::heartbeat_handle_d*)+0xa76) [0x5648d65798f6]\r\n 7: (ShardedThreadPool::shardedthreadpool_worker(unsigned int)+0x293) [0x5648d6a9da43]\r\n 8: ceph-osd(+0xaedfc4) [0x5648d6a9dfc4]\r\n 9: /lib/x86_64-linux-gnu/libc.so.6(+0x94b43) [0x7f485def8b43]\r\n 10: /lib/x86_64-linux-gnu/libc.so.6(+0x126a00) [0x7f485df8aa00]\r\n</pre>\r\n\r\nExcerpt from previous actions done by the thread:\r\n<pre>\r\n   -48> 2025-03-25T14:03:38.839+0000 7f483ed8e640 20 osd.15 pg_epoch: 80 pg[4.0( v 80'64 lc 62'54 (0'0,80'64] local-lis/les=79/80 n=5 ec=33/33 lis/c=79/71 les/c/f=80/72/0 sis=79) [15,6] r=0 lpr=79 pi=[71,79)/1 pct=64'63 crt=80'64 mlcod 0'0 active+recovering rops=1 m=3 mbc={255={(1+1)=3}} trimq=[13~2]] make_writeable 4:00848baf:::smithi18430620-29:head done, snapset=15=[]:{c=[a,9,7,6]}\r\n   -47> 2025-03-25T14:03:38.839+0000 7f483ed8e640 20 osd.15 pg_epoch: 80 pg[4.0( v 80'64 lc 62'54 (0'0,80'64] local-lis/les=79/80 n=5 ec=33/33 lis/c=79/71 les/c/f=80/72/0 sis=79) [15,6] r=0 lpr=79 pi=[71,79)/1 pct=64'63 crt=80'64 mlcod 0'0 active+recovering rops=1 m=3 mbc={255={(1+1)=3}} trimq=[13~2]] finish_ctx 4:00848baf:::smithi18430620-29:head 0x5648f3457b00 op modify\r\n   -46> 2025-03-25T14:03:38.839+0000 7f483ed8e640 10 osd.15 pg_epoch: 80 pg[4.0( v 80'64 lc 62'54 (0'0,80'64] local-lis/les=79/80 n=5 ec=33/33 lis/c=79/71 les/c/f=80/72/0 sis=79) [15,6] r=0 lpr=79 pi=[71,79)/1 pct=64'63 crt=80'64 mlcod 0'0 active+recovering rops=1 m=3 mbc={255={(1+1)=3}} trimq=[13~2]] get_object_context: found obc in cache: obc(4:00848baf:::smithi18430620-29:c rwstate(none n=0 w=0))\r\n   -45> 2025-03-25T14:03:38.839+0000 7f483ed8e640 10 osd.15 pg_epoch: 80 pg[4.0( v 80'64 lc 62'54 (0'0,80'64] local-lis/les=79/80 n=5 ec=33/33 lis/c=79/71 les/c/f=80/72/0 sis=79) [15,6] r=0 lpr=79 pi=[71,79)/1 pct=64'63 crt=80'64 mlcod 0'0 active+recovering rops=1 m=3 mbc={255={(1+1)=3}} trimq=[13~2]] get_object_context: obc(4:00848baf:::smithi18430620-29:c rwstate(none n=0 w=0)) oi: 4:00848baf:::smithi18430620-29:c(64'60 osd.3.0:36 manifest s 2470596 uv 3 alloc_hint [0 0 0] manifest(chunked {0=(len: 508967 oid: 3:6104ac26:::36e59fa480a4907baed88541cb98e40e01e70ab3c6abda8f94b1dce79a103e61:0 offset: 0 flags: ),508967=(len: 78137 oid: 3:a746c910:::5db3eb5ca8bc0cc57be6d5c01add6129e2c07b0ad4b0a9e84ea0216a16505d79:0 offset: 0 flags: ),587104=(len: 263613 oid: 3:99f8fec1:::bd8a764e9e8954485f12d0cc3ae84dcd54edad82e72b750d5e4f0c9e7ad58a43:0 offset: 0 flags: ),850717=(len: 524288 oid: 3:2f9733d1:::3ddfda8d50c551049ddf1638bd1111a64cb762f80eaa1776ae1064e144aadca6:0 offset: 0 flags: ),1375005=(len: 231110 oid: 3:7e452cf5:::485169f64e1fc475257373f12d4ecc4250f55e60f361b20255f21974bac3daa4:0 offset: 0 flags: ),1606115=(len: 157396 oid: 3:b42a63d0:::3b518b76c01470f41650b9bfe60afe678d9bc175ee3d079dc7e66b74f52cae5b:0 offset: 0 flags: ),1763511=(len: 349759 oid: 3:c38d40b0:::2a7478fbd144b119642404a04aeab27a85de6bdc33ed2b0789bcea58d4085554:0 offset: 0 flags: ),2113270=(len: 357326 oid: 3:9ae2327c:::60a8ec7cf375aa10b051d8a5b6ec164fbe598938bd475e87a2d7d30197d400ef:0 offset: 0 flags: )})) exists: 1 ssc(4:00848baf:::smithi18430620-29:snapdir snapset: 15=[]:{c=[a,9,7,6]} ref: 2 registered: 1 exists: 1)\r\n   -44> 2025-03-25T14:03:38.839+0000 7f483ed8e640 10 osd.15 pg_epoch: 80 pg[4.0( v 80'64 lc 62'54 (0'0,80'64] local-lis/les=79/80 n=5 ec=33/33 lis/c=79/71 les/c/f=80/72/0 sis=79) [15,6] r=0 lpr=79 pi=[71,79)/1 pct=64'63 crt=80'64 mlcod 0'0 active+recovering rops=1 m=3 mbc={255={(1+1)=3}} trimq=[13~2]]  set mtime to 2025-03-25T14:03:37.820267+0000\r\n   -43> 2025-03-25T14:03:38.839+0000 7f483ed8e640 10 osd.15 pg_epoch: 80 pg[4.0( v 80'64 lc 62'54 (0'0,80'64] local-lis/les=79/80 n=5 ec=33/33 lis/c=79/71 les/c/f=80/72/0 sis=79) [15,6] r=0 lpr=79 pi=[71,79)/1 pct=64'63 crt=80'64 mlcod 0'0 active+recovering rops=1 m=3 mbc={255={(1+1)=3}} trimq=[13~2]]  final snapset 15=[]:{c=[a,9,7,6]} in 4:00848baf:::smithi18430620-29:head\r\n   -42> 2025-03-25T14:03:38.839+0000 7f483ed8e640 20 osd.15 pg_epoch: 80 pg[4.0( v 80'64 lc 62'54 (0'0,80'64] local-lis/les=79/80 n=5 ec=33/33 lis/c=79/71 les/c/f=80/72/0 sis=79) [15,6] r=0 lpr=79 pi=[71,79)/1 pct=64'63 crt=80'64 mlcod 0'0 active+recovering rops=1 m=3 mbc={255={(1+1)=3}} trimq=[13~2]] finish_ctx object 4:00848baf:::smithi18430620-29:head marks clean_regions clean_offsets: [(0, 2470596), (2470596, 18446744073707081019)], clean_omap: true, new_object: false\r\n   -41> 2025-03-25T14:03:38.839+0000 7f483ed8e640 20 osd.15 pg_epoch: 80 pg[4.0( v 80'64 lc 62'54 (0'0,80'64] local-lis/les=79/80 n=5 ec=33/33 lis/c=79/71 les/c/f=80/72/0 sis=79) [15,6] r=0 lpr=79 pi=[71,79)/1 pct=64'63 crt=80'64 mlcod 0'0 active+recovering rops=1 m=3 mbc={255={(1+1)=3}} trimq=[13~2]] execute_ctx alloc reply 0x5648f36dca00 result 0\r\n   -40> 2025-03-25T14:03:38.839+0000 7f483ed8e640 10 osd.15 pg_epoch: 80 pg[4.0( v 80'64 lc 62'54 (0'0,80'64] local-lis/les=79/80 n=5 ec=33/33 lis/c=79/71 les/c/f=80/72/0 sis=79) [15,6] r=0 lpr=79 pi=[71,79)/1 pct=64'63 crt=80'64 mlcod 0'0 active+recovering rops=1 m=3 mbc={255={(1+1)=3}} trimq=[13~2]] PeeringState::calc_trim_to_aggressive limit = 64'63\r\n   -39> 2025-03-25T14:03:38.839+0000 7f483ed8e640 20 osd.15 pg_epoch: 80 pg[4.0( v 80'64 lc 62'54 (0'0,80'64] local-lis/les=79/80 n=5 ec=33/33 lis/c=79/71 les/c/f=80/72/0 sis=79) [15,6] r=0 lpr=79 pi=[71,79)/1 pct=64'63 crt=80'64 mlcod 0'0 active+recovering rops=1 m=3 mbc={255={(1+1)=3}} trimq=[13~2]]  op order client.4658 tid 1989 last was 1990\r\n   -38> 2025-03-25T14:03:38.839+0000 7f483ed8e640 -1 osd.15 pg_epoch: 80 pg[4.0( v 80'64 lc 62'54 (0'0,80'64] local-lis/les=79/80 n=5 ec=33/33 lis/c=79/71 les/c/f=80/72/0 sis=79) [15,6] r=0 lpr=79 pi=[71,79)/1 pct=64'63 crt=80'64 mlcod 0'0 active+recovering rops=1 m=3 mbc={255={(1+1)=3}} trimq=[13~2]] bad op order, already applied 1990 > this 1989\r\n\r\n</pre>\r\n\r\n",
+     "property": "attr"
+    },
+    {
+     "name": "assigned_to_id",
+     "new_value": null,
+     "old_value": "57",
+     "property": "attr"
+    }
+   ],
+   "id": 292032,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2025-04-02T00:35:30Z",
+   "user": {
+    "id": 57,
+    "name": "Samuel Just"
+   }
+  },
+  {
+   "created_on": "2025-04-02T00:35:49Z",
+   "details": [
+    {
+     "name": "description",
+     "new_value": "Note, this bug requires manifest objects:\r\n\r\nFrom teuthology.log in the below run:\r\n\r\n<pre>\r\n...\r\n  tasks:\r\n...\r\n  - rados:\r\n      clients:\r\n      - client.0\r\n      dedup_chunk_algo: fastcdc\r\n      dedup_chunk_size: '131072'\r\n      enable_dedup: true\r\n      low_tier_pool: low_tier\r\n...\r\n      set_chunk: true\r\n</pre>\r\n\r\nclient.4658.0:1989 blocks because the most recent clone is unreadable:\r\n\r\n<pre>\r\n -2559> 2025-03-25T14:03:38.811+0000 7f483ad86640 10 osd.15 pg_epoch: 80 pg[4.0( v 64'63 lc 51'38 (0'0,64'63] local-lis/les=79/80 n=5 ec=33/33 lis/c=79/71 les/c/f=80/72/0 sis=79) [15,6] r=0 lpr=79 pi=[71,79)/1 crt=64'63 lcod 48'36 mlcod 0'0 active+recovering rops=2 m=6 mbc={255={(1+1)=4,(2+1)=1}} trimq=[13~2]] operator(): clone 4:00848baf:::smithi18430620-29:c is unreadable, waiting\r\n</pre>\r\n\r\nThis kicks off recovery on 4:00848baf:::smithi18430620-29:c.\r\n\r\nclient.4658.0:1990 then blocks upon trying to lock apparently head:\r\n\r\n<pre>\r\n -2484> 2025-03-25T14:03:38.815+0000 7f483ed8e640 10 osd.15 pg_epoch: 80 pg[4.0( v 64'63 lc 51'38 (0'0,64'63] local-lis/les=79/80 n=5 ec=33/33 lis/c=79/71 les/c/f=80/72/0 sis=79) [15,6] r=0 lpr=79 pi=[71,79)/1 crt=64'63 lcod 48'36 mlcod 0'0 active+recovering rops=3 m=6 mbc={255={(1+1)=4,(2+1)=1}} trimq=[13~2]] do_op osd_op(client.4658.0:1990 4.0 4:00848baf:::smithi18430620-29:head [rollback 9] snapc 15=[15,13,12,11,10,f,e,d,a,9,7,6] ondisk+write+known_if_redirected+supports_pool_eio e79) may_write -> write-ordered flags ondisk+write+known_if_redirected+supports_pool_eio\r\n...\r\n -2472> 2025-03-25T14:03:38.815+0000 7f483ed8e640 20 osd.15 pg_epoch: 80 pg[4.0( v 64'63 lc 51'38 (0'0,64'63] local-lis/les=79/80 n=5 ec=33/33 lis/c=79/71 les/c/f=80/72/0 sis=79) [15,6] r=0 lpr=79 pi=[71,79)/1 crt=64'63 lcod 48'36 mlcod 0'0 active+recovering rops=3 m=6 mbc={255={(1+1)=4,(2+1)=1}} trimq=[13~2]] do_op waiting for rw locks\r\n -2471> 2025-03-25T14:03:38.815+0000 7f483ed8e640 10 osd.15 80 dequeue_op osd_op(client.4658.0:1990 4.0 4:00848baf:::smithi18430620-29:head [rollback 9] snapc 15=[15,13,12,11,10,f,e,d,a,9,7,6] ondisk+write+known_if_redirected+supports_pool_eio e79) v9 finish\r\n</pre>\r\n\r\nThese two are then requeued out of order and we get:\r\n\r\n<pre>\r\nsrc/osd/PrimaryLogPG.cc: 4334: ceph_abort_msg(\"out of order op\")\r\n</pre>\r\n\r\nNoticed in: \r\nhttps://pulpito.ceph.com/akupczyk-2025-03-25_11:54:00-rados-aclamk-wip-ifed-fix-bluefs-reserved2-distro-default-smithi/8208443/\r\n\r\n<pre>\r\n    -1> 2025-03-25T14:03:38.843+0000 7f483ed8e640 -1 ./src/osd/PrimaryLogPG.cc: In function 'void PrimaryLogPG::execute_ctx(PrimaryLogPG::OpContext*)' thread 7f483ed8e640 time 2025-03-25T14:03:38.841615+0000\r\n./src/osd/PrimaryLogPG.cc: 4334: ceph_abort_msg(\"out of order op\")\r\n\r\n ceph version 20.0.0-311-geb461b4f (eb461b4fca243d9ac5885cfa9e5d5bf1b6af1fcb) tentacle (dev)\r\n 1: (ceph::__ceph_abort(char const*, int, char const*, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)+0xb7) [0x5648d63c0c22]\r\n 2: ceph-osd(+0x3a6514) [0x5648d6356514]\r\n 3: (PrimaryLogPG::do_op(boost::intrusive_ptr<OpRequest>&)+0x343a) [0x5648d662105a]\r\n 4: (OSD::dequeue_op(boost::intrusive_ptr<PG>, boost::intrusive_ptr<OpRequest>, ThreadPool::TPHandle&)+0x197) [0x5648d656e7f7]\r\n 5: (ceph::osd::scheduler::PGOpItem::run(OSD*, OSDShard*, boost::intrusive_ptr<PG>&, ThreadPool::TPHandle&)+0x69) [0x5648d67af9e9]\r\n 6: (OSD::ShardedOpWQ::_process(unsigned int, ceph::heartbeat_handle_d*)+0xa76) [0x5648d65798f6]\r\n 7: (ShardedThreadPool::shardedthreadpool_worker(unsigned int)+0x293) [0x5648d6a9da43]\r\n 8: ceph-osd(+0xaedfc4) [0x5648d6a9dfc4]\r\n 9: /lib/x86_64-linux-gnu/libc.so.6(+0x94b43) [0x7f485def8b43]\r\n 10: /lib/x86_64-linux-gnu/libc.so.6(+0x126a00) [0x7f485df8aa00]\r\n</pre>\r\n\r\nExcerpt from previous actions done by the thread:\r\n<pre>\r\n   -48> 2025-03-25T14:03:38.839+0000 7f483ed8e640 20 osd.15 pg_epoch: 80 pg[4.0( v 80'64 lc 62'54 (0'0,80'64] local-lis/les=79/80 n=5 ec=33/33 lis/c=79/71 les/c/f=80/72/0 sis=79) [15,6] r=0 lpr=79 pi=[71,79)/1 pct=64'63 crt=80'64 mlcod 0'0 active+recovering rops=1 m=3 mbc={255={(1+1)=3}} trimq=[13~2]] make_writeable 4:00848baf:::smithi18430620-29:head done, snapset=15=[]:{c=[a,9,7,6]}\r\n   -47> 2025-03-25T14:03:38.839+0000 7f483ed8e640 20 osd.15 pg_epoch: 80 pg[4.0( v 80'64 lc 62'54 (0'0,80'64] local-lis/les=79/80 n=5 ec=33/33 lis/c=79/71 les/c/f=80/72/0 sis=79) [15,6] r=0 lpr=79 pi=[71,79)/1 pct=64'63 crt=80'64 mlcod 0'0 active+recovering rops=1 m=3 mbc={255={(1+1)=3}} trimq=[13~2]] finish_ctx 4:00848baf:::smithi18430620-29:head 0x5648f3457b00 op modify\r\n   -46> 2025-03-25T14:03:38.839+0000 7f483ed8e640 10 osd.15 pg_epoch: 80 pg[4.0( v 80'64 lc 62'54 (0'0,80'64] local-lis/les=79/80 n=5 ec=33/33 lis/c=79/71 les/c/f=80/72/0 sis=79) [15,6] r=0 lpr=79 pi=[71,79)/1 pct=64'63 crt=80'64 mlcod 0'0 active+recovering rops=1 m=3 mbc={255={(1+1)=3}} trimq=[13~2]] get_object_context: found obc in cache: obc(4:00848baf:::smithi18430620-29:c rwstate(none n=0 w=0))\r\n   -45> 2025-03-25T14:03:38.839+0000 7f483ed8e640 10 osd.15 pg_epoch: 80 pg[4.0( v 80'64 lc 62'54 (0'0,80'64] local-lis/les=79/80 n=5 ec=33/33 lis/c=79/71 les/c/f=80/72/0 sis=79) [15,6] r=0 lpr=79 pi=[71,79)/1 pct=64'63 crt=80'64 mlcod 0'0 active+recovering rops=1 m=3 mbc={255={(1+1)=3}} trimq=[13~2]] get_object_context: obc(4:00848baf:::smithi18430620-29:c rwstate(none n=0 w=0)) oi: 4:00848baf:::smithi18430620-29:c(64'60 osd.3.0:36 manifest s 2470596 uv 3 alloc_hint [0 0 0] manifest(chunked {0=(len: 508967 oid: 3:6104ac26:::36e59fa480a4907baed88541cb98e40e01e70ab3c6abda8f94b1dce79a103e61:0 offset: 0 flags: ),508967=(len: 78137 oid: 3:a746c910:::5db3eb5ca8bc0cc57be6d5c01add6129e2c07b0ad4b0a9e84ea0216a16505d79:0 offset: 0 flags: ),587104=(len: 263613 oid: 3:99f8fec1:::bd8a764e9e8954485f12d0cc3ae84dcd54edad82e72b750d5e4f0c9e7ad58a43:0 offset: 0 flags: ),850717=(len: 524288 oid: 3:2f9733d1:::3ddfda8d50c551049ddf1638bd1111a64cb762f80eaa1776ae1064e144aadca6:0 offset: 0 flags: ),1375005=(len: 231110 oid: 3:7e452cf5:::485169f64e1fc475257373f12d4ecc4250f55e60f361b20255f21974bac3daa4:0 offset: 0 flags: ),1606115=(len: 157396 oid: 3:b42a63d0:::3b518b76c01470f41650b9bfe60afe678d9bc175ee3d079dc7e66b74f52cae5b:0 offset: 0 flags: ),1763511=(len: 349759 oid: 3:c38d40b0:::2a7478fbd144b119642404a04aeab27a85de6bdc33ed2b0789bcea58d4085554:0 offset: 0 flags: ),2113270=(len: 357326 oid: 3:9ae2327c:::60a8ec7cf375aa10b051d8a5b6ec164fbe598938bd475e87a2d7d30197d400ef:0 offset: 0 flags: )})) exists: 1 ssc(4:00848baf:::smithi18430620-29:snapdir snapset: 15=[]:{c=[a,9,7,6]} ref: 2 registered: 1 exists: 1)\r\n   -44> 2025-03-25T14:03:38.839+0000 7f483ed8e640 10 osd.15 pg_epoch: 80 pg[4.0( v 80'64 lc 62'54 (0'0,80'64] local-lis/les=79/80 n=5 ec=33/33 lis/c=79/71 les/c/f=80/72/0 sis=79) [15,6] r=0 lpr=79 pi=[71,79)/1 pct=64'63 crt=80'64 mlcod 0'0 active+recovering rops=1 m=3 mbc={255={(1+1)=3}} trimq=[13~2]]  set mtime to 2025-03-25T14:03:37.820267+0000\r\n   -43> 2025-03-25T14:03:38.839+0000 7f483ed8e640 10 osd.15 pg_epoch: 80 pg[4.0( v 80'64 lc 62'54 (0'0,80'64] local-lis/les=79/80 n=5 ec=33/33 lis/c=79/71 les/c/f=80/72/0 sis=79) [15,6] r=0 lpr=79 pi=[71,79)/1 pct=64'63 crt=80'64 mlcod 0'0 active+recovering rops=1 m=3 mbc={255={(1+1)=3}} trimq=[13~2]]  final snapset 15=[]:{c=[a,9,7,6]} in 4:00848baf:::smithi18430620-29:head\r\n   -42> 2025-03-25T14:03:38.839+0000 7f483ed8e640 20 osd.15 pg_epoch: 80 pg[4.0( v 80'64 lc 62'54 (0'0,80'64] local-lis/les=79/80 n=5 ec=33/33 lis/c=79/71 les/c/f=80/72/0 sis=79) [15,6] r=0 lpr=79 pi=[71,79)/1 pct=64'63 crt=80'64 mlcod 0'0 active+recovering rops=1 m=3 mbc={255={(1+1)=3}} trimq=[13~2]] finish_ctx object 4:00848baf:::smithi18430620-29:head marks clean_regions clean_offsets: [(0, 2470596), (2470596, 18446744073707081019)], clean_omap: true, new_object: false\r\n   -41> 2025-03-25T14:03:38.839+0000 7f483ed8e640 20 osd.15 pg_epoch: 80 pg[4.0( v 80'64 lc 62'54 (0'0,80'64] local-lis/les=79/80 n=5 ec=33/33 lis/c=79/71 les/c/f=80/72/0 sis=79) [15,6] r=0 lpr=79 pi=[71,79)/1 pct=64'63 crt=80'64 mlcod 0'0 active+recovering rops=1 m=3 mbc={255={(1+1)=3}} trimq=[13~2]] execute_ctx alloc reply 0x5648f36dca00 result 0\r\n   -40> 2025-03-25T14:03:38.839+0000 7f483ed8e640 10 osd.15 pg_epoch: 80 pg[4.0( v 80'64 lc 62'54 (0'0,80'64] local-lis/les=79/80 n=5 ec=33/33 lis/c=79/71 les/c/f=80/72/0 sis=79) [15,6] r=0 lpr=79 pi=[71,79)/1 pct=64'63 crt=80'64 mlcod 0'0 active+recovering rops=1 m=3 mbc={255={(1+1)=3}} trimq=[13~2]] PeeringState::calc_trim_to_aggressive limit = 64'63\r\n   -39> 2025-03-25T14:03:38.839+0000 7f483ed8e640 20 osd.15 pg_epoch: 80 pg[4.0( v 80'64 lc 62'54 (0'0,80'64] local-lis/les=79/80 n=5 ec=33/33 lis/c=79/71 les/c/f=80/72/0 sis=79) [15,6] r=0 lpr=79 pi=[71,79)/1 pct=64'63 crt=80'64 mlcod 0'0 active+recovering rops=1 m=3 mbc={255={(1+1)=3}} trimq=[13~2]]  op order client.4658 tid 1989 last was 1990\r\n   -38> 2025-03-25T14:03:38.839+0000 7f483ed8e640 -1 osd.15 pg_epoch: 80 pg[4.0( v 80'64 lc 62'54 (0'0,80'64] local-lis/les=79/80 n=5 ec=33/33 lis/c=79/71 les/c/f=80/72/0 sis=79) [15,6] r=0 lpr=79 pi=[71,79)/1 pct=64'63 crt=80'64 mlcod 0'0 active+recovering rops=1 m=3 mbc={255={(1+1)=3}} trimq=[13~2]] bad op order, already applied 1990 > this 1989\r\n\r\n</pre>\r\n\r\n",
+     "old_value": "Note, this bug requires manifest objects:\r\n\r\nFrom teutholopgy.log in the below run:\r\n\r\n<pre>\r\n...\r\n  tasks:\r\n...\r\n  - rados:\r\n      clients:\r\n      - client.0\r\n      dedup_chunk_algo: fastcdc\r\n      dedup_chunk_size: '131072'\r\n      enable_dedup: true\r\n      low_tier_pool: low_tier\r\n...\r\n      set_chunk: true\r\n</pre>\r\n\r\nclient.4658.0:1989 blocks because the most recent clone is unreadable:\r\n\r\n<pre>\r\n -2559> 2025-03-25T14:03:38.811+0000 7f483ad86640 10 osd.15 pg_epoch: 80 pg[4.0( v 64'63 lc 51'38 (0'0,64'63] local-lis/les=79/80 n=5 ec=33/33 lis/c=79/71 les/c/f=80/72/0 sis=79) [15,6] r=0 lpr=79 pi=[71,79)/1 crt=64'63 lcod 48'36 mlcod 0'0 active+recovering rops=2 m=6 mbc={255={(1+1)=4,(2+1)=1}} trimq=[13~2]] operator(): clone 4:00848baf:::smithi18430620-29:c is unreadable, waiting\r\n</pre>\r\n\r\nThis kicks off recovery on 4:00848baf:::smithi18430620-29:c.\r\n\r\nclient.4658.0:1990 then blocks upon trying to lock apparently head:\r\n\r\n<pre>\r\n -2484> 2025-03-25T14:03:38.815+0000 7f483ed8e640 10 osd.15 pg_epoch: 80 pg[4.0( v 64'63 lc 51'38 (0'0,64'63] local-lis/les=79/80 n=5 ec=33/33 lis/c=79/71 les/c/f=80/72/0 sis=79) [15,6] r=0 lpr=79 pi=[71,79)/1 crt=64'63 lcod 48'36 mlcod 0'0 active+recovering rops=3 m=6 mbc={255={(1+1)=4,(2+1)=1}} trimq=[13~2]] do_op osd_op(client.4658.0:1990 4.0 4:00848baf:::smithi18430620-29:head [rollback 9] snapc 15=[15,13,12,11,10,f,e,d,a,9,7,6] ondisk+write+known_if_redirected+supports_pool_eio e79) may_write -> write-ordered flags ondisk+write+known_if_redirected+supports_pool_eio\r\n...\r\n -2472> 2025-03-25T14:03:38.815+0000 7f483ed8e640 20 osd.15 pg_epoch: 80 pg[4.0( v 64'63 lc 51'38 (0'0,64'63] local-lis/les=79/80 n=5 ec=33/33 lis/c=79/71 les/c/f=80/72/0 sis=79) [15,6] r=0 lpr=79 pi=[71,79)/1 crt=64'63 lcod 48'36 mlcod 0'0 active+recovering rops=3 m=6 mbc={255={(1+1)=4,(2+1)=1}} trimq=[13~2]] do_op waiting for rw locks\r\n -2471> 2025-03-25T14:03:38.815+0000 7f483ed8e640 10 osd.15 80 dequeue_op osd_op(client.4658.0:1990 4.0 4:00848baf:::smithi18430620-29:head [rollback 9] snapc 15=[15,13,12,11,10,f,e,d,a,9,7,6] ondisk+write+known_if_redirected+supports_pool_eio e79) v9 finish\r\n</pre>\r\n\r\nThese two are then requeued out of order and we get:\r\n\r\n<pre>\r\nsrc/osd/PrimaryLogPG.cc: 4334: ceph_abort_msg(\"out of order op\")\r\n</pre>\r\n\r\nNoticed in: \r\nhttps://pulpito.ceph.com/akupczyk-2025-03-25_11:54:00-rados-aclamk-wip-ifed-fix-bluefs-reserved2-distro-default-smithi/8208443/\r\n\r\n<pre>\r\n    -1> 2025-03-25T14:03:38.843+0000 7f483ed8e640 -1 ./src/osd/PrimaryLogPG.cc: In function 'void PrimaryLogPG::execute_ctx(PrimaryLogPG::OpContext*)' thread 7f483ed8e640 time 2025-03-25T14:03:38.841615+0000\r\n./src/osd/PrimaryLogPG.cc: 4334: ceph_abort_msg(\"out of order op\")\r\n\r\n ceph version 20.0.0-311-geb461b4f (eb461b4fca243d9ac5885cfa9e5d5bf1b6af1fcb) tentacle (dev)\r\n 1: (ceph::__ceph_abort(char const*, int, char const*, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)+0xb7) [0x5648d63c0c22]\r\n 2: ceph-osd(+0x3a6514) [0x5648d6356514]\r\n 3: (PrimaryLogPG::do_op(boost::intrusive_ptr<OpRequest>&)+0x343a) [0x5648d662105a]\r\n 4: (OSD::dequeue_op(boost::intrusive_ptr<PG>, boost::intrusive_ptr<OpRequest>, ThreadPool::TPHandle&)+0x197) [0x5648d656e7f7]\r\n 5: (ceph::osd::scheduler::PGOpItem::run(OSD*, OSDShard*, boost::intrusive_ptr<PG>&, ThreadPool::TPHandle&)+0x69) [0x5648d67af9e9]\r\n 6: (OSD::ShardedOpWQ::_process(unsigned int, ceph::heartbeat_handle_d*)+0xa76) [0x5648d65798f6]\r\n 7: (ShardedThreadPool::shardedthreadpool_worker(unsigned int)+0x293) [0x5648d6a9da43]\r\n 8: ceph-osd(+0xaedfc4) [0x5648d6a9dfc4]\r\n 9: /lib/x86_64-linux-gnu/libc.so.6(+0x94b43) [0x7f485def8b43]\r\n 10: /lib/x86_64-linux-gnu/libc.so.6(+0x126a00) [0x7f485df8aa00]\r\n</pre>\r\n\r\nExcerpt from previous actions done by the thread:\r\n<pre>\r\n   -48> 2025-03-25T14:03:38.839+0000 7f483ed8e640 20 osd.15 pg_epoch: 80 pg[4.0( v 80'64 lc 62'54 (0'0,80'64] local-lis/les=79/80 n=5 ec=33/33 lis/c=79/71 les/c/f=80/72/0 sis=79) [15,6] r=0 lpr=79 pi=[71,79)/1 pct=64'63 crt=80'64 mlcod 0'0 active+recovering rops=1 m=3 mbc={255={(1+1)=3}} trimq=[13~2]] make_writeable 4:00848baf:::smithi18430620-29:head done, snapset=15=[]:{c=[a,9,7,6]}\r\n   -47> 2025-03-25T14:03:38.839+0000 7f483ed8e640 20 osd.15 pg_epoch: 80 pg[4.0( v 80'64 lc 62'54 (0'0,80'64] local-lis/les=79/80 n=5 ec=33/33 lis/c=79/71 les/c/f=80/72/0 sis=79) [15,6] r=0 lpr=79 pi=[71,79)/1 pct=64'63 crt=80'64 mlcod 0'0 active+recovering rops=1 m=3 mbc={255={(1+1)=3}} trimq=[13~2]] finish_ctx 4:00848baf:::smithi18430620-29:head 0x5648f3457b00 op modify\r\n   -46> 2025-03-25T14:03:38.839+0000 7f483ed8e640 10 osd.15 pg_epoch: 80 pg[4.0( v 80'64 lc 62'54 (0'0,80'64] local-lis/les=79/80 n=5 ec=33/33 lis/c=79/71 les/c/f=80/72/0 sis=79) [15,6] r=0 lpr=79 pi=[71,79)/1 pct=64'63 crt=80'64 mlcod 0'0 active+recovering rops=1 m=3 mbc={255={(1+1)=3}} trimq=[13~2]] get_object_context: found obc in cache: obc(4:00848baf:::smithi18430620-29:c rwstate(none n=0 w=0))\r\n   -45> 2025-03-25T14:03:38.839+0000 7f483ed8e640 10 osd.15 pg_epoch: 80 pg[4.0( v 80'64 lc 62'54 (0'0,80'64] local-lis/les=79/80 n=5 ec=33/33 lis/c=79/71 les/c/f=80/72/0 sis=79) [15,6] r=0 lpr=79 pi=[71,79)/1 pct=64'63 crt=80'64 mlcod 0'0 active+recovering rops=1 m=3 mbc={255={(1+1)=3}} trimq=[13~2]] get_object_context: obc(4:00848baf:::smithi18430620-29:c rwstate(none n=0 w=0)) oi: 4:00848baf:::smithi18430620-29:c(64'60 osd.3.0:36 manifest s 2470596 uv 3 alloc_hint [0 0 0] manifest(chunked {0=(len: 508967 oid: 3:6104ac26:::36e59fa480a4907baed88541cb98e40e01e70ab3c6abda8f94b1dce79a103e61:0 offset: 0 flags: ),508967=(len: 78137 oid: 3:a746c910:::5db3eb5ca8bc0cc57be6d5c01add6129e2c07b0ad4b0a9e84ea0216a16505d79:0 offset: 0 flags: ),587104=(len: 263613 oid: 3:99f8fec1:::bd8a764e9e8954485f12d0cc3ae84dcd54edad82e72b750d5e4f0c9e7ad58a43:0 offset: 0 flags: ),850717=(len: 524288 oid: 3:2f9733d1:::3ddfda8d50c551049ddf1638bd1111a64cb762f80eaa1776ae1064e144aadca6:0 offset: 0 flags: ),1375005=(len: 231110 oid: 3:7e452cf5:::485169f64e1fc475257373f12d4ecc4250f55e60f361b20255f21974bac3daa4:0 offset: 0 flags: ),1606115=(len: 157396 oid: 3:b42a63d0:::3b518b76c01470f41650b9bfe60afe678d9bc175ee3d079dc7e66b74f52cae5b:0 offset: 0 flags: ),1763511=(len: 349759 oid: 3:c38d40b0:::2a7478fbd144b119642404a04aeab27a85de6bdc33ed2b0789bcea58d4085554:0 offset: 0 flags: ),2113270=(len: 357326 oid: 3:9ae2327c:::60a8ec7cf375aa10b051d8a5b6ec164fbe598938bd475e87a2d7d30197d400ef:0 offset: 0 flags: )})) exists: 1 ssc(4:00848baf:::smithi18430620-29:snapdir snapset: 15=[]:{c=[a,9,7,6]} ref: 2 registered: 1 exists: 1)\r\n   -44> 2025-03-25T14:03:38.839+0000 7f483ed8e640 10 osd.15 pg_epoch: 80 pg[4.0( v 80'64 lc 62'54 (0'0,80'64] local-lis/les=79/80 n=5 ec=33/33 lis/c=79/71 les/c/f=80/72/0 sis=79) [15,6] r=0 lpr=79 pi=[71,79)/1 pct=64'63 crt=80'64 mlcod 0'0 active+recovering rops=1 m=3 mbc={255={(1+1)=3}} trimq=[13~2]]  set mtime to 2025-03-25T14:03:37.820267+0000\r\n   -43> 2025-03-25T14:03:38.839+0000 7f483ed8e640 10 osd.15 pg_epoch: 80 pg[4.0( v 80'64 lc 62'54 (0'0,80'64] local-lis/les=79/80 n=5 ec=33/33 lis/c=79/71 les/c/f=80/72/0 sis=79) [15,6] r=0 lpr=79 pi=[71,79)/1 pct=64'63 crt=80'64 mlcod 0'0 active+recovering rops=1 m=3 mbc={255={(1+1)=3}} trimq=[13~2]]  final snapset 15=[]:{c=[a,9,7,6]} in 4:00848baf:::smithi18430620-29:head\r\n   -42> 2025-03-25T14:03:38.839+0000 7f483ed8e640 20 osd.15 pg_epoch: 80 pg[4.0( v 80'64 lc 62'54 (0'0,80'64] local-lis/les=79/80 n=5 ec=33/33 lis/c=79/71 les/c/f=80/72/0 sis=79) [15,6] r=0 lpr=79 pi=[71,79)/1 pct=64'63 crt=80'64 mlcod 0'0 active+recovering rops=1 m=3 mbc={255={(1+1)=3}} trimq=[13~2]] finish_ctx object 4:00848baf:::smithi18430620-29:head marks clean_regions clean_offsets: [(0, 2470596), (2470596, 18446744073707081019)], clean_omap: true, new_object: false\r\n   -41> 2025-03-25T14:03:38.839+0000 7f483ed8e640 20 osd.15 pg_epoch: 80 pg[4.0( v 80'64 lc 62'54 (0'0,80'64] local-lis/les=79/80 n=5 ec=33/33 lis/c=79/71 les/c/f=80/72/0 sis=79) [15,6] r=0 lpr=79 pi=[71,79)/1 pct=64'63 crt=80'64 mlcod 0'0 active+recovering rops=1 m=3 mbc={255={(1+1)=3}} trimq=[13~2]] execute_ctx alloc reply 0x5648f36dca00 result 0\r\n   -40> 2025-03-25T14:03:38.839+0000 7f483ed8e640 10 osd.15 pg_epoch: 80 pg[4.0( v 80'64 lc 62'54 (0'0,80'64] local-lis/les=79/80 n=5 ec=33/33 lis/c=79/71 les/c/f=80/72/0 sis=79) [15,6] r=0 lpr=79 pi=[71,79)/1 pct=64'63 crt=80'64 mlcod 0'0 active+recovering rops=1 m=3 mbc={255={(1+1)=3}} trimq=[13~2]] PeeringState::calc_trim_to_aggressive limit = 64'63\r\n   -39> 2025-03-25T14:03:38.839+0000 7f483ed8e640 20 osd.15 pg_epoch: 80 pg[4.0( v 80'64 lc 62'54 (0'0,80'64] local-lis/les=79/80 n=5 ec=33/33 lis/c=79/71 les/c/f=80/72/0 sis=79) [15,6] r=0 lpr=79 pi=[71,79)/1 pct=64'63 crt=80'64 mlcod 0'0 active+recovering rops=1 m=3 mbc={255={(1+1)=3}} trimq=[13~2]]  op order client.4658 tid 1989 last was 1990\r\n   -38> 2025-03-25T14:03:38.839+0000 7f483ed8e640 -1 osd.15 pg_epoch: 80 pg[4.0( v 80'64 lc 62'54 (0'0,80'64] local-lis/les=79/80 n=5 ec=33/33 lis/c=79/71 les/c/f=80/72/0 sis=79) [15,6] r=0 lpr=79 pi=[71,79)/1 pct=64'63 crt=80'64 mlcod 0'0 active+recovering rops=1 m=3 mbc={255={(1+1)=3}} trimq=[13~2]] bad op order, already applied 1990 > this 1989\r\n\r\n</pre>\r\n\r\n",
+     "property": "attr"
+    }
+   ],
+   "id": 292033,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2025-04-02T00:35:49Z",
+   "user": {
+    "id": 57,
+    "name": "Samuel Just"
+   }
+  },
+  {
+   "created_on": "2025-04-02T00:36:33Z",
+   "details": [],
+   "id": 292034,
+   "notes": "This doesn't seem to be either a recent regression or particularly urgent since it's a manifest bug.",
+   "private_notes": false,
+   "updated_on": "2025-04-02T00:36:33Z",
+   "user": {
+    "id": 57,
+    "name": "Samuel Just"
+   }
+  },
+  {
+   "created_on": "2026-06-08T17:00:05Z",
+   "details": [],
+   "id": 348417,
+   "notes": "/a/jayaprakash-2026-06-03_09:44:39-rados-wip-jaya-bs-faster-alloc-recovery-distro-default-trial/258807",
+   "private_notes": false,
+   "updated_on": "2026-06-08T17:00:05Z",
+   "user": {
+    "id": 15114,
+    "name": "Jaya Prakash"
+   }
+  },
+  {
+   "created_on": "2026-06-09T11:43:08Z",
+   "details": [],
+   "id": 348570,
+   "notes": "/a/jayaprakash-2026-06-05_10:50:12-rados-wip-jaya-bs-testing-03-06-2026-distro-default-trial/268181",
+   "private_notes": false,
+   "updated_on": "2026-06-09T11:43:08Z",
+   "user": {
+    "id": 15114,
+    "name": "Jaya Prakash"
+   }
+  },
+  {
+   "created_on": "2026-06-09T18:57:29Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": "2321",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 348640,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-06-09T18:57:29Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2026-06-09T19:04:30Z",
+   "details": [],
+   "id": 348645,
+   "notes": "Observing for re-occurrences.",
+   "private_notes": false,
+   "updated_on": "2026-06-09T19:04:30Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2026-11-10T18:11:37Z",
+   "details": [],
+   "id": 384454,
+   "notes": "/a/skanta-2026-11-03_06:27:24-rados-wip-bharath11-testing-20261028.083425-main-distro-default-trial/707121",
+   "private_notes": false,
+   "updated_on": "2026-11-10T18:11:37Z",
+   "user": {
+    "id": 14644,
+    "name": "Connor Fawcett"
+   }
+  },
+  {
+   "created_on": "2026-11-11T21:12:20Z",
+   "details": [],
+   "id": 384853,
+   "notes": "Connor Fawcett wrote in #note-15:\n> /a/skanta-2026-11-03_06:27:24-rados-wip-bharath11-testing-20261028.083425-main-distro-default-trial/707121\n\nLooks similar, but there is one extra frame (PrimaryLogPG::do_op_impl):\n<pre>\n2026-11-03T06:56:11.499 INFO:tasks.ceph.osd.1.trial049.stderr:2026-11-03T06:56:11.460+0000 7f01a4845640 -1 osd.1 59 handle_osd_map injecting map crc failure\n2026-11-03T06:56:11.499 INFO:tasks.ceph.osd.14.trial075.stderr:2026-11-03T06:56:11.489+0000 7f05c294c640 -1 osd.14 pg_epoch: 60 pg[4.1a( v 60'31 (0'0,60'31] local-lis/les=59/60 n=3 ec=57/33 lis/c=59/57 les/c/f=60/58/0 sis=59) [14,11] r=0 lpr=59 pi=[57,59)/1 pct=58'29 crt=60'31 lcod 58'29 mlcod 58'29 active+recovering mbc={255={}} ps=[6~2]] bad op order, already applied 1262 > this 1260\n2026-11-03T06:56:11.500 INFO:tasks.ceph.osd.14.trial075.stderr:/ceph/rpmbuild/BUILD/ceph-21.3.0-4929-g5f463706/src/osd/PrimaryLogPG.cc: In function 'void PrimaryLogPG::execute_ctx(OpContext*)' thread 7f05c294c640 time 2026-11-03T06:56:11.490169+0000\n2026-11-03T06:56:11.500 INFO:tasks.ceph.osd.14.trial075.stderr:/ceph/rpmbuild/BUILD/ceph-21.3.0-4929-g5f463706/src/osd/PrimaryLogPG.cc: 4462: ceph_abort_msg(\"out of order op\")\n2026-11-03T06:56:11.500 INFO:tasks.ceph.osd.14.trial075.stderr: ceph version 21.3.0-4929-g5f463706 (5f4637065694317967421640be2e29dfcf635f57) umbrella (dev - RelWithDebInfo)\n2026-11-03T06:56:11.500 INFO:tasks.ceph.osd.14.trial075.stderr: 1: ceph-osd() [0x876da5]\n2026-11-03T06:56:11.500 INFO:tasks.ceph.osd.14.trial075.stderr: 2: (ceph::__ceph_abort(char const*, int, char const*, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)+0xc4) [0x798d28]\n2026-11-03T06:56:11.500 INFO:tasks.ceph.osd.14.trial075.stderr: 3: ceph-osd() [0x7073b3]\n2026-11-03T06:56:11.500 INFO:tasks.ceph.osd.14.trial075.stderr: 4: (PrimaryLogPG::do_op_impl(boost::intrusive_ptr<OpRequest>)+0x32f8) [0xa78398]\n2026-11-03T06:56:11.500 INFO:tasks.ceph.osd.14.trial075.stderr: 5: (PrimaryLogPG::do_op(boost::intrusive_ptr<OpRequest>&)+0x6de) [0xa79e2e]\n2026-11-03T06:56:11.500 INFO:tasks.ceph.osd.14.trial075.stderr: 6: (OSD::dequeue_op(boost::intrusive_ptr<PG>, boost::intrusive_ptr<OpRequest>, ThreadPool::TPHandle&)+0x1af) [0x9adfaf]\n2026-11-03T06:56:11.500 INFO:tasks.ceph.osd.14.trial075.stderr: 7: (ceph::osd::scheduler::PGOpItem::run(OSD*, OSDShard*, boost::intrusive_ptr<PG>&, ThreadPool::TPHandle&)+0x69) [0xbd63a9]\n2026-11-03T06:56:11.500 INFO:tasks.ceph.osd.14.trial075.stderr: 8: (OSD::ShardedOpWQ::_process(unsigned int, unsigned int, ceph::heartbeat_handle_d*)+0x8fa) [0x9d880a]\n2026-11-03T06:56:11.500 INFO:tasks.ceph.osd.14.trial075.stderr: 9: (ShardedThreadPool::shardedthreadpool_worker(unsigned int, unsigned int)+0x32d) [0xf1e81d]\n2026-11-03T06:56:11.500 INFO:tasks.ceph.osd.14.trial075.stderr: 10: ceph-osd() [0xf1f0d7]\n2026-11-03T06:56:11.500 INFO:tasks.ceph.osd.14.trial075.stderr: 11: /lib64/libc.so.6(+0x8b569) [0x7f05e248b569]\n2026-11-03T06:56:11.500 INFO:tasks.ceph.osd.14.trial075.stderr: 12: /lib64/libc.so.6(+0x110760) [0x7f05e2510760]\n</pre>",
+   "private_notes": false,
+   "updated_by": {
+    "id": 13065,
+    "name": "Laura Flores"
+   },
+   "updated_on": "2026-11-11T21:12:35Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-11-19T21:07:12Z",
+   "details": [],
+   "id": 386682,
+   "notes": "Lets wait for more re-occurence",
+   "private_notes": false,
+   "updated_on": "2026-11-19T21:07:12Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2026-11-30T20:43:05Z",
+   "details": [],
+   "id": 389010,
+   "notes": "Still waiting for more occurence.",
+   "private_notes": false,
+   "updated_on": "2026-11-30T20:43:05Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2026-12-03T21:20:35Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "11",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 389926,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-12-03T21:20:35Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-12-03T21:30:06Z",
+   "details": [
+    {
+     "name": "31",
+     "new_value": "scrubbed-2026-12-03",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 389937,
+   "notes": "Bug scrub: This needs more info to proceed.",
+   "private_notes": false,
+   "updated_on": "2026-12-03T21:30:06Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 11,
+  "is_closed": false,
+  "name": "Need More Info"
+ },
+ "subject": "PrimaryLogPG::do_recover_adjacent_clones may cause other writes on the same object to reorder ahead of a rollback to a manifest object",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2026-12-03T21:30:06Z"
+}

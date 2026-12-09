@@ -1,0 +1,217 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 15589,
+  "name": "Elias Carter"
+ },
+ "closed_on": null,
+ "created_on": "2026-03-02T20:15:23Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "OSD"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": ""
+  }
+ ],
+ "description": "Currently, running OSDs within rook I have found that `ceph device get-health-metrics` doesn't work.\r\nThis is because smartctl is called unconditionally with `sudo` and `sudo` is not setup to run within the container: https://github.com/ceph/ceph/blob/d5e63bc7d1e32c58f308d7135da7063a076b3159/src/common/blkdev.cc#L617\r\n\r\n<pre>\r\nsudo -n /usr/sbin/smartctl -x --json=o /dev/nvme0n1\r\nsudo: PAM account management error: Authentication service cannot retrieve authentication info\r\nsudo: a password is required\r\n</pre>\r\n\r\nI have proposed a fix by modifying the container environment to allow sudo: https://github.com/ceph/ceph/pull/67409\r\nI was given pushback to this approach of modifying the container environment.\r\n\r\nThe alternative of modifying the container is to introduce a new OSD configuration value which disables using `sudo` when calling `smartctl`.\r\nA configuration option called something like `osd_use_sudo` could be created, and then in containerized environments (such as Rook) we could enable that configuration option to not run sudo within OSD containers.\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 75274,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2026-03-02T20:20:02Z",
+   "details": [
+    {
+     "name": "19",
+     "new_value": "OSD",
+     "old_value": null,
+     "property": "cf"
+    }
+   ],
+   "id": 335131,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-03-02T20:20:02Z",
+   "user": {
+    "id": 15589,
+    "name": "Elias Carter"
+   }
+  },
+  {
+   "created_on": "2026-03-09T18:38:28Z",
+   "details": [],
+   "id": 335916,
+   "notes": "This has been introduced in e42bf30b4596b7c58dadfcb77e16f6a26de3bce9. Maybe we don't need sudo at all. @yaarit, WDYT?",
+   "private_notes": false,
+   "updated_on": "2026-03-09T18:38:28Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2026-03-16T19:05:26Z",
+   "details": [],
+   "id": 336806,
+   "notes": "@yaarit: ping.",
+   "private_notes": false,
+   "updated_on": "2026-03-16T19:05:26Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2026-03-31T19:10:55Z",
+   "details": [],
+   "id": 338577,
+   "notes": "Bump up.",
+   "private_notes": false,
+   "updated_on": "2026-03-31T19:10:55Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2026-03-31T19:12:07Z",
+   "details": [],
+   "id": 338578,
+   "notes": "PR that may have introduced the issue: https://github.com/ceph/ceph/pull/19342",
+   "private_notes": false,
+   "updated_by": {
+    "id": 13065,
+    "name": "Laura Flores"
+   },
+   "updated_on": "2026-04-07T18:33:31Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-04-07T18:35:35Z",
+   "details": [],
+   "id": 339292,
+   "notes": "Bump up (being looked at by Yaarit)",
+   "private_notes": false,
+   "updated_on": "2026-04-07T18:35:35Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-04-07T18:35:49Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "2",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 339295,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-04-07T18:35:49Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 2,
+  "is_closed": false,
+  "name": "In Progress"
+ },
+ "subject": "osd: `ceph device get-health-metrics` doesn't work within containers",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2026-04-07T18:35:49Z"
+}

@@ -1,0 +1,20 @@
+signature: function: OSD::sched_scrub
+query: OSD::sched_scrub
+found: 64562: Bug #64562 (Duplicate): Occasional segmentation faults in ScrubQueue::collect_ripe_jobs
+excerpt: 64562: Hello! Igor Fedotov suggested me to open a new ticket under RADOS subproject, the original ticket is [[https://tracker.ceph.com/issues/64444]] For over a year now we are suffering from high start-up times in our OSDs (more than an hour). This is something that does not always happen, but it is frequ
+found: 64444: Bug #64444 (Triaged): No Valid allocation info on disk (empty file)
+excerpt: 64444: Hi! For over a year now we are suffering from high start-up times in our OSDs (more than an hour). This is something that does not always happen, but it is frequent. Here is a trace of the log file when this happens: <pre><code class="text"> 2024-02-12T10:32:22.378+0000 7f3f0e837540 1 freelist init 
+found: 51133: Bug #51133 (New): OSDs failing to start: rocksdb: submit_common error: Corruption: block checksum mismatch
+excerpt: 51133: After a while of high usage on my stack, I'm getting this error: <pre> --- begin dump of recent events --- debug -83> 2021-06-07T17:20:59.814+0000 7fe0ee9d4080 5 asok(0x56241139c000) register_command assert hook 0x5624112e6540 debug -82> 2021-06-07T17:20:59.814+0000 7fe0ee9d4080 5 asok(0x56241139c00
+found: 50346: Bug #50346 (Resolved): OSD crash FAILED ceph_assert(!is_scrubbing())
+excerpt: 50346: When I see warning PG_NOT_SCRUBBED, I set osd flag "nodeep-scrub", set config osd_max_scrubs to 2, and run: <pre> for pg in $(ceph health detail | awk '{print $2}' | tail -n +3); do ceph pg scrub $pg; done </pre> I'm intended to accelerate scrub to resolve this warning. After some minutes, one OSD c
+found: 48984: Bug #48984 (Resolved): lazy_omap_stats_test: "ceph osd deep-scrub all" hangs
+excerpt: 48984: <pre> 2021-01-23T13:53:18.420 INFO:teuthology.orchestra.run.gibba021.stdout:Wrote 2000 omap keys of 445 bytes to the 350005e6-6ddd-44a6-950d-db89fed4a6c2 object 2021-01-23T13:53:18.433 INFO:teuthology.orchestra.run.gibba021.stdout:Wrote 2000 omap keys of 445 bytes to the b949555d-45df-48f4-ab5c-feb8
+found: 47930: Bug #47930 (Resolved): scrub/osd-recovery-scrub.sh: TEST_recovery_scrub: wait_background: return 1
+excerpt: 47930: <pre> 2020-10-21T10:17:11.200 INFO:tasks.workunit.client.0.smithi186.stderr:/home/ubuntu/cephtest/clone.client.0/qa/standalone/ceph-helpers.sh:2046: wait_background: return 1 2020-10-21T10:17:11.200 INFO:tasks.workunit.client.0.smithi186.stderr:/home/ubuntu/cephtest/clone.client.0/qa/standalone/scru
+found: 40620: Bug #40620 (Resolved): Explicitly requested repair of an inconsistent PG cannot be scheduled timely on a OSD with ongoing recovery
+excerpt: 40620: Since osd_scrub_during_recovery=false is used as default, when a OSD has some recovering PG, it will not schedule any new scrub including explicitly request repair. Thus inconsistent data cannot be fixed in time, which is not good for data safety. The proposal is that we introduce a new config optio
+found: 24242: Bug #24242 (New): tcmalloc::ThreadCache::ReleaseToCentralCache on rhel (w/ centos packages)
+excerpt: 24242: <pre> Thread 1 (Thread 0x7f175afb4700 (LWP 31832)): #0 0x00007f17642dd29b in tcmalloc::ThreadCache::ReleaseToCentralCache(tcmalloc::ThreadCache::FreeList*, unsigned int, int) () from /lib64/libtcmalloc.so.4 #1 0x00007f17642dd68c in tcmalloc::ThreadCache::ListTooLong(tcmalloc::ThreadCache::FreeList*,
+found: 23352: Bug #23352 (Resolved): osd: segfaults under normal operation
+excerpt: 23352: -1> 2018-03-13 22:03:27.390956 7f42eec36700 4 rocksdb: EVENT_LOG_v1 {"time_micros": 1520993007390955, "job": 454, "event": "table_file_deletion", "file_number": 7466} 0> 2018-03-13 22:04:32.172308 7f4307c68700 -1 *** Caught signal (Segmentation fault) ** in thread 7f4307c68700 thread_name:safe_timer

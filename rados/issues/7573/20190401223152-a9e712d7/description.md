@@ -1,0 +1,1 @@
+For management apps like calamari, we would like to be able to grab the "osd dump" and "crush dump" data reliably for the same epoch.  The simplest way for us to do that is to first do an "osd dump", read the epoch, and then pass that to subsequent calls to get the rest of the OSD map information.

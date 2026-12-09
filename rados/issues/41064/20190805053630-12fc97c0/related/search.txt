@@ -1,0 +1,22 @@
+signature: function: PGLog::_merge_object_divergent_entries
+signature: function: PGLog::IndexedLog
+signature: function: PGLog::LogEntryHandler
+query: PGLog::_merge_object_divergent_entries
+found: 81225: Bug #81225 (Backporting): FastEC: merging divergent partial writes that skipped a shard undoes the missing entry of a newer update
+excerpt: 81225: h3. Summary With @allow_ec_optimizations@, @PGLog::_merge_object_divergent_entries()@ can undo the missing entry that @merge_log()@ has just added for a newer authoritative update of an object. It happens on a shard where every divergent entry of that object is a partial write that skipped the shard
+found: 80846: Bug #80846 (New): void PGLog::_merge_object_divergent_entries(const IndexedLog&,..) , ceph_assert(i->prior_version == last || i->is_error())
+excerpt: 80846: * First seen in https://pulpito.ceph.com/jenkins-build-2026-09-16_06:15:02-crimson-rados-main-distro-default-trial/559472 * osd.3: <pre><code class="shell"> ERROR 2026-09-16 19:43:45,992 [shard 1:main] osd - /ceph/rpmbuild/BUILD/ceph-21.3.0-3124-g0560bbc7/src/osd/PGLog.h:1150 : In function 'static v
+found: 73248: Bug #73248 (Resolved): osd/PGLog.h: FAILED ceph_assert(missing.is_missing(hoid) && missing.get_items().at(hoid).need >= objiter->second->version)
+excerpt: 73248: description: rados/thrash-erasure-code-isa/{arch/x86_64 ceph clusters/{fixed-4} ec_optimizations/ec_optimizations_on mon_election/connectivity msgr-failures/osd-dispatch-delay objectstore/{bluestore/{alloc$/{stupid} base mem$/{normal-2} onode-segment$/{512K} write$/{v1/{compr$/{no$/{no}} v1}}}} rado
+found: 67366: Bug #67366 (New): PGLog::_merge_object_divergent_entries - objiter->second->version > last_divergent_update
+excerpt: 67366: Looks highly related to: https://tracker.ceph.com/issues/67219 https://pulpito.ceph.com/matan-2024-08-06_12:24:24-crimson-rados-wip-matanb-crimson-testing-aug-6-distro-crimson-smithi/7839373 osd0: <pre> EBUG 2024-08-06 13:10:19,473 [shard 0:main] osd - peering_event(id=128, detail=PeeringEvent(from=
+found: 23145: Bug #23145 (Duplicate): OSD crashes during recovery of EC pg
+excerpt: 23145: I've got a cluster (running released debs of ceph 12.2.3) that started crashing on OSD startup a little bit ago. I didn't catch how this started happening, but initially 3 PGs would cause crashes when they started recovering. Right now it's just down to one (10.1, using EC w/ jerasure/cauchy_good/k=
+found: 22916: Bug #22916 (Duplicate): OSD crashing in peering
+excerpt: 22916: Bluestore OSD is crashed with a stacktrace: <pre> Feb 03 23:46:37 host1 ceph-osd[27780]: /root/rpmbuild/BUILD/ceph-12.2.1/src/osd/PGLog.h: In function 'static void PGLog::_merge_object_divergent_entries(const PGLog::IndexedLog&, co Feb 03 23:46:37 host1 ceph-osd[27780]: /root/rpmbuild/BUILD/ceph-12.
+found: 21174: Bug #21174 (Rejected): OSD crash: 903: FAILED assert(objiter->second->version > last_divergent_update)
+excerpt: 21174: I've setup a cephfs erasure coded pool on a small cluster consisting of 5 bluestore OSDs. The pools were created as follows: <pre> ceph osd pool create cephfs_metadata 160 160 replicated ceph osd pool create cephfs_data 160 160 erasure ecpool ec ceph osd pool set cephfs_data allow_ec_overwrites true
+found: 20843: Bug #20843 (Resolved): assert(i->prior_version == last) when a MODIFY entry follows an ERROR entry
+excerpt: 20843: We encountered a core dump of ceph-osd. According to the following information from gdb, the problem was that the prior_version of PGLog entry 8336'960 was pointing to 8336'957 while the code expected for 8336'959. According to the output of "ceph-objectstore-tool ... --skip-journal-replay --pgid 5.
+found: 20331: Bug #20331 (Rejected): osd/PGLog.h: 770: FAILED assert(i->prior_version == last)
+excerpt: 20331: <pre> 0> 2017-06-16 19:06:37.978345 7f9a3b519700 -1 /build/ceph-12.0.3-1799-g611dd45/src/osd/PGLog.h: In function 'static void PGLog::_merge_object_divergent_entries(const PGLog::IndexedLog&, const hobject_t&, mempool::osd_pglog::list<pg_log_entry_t>&, const pg_info_t&, eversion_t, missing_type&, PG

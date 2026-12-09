@@ -1,0 +1,78 @@
+{
+ "search": {
+  "found": [
+   {
+    "datetime": "2017-08-23T07:19:53Z",
+    "description": "Recently, we did a test as follows:\r\n\r\nWe enabled cache tier and added a cache pool \"vms_back_cache\" on top of the base pool \"vms_back\". we first created an object, and then created a snap in the base pool and writing to that object again, which would make the object be promoted into the cache pool. At this time, we used \"ceph-objectstore-tool\" to dump the object, and the result is as follows:\r\n\r\n<pre><code class=\"json\">\r\n{\r\n    \"id\": {\r\n        \"oid\": \"test.obj.6\",\r\n        \"key\": \"\",\r\n        \"snapid\": -2,\r\n        \"hash\": 750422257,\r\n        \"max\": 0,\r\n        \"pool\": 11,\r\n        \"namespace\": \"\",\r\n        \"max\": 0\r\n    },\r\n    \"info\": {\r\n        \"oid\": {\r\n            \"oid\": \"test.obj.6\",\r\n            \"key\": \"\",\r\n            \"snapid\": -2,\r\n            \"hash\": 750422257,\r\n            \"max\": 0,\r\n            \"pool\": 11,\r\n            \"namespace\": \"\"\r\n        },\r\n        \"version\": \"5010'5\",\r\n        \"prior_version\": \"4991'3\",\r\n        \"last_reqid\": \"client.175338.0:1\",\r\n        \"user_version\": 5,\r\n        \"size\": 4194303,\r\n        \"mtime\": \"2017-08-23 15:09:03.459892\",\r\n        \"local_mtime\": \"2017-08-23 15:09:03.461111\",\r\n        \"lost\": 0,\r\n        \"flags\": 4,\r\n        \"snaps\": [],\r\n        \"truncate_seq\": 0,\r\n        \"truncate_size\": 0,\r\n        \"data_digest\": 4294967295,\r\n        \"omap_digest\": 4294967295,\r\n        \"watchers\": {}\r\n    },\r\n    \"stat\": {\r\n        \"size\": 4194303,\r\n        \"blksize\": 4096,\r\n        \"blocks\": 8200,\r\n        \"nlink\": 1\r\n    },\r\n    \"SnapSet\": {\r\n        \"snap_context\": {\r\n            \"seq\": 13,\r\n            \"snaps\": [\r\n                13\r\n            ]\r\n        },\r\n        \"head_exists\": 1,\r\n        \"clones\": [\r\n            {\r\n                \"snap\": 13,\r\n                \"size\": 4194303,\r\n                \"overlap\": \"[0~100,115~4194188]\"\r\n            }\r\n        ]\r\n    }\r\n}\r\n</code></pre>\r\n\r\n\r\n\r\nThen we did cache-flush and cache-evict to flush that object down to the base pool, and, again, used \"ceph-objectstore-tool\" to dump the object in the base pool:\r\n\r\n<pre><code class=\"json\">\r\n{\r\n    \"id\": {\r\n        \"oid\": \"test.obj.6\",\r\n        \"key\": \"\",\r\n        \"snapid\": -2,\r\n        \"hash\": 750422257,\r\n        \"max\": 0,\r\n        \"pool\": 10,\r\n        \"namespace\": \"\",\r\n        \"max\": 0\r\n    },\r\n    \"info\": {\r\n        \"oid\": {\r\n            \"oid\": \"test.obj.6\",\r\n            \"key\": \"\",\r\n            \"snapid\": -2,\r\n            \"hash\": 750422257,\r\n            \"max\": 0,\r\n            \"pool\": 10,\r\n            \"namespace\": \"\"\r\n        },\r\n        \"version\": \"5015'4\",\r\n        \"prior_version\": \"4991'2\",\r\n        \"last_reqid\": \"osd.34.5013:1\",\r\n        \"user_version\": 5,\r\n        \"size\": 4194303,\r\n        \"mtime\": \"2017-08-23 15:09:03.459892\",\r\n        \"local_mtime\": \"2017-08-23 15:10:48.122138\",\r\n        \"lost\": 0,\r\n        \"flags\": 52,\r\n        \"snaps\": [],\r\n        \"truncate_seq\": 0,\r\n        \"truncate_size\": 0,\r\n        \"data_digest\": 163942140,\r\n        \"omap_digest\": 4294967295,\r\n        \"watchers\": {}\r\n    },\r\n    \"stat\": {\r\n        \"size\": 4194303,\r\n        \"blksize\": 4096,\r\n        \"blocks\": 8200,\r\n        \"nlink\": 1\r\n    },\r\n    \"SnapSet\": {\r\n        \"snap_context\": {\r\n            \"seq\": 13,\r\n            \"snaps\": [\r\n                13\r\n            ]\r\n        },\r\n        \"head_exists\": 1,\r\n        \"clones\": [\r\n            {\r\n                \"snap\": 13,\r\n                \"size\": 4194303,\r\n                \"overlap\": \"[]\"\r\n            }\r\n        ]\r\n    }\r\n}\r\n</code></pre>\r\n\r\nAs is shown, the \"overlap\" field is empty.\r\nIn the osd log, we found the following records:\r\n\r\n<pre><code class=\"json\">\r\n2017-08-23 12:46:36.083014 7f675c704700 20 osd.0 pg_epoch: 19 pg[3.3( v 15'2 (0'0,15'2] local-les=15 n=2 ec=14 les/c/f 15/15/0 14/14/14) [0,2,1] r=0 lpr=14 crt=0'0 lcod 15'1 mlcod 15'1 active+clean]  got attrs\r\n2017-08-23 12:46:36.083021 7f675c704700 15 filestore(/home/xuxuehan/github-xxh-fork/ceph/src/dev/osd0) read 3.3_head/#3:dd4db749:test-rados-api-xxh02v.ops.corp.qihoo.net-10886-3::foo:head# 0~8\r\n2017-08-23 12:46:36.083398 7f675c704700 10 filestore(/home/xuxuehan/github-xxh-fork/ceph/src/dev/osd0) FileStore::read 3.3_head/#3:dd4db749:test-rados-api-xxh02v.ops.corp.qihoo.net-10886-3::foo:head# 0~8/8\r\n2017-08-23 12:46:36.083414 7f675c704700 20 osd.0 pg_epoch: 19 pg[3.3( v 15'2 (0'0,15'2] local-les=15 n=2 ec=14 les/c/f 15/15/0 14/14/14) [0,2,1] r=0 lpr=14 crt=0'0 lcod 15'1 mlcod 15'1 active+clean]  got data\r\n2017-08-23 12:46:36.083444 7f675c704700 20 osd.0 pg_epoch: 19 pg[3.3( v 15'2 (0'0,15'2] local-les=15 n=2 ec=14 les/c/f 15/15/0 14/14/14) [0,2,1] r=0 lpr=14 crt=0'0 lcod 15'1 mlcod 15'1 active+clean]  cursor.is_complete=0 0 attrs 8 bytes 0 omap header bytes 0 omap data bytes in 0 keys 0 reqids\r\n2017-08-23 12:46:36.083457 7f675c704700 10 osd.0 pg_epoch: 19 pg[3.3( v 15'2 (0'0,15'2] local-les=15 n=2 ec=14 les/c/f 15/15/0 14/14/14) [0,2,1] r=0 lpr=14 crt=0'0 lcod 15'1 mlcod 15'1 active+clean]  dropping ondisk_read_lock\r\n2017-08-23 12:46:36.083467 7f675c704700 15 osd.0 pg_epoch: 19 pg[3.3( v 15'2 (0'0,15'2] local-les=15 n=2 ec=14 les/c/f 15/15/0 14/14/14) [0,2,1] r=0 lpr=14 crt=0'0 lcod 15'1 mlcod 15'1 active+clean] do_osd_op_effects osd.0 con 0x7f67874f0d00\r\n2017-08-23 12:46:36.083478 7f675c704700 15 osd.0 pg_epoch: 19 pg[3.3( v 15'2 (0'0,15'2] local-les=15 n=2 ec=14 les/c/f 15/15/0 14/14/14) [0,2,1] r=0 lpr=14 crt=0'0 lcod 15'1 mlcod 15'1 active+clean] log_op_stats osd_op(osd.0.6:2 3.92edb2bb test-rados-api-xxh02v.ops.corp\r\n</code></pre>\r\n\r\n\r\nIt seems that, when doing \"copy-get\", no extensive attributes are copied. We believe that it's the following code that led to this result:\r\n\r\n<pre><code class=\"c\">\r\nint ReplicatedPG::getattrs_maybe_cache(ObjectContextRef obc,\r\n\t\tmap<string, bufferlist> *out,\r\n\t\tbool user_only) {\r\n\tint r = 0;\r\n\tif (pool.info.require_rollback()) {\r\n\t\tif (out)\r\n\t\t\t*out = obc->attr_cache;\r\n\t} else {\r\n\t\tr = pgbackend->objects_get_attrs(obc->obs.oi.soid, out);\r\n\t}\r\n\tif (out && user_only) {\r\n\t\tmap<string, bufferlist> tmp;\r\n\t\tfor (map<string, bufferlist>::iterator i = out->begin();\r\n\t\t\t\ti != out->end(); ++i) {\r\n\t\t\tif (i->first.size() > 1 && i->first[0] == '_')\r\n\t\t\t\ttmp[i->first.substr(1, i->first.size())].claim(i->second);\r\n\t\t}\r\n\t\ttmp.swap(*out);\r\n\t}\r\n\treturn r;\r\n}\r\n</code></pre>\r\n\r\nIt seems that when \"user_only\" is true, extensive attributes without a '_' as the starting character in its name would be filtered out. Is it supposed to be doing things in this way?\r\nAnd we also found that there are only two places in the source code that invoked ReplicatedPG::getattrs_maybe_cache, in both of which \"user_only\" is true. Why add this parameter?\r\n",
+    "id": 21072,
+    "title": "Bug #21072 (Closed): Extensive attributes not getting copied when flushing HEAD objects from cache pool to base pool."
+   },
+   {
+    "datetime": "2015-09-15T13:53:26Z",
+    "description": "[enviroment]\r\nceph version 0.94.3-196-g19ff928 (19ff92806fd1e0fb866737f58e379aa8078b8017)\r\n\r\n[huangjun@code253 src]$ uname -a\r\nLinux code253 3.18.19 #1 SMP Thu Jul 23 14:03:27 CST 2015 x86_64 x86_64 x86_64 GNU/Linux\r\n\r\n[procedure to produce problem]\r\ncreate a erasure pool and overlay a cache pool with readforward mode\r\n$ ./ceph osd pool create ec-ca 1 1\r\n$ ./ceph osd pool create ec 1 1 erasure default\r\n$ ./ceph osd tier add ec ec-ca\r\n$ ./ceph osd tier cache-mode ec-ca readforward\r\n$ ./ceph osd tier set-overlay ec ec-ca\r\n$ ./ceph osd pool set ec-ca hit_set_type bloom\r\n$ ./ceph osd pool set-quota ec-ca max_bytes 20480000\r\n$ ./ceph osd pool set-quota ec max_bytes 20480000\r\n$ ./ceph osd pool set ec-ca target_max_bytes 20480000\r\nand then use rados bench to write some objects\r\n$ ./rados -p ec-ca bench 10 write\r\nthe bench process stopped when the pool \"ec-ca\" and \"ec\" full,\r\nand continue to put object to pool \"ec-ca\", returned ENOSPC error.\r\nAt this time, 2 osds down.\r\n\r\n[huangjun@code253 src]$ ./ceph -s\r\n*** DEVELOPER MODE: setting PATH, PYTHONPATH and LD_LIBRARY_PATH ***\r\n    cluster f7e9783e-8d0b-49cf-a34d-8506df7ecea9\r\n     health HEALTH_WARN\r\n            25 pgs degraded\r\n            1 pgs down\r\n            1 pgs peering\r\n            25 pgs stuck degraded\r\n            1 pgs stuck inactive\r\n            26 pgs stuck unclean\r\n            25 pgs stuck undersized\r\n            25 pgs undersized\r\n            recovery 40/162 objects degraded (24.691%)\r\n            'ec-ca' at/near target max\r\n            pool 'ec-ca' is full\r\n            pool 'ec' is full\r\n     monmap e1: 1 mons at {a=192.168.0.253:6789/0}\r\n            election epoch 2, quorum 0 a\r\n     mdsmap e5: 1/1/1 up {0=a=up:active}\r\n     osdmap e32: 3 osds: 1 up, 1 in\r\n      pgmap v69: 26 pgs, 5 pools, 196 MB data, 54 objects\r\n            236 GB used, 1441 GB / 1768 GB avail\r\n            40/162 objects degraded (24.691%)\r\n                  25 active+undersized+degraded\r\n                   1 down+peering\r\n\r\nHere is the osd.1.log:\r\n    -2> 2015-09-15 21:42:05.349239 7f8485ffb700  5 -- op tracker -- seq: 658, time: 2015-09-15 21:42:05.349199, event: all_read, op: osd_op(osd.0.4:38 benchmark_data_code253_275199_object42 [assert-version v147,copy-get max 8388608] 3.d3b56ef4 ack+read+ignore_cache+ignore_overlay+flush+map_snap_clone+known_if_redirected e26)\r\n    -1> 2015-09-15 21:42:05.349246 7f8485ffb700  5 -- op tracker -- seq: 658, time: 0.000000, event: dispatched, op: osd_op(osd.0.4:38 benchmark_data_code253_275199_object42 [assert-version v147,copy-get max 8388608] 3.d3b56ef4 ack+read+ignore_cache+ignore_overlay+flush+map_snap_clone+known_if_redirected e26)\r\n     0> 2015-09-15 21:42:05.351613 7f84c67fc700 -1 osd/ReplicatedPG.cc: In function 'int ReplicatedPG::fill_in_copy_get(ReplicatedPG::OpContext*, ceph::buffer::list::iterator&, OSDOp&, ObjectContextRef&, bool)' thread 7f84c67fc700 time 2015-09-15 21:42:05.349021osd/ReplicatedPG.cc: 6057: FAILED assert(cursor.data_complete)\r\n\r\n ceph version 0.94.3-196-g19ff928 (19ff92806fd1e0fb866737f58e379aa8078b8017)\r\n 1: (ReplicatedPG::fill_in_copy_get(ReplicatedPG::OpContext*, ceph::buffer::list::iterator&, OSDOp&, std::tr1::shared_ptr<ObjectContext>&, bool)+0x14ad) [0x941e2d]\r\n 2: (ReplicatedPG::do_osd_ops(ReplicatedPG::OpContext*, std::vector<OSDOp, std::allocator<OSDOp> >&)+0x469b) [0x94ceeb]\r\n 3: (ReplicatedPG::prepare_transaction(ReplicatedPG::OpContext*)+0x61) [0x9572d1]\r\n 4: (ReplicatedPG::execute_ctx(ReplicatedPG::OpContext*)+0xea3) [0x958303]\r\n 5: (ReplicatedPG::do_op(std::tr1::shared_ptr<OpRequest>&)+0x2ab1) [0x9602c1]\r\n 6: (ReplicatedPG::do_request(std::tr1::shared_ptr<OpRequest>&, ThreadPool::TPHandle&)+0x4e3) [0x8f7573]\r\n 7: (OSD::dequeue_op(boost::intrusive_ptr<PG>, std::tr1::shared_ptr<OpRequest>, ThreadPool::TPHandle&)+0x178) [0x680f08]\r\n 8: (OSD::ShardedOpWQ::_process(unsigned int, ceph::heartbeat_handle_d*)+0x59e) [0x69856e]\r\n 9: (ShardedThreadPool::shardedthreadpool_worker(unsigned int)+0x702) [0xac09a2]\r\n 10: (ShardedThreadPool::WorkThreadSharded::entry()+0x10) [0xac4200]\r\n 11: /lib64/libpthread.so.0() [0x381a0079d1]\r\n 12: (clone()+0x6d) [0x3819ce8b6d]\r\n NOTE: a copy of the executable, or `objdump -rdS <executable>` is needed to interpret this.\r\n",
+    "id": 13098,
+    "title": "Bug #13098 (Resolved): OSD crashed when reached pool's max_bytes quota"
+   },
+   {
+    "datetime": "2014-03-04T17:02:02Z",
+    "description": "",
+    "id": 7607,
+    "title": "Bug #7607 (Resolved): ReplicatedPG::fill_in_copy_get: omap doesn't get filled in correctly for small left"
+   }
+  ],
+  "query": "ReplicatedPG::fill_in_copy_get",
+  "signatures": [
+   [
+    "function",
+    "ReplicatedPG::fill_in_copy_get"
+   ],
+   [
+    "function",
+    "ReplicatedPG::OpContext"
+   ],
+   [
+    "function",
+    "hobject_t::ComparatorWithDefault"
+   ],
+   [
+    "function",
+    "__gnu_cxx::_Lock_policy"
+   ],
+   [
+    "function",
+    "ReplicatedPG::do_osd_ops"
+   ],
+   [
+    "function",
+    "ReplicatedPG::prepare_transaction"
+   ],
+   [
+    "function",
+    "ReplicatedPG::execute_ctx"
+   ],
+   [
+    "function",
+    "ReplicatedPG::do_op"
+   ],
+   [
+    "function",
+    "ReplicatedPG::do_request"
+   ],
+   [
+    "function",
+    "OSD::dequeue_op"
+   ],
+   [
+    "function",
+    "object_info_t::FLAG_DIRTY"
+   ],
+   [
+    "function",
+    "ReplicatedPG::write_update_size_and_usage"
+   ]
+  ]
+ },
+ "seen": [],
+ "since": "2026-12-07T00:00:00Z",
+ "tags": []
+}

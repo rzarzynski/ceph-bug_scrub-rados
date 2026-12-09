@@ -1,0 +1,167 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 12098,
+  "name": "Arkadiy K"
+ },
+ "closed_on": null,
+ "created_on": "2020-11-29T15:01:08Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "598"
+   ]
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "I'm trying to set up a new OSD. I'm having some issues with the rollback not performing properly.\r\nWhen \"ceph-volume lvm prepare fails\" it issues a \"ceph osd purge-new\" command which has a \"--keyring\" parameter leading to a valid file.\r\nHowever, immediately after I see a \"no such file or directory\" error with a different list of files. Looks like the \"--keyring\" was ignored.\r\n\r\nHere is the output:\r\n\r\n<pre><code class=\"text\">\r\nroot@pve2:/dev# ceph-volume lvm prepare --bluestore --data /dev/sda --block.db /dev/loop1\r\nRunning command: /usr/bin/ceph-authtool --gen-print-key\r\nRunning command: /usr/bin/ceph --cluster ceph --name client.bootstrap-osd --keyring /var/lib/ceph/bootstrap-osd/ceph.keyring -i - osd new e5e4e2e8-3705-4406-881c-e58b1223a6c3\r\nRunning command: /sbin/vgcreate --force --yes ceph-b48a4b34-5075-48fc-9dd5-c1aca872d741 /dev/sda\r\n stdout: Physical volume \"/dev/sda\" successfully created.\r\n stdout: Volume group \"ceph-b48a4b34-5075-48fc-9dd5-c1aca872d741\" successfully created\r\nRunning command: /sbin/lvcreate --yes -l 4291583 -n osd-block-e5e4e2e8-3705-4406-881c-e58b1223a6c3 ceph-b48a4b34-5075-48fc-9dd5-c1aca872d741\r\n stdout: Logical volume \"osd-block-e5e4e2e8-3705-4406-881c-e58b1223a6c3\" created.\r\n--> blkid could not detect a PARTUUID for device: /dev/loop1\r\n--> Was unable to complete a new OSD, will rollback changes\r\nRunning command: /usr/bin/ceph --cluster ceph --name client.bootstrap-osd --keyring /var/lib/ceph/bootstrap-osd/ceph.keyring osd purge-new osd.0 --yes-i-really-mean-it\r\n stderr: 2020-11-29 17:49:52.497 7f9ef33f3700 -1 auth: unable to find a keyring on /etc/ceph/ceph.client.bootstrap-osd.keyring,/etc/ceph/ceph.keyring,/etc/ceph/keyring,/etc/ceph/keyring.bin,: (2) No such file or directory\r\n2020-11-29 17:49:52.497 7f9ef33f3700 -1 AuthRegistry(0x7f9eec081d88) no keyring found at /etc/ceph/ceph.client.bootstrap-osd.keyring,/etc/ceph/ceph.keyring,/etc/ceph/keyring,/etc/ceph/keyring.bin,, disabling cephx\r\n stderr: purged osd.0\r\n-->  RuntimeError: unable to use device\r\n</code></pre>\r\n\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 48392,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2021-03-29T09:01:20Z",
+   "details": [],
+   "id": 188884,
+   "notes": "I see this with v15.2.10 as well.\r\n\r\nThe problem is at the rollback stage, specifically with @osd purge-new@ where it apparently doesn't pick up @--keyring@. The simplest reproducer is this:\r\n\r\n<pre>\r\nroot@node2:~# /usr/bin/ceph --cluster ceph --name client.bootstrap-osd --keyring /var/lib/ceph/bootstrap-osd/ceph.keyring osd purge-new osd.99999\r\n2021-03-29T08:56:36.947+0000 7f747f867700 -1 auth: unable to find a keyring on /etc/ceph/ceph.client.bootstrap-osd.keyring,/etc/ceph/ceph.keyring,/etc/ceph/keyring,/etc/ceph/keyring.bin,: (2) No such file or directory\r\n2021-03-29T08:56:36.947+0000 7f747f867700 -1 AuthRegistry(0x7f7478059880) no keyring found at /etc/ceph/ceph.client.bootstrap-osd.keyring,/etc/ceph/ceph.keyring,/etc/ceph/keyring,/etc/ceph/keyring.bin,, disabling cephx\r\nError EPERM: Are you SURE?  Did you verify with 'ceph osd safe-to-destroy'?  This will mean real, permanent data loss, as well as deletion of cephx and lockbox keys. Pass --yes-i-really-mean-it if you really do.\r\nroot@node2:~#\r\n</pre>\r\n\r\nThe actual way I triggered it was when I wrongly gave @/dev/mapper/vg-lv@ instead of @vg/lv@ as the device path:\r\n\r\n<pre>\r\nroot@node2:~# lvcreate --size 1G --name foo vg_ssd\r\n  Logical volume \"foo\" created.\r\nroot@node2:~# ceph-volume lvm create --data /dev/mapper/vg_ssd-foo\r\nRunning command: /usr/bin/ceph-authtool --gen-print-key\r\nRunning command: /usr/bin/ceph --cluster ceph --name client.bootstrap-osd --keyring /var/lib/ceph/bootstrap-osd/ceph.keyring -i - osd new caeb4a6e-b098-41d6-b190-3ae92d1a5f4c\r\n--> Was unable to complete a new OSD, will rollback changes\r\nRunning command: /usr/bin/ceph --cluster ceph --name client.bootstrap-osd --keyring /var/lib/ceph/bootstrap-osd/ceph.keyring osd purge-new osd.3 --yes-i-really-mean-it\r\n stderr: 2021-03-28T11:43:42.822+0000 7fdacdf20700 -1 auth: unable to find a keyring on /etc/ceph/ceph.client.bootstrap-osd.keyring,/etc/ceph/ceph.keyring,/etc/ceph/keyring,/etc\r\n/ceph/keyring.bin,: (2) No such file or directory\r\n stderr:\r\n stderr: 2021-03-28T11:43:42.822+0000 7fdacdf20700 -1 AuthRegistry(0x7fdac8059880) no keyring found at /etc/ceph/ceph.client.bootstrap-osd.keyring,/etc/ceph/ceph.keyring,/etc/ce\r\nph/keyring,/etc/ceph/keyring.bin,, disabling cephx\r\n stderr:\r\n stderr: purged osd.3\r\n-->  RuntimeError: Cannot use device (/dev/mapper/vg_ssd-foo). A vg/lv path or an existing device is needed\r\nroot@node2:~#\r\n</pre>\r\n\r\n(However I do see \"purged osd.3\" in the output, so I think the command did complete successfully despite the error)\r\n\r\nYou can suppress this error by creating a symlink for the keyring file:\r\n\r\n<pre>\r\nroot@node2:~# ln -s /var/lib/ceph/bootstrap-osd/ceph.keyring /etc/ceph/ceph.client.bootstrap-osd.keyring\r\nroot@node2:~# ceph-volume lvm create --data /dev/mapper/vg_ssd-foo\r\nRunning command: /usr/bin/ceph-authtool --gen-print-key\r\nRunning command: /usr/bin/ceph --cluster ceph --name client.bootstrap-osd --keyring /var/lib/ceph/bootstrap-osd/ceph.keyring -i - osd new b63376d3-dcaa-4005-9b87-c67ec9ae7321\r\n--> Was unable to complete a new OSD, will rollback changes\r\nRunning command: /usr/bin/ceph --cluster ceph --name client.bootstrap-osd --keyring /var/lib/ceph/bootstrap-osd/ceph.keyring osd purge-new osd.3 --yes-i-really-mean-it\r\n stderr: purged osd.3\r\n-->  RuntimeError: Cannot use device (/dev/mapper/vg_ssd-foo). A vg/lv path or an existing device is needed\r\nroot@node2:~#\r\n</pre>\r\n\r\nI note that @purge-new@ was introduced in https://github.com/ceph/ceph/pull/23259/files\r\n\r\nOddly, running under strace (without the symlink workaround) shows that the @--keyring@ file _is_ successfully opened and read several times, in child processes or threads:\r\n\r\n<pre>\r\nroot@node2:~# strace -f /usr/bin/ceph --cluster ceph --name client.bootstrap-osd --keyring /var/lib/ceph/bootstrap-osd/ceph.keyring osd purge-new osd.3 --yes-i-really-mean-it 2>&1 | egrep 'keyring|bootstrap'\r\nexecve(\"/usr/bin/ceph\", [\"/usr/bin/ceph\", \"--cluster\", \"ceph\", \"--name\", \"client.bootstrap-osd\", \"--keyring\", \"/var/lib/ceph/bootstrap-osd/ceph\"..., \"osd\", \"purge-new\", \"osd.3\", \"--yes-i-really-mean-it\"], 0x7ffeac173d78 /* 12 vars */) = 0\r\n[pid  4756] openat(AT_FDCWD, \"/etc/ceph/ceph.client.bootstrap-osd.keyring\", O_RDONLY|O_CLOEXEC) = -1 ENOENT (No such file or directory)\r\n[pid  4756] openat(AT_FDCWD, \"/etc/ceph/ceph.keyring\", O_RDONLY|O_CLOEXEC) = -1 ENOENT (No such file or directory)\r\n[pid  4756] openat(AT_FDCWD, \"/etc/ceph/keyring\", O_RDONLY|O_CLOEXEC) = -1 ENOENT (No such file or directory)\r\n[pid  4756] openat(AT_FDCWD, \"/etc/ceph/keyring.bin\", O_RDONLY|O_CLOEXEC) = -1 ENOENT (No such file or directory)\r\n[pid  4757] openat(AT_FDCWD, \"/var/lib/ceph/bootstrap-osd/ceph.keyring\", O_RDONLY|O_CLOEXEC) = 3\r\n[pid  4757] openat(AT_FDCWD, \"/var/lib/ceph/bootstrap-osd/ceph.keyring\", O_RDONLY|O_CLOEXEC) = 3\r\n[pid  4757] read(3, \"[client.bootstrap-osd]\\n\\tkey = AQ\"..., 129) = 129\r\n[pid  4758] openat(AT_FDCWD, \"/var/lib/ceph/bootstrap-osd/ceph.keyring\", O_RDONLY|O_CLOEXEC) = 3\r\n[pid  4758] openat(AT_FDCWD, \"/var/lib/ceph/bootstrap-osd/ceph.keyring\", O_RDONLY|O_CLOEXEC) = 3\r\n[pid  4758] read(3, \"[client.bootstrap-osd]\\n\\tkey = AQ\"..., 129) = 129\r\n[pid  4758] openat(AT_FDCWD, \"/var/lib/ceph/bootstrap-osd/ceph.keyring\", O_RDONLY|O_CLOEXEC) = 12\r\n[pid  4758] openat(AT_FDCWD, \"/var/lib/ceph/bootstrap-osd/ceph.keyring\", O_RDONLY|O_CLOEXEC) = 12\r\n[pid  4758] read(12, \"[client.bootstrap-osd]\\n\\tkey = AQ\"..., 129) = 129\r\n[pid  4758] openat(AT_FDCWD, \"/var/lib/ceph/bootstrap-osd/ceph.keyring\", O_RDONLY|O_CLOEXEC) = 12\r\n[pid  4758] openat(AT_FDCWD, \"/var/lib/ceph/bootstrap-osd/ceph.keyring\", O_RDONLY|O_CLOEXEC) = 12\r\n[pid  4758] read(12, \"[client.bootstrap-osd]\\n\\tkey = AQ\"..., 129) = 129\r\n[pid  4761] sendmsg(12, {msg_name=NULL, msg_namelen=0, msg_iov=[{iov_base=\"\\2\\0012\\0\\0\\0\\10\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\242\\343n\\331\", iov_len=32}, {iov_base=\"\\2\\0\\0\\0\\2\\0\\0\\0\\2\\0\\0\\0\\1\\0\\0\\0\\36\\0\\0\\0\", iov_len=20}, {iov_base=\"\\n\\10\\0\\0\\0\\r\\0\\0\\0bootstrap-osd\\0\\0\\0\\0\\0\\0\\0\\0\", iov_len=30}, {iov_base=\"\", iov_len=0}, {iov_base=\"FY\\227j\", iov_len=4}], msg_iovlen=5, msg_controllen=0, msg_flags=0}, MSG_NOSIGNAL) = 86\r\n[pid  4758] openat(AT_FDCWD, \"/var/lib/ceph/bootstrap-osd/ceph.keyring\", O_RDONLY|O_CLOEXEC) = 12\r\n[pid  4758] openat(AT_FDCWD, \"/var/lib/ceph/bootstrap-osd/ceph.keyring\", O_RDONLY|O_CLOEXEC) = 12\r\n[pid  4758] read(12, \"[client.bootstrap-osd]\\n\\tkey = AQ\"..., 129) = 129\r\n[pid  4758] openat(AT_FDCWD, \"/var/lib/ceph/bootstrap-osd/ceph.keyring\", O_RDONLY|O_CLOEXEC) = 12\r\n[pid  4758] openat(AT_FDCWD, \"/var/lib/ceph/bootstrap-osd/ceph.keyring\", O_RDONLY|O_CLOEXEC) = 12\r\n[pid  4758] read(12, \"[client.bootstrap-osd]\\n\\tkey = AQ\"..., 129) = 129\r\n[pid  4758] openat(AT_FDCWD, \"/var/lib/ceph/bootstrap-osd/ceph.keyring\", O_RDONLY|O_CLOEXEC) = 12\r\n[pid  4758] openat(AT_FDCWD, \"/var/lib/ceph/bootstrap-osd/ceph.keyring\", O_RDONLY|O_CLOEXEC) = 12\r\n[pid  4758] read(12, \"[client.bootstrap-osd]\\n\\tkey = AQ\"..., 129) = 129\r\n[pid  4758] openat(AT_FDCWD, \"/var/lib/ceph/bootstrap-osd/ceph.keyring\", O_RDONLY|O_CLOEXEC) = 12\r\n[pid  4758] openat(AT_FDCWD, \"/var/lib/ceph/bootstrap-osd/ceph.keyring\", O_RDONLY|O_CLOEXEC) = 12\r\n[pid  4758] read(12, \"[client.bootstrap-osd]\\n\\tkey = AQ\"..., 129) = 129\r\n[pid  4760] sendmsg(12, {msg_name=NULL, msg_namelen=0, msg_iov=[{iov_base=\"\\2\\0012\\0\\0\\0\\10\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\242\\343n\\331\", iov_len=32}, {iov_base=\"\\2\\0\\0\\0\\2\\0\\0\\0\\2\\0\\0\\0\\1\\0\\0\\0\\36\\0\\0\\0\", iov_len=20}, {iov_base=\"\\n\\10\\0\\0\\0\\r\\0\\0\\0bootstrap-osd\\0\\0\\0\\0\\0\\0\\0\\0\", iov_len=30}, {iov_base=\"\", iov_len=0}, {iov_base=\"FY\\227j\", iov_len=4}], msg_iovlen=5, msg_controllen=0, msg_flags=0}, MSG_NOSIGNAL) = 86\r\n[pid  4766] write(2, \"2021-03-28T12:00:05.088+0000 7f7\"..., 2172021-03-28T12:00:05.088+0000 7f75d2aa7700 -1 auth: unable to find a keyring on /etc/ceph/ceph.client.bootstrap-osd.keyring,/etc/ceph/ceph.keyring,/etc/ceph/keyring,/etc/ceph/keyring.bin,: (2) No such file or directory) = 217\r\n[pid  4766] write(2, \"2021-03-28T12:00:05.088+0000 7f7\"..., 2182021-03-28T12:00:05.088+0000 7f75d2aa7700 -1 AuthRegistry(0x7f75cc059880) no keyring found at /etc/ceph/ceph.client.bootstrap-osd.keyring,/etc/ceph/ceph.keyring,/etc/ceph/keyring,/etc/ceph/keyring.bin,, disabling cephx) = 218\r\n</pre>\r\n\r\nSo it might just be a spurious error from the parent.",
+   "private_notes": false,
+   "updated_on": "2021-03-29T09:01:20Z",
+   "user": {
+    "id": 12775,
+    "name": "Brian Candler"
+   }
+  },
+  {
+   "created_on": "2021-05-05T14:21:01Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "category_id",
+     "new_value": null,
+     "old_value": "57",
+     "property": "attr"
+    }
+   ],
+   "id": 193989,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2021-05-05T14:21:01Z",
+   "user": {
+    "id": 3,
+    "name": "Sage Weil"
+   }
+  },
+  {
+   "created_on": "2022-11-04T09:17:06Z",
+   "details": [],
+   "id": 227985,
+   "notes": "This issue is still present in Pacific. Is there any way to work around it except for moving the keys to /etc/ceph?\r\n\r\nceph-volume lvm create creates the OSD, but then the mon getmap command fails after ignoring --keyring:\r\n\r\n<pre>\r\nRunning command: /usr/bin/ceph --cluster ceph --name client.bootstrap-osd --keyring /var/lib/ceph/bootstrap-osd/ceph.keyring mon getmap -o /var/lib/ceph/osd/ceph-1248/activate.monmap                     stderr: 2022-11-04T10:07:18.036+0100 7f41a328c700 -1 auth: unable to find a keyring on /etc/ceph/ceph.client.bootstrap-osd.keyring,/etc/ceph/ceph.keyring,/etc/ceph/keyring,/etc/ceph/keyring.bin,: (\r\n2) No such file or directory\r\n2022-11-04T10:07:18.036+0100 7f41a328c700 -1 AuthRegistry(0x7f419c05b868) no keyring found at /etc/ceph/ceph.client.bootstrap-osd.keyring,/etc/ceph/ceph.keyring,/etc/ceph/keyring,/etc/ceph/keyring.b\r\nin,, disabling cephx \r\nstderr: got monmap epoch 29\r\n</pre> \r\n\r\n\r\nFinally, the purge-new command also fails:\r\n\r\n<pre>\r\nunning command: /usr/bin/systemctl start ceph-osd@1248\r\nstderr: Job for ceph-osd@1248.service failed because the control process exited with error code. \r\nSee \"systemctl status ceph-osd@1248.service\" and \"journalctl -xe\" for details.\r\n--> Was unable to complete a new OSD, will rollback changes\r\nRunning command: /usr/bin/ceph --cluster ceph --name client.bootstrap-osd --keyring /var/lib/ceph/bootstrap-osd/ceph.keyring osd purge-new osd.1248 --yes-i-really-mean-it\r\nstderr: 2022-11-04T10:07:23.408+0100 7fa448749700 -1 auth: unable to find a keyring on /etc/ceph/ceph.client.bootstrap-osd.keyring,/etc/ceph/ceph.keyring,/etc/ceph/keyring,/etc/ceph/keyring.bin,: (\r\n2) No such file or directory\r\n2022-11-04T10:07:23.408+0100 7fa448749700 -1 AuthRegistry(0x7fa44005b868) no keyring found at /etc/ceph/ceph.client.bootstrap-osd.keyring,/etc/ceph/ceph.keyring,/etc/ceph/keyring,/etc/ceph/keyring.b\r\nin,, disabling cephx\r\nstderr: purged osd.124\r\n</pre>",
+   "private_notes": false,
+   "updated_on": "2022-11-04T09:17:06Z",
+   "user": {
+    "id": 9809,
+    "name": "Janek Bevendorff"
+   }
+  },
+  {
+   "created_on": "2022-11-07T18:15:10Z",
+   "details": [
+    {
+     "name": "tracker_id",
+     "new_value": "2",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 228042,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2022-11-07T18:15:10Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "ceph ignores --keyring?",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 2,
+  "name": "Feature"
+ },
+ "updated_on": "2022-11-07T18:15:10Z"
+}

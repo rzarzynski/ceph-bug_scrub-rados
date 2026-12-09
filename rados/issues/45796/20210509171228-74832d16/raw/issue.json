@@ -1,0 +1,188 @@
+{
+ "attachments": [
+  {
+   "author": {
+    "id": 11302,
+    "name": "David Hows"
+   },
+   "content_type": "text/plain",
+   "content_url": "https://tracker.ceph.com/attachments/download/4894/ceph-osd.43.log",
+   "created_on": "2020-06-01T00:11:54Z",
+   "description": "",
+   "filename": "ceph-osd.43.log",
+   "filesize": 6276,
+   "id": 4894
+  },
+  {
+   "author": {
+    "id": 11302,
+    "name": "David Hows"
+   },
+   "content_type": "text/plain",
+   "content_url": "https://tracker.ceph.com/attachments/download/4895/ceph-versions.txt",
+   "created_on": "2020-06-01T00:11:54Z",
+   "description": "",
+   "filename": "ceph-versions.txt",
+   "filesize": 598,
+   "id": 4895
+  },
+  {
+   "author": {
+    "id": 11302,
+    "name": "David Hows"
+   },
+   "content_type": "text/plain",
+   "content_url": "https://tracker.ceph.com/attachments/download/4896/mon-ops.txt",
+   "created_on": "2020-06-01T00:11:54Z",
+   "description": "",
+   "filename": "mon-ops.txt",
+   "filesize": 2385,
+   "id": 4896
+  }
+ ],
+ "author": {
+  "id": 11302,
+  "name": "David Hows"
+ },
+ "closed_on": null,
+ "created_on": "2020-06-01T00:13:45Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "587"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "Monitor"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "We have recently upgraded our cluster to 14.2.9 from 10.2.6 and are in the process of a rolling rebuild of many of the OSDs.\r\n\r\nWe have started seeing that our system will go into HEALTH_WARN sporadically due to slow ops on the mon's.\r\n\r\nLooking into the log, the operations are always osd_pgtemp ops. Following along further, I can see the op in question coming from OSD; there seems to be a race as to which of several OSD's will take the PG. The OSD in question then loses this race and marks itself as \"Stray\". \r\n\r\nMy belief is that the Op on the Mon is no longer needed or valid as the epoch as moved forward and thus the slow op on the monitor should be discarded or something.\r\n\r\nI have attached ceph-versions for our cluster, the dump of the monitors inflight ops and a snippet from the osd log showing the request to the mon. If i can gather any more diagnostic details please let me know.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 45796,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2021-05-09T17:12:28Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "category_id",
+     "new_value": null,
+     "old_value": "3",
+     "property": "attr"
+    },
+    {
+     "name": "19",
+     "new_value": "Monitor",
+     "old_value": null,
+     "property": "cf"
+    }
+   ],
+   "id": 194530,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2021-05-09T17:12:28Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "Ceph mon's sporadically report slow ops ",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2021-05-09T17:12:28Z"
+}

@@ -1,0 +1,214 @@
+{
+ "assigned_to": {
+  "id": 13065,
+  "name": "Laura Flores"
+ },
+ "attachments": [],
+ "author": {
+  "id": 13065,
+  "name": "Laura Flores"
+ },
+ "closed_on": null,
+ "created_on": "2026-11-24T23:19:02Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": "scrubbed-2026-12-07"
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": ""
+  }
+ ],
+ "description": "_Analyzed by the qa_triage tool, with an AI analysis that a person checked before filing it._\r\n\r\nSeen in 1 job of skanta-2026-11-22_06:55:25-rados-wip-bharath24-testing-20261121.060642-main-distro-default-trial:\r\n* https://pulpito.ceph.com/skanta-2026-11-22_06:55:25-rados-wip-bharath24-testing-20261121.060642-main-distro-default-trial/783138/\r\n\r\nFailure: \"2026-11-22T09:34:42.833882+0000 osd.1 (osd.1) 3 : cluster [WRN] PG 2.9 marked LAGGY; acting [1,4,0]\" in cluster log\r\n\r\nWhat the analysis found:\r\n\r\nosd.1 logged '[WRN] PG 2.9 marked LAGGY' after its read lease ran out while the job ran with 'ms inject socket failures: 1000'. The cluster-log check at teardown failed the job because this test's log-ignorelist has no 'marked LAGGY' entry.\r\n\r\nWhat qa_triage's checks found:\r\n\r\n<pre>\r\n1. What went wrong first? cluster-log: the cluster log has an error or warning that the job does not ignore: \"2026-11-22T09:34:42.833882+0000 osd.1 (osd.1) 3 : cluster [WRN] PG 2.9 marked LAGGY; acting [1,4,0]\" in cluster log\r\n   teuthology.log:3972573: 2026-11-22T10:03:15.556 INFO:teuthology.orchestra.run.trial059.stdout:2026-11-22T09:34:42.833882+0000 osd.1 (osd.1) 3 : cluster [WRN] PG 2.9 marked LAGGY; acting [1,4,0]\r\n2. What did the cluster log report, and which daemon? message: osd.1 logged [WRN] PG 2.9 marked LAGGY; acting [1,4,0]\r\n   teuthology.log:3972573: 2026-11-22T10:03:15.556 INFO:teuthology.orchestra.run.trial059.stdout:2026-11-22T09:34:42.833882+0000 osd.1 (osd.1) 3 : cluster [WRN] PG 2.9 marked LAGGY; acting [1,4,0]\r\n3. Why did the daemon log an error reading the object? laggy-socket-failures: osd.1 marked a PG LAGGY at 09:34:42: its read lease ran out while the job injected messenger socket failures, which broke the heartbeat connections; the warning is benign and the PG recovers, but the test's log-ignorelist does not cover 'marked LAGGY'\r\n   remote/trial059/log/ceph-osd.1.log.gz:21108143: 2026-11-22T09:34:42.832+0000 7d54eb7e26c0 10 osd.1 pg_epoch: 98 pg[2.9( v 39'5328 (0'0,39'5328] local-lis/les=16/17 n=333 ec=16/16 lis/c=16/16 les/c/f=17/17/0 sis=16) [1,4,0] r=0 lpr=16 crt=39'5328 lcod 39'5327 mlcod 39'5327 active+clean] check_laggy mnow 226.174530029s > readable_until 226.17424011\r\n   teuthology.log:38:           ms inject socket failures: 1000\r\nConclusive: cluster-log/message/laggy-socket-failures.\r\nFacts: task=; level=WRN; message=PG 2.9 marked LAGGY; acting [1,4,0]; reporter=osd.1\r\n</pre>\r\n\r\nThe lines that show it:\r\n\r\n<pre>\r\nteuthology.log:3972573: 2026-11-22T10:03:15.556 INFO:teuthology.orchestra.run.trial059.stdout:2026-11-22T09:34:42.833882+0000 osd.1 (osd.1) 3 : cluster [WRN] PG 2.9 marked LAGGY; acting [1,4,0]\r\nteuthology.log:3972573: 2026-11-22T10:03:15.556 INFO:teuthology.orchestra.run.trial059.stdout:2026-11-22T09:34:42.833882+0000 osd.1 (osd.1) 3 : cluster [WRN] PG 2.9 marked LAGGY; acting [1,4,0]\r\nremote/trial059/log/ceph-osd.1.log.gz:21108143: 2026-11-22T09:34:42.832+0000 7d54eb7e26c0 10 osd.1 pg_epoch: 98 pg[2.9( v 39'5328 (0'0,39'5328] local-lis/les=16/17 n=333 ec=16/16 lis/c=16/16 les/c/f=17/17/0 sis=16) [1,4,0] r=0 lpr=16 crt=39'5328 lcod 39'5327 mlcod 39'5327 active+clean] check_laggy mnow 226.174530029s > readable_until 226.174240112s\r\nteuthology.log:38:           ms inject socket failures: 1000\r\n...\r\n2026-11-22T10:03:15.556 INFO:teuthology.orchestra.run.trial059.stdout:2026-11-22T09:34:42.833882+0000 osd.1 (osd.1) 3 : cluster [WRN] PG 2.9 marked LAGGY; acting [1,4,0]\r\n</pre>",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 83525,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2026-11-24T23:30:38Z",
+   "details": [
+    {
+     "name": "subject",
+     "new_value": "PG 2.9 'marked LAGGY' warning from injected socket failures in rados/singleton",
+     "old_value": "PG 2.9 'marked LAGGY' warning from injected socket failures in rados/singleton/all/thrash-backfill-full",
+     "property": "attr"
+    }
+   ],
+   "id": 387704,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-11-24T23:30:38Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-11-25T20:30:49Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": "13065",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 387954,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-11-25T20:30:49Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-11-27T10:36:36Z",
+   "details": [],
+   "id": 388430,
+   "notes": "Also seen in rados/basic, not only rados/singleton:\r\n\r\n* https://pulpito.ceph.com/jamiepryde-2026-11-26_22:40:44-rados-wip-jamiepryde-pool-migration-fix-pack-1-261126-distro-default-trial/798775/\r\n  rados/basic/{balance_reads/balance_reads_on ceph clusters/{fixed-2} mon_election/connectivity msgr-failures/many msgr/async ... tasks/readwrite}\r\n  Failure: \"2026-11-27T02:46:02.313707+0000 osd.1 (osd.1) 3 : cluster [WRN] PG 3.4 marked LAGGY; acting [1,2]\" in cluster log\r\n  msgr-failures/many sets 'ms inject socket failures: 1500'.\r\n\r\nbuild 1cd35513b0a = main 40e758bb5bf + pool migration fix pack 1, with pool migration not enabled.\r\nA fix that only adds 'marked LAGGY' to the rados/singleton ignorelist won't cover this job. The ignorelist entry could go with the msgr-failures fragments that inject socket failures instead.",
+   "private_notes": false,
+   "updated_on": "2026-11-27T10:36:36Z",
+   "user": {
+    "id": 14639,
+    "name": "Jamie Pryde"
+   }
+  },
+  {
+   "created_on": "2026-12-07T10:28:19Z",
+   "details": [],
+   "id": 390534,
+   "notes": "/a/skanta-2026-11-22_06:55:25-rados-wip-bharath24-testing-20261121.060642-main-distro-default-trial/783138",
+   "private_notes": false,
+   "updated_by": {
+    "id": 15114,
+    "name": "Jaya Prakash"
+   },
+   "updated_on": "2026-12-07T10:29:38Z",
+   "user": {
+    "id": 15114,
+    "name": "Jaya Prakash"
+   }
+  },
+  {
+   "created_on": "2026-12-07T20:39:46Z",
+   "details": [
+    {
+     "name": "31",
+     "new_value": "scrubbed-2026-12-07",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 390701,
+   "notes": "Bug scrub: Seen in 1 QA run since the last scrub, on 2026-11-25 (comments link 1 QA run): its priority may need to go up",
+   "private_notes": false,
+   "updated_on": "2026-12-07T20:39:46Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-12-08T04:23:39Z",
+   "details": [],
+   "id": 390817,
+   "notes": "/a/skanta-2026-11-26_06:23:16-rados-wip-bharath37-testing-20261125.115806-main-distro-default-trial/795597",
+   "private_notes": false,
+   "updated_on": "2026-12-08T04:23:39Z",
+   "user": {
+    "id": 10181,
+    "name": "Sridhar Seshasayee"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "PG 2.9 'marked LAGGY' warning from injected socket failures in rados/singleton",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2026-12-08T04:23:39Z"
+}

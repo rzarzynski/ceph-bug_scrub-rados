@@ -1,0 +1,34 @@
+signature: function: PrimaryLogPG::on_local_recover
+signature: function: ObjectStore::Transaction
+signature: function: ReplicatedBackend::handle_push
+signature: function: ReplicatedBackend::_do_push
+signature: function: ReplicatedBackend::_handle_message
+signature: function: PGBackend::handle_message
+signature: function: PrimaryLogPG::do_request
+signature: function: ThreadPool::TPHandle
+signature: function: OSD::dequeue_op
+signature: function: PGQueueable::RunVis::operator
+signature: function: OSD::ShardedOpWQ::_process
+signature: function: ShardedThreadPool::shardedthreadpool_worker
+signature: function: ShardedThreadPool::WorkThreadSharded::entry
+query: PrimaryLogPG::on_local_recover
+found: 75403: Bug #75403 (Resolved): osd: op out of order assert in PrimaryLogPG::do_op due to waitlist inversion between waiting_for_unreadable and waiting_for_readable (laggy queue)
+excerpt: 75403: *Environment:* * Branch: ec_direct_reads * Tests: teuthology (osd-dispatch-delay) * Component: OSD / PrimaryLogPG *Issue:* The OSD crashes with an op out of order assertion. This occurs when an older write operation is processed after a newer write operation for the same object. *Description:* The i
+found: 75211: Bug #75211 (Resolved): src/osd/PrimaryLogPG.cc: FAILED ceph_assert(is_primary())
+excerpt: 75211: /a/nmordech-2026-02-25_11:36:23-rados-wip-rocky10-branch-of-the-day-2026-02-24-1771941190-distro-default-trial/69943 <pre> 2026-02-25T12:40:17.165 INFO:tasks.ceph.osd.5.trial036.stderr:/ceph/rpmbuild/BUILD/ceph-20.3.0-5580-g506b402a/src/osd/PrimaryLogPG.cc: In function 'virtual void PrimaryLogPG::on
+found: 74306: Bug #74306 (Resolved): Out-of-order divergent logs can corrupt missing list and assert in pg_missing_set::get_oldest_need()
+excerpt: 74306: Here is the assert: This is IBM Ceph, but the assert is in upstream ceph and has been for a while: 2025-12-27T03:10:47.827+0000 7f13b3789640 -1 /builddir/build/BUILD/ceph-20.1.0/src/osd/osd_types.h: In function 'eversion_t pg_missing_set<TrackChanges>::get_oldest_need() const [with bool TrackChanges
+found: 70942: Bug #70942 (Resolved): src/osd/PeeringState.cc: PeeringState::recover_got - ceph_assert(info.last_complete == info.last_update)
+excerpt: 70942: /a/lflores-2025-04-11_19:10:45-rados-wip-lflores-testing-3-2025-04-11-1140-distro-default-smithi/8235991 <pre> 2025-04-11T21:05:37.718 DEBUG:teuthology.orchestra.run.smithi016:> sudo adjust-ulimits ceph-coverage /home/ubuntu/cephtest/archive/coverage timeout 120 ceph --cluster ceph osd set noscrub 2
+found: 56307: Bug #56307 (New): crash: virtual void PrimaryLogPG::on_local_recover(const hobject_t&, const ObjectRecoveryInfo&, ObjectContextRef, bool, ObjectStore::Transaction*): assert(is_primary())
+excerpt: 56307: http://telemetry.front.sepia.ceph.com:4000/d/jByk5HaMz/crash-spec-x-ray?orgId=1&var-sig_v2=1bffe92eb6037f0945a6822d7ce9c6f46d05f63f9a97963ba076eb8333539071 Assert condition: is_primary() Assert function: virtual void PrimaryLogPG::on_local_recover(const hobject_t&, const ObjectRecoveryInfo&, ObjectC
+found: 54641: Bug #54641 (New): crash: virtual void PrimaryLogPG::on_local_recover(const hobject_t&, const ObjectRecoveryInfo&, ObjectContextRef, bool, ObjectStore::Transaction*): assert(is_primary())
+excerpt: 54641: http://telemetry.front.sepia.ceph.com:4000/d/jByk5HaMz/crash-spec-x-ray?orgId=1&var-sig_v2=5ac165327d103d8ee1bc7a0825ecd9d96bc4d734f5e066ddc78d4835fe4e8613 Assert condition: is_primary() Assert function: virtual void PrimaryLogPG::on_local_recover(const hobject_t&, const ObjectRecoveryInfo&, ObjectC
+found: 50608: Bug #50608 (Need More Info): ceph_assert(is_primary()) in PrimaryLogPG::on_local_recover
+excerpt: 50608: This was happening on a cluster running Nautilus 14.2.18/14.2.19 during upgrading to Octopus 15.2.11 some 3-4 OSDs crashed with this. Some of these OSDs that crashed was already on 15.2.11 if I don't recall incorrectly.
+found: 43903: Bug #43903 (Resolved): osd segv in ceph::buffer::v14_2_0::ptr::release (PGTempMap::decode)
+excerpt: 43903: <pre> #14 handle_fatal_signal (signum=11) at /usr/src/debug/ceph-15.0.0-10071.g5b5a3a3.el8.x86_64/src/global/signal_handler.cc:167 #15 <signal handler called> #16 0x0000561ccd8acc03 in ceph::buffer::v14_2_0::ptr::release (this=this@entry=0x561ce07b4008) at /usr/include/c++/8/bits/atomic_base.h:303 #
+found: 43147: Bug #43147 (Resolved): segv in LruOnodeCacheShard::_pin
+excerpt: 43147: <pre> 2019-12-04T23:38:51.153 INFO:tasks.ceph.osd.1.smithi012.stderr:*** Caught signal (Aborted) ** 2019-12-04T23:38:51.153 INFO:tasks.ceph.osd.1.smithi012.stderr: in thread 7f71fb6e6700 thread_name:tp_osd_tp 2019-12-04T23:38:51.153 INFO:tasks.ceph.osd.1.smithi012.stderr:*** Caught signal (Segmentat
+found: 42019: Bug #42019 (Resolved): osd/PrimaryLogPG: PrimaryLogPG.cc: 12662: FAILED assert(info.last_complete == info.last_update)
+excerpt: 42019: <pre> /packages-rpms/BUILD/ceph-12.2.7-1457-g2aeea6c/src/osd/PrimaryLogPG.cc: 12662: FAILED assert(info.last_complete == info.last_update) 1: (ceph::__ceph_assert_fail(char const*, char const*, int, char const*)+0x110) [0x55de190e48b0] 2: (PrimaryLogPG::recover_got(hobject_t, eversion_t)+0x5f8) [0x5

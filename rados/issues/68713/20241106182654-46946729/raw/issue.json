@@ -1,0 +1,218 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 14983,
+  "name": "Marek Svensson"
+ },
+ "category": {
+  "id": 218,
+  "name": "Monitor"
+ },
+ "closed_on": null,
+ "created_on": "2024-10-24T15:26:44Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Community (user)"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "Monitor"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "Hello,\r\n\r\nThere is a profile called fs-client which includes read access to services pg, mds, mon and osd but it also allows the client to dump the full config db and cluster status as well as a lot of other mon 'allow r' type commands. Since cephx doesnt have a \"deny\" to narrow capabilities and there are no smaller capabilities (again, afaik) I would request such a feature.\r\nIt would then be easy to add caps to a client like:\r\nmon 'allow profile fs-client, deny command \"status\", deny command \"config\"'\r\nand so on... this could be used to harden/narrow the permissions for a client which i only want to access its sole share and nothing else.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 68713,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2024-10-29T09:43:40Z",
+   "details": [],
+   "id": 279731,
+   "notes": "Marek Svensson wrote:\r\n> Hello,\r\n> \r\n> There is a profile called fs-client which includes read access to services pg, mds, mon and osd but it also allows the client to dump the full config db and cluster status as well as a lot of other mon 'allow r' type commands. Since cephx doesnt have a \"deny\" to narrow capabilities and there are no smaller capabilities (again, afaik) I would request such a feature.\r\n> It would then be easy to add caps to a client like:\r\n> mon 'allow profile fs-client, deny command \"status\", deny command \"config\"'\r\n> and so on... this could be used to harden/narrow the permissions for a client which i only want to access its sole share and nothing else.\r\n\r\n[cc @greg]\r\n\r\nI kind of like the proposal, however, it's hard to imagine that such a scheme wasn't considered earlier when designing auth caps. Right auth caps either allow (presence of an auth cap) or disallow (absence of an auth cap) with constraints on what commands can be executed by using the auth cap.",
+   "private_notes": false,
+   "updated_on": "2024-10-29T09:43:40Z",
+   "user": {
+    "id": 1441,
+    "name": "Venky Shankar"
+   }
+  },
+  {
+   "created_on": "2024-10-29T11:28:28Z",
+   "details": [],
+   "id": 279732,
+   "notes": "Hello again, well i don't like that users have access to such a broad array of tools with just the permissions profile fs-client or mon r (which supposedly is wider).\r\nA big step up is having a possibility of moving everything that shows up in @ceph config dump@ to config-key key-value store where it is obfuscated as a user with those permissions can't list, dump or get items from the config-key key-value store unless specifically permitted to do so via cephx @allow command@ with blabla... However the @ceph config@ prefix command is very user friendly for the ceph administrator. I'm just saying that profile fs-client is super wide.. maybe that would be easier to fix? it just needs different maps like osd, mds, mon im guessing, not a lot of prefix command permissions.. why it can do ceph status, or ceph config doesn't make any sense.",
+   "private_notes": false,
+   "updated_on": "2024-10-29T11:28:28Z",
+   "user": {
+    "id": 14983,
+    "name": "Marek Svensson"
+   }
+  },
+  {
+   "created_on": "2024-11-04T15:29:03Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "13",
+     "property": "attr"
+    },
+    {
+     "name": "category_id",
+     "new_value": "218",
+     "old_value": "98",
+     "property": "attr"
+    },
+    {
+     "name": "1",
+     "new_value": "Community (user)",
+     "old_value": "",
+     "property": "cf"
+    },
+    {
+     "name": "19",
+     "new_value": "Monitor",
+     "old_value": null,
+     "property": "cf"
+    }
+   ],
+   "id": 280039,
+   "notes": "Mon caps are structured such that they allow permissions (and the complete permissions are unioned). Removing permissions is simply not done.\r\n\r\nI think what you're looking for is to make the profiles more specific in what they grant to clients, rather than blanket \"read\" access to the mons. That would be coherent with the existing design.\r\n\r\nObserve checks like:\r\n\r\nhttps://github.com/ceph/ceph/blob/c8e3946117c9c26068870ba4a4bc6b3d361c4e4f/src/mon/Monitor.cc#L5300-L5301\r\n\r\nwhere \"monmap\" and \"config\" are globally readable (can subscribe to).\r\n\r\nHere's the point where you'll want to add extra checks for MON_R:\r\n\r\nhttps://github.com/ceph/ceph/blob/c8e3946117c9c26068870ba4a4bc6b3d361c4e4f/src/mon/Monitor.cc#L4703-L4708\r\n\r\nNote: for @fs authorize@, you will see the mon caps look like @mon r fsname=foo@. That prevents looking at file systems other than \"foo\" but doesn't prevent accessing other mon data with a \"read\" cap.",
+   "private_notes": false,
+   "updated_on": "2024-11-04T15:29:03Z",
+   "user": {
+    "id": 3452,
+    "name": "Patrick Donnelly"
+   }
+  },
+  {
+   "created_on": "2024-11-04T20:25:45Z",
+   "details": [],
+   "id": 280129,
+   "notes": "We're not building \"deny\" phrases into CephX; they're impossible to reason about and the one that got snuck in (CephFS' root_squash) has been a disaster.\r\n\r\nI'm concerned that there are things people consider secrets showing up in the status lists or configs, compared to how much a CephFS client is inherently trusted. Are there examples of leaks in that cluster status that aren't an inherent part of the Ceph algorithms? Or do we just need to document more explicitly how trusted Ceph clients are compared to something like NFS? Maybe we've lost some of that clarity there; we don't really have an introduction to https://docs.ceph.com/en/reef/cephfs/client-auth so maybe that just needs to be a lot more explicit about how clients can mess you up.",
+   "private_notes": false,
+   "updated_on": "2024-11-04T20:25:45Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  },
+  {
+   "created_on": "2024-11-05T17:38:31Z",
+   "details": [],
+   "id": 280201,
+   "notes": "Not having restrictive settings IMHO is consistent with the Principle of Least Privilege (\"everything not allowed is forbidden\"/\"rejected by default\"). If achieving a proper access scope requires \"substractive\" statements, it means that the authorized base scope was broader than strictly needed.\r\n\r\nIt's generally better to provide fine-grained authorization semantics rather than implementing \"rejection\" semantics: in the long term they're harder to maintain and riskier, since every new command added/modified might require amending existing \"rejection\" statements.\r\n\r\nOne big issue with Ceph is that it's a complex project with multiple components sharing a common infrastructure (like access control). This makes it hard for a team to figure out how their changes may affect/be affected by other teams'.\r\n\r\nI'd vote for Patrick's proposal to add more fine-grained checks for the profiles.\r\n\r\nIn parallel, we should ensure that ceph-mgr modules don't store sensitive data as MODULE_OPTIONS/config keys.",
+   "private_notes": false,
+   "updated_on": "2024-11-05T17:38:31Z",
+   "user": {
+    "id": 7374,
+    "name": "Ernesto Puerta"
+   }
+  },
+  {
+   "created_on": "2024-11-06T18:23:06Z",
+   "details": [],
+   "id": 280356,
+   "notes": "Ernesto Puerta wrote in #note-5:\r\n> Not having restrictive settings IMHO is consistent with the Principle of Least Privilege (\"everything not allowed is forbidden\"/\"rejected by default\"). If achieving a proper access scope requires \"substractive\" statements, it means that the authorized base scope was broader than strictly needed.\r\n> \r\n> It's generally better to provide fine-grained authorization semantics rather than implementing \"rejection\" semantics: in the long term they're harder to maintain and riskier, since every new command added/modified might require amending existing \"rejection\" statements.\r\n> \r\n> One big issue with Ceph is that it's a complex project with multiple components sharing a common infrastructure (like access control). This makes it hard for a team to figure out how their changes may affect/be affected by other teams'.\r\n> \r\n> I'd vote for Patrick's proposal to add more fine-grained checks for the profiles.\r\n> \r\n> In parallel, we should ensure that ceph-mgr modules don't store sensitive data as MODULE_OPTIONS/config keys.\r\n\r\nHello, thanks for your constructive comment. In this case, would it be possible to make the profile fs-client perhaps more fine-grained if I understand you correctly as it seems this is only meant for the specific use-case of cephfs clients and no services?",
+   "private_notes": false,
+   "updated_on": "2024-11-06T18:23:06Z",
+   "user": {
+    "id": 14983,
+    "name": "Marek Svensson"
+   }
+  },
+  {
+   "created_on": "2024-11-06T18:26:54Z",
+   "details": [],
+   "id": 280357,
+   "notes": "Patrick Donnelly wrote in #note-3:\r\n> Mon caps are structured such that they allow permissions (and the complete permissions are unioned). Removing permissions is simply not done.\r\n> \r\n> I think what you're looking for is to make the profiles more specific in what they grant to clients, rather than blanket \"read\" access to the mons. That would be coherent with the existing design.\r\n> \r\n> Observe checks like:\r\n> \r\n> https://github.com/ceph/ceph/blob/c8e3946117c9c26068870ba4a4bc6b3d361c4e4f/src/mon/Monitor.cc#L5300-L5301\r\n> \r\n> where \"monmap\" and \"config\" are globally readable (can subscribe to).\r\n> \r\n> Here's the point where you'll want to add extra checks for MON_R:\r\n> \r\n> https://github.com/ceph/ceph/blob/c8e3946117c9c26068870ba4a4bc6b3d361c4e4f/src/mon/Monitor.cc#L4703-L4708\r\n> \r\n> Note: for @fs authorize@, you will see the mon caps look like @mon r fsname=foo@. That prevents looking at file systems other than \"foo\" but doesn't prevent accessing other mon data with a \"read\" cap.\r\n\r\nThanks, I'll look into this code and see what I can understand from it. Would you estimate a lot of work to create a more minimal profile than the fs-client profile or would you think it is impossible (if i want a profile that can't use for example \"ceph status\" or \"ceph config\" commands) as I wished in the ticket comment?",
+   "private_notes": false,
+   "updated_on": "2024-11-06T18:26:54Z",
+   "user": {
+    "id": 14983,
+    "name": "Marek Svensson"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "a more restrictive way of cephx permissions/caps",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 7,
+  "name": "Enhancement"
+ },
+ "updated_on": "2024-11-06T18:26:54Z"
+}

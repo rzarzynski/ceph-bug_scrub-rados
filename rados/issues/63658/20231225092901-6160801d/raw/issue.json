@@ -1,0 +1,196 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 13267,
+  "name": "jianwei zhang"
+ },
+ "closed_on": null,
+ "created_on": "2023-11-28T05:40:37Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Community (user)"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "2 - major"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": "2023-11-28"
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "663"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": [
+    "rados"
+   ]
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "OSD"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": "54686"
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "\r\ncurrent osdmap trim code logic in ceph-osd\uff1a\r\n1. osd receives MOSDMap sent from mon or osd, maybe 40 osdmaps, will call OSD::handle_osd_map\r\n2. OSD::handle_osd_map will call OSD::trim_maps for osdmap trim\r\n3. OSD::trim_maps can trim up to 30 (osd_target_transaction_size) osdmap epochs at one time\r\n\r\nthe number of received osdmaps is large, but the number of trimmed osdmaps is small. \r\nOver time, a large number of osdmaps that need to be trimmed but cannot be trimmed will accumulate on the osd, \r\nthus occupying a large amount of osd storage space.\r\n\r\nThere is another scene:\r\n1. When pg is in an abnormal state (not active+clean) for a long time,\r\n2. When osdmap changes, ceph-mon will accumulate a large number of osdmaps without trimming or updating mon first osdmap epoch.\r\n3. ceph-osd found that mon first osdmap epoch was not updated and trim_maps would not be performed.\r\n4. When pgs is restored to active+clean, due to the code logic of osd processing trim_maps above, a maximum of 30 osdmap epochs can be trimmed at a time. The incremental osdmap in the middle may occupy the storage space of osd for a long time, and trim cannot be obtained, even if able to trim\r\n\r\nsolutions that come to mind\uff1a\r\ndo we need to perform OSD::trim_maps periodically in the OSD::tick function?\r\n\r\nRelated issues:\r\nhttps://tracker.ceph.com/issues/61962\r\n\r\n<pre>\r\nvoid OSD::handle_osd_map(MOSDMap *m)\r\n{\r\n  // store new maps: queue for disk and put in the osdmap cache\r\n  epoch_t start = std::max(superblock.get_newest_map() + 1, first);\r\n  for (epoch_t e = start; e <= last; e++) {\r\n    //maybe receives 40 osdmap epochs\r\n  }\r\n\r\n  ......\r\n  if (!superblock.maps.empty()) {\r\n    trim_maps(m->cluster_osdmap_trim_lower_bound);\r\n    pg_num_history.prune(superblock.get_oldest_map());\r\n  }\r\n  ......\r\n}\r\n\r\n\r\n# to adjust various transactions that batch smaller items\r\n- name: osd_target_transaction_size\r\n  type: int\r\n  level: advanced\r\n  default: 30\r\n  with_legacy: true\r\n\r\nvoid OSD::trim_maps(epoch_t oldest)\r\n{\r\n  epoch_t min = std::min(oldest, service.map_cache.cached_key_lower_bound());\r\n  dout(20) <<  __func__ << \": min=\" << min << \" oldest_map=\"\r\n           << superblock.get_oldest_map() << dendl;\r\n  if (min <= superblock.get_oldest_map())\r\n    return;\r\n\r\n  // Trim from the superblock's oldest_map up to `min`.\r\n  // Break if we have exceeded the txn target size.\r\n  ObjectStore::Transaction t;\r\n  while (superblock.get_oldest_map() < min &&\r\n         t.get_num_ops() < cct->_conf->osd_target_transaction_size) {\r\n    dout(20) << \" removing old osdmap epoch \" << superblock.get_oldest_map() << dendl;\r\n    t.remove(coll_t::meta(), get_osdmap_pobject_name(superblock.get_oldest_map()));\r\n    t.remove(coll_t::meta(), get_inc_osdmap_pobject_name(superblock.get_oldest_map()));\r\n    superblock.maps.erase(superblock.get_oldest_map());\r\n  }\r\n\r\n  service.publish_superblock(superblock);\r\n  write_superblock(cct, superblock, t);\r\n  int tr = store->queue_transaction(service.meta_ch, std::move(t), nullptr);\r\n  ceph_assert(tr == 0);\r\n\r\n  // we should not trim past service.map_cache.cached_key_lower_bound() \r\n  // as there may still be PGs with those map epochs recorded.\r\n  ceph_assert(min <= service.map_cache.cached_key_lower_bound());\r\n}\r\n</pre>",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "fixed_version": {
+  "id": 663,
+  "name": "v19.0.0"
+ },
+ "id": 63658,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2023-11-28T06:07:55Z",
+   "details": [],
+   "id": 250855,
+   "notes": "@jianwei zhang\r\ndo you have steps to reproduce the OSDMap accumulating inside the OSD in your first scenario ? ",
+   "private_notes": false,
+   "updated_on": "2023-11-28T06:07:55Z",
+   "user": {
+    "id": 5232,
+    "name": "dongdong tao"
+   }
+  },
+  {
+   "created_on": "2023-11-28T06:54:51Z",
+   "details": [],
+   "id": 250857,
+   "notes": "<pre>\r\nvoid OSD::handle_osd_map(MOSDMap *m)\r\n{\r\n  ......\r\n  if (superblock.cluster_osdmap_trim_lower_bound <\r\n      m->cluster_osdmap_trim_lower_bound) {\r\n    superblock.cluster_osdmap_trim_lower_bound =\r\n      m->cluster_osdmap_trim_lower_bound;\r\n    dout(10) << \" superblock cluster_osdmap_trim_lower_bound new epoch is: \"\r\n             << superblock.cluster_osdmap_trim_lower_bound << dendl;\r\n    ceph_assert(\r\n      superblock.cluster_osdmap_trim_lower_bound >= superblock.get_oldest_map());\r\n  }\r\n\r\n  ......\r\n\r\n  if (!superblock.maps.empty()) {\r\n    trim_maps(m->cluster_osdmap_trim_lower_bound);\r\n    pg_num_history.prune(superblock.get_oldest_map());\r\n  }\r\n\r\n  ......\r\n}\r\n\r\n\r\nvoid OSD::trim_maps(epoch_t oldest)\r\n{\r\n  epoch_t min = std::min(oldest, service.map_cache.cached_key_lower_bound());\r\n  dout(20) <<  __func__ << \": min=\" << min << \" oldest_map=\"\r\n           << superblock.get_oldest_map() << dendl;\r\n  if (min <= superblock.get_oldest_map())\r\n    return;\r\n\r\n  // Trim from the superblock's oldest_map up to `min`.\r\n  // Break if we have exceeded the txn target size.\r\n  ObjectStore::Transaction t;\r\n  while (superblock.get_oldest_map() < min &&\r\n         t.get_num_ops() < cct->_conf->osd_target_transaction_size) {\r\n    dout(20) << \" removing old osdmap epoch \" << superblock.get_oldest_map() << dendl;\r\n    t.remove(coll_t::meta(), get_osdmap_pobject_name(superblock.get_oldest_map()));\r\n    t.remove(coll_t::meta(), get_inc_osdmap_pobject_name(superblock.get_oldest_map()));\r\n    superblock.maps.erase(superblock.get_oldest_map());\r\n  }\r\n\r\n  service.publish_superblock(superblock);\r\n  write_superblock(cct, superblock, t);\r\n  int tr = store->queue_transaction(service.meta_ch, std::move(t), nullptr);\r\n  ceph_assert(tr == 0);\r\n\r\n  // we should not trim past service.map_cache.cached_key_lower_bound() \r\n  // as there may still be PGs with those map epochs recorded.\r\n  ceph_assert(min <= service.map_cache.cached_key_lower_bound());\r\n}\r\n\r\n\r\nvoid OSD::tick()\r\n{\r\n  ceph_assert(ceph_mutex_is_locked(osd_lock));\r\n  dout(10) << \"tick\" << dendl;\r\n\r\n  // trim_maps are scheduled every hour, and the lower boundary is superblock.cluster_osdmap_trim_lower_bound\r\n\r\n}\r\n\r\n\r\n</pre>",
+   "private_notes": false,
+   "updated_on": "2023-11-28T06:54:51Z",
+   "user": {
+    "id": 13267,
+    "name": "jianwei zhang"
+   }
+  },
+  {
+   "created_on": "2023-11-28T07:07:34Z",
+   "details": [],
+   "id": 250858,
+   "notes": "https://github.com/ceph/ceph/pull/54686",
+   "private_notes": false,
+   "updated_on": "2023-11-28T07:07:34Z",
+   "user": {
+    "id": 13267,
+    "name": "jianwei zhang"
+   }
+  },
+  {
+   "created_on": "2023-12-04T19:46:53Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "13",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "21",
+     "new_value": "54686",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 251255,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2023-12-04T19:46:53Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2023-12-25T09:29:01Z",
+   "details": [],
+   "id": 252047,
+   "notes": "https://tracker.ceph.com/issues/63889",
+   "private_notes": false,
+   "updated_on": "2023-12-25T09:29:01Z",
+   "user": {
+    "id": 13267,
+    "name": "jianwei zhang"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 13,
+  "is_closed": false,
+  "name": "Fix Under Review"
+ },
+ "subject": "OSD trim_maps - possible too slow lead to using too much storage space",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2023-12-25T09:29:01Z"
+}

@@ -1,0 +1,440 @@
+{
+ "assigned_to": {
+  "id": 2321,
+  "name": "Radoslaw Zarzynski"
+ },
+ "attachments": [],
+ "author": {
+  "id": 2321,
+  "name": "Radoslaw Zarzynski"
+ },
+ "closed_on": null,
+ "created_on": "2024-05-28T18:16:12Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": "squid"
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "2 - major"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "h1. Problem description\r\n\r\n<pre><code class=\"cpp\">\r\n  /**\r\n   * gets the required minimum *client* version that can connect to the cluster.\r\n   */\r\n  ceph_release_t get_require_min_compat_client() const;\r\n</code></pre>\r\n\r\n\r\n### @main@ cluster, @ceph -w@ from @main@ + @ceph -w@ from @reef@\r\n<pre>\r\n[rzarzynski@o06 build]$ bin/ceph daemon mon.a sessions | jq  -jr '.[] | .name, \"\\t\", .con_features, \"\\t\", .con_features_hex, \"\\n\"' | grep client                                                                  \r\n*** DEVELOPER MODE: setting PATH, PYTHONPATH and LD_LIBRARY_PATH ***\r\nclient.?        4540701547738038271     3f03cffffffdffff\r\nclient.?        4540701547738038271     3f03cffffffdffff\r\nclient.?        4540138322906710015     3f01cfbffffdffff\r\n</pre>\r\n### enforcing @>= squid@ clients\r\n<pre>\r\n[rzarzynski@o06 build]$ bin/ceph osd set-require-min-compat-client squid\r\n*** DEVELOPER MODE: setting PATH, PYTHONPATH and LD_LIBRARY_PATH ***\r\n2024-05-24T13:05:03.122+0000 7f540283f700 -1 WARNING: all dangerous and experimental features are enabled.\r\n2024-05-24T13:05:03.131+0000 7f540283f700 -1 WARNING: all dangerous and experimental features are enabled.\r\nset require_min_compat_client to squid\r\n[rzarzynski@o06 build]$ echo $?\r\n0\r\n[rzarzynski@o06 build]$ bin/ceph osd get-require-min-compat-client\r\n*** DEVELOPER MODE: setting PATH, PYTHONPATH and LD_LIBRARY_PATH ***\r\n2024-05-24T13:05:26.780+0000 7f06401e8700 -1 WARNING: all dangerous and experimental features are enabled.\r\n2024-05-24T13:05:26.787+0000 7f06401e8700 -1 WARNING: all dangerous and experimental features are enabled.\r\nsquid\r\n</pre>\r\n### after the enforcement\r\nThe reef's @ceph -w@ is still perfectly able to connect to the squid cluster :-/\r\n<pre>\r\n[rzarzynski@o06 build]$ bin/ceph daemon mon.a sessions | jq  -jr '.[] | .name, \"\\t\", .con_features, \"\\t\", .con_features_hex, \"\\n\"' | grep client\r\n*** DEVELOPER MODE: setting PATH, PYTHONPATH and LD_LIBRARY_PATH ***\r\nclient.?        4540701547738038271     3f03cffffffdffff\r\nclient.?        4540701547738038271     3f03cffffffdffff\r\nclient.?        4540138322906710015     3f01cfbffffdffff\r\n</pre>\r\n\r\nh1. RCA\r\n\r\n@OSDMap::require_min_compat_client@ from the very beginning (2017; see https://github.com/ceph/ceph/pull/14959) lacks the junction point with @features_required@ of messenger (please see e.g. @OSD::check_osdmap_features()@).\r\n\r\nh1. Impact\r\n\r\nWe don't really have the machinery to let operators control which client version can connect to a cluster.\r\n\r\nThis shortcoming becomes more painful as the @pg-upmap-primary@ feature is built upon the assumption @require_min_compat_client@ truly enforces the version \u2013 turning the management commands on for @primary-upmap-primary@ solely depends on it.\r\n\r\nOther features might be affected as well. However, this is just an addition to the primal absence of configurable client version control.\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 66260,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2024-05-28T18:19:17Z",
+   "details": [
+    {
+     "name": "4",
+     "new_value": "2 - major",
+     "old_value": "3 - minor",
+     "property": "cf"
+    }
+   ],
+   "id": 264219,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-05-28T18:19:17Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2024-05-28T21:03:22Z",
+   "details": [],
+   "id": 264237,
+   "notes": "Radoslaw Zarzynski wrote:\n> This shortcoming becomes more painful as the @pg-upmap-primary@ feature is built upon the assumption @require_min_compat_client@ truly enforces the version \u2013 turning the management commands on for @primary-upmap-primary@ solely depends on it.\n\nThis assumption is wrong, but it shouldn't be hard to fix the read balancer.\n\n\"ceph osd set-require-min-compat-client <release>\" is working as intended -- it records the fact that the operator is OK with a set features corresponding to <release> _potentially_ getting enabled in the future.  At the time it runs, it checks whether any clients that don't support any of those features are connected but this check can be overridden with --yes-i-really-mean-it.\n\nThe enforcement (that can't be overridden) is supposed to come in when a particular feature from that set is actually enabled.\n\n> \n> Other features might be affected as well. However, this is just an addition to the primal absence of configurable client version control.\n\nThis is on purpose because the kernel client doesn't really have a concept of a Ceph version/release and needs the ability to \"cherry pick\" feature bits.  Our recent tendency to cram everything under a single feature bit corresponding to a Ceph release somewhat muddied the waters, but require-min-compat-client predates that.\n\nI'm pasting a slightly redacted email that I wrote on this topic last month in response to another report of someone hitting ceph_assert(pg_upmap_primaries.empty()) in src/osd/OSDMap.cc:\n\n------\n\n[...] but the authors of the read balancer seem to have gotten confused\nby what \"ceph osd set-require-min-compat-client <release>\" actually does.\n\nLooking at https://docs.ceph.com/en/latest/rados/operations/read-balancer/\nthat you linked, it says:\n\n> To allow use of the new feature on an existing cluster, you must\n> restrict the cluster to supporting only Reef (and newer) clients. To\n> do so, run the following command:\n>\n> $ ceph osd set-require-min-compat-client reef\n>\n> This command will fail if any pre-Reef clients or daemons are\n> connected to the monitors.\n\nFirst, I'm pretty sure that the last sentence isn't true.  It appears\nthat the intent was to piggyback on SERVER_REEF feature bit, but\nceph_release_features() wasn't updated accordingly.  Since\nceph_release_features() never adds SERVER_REEF feature bit to the\nreturned bitmask, \"ceph osd set-require-min-compat-client reef\" command\nwould succeed even if there are older clients connected at the time the\ncommand is run.\n\nSecond, \"ceph osd set-require-min-compat-client <release>\" doesn't\nenable any features and doesn't mark any cluster-wide feature bits as\nrequired for connecting, so no restriction on which clients can connect\nis put in place at that time.  The only thing that \"ceph osd\nset-require-min-compat-client <release>\" does is record the fact that\nthe operator is OK with older clients potentially not being able to\nconnect in the future.  The restriction is supposed to be put in place\nonly when (one of) the feature(s) covered by <release> is enabled and\nstarts getting used.  In the case of the read balancer, I would expect\nthis to happen after one of \"ceph balancer mode read\" or \"ceph balancer\nmode upmap-read\" commands is run since only these modes need it:\n\n> Both read and upmap-read mode make use of pg-upmap-primary. In order\n> to use pg-upmap-primary, the cluster cannot have any pre-Reef\n> clients.\n\nSo the underlying issue is that SERVER_REEF is never added to the\nbitmask of required feature bits in that case.  I suspect a big part of\nit is that the new pg_upmap_primaries field is lumped together with the\nolder pg_upmap and pg_upmap_items fields in OSDMap::get_features():\n\n  if (!pg_upmap.empty() || !pg_upmap_items.empty() || !pg_upmap_primaries.empty())\n    features |= CEPH_FEATUREMASK_OSDMAP_PG_UPMAP;\n  mask |= CEPH_FEATUREMASK_OSDMAP_PG_UPMAP;\n\nhttps://github.com/ceph/ceph/blob/c2d8c3155d854ee204cb7c7261232571229d1d54/src/osd/OSDMap.cc#L1773-L1775\n\nHere, non-empty pg_upmap_primaries map should probably lead to\nSERVER_REEF being added instead.  And this TODO:\n\n    //TODO: Should I add feature and test for upmap-primary?\n    err = check_cluster_features(min_feature, ss);\n\nhttps://github.com/ceph/ceph/blob/c2d8c3155d854ee204cb7c7261232571229d1d54/src/mon/OSDMonitor.cc#L12272-L12273\n\nin \"ceph osd pg-upmap-primary\" command handler has a lot to do with it too.\n\nSo far I have spotted three different places which need fixing, but there might be more.",
+   "private_notes": false,
+   "updated_by": {
+    "id": 1296,
+    "name": "Ilya Dryomov"
+   },
+   "updated_on": "2024-05-29T10:14:48Z",
+   "user": {
+    "id": 1296,
+    "name": "Ilya Dryomov"
+   }
+  },
+  {
+   "created_on": "2024-05-28T21:05:26Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "61948",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 264239,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-05-28T21:05:26Z",
+   "user": {
+    "id": 1296,
+    "name": "Ilya Dryomov"
+   }
+  },
+  {
+   "created_on": "2024-05-28T23:58:22Z",
+   "details": [],
+   "id": 264244,
+   "notes": "I disagree. I think there are two levers for controlling which clients can connect to a cluster:\n\n* @OSDMap::get_features()@ with per-feature granularity,\n* @set-require-min-compat-client@ with per-release granularity.\n\n> \"ceph osd set-require-min-compat-client <release>\" is working as intended -- it records the fact that the operator is OK with a set features corresponding to <release> _potentially_ getting enabled in the future.\n\nThe documentation of the method:\n\n<pre>\n  /**\n   * gets the required minimum *client* version that can connect to the cluster.\n   */\n  ceph_release_t get_require_min_compat_client() const;\n</pre>\n\nclearly says *\"(...) that can connect to the cluster\"*. It has been introduced in 2018 by https://github.com/ceph/ceph/pull/20080. Let me quote the PR's description:\n\n> librbd would like to automatically enable the new clone v2 feature (by default) if **all clients are known to be mimic or later**. This new API method avoids the need to send a mon command to dump the OSD map and parse the JSON for the client compat settings.\n\nPlease note the absence of the _potentially_ and _in the future_ wording.\n\nThe other commit of the same PR has exposed the things over the librados with the documentation:\n\n<pre><code class=\"cpp\">\n/**\n * Gets the minimum compatible client version\n *\n * @param cluster cluster handle\n * @param[out] min_compat_client minimum compatible client version\n *  based upon the current features\n * @param[out] require_min_compat_client required minimum client version\n *  based upon explicit setting\n * @returns 0 on sucess, negative error code on failure\n */\nCEPH_RADOS_API int rados_get_min_compatible_client(rados_t cluster,\n                                                   int8_t* min_compat_client,\n                                                   int8_t* require_min_compat_client);\n</code></pre>\n\nI don't think this leaves a lot of space for discussion what the intention is.\n\nWith this being said, I agree that reglueing the @pg-upmap-primary@ to the per-feature enforcement machinery would be pretty simple, quicker and better. I'm already testing https://github.com/ceph/ceph/commit/220a42862c079a4622e994deab77c9e5bfa8c648 and also a bigger patch for @required_min_compat_client@ I have some worries about.",
+   "private_notes": false,
+   "updated_by": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   },
+   "updated_on": "2024-05-29T00:42:34Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2024-05-29T10:03:53Z",
+   "details": [],
+   "id": 264296,
+   "notes": "Radoslaw Zarzynski wrote in #note-4:\n> The documentation of the method:\n> \n> [...]\n> \n> clearly says *\"(...) that can connect to the cluster\"*. It has been introduced in 2018 by https://github.com/ceph/ceph/pull/20080. Let me quote the PR's description:\n> \n> > librbd would like to automatically enable the new clone v2 feature (by default) if **all clients are known to be mimic or later**. This new API method avoids the need to send a mon command to dump the OSD map and parse the JSON for the client compat settings.\n> \n> Please note the absence of the _potentially_ and _in the future_ wording.\n\nHi Radek,\n\nhttps://github.com/ceph/ceph/pull/20080 simply added a getter for a pre-existing osdmap field.  As such, that description, while it may have contributed to the confusion, isn't relevant for determining how \"ceph osd set-require-min-compat-client <release>\" was actually intended to work.  However, since that PR pertains to RBD, I can fill in the blanks ;)\n\nThe only thing librbd does based on the value returned by get_require_min_compat_client() is select the default on-disk format for clone images created with an undecorated \"rbd clone\" command.  If require_min_compat_client is set to mimic to later, we default to a v2 clone, otherwise a v1 clone is created.  The clone format can also be specified explicitly for a each clone image -- \"rbd clone --rbd-default-clone-format 2 parentimg@snap cloneimg\" will happily create a v2 clone irrespective of what require_min_compat_client is set to.  Why?  Because require_min_compat_client is NOT where enforcement is supposed to happen.\n\nThe enforcement occurs on a per clone image basis based on \"features\" and \"op_features\" fields stored in the image header.  A pre-mimic client would not be allowed to perform certain maintenance operations on a v2 clone, but would be allowed to open it and do I/O on it as usual -- this is by design because we want to be compatible as far back as possible.  If require_min_compat_client worked the way you envision, pre-mimic clients wouldn't be allowed to even connect to the cluster, let alone open any RBD images.  I hope it's obvious now that librbd would have _never_ tied v2 clones (or anything else, really) to require_min_compat_client if that was the case.\n\nWe brought require_min_compat_client into the picture in RBD just to help with the adoption of v2 clones.  Since \"ceph osd set-require-min-compat-client mimic\" is basically a nod from an operator that they are OK with pre-mimic clients potentially getting disrupted in the future, librbd goes ahead and bumps the default from v1 to v2.  No clients, old or new, are affected at that point.\n\n> I don't think this leaves a lot of space for discussion what the intention is.\n\nrequire_min_compat_client field was added in https://github.com/ceph/ceph/pull/14959 and Sage's commit message is a lot clearer:\n\n> This is a persistent record of the compatibility for old clients that\n> we will enforce.  Once set, the mon will eventually prevent newer features\n> of the OSDMap or CRUSH maps from being used if they violate this\n> requirement.\n\nThis was done in support of pg-upmap and CRUSH chooseargs and also replaced mon_osd_allow_primary_temp and mon_osd_allow_primary_affinity options (note \"allow\" in the names).  The intent is very clear -- prevent newer features from being enabled/used, not make older clients unable to connect to the cluster right on the spot.  Taking pg-upmap as an example:\n\n- \"ceph osd set-require-min-compat-client luminous\" does nothing except check whether older clients that don't support OSDMAP_PG_UPMAP and other luminous feature bits are connected (but that check can be overridden and many users indeed had to override it in the past because for a period of time the kernel client supported OSDMAP_PG_UPMAP but not one of the other luminous feature bits)\n- before any \"ceph osd pg-upmap ...\" command is executed, require_min_compat_client is checked and if it's not luminous or newer, the command is denied (and that can NOT be overridden)\n- as a result of executing \"ceph osd pg-upmap ...\" command, OSDMAP_PG_UPMAP feature bit may get set and only then older clients are disrupted\n\nSo no, require_min_compat_client was never intended to be a lever for controlling which clients can connect to a cluster.",
+   "private_notes": false,
+   "updated_by": {
+    "id": 1296,
+    "name": "Ilya Dryomov"
+   },
+   "updated_on": "2024-05-29T11:20:05Z",
+   "user": {
+    "id": 1296,
+    "name": "Ilya Dryomov"
+   }
+  },
+  {
+   "created_on": "2024-05-29T10:21:47Z",
+   "details": [],
+   "id": 264298,
+   "notes": "Ilya Dryomov wrote in #note-5:\r\n> So no, require_min_compat_client was never intended to be a lever for controlling which clients can connect to a cluster.\r\n\r\nRather, it's intended to be a lever for controlling which features can be enabled on a cluster.",
+   "private_notes": false,
+   "updated_on": "2024-05-29T10:21:47Z",
+   "user": {
+    "id": 1296,
+    "name": "Ilya Dryomov"
+   }
+  },
+  {
+   "created_on": "2024-06-03T19:57:25Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "66274",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 264695,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-06-03T19:57:25Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2024-06-05T15:53:13Z",
+   "details": [],
+   "id": 264870,
+   "notes": "Notes from CDM per Ilya:\n\n- require-min-compat-client is implemented how it should be\n- nevertheless, documentation is confusing in some places and should be updated\n- we should also raise a ticket for the \"lack of client eviction\" issue\n- a way to address the balancer module is to add a developer mon command that can enable a particular feature bit upon setting the relevant balancer mode, as opposed to waiting for the balancer to kick in.",
+   "private_notes": false,
+   "updated_by": {
+    "id": 13065,
+    "name": "Laura Flores"
+   },
+   "updated_on": "2024-06-05T18:57:28Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2024-06-17T17:37:21Z",
+   "details": [],
+   "id": 265794,
+   "notes": "Note from bug scrub: Laura and Radek will sync on this to decide what to do for squid.",
+   "private_notes": false,
+   "updated_on": "2024-06-17T17:37:21Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2024-07-01T17:45:42Z",
+   "details": [
+    {
+     "name": "priority_id",
+     "new_value": "6",
+     "old_value": "7",
+     "property": "attr"
+    }
+   ],
+   "id": 267429,
+   "notes": "Lowering the priority as https://github.com/ceph/ceph/pull/57776 addressed the most immediate needs. Still, we're lacking a few moving parts the enforcing of @require-min-compat-client@ would nicely address.",
+   "private_notes": false,
+   "updated_on": "2024-07-01T17:45:42Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2024-07-25T16:51:04Z",
+   "details": [],
+   "id": 270305,
+   "notes": "https://github.com/ceph/ceph/pull/57843#issuecomment-2250969594",
+   "private_notes": false,
+   "updated_on": "2024-07-25T16:51:04Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2024-08-05T18:27:01Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "14",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "2",
+     "new_value": "squid,reef",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 271351,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-08-05T18:27:01Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2024-08-05T18:28:02Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "1",
+     "old_value": "14",
+     "property": "attr"
+    },
+    {
+     "name": "2",
+     "new_value": "squid,reef,quincy",
+     "old_value": "squid,reef",
+     "property": "cf"
+    }
+   ],
+   "id": 271352,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-08-05T18:28:02Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2024-08-12T18:47:43Z",
+   "details": [],
+   "id": 273689,
+   "notes": "@rzarzynski I changed the backport field to quincy- can you verify that this is what we want?",
+   "private_notes": false,
+   "updated_on": "2024-08-12T18:47:43Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2024-08-19T17:12:56Z",
+   "details": [],
+   "id": 274348,
+   "notes": "We talked about the problems coming from this ticket (see https://github.com/ceph/ceph/pull/57843#issuecomment-2250969594) during the Core CDS session. The conclusion was that using just release names is very, very imperfect -- in the past it would have caused delay in adoption of features by the kernel clients; the machinery should offer per-bit granularity.\r\n\r\nhttps://pad.ceph.com/p/rados-and-crimson-idea-cephalocon2024",
+   "private_notes": false,
+   "updated_on": "2024-08-19T17:12:56Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2025-02-19T12:00:33Z",
+   "details": [
+    {
+     "name": "2",
+     "new_value": "squid,reef",
+     "old_value": "squid,reef,quincy",
+     "property": "cf"
+    }
+   ],
+   "id": 287639,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2025-02-19T12:00:33Z",
+   "user": {
+    "id": 4673,
+    "name": "Konstantin Shalygin"
+   }
+  },
+  {
+   "created_on": "2026-04-08T15:03:19Z",
+   "details": [
+    {
+     "name": "2",
+     "new_value": "squid",
+     "old_value": "squid,reef",
+     "property": "cf"
+    }
+   ],
+   "id": 339792,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-04-08T15:03:19Z",
+   "user": {
+    "id": 4673,
+    "name": "Konstantin Shalygin"
+   }
+  },
+  {
+   "created_on": "2026-04-13T17:40:47Z",
+   "details": [
+    {
+     "name": "priority_id",
+     "new_value": "5",
+     "old_value": "6",
+     "property": "attr"
+    }
+   ],
+   "id": 340306,
+   "notes": "I think we still lack the machinery but after fixing the upmap_primary it's not urgent.",
+   "private_notes": false,
+   "updated_on": "2026-04-13T17:40:47Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  }
+ ],
+ "priority": {
+  "id": 5,
+  "name": "High"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "relations": [
+  {
+   "delay": null,
+   "id": 19132,
+   "issue_id": 61948,
+   "issue_to_id": 66260,
+   "relation_type": "relates"
+  },
+  {
+   "delay": null,
+   "id": 19169,
+   "issue_id": 66260,
+   "issue_to_id": 66274,
+   "relation_type": "relates"
+  }
+ ],
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "mon, osd, *: require-min-compat-client is not really honored",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2026-04-13T17:40:47Z"
+}

@@ -1,0 +1,138 @@
+{
+ "assigned_to": {
+  "id": 14637,
+  "name": "Alex Ainscow"
+ },
+ "attachments": [],
+ "author": {
+  "id": 14637,
+  "name": "Alex Ainscow"
+ },
+ "closed_on": null,
+ "created_on": "2026-11-09T20:07:05Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": "scrubbed-2026-12-03"
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": ""
+  }
+ ],
+ "description": "<pre>\r\nAn erasure coded pool's settings live in its erasure code profile. `ceph osd pool ls detail` and `ceph osd dump`\r\nshow only the profile's name, k, m and the pool's stripe_width. To learn the plugin or the placement, a user runs\r\n`ceph osd erasure-code-profile get`, and nothing shows the chunk size: the user works it out as stripe_width / k.\r\n\r\nBoth commands print a pool with the same code, OSDMap::print_pools() for text and pg_pool_t::dump() for JSON, so one\r\nchange covers both. For erasure coded pools only, add after ec_coding_shard_count, under the names that\r\n`ceph osd pool create` uses: plugin, technique, stripe_unit (stripe_width / k, so it shows even when nobody set it),\r\nroot, zone_failure_domain, osd_failure_domain and class. For example:\r\n\r\n    pool 3 'ecpool' erasure profile ecpool-k4-m2 ec_data_shard_count 4 ec_coding_shard_count 2 plugin isa\r\n      technique reed_sol_van stripe_unit 16384 root default osd_failure_domain host size 6 min_size 5 ...\r\n\r\nThe JSON output gets the same fields. Replicated pools are unchanged. A missing profile, or a key a plugin does\r\nnot have, prints nothing for that field.\r\n\r\nTests and docs: a unit test of the text and JSON output for an erasure coded and a replicated pool that fails\r\nbefore the change; a check of qa/ for scripts that read this text by position; doc/rados/operations/pools.rst,\r\nerasure-code.rst and doc/man/8/ceph.rst.\r\n\r\nNot in scope: `ceph osd pool get`, storing stripe_unit in the profile, or what a profile holds.\r\n</pre>\r\n\r\nRaised by Claude Code (https://claude.com/claude-code).",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 82960,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2026-11-12T20:25:24Z",
+   "details": [],
+   "id": 385114,
+   "notes": "Would this change the plain text of these commands? Do you anticipate any adverse affects with scripting, etc?",
+   "private_notes": false,
+   "updated_on": "2026-11-12T20:25:24Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-12-03T21:24:39Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "18",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "31",
+     "new_value": "scrubbed-2026-12-03",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 389933,
+   "notes": "Bug scrub: It is New, and assigned to Alex Ainscow, who can confirm it as Triaged or In Progress",
+   "private_notes": false,
+   "updated_on": "2026-12-03T21:24:39Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 18,
+  "is_closed": false,
+  "name": "Triaged"
+ },
+ "subject": "mon: show an erasure coded pool's settings in \"ceph osd pool ls detail\" and \"ceph osd dump\"",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 2,
+  "name": "Feature"
+ },
+ "updated_on": "2026-12-03T21:24:39Z"
+}

@@ -1,0 +1,223 @@
+{
+ "attachments": [
+  {
+   "author": {
+    "id": 4588,
+    "name": "hoan nv"
+   },
+   "content_type": "text/plain",
+   "content_url": "https://tracker.ceph.com/attachments/download/2770/log_inconsistent.txt",
+   "created_on": "2017-03-21T10:06:11Z",
+   "description": "",
+   "filename": "log_inconsistent.txt",
+   "filesize": 476463,
+   "id": 2770
+  }
+ ],
+ "author": {
+  "id": 4588,
+  "name": "hoan nv"
+ },
+ "category": {
+  "id": 118,
+  "name": "Snapshots"
+ },
+ "closed_on": null,
+ "created_on": "2017-03-21T10:09:11Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "2 - major"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "OSD"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": null
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "Hi all.\r\n\r\nI am running a ceph cluster.\r\nThese is a pg inconsistent:\r\npg 3.aff is active+recovery_wait+degraded+inconsistent, acting [267,463,157]\r\nWhen i start osd 267. It not recovery compelete, then osd down.\r\nlog osd in attach file.\r\n\r\nceph version\r\n> ceph                                 0.94.7-1trusty                   amd64        distributed storage and file system\r\ndmesg log:\r\n\r\n> [Tue Mar 21 16:34:02 2017] init: ceph-osd (ceph/267) respawning too fast, stopped\r\n> [Tue Mar 21 18:57:20 2017] init: ceph-osd (ceph/267) main process (3423088) killed by SEGV signal\r\n> [Tue Mar 21 18:57:20 2017] init: ceph-osd (ceph/267) main process ended, respawning\r\n> [Tue Mar 21 19:09:59 2017] init: ceph-osd (ceph/267) main process (3452503) killed by SEGV signal\r\n> [Tue Mar 21 19:09:59 2017] init: ceph-osd (ceph/267) main process ended, respawning\r\n> [Tue Mar 21 19:10:57 2017] init: ceph-osd (ceph/267) main process (3482095) killed by SEGV signal\r\n> [Tue Mar 21 19:10:57 2017] init: ceph-osd (ceph/267) main process ended, respawning\r\n> [Tue Mar 21 19:11:12 2017] init: ceph-osd (ceph/267) main process (3486136) killed by SEGV signal\r\n> [Tue Mar 21 19:11:12 2017] init: ceph-osd (ceph/267) respawning too fast, stopped \r\n\r\nThanks all.\r\nHoan",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 19320,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2017-03-27T08:58:36Z",
+   "details": [
+    {
+     "name": "duplicates",
+     "new_value": "16503",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 88022,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2017-03-27T08:58:36Z",
+   "user": {
+    "id": 2317,
+    "name": "Kefu Chai"
+   }
+  },
+  {
+   "created_on": "2017-03-27T08:59:41Z",
+   "details": [],
+   "id": 88024,
+   "notes": "backtrace in the attached log_inconsistent.txt\r\n\r\n<pre>\r\n ceph version 0.94.7 (d56bdf93ced6b80b07397d57e3fa68fe68304432)\r\n 1: /usr/bin/ceph-osd() [0xab701a]\r\n 2: (()+0x10330) [0x7f6c8ae51330]\r\n 3: (ReplicatedPG::trim_object(hobject_t const&)+0x440) [0x85bdc0]\r\n 4: (ReplicatedPG::TrimmingObjects::react(ReplicatedPG::SnapTrim const&)+0x427) [0x85e287]\r\n 5: (boost::statechart::simple_state<ReplicatedPG::TrimmingObjects, ReplicatedPG::SnapTrimmer, boost::mpl::list<mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na>, (boost::statechart::history_mode)0>::react_impl(boost::statechart::event_base const&, void const*)+0xb4) [0x8bf1f4]\r\n 6: (boost::statechart::state_machine<ReplicatedPG::SnapTrimmer, ReplicatedPG::NotTrimming, std::allocator<void>, boost::statechart::null_exception_translator>::process_queued_events()+0x127) [0x8ab787]\r\n 7: (boost::statechart::state_machine<ReplicatedPG::SnapTrimmer, ReplicatedPG::NotTrimming, std::allocator<void>, boost::statechart::null_exception_translator>::process_event(boost::statechart::event_base const&)+0x84) [0x8ab954]\r\n 8: (ReplicatedPG::snap_trimmer()+0x52c) [0x82f7fc]\r\n 9: (OSD::SnapTrimWQ::_process(PG*)+0x1a) [0x6c43aa]\r\n 10: (ThreadPool::worker(ThreadPool::WorkThread*)+0xa5e) [0xba2a0e]\r\n 11: (ThreadPool::WorkThread::entry()+0x10) [0xba3ab0]\r\n 12: (()+0x8184) [0x7f6c8ae49184]\r\n 13: (clone()+0x6d) [0x7f6c893b437d]\r\n NOTE: a copy of the executable, or `objdump -rdS <executable>` is needed to interpret this.\r\n</pre>",
+   "private_notes": false,
+   "updated_on": "2017-03-27T08:59:41Z",
+   "user": {
+    "id": 2317,
+    "name": "Kefu Chai"
+   }
+  },
+  {
+   "created_on": "2017-06-16T05:54:29Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "category_id",
+     "new_value": "118",
+     "old_value": null,
+     "property": "attr"
+    },
+    {
+     "name": "19",
+     "new_value": "OSD",
+     "old_value": null,
+     "property": "cf"
+    }
+   ],
+   "id": 92985,
+   "notes": "Hmm, did one of our official release said have the broken snapshot trimming back port semantics? I didn't think so but maybe; check that when looking st this issue.",
+   "private_notes": false,
+   "updated_on": "2017-06-16T05:54:29Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  },
+  {
+   "created_on": "2017-06-16T05:54:59Z",
+   "details": [
+    {
+     "name": "priority_id",
+     "new_value": "4",
+     "old_value": "6",
+     "property": "attr"
+    }
+   ],
+   "id": 92986,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2017-06-16T05:54:59Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "relations": [
+  {
+   "delay": null,
+   "id": 3249,
+   "issue_id": 19320,
+   "issue_to_id": 16503,
+   "relation_type": "duplicates"
+  }
+ ],
+ "start_date": "2017-03-21",
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "Pg inconsistent make ceph osd down",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2017-06-16T05:54:59Z"
+}

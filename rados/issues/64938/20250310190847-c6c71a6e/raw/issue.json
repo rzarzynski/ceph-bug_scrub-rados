@@ -1,0 +1,343 @@
+{
+ "assigned_to": {
+  "id": 6060,
+  "name": "Prashant D"
+ },
+ "attachments": [],
+ "author": {
+  "id": 6060,
+  "name": "Prashant D"
+ },
+ "closed_on": null,
+ "created_on": "2024-03-15T00:51:55Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": "56205"
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "With autoscale mode ON, if a new pool is created without specifying the pg_num/pgp_num values then the pool gets created with 1 (single) PG. The newly created pool gets scaled later by pg_autoscaler in accordance with target PG count. If the autoscaler is off, then the pool gets created with 32 PGs (osd_pool_default_pgp_num).\r\n\r\nThe problem with the new pool with 1 PG is that PG splits on a single OSD due to pg_autoscale not scaling the pool gradually. This leads to a situation where OSD hits the max_pgs_per_osd limit causing PGs from other pools to get stuck in activating/creating state.\r\n\r\ne.g 4+2 ec pool created without specifying pg_num and pgp_num values\r\n<pre>\r\n# ceph osd pool create default.rgw.buckets.data erasure myprofile --pg_num_min 4096\r\n</pre>\r\n\r\n<pre>\r\n# osdmaptool --print /tmp/osdmap.376 |grep default.rgw.buckets.data\r\nosdmaptool: osdmap file '/tmp/osdmap.376'\r\npool 7 'default.rgw.buckets.data' erasure profile myprofile size 6 min_size 5 crush_rule 1 object_hash rjenkins pg_num 1 pgp_num 1 autoscale_mode on last_change 376 flags hashpspool,creating stripe_width 16384 pg_num_min 4096\r\n</pre>\r\n\r\nPG stuck in activating state :\r\n<pre>\r\n[WRN] PG_AVAILABILITY: Reduced data availability: 1 pg inactive\r\n    pg 6.8b is stuck inactive for 11h, current state activating+undersized+degraded+remapped, last acting [46,15]\r\n[WRN] PG_DEGRADED: Degraded data redundancy: 14/12387 objects degraded (0.113%), 1 pg degraded, 1 pg undersized\r\n    pg 6.8b is stuck undersized for 11h, current state activating+undersized+degraded+remapped, last acting [46,15]\r\n</pre>\r\n\r\nOSD logs :\r\n<pre>\r\n---- osd.16 ----\r\n2024-02-29T02:15:56.562+0000 7f54ecbd7640  1 osd.16 pg_epoch: 664 pg[6.8b( empty local-lis/les=0/0 n=0 ec=489/393 lis/c=489/489 les/c/f=490/490/0 sis=664) [16,15,27] r=0 lpr=664 pi=[489,664)/1 crt=0'0 mlcod 0'0 unknown mbc={}] state<Start>: transitioning to Primary\r\n2024-02-29T02:15:57.569+0000 7f54ecbd7640  1 osd.16 pg_epoch: 665 pg[6.8b( empty local-lis/les=0/0 n=0 ec=489/393 lis/c=489/489 les/c/f=490/490/0 sis=665) [16,15,27]/[46,15] r=-1 lpr=665 pi=[489,665)/1 crt=0'0 mlcod 0'0 remapped mbc={}] start_peering_interval up [16,15,27] -> [16,15,27], acting [16,15,27] -> [46,15], acting_primary 16 -> 46, up_primary 16 -> 16, role 0 -> -1, features acting 4540138322906710015 upacting 4540138322906710015\r\n2024-02-29T02:15:57.569+0000 7f54ecbd7640  1 osd.16 pg_epoch: 665 pg[6.8b( empty local-lis/les=0/0 n=0 ec=489/393 lis/c=489/489 les/c/f=490/490/0 sis=665) [16,15,27]/[46,15] r=-1 lpr=665 pi=[489,665)/1 crt=0'0 mlcod 0'0 remapped NOTIFY mbc={}] state<Start>: transitioning to Stray\r\n2024-02-29T13:58:10.245+0000 7f54ecbd7640  1 osd.16 pg_epoch: 681 pg[6.8b( v 468'3081 lc 0'0 (0'0,468'3081] local-lis/les=0/0 n=13 ec=489/393 lis/c=489/489 les/c/f=490/490/0 sis=681) [16,15,27]/[15] r=-1 lpr=681 pi=[489,681)/2 luod=0'0 crt=468'3081 mlcod 0'0 active+remapped m=7 mbc={}] start_peering_interval up [16,15,27] -> [16,15,27], acting [46,15] -> [15], acting_primary 46 -> 15, up_primary 16 -> 16, role -1 -> -1, features acting 4540138322906710015 upacting 4540138322906710015\r\n2024-02-29T13:58:10.245+0000 7f54ecbd7640  1 osd.16 pg_epoch: 681 pg[6.8b( v 468'3081 lc 0'0 (0'0,468'3081] local-lis/les=0/0 n=13 ec=489/393 lis/c=489/489 les/c/f=490/490/0 sis=681) [16,15,27]/[15] r=-1 lpr=681 pi=[489,681)/2 crt=468'3081 mlcod 0'0 remapped NOTIFY m=7 mbc={}] state<Start>: transitioning to Stray\r\n2024-02-29T13:58:11.325+0000 7f54ecbd7640  1 osd.16 pg_epoch: 682 pg[6.8b( v 468'3081 lc 0'0 (0'0,468'3081] local-lis/les=0/0 n=13 ec=489/393 lis/c=489/489 les/c/f=490/490/0 sis=682) [16,15,27]/[16,15] r=0 lpr=682 pi=[489,682)/2 crt=468'3081 mlcod 0'0 remapped NOTIFY m=7 mbc={}] start_peering_interval up [16,15,27] -> [16,15,27], acting [15] -> [16,15], acting_primary 15 -> 16, up_primary 16 -> 16, role -1 -> 0, features acting 4540138322906710015 upacting 4540138322906710015\r\n2024-02-29T13:58:11.325+0000 7f54ecbd7640  1 osd.16 pg_epoch: 682 pg[6.8b( v 468'3081 lc 0'0 (0'0,468'3081] local-lis/les=0/0 n=13 ec=489/393 lis/c=489/489 les/c/f=490/490/0 sis=682) [16,15,27]/[16,15] r=0 lpr=682 pi=[489,682)/2 crt=468'3081 mlcod 0'0 remapped m=7 mbc={}] state<Start>: transitioning to Primary\r\n2024-02-29T13:58:12.340+0000 7f54ecbd7640  1 osd.16 pg_epoch: 683 pg[6.8b( v 468'3081 lc 0'0 (0'0,468'3081] local-lis/les=682/683 n=13 ec=489/393 lis/c=489/489 les/c/f=490/490/0 sis=682) [16,15,27]/[16,15] async=[27] r=0 lpr=682 pi=[489,682)/2 crt=468'3081 mlcod 0'0 active+undersized+degraded+remapped m=7 mbc={255={(0+3)=7}}] state<Started/Primary/Active>: react AllReplicasActivated Activating complete\r\n2024-02-29T13:58:13.336+0000 7f54ecbd7640  1 osd.16 pg_epoch: 684 pg[6.8b( v 468'3081 (0'0,468'3081] local-lis/les=682/683 n=13 ec=489/393 lis/c=682/489 les/c/f=683/490/0 sis=684 pruub=15.003605843s) [16,15,27] async=[27] r=0 lpr=684 pi=[489,684)/3 crt=468'3081 mlcod 468'3081 active pruub 42908.445312500s@ mbc={255={}}] start_peering_interval up [16,15,27] -> [16,15,27], acting [16,15] -> [16,15,27], acting_primary 16 -> 16, up_primary 16 -> 16, role 0 -> 0, features acting 4540138322906710015 upacting 4540138322906710015\r\n2024-02-29T13:58:13.336+0000 7f54ecbd7640  1 osd.16 pg_epoch: 684 pg[6.8b( v 468'3081 (0'0,468'3081] local-lis/les=682/683 n=13 ec=489/393 lis/c=682/489 les/c/f=683/490/0 sis=684 pruub=15.003605843s) [16,15,27] r=0 lpr=684 pi=[489,684)/3 crt=468'3081 mlcod 0'0 unknown pruub 42908.445312500s@ mbc={}] state<Start>: transitioning to Primary\r\n2024-02-29T13:58:14.375+0000 7f54ecbd7640  1 osd.16 pg_epoch: 685 pg[6.8b( v 468'3081 (0'0,468'3081] local-lis/les=684/685 n=13 ec=489/393 lis/c=682/489 les/c/f=683/490/0 sis=684) [16,15,27] r=0 lpr=684 pi=[489,684)/3 crt=468'3081 mlcod 0'0 active mbc={}] state<Started/Primary/Active>: react AllReplicasActivated Activating complete\r\n---- osd.15 ----\r\n2024-02-29T02:15:58.569+0000 7fbeca99b640  1 osd.15 pg_epoch: 665 pg[6.8b( empty local-lis/les=0/0 n=0 ec=489/393 lis/c=489/489 les/c/f=490/490/0 sis=665) [16,15,27]/[46,15] r=1 lpr=665 pi=[489,665)/1 crt=0'0 mlcod 0'0 unknown mbc={}] state<Start>: transitioning to Stray\r\n2024-02-29T13:58:10.243+0000 7fbeca99b640  1 osd.15 pg_epoch: 681 pg[6.8b( v 468'3081 lc 0'0 (0'0,468'3081] local-lis/les=665/666 n=13 ec=489/393 lis/c=489/489 les/c/f=490/490/0 sis=681) [16,15,27]/[15] r=0 lpr=681 pi=[489,681)/2 luod=0'0 crt=468'3081 mlcod 0'0 active+remapped m=7 mbc={}] start_peering_interval up [16,15,27] -> [16,15,27], acting [46,15] -> [15], acting_primary 46 -> 15, up_primary 16 -> 16, role 1 -> 0, features acting 4540138322906710015 upacting 4540138322906710015\r\n2024-02-29T13:58:10.243+0000 7fbeca99b640  1 osd.15 pg_epoch: 681 pg[6.8b( v 468'3081 lc 0'0 (0'0,468'3081] local-lis/les=665/666 n=13 ec=489/393 lis/c=489/489 les/c/f=490/490/0 sis=681) [16,15,27]/[15] r=0 lpr=681 pi=[489,681)/2 crt=468'3081 mlcod 0'0 remapped m=7 mbc={}] state<Start>: transitioning to Primary\r\n2024-02-29T13:58:11.320+0000 7fbeca99b640  1 osd.15 pg_epoch: 682 pg[6.8b( v 468'3081 lc 0'0 (0'0,468'3081] local-lis/les=665/666 n=13 ec=489/393 lis/c=489/489 les/c/f=490/490/0 sis=682) [16,15,27]/[16,15] r=1 lpr=682 pi=[489,682)/2 crt=468'3081 mlcod 0'0 remapped m=7 mbc={}] start_peering_interval up [16,15,27] -> [16,15,27], acting [15] -> [16,15], acting_primary 15 -> 16, up_primary 16 -> 16, role 0 -> 1, features acting 4540138322906710015 upacting 4540138322906710015\r\n2024-02-29T13:58:11.320+0000 7fbeca99b640  1 osd.15 pg_epoch: 682 pg[6.8b( v 468'3081 lc 0'0 (0'0,468'3081] local-lis/les=665/666 n=13 ec=489/393 lis/c=489/489 les/c/f=490/490/0 sis=682) [16,15,27]/[16,15] r=1 lpr=682 pi=[489,682)/2 crt=468'3081 mlcod 0'0 remapped NOTIFY m=7 mbc={}] state<Start>: transitioning to Stray\r\n2024-02-29T13:58:13.333+0000 7fbeca99b640  1 osd.15 pg_epoch: 684 pg[6.8b( v 468'3081 (0'0,468'3081] local-lis/les=682/683 n=13 ec=489/393 lis/c=682/489 les/c/f=683/490/0 sis=684 pruub=15.000221252s) [16,15,27] r=1 lpr=684 pi=[489,684)/3 luod=0'0 crt=468'3081 mlcod 0'0 active pruub 42911.820312500s@ mbc={}] start_peering_interval up [16,15,27] -> [16,15,27], acting [16,15] -> [16,15,27], acting_primary 16 -> 16, up_primary 16 -> 16, role 1 -> 1, features acting 4540138322906710015 upacting 4540138322906710015\r\n2024-02-29T13:58:13.333+0000 7fbeca99b640  1 osd.15 pg_epoch: 684 pg[6.8b( v 468'3081 (0'0,468'3081] local-lis/les=682/683 n=13 ec=489/393 lis/c=682/489 les/c/f=683/490/0 sis=684 pruub=15.000137329s) [16,15,27] r=1 lpr=684 pi=[489,684)/3 crt=468'3081 mlcod 0'0 unknown NOTIFY pruub 42911.820312500s@ mbc={}] state<Start>: transitioning to Stray\r\n---- osd.27 ----\r\n2024-02-29T02:15:58.585+0000 7f49fbf1f640  1 osd.27 666 maybe_wait_for_max_pg withhold creation of pg 6.8b: 1217 >= 1200\r\n2024-02-29T13:58:12.340+0000 7f49fbf1f640  1 osd.27 pg_epoch: 682 pg[6.8b( empty local-lis/les=0/0 n=0 ec=489/393 lis/c=489/489 les/c/f=490/490/0 sis=682) [16,15,27]/[16,15] r=-1 lpr=682 pi=[489,682)/2 crt=0'0 mlcod 0'0 unknown mbc={}] state<Start>: transitioning to Stray\r\n2024-02-29T13:58:13.341+0000 7f49fbf1f640  1 osd.27 pg_epoch: 684 pg[6.8b( v 468'3081 (0'0,468'3081] local-lis/les=0/0 n=13 ec=489/393 lis/c=682/489 les/c/f=683/490/0 sis=684) [16,15,27] r=2 lpr=684 pi=[489,684)/3 luod=0'0 crt=468'3081 mlcod 0'0 active mbc={}] start_peering_interval up [16,15,27] -> [16,15,27], acting [16,15] -> [16,15,27], acting_primary 16 -> 16, up_primary 16 -> 16, role -1 -> 2, features acting 4540138322906710015 upacting 4540138322906710015\r\n2024-02-29T13:58:13.341+0000 7f49fbf1f640  1 osd.27 pg_epoch: 684 pg[6.8b( v 468'3081 (0'0,468'3081] local-lis/les=0/0 n=13 ec=489/393 lis/c=682/489 les/c/f=683/490/0 sis=684) [16,15,27] r=2 lpr=684 pi=[489,684)/3 crt=468'3081 mlcod 0'0 unknown NOTIFY mbc={}] state<Start>: transitioning to Stray\r\n---- osd.46 ----\r\n2024-02-29T02:08:22.415+0000 7fa0a3c76640  1 osd.46 pg_epoch: 490 pg[6.8b( v 468'3081 lc 0'0 (0'0,468'3081] local-lis/les=486/487 n=13 ec=489/393 lis/c=486/486 les/c/f=487/487/0 sis=489) [135,169,46] r=2 lpr=489 pi=[486,489)/1 crt=468'3081 mlcod 0'0 unknown NOTIFY mbc={}] state<Start>: transitioning to Stray\r\n2024-02-29T02:15:56.554+0000 7fa0a3c76640  1 osd.46 pg_epoch: 664 pg[6.8b( v 468'3081 (0'0,468'3081] local-lis/les=489/490 n=13 ec=489/393 lis/c=489/489 les/c/f=490/490/0 sis=664 pruub=9.879022598s) [16,15,27] r=-1 lpr=664 pi=[489,664)/1 luod=0'0 crt=468'3081 lcod 0'0 mlcod 0'0 active pruub 695.198425293s@ mbc={}] start_peering_interval up [135,169,46] -> [16,15,27], acting [135,169,46] -> [16,15,27], acting_primary 135 -> 16, up_primary 135 -> 16, role 2 -> -1, features acting 4540138322906710015 upacting 4540138322906710015\r\n2024-02-29T02:15:56.555+0000 7fa0a3c76640  1 osd.46 pg_epoch: 664 pg[6.8b( v 468'3081 (0'0,468'3081] local-lis/les=489/490 n=13 ec=489/393 lis/c=489/489 les/c/f=490/490/0 sis=664 pruub=9.878875732s) [16,15,27] r=-1 lpr=664 pi=[489,664)/1 crt=468'3081 lcod 0'0 mlcod 0'0 unknown NOTIFY pruub 695.198425293s@ mbc={}] state<Start>: transitioning to Stray\r\n2024-02-29T02:15:57.561+0000 7fa0a3c76640  1 osd.46 pg_epoch: 665 pg[6.8b( v 468'3081 (0'0,468'3081] local-lis/les=489/490 n=13 ec=489/393 lis/c=489/489 les/c/f=490/490/0 sis=665) [16,15,27]/[46,15] r=0 lpr=665 pi=[489,665)/1 crt=468'3081 lcod 0'0 mlcod 0'0 remapped NOTIFY mbc={}] start_peering_interval up [16,15,27] -> [16,15,27], acting [16,15,27] -> [46,15], acting_primary 16 -> 46, up_primary 16 -> 16, role -1 -> 0, features acting 4540138322906710015 upacting 4540138322906710015\r\n2024-02-29T02:15:57.561+0000 7fa0a3c76640  1 osd.46 pg_epoch: 665 pg[6.8b( v 468'3081 (0'0,468'3081] local-lis/les=489/490 n=13 ec=489/393 lis/c=489/489 les/c/f=490/490/0 sis=665) [16,15,27]/[46,15] r=0 lpr=665 pi=[489,665)/1 crt=468'3081 lcod 0'0 mlcod 0'0 remapped mbc={}] state<Start>: transitioning to Primary\r\n2024-02-29T13:58:10.322+0000 7fa0a3c76640  1 osd.46 pg_epoch: 681 pg[6.8b( v 468'3081 (0'0,468'3081] local-lis/les=665/666 n=13 ec=489/393 lis/c=489/489 les/c/f=490/490/0 sis=681) [16,15,27]/[15] async=[16,27] r=-1 lpr=681 pi=[489,681)/2 crt=468'3081 lcod 0'0 mlcod 0'0 remapped MUST_REPAIR MUST_DEEP_SCRUB MUST_SCRUB planned REQ_SCRUB mbc={255={(0+3)=7}}] start_peering_interval up [16,15,27] -> [16,15,27], acting [46,15] -> [15], acting_primary 46 -> 15, up_primary 16 -> 16, role 0 -> -1, features acting 4540138322906710015 upacting 4540138322906710015\r\n2024-02-29T13:58:10.323+0000 7fa0a3c76640  1 osd.46 pg_epoch: 681 pg[6.8b( v 468'3081 (0'0,468'3081] local-lis/les=665/666 n=13 ec=489/393 lis/c=489/489 les/c/f=490/490/0 sis=681) [16,15,27]/[15] r=-1 lpr=681 pi=[489,681)/2 crt=468'3081 lcod 0'0 mlcod 0'0 remapped NOTIFY MUST_REPAIR MUST_DEEP_SCRUB MUST_SCRUB planned REQ_SCRUB mbc={}] state<Start>: transitioning to Stray\r\n2024-02-29T13:58:11.322+0000 7fa0a3c76640  1 osd.46 pg_epoch: 682 pg[6.8b( v 468'3081 (0'0,468'3081] local-lis/les=665/666 n=13 ec=489/393 lis/c=489/489 les/c/f=490/490/0 sis=682) [16,15,27]/[16,15] r=-1 lpr=682 pi=[489,682)/2 crt=468'3081 lcod 0'0 mlcod 0'0 remapped NOTIFY MUST_REPAIR MUST_DEEP_SCRUB MUST_SCRUB planned REQ_SCRUB mbc={}] start_peering_interval up [16,15,27] -> [16,15,27], acting [15] -> [16,15], acting_primary 15 -> 16, up_primary 16 -> 16, role -1 -> -1, features acting 4540138322906710015 upacting 4540138322906710015\r\n2024-02-29T13:58:11.322+0000 7fa0a3c76640  1 osd.46 pg_epoch: 682 pg[6.8b( v 468'3081 (0'0,468'3081] local-lis/les=665/666 n=13 ec=489/393 lis/c=489/489 les/c/f=490/490/0 sis=682) [16,15,27]/[16,15] r=-1 lpr=682 pi=[489,682)/2 crt=468'3081 lcod 0'0 mlcod 0'0 remapped NOTIFY MUST_REPAIR MUST_DEEP_SCRUB MUST_SCRUB planned REQ_SCRUB mbc={}] state<Start>: transitioning to Stray\r\n2024-02-29T13:58:13.333+0000 7fa0a3c76640  1 osd.46 pg_epoch: 684 pg[6.8b( v 468'3081 (0'0,468'3081] local-lis/les=665/666 n=13 ec=489/393 lis/c=489/489 les/c/f=490/490/0 sis=684) [16,15,27] r=-1 lpr=684 pi=[489,684)/3 luod=0'0 crt=468'3081 lcod 0'0 mlcod 0'0 active MUST_REPAIR MUST_DEEP_SCRUB MUST_SCRUB planned REQ_SCRUB mbc={}] start_peering_interval up [16,15,27] -> [16,15,27], acting [16,15] -> [16,15,27], acting_primary 16 -> 16, up_primary 16 -> 16, role -1 -> -1, features acting 4540138322906710015 upacting 4540138322906710015\r\n2024-02-29T13:58:13.333+0000 7fa0a3c76640  1 osd.46 pg_epoch: 684 pg[6.8b( v 468'3081 (0'0,468'3081] local-lis/les=665/666 n=13 ec=489/393 lis/c=489/489 les/c/f=490/490/0 sis=684) [16,15,27] r=-1 lpr=684 pi=[489,684)/3 crt=468'3081 lcod 0'0 mlcod 0'0 unknown NOTIFY MUST_REPAIR MUST_DEEP_SCRUB MUST_SCRUB planned REQ_SCRUB mbc={}] state<Start>: transitioning to Stray\r\n</pre>\r\n\r\nThe workaround for this issue is to either bump up the value for mon_max_pg_per_osd or specify pg_num/pgp_num greater than 1 at the time of pool creation.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 64938,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2024-03-15T01:01:15Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "13",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "21",
+     "new_value": "56205",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 257054,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-03-15T01:01:15Z",
+   "user": {
+    "id": 6060,
+    "name": "Prashant D"
+   }
+  },
+  {
+   "created_on": "2024-03-18T18:25:27Z",
+   "details": [],
+   "id": 257328,
+   "notes": "Reviewed.",
+   "private_notes": false,
+   "updated_on": "2024-03-18T18:25:27Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2024-04-02T07:11:25Z",
+   "details": [],
+   "id": 258873,
+   "notes": "The pg_autoscaler adjusts the pg_num through _maybe_adjust based on pg_num_min in this scenario. The DaemonServer then adjust PGs in multiple of  std::min(left, mgr_max_pg_num_change - pg_gap) -- mgr_max_pg_num_change is by default 128 PGs.  \r\n\r\n<pre><code class=\"cpp\">\r\nvoid DaemonServer::adjust_pgs()\r\n...\r\n          } else if (p.get_pg_num_target() > p.get_pg_num()) {\r\n            // pg_num increase (split)\r\n            bool active = true;\r\n            auto q = pg_map.num_pg_by_pool_state.find(i.first);\r\n            if (q != pg_map.num_pg_by_pool_state.end()) {\r\n              for (auto& j : q->second) {\r\n                if ((j.first & (PG_STATE_ACTIVE|PG_STATE_PEERED)) == 0) {\r\n                  dout(20) << \"pool \" << i.first << \" has \" << j.second\r\n                           << \" pgs in \" << pg_state_string(j.first)\r\n                           << dendl;\r\n                  active = false;\r\n                  break;\r\n                }\r\n              }\r\n            } else {\r\n              active = false;\r\n            }\r\n            unsigned pg_gap = p.get_pg_num() - p.get_pgp_num();\r\n            unsigned max_jump = cct->_conf->mgr_max_pg_num_change;\r\n            if (!active) {\r\n              dout(10) << \"pool \" << i.first\r\n                       << \" pg_num_target \" << p.get_pg_num_target()\r\n                       << \" pg_num \" << p.get_pg_num()\r\n                       << \" - not all pgs active\"\r\n                       << dendl;\r\n            } else if (pg_gap >= max_jump) {\r\n              dout(10) << \"pool \" << i.first\r\n                       << \" pg_num \" << p.get_pg_num()\r\n                       << \" - pgp_num \" << p.get_pgp_num()\r\n                       << \" gap >= max_pg_num_change \" << max_jump\r\n                       << \" - must scale pgp_num first\"\r\n                       << dendl;\r\n            } else {\r\n              unsigned add = std::min(\r\n                std::min(left, max_jump - pg_gap),\r\n                p.get_pg_num_target() - p.get_pg_num());\r\n              unsigned target = p.get_pg_num() + add;\r\n              left -= add;\r\n              dout(10) << \"pool \" << i.first\r\n                       << \" pg_num_target \" << p.get_pg_num_target()\r\n                       << \" pg_num \" << p.get_pg_num()\r\n                       << \" -> \" << target << dendl;\r\n              pg_num_to_set[osdmap.get_pool_name(i.first)] = target;\r\n            }\r\n          }\r\n        }\r\n...\r\n</code></pre>\r\n\r\nWe should consider lowering the mgr_max_pg_num_change value to 32 PG to avoid splitting single PG (when pool is created with 1 PG) in multiple of 128 PGs. ",
+   "private_notes": false,
+   "updated_on": "2024-04-02T07:11:25Z",
+   "user": {
+    "id": 6060,
+    "name": "Prashant D"
+   }
+  },
+  {
+   "created_on": "2024-04-08T18:13:39Z",
+   "details": [],
+   "id": 259509,
+   "notes": "Bump up. Prashant, let's talk about it.",
+   "private_notes": false,
+   "updated_on": "2024-04-08T18:13:39Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2025-02-06T09:47:23Z",
+   "details": [],
+   "id": 286110,
+   "notes": "squid:\r\nhttps://pulpito.ceph.com/vshankar-2025-01-05_17:41:45-fs-wip-vshankar-testing-20250105.140830-squid-debug-testing-default-smithi/8062255\r\n",
+   "private_notes": false,
+   "updated_on": "2025-02-06T09:47:23Z",
+   "user": {
+    "id": 9922,
+    "name": "Milind Changire"
+   }
+  },
+  {
+   "created_on": "2025-02-10T19:12:17Z",
+   "details": [],
+   "id": 286444,
+   "notes": "@pdhiran any updates on this? I reopened the PR because it looks like we still want it.",
+   "private_notes": false,
+   "updated_on": "2025-02-10T19:12:17Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2025-02-18T22:18:41Z",
+   "details": [],
+   "id": 287360,
+   "notes": "Oops wrong ping above.\r\n\r\n@pdvian do we still want this PR?",
+   "private_notes": false,
+   "updated_on": "2025-02-18T22:18:41Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2025-02-24T19:19:13Z",
+   "details": [],
+   "id": 288366,
+   "notes": "Pinged",
+   "private_notes": false,
+   "updated_on": "2025-02-24T19:19:13Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2025-03-03T19:42:24Z",
+   "details": [],
+   "id": 289214,
+   "notes": "A note from Prashant: Yes, we still need this.\r\n\r\n@pdvian any updates on this?",
+   "private_notes": false,
+   "updated_on": "2025-03-03T19:42:24Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2025-03-10T19:08:47Z",
+   "details": [],
+   "id": 289833,
+   "notes": "@pdvian ping",
+   "private_notes": false,
+   "updated_on": "2025-03-10T19:08:47Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2025-04-03T23:44:06Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "65749",
+     "old_value": null,
+     "property": "relation"
+    },
+    {
+     "name": "relates",
+     "new_value": "23117",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 292247,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2025-04-03T23:44:06Z",
+   "user": {
+    "id": 864,
+    "name": "Dan van der Ster"
+   }
+  },
+  {
+   "created_on": "2025-04-03T23:44:30Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "22440",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 292251,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2025-04-03T23:44:30Z",
+   "user": {
+    "id": 864,
+    "name": "Dan van der Ster"
+   }
+  },
+  {
+   "created_on": "2025-04-03T23:47:34Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "48298",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 292259,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2025-04-03T23:47:34Z",
+   "user": {
+    "id": 864,
+    "name": "Dan van der Ster"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "relations": [
+  {
+   "delay": null,
+   "id": 21406,
+   "issue_id": 64938,
+   "issue_to_id": 65749,
+   "relation_type": "relates"
+  },
+  {
+   "delay": null,
+   "id": 21407,
+   "issue_id": 23117,
+   "issue_to_id": 64938,
+   "relation_type": "relates"
+  },
+  {
+   "delay": null,
+   "id": 21408,
+   "issue_id": 22440,
+   "issue_to_id": 64938,
+   "relation_type": "relates"
+  },
+  {
+   "delay": null,
+   "id": 21412,
+   "issue_id": 48298,
+   "issue_to_id": 64938,
+   "relation_type": "relates"
+  }
+ ],
+ "start_date": null,
+ "status": {
+  "id": 13,
+  "is_closed": false,
+  "name": "Fix Under Review"
+ },
+ "subject": "Pool created with single PG splits into many on single OSD causes OSD to hit max_pgs_per_osd",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2025-03-10T19:08:47Z"
+}

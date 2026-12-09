@@ -1,0 +1,165 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 5330,
+  "name": "Patrick Seidensal"
+ },
+ "closed_on": null,
+ "created_on": "2021-11-08T13:42:41Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "569"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "h3. Description of problem\r\n\r\nAn unreasonably high read metric value has been reported by monitoring (28.76TB/s).\r\n\r\nThis is due to Ceph providing a value for `num_read_kb` which has decreased. Prometheus treats that as a counter reset, assuming that the value is to be added to the previously collected one and thereby producing the reported unreasonably high value.\r\n\r\nWe've been able to verify that this is not an issue of the mgr/prometheus module but a value that comes from Ceph, however, we do not know how it is reproduced.\r\n\r\n<pre>\r\npg-dump.2021-09-14T18:26:50+01:00 716138503663,\r\npg-dump.2021-09-14T18:27:03+01:00 716138539210,\r\npg-dump.2021-09-14T18:27:16+01:00 716138564623,\r\npg-dump.2021-09-14T18:27:28+01:00 716137750423, <- 1631640448 (epoch)\r\npg-dump.2021-09-14T18:27:41+01:00 716137808867,\r\npg-dump.2021-09-14T18:27:53+01:00 716137862127,\r\n</pre>\r\n\r\n\r\nh3. Environment\r\n\r\n* @ceph version@ string: Octopus\r\n\r\nh3. How reproducible\r\n\r\n*No reproducer available at this point.*\r\n\r\nh3. Actual results\r\n\r\nCounter has decreased.\r\n\r\nh3. Expected results\r\n\r\nCounter is only ever increased.\r\n\r\nh3. Additional info\r\n\r\nThis is an issue we've been able to see repeatably. However, we unfortunately do not know how to reproduce the issue and currently do not have access to the cluster which has been producing these values.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 53190,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2021-11-12T18:29:27Z",
+   "details": [],
+   "id": 205934,
+   "notes": "This seems possible to occur for many such counters in a distributed system like ceph, where these values are not treated monotonically. Is there a way to report these to prometheus that accepts decreasing values?",
+   "private_notes": false,
+   "updated_on": "2021-11-12T18:29:27Z",
+   "user": {
+    "id": 58,
+    "name": "Josh Durgin"
+   }
+  },
+  {
+   "created_on": "2024-08-12T14:26:29Z",
+   "details": [
+    {
+     "name": "2",
+     "new_value": "pacific",
+     "old_value": "octopus pacific",
+     "property": "cf"
+    }
+   ],
+   "id": 273142,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-08-12T14:26:29Z",
+   "user": {
+    "id": 4673,
+    "name": "Konstantin Shalygin"
+   }
+  },
+  {
+   "created_on": "2024-08-12T16:01:28Z",
+   "details": [
+    {
+     "name": "2",
+     "new_value": "",
+     "old_value": "pacific",
+     "property": "cf"
+    }
+   ],
+   "id": 273594,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-08-12T16:01:28Z",
+   "user": {
+    "id": 4673,
+    "name": "Konstantin Shalygin"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "counter num_read_kb is going down",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2024-08-12T16:01:28Z"
+}

@@ -1,0 +1,1 @@
+Apparently the OSD translates a read error response of ENODEV into ENOENT and returns that to the client. That response to a write causes the OSD to suicide. See: http://permalink.gmane.org/gmane.comp.file-systems.ceph.user/3925

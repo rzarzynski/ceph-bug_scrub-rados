@@ -1,0 +1,20 @@
+signature: function: MonClient::handle_auth_done
+signature: function: ProtocolV2::_fault
+signature: function: MonClient::tick
+signature: function: ProtocolV2::handle_server_ident
+signature: function: OSD::send_alive
+signature: function: MonClient::get_auth_request
+signature: function: OSD::ms_handle_connect
+query: MonClient::handle_auth_done
+found: 82890: Bug #82890 (Fix Under Review): MonClient: rados_connect() returns 1 after 11-21 times client_mount_timeout when the mon refuses the session at identification
+excerpt: 82890: Over msgr2 a client authenticates before the session handshake. MonClient::handle_auth_done() sets active_con at AUTH_DONE, but calls _finish_auth() only once a monmap has arrived, which a client connecting for the first time doesn't have yet. If the mon then refuses the session at identification (I
+found: 71390: Bug #71390 (Resolved): valgrind error: Leak_PossiblyLost operator new[](unsigned long) Objecter::start_tick() Objecter::start(OSDMap const*)
+excerpt: 71390: getting valgrind reports of several memory leaks that indicate rgw isn't shutting down cleanly. only seems to happen in rgw/notifications jobs we get the sigterm and start shutting down, but several background threads continue running until the log ends 2 minutes later (because @rgw_exit_timeout_sec
+found: 60219: Bug #60219 (New): crash: MonClient::_finish_hunting(int)
+excerpt: 60219: http://telemetry.front.sepia.ceph.com:4000/d/jByk5HaMz/crash-spec-x-ray?orgId=1&var-sig_v2=d49e946c2f0e7f12503aa9daf26265e57a009f19e8ecf20d9a25621d08b06ed5 Sanitized backtrace: <pre> MonClient::_finish_hunting(int) MonClient::handle_auth_done(Connection*, AuthConnectionMeta*, unsigned long, unsigned
+found: 52062: Bug #52062 (Resolved): cephfs-mirror: terminating a mirror daemon can cause a crash at times
+excerpt: 52062: Seen in this teuthology run which thrashes the mirror daemon for active/active HA test: https://pulpito.ceph.com/vshankar-2021-08-05_02:19:15-fs-wip-cephfs-mirror-ha-active-active-20210802-054956-distro-basic-smithi/ <pre> 2021-08-05T02:39:35.991+0000 7fddebb3c700 -1 *** Caught signal (Segmentation 
+found: 44062: Bug #44062 (Resolved): LibRadosWatchNotify.WatchNotify failure
+excerpt: 44062: <pre> 2020-02-09T22:40:12.646 INFO:tasks.workunit.client.0.smithi109.stdout: api_watch_notify: [ RUN ] LibRadosWatchNotify.WatchNotify 2020-02-09T22:40:12.646 INFO:tasks.workunit.client.0.smithi109.stdout: api_watch_notify: watch_notify_test_cb 2020-02-09T22:40:12.646 INFO:tasks.workunit.client.0.sm
+found: 43808: Bug #43808 (Resolved): segv in MonClient::handle_auth_done
+excerpt: 43808: <pre> -157> 2020-01-24T10:35:17.317+0000 1200a700 -1 *** Caught signal (Segmentation fault) ** in thread 1200a700 thread_name:msgr-worker-1 ceph version 15.0.0-9704-gb1192ba (b1192ba8ca76fda4688de6ceec97751d65ca697f) octopus (dev) 1: (()+0x12dd0) [0xc253dd0] 2: (MonClient::handle_auth_done(Connectio

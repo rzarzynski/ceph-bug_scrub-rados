@@ -1,0 +1,197 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 640,
+  "name": "Kyle Bader"
+ },
+ "closed_on": null,
+ "created_on": "2013-10-10T11:53:20Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "other"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "Monitor"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "It would be incredibly handy to be able to see the running ceph version in the output of \"ceph osd tree\". I spoke with Sam Just and he indicated that it would be relatively easy to implement since the monitors already have that information.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 6506,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2013-10-10T12:55:31Z",
+   "details": [],
+   "id": 28270,
+   "notes": "Are you looking for the software version each OSD is running, or the version of the monitor you're connected to?",
+   "private_notes": false,
+   "updated_on": "2013-10-10T12:55:31Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  },
+  {
+   "created_on": "2013-10-10T13:05:12Z",
+   "details": [],
+   "id": 28271,
+   "notes": "The version that each OSD is running",
+   "private_notes": false,
+   "updated_on": "2013-10-10T13:05:12Z",
+   "user": {
+    "id": 640,
+    "name": "Kyle Bader"
+   }
+  },
+  {
+   "created_on": "2013-10-10T23:18:13Z",
+   "details": [],
+   "id": 28279,
+   "notes": "I don't know that the monitors *do* have that information.  The OSDs do, via the \r\ncompiled-in magic version string, stamped in at make time.  I don't see any likely candidates in OSDMap.\r\n\r\nThis is not to say it couldn't be added to OSDMap, I suppose, if that's the right place\r\nfor such info, but I'm tempted to say this might be better correlated in the querying\r\napp.\r\n\r\nIt's also worth pointing out that \"ceph tell osd.* version\" works:\r\n<pre>\r\nosd.0: { \"version\": \"ceph version 0.69-465-gd3ba8da (d3ba8da597384516c85a9af928971a585843aeb4)\"}\r\nosd.1: { \"version\": \"ceph version 0.69-465-gd3ba8da (d3ba8da597384516c85a9af928971a585843aeb4)\"}\r\n\r\n</pre>",
+   "private_notes": false,
+   "updated_on": "2013-10-10T23:18:13Z",
+   "user": {
+    "id": 425,
+    "name": "Dan Mick"
+   }
+  },
+  {
+   "created_on": "2013-10-11T08:48:07Z",
+   "details": [
+    {
+     "name": "tracker_id",
+     "new_value": "2",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 28283,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2013-10-11T08:48:07Z",
+   "user": {
+    "id": 757,
+    "name": "Ian Colle"
+   }
+  },
+  {
+   "created_on": "2013-10-14T10:24:55Z",
+   "details": [],
+   "id": 28417,
+   "notes": "If the monitors don't already have the information can you think of a reason why it wouldn't be a good idea for 'ceph osd tree' to make a call for each OSD using the same method used by 'ceph osd tell'?\r\n\r\nMaybe OSD tree isn't the best place for this to live but it would really be nice to be able to see versions in relation to the crush map.",
+   "private_notes": false,
+   "updated_on": "2013-10-14T10:24:55Z",
+   "user": {
+    "id": 640,
+    "name": "Kyle Bader"
+   }
+  },
+  {
+   "created_on": "2019-01-07T22:35:10Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "category_id",
+     "new_value": null,
+     "old_value": "57",
+     "property": "attr"
+    },
+    {
+     "name": "19",
+     "new_value": "Monitor",
+     "old_value": null,
+     "property": "cf"
+    }
+   ],
+   "id": 126969,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2019-01-07T22:35:10Z",
+   "user": {
+    "id": 3452,
+    "name": "Patrick Donnelly"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": "2013-10-10",
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "Show running ceph version in \"ceph osd tree\"",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 2,
+  "name": "Feature"
+ },
+ "updated_on": "2019-01-07T22:35:10Z"
+}

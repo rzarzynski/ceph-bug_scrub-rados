@@ -1,0 +1,270 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 1047,
+  "name": "Haomai Wang"
+ },
+ "closed_on": null,
+ "created_on": "2013-08-23T21:26:54Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "other"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "librados"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": null
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "Now python binding for librados only supports basic operations like read, write. A lot of interfaces librados.h implemented hasn't showed in librados.py. I hope we can add more supports on this and users can make use of rados by python.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 6114,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2013-08-27T10:17:04Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": "1052",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 26767,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2013-08-27T10:17:04Z",
+   "user": {
+    "id": 757,
+    "name": "Ian Colle"
+   }
+  },
+  {
+   "created_on": "2013-08-27T10:18:51Z",
+   "details": [],
+   "id": 26768,
+   "notes": "Haomai, can you take a look at wip-5900 ? I am working on getting the Python bindings properly packaged.\r\n\r\nI am at the stage where the make file needs to call the bootstrap script that creates a virtualenv to install them for development.",
+   "private_notes": false,
+   "updated_on": "2013-08-27T10:18:51Z",
+   "user": {
+    "id": 1052,
+    "name": "Alfredo Deza"
+   }
+  },
+  {
+   "created_on": "2014-04-08T13:49:04Z",
+   "details": [
+    {
+     "name": "tracker_id",
+     "new_value": "2",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 34740,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2014-04-08T13:49:04Z",
+   "user": {
+    "id": 757,
+    "name": "Ian Colle"
+   }
+  },
+  {
+   "created_on": "2014-09-24T08:34:39Z",
+   "details": [],
+   "id": 41765,
+   "notes": "What has become of https://github.com/ceph/ceph/commits/wip-5900 ? Is there a reason why it was not merged ? Or am I not seeing that it was ? ",
+   "private_notes": false,
+   "updated_on": "2014-09-24T08:34:39Z",
+   "user": {
+    "id": 789,
+    "name": "Lo\u00efc Dachary"
+   }
+  },
+  {
+   "created_on": "2014-09-24T09:42:13Z",
+   "details": [],
+   "id": 41776,
+   "notes": "It went stale as I couldn't keep up with the changes to the modules themselves as the modifications where significant: most single python files where now modules with their own setup.py files.\r\n\r\nIt also meant that changes where needed to the build, specifically one where the process would add these files to the python path which was no longer possible due\r\nto them being converted to directories.\r\n\r\n\r\n\r\n",
+   "private_notes": false,
+   "updated_on": "2014-09-24T09:42:13Z",
+   "user": {
+    "id": 1052,
+    "name": "Alfredo Deza"
+   }
+  },
+  {
+   "created_on": "2014-12-06T06:26:05Z",
+   "details": [],
+   "id": 45229,
+   "notes": "* lock support https://github.com/ceph/ceph/pull/3099",
+   "private_notes": false,
+   "updated_on": "2014-12-06T06:26:05Z",
+   "user": {
+    "id": 789,
+    "name": "Lo\u00efc Dachary"
+   }
+  },
+  {
+   "created_on": "2014-12-15T16:14:12Z",
+   "details": [],
+   "id": 45583,
+   "notes": "One of the most useful missing parts is multi-operation requests, which includes omap operations as well.",
+   "private_notes": false,
+   "updated_on": "2014-12-15T16:14:12Z",
+   "user": {
+    "id": 58,
+    "name": "Josh Durgin"
+   }
+  },
+  {
+   "created_on": "2015-03-14T06:03:59Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": null,
+     "old_value": "1052",
+     "property": "attr"
+    }
+   ],
+   "id": 49256,
+   "notes": "I went through the C and python bindings. All the multi-operation-related methods need bindings. In addition, these other methods lack python bindings:\r\n\r\nh3. Erasure coded pool I/O requirements\r\n\r\n* rados_ioctx_pool_requires_alignment()\r\n* rados_ioctx_pool_required_alignment()\r\n\r\nh3. Pool name/id\r\n\r\n* rados_ioctx_create2()\r\n* rados_get_instance_id()\r\n* rados_ioctx_get_pool_name()\r\n* rados_ioctx_get_id()\r\n\r\nh3. Snapshot functions\r\n\r\n* rados_ioctx_snap_rollback()\r\n* rados_ioctx_snap_set_read()\r\n* rados_ioctx_selfmanaged_snap_create()\r\n* rados_ioctx_selfmanaged_snap_remove()\r\n* rados_ioctx_selfmanaged_snap_rollback()\r\n* rados_ioctx_selfmanaged_snap_set_write_ctx()\r\n\r\nh3. OSD class methods\r\n\r\n* rados_exec()\r\n\r\nh3. Locking\r\n\r\n * rados_list_lockers()\r\n * rados_break_lock()\r\n\r\nh3. rados config copying\r\n\r\n* rados_create_with_context()\r\n* rados_cct()\r\n* rados_ioctx_cct()\r\n\r\nh3. A few aio methods\r\n\r\n* rados_aio_flush_async()\r\n* rados_aio_stat()\r\n* rados_aio_cancel()\r\n\r\nh3. Watch/Notify\r\n\r\n* rados_watch2()\r\n* rados_watch_check()\r\n* rados_unwatch2()\r\n* rados_notify2()\r\n* rados_notify_ack()\r\n* rados_watch_flush()\r\n\r\nh3. Allocation hints\r\n\r\n * rados_set_alloc_hint() - this one seems unnecessary since you'd probably be sending this in a multi-op write operation instead of alone\r\n",
+   "private_notes": false,
+   "updated_on": "2015-03-14T06:03:59Z",
+   "user": {
+    "id": 58,
+    "name": "Josh Durgin"
+   }
+  },
+  {
+   "created_on": "2018-07-30T17:13:06Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "category_id",
+     "new_value": null,
+     "old_value": "4",
+     "property": "attr"
+    },
+    {
+     "name": "19",
+     "new_value": "librados",
+     "old_value": null,
+     "property": "cf"
+    }
+   ],
+   "id": 118033,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2018-07-30T17:13:06Z",
+   "user": {
+    "id": 3452,
+    "name": "Patrick Donnelly"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "relations": [
+  {
+   "delay": null,
+   "id": 702,
+   "issue_id": 5511,
+   "issue_to_id": 6114,
+   "relation_type": "duplicates"
+  },
+  {
+   "delay": null,
+   "id": 703,
+   "issue_id": 7340,
+   "issue_to_id": 6114,
+   "relation_type": "duplicates"
+  },
+  {
+   "delay": null,
+   "id": 708,
+   "issue_id": 9532,
+   "issue_to_id": 6114,
+   "relation_type": "duplicates"
+  }
+ ],
+ "start_date": "2013-08-23",
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "Complete python binding interfaces for librados",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 2,
+  "name": "Feature"
+ },
+ "updated_on": "2018-07-30T17:13:06Z"
+}

@@ -1,0 +1,19 @@
+2019-04-17T14:06:57Z Sage Weil: commented: ceph osd pool set <pool> recovery_priority <value> I think a value of 1 or 2 makes sense (default if unset is 0).
+2019-04-17T15:38:40Z Ben England: commented: is backfill any different than recovery priority? If not, should it be? By "backfill" I mean the emergency situation where you lose replicas of an object , whereas by "recovery" I mean that you restor...
+2019-04-17T15:54:52Z Ben England: commented: Also, this ceph command requires the operator to do it, the point of the tracker is that this should be default behavior, does anyone disagree with that? If people agree, where does this get implement...
+2019-04-17T18:39:51Z David Zafman: relation relates:  -> 39011
+2019-04-17T18:50:03Z David Zafman: commented: Recovery is also about restoring objects to the right level of replication. Because the log is known to represent a complete picture of the contents, it is used to identify the objects that need recov...
+2019-04-17T18:52:07Z David Zafman: relation relates:  -> 39099
+2019-04-17T18:53:13Z David Zafman: relation relates:  -> 23999
+2019-04-17T19:49:09Z David Zafman: commented: I forgot that it is possible that backfill/recovery could be moving data around for several reasons. In those cases the lowest priority is appropriate without needing a boost for metadata pools.
+2019-07-23T00:15:47Z Neha Ojha: status: New -> Fix Under Review
+2019-07-23T00:15:47Z Neha Ojha: commented: https://github.com/ceph/ceph/pull/29180 https://github.com/ceph/ceph/pull/29181
+2019-07-23T15:02:24Z Neha Ojha: assigned to: (none) -> 3
+2019-07-23T15:02:24Z Neha Ojha: Backport: (none) -> nautilus
+2019-07-24T22:03:10Z Neha Ojha: status: Fix Under Review -> Pending Backport
+2019-07-24T22:03:10Z Neha Ojha: commented: One backport for nautilus: https://github.com/ceph/ceph/pull/29275
+2019-07-24T22:06:47Z Neha Ojha: status: Pending Backport -> In Progress
+2019-07-24T22:06:47Z Neha Ojha: commented: Sorry, https://github.com/ceph/ceph/pull/29181 is yet to merge.
+2019-07-25T10:32:48Z Nathan Cutler: Backport: nautilus -> (none)
+2019-07-25T10:32:48Z Nathan Cutler: commented: since this is only going to be backported to nautilus and since there are two PRs involved, and since one of those PRs already has a backport PR open, I suggest we handle the backporting right here in...
+2021-02-19T22:29:28Z David Zafman: commented: I think this tracker can be marked resolved since pull request 29181 merged.

@@ -1,0 +1,168 @@
+{
+ "assigned_to": {
+  "id": 1047,
+  "name": "Haomai Wang"
+ },
+ "attachments": [],
+ "author": {
+  "id": 5191,
+  "name": "YongSheng Zhang"
+ },
+ "closed_on": null,
+ "created_on": "2018-05-31T14:17:20Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": null
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "Hi all\r\nWhether ceph-13.1.0 support DPDK on mellanox NIC?\r\nI found many issues when compiling. I even though handle these issues, but binaries can not run. can you give me a DPDK on ceph With  mellanox NIC \r\nconfigure or completing guide ?\r\nPs:my cpu is arm64 ,platform is aarch64.\r\n",
+ "done_ratio": 0,
+ "due_date": "2018-05-31",
+ "estimated_hours": null,
+ "id": 24363,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2018-06-01T00:23:15Z",
+   "details": [],
+   "id": 114427,
+   "notes": "Append \r\nNIC over optical fiber",
+   "private_notes": false,
+   "updated_on": "2018-06-01T00:23:15Z",
+   "user": {
+    "id": 5191,
+    "name": "YongSheng Zhang"
+   }
+  },
+  {
+   "created_on": "2018-06-01T02:38:11Z",
+   "details": [],
+   "id": 114439,
+   "notes": "log  details\r\n\r\nmellanox NIC over fabric\r\n\r\nWhen compiling output error.\r\n\r\n1. lack numa and cryptopp libraries\r\n\r\nI add following two lines on src/cmake/modules/Finddpdk.cmake \r\n===========================================\r\nif(DPDK_FOUND)\r\n  if(EXISTS ${WITH_DPDK_MLX5})\r\n    list(APPEND check_LIBRARIES -libverbs)\r\n  endif()\r\n+    list(APPEND check_LIBRARIES -lnuma)\r\n+    list(APPEND check_LIBRARIES -lcryptopp)\r\n  set(DPDK_LIBRARIES\r\n    -Wl,--whole-archive ${check_LIBRARIES} -Wl,--no-whole-archive)\r\nendif(DPDK_FOUND)\r\n===========================================\r\n\r\n\r\n2. At link step output error\r\nmultidefine xxxx,xxx,xxxx,xxx\r\n\r\ni delete following lines on src/cmake/modules/BuildDPDK.cmake\r\n\r\n===========================================\r\n\r\nmacro(build_dpdk)\r\n  set(DPDK_DIR ${CMAKE_BINARY_DIR}/src/dpdk)\r\n  do_build_dpdk(${DPDK_DIR})\r\n  set(DPDK_INCLUDE_DIR ${DPDK_DIR}/include)\r\n  # create the directory so cmake won't complain when looking at the imported\r\n  # target\r\n  file(MAKE_DIRECTORY ${DPDK_INCLUDE_DIR})\r\n-  foreach(c\r\n-      pci bus_pci\r\n-      eal\r\n-      mempool mempool_ring mempool_stack ring)\r\n-    add_library(dpdk::${c} STATIC IMPORTED)\r\n-    add_dependencies(dpdk::${c} dpdk-ext)\r\n-    set(dpdk_${c}_LIBRARY\r\n-      \"${DPDK_DIR}/lib/${CMAKE_STATIC_LIBRARY_PREFIX}rte_${c}${CMAKE_STATIC_LIBRARY_SUFFIX}\")\r\n-    set_target_properties(dpdk::${c} PROPERTIES\r\n-      INTERFACE_INCLUDE_DIRECTORIES ${DPDK_INCLUDE_DIR}\r\n-      IMPORTED_LOCATION \"${dpdk_${c}_LIBRARY}\")\r\n-    list(APPEND DPDK_LIBRARIES dpdk::${c})\r\n-  endforeach()\r\nendmacro()\r\n==============================================\r\n\r\nnext, compiling pass. but all binaries can not run.\r\noutput error\r\nEAL: VFIO_RESOURCE_LIST tailq is already registered\r\ninitialize tailq: VFIO_RESOURCE_LIST\r\n\r\nprocess exit\r\n\r\n\r\nI have some incomprehension\r\n\r\n1. currently i use mellanox NIC, but all \"if(EXISTS ${WITH_DPDK_MLX5})\" sentences maybe return false value,on src/cmake/modules/BuildDPDK.cmake, is it correct? \r\n",
+   "private_notes": false,
+   "updated_on": "2018-06-01T02:38:11Z",
+   "user": {
+    "id": 5191,
+    "name": "YongSheng Zhang"
+   }
+  },
+  {
+   "created_on": "2018-06-01T02:56:45Z",
+   "details": [],
+   "id": 114441,
+   "notes": "next, compiling pass. but all binaries can not run.\r\noutput error\r\nEAL: VFIO_RESOURCE_LIST tailq is already registered\r\n*can not* initialize tailq: VFIO_RESOURCE_LIST ------->modify vs above\r\n\r\n\r\nappend deails\r\n\r\ndpdk version:\r\n\r\nI use ceph-13.1.0 code package provide dpdk code on src/spdk/dpdk path.",
+   "private_notes": false,
+   "updated_on": "2018-06-01T02:56:45Z",
+   "user": {
+    "id": 5191,
+    "name": "YongSheng Zhang"
+   }
+  },
+  {
+   "created_on": "2018-06-04T17:11:16Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "category_id",
+     "new_value": null,
+     "old_value": "86",
+     "property": "attr"
+    },
+    {
+     "name": "assigned_to_id",
+     "new_value": "1047",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 114604,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2018-06-04T17:11:16Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": "2018-05-31",
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "Configure DPDK with mellanox NIC",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 2,
+  "name": "Feature"
+ },
+ "updated_on": "2018-06-04T17:11:16Z"
+}

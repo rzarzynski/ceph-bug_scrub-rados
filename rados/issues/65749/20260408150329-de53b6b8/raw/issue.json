@@ -1,0 +1,426 @@
+{
+ "assigned_to": {
+  "id": 864,
+  "name": "Dan van der Ster"
+ },
+ "attachments": [],
+ "author": {
+  "id": 14754,
+  "name": "Joshua Blanch"
+ },
+ "category": {
+  "id": 124,
+  "name": "Peering"
+ },
+ "closed_on": null,
+ "created_on": "2024-05-01T21:56:49Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Community (dev)"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": "57217"
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "In the field this issue comes up very often. It is quite disruptive because PGs are stuck in activating state and the workaround is difficult to find. \r\n\r\nHere is an example of how this can go wrong:\r\n\r\n> Yesterday I ran into a problem that seems like it could be a bug.  When adding 9 new systems with 12x 18TB HDDs to an existing cluster with 80 systems with 5x 4TB HDDs I starting getting PGs stuck in activating even when bringing in the OSDs with a CRUSH weight of 2.  According to the logs this is why they were stuck:\r\n> 2024-04-30T14:30:31.026-0700 7f85f89a7700  1 osd.15 1425620 maybe_wait_for_max_pg withhold creation of pg 24.12df: 750 >= 750\r\n> 2024-04-30T14:30:31.027-0700 7f85f89a7700  1 osd.15 1425620 maybe_wait_for_max_pg withhold creation of pg 36.15f: 750 >= 750\r\n> 2024-04-30T14:30:31.034-0700 7f85f81a6700  1 osd.15 1425620 maybe_wait_for_max_pg withhold creation of pg 24.26a4: 750 >= 750\r\n> 2024-04-30T14:30:31.034-0700 7f85f81a6700  1 osd.15 1425620 maybe_wait_for_max_pg withhold creation of pg 24.2c17: 750 >= 750\r\n> The problem is that these new drives aren't close to having 750 PGs yet.  The existing drives have around 150 PGs each and the new drives might have seen upwards of 250 PGs, but not 750.  This is the first expansion we've done on a cluster that has been upgraded to 16.2.15.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 65749,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2024-05-01T22:00:08Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "2",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "assigned_to_id",
+     "new_value": "864",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 261467,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-05-01T22:00:08Z",
+   "user": {
+    "id": 864,
+    "name": "Dan van der Ster"
+   }
+  },
+  {
+   "created_on": "2024-05-01T22:11:55Z",
+   "details": [
+    {
+     "name": "21",
+     "new_value": "57217",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 261468,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-05-01T22:11:55Z",
+   "user": {
+    "id": 864,
+    "name": "Dan van der Ster"
+   }
+  },
+  {
+   "created_on": "2024-05-01T22:12:16Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "13",
+     "old_value": "2",
+     "property": "attr"
+    }
+   ],
+   "id": 261469,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-05-01T22:12:16Z",
+   "user": {
+    "id": 864,
+    "name": "Dan van der Ster"
+   }
+  },
+  {
+   "created_on": "2024-05-06T19:32:37Z",
+   "details": [],
+   "id": 261825,
+   "notes": "Is there any trace of autoscaler-induced PG splitting visible during the situation?",
+   "private_notes": false,
+   "updated_on": "2024-05-06T19:32:37Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2024-05-06T20:56:58Z",
+   "details": [],
+   "id": 261829,
+   "notes": "Radoslaw Zarzynski wrote in #note-4:\r\n> Is there any trace of autoscaler-induced PG splitting visible during the situation?\r\n\r\nNo PG splitting in the cases I've worked on related to this.\r\n\r\nIt feels like the cause is some temporary state while adding a new empty host where many more PGs than expected are mapped to one single OSD.\r\nE.g. consider that new OSDs don't all go up/in simultaneously, so the cause here could be that the first few \"up/in\" OSDs in a would be mapped *all* of the PGs for that new host, thereby exceeding the limit.\r\n(Shortly afterwards, other osds will come up/in and the PGs/OSD will drop back below the limit -- however, because one OSD blocked the activation of some PGs, those PGs seem to stay stuck activating forever).",
+   "private_notes": false,
+   "updated_on": "2024-05-06T20:56:58Z",
+   "user": {
+    "id": 864,
+    "name": "Dan van der Ster"
+   }
+  },
+  {
+   "created_on": "2024-05-13T18:05:02Z",
+   "details": [],
+   "id": 262626,
+   "notes": "Dan, let's bring this issue to the next CDM do discuss its impacts.",
+   "private_notes": false,
+   "updated_on": "2024-05-13T18:05:02Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2024-07-03T01:19:56Z",
+   "details": [],
+   "id": 267640,
+   "notes": "Laura Flores wrote in #note-6:\r\n> Dan, let's bring this issue to the next CDM do discuss its impacts.\r\n\r\nSorry, missed this. When is the next CDM?",
+   "private_notes": false,
+   "updated_on": "2024-07-03T01:19:56Z",
+   "user": {
+    "id": 864,
+    "name": "Dan van der Ster"
+   }
+  },
+  {
+   "created_on": "2024-07-08T18:33:27Z",
+   "details": [],
+   "id": 268051,
+   "notes": "Dan van der Ster wrote in #note-7:\r\n> Laura Flores wrote in #note-6:\r\n> > Dan, let's bring this issue to the next CDM do discuss its impacts.\r\n> \r\n> Sorry, missed this. When is the next CDM?\r\n\r\nThis month's CDM (APAC) is on Wednesday this week: https://tracker.ceph.com/projects/ceph/wiki/CDM_10-JUL-2024\r\n\r\nIf you'd rather wait till EMEA, that will be next month.",
+   "private_notes": false,
+   "updated_on": "2024-07-08T18:33:27Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2025-02-18T13:46:32Z",
+   "details": [
+    {
+     "name": "2",
+     "new_value": "reef",
+     "old_value": "quincy,reef",
+     "property": "cf"
+    }
+   ],
+   "id": 287169,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2025-02-18T13:46:32Z",
+   "user": {
+    "id": 4673,
+    "name": "Konstantin Shalygin"
+   }
+  },
+  {
+   "created_on": "2025-02-18T21:52:32Z",
+   "details": [],
+   "id": 287340,
+   "notes": "scrub note: reopened.",
+   "private_notes": false,
+   "updated_on": "2025-02-18T21:52:32Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2025-04-03T23:44:06Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "64938",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 292248,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2025-04-03T23:44:06Z",
+   "user": {
+    "id": 864,
+    "name": "Dan van der Ster"
+   }
+  },
+  {
+   "created_on": "2025-04-03T23:45:31Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "22440",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 292253,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2025-04-03T23:45:31Z",
+   "user": {
+    "id": 864,
+    "name": "Dan van der Ster"
+   }
+  },
+  {
+   "created_on": "2025-04-03T23:46:13Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "57185",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 292255,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2025-04-03T23:46:13Z",
+   "user": {
+    "id": 864,
+    "name": "Dan van der Ster"
+   }
+  },
+  {
+   "created_on": "2025-04-03T23:46:33Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "23117",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 292257,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2025-04-03T23:46:33Z",
+   "user": {
+    "id": 864,
+    "name": "Dan van der Ster"
+   }
+  },
+  {
+   "created_on": "2025-04-03T23:47:54Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "48298",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 292261,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2025-04-03T23:47:54Z",
+   "user": {
+    "id": 864,
+    "name": "Dan van der Ster"
+   }
+  },
+  {
+   "created_on": "2026-04-08T15:03:29Z",
+   "details": [
+    {
+     "name": "2",
+     "new_value": "",
+     "old_value": "reef",
+     "property": "cf"
+    }
+   ],
+   "id": 339793,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-04-08T15:03:29Z",
+   "user": {
+    "id": 4673,
+    "name": "Konstantin Shalygin"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "relations": [
+  {
+   "delay": null,
+   "id": 21406,
+   "issue_id": 64938,
+   "issue_to_id": 65749,
+   "relation_type": "relates"
+  },
+  {
+   "delay": null,
+   "id": 21409,
+   "issue_id": 22440,
+   "issue_to_id": 65749,
+   "relation_type": "relates"
+  },
+  {
+   "delay": null,
+   "id": 21410,
+   "issue_id": 57185,
+   "issue_to_id": 65749,
+   "relation_type": "relates"
+  },
+  {
+   "delay": null,
+   "id": 21411,
+   "issue_id": 23117,
+   "issue_to_id": 65749,
+   "relation_type": "relates"
+  },
+  {
+   "delay": null,
+   "id": 21413,
+   "issue_id": 48298,
+   "issue_to_id": 65749,
+   "relation_type": "relates"
+  }
+ ],
+ "start_date": null,
+ "status": {
+  "id": 13,
+  "is_closed": false,
+  "name": "Fix Under Review"
+ },
+ "subject": " osd_max_pg_per_osd_hard_ratio 3 is set too low for real life",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2026-04-08T15:03:29Z"
+}

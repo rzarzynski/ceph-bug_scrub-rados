@@ -1,0 +1,118 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 864,
+  "name": "Dan van der Ster"
+ },
+ "closed_on": null,
+ "created_on": "2022-05-25T12:12:56Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "Monitor"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "This request comes from the Science Users Working Group https://pad.ceph.com/p/Ceph_Science_User_Group_20220524\r\n\r\nFor clusters with very large OSDs with high space usage and intensive client IO, the defaults related to PG_NOT_SCRUBBED and PG_NOT_DEEP_SCRUBBED warnings can be too aggressive.\r\nThat is, it is not always possible to scrub all PGs daily and to deep scrub of all PGs weekly.\r\nSuch clusters raise warnings that PGs are not scrubbed in time, leading to operator confusion.\r\n\r\nFactors which impact the rate at which a cluster can scrub PGs might include:\r\n* osd_max_scrubs (defaults to 1 per OSD)\r\n* the amount of data to be scrubbed per OSD (which is increasing, can be over 15TB nowadays).\r\n* the rate at which an OSD can satisfy scrub reads (can be in the low 10s of MBps for large HDDs busy with client IO).\r\n* the size of a PG: E.g. a replica=3 PG locks three OSDs for scrubs, whereas an EC4+2 PG locks six OSDs.\r\n\r\nWould it be possible for the MON to use an adaptive approach to issuing scrub timeout warnings? E.g. the mon could scale the mon_warn_pg_not_deep_scrubbed_ratio configs according to the above parameters, or perhaps by monitoring the actual time used to complete scrubs.\r\nNote that the wallclock time to scrub a given PG should be uniform across a pool, but would vary widely from pool to pool (i.e. empty pools can be scrubbed quickly).\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 55764,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2022-05-25T12:13:46Z",
+   "details": [
+    {
+     "name": "subject",
+     "new_value": "Adaptive mon_warn_pg_not_deep_scrubbed_ratio according to actual scrub throughput",
+     "old_value": "Adaptive ",
+     "property": "attr"
+    }
+   ],
+   "id": 216684,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2022-05-25T12:13:46Z",
+   "user": {
+    "id": 864,
+    "name": "Dan van der Ster"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "Adaptive mon_warn_pg_not_deep_scrubbed_ratio according to actual scrub throughput",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 2,
+  "name": "Feature"
+ },
+ "updated_on": "2022-05-25T12:13:46Z"
+}

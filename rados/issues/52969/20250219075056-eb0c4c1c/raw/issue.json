@@ -1,0 +1,404 @@
+{
+ "attachments": [
+  {
+   "author": {
+    "id": 13267,
+    "name": "jianwei zhang"
+   },
+   "content_type": "text/plain",
+   "content_url": "https://tracker.ceph.com/attachments/download/6020/test.txt",
+   "created_on": "2022-06-01T10:47:41Z",
+   "description": "",
+   "filename": "test.txt",
+   "filesize": 17607,
+   "id": 6020
+  }
+ ],
+ "author": {
+  "id": 13373,
+  "name": "minghang zhao"
+ },
+ "closed_on": null,
+ "created_on": "2021-10-19T01:05:57Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": "46478"
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "down former:\r\n--- POOLS ---\r\nPOOL                   ID  STORED  OBJECTS  USED     %USED  MAX AVAIL\r\ndevice_health_metrics   1     0 B        5      0 B      0    138 GiB\r\ntfs                     2  79 MiB       91  236 MiB   0.17     46 GiB\r\ndata                    3     0 B        0      0 B      0    138 GiB\r\n[root@lnhost116 ~]# ceph osd tree\r\nID   CLASS  WEIGHT   TYPE NAME                   STATUS  REWEIGHT  PRI-AFF\r\n-17         0.14639  root tfs\r\n-16         0.14639      rack tfs-rack_0\r\n-22         0.04880          host tfs-lnhost116\r\n  4    ssd  0.04880              osd.4               up   1.00000  1.00000\r\n-25         0.04880          host tfs-lnhost117\r\n  2    ssd  0.04880              osd.2               up   1.00000  1.00000\r\n-28         0.04880          host tfs-lnhost118\r\n  0    ssd  0.04880              osd.0               up   1.00000  1.00000\r\n\r\ndown after:\r\n--- POOLS ---\r\nPOOL                   ID  STORED  OBJECTS  USED     %USED  MAX AVAIL\r\ndevice_health_metrics   1     0 B        5      0 B      0    207 GiB\r\ntfs                     2  79 MiB       91  158 MiB   0.11     70 GiB\r\ndata                    3     0 B        0      0 B      0    138 GiB\r\n[root@lnhost116 ~]# ceph osd tree\r\nID   CLASS  WEIGHT   TYPE NAME                   STATUS  REWEIGHT  PRI-AFF\r\n-17         0.14639  root tfs\r\n-16         0.14639      rack tfs-rack_0\r\n-22         0.04880          host tfs-lnhost116\r\n  4    ssd  0.04880              osd.4               up   1.00000  1.00000\r\n-25         0.04880          host tfs-lnhost117\r\n  2    ssd  0.04880              osd.2             down   1.00000  1.00000\r\n-28         0.04880          host tfs-lnhost118\r\n  0    ssd  0.04880              osd.0               up   1.00000  1.00000\r\n\r\n\r\nThe TFS storage pool is a triple copy, and hosts the fault domain rule. I took an OSD from the TFS storage pool down, but its Max Avail increased, which was illogical.\r\n\r\n\r\n\r\n\r\n ",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 52969,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2021-10-19T02:12:57Z",
+   "details": [],
+   "id": 204498,
+   "notes": "My solution is to add a function del_down_out_osd() to PGMap::get_rule_avail() to calculate the avail value of the storage pool. The function is used to delete osd nodes in the down/out state of the resource group corresponding to the pool.\r\n\r\nint64_t PGMap::get_rule_avail(const OSDMap& osdmap, int ruleno) const\r\n{\r\n  map<int,float> wm;\r\n  int r = osdmap.crush->get_rule_weight_osd_map(ruleno, &wm);\r\n  if (r < 0) {\r\n    return r;\r\n  }\r\n  if (wm.empty()) {\r\n    return 0;\r\n  }\r\n\r\n  del_down_out_osd(osdmap, wm);\r\n\r\n  float fratio = osdmap.get_full_ratio();\r\n\r\n  int64_t min = -1;\r\n  for (auto p = wm.begin(); p != wm.end(); ++p) {\r\n  ....\r\n\r\n\r\nvoid PGMap::del_down_out_osd(const OSDMap &osdmap, map<int,float> &wm) const\r\n{\r\n    float weight = 0.0;\r\n    int osd_cnt = 0;\r\n    bool del_flag = false;\r\n    for (auto p = wm.begin(); p != wm.end(); )\r\n    {\r\n        osd_cnt = wm.size();\r\n        auto osd_info = osd_stat.find(p->first);\r\n        if (osd_info != osd_stat.end()) {\r\n            if (osd_info->second.statfs.total != 0 && p->second != 0 && (!osdmap.is_up(p->first) || osdmap.is_out(p->first)))\r\n            {\r\n                dout(5) << \" p->first is: \" << p->first << \" is continue\"<< dendl;\r\n                if (osd_cnt > 1)\r\n                {\r\n                    weight = 1.0 / (osd_cnt - 1);\r\n                } else {\r\n                    weight = 0;\r\n                }\r\n                dout(5) << \"erase p->first is: \" << p->first << dendl;\r\n                wm.erase(p++);\r\n                del_flag = true;\r\n                continue;\r\n            } else {\r\n                ++p;\r\n            }\r\n        } else {\r\n            ++p;\r\n        }\r\n    }\r\n\r\n    for (auto p = wm.begin(); p != wm.end() && del_flag; ++p)\r\n    {\r\n        p->second = weight;\r\n        dout(10) << \"p->first is: \" << p->first << \"del new weight is: \" << weight << dendl;\r\n    }\r\n}\r\n\r\n",
+   "private_notes": false,
+   "updated_on": "2021-10-19T02:12:57Z",
+   "user": {
+    "id": 13373,
+    "name": "minghang zhao"
+   }
+  },
+  {
+   "created_on": "2021-11-05T21:17:21Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 205636,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2021-11-05T21:17:21Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  },
+  {
+   "created_on": "2021-11-12T18:46:33Z",
+   "details": [],
+   "id": 205937,
+   "notes": "minghang zhao wrote:\r\n> My solution is to add a function del_down_out_osd() to PGMap::get_rule_avail() to calculate the avail value of the storage pool. The function is used to delete osd nodes in the down/out state of the resource group corresponding to the pool.\r\n> \r\n> int64_t PGMap::get_rule_avail(const OSDMap& osdmap, int ruleno) const\r\n> {\r\n>   map<int,float> wm;\r\n>   int r = osdmap.crush->get_rule_weight_osd_map(ruleno, &wm);\r\n>   if (r < 0) {\r\n>     return r;\r\n>   }\r\n>   if (wm.empty()) {\r\n>     return 0;\r\n>   }\r\n> \r\n>   del_down_out_osd(osdmap, wm);\r\n> \r\n>   float fratio = osdmap.get_full_ratio();\r\n> \r\n>   int64_t min = -1;\r\n>   for (auto p = wm.begin(); p != wm.end(); ++p) {\r\n>   ....\r\n> \r\n> \r\n> void PGMap::del_down_out_osd(const OSDMap &osdmap, map<int,float> &wm) const\r\n> {\r\n>     float weight = 0.0;\r\n>     int osd_cnt = 0;\r\n>     bool del_flag = false;\r\n>     for (auto p = wm.begin(); p != wm.end(); )\r\n>     {\r\n>         osd_cnt = wm.size();\r\n>         auto osd_info = osd_stat.find(p->first);\r\n>         if (osd_info != osd_stat.end()) {\r\n>             if (osd_info->second.statfs.total != 0 && p->second != 0 && (!osdmap.is_up(p->first) || osdmap.is_out(p->first)))\r\n>             {\r\n>                 dout(5) << \" p->first is: \" << p->first << \" is continue\"<< dendl;\r\n>                 if (osd_cnt > 1)\r\n>                 {\r\n>                     weight = 1.0 / (osd_cnt - 1);\r\n>                 } else {\r\n>                     weight = 0;\r\n>                 }\r\n>                 dout(5) << \"erase p->first is: \" << p->first << dendl;\r\n>                 wm.erase(p++);\r\n>                 del_flag = true;\r\n>                 continue;\r\n>             } else {\r\n>                 ++p;\r\n>             }\r\n>         } else {\r\n>             ++p;\r\n>         }\r\n>     }\r\n> \r\n>     for (auto p = wm.begin(); p != wm.end() && del_flag; ++p)\r\n>     {\r\n>         p->second = weight;\r\n>         dout(10) << \"p->first is: \" << p->first << \"del new weight is: \" << weight << dendl;\r\n>     }\r\n> }\r\n\r\nWould you like to propose a PR?",
+   "private_notes": false,
+   "updated_on": "2021-11-12T18:46:33Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  },
+  {
+   "created_on": "2022-06-01T05:30:37Z",
+   "details": [],
+   "id": 216975,
+   "notes": "ceph v15.2.13\r\n\r\nI found same problem\r\n\r\n\r\n1. ceph cluster initial state\r\n<pre><code class=\"text\">\r\n# rbd create test/rbd --size 1G\r\n\r\nWrite 1G of data sequentially\r\n# rbd bench -p test --image rbd --io-size 1M --io-threads 1 --io-total 1G --io-pattern seq --io-type write\r\n\r\n\r\n[root@ln-ceph-rpm build]# ceph osd tree\r\nID   CLASS  WEIGHT   TYPE NAME             STATUS  REWEIGHT  PRI-AFF\r\n -3               0  root myroot                                    \r\n -1         0.78870  root default                                   \r\n-11         0.19717      host ln-ceph-rpm                           \r\n  6    hdd  0.09859          osd.6             up   1.00000  1.00000\r\n  7    hdd  0.09859          osd.7             up   1.00000  1.00000\r\n -5         0.19717      host node1                                 \r\n  0    hdd  0.09859          osd.0             up   1.00000  1.00000\r\n  1    hdd  0.09859          osd.1             up   1.00000  1.00000\r\n -6         0.19717      host node2                                 \r\n  2    hdd  0.09859          osd.2             up   1.00000  1.00000\r\n  3    hdd  0.09859          osd.3             up   1.00000  1.00000\r\n -9         0.19717      host node3                                 \r\n  4    hdd  0.09859          osd.4             up   1.00000  1.00000\r\n  5    hdd  0.09859          osd.5             up   1.00000  1.00000\r\n\r\n\r\n\r\n[root@ln-ceph-rpm build]# ceph -s\r\n  cluster:\r\n    id:     afec64f8-d9ee-4262-9410-fcf907807e2c\r\n    health: HEALTH_OK\r\n \r\n  services:\r\n    mon: 3 daemons, quorum a,b,c (age 14m)\r\n    mgr: x(active, since 70m)\r\n    ioa: 0 daemonsno daemons active\r\n    osd: 8 osds: 8 up (since 74s), 8 in (since 74s)\r\n \r\n  data:\r\n    pools:   2 pools, 33 pgs\r\n    objects: 261 objects, 1.0 GiB\r\n    usage:   20 GiB used, 788 GiB / 808 GiB avail\r\n    pgs:     33 active+clean\r\n\r\n[root@ln-ceph-rpm build]# ceph osd pool ls detail\r\npool 1 'device_health_metrics' replicated size 3 min_size 1 crush_rule 0 object_hash rjenkins pg_num 1 pgp_num 1 autoscale_mode on last_change 706 flags hashpspool stripe_width 0 pg_num_min 1 application mgr_devicehealth\r\npool 2 'test' replicated size 3 min_size 1 crush_rule 0 object_hash rjenkins pg_num 32 pgp_num 32 autoscale_mode on last_change 708 lfor 0/0/39 flags hashpspool,selfmanaged_snaps stripe_width 0 application rbd\r\n\r\n\r\n[root@ln-ceph-rpm build]# ceph df detail\r\n--- RAW STORAGE ---\r\nCLASS  SIZE     AVAIL    USED    RAW USED  %RAW USED\r\nhdd    808 GiB  788 GiB  12 GiB    20 GiB       2.44\r\nTOTAL  808 GiB  788 GiB  12 GiB    20 GiB       2.44\r\n \r\n--- POOLS ---\r\nPOOL                   ID  PGS  STORED   (DATA)   (OMAP)  OBJECTS  USED     (DATA)   (OMAP)  %USED  MAX AVAIL  QUOTA OBJECTS  QUOTA BYTES  DIRTY  USED COMPR  UNDER COMPR\r\ndevice_health_metrics   1    1      0 B      0 B     0 B        0      0 B      0 B     0 B      0    260 GiB  N/A            N/A              0         0 B          0 B\r\ntest                    2   32  1.0 GiB  1.0 GiB     0 B      261  3.0 GiB  3.0 GiB     0 B   0.38    260 GiB  N/A            N/A            261         0 B          0 B\r\n\r\n/// we can see that \r\nSTORED = 1.0G\r\n(DATA) = 1.0G\r\nMAX AVAIL = 260G\r\n</code></pre>\r\n\r\n\r\n2. kill -9 osd.0.pid -- OSD.0 DOWN\r\n<pre><code class=\"text\">\r\n\r\n[root@ln-ceph-rpm build]# ceph osd df tree\r\nID   CLASS  WEIGHT   REWEIGHT  SIZE     RAW USE  DATA     OMAP     META      AVAIL    %USE  VAR   PGS  STATUS  TYPE NAME           \r\n -3               0         -      0 B      0 B      0 B      0 B       0 B      0 B     0     0    -          root myroot         \r\n -1         0.78870         -  808 GiB   20 GiB  3.7 GiB  6.8 MiB   8.0 GiB  788 GiB  2.44  1.00    -          root default        \r\n-11         0.19717         -  202 GiB  4.9 GiB  894 MiB  1.6 MiB   2.0 GiB  197 GiB  2.41  0.99    -              host ln-ceph-rpm\r\n  6    hdd  0.09859   1.00000  101 GiB  2.5 GiB  531 MiB  1.0 MiB  1023 MiB   98 GiB  2.49  1.02   14      up          osd.6       \r\n  7    hdd  0.09859   1.00000  101 GiB  2.4 GiB  363 MiB  596 KiB  1023 MiB   99 GiB  2.33  0.96    9      up          osd.7       \r\n -5         0.19717         -  202 GiB  4.9 GiB  909 MiB  1.6 MiB   2.0 GiB  197 GiB  2.42  0.99    -              host node1      \r\n  0    hdd  0.09859   1.00000  101 GiB  2.4 GiB  370 MiB  732 KiB  1023 MiB   99 GiB  2.34  0.96    0    down          osd.0       \r\n  1    hdd  0.09859   1.00000  101 GiB  2.5 GiB  539 MiB  921 KiB  1023 MiB   98 GiB  2.50  1.03   16      up          osd.1       \r\n -6         0.19717         -  202 GiB  4.9 GiB  953 MiB  1.8 MiB   2.0 GiB  197 GiB  2.44  1.00    -              host node2      \r\n  2    hdd  0.09859   1.00000  101 GiB  2.4 GiB  443 MiB  971 KiB  1023 MiB   99 GiB  2.41  0.99   12      up          osd.2       \r\n  3    hdd  0.09859   1.00000  101 GiB  2.5 GiB  511 MiB  903 KiB  1023 MiB   99 GiB  2.47  1.01   14      up          osd.3       \r\n -9         0.19717         -  202 GiB  5.0 GiB  1.0 GiB  1.7 MiB   2.0 GiB  197 GiB  2.48  1.02    -              host node3      \r\n  4    hdd  0.09859   1.00000  101 GiB  2.6 GiB  567 MiB  868 KiB  1023 MiB   98 GiB  2.53  1.04   13      up          osd.4       \r\n  5    hdd  0.09859   1.00000  101 GiB  2.5 GiB  475 MiB  862 KiB  1023 MiB   99 GiB  2.44  1.00   12      up          osd.5       \r\n                        TOTAL  808 GiB   20 GiB  3.7 GiB  6.8 MiB   8.0 GiB  788 GiB  2.44                                         \r\nMIN/MAX VAR: 0.96/1.04  STDDEV: 0.07\r\n\r\n\r\n\r\n[root@ln-ceph-rpm build]# ceph -s\r\n  cluster:\r\n    id:     afec64f8-d9ee-4262-9410-fcf907807e2c\r\n    health: HEALTH_WARN\r\n            nobackfill flag(s) set\r\n            1 osds down\r\n            Degraded data redundancy: 72/783 objects degraded (9.195%), 8 pgs degraded\r\n \r\n  services:\r\n    mon: 3 daemons, quorum a,b,c (age 20m)\r\n    mgr: x(active, since 77m)\r\n    ioa: 0 daemonsno daemons active\r\n    osd: 8 osds: 7 up (since 35s), 8 in (since 7m)\r\n         flags nobackfill\r\n \r\n  data:\r\n    pools:   2 pools, 33 pgs\r\n    objects: 261 objects, 1.0 GiB\r\n    usage:   20 GiB used, 788 GiB / 808 GiB avail\r\n    pgs:     72/783 objects degraded (9.195%)\r\n             24 active+clean\r\n             8  active+undersized+degraded\r\n             1  active+undersized\r\n\r\n\r\n[root@ln-ceph-rpm build]# ceph df detail\r\n--- RAW STORAGE ---\r\nCLASS  SIZE     AVAIL    USED    RAW USED  %RAW USED\r\nhdd    808 GiB  788 GiB  12 GiB    20 GiB       2.44\r\nTOTAL  808 GiB  788 GiB  12 GiB    20 GiB       2.44\r\n \r\n--- POOLS ---\r\nPOOL                   ID  PGS  STORED   (DATA)   (OMAP)  OBJECTS  USED     (DATA)   (OMAP)  %USED  MAX AVAIL  QUOTA OBJECTS  QUOTA BYTES  DIRTY  USED COMPR  UNDER COMPR\r\ndevice_health_metrics   1    1      0 B      0 B     0 B        0      0 B      0 B     0 B      0    260 GiB  N/A            N/A              0         0 B          0 B\r\ntest                    2   32  1.1 GiB  1.1 GiB     0 B      261  3.0 GiB  3.0 GiB     0 B   0.38    286 GiB  N/A            N/A            261         0 B          0 B\r\n\r\n\r\n/// we can see that \r\nSTORED = 1.1G     ///increase 1.0G --> 1.1G\r\n(DATA) = 1.1G     ///increase 1.0G --> 1.1G\r\nMAX AVAIL = 286G  ///increase 260G --> 286G\r\n</code></pre>\r\n\r\n\r\n3. kill -9 osd.0.pid -- OSD.0 OUT\r\n<pre><code class=\"text\">\r\n[root@ln-ceph-rpm build]# ceph osd df tree\r\nID   CLASS  WEIGHT   REWEIGHT  SIZE     RAW USE  DATA     OMAP     META      AVAIL    %USE  VAR   PGS  STATUS  TYPE NAME           \r\n -3               0         -      0 B      0 B      0 B      0 B       0 B      0 B     0     0    -          root myroot         \r\n -1         0.78870         -  707 GiB   17 GiB  3.4 GiB  6.0 MiB   7.0 GiB  690 GiB  2.46  1.00    -          root default        \r\n-11         0.19717         -  202 GiB  4.9 GiB  927 MiB  1.6 MiB   2.0 GiB  197 GiB  2.43  0.99    -              host ln-ceph-rpm\r\n  6    hdd  0.09859   1.00000  101 GiB  2.5 GiB  532 MiB  1.0 MiB  1023 MiB   98 GiB  2.49  1.01   14      up          osd.6       \r\n  7    hdd  0.09859   1.00000  101 GiB  2.4 GiB  395 MiB  596 KiB  1023 MiB   99 GiB  2.36  0.96   11      up          osd.7       \r\n -5         0.19717         -  101 GiB  2.5 GiB  539 MiB  921 KiB  1023 MiB   98 GiB  2.50  1.02    -              host node1      \r\n  0    hdd  0.09859         0      0 B      0 B      0 B      0 B       0 B      0 B     0     0    0    down          osd.0       \r\n  1    hdd  0.09859   1.00000  101 GiB  2.5 GiB  539 MiB  921 KiB  1023 MiB   98 GiB  2.50  1.02   16      up          osd.1       \r\n -6         0.19717         -  202 GiB  4.9 GiB  955 MiB  1.8 MiB   2.0 GiB  197 GiB  2.44  0.99    -              host node2      \r\n  2    hdd  0.09859   1.00000  101 GiB  2.4 GiB  443 MiB  971 KiB  1023 MiB   99 GiB  2.41  0.98   12      up          osd.2       \r\n  3    hdd  0.09859   1.00000  101 GiB  2.5 GiB  511 MiB  903 KiB  1023 MiB   99 GiB  2.47  1.01   14      up          osd.3       \r\n -9         0.19717         -  202 GiB  5.0 GiB  1.0 GiB  1.7 MiB   2.0 GiB  197 GiB  2.48  1.01    -              host node3      \r\n  4    hdd  0.09859   1.00000  101 GiB  2.6 GiB  567 MiB  868 KiB  1023 MiB   98 GiB  2.53  1.03   13      up          osd.4       \r\n  5    hdd  0.09859   1.00000  101 GiB  2.5 GiB  475 MiB  862 KiB  1023 MiB   99 GiB  2.44  0.99   12      up          osd.5       \r\n                        TOTAL  707 GiB   17 GiB  3.4 GiB  6.0 MiB   7.0 GiB  690 GiB  2.46                                         \r\nMIN/MAX VAR: 0.96/1.03  STDDEV: 0.05\r\n\r\n\r\n\r\n[root@ln-ceph-rpm build]# ceph -s\r\n  cluster:\r\n    id:     afec64f8-d9ee-4262-9410-fcf907807e2c\r\n    health: HEALTH_WARN\r\n            nobackfill flag(s) set\r\n            Degraded data redundancy: 64/783 objects degraded (8.174%), 7 pgs degraded\r\n \r\n  services:\r\n    mon: 3 daemons, quorum a,b,c (age 27m)\r\n    mgr: x(active, since 83m)\r\n    ioa: 0 daemonsno daemons active\r\n    osd: 8 osds: 7 up (since 6m), 7 in (since 67s); 7 remapped pgs\r\n         flags nobackfill\r\n \r\n  data:\r\n    pools:   2 pools, 33 pgs\r\n    objects: 261 objects, 1.0 GiB\r\n    usage:   17 GiB used, 690 GiB / 707 GiB avail\r\n    pgs:     64/783 objects degraded (8.174%)\r\n             26 active+clean\r\n             4  active+undersized+degraded+remapped+backfill_wait\r\n             3  active+undersized+degraded+remapped+backfilling\r\n\r\n\r\n[root@ln-ceph-rpm build]# ceph df detail\r\n--- RAW STORAGE ---\r\nCLASS  SIZE     AVAIL    USED    RAW USED  %RAW USED\r\nhdd    707 GiB  690 GiB  10 GiB    17 GiB       2.46\r\nTOTAL  707 GiB  690 GiB  10 GiB    17 GiB       2.46\r\n \r\n--- POOLS ---\r\nPOOL                   ID  PGS  STORED   (DATA)   (OMAP)  OBJECTS  USED     (DATA)   (OMAP)  %USED  MAX AVAIL  QUOTA OBJECTS  QUOTA BYTES  DIRTY  USED COMPR  UNDER COMPR\r\ndevice_health_metrics   1    1      0 B      0 B     0 B        0      0 B      0 B     0 B      0    260 GiB  N/A            N/A              0         0 B          0 B\r\ntest                    2   32  1.1 GiB  1.1 GiB     0 B      261  3.0 GiB  3.0 GiB     0 B   0.39    283 GiB  N/A            N/A            261         0 B          0 B\r\n\r\n\r\n/// we can see that \r\nSTORED = 1.1G     ///increase 1.0G --> 1.1G\r\n(DATA) = 1.1G     ///increase 1.0G --> 1.1G\r\nMAX AVAIL = 283G  ///increase 260G --> 283G\r\n</code></pre>\r\n\r\n\r\n4. kill -9 osd.0.pid -- OSD.0 OUT  unset nobackfill --> recovery HEALTH_OK\r\n<pre><code class=\"text\">\r\n\r\n[root@ln-ceph-rpm build]# ceph osd df tree\r\nID   CLASS  WEIGHT   REWEIGHT  SIZE     RAW USE  DATA      OMAP     META      AVAIL    %USE  VAR   PGS  STATUS  TYPE NAME           \r\n -3               0         -      0 B      0 B       0 B      0 B       0 B      0 B     0     0    -          root myroot         \r\n -1         0.78870         -  707 GiB   18 GiB   3.6 GiB  6.0 MiB   7.0 GiB  689 GiB  2.49  1.00    -          root default        \r\n-11         0.19717         -  202 GiB  5.0 GiB  1012 MiB  1.6 MiB   2.0 GiB  197 GiB  2.47  0.99    -              host ln-ceph-rpm\r\n  6    hdd  0.09859   1.00000  101 GiB  2.6 GiB   616 MiB  1.0 MiB  1023 MiB   98 GiB  2.58  1.03   16      up          osd.6       \r\n  7    hdd  0.09859   1.00000  101 GiB  2.4 GiB   396 MiB  596 KiB  1023 MiB   99 GiB  2.36  0.95   11      up          osd.7       \r\n -5         0.19717         -  101 GiB  2.6 GiB   588 MiB  921 KiB  1023 MiB   98 GiB  2.55  1.02    -              host node1      \r\n  0    hdd  0.09859         0      0 B      0 B       0 B      0 B       0 B      0 B     0     0    0    down          osd.0       \r\n  1    hdd  0.09859   1.00000  101 GiB  2.6 GiB   588 MiB  921 KiB  1023 MiB   98 GiB  2.55  1.02   18      up          osd.1       \r\n -6         0.19717         -  202 GiB  5.0 GiB   1.0 GiB  1.8 MiB   2.0 GiB  197 GiB  2.48  0.99    -              host node2      \r\n  2    hdd  0.09859   1.00000  101 GiB  2.5 GiB   516 MiB  971 KiB  1023 MiB   98 GiB  2.48  0.99   14      up          osd.2       \r\n  3    hdd  0.09859   1.00000  101 GiB  2.5 GiB   512 MiB  903 KiB  1023 MiB   99 GiB  2.48  0.99   14      up          osd.3       \r\n -9         0.19717         -  202 GiB  5.1 GiB   1.1 GiB  1.7 MiB   2.0 GiB  197 GiB  2.51  1.01    -              host node3      \r\n  4    hdd  0.09859   1.00000  101 GiB  2.6 GiB   568 MiB  868 KiB  1023 MiB   98 GiB  2.53  1.01   13      up          osd.4       \r\n  5    hdd  0.09859   1.00000  101 GiB  2.5 GiB   520 MiB  862 KiB  1023 MiB   98 GiB  2.48  1.00   13      up          osd.5       \r\n                        TOTAL  707 GiB   18 GiB   3.6 GiB  6.0 MiB   7.0 GiB  689 GiB  2.49                                         \r\nMIN/MAX VAR: 0.95/1.03  STDDEV: 0.06\r\n\r\n\r\n\r\n[root@ln-ceph-rpm build]# ceph -s\r\n  cluster:\r\n    id:     afec64f8-d9ee-4262-9410-fcf907807e2c\r\n    health: HEALTH_OK\r\n \r\n  services:\r\n    mon: 3 daemons, quorum a,b,c (age 30m)\r\n    mgr: x(active, since 87m)\r\n    ioa: 0 daemonsno daemons active\r\n    osd: 8 osds: 7 up (since 10m), 7 in (since 4m)\r\n \r\n  data:\r\n    pools:   2 pools, 33 pgs\r\n    objects: 261 objects, 1.0 GiB\r\n    usage:   18 GiB used, 689 GiB / 707 GiB avail\r\n    pgs:     33 active+clean\r\n\r\n\r\n[root@ln-ceph-rpm build]# ceph df detail\r\n--- RAW STORAGE ---\r\nCLASS  SIZE     AVAIL    USED    RAW USED  %RAW USED\r\nhdd    707 GiB  689 GiB  11 GiB    18 GiB       2.49\r\nTOTAL  707 GiB  689 GiB  11 GiB    18 GiB       2.49\r\n \r\n--- POOLS ---\r\nPOOL                   ID  PGS  STORED   (DATA)   (OMAP)  OBJECTS  USED     (DATA)   (OMAP)  %USED  MAX AVAIL  QUOTA OBJECTS  QUOTA BYTES  DIRTY  USED COMPR  UNDER COMPR\r\ndevice_health_metrics   1    1      0 B      0 B     0 B        0      0 B      0 B     0 B      0    260 GiB  N/A            N/A              0         0 B          0 B\r\ntest                    2   32  1.1 GiB  1.1 GiB     0 B      261  3.3 GiB  3.3 GiB     0 B   0.42    260 GiB  N/A            N/A            261         0 B          0 B\r\n\r\n/// we can see that \r\nSTORED = 1.1G     ///increase 1.0G --> 1.1G\r\n(DATA) = 1.1G     ///increase 1.0G --> 1.1G\r\nMAX AVAIL = 260G  ///increase 260G --> 260G\r\n</code></pre>\r\n\r\n\r\n\r\n",
+   "private_notes": false,
+   "updated_on": "2022-06-01T05:30:37Z",
+   "user": {
+    "id": 13267,
+    "name": "jianwei zhang"
+   }
+  },
+  {
+   "created_on": "2022-06-01T05:44:47Z",
+   "details": [],
+   "id": 216976,
+   "notes": "Problem1 step1 vs step2:\r\n1. ceph cluster initial state\r\n   STORED = 1.0G\r\n   (DATA) = 1.0G\r\n   MAX AVAIL = 260G\r\n2. kill 9 osd.0.pid - OSD.0 DOWN\r\n   STORED = 1.1G     ///increase 1.0G --> 1.1G\r\n   (DATA) = 1.1G     ///increase 1.0G --> 1.1G\r\n   MAX AVAIL = 286G  ///increase 260G --> 286G\r\n\r\n\r\nProblem step1 vs step3:\r\n1. ceph cluster initial state\r\n   STORED = 1.0G\r\n   (DATA) = 1.0G\r\n   MAX AVAIL = 260G\r\n3. kill 9 osd.0.pid - OSD.0 OUT\r\n   STORED = 1.1G     ///increase 1.0G --> 1.1G\r\n   (DATA) = 1.1G     ///increase 1.0G --> 1.1G\r\n   MAX AVAIL = 283G  ///increase 260G --> 283G\r\n\r\n\r\nFirst, we wrote 1G of rbd to the test storage pool of 3 copies\r\nBut ceph df detail shows that STORED/(DATA)/MAX AVAIL are all increased\r\nI don't think this is correct.\r\nThe downgrade should be the same as HEALTH_OK\r\n\r\n\r\nProblem2  step1 vs step4:\r\n1. ceph cluster initial state\r\n   STORED = 1.0G\r\n   (DATA) = 1.0G\r\n   MAX AVAIL = 260G\r\n4. kill 9 osd.0.pid - OSD.0 OUT unset nobackfill --> recovery HEALTH_OK\r\n   STORED = 1.1G     ///increase 1.0G --> 1.1G\r\n   (DATA) = 1.1G     ///increase 1.0G --> 1.1G\r\n   MAX AVAIL = 260G  ///increase 260G --> 260G\r\n\r\nceph df detail shows that STORED/(DATA) are all increased\r\nI don't think this is correct, because we only have 1G data\r\nThe downgrade should be the same as HEALTH_OK\r\n\r\nMAX AVAIL = 260G is not correct, because osd.0 already out, I don't think we should count osd.0 in\r\n\r\n",
+   "private_notes": false,
+   "updated_on": "2022-06-01T05:44:47Z",
+   "user": {
+    "id": 13267,
+    "name": "jianwei zhang"
+   }
+  },
+  {
+   "created_on": "2022-06-01T05:51:50Z",
+   "details": [],
+   "id": 216977,
+   "notes": "\u9488\u5bf9MAX AVAIL\u5b57\u6bb5\uff0c\u6211\u8ba4\u4e3a\u5e94\u8be5\u5c06down or out osd.0\u53bb\u9664\u6389\r\n\r\n<pre><code class=\"text\">\r\nint64_t PGMap::get_rule_avail(const OSDMap &osdmap, int ruleno) const {\r\n    map<int, float> wm;\r\n    int r = osdmap.crush->get_rule_weight_osd_map(ruleno, &wm);\r\n                                      $295 = std::map with 8 elements = {\r\n                                             [0] = 0.125,  ///down or out osd.0, still in the cluster\r\n                                             [1] = 0.125,\r\n                                             [2] = 0.125,\r\n                                             [3] = 0.125,\r\n                                             [4] = 0.125,\r\n                                             [5] = 0.125,\r\n                                             [6] = 0.125,\r\n                                             [7] = 0.125\r\n                                       }\r\n    if (r < 0) {\r\n        return r;\r\n    }\r\n    if (wm.empty()) {\r\n        return 0;\r\n    }\r\n\r\n    float fratio = osdmap.get_full_ratio();\r\n\r\n    int64_t min = -1;\r\n    for (auto p = wm.begin(); p != wm.end(); ++p) {\r\n        auto osd_info = osd_stat.find(p->first);\r\n        if (osd_info != osd_stat.end()) {\r\n            if (osd_info->second.statfs.total == 0 || p->second == 0) {\r\n                // osd must be out, hence its stats have been zeroed\r\n                // (unless we somehow managed to have a disk with size 0...)\r\n                //\r\n                // (p->second == 0), if osd weight is 0, no need to\r\n                // calculate proj below.\r\n                continue;\r\n            }\r\n            double unusable = (double)osd_info->second.statfs.kb() * (1.0 - fratio);\r\n            double avail = std::max(0.0, (double)osd_info->second.statfs.kb_avail() - unusable);\r\n            avail *= 1024.0;\r\n            int64_t proj = (int64_t)(avail / (double)p->second);  ///will cause a deviation in this calculation\r\n            if (min < 0 || proj < min) {\r\n                min = proj;\r\n            }\r\n        } else {\r\n            if (osdmap.is_up(p->first)) {\r\n                // This is a level 4 rather than an error, because we might have\r\n                // only just started, and not received the first stats message yet.\r\n                dout(4) << \"OSD \" << p->first << \" is up, but has no stats\" << dendl;\r\n            }\r\n        }\r\n    }\r\n    return min;\r\n}\r\n</code></pre>\r\n",
+   "private_notes": false,
+   "updated_on": "2022-06-01T05:51:50Z",
+   "user": {
+    "id": 13267,
+    "name": "jianwei zhang"
+   }
+  },
+  {
+   "created_on": "2022-06-01T05:59:34Z",
+   "details": [],
+   "id": 216979,
+   "notes": "for ceph df detail commands\r\n\r\nI don't think raw_used_rate should be adjusted:\r\n\r\n\r\n<pre><code class=\"text\">\r\n\u00a0 \u00a0 if (sum.num_object_copies > 0) {\r\n\u00a0 \u00a0 \u00a0 \u00a0 raw_used_rate *= (float)(sum.num_object_copies - sum.num_objects_degraded) / sum.num_object_copies;\r\n\u00a0 \u00a0 }\r\n</code></pre>\r\n\r\n\r\n\r\n<pre><code class=\"text\">\r\nvoid PGMapDigest::dump_object_stat_sum(TextTable &tbl, ceph::Formatter *f, const pool_stat_t &pool_stat, uint64_t avail,\r\n\u00a0 \u00a0 \u00a0 \u00a0 \u00a0 \u00a0 \u00a0 \u00a0 \u00a0 \u00a0 \u00a0 \u00a0 \u00a0 \u00a0 \u00a0 \u00a0 \u00a0 \u00a0 \u00a0 \u00a0        float raw_used_rate, bool verbose, bool per_pool, bool per_pool_omap, const pg_pool_t *pool) \r\n{\r\n\u00a0 \u00a0 const object_stat_sum_t &sum = pool_stat.stats.sum;\r\n\u00a0 \u00a0 const store_statfs_t statfs = pool_stat.store_stats;\r\n\r\n\u00a0 \u00a0 if (sum.num_object_copies > 0) {\r\n\u00a0 \u00a0 \u00a0 \u00a0 raw_used_rate *= (float)(sum.num_object_copies - sum.num_objects_degraded) / sum.num_object_copies;\r\n\u00a0 \u00a0 }\r\n\r\n\u00a0 \u00a0 uint64_t used_data_bytes = pool_stat.get_allocated_data_bytes(per_pool);\r\n\u00a0 \u00a0 uint64_t used_omap_bytes = pool_stat.get_allocated_omap_bytes(per_pool_omap);\r\n\u00a0 \u00a0 uint64_t used_bytes = used_data_bytes + used_omap_bytes;\r\n\r\n\u00a0 \u00a0 float used = 0.0;\r\n\u00a0 \u00a0 // note avail passed in is raw_avail, calc raw_used here.\r\n\u00a0 \u00a0 if (avail) {\r\n\u00a0 \u00a0 \u00a0 \u00a0 used = used_bytes;\r\n\u00a0 \u00a0 \u00a0 \u00a0 used /= used + avail;\r\n\u00a0 \u00a0 } else if (used_bytes) {\r\n\u00a0 \u00a0 \u00a0 \u00a0 used = 1.0;\r\n\u00a0 \u00a0 }\r\n\u00a0 \u00a0 auto avail_res = raw_used_rate ? avail / raw_used_rate : 0;\r\n\u00a0 \u00a0 // an approximation for actually stored user data\r\n\u00a0 \u00a0 auto stored_data_normalized = pool_stat.get_user_data_bytes(raw_used_rate, per_pool);\r\n\u00a0 \u00a0 auto stored_omap_normalized = pool_stat.get_user_omap_bytes(raw_used_rate, per_pool_omap);\r\n\u00a0 \u00a0 auto stored_normalized = stored_data_normalized + stored_omap_normalized;\r\n\u00a0 \u00a0 // same, amplied by replication or EC\r\n\u00a0 \u00a0 auto stored_raw = stored_normalized * raw_used_rate;\r\n\u00a0 \u00a0 if (f) {\r\n\u00a0 \u00a0 \u00a0 \u00a0 f->dump_int(\"stored\", stored_normalized);\r\n\u00a0 \u00a0 \u00a0 \u00a0 if (verbose) {\r\n\u00a0 \u00a0 \u00a0 \u00a0 \u00a0 \u00a0 f->dump_int(\"stored_data\", stored_data_normalized);\r\n\u00a0 \u00a0 \u00a0 \u00a0 \u00a0 \u00a0 f->dump_int(\"stored_omap\", stored_omap_normalized);\r\n\u00a0 \u00a0 \u00a0 \u00a0 }\r\n\u00a0 \u00a0 \u00a0 \u00a0 f->dump_int(\"objects\", sum.num_objects);\r\n\u00a0 \u00a0 \u00a0 \u00a0 f->dump_int(\"kb_used\", shift_round_up(used_bytes, 10));\r\n\u00a0 \u00a0 \u00a0 \u00a0 f->dump_int(\"bytes_used\", used_bytes);\r\n\u00a0 \u00a0 \u00a0 \u00a0 if (verbose) {\r\n\u00a0 \u00a0 \u00a0 \u00a0 \u00a0 \u00a0 f->dump_int(\"data_bytes_used\", used_data_bytes);\r\n\u00a0 \u00a0 \u00a0 \u00a0 \u00a0 \u00a0 f->dump_int(\"omap_bytes_used\", used_omap_bytes);\r\n\u00a0 \u00a0 \u00a0 \u00a0 }\r\n\u00a0 \u00a0 \u00a0 \u00a0 f->dump_float(\"percent_used\", used);\r\n\u00a0 \u00a0 \u00a0 \u00a0 f->dump_unsigned(\"max_avail\", avail_res);\r\n\u00a0 \u00a0 \u00a0 \u00a0 if (verbose) {\r\n\u00a0 \u00a0 \u00a0 \u00a0 \u00a0 \u00a0 f->dump_int(\"quota_objects\", pool->quota_max_objects);\r\n\u00a0 \u00a0 \u00a0 \u00a0 \u00a0 \u00a0 f->dump_int(\"quota_bytes\", pool->quota_max_bytes);\r\n\u00a0 \u00a0 \u00a0 \u00a0 \u00a0 \u00a0 f->dump_int(\"dirty\", sum.num_objects_dirty);\r\n\u00a0 \u00a0 \u00a0 \u00a0 \u00a0 \u00a0 f->dump_int(\"rd\", sum.num_rd);\r\n\u00a0 \u00a0 \u00a0 \u00a0 \u00a0 \u00a0 f->dump_int(\"rd_bytes\", sum.num_rd_kb * 1024ull);\r\n\u00a0 \u00a0 \u00a0 \u00a0 \u00a0 \u00a0 f->dump_int(\"wr\", sum.num_wr);\r\n\u00a0 \u00a0 \u00a0 \u00a0 \u00a0 \u00a0 f->dump_int(\"wr_bytes\", sum.num_wr_kb * 1024ull);\r\n\u00a0 \u00a0 \u00a0 \u00a0 \u00a0 \u00a0 f->dump_int(\"compress_bytes_used\", statfs.data_compressed_allocated);\r\n\u00a0 \u00a0 \u00a0 \u00a0 \u00a0 \u00a0 f->dump_int(\"compress_under_bytes\", statfs.data_compressed_original);\r\n\u00a0 \u00a0 \u00a0 \u00a0 \u00a0 \u00a0 // Stored by user amplified by replication\r\n\u00a0 \u00a0 \u00a0 \u00a0 \u00a0 \u00a0 f->dump_int(\"stored_raw\", stored_raw);\r\n\u00a0 \u00a0 \u00a0 \u00a0 \u00a0 \u00a0 f->dump_unsigned(\"avail_raw\", avail);\r\n\u00a0 \u00a0 \u00a0 \u00a0 }\r\n\u00a0 \u00a0 } else {\r\n\u00a0 \u00a0 \u00a0 \u00a0 tbl << stringify(byte_u_t(stored_normalized));\r\n\u00a0 \u00a0 \u00a0 \u00a0 if (verbose) {\r\n\u00a0 \u00a0 \u00a0 \u00a0 \u00a0 \u00a0 tbl << stringify(byte_u_t(stored_data_normalized));\r\n\u00a0 \u00a0 \u00a0 \u00a0 \u00a0 \u00a0 tbl << stringify(byte_u_t(stored_omap_normalized));\r\n\u00a0 \u00a0 \u00a0 \u00a0 }\r\n\u00a0 \u00a0 \u00a0 \u00a0 tbl << stringify(si_u_t(sum.num_objects));\r\n\u00a0 \u00a0 \u00a0 \u00a0 tbl << stringify(byte_u_t(used_bytes));\r\n\u00a0 \u00a0 \u00a0 \u00a0 if (verbose) {\r\n\u00a0 \u00a0 \u00a0 \u00a0 \u00a0 \u00a0 tbl << stringify(byte_u_t(used_data_bytes));\r\n\u00a0 \u00a0 \u00a0 \u00a0 \u00a0 \u00a0 tbl << stringify(byte_u_t(used_omap_bytes));\r\n\u00a0 \u00a0 \u00a0 \u00a0 }\r\n\u00a0 \u00a0 \u00a0 \u00a0 tbl << percentify(used * 100);\r\n\u00a0 \u00a0 \u00a0 \u00a0 tbl << stringify(byte_u_t(avail_res));\r\n\u00a0 \u00a0 \u00a0 \u00a0 if (verbose) {\r\n\u00a0 \u00a0 \u00a0 \u00a0 \u00a0 \u00a0 if (pool->quota_max_objects == 0)\r\n\u00a0 \u00a0 \u00a0 \u00a0 \u00a0 \u00a0 \u00a0 \u00a0 tbl << \"N/A\";\r\n\u00a0 \u00a0 \u00a0 \u00a0 \u00a0 \u00a0 else\r\n\u00a0 \u00a0 \u00a0 \u00a0 \u00a0 \u00a0 \u00a0 \u00a0 tbl << stringify(si_u_t(pool->quota_max_objects));\r\n\r\n\u00a0 \u00a0 \u00a0 \u00a0 \u00a0 \u00a0 if (pool->quota_max_bytes == 0)\r\n\u00a0 \u00a0 \u00a0 \u00a0 \u00a0 \u00a0 \u00a0 \u00a0 tbl << \"N/A\";\r\n\u00a0 \u00a0 \u00a0 \u00a0 \u00a0 \u00a0 else\r\n\u00a0 \u00a0 \u00a0 \u00a0 \u00a0 \u00a0 \u00a0 \u00a0 tbl << stringify(byte_u_t(pool->quota_max_bytes));\r\n\r\n\u00a0 \u00a0 \u00a0 \u00a0 \u00a0 \u00a0 tbl << stringify(si_u_t(sum.num_objects_dirty)) << stringify(byte_u_t(statfs.data_compressed_allocated))\r\n\u00a0 \u00a0 \u00a0 \u00a0 \u00a0 \u00a0 \u00a0 \u00a0 << stringify(byte_u_t(statfs.data_compressed_original));\r\n\u00a0 \u00a0 \u00a0 \u00a0 }\r\n\u00a0 \u00a0 }\r\n}\r\n</code></pre>\r\n",
+   "private_notes": false,
+   "updated_on": "2022-06-01T05:59:34Z",
+   "user": {
+    "id": 13267,
+    "name": "jianwei zhang"
+   }
+  },
+  {
+   "created_on": "2022-06-01T06:03:22Z",
+   "details": [],
+   "id": 216980,
+   "notes": "for Problem2 step1 vs step4:  \r\n\r\nosd.0 already out and recovery complete HEALTH_OK, but STORED/(DATA) 1.0G increase to 1.1G\r\n\r\nuser data only 1G\uff0c I think this is also problem\r\n\r\n<pre><code class=\"text\">\r\nProblem2 step1 vs step4:\r\n1. ceph cluster initial state\r\nSTORED = 1.0G\r\n(DATA) = 1.0G\r\n4. kill 9 osd.0.pid - OSD.0 OUT unset nobackfill --> recovery HEALTH_OK\r\nSTORED = 1.1G ///increase 1.0G --> 1.1G\r\n(DATA) = 1.1G ///increase 1.0G --> 1.1G\r\n</code></pre>\r\n",
+   "private_notes": false,
+   "updated_on": "2022-06-01T06:03:22Z",
+   "user": {
+    "id": 13267,
+    "name": "jianwei zhang"
+   }
+  },
+  {
+   "created_on": "2022-06-01T06:15:24Z",
+   "details": [],
+   "id": 216981,
+   "notes": "5. remove out osd.0\r\n\r\n<pre><code class=\"text\">\r\n[root@ln-ceph-rpm build]# ceph osd rm osd.0\r\nremoved osd.0\r\n\r\n[root@ln-ceph-rpm build]# ceph osd crush remove osd.0\r\nremoved item id 0 name 'osd.0' from crush map\r\n\r\n[root@ln-ceph-rpm build]# ceph osd df tree\r\nID   CLASS  WEIGHT   REWEIGHT  SIZE     RAW USE  DATA     OMAP     META      AVAIL    %USE  VAR   PGS  STATUS  TYPE NAME           \r\n -3               0         -      0 B      0 B      0 B      0 B       0 B      0 B     0     0    -          root myroot         \r\n -1         0.69011         -  707 GiB   18 GiB  3.6 GiB  6.0 MiB   7.0 GiB  689 GiB  2.49  1.00    -          root default        \r\n-11         0.19717         -  202 GiB  5.1 GiB  1.1 GiB  1.6 MiB   2.0 GiB  197 GiB  2.51  1.01    -              host ln-ceph-rpm\r\n  6    hdd  0.09859   1.00000  101 GiB  2.6 GiB  621 MiB  1.0 MiB  1023 MiB   98 GiB  2.58  1.03   17      up          osd.6       \r\n  7    hdd  0.09859   1.00000  101 GiB  2.5 GiB  481 MiB  596 KiB  1023 MiB   99 GiB  2.45  0.98   12      up          osd.7       \r\n -5         0.09859         -  101 GiB  2.4 GiB  421 MiB  921 KiB  1023 MiB   99 GiB  2.39  0.96    -              host node1      \r\n  1    hdd  0.09859   1.00000  101 GiB  2.4 GiB  421 MiB  921 KiB  1023 MiB   99 GiB  2.39  0.96   12      up          osd.1       \r\n -6         0.19717         -  202 GiB  5.0 GiB  1.0 GiB  1.8 MiB   2.0 GiB  197 GiB  2.50  1.00    -              host node2      \r\n  2    hdd  0.09859   1.00000  101 GiB  2.5 GiB  517 MiB  971 KiB  1023 MiB   98 GiB  2.48  0.99   15      up          osd.2       \r\n  3    hdd  0.09859   1.00000  101 GiB  2.5 GiB  549 MiB  903 KiB  1023 MiB   98 GiB  2.51  1.01   15      up          osd.3       \r\n -9         0.19717         -  202 GiB  5.1 GiB  1.1 GiB  1.7 MiB   2.0 GiB  197 GiB  2.53  1.01    -              host node3      \r\n  4    hdd  0.09859   1.00000  101 GiB  2.6 GiB  613 MiB  868 KiB  1023 MiB   98 GiB  2.57  1.03   15      up          osd.4       \r\n  5    hdd  0.09859   1.00000  101 GiB  2.5 GiB  521 MiB  862 KiB  1023 MiB   98 GiB  2.48  1.00   13      up          osd.5       \r\n                        TOTAL  707 GiB   18 GiB  3.6 GiB  6.0 MiB   7.0 GiB  689 GiB  2.49                                         \r\nMIN/MAX VAR: 0.96/1.03  STDDEV: 0.06\r\n\r\n\r\n[root@ln-ceph-rpm build]# ceph -s\r\n  cluster:\r\n    id:     afec64f8-d9ee-4262-9410-fcf907807e2c\r\n    health: HEALTH_OK\r\n \r\n  services:\r\n    mon: 3 daemons, quorum a,b,c (age 18m)\r\n    mgr: x(active, since 2h)\r\n    ioa: 0 daemonsno daemons active\r\n    osd: 7 osds: 7 up (since 55m), 7 in (since 49m)\r\n \r\n  data:\r\n    pools:   2 pools, 33 pgs\r\n    objects: 261 objects, 1.0 GiB\r\n    usage:   18 GiB used, 689 GiB / 707 GiB avail\r\n    pgs:     33 active+clean\r\n\r\n[root@ln-ceph-rpm build]# ceph df detail\r\n--- RAW STORAGE ---\r\nCLASS  SIZE     AVAIL    USED    RAW USED  %RAW USED\r\nhdd    707 GiB  689 GiB  11 GiB    18 GiB       2.49\r\nTOTAL  707 GiB  689 GiB  11 GiB    18 GiB       2.49\r\n \r\n--- POOLS ---\r\nPOOL                   ID  PGS  STORED   (DATA)   (OMAP)  OBJECTS  USED     (DATA)   (OMAP)  %USED  MAX AVAIL  QUOTA OBJECTS  QUOTA BYTES  DIRTY  USED COMPR  UNDER COMPR\r\ndevice_health_metrics   1    1      0 B      0 B     0 B        0      0 B      0 B     0 B      0    227 GiB  N/A            N/A              0         0 B          0 B\r\ntest                    2   32  1.0 GiB  1.0 GiB     0 B      261  3.0 GiB  3.0 GiB     0 B   0.44    227 GiB  N/A            N/A            261         0 B          0 B\r\n\r\n/// we can see that \r\nSTORED = 1.0G     ///decrease 1.1G --> 1.0G\r\n(DATA) = 1.0G     ///decrease 1.1G --> 1.0G\r\nMAX AVAIL = 227G  ///decrease 260G --> 227G\r\n</code></pre>\r\n",
+   "private_notes": false,
+   "updated_on": "2022-06-01T06:15:24Z",
+   "user": {
+    "id": 13267,
+    "name": "jianwei zhang"
+   }
+  },
+  {
+   "created_on": "2022-06-01T06:17:06Z",
+   "details": [],
+   "id": 216982,
+   "notes": "step4 vs step5:\r\n4. kill 9 osd.0.pid - OSD.0 OUT unset nobackfill --> recovery HEALTH_OK\r\nSTORED = 1.1G ///increase 1.0G --> 1.1G\r\n(DATA) = 1.1G ///increase 1.0G --> 1.1G\r\nMAX AVAIL = 260G ///increase 260G --> 260G\r\n5. remove out osd.0\r\nSTORED = 1.0G     ///decrease 1.1G --> 1.0G\r\n(DATA) = 1.0G     ///decrease 1.1G --> 1.0G\r\nMAX AVAIL = 227G  ///decrease 260G --> 227G\r\n\r\nbecome correct",
+   "private_notes": false,
+   "updated_on": "2022-06-01T06:17:06Z",
+   "user": {
+    "id": 13267,
+    "name": "jianwei zhang"
+   }
+  },
+  {
+   "created_on": "2022-06-01T07:18:57Z",
+   "details": [],
+   "id": 216990,
+   "notes": "The original intention of raising this question is that testers (users) are confused as to why MAX_AVAIL does not decrease but increases after osd down(out)?",
+   "private_notes": false,
+   "updated_on": "2022-06-01T07:18:57Z",
+   "user": {
+    "id": 13267,
+    "name": "jianwei zhang"
+   }
+  },
+  {
+   "created_on": "2022-06-01T08:15:14Z",
+   "details": [],
+   "id": 216993,
+   "notes": "<pre><code class=\"text\">\r\n4. kill 9 osd.0.pid - OSD.0 OUT unset nobackfill --> recovery HEALTH_OK\r\n     STORED = 1.1G     ///increase 1.0G --> 1.1G\r\n     (DATA) = 1.1G     ///increase 1.0G --> 1.1G\r\n     MAX AVAIL = 260G  ///equal 260G --> 260G\r\n     USED = 3.3G       ///increase 3.0G --> 3.3 G\r\n</code></pre>\r\n\r\nThe cluster has returned to HEALTH_OK\r\n\r\nWhy STORED/(DATA)=1.1G USED=3.3G?\r\n<pre><code class=\"text\">\r\nThis is due to out osd.0, \r\nin mempool::pgmap::unordered_map<int32_t, pool_stat_t> pg_pool_sum does not subtract used space on osd.0 { <pool, osd> : store_statfs_t }\r\n</code></pre>\r\n\r\nOnly after ceph osd rm osd.0 && ceph osd crush rm osd.0 is executed, and osd.0 is deleted from osdmap/crushmap, the space used by the pool on osd.0 can be subtracted from the pool\r\n\r\n\r\n\r\n",
+   "private_notes": false,
+   "updated_on": "2022-06-01T08:15:14Z",
+   "user": {
+    "id": 13267,
+    "name": "jianwei zhang"
+   }
+  },
+  {
+   "created_on": "2022-06-01T10:40:45Z",
+   "details": [],
+   "id": 216995,
+   "notes": "https://github.com/ceph/ceph/pull/46478",
+   "private_notes": false,
+   "updated_on": "2022-06-01T10:40:45Z",
+   "user": {
+    "id": 13267,
+    "name": "jianwei zhang"
+   }
+  },
+  {
+   "created_on": "2022-06-01T10:47:44Z",
+   "details": [
+    {
+     "name": "6020",
+     "new_value": "test.txt",
+     "old_value": null,
+     "property": "attachment"
+    }
+   ],
+   "id": 216996,
+   "notes": "jianwei zhang wrote:\r\n> https://github.com/ceph/ceph/pull/46478\r\n\r\ntest result\r\n",
+   "private_notes": false,
+   "updated_on": "2022-06-01T10:47:44Z",
+   "user": {
+    "id": 13267,
+    "name": "jianwei zhang"
+   }
+  },
+  {
+   "created_on": "2022-06-08T18:22:41Z",
+   "details": [
+    {
+     "name": "21",
+     "new_value": "46478",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 217627,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2022-06-08T18:22:41Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2022-06-08T18:23:39Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "13",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 217628,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2022-06-08T18:23:39Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2022-06-08T18:24:59Z",
+   "details": [
+    {
+     "name": "2",
+     "new_value": "octopus,quincy",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 217629,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2022-06-08T18:24:59Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2024-08-12T09:59:37Z",
+   "details": [
+    {
+     "name": "2",
+     "new_value": "quincy",
+     "old_value": "octopus,quincy",
+     "property": "cf"
+    }
+   ],
+   "id": 272957,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-08-12T09:59:37Z",
+   "user": {
+    "id": 4673,
+    "name": "Konstantin Shalygin"
+   }
+  },
+  {
+   "created_on": "2025-02-19T07:50:56Z",
+   "details": [
+    {
+     "name": "2",
+     "new_value": "",
+     "old_value": "quincy",
+     "property": "cf"
+    }
+   ],
+   "id": 287434,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2025-02-19T07:50:56Z",
+   "user": {
+    "id": 4673,
+    "name": "Konstantin Shalygin"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 13,
+  "is_closed": false,
+  "name": "Fix Under Review"
+ },
+ "subject": "use \"ceph df\" command found pool max avail increase when there are degraded objects in it ",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2025-02-19T07:50:56Z"
+}

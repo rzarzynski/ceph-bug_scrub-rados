@@ -1,0 +1,156 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 3579,
+  "name": "Stefan Kooman"
+ },
+ "category": {
+  "id": 111,
+  "name": "Administration/Usability"
+ },
+ "closed_on": null,
+ "created_on": "2017-12-14T20:17:59Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "546"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": null
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "ceph osd metadata reports wrong \"back_iface\". Example: ceph osd metadata 0\r\n\r\n{\r\n    \"id\": 0,\r\n    \"arch\": \"x86_64\",\r\n    \"back_addr\": \"[2001:7b8:80:1:0:1:2:1]:6820/1003144\",\r\n    \"back_iface\": \"ens2f0\",\r\n...\r\n\r\nReports \"back_iface\": \"ens2f0\" instead of \"internal\" interace of openvswitch port:\r\nroot@osd1:~$ ovs-vsctl show\r\nc00c102b-d64d-4999-9ab9-864ca7e77b0e\r\n    Bridge uplink\r\n        Port uplink\r\n            Interface uplink\r\n                type: internal\r\n        Port ceph\r\n            tag: 901\r\n            Interface ceph\r\n                type: internal\r\n        Port \"bond0\"\r\n            trunks: [901]\r\n            Interface \"ens2f1\"\r\n            Interface \"ens2f0\"\r\n    ovs_version: \"2.5.2\"\r\n\r\nosd1:~$ ip -6 a s ceph\r\n8: ceph: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 9000 state UNKNOWN qlen 1000\r\n    inet6 2001:7b8:80:1:0:1:2:1/64 scope global \r\n       valid_lft forever preferred_lft forever\r\n    inet6 fe80::947f:d0ff:fe57:bc3a/64 scope link \r\n       valid_lft forever preferred_lft forever\r\n\r\nThe interface ens2f0 is part of a (openvswitch) lacp port channel (just like ens2f1), but has no ip addresses associated with it:\r\n\r\n2: ens2f0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 9000 qdisc mq master ovs-system portid 3cfdfea524c0 state UP group default qlen 1000\r\n    link/ether 3c:fd:fe:a5:24:c0 brd ff:ff:ff:ff:ff:ff\r\n    inet6 fe80::3efd:feff:fea5:24c0/64 scope link \r\n       valid_lft forever preferred_lft forever\r\n3: ens2f1: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 9000 qdisc mq master ovs-system portid 3cfdfea524c1 state UP group default qlen 1000\r\n    link/ether 3c:fd:fe:a5:24:c1 brd ff:ff:ff:ff:ff:ff\r\n    inet6 fe80::3efd:feff:fea5:24c1/64 scope link\r\n\r\nSo, how come Ceph associate this inteface with the configured ip address?",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 22445,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2017-12-19T12:18:42Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "category_id",
+     "new_value": "111",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 103905,
+   "notes": "Hmm, this could well be the first time anyone's really tested the IPv6 path here.",
+   "private_notes": false,
+   "updated_on": "2017-12-19T12:18:42Z",
+   "user": {
+    "id": 1235,
+    "name": "John Spray"
+   }
+  },
+  {
+   "created_on": "2018-02-12T09:52:22Z",
+   "details": [],
+   "id": 107246,
+   "notes": "John Spray wrote:\r\n> Hmm, this could well be the first time anyone's really tested the IPv6 path here.\r\n\r\nhttps://github.com/ceph/ceph/pull/20128",
+   "private_notes": false,
+   "updated_on": "2018-02-12T09:52:22Z",
+   "user": {
+    "id": 2550,
+    "name": "cory gu"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": "2017-12-14",
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "ceph osd metadata reports wrong \"back_iface\"",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2018-02-12T09:52:22Z"
+}

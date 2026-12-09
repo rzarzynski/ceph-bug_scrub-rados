@@ -1,0 +1,168 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 10217,
+  "name": "Kamoltat (Junior) Sirivadhna"
+ },
+ "closed_on": null,
+ "created_on": "2022-03-10T15:35:54Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "This causes dead job: hit max job timeout\r\n\r\n/a/yuriw-2022-03-04_21:56:41-rados-wip-yuri4-testing-2022-03-03-1448-distro-default-smithi/6721637\r\n<pre>\r\n2022-03-05T10:00:47.896 INFO:tasks.ceph.mgr.y:Stopped\r\n2022-03-05T10:00:47.897 DEBUG:tasks.ceph.mgr.x:waiting for process to exit\r\n2022-03-05T10:00:47.898 INFO:teuthology.orchestra.run:waiting for 300\r\n2022-03-05T10:00:47.899 INFO:tasks.ceph.mgr.x:Stopped\r\n2022-03-05T10:00:47.899 INFO:teuthology.misc:Shutting down mon daemons...\r\n2022-03-05T10:00:47.900 DEBUG:tasks.ceph.mon.a:waiting for process to exit\r\n2022-03-05T10:00:47.901 INFO:teuthology.orchestra.run:waiting for 300\r\n2022-03-05T10:00:47.902 INFO:tasks.ceph.mon.a:Stopped\r\n2022-03-05T10:00:47.902 DEBUG:tasks.ceph.mon.c:waiting for process to exit\r\n2022-03-05T10:00:47.903 INFO:teuthology.orchestra.run:waiting for 300\r\n2022-03-05T10:00:47.904 INFO:tasks.ceph.mon.c:Stopped\r\n2022-03-05T10:00:47.905 DEBUG:tasks.ceph.mon.b:waiting for process to exit\r\n2022-03-05T10:00:47.905 INFO:teuthology.orchestra.run:waiting for 300\r\n2022-03-05T10:00:47.906 DEBUG:teuthology.orchestra.run:got remote process result: 42\r\n2022-03-05T10:00:47.907 ERROR:teuthology.orchestra.daemon.state:Error while waiting for process to exit\r\nTraceback (most recent call last):\r\n  File \"/home/teuthworker/src/github.com_ceph_ceph-c_c8f79f870e0d6a996c92d420e6256d312bac1c7c/qa/tasks/ceph.py\", line 1895, in task\r\n    yield\r\n  File \"/home/teuthworker/src/git.ceph.com_git_teuthology_eeaeee38264fad8a01fd1ce912d8908676ed64bc/teuthology/run_tasks.py\", line 176, in run_tasks\r\n    suppress = manager.__exit__(*exc_info)\r\n  File \"/usr/lib/python3.6/contextlib.py\", line 88, in __exit__\r\n    next(self.gen)\r\n  File \"/home/teuthworker/src/github.com_ceph_ceph-c_c8f79f870e0d6a996c92d420e6256d312bac1c7c/qa/tasks/thrashosds.py\", line 215, in task\r\n    cluster_manager.wait_for_all_osds_up()\r\n  File \"/home/teuthworker/src/github.com_ceph_ceph-c_c8f79f870e0d6a996c92d420e6256d312bac1c7c/qa/tasks/ceph_manager.py\", line 2759, in wait_for_all_osds_up\r\n    while not self.are_all_osds_up():\r\n  File \"/home/teuthworker/src/github.com_ceph_ceph-c_c8f79f870e0d6a996c92d420e6256d312bac1c7c/qa/tasks/ceph_manager.py\", line 2749, in are_all_osds_up\r\n    x = self.get_osd_dump()\r\n  File \"/home/teuthworker/src/github.com_ceph_ceph-c_c8f79f870e0d6a996c92d420e6256d312bac1c7c/qa/tasks/ceph_manager.py\", line 2522, in get_osd_dump\r\n    return self.get_osd_dump_json()['osds']\r\n  File \"/home/teuthworker/src/github.com_ceph_ceph-c_c8f79f870e0d6a996c92d420e6256d312bac1c7c/qa/tasks/ceph_manager.py\", line 2514, in get_osd_dump_json\r\n    out = self.raw_cluster_cmd('osd', 'dump', '--format=json')\r\n  File \"/home/teuthworker/src/github.com_ceph_ceph-c_c8f79f870e0d6a996c92d420e6256d312bac1c7c/qa/tasks/ceph_manager.py\", line 1597, in raw_cluster_cmd\r\n    return self.run_cluster_cmd(**kwargs).stdout.getvalue()\r\n  File \"/home/teuthworker/src/github.com_ceph_ceph-c_c8f79f870e0d6a996c92d420e6256d312bac1c7c/qa/tasks/ceph_manager.py\", line 1588, in run_cluster_cmd\r\n    return self.controller.run(**kwargs)\r\n  File \"/home/teuthworker/src/git.ceph.com_git_teuthology_eeaeee38264fad8a01fd1ce912d8908676ed64bc/teuthology/orchestra/remote.py\", line 509, in run\r\n    r = self._runner(client=self.ssh, name=self.shortname, **kwargs)\r\n  File \"/home/teuthworker/src/git.ceph.com_git_teuthology_eeaeee38264fad8a01fd1ce912d8908676ed64bc/teuthology/orchestra/run.py\", line 455, in run\r\n    r.wait()\r\n  File \"/home/teuthworker/src/git.ceph.com_git_teuthology_eeaeee38264fad8a01fd1ce912d8908676ed64bc/teuthology/orchestra/run.py\", line 161, in wait\r\n    self._raise_for_status()\r\n  File \"/home/teuthworker/src/git.ceph.com_git_teuthology_eeaeee38264fad8a01fd1ce912d8908676ed64bc/teuthology/orchestra/run.py\", line 183, in _raise_for_status\r\n    node=self.hostname, label=self.label\r\nteuthology.exceptions.CommandFailedError: Command failed on smithi039 with status 124: 'sudo adjust-ulimits ceph-coverage /home/ubuntu/cephtest/archive/coverage timeout 120 ceph --cluster ceph osd dump --format=json'\r\n\r\nDuring handling of the above exception, another exception occurred:\r\n\r\nTraceback (most recent call last):\r\n  File \"/home/teuthworker/src/github.com_ceph_ceph-c_c8f79f870e0d6a996c92d420e6256d312bac1c7c/qa/tasks/ceph.py\", line 1438, in run_daemon\r\n    yield\r\n  File \"/home/teuthworker/src/git.ceph.com_git_teuthology_eeaeee38264fad8a01fd1ce912d8908676ed64bc/teuthology/contextutil.py\", line 33, in nested\r\n    yield vars\r\n  File \"/home/teuthworker/src/github.com_ceph_ceph-c_c8f79f870e0d6a996c92d420e6256d312bac1c7c/qa/tasks/ceph.py\", line 1899, in task\r\n    ctx.managers[config['cluster']].stop_pg_num_changes()\r\n  File \"/home/teuthworker/src/github.com_ceph_ceph-c_c8f79f870e0d6a996c92d420e6256d312bac1c7c/qa/tasks/ceph_manager.py\", line 2280, in stop_pg_num_changes\r\n    osd_dump = self.get_osd_dump_json()\r\n  File \"/home/teuthworker/src/github.com_ceph_ceph-c_c8f79f870e0d6a996c92d420e6256d312bac1c7c/qa/tasks/ceph_manager.py\", line 2514, in get_osd_dump_json\r\n    out = self.raw_cluster_cmd('osd', 'dump', '--format=json')\r\n  File \"/home/teuthworker/src/github.com_ceph_ceph-c_c8f79f870e0d6a996c92d420e6256d312bac1c7c/qa/tasks/ceph_manager.py\", line 1597, in raw_cluster_cmd\r\n    return self.run_cluster_cmd(**kwargs).stdout.getvalue()\r\n  File \"/home/teuthworker/src/github.com_ceph_ceph-c_c8f79f870e0d6a996c92d420e6256d312bac1c7c/qa/tasks/ceph_manager.py\", line 1588, in run_cluster_cmd\r\n    return self.controller.run(**kwargs)\r\n  File \"/home/teuthworker/src/git.ceph.com_git_teuthology_eeaeee38264fad8a01fd1ce912d8908676ed64bc/teuthology/orchestra/remote.py\", line 509, in run\r\n    r = self._runner(client=self.ssh, name=self.shortname, **kwargs)\r\n  File \"/home/teuthworker/src/git.ceph.com_git_teuthology_eeaeee38264fad8a01fd1ce912d8908676ed64bc/teuthology/orchestra/run.py\", line 455, in run\r\n    r.wait()\r\n  File \"/home/teuthworker/src/git.ceph.com_git_teuthology_eeaeee38264fad8a01fd1ce912d8908676ed64bc/teuthology/orchestra/run.py\", line 161, in wait\r\n    self._raise_for_status()\r\n  File \"/home/teuthworker/src/git.ceph.com_git_teuthology_eeaeee38264fad8a01fd1ce912d8908676ed64bc/teuthology/orchestra/run.py\", line 183, in _raise_for_status\r\n</pre>",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 54521,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2022-03-10T23:46:49Z",
+   "details": [],
+   "id": 211779,
+   "notes": "This looks a lot like a valgrind failure, but there were unfortunately no osd logs collected.\r\n<pre><code class=\"text\">\r\nlflores@teuthology:/a/yuriw-2022-03-04_21:56:41-rados-wip-yuri4-testing-2022-03-03-1448-distro-default-smithi/6721637$ cat teuthology.log | grep \"Exit \"\r\n2022-03-05T04:07:51.117 INFO:tasks.ceph.osd.5.smithi125.stderr:==00:00:03:42.941 63268== Exit program on first error (--exit-on-first-error=yes)\r\n2022-03-05T04:13:03.265 INFO:tasks.ceph.mon.b.smithi125.stderr:==00:00:20:37.374 37296== Exit program on first error (--exit-on-first-error=yes)\r\n2022-03-05T04:13:09.568 INFO:tasks.ceph.osd.4.smithi125.stderr:==00:00:20:17.139 37933== Exit program on first error (--exit-on-first-error=yes)\r\n2022-03-05T04:13:09.680 INFO:tasks.ceph.osd.2.smithi039.stderr:==00:00:20:17.265 37830== Exit program on first error (--exit-on-first-error=yes)\r\n2022-03-05T04:13:09.778 INFO:tasks.ceph.osd.7.smithi125.stderr:==00:00:20:17.337 37934== Exit program on first error (--exit-on-first-error=yes)\r\n2022-03-05T04:13:09.839 INFO:tasks.ceph.osd.0.smithi039.stderr:==00:00:20:17.432 37825== Exit program on first error (--exit-on-first-error=yes)\r\n2022-03-05T04:13:09.941 INFO:tasks.ceph.osd.1.smithi039.stderr:==00:00:20:17.527 37832== Exit program on first error (--exit-on-first-error=yes)\r\n</code></pre>\r\n\r\nExited first on osd.5, smithi125. However, no logs were collected.\r\n\r\nSometimes this test fails because of a lagging/failed LibRados test or a failed ceph_assert. However, none of that is to be found in the teuthology log.\r\n",
+   "private_notes": false,
+   "updated_on": "2022-03-10T23:46:49Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2022-03-30T10:09:50Z",
+   "details": [],
+   "id": 213673,
+   "notes": "/a/yuriw-2022-03-29_21:35:01-rados-wip-yuri3-testing-2022-03-29-1133-distro-default-smithi/6767712",
+   "private_notes": false,
+   "updated_on": "2022-03-30T10:09:50Z",
+   "user": {
+    "id": 12136,
+    "name": "Aishwarya Mathuria"
+   }
+  },
+  {
+   "created_on": "2022-03-30T18:21:49Z",
+   "details": [],
+   "id": 213738,
+   "notes": "Aishwarya Mathuria wrote:\r\n> /a/yuriw-2022-03-29_21:35:01-rados-wip-yuri3-testing-2022-03-29-1133-distro-default-smithi/6767712\r\n\r\n/a/yuriw-2022-03-29_21:35:01-rados-wip-yuri3-testing-2022-03-29-1133-distro-default-smithi/6767712/remote/smithi109/log/valgrind/osd.6.log.gz - This is a dup of https://tracker.ceph.com/issues/52124",
+   "private_notes": false,
+   "updated_on": "2022-03-30T18:21:49Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  },
+  {
+   "created_on": "2022-03-30T18:27:29Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "11",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 213739,
+   "notes": "<pre>\r\n2022-03-05T10:00:50.833 DEBUG:tasks.ceph:file /var/log/ceph/valgrind/osd.0.log kind   <kind>Leak_PossiblyLost</kind>\r\n2022-03-05T10:00:50.833 ERROR:tasks.ceph:saw valgrind issue   <kind>Leak_PossiblyLost</kind> in /var/log/ceph/valgrind/osd.0.log\r\n2022-03-05T10:00:50.839 DEBUG:tasks.ceph:file /var/log/ceph/valgrind/osd.1.log kind   <kind>Leak_PossiblyLost</kind>\r\n2022-03-05T10:00:50.839 ERROR:tasks.ceph:saw valgrind issue   <kind>Leak_PossiblyLost</kind> in /var/log/ceph/valgrind/osd.1.log\r\n2022-03-05T10:00:50.846 DEBUG:tasks.ceph:file /var/log/ceph/valgrind/osd.2.log kind   <kind>Leak_PossiblyLost</kind>\r\n2022-03-05T10:00:50.847 ERROR:tasks.ceph:saw valgrind issue   <kind>Leak_PossiblyLost</kind> in /var/log/ceph/valgrind/osd.2.log\r\n2022-03-05T10:00:50.858 INFO:teuthology.orchestra.run.smithi125.stdout:/var/log/ceph/valgrind/mon.b.log:  <kind>Leak_IndirectlyLost</kind>\r\n2022-03-05T10:00:50.858 INFO:teuthology.orchestra.run.smithi125.stdout:/var/log/ceph/valgrind/osd.4.log:  <kind>Leak_PossiblyLost</kind>\r\n2022-03-05T10:00:50.859 INFO:teuthology.orchestra.run.smithi125.stdout:/var/log/ceph/valgrind/osd.5.log:  <kind>InvalidRead</kind>\r\n2022-03-05T10:00:50.859 INFO:teuthology.orchestra.run.smithi125.stdout:/var/log/ceph/valgrind/osd.7.log:  <kind>Leak_PossiblyLost</kind>\r\n2022-03-05T10:00:50.859 DEBUG:tasks.ceph:file /var/log/ceph/valgrind/mon.b.log kind   <kind>Leak_IndirectlyLost</kind>\r\n2022-03-05T10:00:50.860 ERROR:tasks.ceph:saw valgrind issue   <kind>Leak_IndirectlyLost</kind> in /var/log/ceph/valgrind/mon.b.log\r\n2022-03-05T10:00:50.865 DEBUG:tasks.ceph:file /var/log/ceph/valgrind/osd.4.log kind   <kind>Leak_PossiblyLost</kind>\r\n2022-03-05T10:00:50.866 ERROR:tasks.ceph:saw valgrind issue   <kind>Leak_PossiblyLost</kind> in /var/log/ceph/valgrind/osd.4.log\r\n2022-03-05T10:00:50.872 DEBUG:tasks.ceph:file /var/log/ceph/valgrind/osd.5.log kind   <kind>InvalidRead</kind>\r\n2022-03-05T10:00:50.872 ERROR:tasks.ceph:saw valgrind issue   <kind>InvalidRead</kind> in /var/log/ceph/valgrind/osd.5.log\r\n2022-03-05T10:00:50.879 DEBUG:tasks.ceph:file /var/log/ceph/valgrind/osd.7.log kind   <kind>Leak_PossiblyLost</kind>\r\n2022-03-05T10:00:50.879 ERROR:tasks.ceph:saw valgrind issue   <kind>Leak_PossiblyLost</kind> in /var/log/ceph/valgrind/osd.7.log\r\n</pre>\r\n\r\nWe still need don't have the valgrind logs\r\n",
+   "private_notes": false,
+   "updated_on": "2022-03-30T18:27:29Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 11,
+  "is_closed": false,
+  "name": "Need More Info"
+ },
+ "subject": "daemon: Error while waiting for process to exit",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2022-03-30T18:27:29Z"
+}

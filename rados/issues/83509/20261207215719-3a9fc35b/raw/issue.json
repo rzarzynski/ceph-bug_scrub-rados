@@ -1,0 +1,227 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 15786,
+  "name": "Matty Williams"
+ },
+ "closed_on": null,
+ "created_on": "2026-11-24T12:07:46Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Q/A"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": ""
+  }
+ ],
+ "description": "h2. Description\r\n\r\nh3. Summary\r\n\r\n`rados/upgrade/parallel` installs squid, upgrades the cluster to the branch under test, then runs the `rados_api` workunits from squid (`CEPH_REF=squid`). The squid `ceph_test_cls_refcount` binary now contains tests for `obj_refcount::wildcard_owner`. If the OSDs were upgraded to a build without that change, three `TestClsRefcount.*` tests fail. This is a version skew between the squid test and the upgraded build. It is not an OSD or upgrade fault.\r\n\r\nThe squid `ceph-test` package is 19.2.7-337-g69592810 (squid HEAD, 2026-11-16). It includes:\r\n- `cdade6aaf74` cls/refcount: track the owner of the wildcard reference\r\n- `c1e0d768bfb` test/cls_refcount: test wildcard ownership and repeated puts\r\n\r\nThese are the squid backports of main commits `f8a9593d696` and `cf536feb061` (both 2026-09-29). The umbrella branch didn't have backports of these commits, so was `obj_refcount` at version 2 with `retired_refs` but no `wildcard_owner`.\r\n\r\nI believe this issue is caused by the fact that the squid backport (squid #81866/PR 72825) of issue https://tracker.ceph.com/issues/81312 was merged before the umbrella backport (umbrella #81864/PR 72821). My assumption is that the same issue will be present in tentacle, until the tentacle backport (tentacle #81868/PR 72824) is merged too, but this hasn't been tested.\r\n\r\nThis issue should be resolved when all of the backports for https://tracker.ceph.com/issues/81312 have been merged.\r\n\r\nh3. Jobs that hit this\r\n\r\nBoth of these run from `skanta-2026-11-21_04:34:59-rados-wip-bharath32-testing-20261121.005100-umbrella-distro-default-trial`:\r\n\r\n| Job | Description |\r\n| 775926 | `rados/upgrade/parallel/{0-random-distro$/{ubuntu_22.04} 0-start 1-tasks mon_election/classic overrides/{upgrade_ignorelist_health} upgrade-sequence workload/{ec-rados-default rados_api rados_loadgenbig rbd_import_export test_rbd_api test_rbd_python}}` |\r\n| 776083 | `rados/upgrade/parallel/{0-random-distro$/{ubuntu_22.04} 0-start 1-tasks mon_election/connectivity overrides/{upgrade_ignorelist_health} upgrade-sequence workload/{ec-rados-default rados_api rados_loadgenbig rbd_import_export test_rbd_api test_rbd_python}}` |\r\n\r\nExpected to hit it too (not verified):\r\n- Other `rados/upgrade/parallel` variants that include the `rados_api` workload, which runs `cls/test_cls_refcount.sh`.\r\n- Any suite that runs squid's `qa/workunits/cls` or `ceph_test_cls_refcount` against an OSD build older than `f8a9593d696`.\r\n\r\nBranch under test: `wip-bharath32-testing-20261121.005100-umbrella` @ `bad7abd7700c61bf465b5ecb0275eb46e4dbb3ad`, whose main merge-base is `64c25741846` (2026-06-10).\r\n\r\nh3. Diagnostic log lines\r\n\r\n`teuthology.log` shows the following.\r\n\r\nFailure reason (`summary.yaml`):\r\n<pre>\r\nCommand failed (workunit test cls/test_cls_refcount.sh) on trial043 with status 1: '... CEPH_REF=squid ... qa/workunits/cls/test_cls_refcount.sh'\r\n</pre>\r\n\r\nThe test binary comes from the squid package, not the build under test:\r\n<pre>\r\nPulling from https://3.chacra.ceph.com/r/ceph/squid/69592810fff0235afc7f76a1a8f55421d0b3aa70/ubuntu/jammy/flavors/default/\r\nPreparing to unpack .../087-ceph-test_19.2.7-337-g69592810-1jammy_amd64.deb ...\r\n</pre>\r\n\r\nThe key assertion output:\r\n<pre>\r\n[ RUN      ] TestClsRefcount.owned_wildcard\r\n./src/test/cls_refcount/test_cls_refcount.cc:63: Failure\r\nExpected equality of these values:\r\n  retired\r\n    Which is: {}\r\n  actual.retired_refs\r\n    Which is: { \"copy\", \"copy2\" }\r\n./src/test/cls_refcount/test_cls_refcount.cc:64: Failure\r\nExpected equality of these values:\r\n  owner\r\n    Which is: \"source\"\r\n  actual.wildcard_owner\r\n    Which is: \"\"\r\n[  FAILED  ] TestClsRefcount.owned_wildcard\r\n</pre>\r\n\r\nThe final summary:\r\n<pre>\r\n[  PASSED  ] 12 tests.\r\n[  FAILED  ] 3 tests, listed below:\r\n[  FAILED  ] TestClsRefcount.owned_wildcard\r\n[  FAILED  ] TestClsRefcount.retired_tags_dropped\r\n[  FAILED  ] TestClsRefcount.retired_tags_dropped_without_wildcard\r\n</pre>\r\n\r\nQuick signature for scripting:\r\n<pre>\r\ngrep -E \"FAILED  \\] TestClsRefcount\\.(owned_wildcard|retired_tags_dropped)\" teuthology.log\r\ngrep -E \"actual\\.wildcard_owner\" teuthology.log\r\n</pre>\r\n\r\nWhat distinguishes this from a real OSD or refcount bug:\r\n- The cluster was healthy: 8 OSDs up and in, all PGs `active+clean`.\r\n- The other `cls_refcount` tests pass, including `wildcard_without_owner`.\r\n- `retired_refs` is populated and `wildcard_owner` is empty, which is what an OSD without the owner change produces.\r\n- The failures are identical in both jobs.\r\n\r\nh3. How to reproduce\r\n\r\n1. Check out a branch whose `src/cls/refcount` lacks `f8a9593d696`, for example the umbrella SHA above:\r\n<pre>\r\n   git show bad7abd7700c:src/cls/refcount/cls_refcount_ops.h | grep -c wildcard_owner   # -> 0\r\n</pre>\r\n2. Schedule the suite with the broken branch:\r\n<pre>\r\n   teuthology-suite -s rados/upgrade/parallel -c <branch-lacking-f8a9593d696> -m trial \\\r\n     --filter \"rados_api\"\r\n</pre>\r\n3. Or reproduce manually. On a cluster whose OSDs run a build without `wildcard_owner`, install squid `ceph-test` \u2265 19.2.7-337 (a build that includes `c1e0d768bfb`) and run:\r\n<pre>\r\n   ceph_test_cls_refcount --gtest_filter='TestClsRefcount.*'\r\n</pre>\r\n   Expect 3 failures and 1 pass (`wildcard_without_owner`).",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 83509,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2026-11-24T13:15:49Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "81312",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 387597,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-11-24T13:15:49Z",
+   "user": {
+    "id": 15786,
+    "name": "Matty Williams"
+   }
+  },
+  {
+   "created_on": "2026-11-24T13:27:01Z",
+   "details": [
+    {
+     "name": "description",
+     "new_value": "h2. Description\r\n\r\nh3. Summary\r\n\r\n`rados/upgrade/parallel` installs squid, upgrades the cluster to the branch under test, then runs the `rados_api` workunits from squid (`CEPH_REF=squid`). The squid `ceph_test_cls_refcount` binary now contains tests for `obj_refcount::wildcard_owner`. If the OSDs were upgraded to a build without that change, three `TestClsRefcount.*` tests fail. This is a version skew between the squid test and the upgraded build. It is not an OSD or upgrade fault.\r\n\r\nThe squid `ceph-test` package is 19.2.7-337-g69592810 (squid HEAD, 2026-11-16). It includes:\r\n- `cdade6aaf74` cls/refcount: track the owner of the wildcard reference\r\n- `c1e0d768bfb` test/cls_refcount: test wildcard ownership and repeated puts\r\n\r\nThese are the squid backports of main commits `f8a9593d696` and `cf536feb061` (both 2026-09-29). The umbrella branch didn't have backports of these commits, so was `obj_refcount` at version 2 with `retired_refs` but no `wildcard_owner`.\r\n\r\nI believe this issue is caused by the fact that the squid backport (squid #81866/PR #72825) of issue https://tracker.ceph.com/issues/81312 was merged before the umbrella backport (umbrella #81864/PR #72821). My assumption is that the same issue will be present in tentacle, until the tentacle backport (tentacle #81868/PR #72824) is merged too, but this hasn't been tested.\r\n\r\nThis issue should be resolved when all of the backports for https://tracker.ceph.com/issues/81312 have been merged.\r\n\r\nh3. Jobs that hit this\r\n\r\nBoth of these run from `skanta-2026-11-21_04:34:59-rados-wip-bharath32-testing-20261121.005100-umbrella-distro-default-trial`:\r\n\r\n| Job | Description |\r\n| 775926 | `rados/upgrade/parallel/{0-random-distro$/{ubuntu_22.04} 0-start 1-tasks mon_election/classic overrides/{upgrade_ignorelist_health} upgrade-sequence workload/{ec-rados-default rados_api rados_loadgenbig rbd_import_export test_rbd_api test_rbd_python}}` |\r\n| 776083 | `rados/upgrade/parallel/{0-random-distro$/{ubuntu_22.04} 0-start 1-tasks mon_election/connectivity overrides/{upgrade_ignorelist_health} upgrade-sequence workload/{ec-rados-default rados_api rados_loadgenbig rbd_import_export test_rbd_api test_rbd_python}}` |\r\n\r\nExpected to hit it too (not verified):\r\n- Other `rados/upgrade/parallel` variants that include the `rados_api` workload, which runs `cls/test_cls_refcount.sh`.\r\n- Any suite that runs squid's `qa/workunits/cls` or `ceph_test_cls_refcount` against an OSD build older than `f8a9593d696`.\r\n\r\nBranch under test: `wip-bharath32-testing-20261121.005100-umbrella` @ `bad7abd7700c61bf465b5ecb0275eb46e4dbb3ad`, whose main merge-base is `64c25741846` (2026-06-10).\r\n\r\nh3. Diagnostic log lines\r\n\r\n`teuthology.log` shows the following.\r\n\r\nFailure reason (`summary.yaml`):\r\n<pre>\r\nCommand failed (workunit test cls/test_cls_refcount.sh) on trial043 with status 1: '... CEPH_REF=squid ... qa/workunits/cls/test_cls_refcount.sh'\r\n</pre>\r\n\r\nThe test binary comes from the squid package, not the build under test:\r\n<pre>\r\nPulling from https://3.chacra.ceph.com/r/ceph/squid/69592810fff0235afc7f76a1a8f55421d0b3aa70/ubuntu/jammy/flavors/default/\r\nPreparing to unpack .../087-ceph-test_19.2.7-337-g69592810-1jammy_amd64.deb ...\r\n</pre>\r\n\r\nThe key assertion output:\r\n<pre>\r\n[ RUN      ] TestClsRefcount.owned_wildcard\r\n./src/test/cls_refcount/test_cls_refcount.cc:63: Failure\r\nExpected equality of these values:\r\n  retired\r\n    Which is: {}\r\n  actual.retired_refs\r\n    Which is: { \"copy\", \"copy2\" }\r\n./src/test/cls_refcount/test_cls_refcount.cc:64: Failure\r\nExpected equality of these values:\r\n  owner\r\n    Which is: \"source\"\r\n  actual.wildcard_owner\r\n    Which is: \"\"\r\n[  FAILED  ] TestClsRefcount.owned_wildcard\r\n</pre>\r\n\r\nThe final summary:\r\n<pre>\r\n[  PASSED  ] 12 tests.\r\n[  FAILED  ] 3 tests, listed below:\r\n[  FAILED  ] TestClsRefcount.owned_wildcard\r\n[  FAILED  ] TestClsRefcount.retired_tags_dropped\r\n[  FAILED  ] TestClsRefcount.retired_tags_dropped_without_wildcard\r\n</pre>\r\n\r\nQuick signature for scripting:\r\n<pre>\r\ngrep -E \"FAILED  \\] TestClsRefcount\\.(owned_wildcard|retired_tags_dropped)\" teuthology.log\r\ngrep -E \"actual\\.wildcard_owner\" teuthology.log\r\n</pre>\r\n\r\nWhat distinguishes this from a real OSD or refcount bug:\r\n- The cluster was healthy: 8 OSDs up and in, all PGs `active+clean`.\r\n- The other `cls_refcount` tests pass, including `wildcard_without_owner`.\r\n- `retired_refs` is populated and `wildcard_owner` is empty, which is what an OSD without the owner change produces.\r\n- The failures are identical in both jobs.\r\n\r\nh3. How to reproduce\r\n\r\n1. Check out a branch whose `src/cls/refcount` lacks `f8a9593d696`, for example the umbrella SHA above:\r\n<pre>\r\n   git show bad7abd7700c:src/cls/refcount/cls_refcount_ops.h | grep -c wildcard_owner   # -> 0\r\n</pre>\r\n2. Schedule the suite with the broken branch:\r\n<pre>\r\n   teuthology-suite -s rados/upgrade/parallel -c <branch-lacking-f8a9593d696> -m trial \\\r\n     --filter \"rados_api\"\r\n</pre>\r\n3. Or reproduce manually. On a cluster whose OSDs run a build without `wildcard_owner`, install squid `ceph-test` \u2265 19.2.7-337 (a build that includes `c1e0d768bfb`) and run:\r\n<pre>\r\n   ceph_test_cls_refcount --gtest_filter='TestClsRefcount.*'\r\n</pre>\r\n   Expect 3 failures and 1 pass (`wildcard_without_owner`).",
+     "old_value": "h2. Description\r\n\r\nh3. Summary\r\n\r\n`rados/upgrade/parallel` installs squid, upgrades the cluster to the branch under test, then runs the `rados_api` workunits from squid (`CEPH_REF=squid`). The squid `ceph_test_cls_refcount` binary now contains tests for `obj_refcount::wildcard_owner`. If the OSDs were upgraded to a build without that change, three `TestClsRefcount.*` tests fail. This is a version skew between the squid test and the upgraded build. It is not an OSD or upgrade fault.\r\n\r\nThe squid `ceph-test` package is 19.2.7-337-g69592810 (squid HEAD, 2026-11-16). It includes:\r\n- `cdade6aaf74` cls/refcount: track the owner of the wildcard reference\r\n- `c1e0d768bfb` test/cls_refcount: test wildcard ownership and repeated puts\r\n\r\nThese are the squid backports of main commits `f8a9593d696` and `cf536feb061` (both 2026-09-29). The umbrella branch doesn't seem to have backports of these commits, so has `obj_refcount` at version 2 with `retired_refs` but no `wildcard_owner`.\r\n\r\nh3. Jobs that hit this\r\n\r\nBoth of these run from `skanta-2026-11-21_04:34:59-rados-wip-bharath32-testing-20261121.005100-umbrella-distro-default-trial`:\r\n\r\n| Job | Description |\r\n| 775926 | `rados/upgrade/parallel/{0-random-distro$/{ubuntu_22.04} 0-start 1-tasks mon_election/classic overrides/{upgrade_ignorelist_health} upgrade-sequence workload/{ec-rados-default rados_api rados_loadgenbig rbd_import_export test_rbd_api test_rbd_python}}` |\r\n| 776083 | `rados/upgrade/parallel/{0-random-distro$/{ubuntu_22.04} 0-start 1-tasks mon_election/connectivity overrides/{upgrade_ignorelist_health} upgrade-sequence workload/{ec-rados-default rados_api rados_loadgenbig rbd_import_export test_rbd_api test_rbd_python}}` |\r\n\r\nExpected to hit it too (not verified):\r\n- Other `rados/upgrade/parallel` variants that include the `rados_api` workload, which runs `cls/test_cls_refcount.sh`.\r\n- Any suite that runs squid's `qa/workunits/cls` or `ceph_test_cls_refcount` against an OSD build older than `f8a9593d696`.\r\n\r\nBranch under test: `wip-bharath32-testing-20261121.005100-umbrella` @ `bad7abd7700c61bf465b5ecb0275eb46e4dbb3ad`, whose main merge-base is `64c25741846` (2026-06-10).\r\n\r\nh3. Diagnostic log lines\r\n\r\n`teuthology.log` shows the following.\r\n\r\nFailure reason (`summary.yaml`):\r\n<pre>\r\nCommand failed (workunit test cls/test_cls_refcount.sh) on trial043 with status 1: '... CEPH_REF=squid ... qa/workunits/cls/test_cls_refcount.sh'\r\n</pre>\r\n\r\nThe test binary comes from the squid package, not the build under test:\r\n<pre>\r\nPulling from https://3.chacra.ceph.com/r/ceph/squid/69592810fff0235afc7f76a1a8f55421d0b3aa70/ubuntu/jammy/flavors/default/\r\nPreparing to unpack .../087-ceph-test_19.2.7-337-g69592810-1jammy_amd64.deb ...\r\n</pre>\r\n\r\nThe key assertion output:\r\n<pre>\r\n[ RUN      ] TestClsRefcount.owned_wildcard\r\n./src/test/cls_refcount/test_cls_refcount.cc:63: Failure\r\nExpected equality of these values:\r\n  retired\r\n    Which is: {}\r\n  actual.retired_refs\r\n    Which is: { \"copy\", \"copy2\" }\r\n./src/test/cls_refcount/test_cls_refcount.cc:64: Failure\r\nExpected equality of these values:\r\n  owner\r\n    Which is: \"source\"\r\n  actual.wildcard_owner\r\n    Which is: \"\"\r\n[  FAILED  ] TestClsRefcount.owned_wildcard\r\n</pre>\r\n\r\nThe final summary:\r\n<pre>\r\n[  PASSED  ] 12 tests.\r\n[  FAILED  ] 3 tests, listed below:\r\n[  FAILED  ] TestClsRefcount.owned_wildcard\r\n[  FAILED  ] TestClsRefcount.retired_tags_dropped\r\n[  FAILED  ] TestClsRefcount.retired_tags_dropped_without_wildcard\r\n</pre>\r\n\r\nQuick signature for scripting:\r\n<pre>\r\ngrep -E \"FAILED  \\] TestClsRefcount\\.(owned_wildcard|retired_tags_dropped)\" teuthology.log\r\ngrep -E \"actual\\.wildcard_owner\" teuthology.log\r\n</pre>\r\n\r\nWhat distinguishes this from a real OSD or refcount bug:\r\n- The cluster was healthy: 8 OSDs up and in, all PGs `active+clean`.\r\n- The other `cls_refcount` tests pass, including `wildcard_without_owner`.\r\n- `retired_refs` is populated and `wildcard_owner` is empty, which is what an OSD without the owner change produces.\r\n- The failures are identical in both jobs.\r\n\r\nh3. How to reproduce\r\n\r\n1. Check out a branch whose `src/cls/refcount` lacks `f8a9593d696`, for example the umbrella SHA above:\r\n<pre>\r\n   git show bad7abd7700c:src/cls/refcount/cls_refcount_ops.h | grep -c wildcard_owner   # -> 0\r\n</pre>\r\n2. Schedule the suite with the broken branch:\r\n<pre>\r\n   teuthology-suite -s rados/upgrade/parallel -c <branch-lacking-f8a9593d696> -m trial \\\r\n     --filter \"rados_api\"\r\n</pre>\r\n3. Or reproduce manually. On a cluster whose OSDs run a build without `wildcard_owner`, install squid `ceph-test` \u2265 19.2.7-337 (a build that includes `c1e0d768bfb`) and run:\r\n<pre>\r\n   ceph_test_cls_refcount --gtest_filter='TestClsRefcount.*'\r\n</pre>\r\n   Expect 3 failures and 1 pass (`wildcard_without_owner`).\r\n\r\nh3. Recommendation\r\n\r\n1. **Immediate:** rebase or merge the affected integration branch onto a main that includes `f8a9593d696` and `cf536feb061`. That makes the upgraded OSDs match what the squid test expects. These failures can be marked as known/unrelated to the PRs in the testing batch.\r\n2. **Verify the other release branches:** check that tentacle (and any other branch used as an upgrade target) has the backport of `f8a9593d696`. If not, `rados/upgrade/parallel` from squid will fail the same way there. Either backport it, or stop running that test against those targets.\r\n3. **Longer term, for the QA suite:** squid's workunit tests are pinned to `CEPH_REF=squid` and run against the upgraded cluster. A test added to squid for a new OSD feature will fail against any older upgrade target.\r\n   - Run the workunit from the build under test, or\r\n   - Pin `CEPH_REF` to the SHA that was originally installed.\r\n4. **Mixed-version safety:** the `cdade6aaf74` message says an older OSD drops the owner when it rewrites the xattr, so the feature encodes with compat 3 once an owner is set. Confirm that downgrade or mixed-version path is acceptable for objects an upgraded OSD has already stamped with an owner, since this test run exercises exactly that skew.",
+     "property": "attr"
+    }
+   ],
+   "id": 387598,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-11-24T13:27:01Z",
+   "user": {
+    "id": 15786,
+    "name": "Matty Williams"
+   }
+  },
+  {
+   "created_on": "2026-11-24T13:28:06Z",
+   "details": [
+    {
+     "name": "description",
+     "new_value": "h2. Description\r\n\r\nh3. Summary\r\n\r\n`rados/upgrade/parallel` installs squid, upgrades the cluster to the branch under test, then runs the `rados_api` workunits from squid (`CEPH_REF=squid`). The squid `ceph_test_cls_refcount` binary now contains tests for `obj_refcount::wildcard_owner`. If the OSDs were upgraded to a build without that change, three `TestClsRefcount.*` tests fail. This is a version skew between the squid test and the upgraded build. It is not an OSD or upgrade fault.\r\n\r\nThe squid `ceph-test` package is 19.2.7-337-g69592810 (squid HEAD, 2026-11-16). It includes:\r\n- `cdade6aaf74` cls/refcount: track the owner of the wildcard reference\r\n- `c1e0d768bfb` test/cls_refcount: test wildcard ownership and repeated puts\r\n\r\nThese are the squid backports of main commits `f8a9593d696` and `cf536feb061` (both 2026-09-29). The umbrella branch didn't have backports of these commits, so was `obj_refcount` at version 2 with `retired_refs` but no `wildcard_owner`.\r\n\r\nI believe this issue is caused by the fact that the squid backport (squid #81866/PR 72825) of issue https://tracker.ceph.com/issues/81312 was merged before the umbrella backport (umbrella #81864/PR 72821). My assumption is that the same issue will be present in tentacle, until the tentacle backport (tentacle #81868/PR 72824) is merged too, but this hasn't been tested.\r\n\r\nThis issue should be resolved when all of the backports for https://tracker.ceph.com/issues/81312 have been merged.\r\n\r\nh3. Jobs that hit this\r\n\r\nBoth of these run from `skanta-2026-11-21_04:34:59-rados-wip-bharath32-testing-20261121.005100-umbrella-distro-default-trial`:\r\n\r\n| Job | Description |\r\n| 775926 | `rados/upgrade/parallel/{0-random-distro$/{ubuntu_22.04} 0-start 1-tasks mon_election/classic overrides/{upgrade_ignorelist_health} upgrade-sequence workload/{ec-rados-default rados_api rados_loadgenbig rbd_import_export test_rbd_api test_rbd_python}}` |\r\n| 776083 | `rados/upgrade/parallel/{0-random-distro$/{ubuntu_22.04} 0-start 1-tasks mon_election/connectivity overrides/{upgrade_ignorelist_health} upgrade-sequence workload/{ec-rados-default rados_api rados_loadgenbig rbd_import_export test_rbd_api test_rbd_python}}` |\r\n\r\nExpected to hit it too (not verified):\r\n- Other `rados/upgrade/parallel` variants that include the `rados_api` workload, which runs `cls/test_cls_refcount.sh`.\r\n- Any suite that runs squid's `qa/workunits/cls` or `ceph_test_cls_refcount` against an OSD build older than `f8a9593d696`.\r\n\r\nBranch under test: `wip-bharath32-testing-20261121.005100-umbrella` @ `bad7abd7700c61bf465b5ecb0275eb46e4dbb3ad`, whose main merge-base is `64c25741846` (2026-06-10).\r\n\r\nh3. Diagnostic log lines\r\n\r\n`teuthology.log` shows the following.\r\n\r\nFailure reason (`summary.yaml`):\r\n<pre>\r\nCommand failed (workunit test cls/test_cls_refcount.sh) on trial043 with status 1: '... CEPH_REF=squid ... qa/workunits/cls/test_cls_refcount.sh'\r\n</pre>\r\n\r\nThe test binary comes from the squid package, not the build under test:\r\n<pre>\r\nPulling from https://3.chacra.ceph.com/r/ceph/squid/69592810fff0235afc7f76a1a8f55421d0b3aa70/ubuntu/jammy/flavors/default/\r\nPreparing to unpack .../087-ceph-test_19.2.7-337-g69592810-1jammy_amd64.deb ...\r\n</pre>\r\n\r\nThe key assertion output:\r\n<pre>\r\n[ RUN      ] TestClsRefcount.owned_wildcard\r\n./src/test/cls_refcount/test_cls_refcount.cc:63: Failure\r\nExpected equality of these values:\r\n  retired\r\n    Which is: {}\r\n  actual.retired_refs\r\n    Which is: { \"copy\", \"copy2\" }\r\n./src/test/cls_refcount/test_cls_refcount.cc:64: Failure\r\nExpected equality of these values:\r\n  owner\r\n    Which is: \"source\"\r\n  actual.wildcard_owner\r\n    Which is: \"\"\r\n[  FAILED  ] TestClsRefcount.owned_wildcard\r\n</pre>\r\n\r\nThe final summary:\r\n<pre>\r\n[  PASSED  ] 12 tests.\r\n[  FAILED  ] 3 tests, listed below:\r\n[  FAILED  ] TestClsRefcount.owned_wildcard\r\n[  FAILED  ] TestClsRefcount.retired_tags_dropped\r\n[  FAILED  ] TestClsRefcount.retired_tags_dropped_without_wildcard\r\n</pre>\r\n\r\nQuick signature for scripting:\r\n<pre>\r\ngrep -E \"FAILED  \\] TestClsRefcount\\.(owned_wildcard|retired_tags_dropped)\" teuthology.log\r\ngrep -E \"actual\\.wildcard_owner\" teuthology.log\r\n</pre>\r\n\r\nWhat distinguishes this from a real OSD or refcount bug:\r\n- The cluster was healthy: 8 OSDs up and in, all PGs `active+clean`.\r\n- The other `cls_refcount` tests pass, including `wildcard_without_owner`.\r\n- `retired_refs` is populated and `wildcard_owner` is empty, which is what an OSD without the owner change produces.\r\n- The failures are identical in both jobs.\r\n\r\nh3. How to reproduce\r\n\r\n1. Check out a branch whose `src/cls/refcount` lacks `f8a9593d696`, for example the umbrella SHA above:\r\n<pre>\r\n   git show bad7abd7700c:src/cls/refcount/cls_refcount_ops.h | grep -c wildcard_owner   # -> 0\r\n</pre>\r\n2. Schedule the suite with the broken branch:\r\n<pre>\r\n   teuthology-suite -s rados/upgrade/parallel -c <branch-lacking-f8a9593d696> -m trial \\\r\n     --filter \"rados_api\"\r\n</pre>\r\n3. Or reproduce manually. On a cluster whose OSDs run a build without `wildcard_owner`, install squid `ceph-test` \u2265 19.2.7-337 (a build that includes `c1e0d768bfb`) and run:\r\n<pre>\r\n   ceph_test_cls_refcount --gtest_filter='TestClsRefcount.*'\r\n</pre>\r\n   Expect 3 failures and 1 pass (`wildcard_without_owner`).",
+     "old_value": "h2. Description\r\n\r\nh3. Summary\r\n\r\n`rados/upgrade/parallel` installs squid, upgrades the cluster to the branch under test, then runs the `rados_api` workunits from squid (`CEPH_REF=squid`). The squid `ceph_test_cls_refcount` binary now contains tests for `obj_refcount::wildcard_owner`. If the OSDs were upgraded to a build without that change, three `TestClsRefcount.*` tests fail. This is a version skew between the squid test and the upgraded build. It is not an OSD or upgrade fault.\r\n\r\nThe squid `ceph-test` package is 19.2.7-337-g69592810 (squid HEAD, 2026-11-16). It includes:\r\n- `cdade6aaf74` cls/refcount: track the owner of the wildcard reference\r\n- `c1e0d768bfb` test/cls_refcount: test wildcard ownership and repeated puts\r\n\r\nThese are the squid backports of main commits `f8a9593d696` and `cf536feb061` (both 2026-09-29). The umbrella branch didn't have backports of these commits, so was `obj_refcount` at version 2 with `retired_refs` but no `wildcard_owner`.\r\n\r\nI believe this issue is caused by the fact that the squid backport (squid #81866/PR #72825) of issue https://tracker.ceph.com/issues/81312 was merged before the umbrella backport (umbrella #81864/PR #72821). My assumption is that the same issue will be present in tentacle, until the tentacle backport (tentacle #81868/PR #72824) is merged too, but this hasn't been tested.\r\n\r\nThis issue should be resolved when all of the backports for https://tracker.ceph.com/issues/81312 have been merged.\r\n\r\nh3. Jobs that hit this\r\n\r\nBoth of these run from `skanta-2026-11-21_04:34:59-rados-wip-bharath32-testing-20261121.005100-umbrella-distro-default-trial`:\r\n\r\n| Job | Description |\r\n| 775926 | `rados/upgrade/parallel/{0-random-distro$/{ubuntu_22.04} 0-start 1-tasks mon_election/classic overrides/{upgrade_ignorelist_health} upgrade-sequence workload/{ec-rados-default rados_api rados_loadgenbig rbd_import_export test_rbd_api test_rbd_python}}` |\r\n| 776083 | `rados/upgrade/parallel/{0-random-distro$/{ubuntu_22.04} 0-start 1-tasks mon_election/connectivity overrides/{upgrade_ignorelist_health} upgrade-sequence workload/{ec-rados-default rados_api rados_loadgenbig rbd_import_export test_rbd_api test_rbd_python}}` |\r\n\r\nExpected to hit it too (not verified):\r\n- Other `rados/upgrade/parallel` variants that include the `rados_api` workload, which runs `cls/test_cls_refcount.sh`.\r\n- Any suite that runs squid's `qa/workunits/cls` or `ceph_test_cls_refcount` against an OSD build older than `f8a9593d696`.\r\n\r\nBranch under test: `wip-bharath32-testing-20261121.005100-umbrella` @ `bad7abd7700c61bf465b5ecb0275eb46e4dbb3ad`, whose main merge-base is `64c25741846` (2026-06-10).\r\n\r\nh3. Diagnostic log lines\r\n\r\n`teuthology.log` shows the following.\r\n\r\nFailure reason (`summary.yaml`):\r\n<pre>\r\nCommand failed (workunit test cls/test_cls_refcount.sh) on trial043 with status 1: '... CEPH_REF=squid ... qa/workunits/cls/test_cls_refcount.sh'\r\n</pre>\r\n\r\nThe test binary comes from the squid package, not the build under test:\r\n<pre>\r\nPulling from https://3.chacra.ceph.com/r/ceph/squid/69592810fff0235afc7f76a1a8f55421d0b3aa70/ubuntu/jammy/flavors/default/\r\nPreparing to unpack .../087-ceph-test_19.2.7-337-g69592810-1jammy_amd64.deb ...\r\n</pre>\r\n\r\nThe key assertion output:\r\n<pre>\r\n[ RUN      ] TestClsRefcount.owned_wildcard\r\n./src/test/cls_refcount/test_cls_refcount.cc:63: Failure\r\nExpected equality of these values:\r\n  retired\r\n    Which is: {}\r\n  actual.retired_refs\r\n    Which is: { \"copy\", \"copy2\" }\r\n./src/test/cls_refcount/test_cls_refcount.cc:64: Failure\r\nExpected equality of these values:\r\n  owner\r\n    Which is: \"source\"\r\n  actual.wildcard_owner\r\n    Which is: \"\"\r\n[  FAILED  ] TestClsRefcount.owned_wildcard\r\n</pre>\r\n\r\nThe final summary:\r\n<pre>\r\n[  PASSED  ] 12 tests.\r\n[  FAILED  ] 3 tests, listed below:\r\n[  FAILED  ] TestClsRefcount.owned_wildcard\r\n[  FAILED  ] TestClsRefcount.retired_tags_dropped\r\n[  FAILED  ] TestClsRefcount.retired_tags_dropped_without_wildcard\r\n</pre>\r\n\r\nQuick signature for scripting:\r\n<pre>\r\ngrep -E \"FAILED  \\] TestClsRefcount\\.(owned_wildcard|retired_tags_dropped)\" teuthology.log\r\ngrep -E \"actual\\.wildcard_owner\" teuthology.log\r\n</pre>\r\n\r\nWhat distinguishes this from a real OSD or refcount bug:\r\n- The cluster was healthy: 8 OSDs up and in, all PGs `active+clean`.\r\n- The other `cls_refcount` tests pass, including `wildcard_without_owner`.\r\n- `retired_refs` is populated and `wildcard_owner` is empty, which is what an OSD without the owner change produces.\r\n- The failures are identical in both jobs.\r\n\r\nh3. How to reproduce\r\n\r\n1. Check out a branch whose `src/cls/refcount` lacks `f8a9593d696`, for example the umbrella SHA above:\r\n<pre>\r\n   git show bad7abd7700c:src/cls/refcount/cls_refcount_ops.h | grep -c wildcard_owner   # -> 0\r\n</pre>\r\n2. Schedule the suite with the broken branch:\r\n<pre>\r\n   teuthology-suite -s rados/upgrade/parallel -c <branch-lacking-f8a9593d696> -m trial \\\r\n     --filter \"rados_api\"\r\n</pre>\r\n3. Or reproduce manually. On a cluster whose OSDs run a build without `wildcard_owner`, install squid `ceph-test` \u2265 19.2.7-337 (a build that includes `c1e0d768bfb`) and run:\r\n<pre>\r\n   ceph_test_cls_refcount --gtest_filter='TestClsRefcount.*'\r\n</pre>\r\n   Expect 3 failures and 1 pass (`wildcard_without_owner`).",
+     "property": "attr"
+    }
+   ],
+   "id": 387599,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-11-24T13:28:06Z",
+   "user": {
+    "id": 15786,
+    "name": "Matty Williams"
+   }
+  },
+  {
+   "created_on": "2026-11-24T13:45:10Z",
+   "details": [],
+   "id": 387610,
+   "notes": "/a/skanta-2026-11-21_04:34:59-rados-wip-bharath32-testing-20261121.005100-umbrella-distro-default-trial/775926\n/a/skanta-2026-11-21_04:34:59-rados-wip-bharath32-testing-20261121.005100-umbrella-distro-default-trial/776083",
+   "private_notes": false,
+   "updated_on": "2026-11-24T13:45:10Z",
+   "user": {
+    "id": 15786,
+    "name": "Matty Williams"
+   }
+  },
+  {
+   "created_on": "2026-11-24T17:38:02Z",
+   "details": [],
+   "id": 387675,
+   "notes": "/a/yuriw-2026-11-13_00:36:30-rados-wip-yuri6-testing-20261112.195612-umbrella-distro-default-trial/758594\r\n/a/yuriw-2026-11-13_00:36:30-rados-wip-yuri6-testing-20261112.195612-umbrella-distro-default-trial/758940\r\n\r\n<pre>\r\n2026-11-13T13:07:10.299 INFO:tasks.workunit.client.0.trial100.stdout:[  FAILED  ] 3 tests, listed below:\r\n2026-11-13T13:07:10.300 INFO:tasks.workunit.client.0.trial100.stdout:[  FAILED  ] TestClsRefcount.owned_wildcard\r\n2026-11-13T13:07:10.300 INFO:tasks.workunit.client.0.trial100.stdout:[  FAILED  ] TestClsRefcount.retired_tags_dropped\r\n2026-11-13T13:07:10.300 INFO:tasks.workunit.client.0.trial100.stdout:[  FAILED  ] TestClsRefcount.retired_tags_dropped_without_wildcard\r\n</pre>",
+   "private_notes": false,
+   "updated_on": "2026-11-24T17:38:02Z",
+   "user": {
+    "id": 12136,
+    "name": "Aishwarya Mathuria"
+   }
+  },
+  {
+   "created_on": "2026-11-25T20:51:08Z",
+   "details": [],
+   "id": 387967,
+   "notes": "> I believe this issue is caused by the fact that the squid backport (squid #81866/PR 72825) of issue https://tracker.ceph.com/issues/81312 was merged before the umbrella backport (umbrella #81864/PR 72821). My assumption is that the same issue will be present in tentacle, until the tentacle backport (tentacle #81868/PR 72824) is merged too, but this hasn't been tested.\r\n\r\nLet's monitor the backports.",
+   "private_notes": false,
+   "updated_on": "2026-11-25T20:51:08Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-12-07T21:57:19Z",
+   "details": [],
+   "id": 390775,
+   "notes": "Bump up! Keep looking.",
+   "private_notes": false,
+   "updated_on": "2026-12-07T21:57:19Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "relations": [
+  {
+   "delay": null,
+   "id": 27199,
+   "issue_id": 81312,
+   "issue_to_id": 83509,
+   "relation_type": "relates"
+  }
+ ],
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "qa: rados/upgrade/parallel fails cls/test_cls_refcount.sh when squid ceph-test (with refcount wildcard_owner tests) runs against an OSD build that lacks the cls_refcount wildcard_owner change",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2026-12-07T21:57:19Z"
+}

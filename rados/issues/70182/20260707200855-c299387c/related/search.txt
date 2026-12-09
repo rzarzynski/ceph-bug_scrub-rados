@@ -1,0 +1,25 @@
+signature: assert: ret
+signature: function: OSDService::get_map
+signature: function: OSDShard::prime_merges
+signature: function: OSD::consume_map
+signature: function: OSD::_committed_osd_maps
+signature: function: Finisher::finisher_thread_entry
+query: ret OSDService::get_map
+found: 52464: Bug #52464 (New): FAILED ceph_assert(current_shard->second->valid())
+excerpt: 52464: I've got a cephadm cluster I use for testing, and this morning one of the OSDs crashed down in bluestore code: <pre> Aug 31 09:51:40 cephadm2 ceph-osd[20497]: get compressor snappy = 0x55b3c18b1b90 Aug 31 09:51:40 cephadm2 ceph-osd[20497]: bluestore(/var/lib/ceph/osd/ceph-0) _open_fm::NCB::freelist_
+found: 52145: Bug #52145 (Duplicate): crash: OSDMapRef OSDService::get_map(epoch_t): assert(ret)
+excerpt: 52145: http://telemetry.front.sepia.ceph.com:4000/d/jByk5HaMz/crash-spec-x-ray?orgId=1&var-sig_v2=3b9698aa938dbbb1fbbcfcd93d46c1ca40d951eca6deb57168c81702ec3ae521 Assert condition: ret Assert function: OSDMapRef OSDService::get_map(epoch_t) Sanitized backtrace: <pre> OSDService::get_map(unsigned int) OSD::
+found: 51889: Bug #51889 (Triaged): crash: OSDMapRef OSDService::get_map(epoch_t): assert(ret)
+excerpt: 51889: http://telemetry.front.sepia.ceph.com:4000/d/jByk5HaMz/crash-spec-x-ray?orgId=1&var-sig_v2=c2113a82e309c85fb6722417d7bb261722f1afad6a67b71199702e530d41349e Assert condition: ret Assert function: OSDMapRef OSDService::get_map(epoch_t) Sanitized backtrace: <pre> OSD::init() main() __libc_start_main() 
+found: 48855: Bug #48855 (New): OSD_SUPERBLOCK Checksum failed after node restart
+excerpt: 48855: 【scene】 After the OSD node is restarted, the OSD power on process reads OSD_SUPERBLOCK,checksum verification failed, resulting in the OSD can not start. 【ceph log】 2021-01-12 13:13:19.501663 7f6086e72d00 0 set uid:gid to 167:167 (ceph:ceph) 2021-01-12 13:13:19.501693 7f6086e72d00 0 ceph version 12.2
+found: 47667: Support #47667 (Resolved): CEPH OS Not starting
+excerpt: 47667: one of CEPH OSD not starting -5> 2020-09-28 13:27:02.912 7f8f15738d80 -1 bdev(0x560e9cf57c00 /var/lib/ceph/osd/ceph-23/block) read stalled read 0x5905e50000~9000 (direct) since 2102.62s, timeout is 5s -4> 2020-09-28 13:27:02.912 7f8f15738d80 -1 bluestore(/var/lib/ceph/osd/ceph-23) _do_read bdev-read
+found: 39525: Bug #39525 (Resolved): lz4 compressor corrupts data when buffers are unaligned
+excerpt: 39525: In conjunction with taking a new storage server online we observed that 5 out of the 6 SSDs we use to store metadata (with 3-fold replication) went offline, and crash every time they try to restart with an abort signal in OSDMap::decode, which means our CephFS storage is no longer available. Here is
+found: 24450: Bug #24450 (Duplicate): OSD Caught signal (Aborted)
+excerpt: 24450: Hi, I have done a rolling_upgrade to mimic with ceph-ansible. It works perfect! Now, I want to deploy new OSDs, but the OSDs get always down status. The logfile shows: <pre> 2018-06-07 13:53:01.064 7f17f1499700 -1 *** Caught signal (Aborted) ** in thread 7f17f1499700 thread_name:ms_dispatch ceph ver
+found: 24423: Bug #24423 (Resolved): failed to load OSD map for epoch X, got 0 bytes
+excerpt: 24423: After upgrading to Mimic I deleted a non-lvm OSD and recreated it with 'ceph-volume lvm prepare --bluestore --data /dev/sdX'. Now the OSD fails to start with the following error: 2018-06-05 13:27:49.189 7f79e4def240 0 osd.3 0 done with init, starting boot process 2018-06-05 13:27:49.189 7f79e4def240
+found: 23492: Bug #23492 (Resolved): Abort in OSDMap::decode() during qa/standalone/erasure-code/test-erasure-eio.sh
+excerpt: 23492: dzafman-2018-03-28_15:20:23-rados:standalone-wip-zafman-testing-distro-basic-smithi/2331804 In TEST_rados_get_bad_size_shard_0 a ceph-osd startup of osd.3 resulted in the following crash. This was incidental to taking osd.3 down to corrupt an object using ceph-objectstore-tool. <pre> 2018-03-28T22:4

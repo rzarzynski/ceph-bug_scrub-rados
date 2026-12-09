@@ -1,0 +1,144 @@
+{
+ "attachments": [
+  {
+   "author": {
+    "id": 6996,
+    "name": "Debashis Mondal"
+   },
+   "content_type": "text/plain",
+   "content_url": "https://tracker.ceph.com/attachments/download/3262/rados_pool_rollback.txt",
+   "created_on": "2018-02-26T04:35:09Z",
+   "description": "",
+   "filename": "rados_pool_rollback.txt",
+   "filesize": 538,
+   "id": 3262
+  }
+ ],
+ "author": {
+  "id": 6996,
+  "name": "Debashis Mondal"
+ },
+ "closed_on": null,
+ "created_on": "2018-02-26T04:35:23Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "532"
+   ]
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": null
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "Execution Steps:\r\n------------------\r\n\r\n1.  Creating a pool \r\n       # ceph osd pool create testpool 16 16\r\n2.  Add  two objects in pool\r\n      # rados -p testpool put myobject1 tmp.txt\r\n      # rados -p testpool put myobject2 tmp.txt\r\n3. Check the pool content\r\n      #  rados -p testpool ls\r\n4. Create a snapshot of the pool\r\n      #  rados -p testpool mksnap testpool-snap\r\n5. Remove two objects one by one from the pool\r\n       #  rados -p pooltest1 rm myobject1\r\n       #  rados -p pooltest1 rm myobject2\r\n6. Rollback the pool data from snapshot\r\n      # rados -p testpool rollback myobject1 testpool-snap\r\n     [Note :- Only mentioned object is roll backed from snapshot]\r\n\r\nObservation\r\n------------\r\nRados pool rollback has a feature to rollback entire pool from snapshot. But ,it only allows to rollback the specific object. \r\nBut if multiple objects are being deleted then rollback the pool data is complex. So there should be an option to rollback the entire pool from a certain point.\r\n\r\nSolution:\r\n----------\r\nCode level investigation is necessary to enhance the feature and to propose other solutions. We are analyzing the code.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 23129,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2018-02-26T04:37:45Z",
+   "details": [],
+   "id": 108011,
+   "notes": "rados -p testpool rollback myobject1 testpool-snap\r\n\r\n [Note :- Only mentioned object is roll backed from snapshot]",
+   "private_notes": false,
+   "updated_on": "2018-02-26T04:37:45Z",
+   "user": {
+    "id": 6996,
+    "name": "Debashis Mondal"
+   }
+  },
+  {
+   "created_on": "2018-02-26T13:10:12Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "9",
+     "property": "attr"
+    }
+   ],
+   "id": 108027,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2018-02-26T13:10:12Z",
+   "user": {
+    "id": 2027,
+    "name": "Jason Dillaman"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": "2018-02-26",
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "After creating a snapshot of a rados pool when we try to rollback the pool it allows only specific object to rollback.",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 2,
+  "name": "Feature"
+ },
+ "updated_on": "2018-02-26T13:10:12Z"
+}

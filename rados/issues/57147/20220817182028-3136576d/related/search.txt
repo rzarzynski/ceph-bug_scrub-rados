@@ -1,0 +1,30 @@
+signature: function: ReplicatedBackend::_do_push
+signature: function: ReplicatedBackend::_handle_message
+signature: function: PGBackend::handle_message
+signature: function: PrimaryLogPG::do_request
+signature: function: ThreadPool::TPHandle
+signature: function: OSD::dequeue_op
+signature: function: OSD::ShardedOpWQ::_process
+signature: function: ShardedThreadPool::shardedthreadpool_worker
+signature: function: ShardedThreadPool::WorkThreadSharded::entry
+query: ReplicatedBackend::_do_push
+found: 80587: Bug #80587 (Duplicate): rados/singleton/all/thrash-backfill-full: [ERR] : full status failsafe engaged, dropping updates, now 95% full
+excerpt: 80587: description: rados/singleton/{all/thrash-backfill-full mon_election/classic msgr-failures/few msgr/async-v2only objectstore/{bluestore/{alloc$/{stupid} base mem$/{normal-1} onode-segment$/{none} write$/{v1/{compr$/{no$/{no}} v1}}}} rados supported-random-distro/{centos_9.stream}} /a/pdonnell-2026-09
+found: 80415: Bug #80415 (Backporting): src/osd/ReplicatedBackend.cc: ceph_abort_msg("Out of space (failsafe) processing push request")
+excerpt: 80415: Seen in https://pulpito.ceph.com/skanta-2026-09-03_10:37:47-rados-wip-bharath10-testing-20260903.050751-main-distro-default-trial/534739/ description: rados/singleton/{all/thrash-backfill-full mon_election/classic msgr-failures/none msgr/async objectstore/{bluestore/{alloc$/{stupid} base mem$/{norma
+found: 70942: Bug #70942 (Resolved): src/osd/PeeringState.cc: PeeringState::recover_got - ceph_assert(info.last_complete == info.last_update)
+excerpt: 70942: /a/lflores-2025-04-11_19:10:45-rados-wip-lflores-testing-3-2025-04-11-1140-distro-default-smithi/8235991 <pre> 2025-04-11T21:05:37.718 DEBUG:teuthology.orchestra.run.smithi016:> sudo adjust-ulimits ceph-coverage /home/ubuntu/cephtest/archive/coverage timeout 120 ceph --cluster ceph osd set noscrub 2
+found: 62470: Bug #62470 (Need More Info): Rook: OSD Crash Looping / Caught signal (Aborted) / thread_name:tp_osd_tp
+excerpt: 62470: After a discussion on Rook Github:[[https://github.com/rook/rook/discussions/12713#discussioncomment-6730118]], they suggested I open a Ceph issue. Two crash looping OSDs (on different nodes). * one OSD is doing a rapid crash loop, can only stay up for a few seconds of recovery and crashes * the oth
+found: 60987: Bug #60987 (New): crash: pread64()
+excerpt: 60987: http://telemetry.front.sepia.ceph.com:4000/d/jByk5HaMz/crash-spec-x-ray?orgId=1&var-sig_v2=2b3aab535f51775f6d65a49701b5492259bc279a06912e26765ce4b01f8dc633 Sanitized backtrace: <pre> pread64() KernelDevice::read(unsigned long, unsigned long, ceph::buffer::list*, IOContext*, bool) BlueFS::_read(BlueF
+found: 60655: Bug #60655 (New): crash: ceph_crc32c_sctp()
+excerpt: 60655: http://telemetry.front.sepia.ceph.com:4000/d/jByk5HaMz/crash-spec-x-ray?orgId=1&var-sig_v2=2a800c486e71f463ef3b82b5add7f1e5c190f551e6d83886a914050d4fb3bdf9 Sanitized backtrace: <pre> ceph_crc32c_sctp() ceph::buffer::list::iterator_impl<true>::crc32c(unsigned long, unsigned int) bluestore_blob_t::cal
+found: 60652: Bug #60652 (New): crash: virtual int RocksDBStore::get(const string&, const char*, size_t, ceph::bufferlist*): abort
+excerpt: 60652: http://telemetry.front.sepia.ceph.com:4000/d/jByk5HaMz/crash-spec-x-ray?orgId=1&var-sig_v2=f689b7aa63c9824ec2b6d892e7542a2ebecf5bdffbc36fee75729d31bcaa2a7d Assert condition: abort Assert function: virtual int RocksDBStore::get(const string&, const char*, size_t, ceph::bufferlist*) Sanitized backtrac
+found: 60605: Bug #60605 (New): crash: void BlueStore::Blob::get_ref(BlueStore::Collection*, uint32_t, uint32_t): assert(get_blob().get_logical_length() != 0)
+excerpt: 60605: http://telemetry.front.sepia.ceph.com:4000/d/jByk5HaMz/crash-spec-x-ray?orgId=1&var-sig_v2=c4c5e80f0ecbb086053bdf34faac5ee9a967769049799ff8e93c296246387778 Assert condition: get_blob().get_logical_length() != 0 Assert function: void BlueStore::Blob::get_ref(BlueStore::Collection*, uint32_t, uint32_t
+found: 60353: Bug #60353 (New): crash: bool BlueStore::ExtentMap::spans_shard(uint32_t, uint32_t): assert(s >= 0)
+excerpt: 60353: http://telemetry.front.sepia.ceph.com:4000/d/jByk5HaMz/crash-spec-x-ray?orgId=1&var-sig_v2=90d74768a6fb792c5a7a39a417604695578d69a1dfeafa6f32fa34bf5f1ac4cd Assert condition: s >= 0 Assert function: bool BlueStore::ExtentMap::spans_shard(uint32_t, uint32_t) Sanitized backtrace: <pre> BlueStore::Exten
+found: 60316: Bug #60316 (New): crash: BlueStore::Extent::~Extent()
+excerpt: 60316: http://telemetry.front.sepia.ceph.com:4000/d/jByk5HaMz/crash-spec-x-ray?orgId=1&var-sig_v2=33deabb9b90ce5da2adeea9e7732efe8f99a7b19b0b50edb0272ea68871a6620 Sanitized backtrace: <pre> BlueStore::Extent::~Extent() BlueStore::Onode::put() LruOnodeCacheShard::_trim_to(unsigned long) BlueStore::OnodeSpac

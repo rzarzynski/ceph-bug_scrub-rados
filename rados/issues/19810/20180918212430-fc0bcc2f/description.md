@@ -1,0 +1,1 @@
+We merged https://github.com/ceph/ceph/pull/14504 without noticing that it prevented *all* OSD map trimming, because it still passed all our nightlies. This got fixed (https://github.com/ceph/ceph/pull/14855), but we should add map trimming checks somewhere during the shutdown or evaluation process.

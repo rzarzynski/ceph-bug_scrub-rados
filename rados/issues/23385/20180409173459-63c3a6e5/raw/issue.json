@@ -1,0 +1,178 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 7407,
+  "name": "rongzhen zhan"
+ },
+ "closed_on": null,
+ "created_on": "2018-03-16T09:11:36Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Community (user)"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "518"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "OSD"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": null
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "my ceph on arm 4.4.52-armada-17.06.2.I put a object into rados.when scrub the pg with handle,the master osd crash.below log and gdb debug info  \r\n<pre><c(gdb) bt\r\n#0  0x7f85809c in std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >::_Alloc_hider::_Alloc_hider (__a=..., __dat=<optimized out>, this=<optimized out>)\r\n    at /usr/include/c++/6.3.0/bits/basic_string.h:110\r\n#1  std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >::basic_string (__str=..., this=<optimized out>) at /usr/include/c++/6.3.0/bits/basic_string.h:399\r\n#2  object_t::object_t (this=<optimized out>) at /usr/src/debug/ceph-src/10.2.3-r0/git/src/include/object.h:32\r\n#3  hobject_t::hobject_t (this=0x8599d190, rhs=...) at /usr/src/debug/ceph-src/10.2.3-r0/git/src/common/hobject.h:97\r\n#4  0x7f91ded8 in std::pair<hobject_t const, ScrubMap::object>::pair<hobject_t const&, 0u>(std::tuple<hobject_t const&>&, std::tuple<>&, std::_Index_tuple<0u>, std::_Index_tuple<>) (\r\n    __tuple2=<synthetic pointer>..., __tuple1=..., this=0x8599d190) at /usr/include/c++/6.3.0/tuple:1586\r\n#5  std::pair<hobject_t const, ScrubMap::object>::pair<hobject_t const&>(std::piecewise_construct_t, std::tuple<hobject_t const&>, std::tuple<>) (__second=..., __first=..., \r\n    this=0x8599d190) at /usr/include/c++/6.3.0/tuple:1575\r\n#6  __gnu_cxx::new_allocator<std::_Rb_tree_node<std::pair<hobject_t const, ScrubMap::object> > >::construct<std::pair<hobject_t const, ScrubMap::object>, std::piecewise_construct_t const&, std::tuple<hobject_t const&>, std::tuple<> >(std::pair<hobject_t const, ScrubMap::object>*, std::piecewise_construct_t const&, std::tuple<hobject_t const&>&&, std::tuple<>&&) (\r\n    this=<optimized out>, __p=0x8599d190) at /usr/include/c++/6.3.0/ext/new_allocator.h:120\r\n#7  std::allocator_traits<std::allocator<std::_Rb_tree_node<std::pair<hobject_t const, ScrubMap::object> > > >::construct<std::pair<hobject_t const, ScrubMap::object>, std::piecewise_construct_t const&, std::tuple<hobject_t const&>, std::tuple<> >(std::allocator<std::_Rb_tree_node<std::pair<hobject_t const, ScrubMap::object> > >&, std::pair<hobject_t const, ScrubMap::object>*, std::piecewise_construct_t const&, std::tuple<hobject_t const&>&&, std::tuple<>&&) (__a=..., __p=<optimized out>) at /usr/include/c++/6.3.0/bits/alloc_traits.h:455\r\n#8  std::_Rb_tree<hobject_t, std::pair<hobject_t const, ScrubMap::object>, std::_Select1st<std::pair<hobject_t const, ScrubMap::object> >, hobject_t::BitwiseComparator, std::allocator<std::pair<hobject_t const, ScrubMap::object> > >::_M_construct_node<std::piecewise_construct_t const&, std::tuple<hobject_t const&>, std::tuple<> >(std::_Rb_tree_node<std::pair<hobject_t const, ScrubMap::object> >*, std::piecewise_construct_t const&, std::tuple<hobject_t const&>&&, std::tuple<>&&) (this=0x85dd8b38, __node=0x8599d180) at /usr/include/c++/6.3.0/bits/stl_tree.h:543\r\n#9  std::_Rb_tree<hobject_t, std::pair<hobject_t const, ScrubMap::object>, std::_Select1st<std::pair<hobject_t const, ScrubMap::object> >, hobject_t::BitwiseComparator, std::allocator<std::pair<hobject_t const, ScrubMap::object> > >::_M_create_node<std::piecewise_construct_t const&, std::tuple<hobject_t const&>, std::tuple<> >(std::piecewise_construct_t const&, std::tuple<hobject_t const&>&&, std::tuple<>&&) (this=0x85dd8b38) at /usr/include/c++/6.3.0/bits/stl_tree.h:560\r\n#10 std::_Rb_tree<hobject_t, std::pair<hobject_t const, ScrubMap::object>, std::_Select1st<std::pair<hobject_t const, ScrubMap::object> >, hobject_t::BitwiseComparator, std::allocator<std::pair<hobject_t const, ScrubMap::object> > >::_M_emplace_hint_unique<std::piecewise_construct_t const&, std::tuple<hobject_t const&>, std::tuple<> >(std::_Rb_tree_const_iterator<std::pair<hobject_t const, ScrubMap::object> >, std::piecewise_construct_t const&, std::tuple<hobject_t const&>&&, std::tuple<>&&) (this=0x85dd8b38, __pos=..., __args#0=..., \r\n    __args#1=<unknown type in /usr/bin/ceph-osd, CU 0xdd4ce7, DIE 0x100304a>, __args#2=<unknown type in /usr/bin/ceph-osd, CU 0xdd4ce7, DIE 0x10579ff>)\r\n    at /usr/include/c++/6.3.0/bits/stl_tree.h:2196\r\n#11 0x7fad0498 in std::map<hobject_t, ScrubMap::object, hobject_t::BitwiseComparator, std::allocator<std::pair<hobject_t const, ScrubMap::object> > >::operator[] (__k=..., this=0x85dde254)\r\n    at /usr/include/c++/6.3.0/bits/stl_map.h:483\r\n#12 decode<hobject_t, ScrubMap::object, hobject_t::BitwiseComparator> (p=..., m=...) at /usr/src/debug/ceph-src/10.2.3-r0/git/src/include/encoding.h:660\r\n#13 ScrubMap::decode (this=0x85dde254, bl=..., pool=-7100317060680999916) at /usr/src/debug/ceph-src/10.2.3-r0/git/src/osd/osd_types.cc:5282\r\n#14 0x7f901db8 in PG::sub_op_scrub_map (this=this@entry=0x85ca6000, op=...) at /usr/src/debug/ceph-src/10.2.3-r0/git/src/osd/PG.cc:3485\r\n#15 0x7f94bb78 in ReplicatedPG::do_sub_op (this=this@entry=0x85ca6000, op=...) at /usr/src/debug/ceph-src/10.2.3-r0/git/src/osd/ReplicatedPG.cc:3212\r\n#16 0x7f97101c in ReplicatedPG::do_request (this=0x85ca6000, op=..., handle=...) at /usr/src/debug/ceph-src/10.2.3-r0/git/src/osd/ReplicatedPG.cc:1501\r\n#17 0x7f822e6c in OSD::dequeue_op (this=this@entry=0x85b1a000, pg=..., op=..., handle=...) at /usr/src/debug/ceph-src/10.2.3-r0/git/src/osd/OSD.cc:8815\r\n#18 0x7f82312c in PGQueueable::RunVis::operator() (this=this@entry=0x9d769fb0, op=...) at /usr/src/debug/ceph-src/10.2.3-r0/git/src/osd/OSD.cc:163\r\n#19 0x7f83b664 in boost::detail::variant::invoke_visitor<PGQueueable::RunVis>::internal_visit<std::shared_ptr<OpRequest> > (operand=..., this=<synthetic pointer>)\r\n    at /usr/include/boost/variant/variant.hpp:1046\r\n#20 boost::detail::variant::visitation_impl_invoke_impl<boost::detail::variant::invoke_visitor<PGQueueable::RunVis>, void*, std::shared_ptr<OpRequest> > (storage=0x9d76a134, \r\n    visitor=<synthetic pointer>...) at /usr/include/boost/variant/detail/visitation_impl.hpp:114\r\n#21 boost::detail::variant::visitation_impl_invoke<boost::detail::variant::invoke_visitor<PGQueueable::RunVis>, void*, std::shared_ptr<OpRequest>, boost::variant<std::shared_ptr<OpRequest>, PGSnapTrim, PGScrub>::has_fallback_type_> (internal_which=<optimized out>, t=0x0, storage=0x9d76a134, visitor=<synthetic pointer>...)\r\n    at /usr/include/boost/variant/detail/visitation_impl.hpp:157\r\n#22 boost::detail::variant::visitation_impl<mpl_::int_<0>, boost::detail::variant::visitation_impl_step<boost::mpl::l_iter<boost::mpl::l_item<mpl_::long_<3l>, std::shared_ptr<OpRequest>, bo---Type <return> to continue, or q <return> to quit---\r\nost::mpl::l_item<mpl_::long_<2l>, PGSnapTrim, boost::mpl::l_item<mpl_::long_<1l>, PGScrub, boost::mpl::l_end> > > >, boost::mpl::l_iter<boost::mpl::l_end> >, boost::detail::variant::invoke_visitor<PGQueueable::RunVis>, void*, boost::variant<std::shared_ptr<OpRequest>, PGSnapTrim, PGScrub>::has_fallback_type_> (no_backup_flag=..., storage=0x9d76a134, \r\n    visitor=<synthetic pointer>..., logical_which=<optimized out>, internal_which=<optimized out>) at /usr/include/boost/variant/detail/visitation_impl.hpp:238\r\n#23 boost::variant<std::shared_ptr<OpRequest>, PGSnapTrim, PGScrub>::internal_apply_visitor_impl<boost::detail::variant::invoke_visitor<PGQueueable::RunVis>, void*> (storage=0x9d76a134, \r\n    visitor=<synthetic pointer>..., logical_which=<optimized out>, internal_which=<optimized out>) at /usr/include/boost/variant/variant.hpp:2389\r\n#24 boost::variant<std::shared_ptr<OpRequest>, PGSnapTrim, PGScrub>::internal_apply_visitor<boost::detail::variant::invoke_visitor<PGQueueable::RunVis> > (visitor=<synthetic pointer>..., \r\n    this=0x9d76a130) at /usr/include/boost/variant/variant.hpp:2400\r\n#25 boost::variant<std::shared_ptr<OpRequest>, PGSnapTrim, PGScrub>::apply_visitor<PGQueueable::RunVis> (visitor=..., this=0x9d76a130) at /usr/include/boost/variant/variant.hpp:2423\r\n#26 boost::apply_visitor<PGQueueable::RunVis, boost::variant<std::shared_ptr<OpRequest>, PGSnapTrim, PGScrub> > (visitable=..., visitor=...)\r\n    at /usr/include/boost/variant/detail/apply_visitor_unary.hpp:70\r\n#27 PGQueueable::run (handle=..., pg=..., osd=<optimized out>, this=0x9d76a130) at /usr/src/debug/ceph-src/10.2.3-r0/git/src/osd/OSD.h:392\r\n#28 OSD::ShardedOpWQ::_process (this=0x85b1aebc, thread_index=<optimized out>, hb=<optimized out>) at /usr/src/debug/ceph-src/10.2.3-r0/git/src/osd/OSD.cc:8696\r\n#29 0x7fea0da8 in ShardedThreadPool::shardedthreadpool_worker (this=0x85b1a5a8, thread_index=2146045352) at /usr/src/debug/ceph-src/10.2.3-r0/git/src/common/WorkQueue.cc:340\r\n#30 0x7fea3a18 in ShardedThreadPool::WorkThreadSharded::entry (this=<optimized out>) at /usr/src/debug/ceph-src/10.2.3-r0/git/src/common/WorkQueue.h:684\r\n#31 0xb6c5cf38 in start_thread (arg=0x9d76aa30) at /usr/src/debug/glibc/2.25-r0/git/nptl/pthread_create.c:458\r\n#32 0xb6904298 in ?? () at ../sysdeps/unix/sysv/linux/arm/clone.S:76 from /lib/libc.so.6\r\nBacktrace stopped: previous frame identical to this frame (corrupt stack?)ode class=\"text\">\r\n\r\n</code></pre>\r\n\r\n\r\n<pre><code class=\"text\">\r\nceph version  ()\r\n 1: (()+0x7a7de8) [0x7fd1dde8]\r\n 2: (__default_sa_restorer()+0) [0xb68db3c0]\r\n 3: (()+0x24309c) [0x7f7b909c]\r\n 4: (std::_Rb_tree_iterator<std::pair<hobject_t const, ScrubMap::object> > std::_Rb_tree<hobject_t, std::pair<hobject_t const, ScrubMap::object>, std::_Select1st<std::pair<hobject_t const, ScrubMap::object> >, hobject_t::BitwiseComparator, std::allocator<std::pair<hobject_t const, ScrubMap::object> > >::_M_emplace_hint_unique<std::piecewise_construct_t const&, std::tuple<hobject_t const&>, std::tuple<> >(std::_Rb_tree_const_iterator<std::pair<hobject_t const, ScrubMap::object> >, std::piecewise_construct_t const&, std::tuple<hobject_t const&>&&, std::tuple<>&&)+0x48) [0x7f87eed8]\r\n 5: (ScrubMap::decode(ceph::buffer::list::iterator&, long long)+0x2b8) [0x7fa31498]\r\n 6: (PG::sub_op_scrub_map(std::shared_ptr<OpRequest>)+0x1e8) [0x7f862db8]\r\n 7: (ReplicatedPG::do_sub_op(std::shared_ptr<OpRequest>)+0x274) [0x7f8acb78]\r\n 8: (ReplicatedPG::do_request(std::shared_ptr<OpRequest>&, ThreadPool::TPHandle&)+0x518) [0x7f8d201c]\r\n 9: (OSD::dequeue_op(boost::intrusive_ptr<PG>, std::shared_ptr<OpRequest>, ThreadPool::TPHandle&)+0x3c4) [0x7f783e6c]\r\n 10: (PGQueueable::RunVis::operator()(std::shared_ptr<OpRequest>&)+0x68) [0x7f78412c]\r\n 11: (OSD::ShardedOpWQ::_process(unsigned int, ceph::heartbeat_handle_d*)+0x5d4) [0x7f79c664]\r\n 12: (ShardedThreadPool::shardedthreadpool_worker(unsigned int)+0x764) [0x7fe01da8]\r\n 13: (()+0x88ea18) [0x7fe04a18]\r\n NOTE: a copy of the executable, or `objdump -rdS <executable>` is needed to interpret this.\r\n\r\n     0> 2018-03-16 11:26:39.186442 95fe5a30  2 -- 172.16.10.31:6800/6528 >> 172.16.10.35:6789/0 pipe(0x86236000 sd=23 :41154 s=2 pgs=174 cs=1 l=1 c=0x8631b7c0).reader got KEEPALIVE_ACK\r\n--- logging levels ---\r\n   0/ 5 none\r\n   0/ 1 lockdep\r\n   0/ 1 context\r\n   1/ 1 crush\r\n   1/ 5 mds\r\n   1/ 5 mds_balancer\r\n   1/ 5 mds_locker\r\n   1/ 5 mds_log\r\n   1/ 5 mds_log_expire\r\n   1/ 5 mds_migrator\r\n   0/ 1 buffer\r\n   0/ 1 timer\r\n   0/ 1 filer\r\n   0/ 1 striper\r\n   0/ 1 objecter\r\n   0/ 5 rados\r\n   0/ 5 rbd\r\n   0/ 5 rbd_mirror\r\n   0/ 5 rbd_replay\r\n   0/ 5 journaler\r\n   0/ 5 objectcacher\r\n   0/ 5 client\r\n   0/ 5 osd\r\n   0/ 5 optracker\r\n   0/ 5 objclass\r\n   1/ 3 filestore\r\n   1/ 3 journal\r\n   0/ 5 ms\r\n   1/ 5 mon\r\n   0/10 monc\r\n   1/ 5 paxos\r\n   0/ 5 tp\r\n   1/ 5 auth\r\n   1/ 5 crypto\r\n   1/ 1 finisher\r\n   1/ 5 heartbeatmap\r\n   1/ 5 perfcounter\r\n   1/ 5 rgw\r\n   1/10 civetweb\r\n   1/ 5 javaclient\r\n   1/ 5 asok\r\n   1/ 1 throttle\r\n   0/ 0 refs\r\n   1/ 5 xio\r\n   1/ 5 compressor\r\n   1/ 5 newstore\r\n   1/ 5 bluestore\r\n   1/ 5 bluefs\r\n   1/ 3 bdev\r\n   1/ 5 kstore\r\n   4/ 5 rocksdb\r\n   4/ 5 leveldb\r\n   1/ 5 kinetic\r\n   1/ 5 fuse\r\n  -2/-2 (syslog threshold)\r\n  -1/-1 (stderr threshold)\r\n  max_recent     10000\r\n  max_new         1000\r\n  log_file /var/log/ceph/ceph-osd.1.log\r\n</code></pre>\r\n\r\nCan someone help me?\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 23385,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2018-03-16T09:16:37Z",
+   "details": [],
+   "id": 109231,
+   "notes": "The ceph version is 10.2.3",
+   "private_notes": false,
+   "updated_on": "2018-03-16T09:16:37Z",
+   "user": {
+    "id": 7407,
+    "name": "rongzhen zhan"
+   }
+  },
+  {
+   "created_on": "2018-04-09T17:34:59Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "subject",
+     "new_value": "osd: master osd crash when pg scrub",
+     "old_value": "master osd crash when pg scrub",
+     "property": "attr"
+    },
+    {
+     "name": "category_id",
+     "new_value": null,
+     "old_value": "2",
+     "property": "attr"
+    },
+    {
+     "name": "1",
+     "new_value": "Community (user)",
+     "old_value": "",
+     "property": "cf"
+    },
+    {
+     "name": "16",
+     "new_value": null,
+     "old_value": "jewel",
+     "property": "cf"
+    },
+    {
+     "name": "19",
+     "new_value": "OSD",
+     "old_value": null,
+     "property": "cf"
+    }
+   ],
+   "id": 110600,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2018-04-09T17:34:59Z",
+   "user": {
+    "id": 3452,
+    "name": "Patrick Donnelly"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": "2018-03-16",
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "osd: master osd crash when pg scrub",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2018-04-09T17:34:59Z"
+}

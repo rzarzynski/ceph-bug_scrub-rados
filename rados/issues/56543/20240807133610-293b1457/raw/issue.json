@@ -1,0 +1,154 @@
+{
+ "attachments": [
+  {
+   "author": {
+    "id": 13487,
+    "name": "Sheng Xie"
+   },
+   "content_type": "image/png",
+   "content_url": "https://tracker.ceph.com/attachments/download/6115/J@GI%7B4Z5%7B4CQFUSNYV@ZPEI.png",
+   "created_on": "2022-07-13T12:00:27Z",
+   "description": "",
+   "filename": "J@GI{4Z5{4CQFUSNYV@ZPEI.png",
+   "filesize": 37676,
+   "id": 6115,
+   "thumbnail_url": "https://tracker.ceph.com/attachments/thumbnail/6115"
+  }
+ ],
+ "author": {
+  "id": 13487,
+  "name": "Sheng Xie"
+ },
+ "category": {
+  "id": 116,
+  "name": "EC Pools"
+ },
+ "closed_on": null,
+ "created_on": "2022-07-13T12:07:41Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "Hello everyone\uff1a\r\nAlthough I know that the erause code storage pool is not suitable for use in scenarios with many random reads and writes. But I still try to improve the performance of ceph's erasure code storage pool.\r\nThe current erasuce code storage pool has the following problems.\r\n1. Before reading data, the stripe alignment of the read operation is required. This will not only cause read amplification, but also because the data of each stripe is stored in k osds on average, so each read operation requires k osd coordination. that is, Read data from k osd, which will definitely affect the response time of the read request.\r\n2. Before writing data, it may be necessary to read the unchanged data in the corresponding strip and recalculate the erasure code chunks. This will reduce the performance of writing.\r\nFor the above problem, I think that:\r\n1.For read requests, use chunk alignment instead of strip alignment. In this way, for some small read requests, only read data from one osd can be returned. For example, the data to be read falls on exactly one chunk.\r\n2.For write requests, I noticed that isa's encoding library provides the function of updating erasure code chunks based on modified data chunks. That is, when only n chunks out of k data chunks are needed, only the modified data chunks needs to be read again, and erasure code chunks, you can calculate the modified erasure code chunks. I think modifying the writing process based on this idea can have a positive effect on performance when the value of k is much larger than the value of m.\r\n3. In order to let a read request fall on one osd as much as possible, I will set the stripe very large, so that each chunk can be correspondingly large, such as chunk_size=1M.And because the erasure code is calculated in the original process It is done according to the stripe size, and when the stripe is too large, it takes longer to calculate. Therefore, I introduced the concept of subchunk. At this time, the calculation of erasure code will be performed according to the size of k*subchunk.\r\nAs shown below:\r\n!J@GI{4Z5{4CQFUSNYV@ZPEI.png!\r\nChunk0.1, chunk1.1, chunk2.1, chunk3.1 calculate erasure code together. and so on\r\nBefore I start to modify the source code, I want to know if this idea is feasible and whether it is worth changing in this way?\r\nthanks!",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 56543,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2022-07-13T18:32:41Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 220334,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2022-07-13T18:32:41Z",
+   "user": {
+    "id": 58,
+    "name": "Josh Durgin"
+   }
+  },
+  {
+   "created_on": "2024-08-07T13:36:10Z",
+   "details": [
+    {
+     "name": "category_id",
+     "new_value": "116",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 271752,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-08-07T13:36:10Z",
+   "user": {
+    "id": 14603,
+    "name": "Bill Scales"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "About the performance improvement of ceph's erasure code storage pool",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 2,
+  "name": "Feature"
+ },
+ "updated_on": "2024-08-07T13:36:10Z"
+}

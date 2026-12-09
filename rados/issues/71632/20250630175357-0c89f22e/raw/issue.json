@@ -1,0 +1,253 @@
+{
+ "assigned_to": {
+  "id": 10204,
+  "name": "Ronen Friedman"
+ },
+ "attachments": [],
+ "author": {
+  "id": 10897,
+  "name": "Srinivasa Bharath Kanta"
+ },
+ "category": {
+  "id": 114,
+  "name": "Scrub/Repair"
+ },
+ "closed_on": "2025-06-17T13:00:25Z",
+ "created_on": "2025-06-11T03:47:09Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Q/A"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "1"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "2 - major"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "684"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "The dump_scrubs command returning empty output  while scrubbing operations are in Progress\r\n\r\n*Reproducable steps:*\r\n\r\n 1.Created the pools, uploaded data, and waited until all PGs reached the active+clean state.\r\n\r\n<pre>\r\n  [ceph: root@ceph-bharath-rd-3i6q5s-node1-installer /]# ceph -s\r\n  cluster:\r\n    id:     c5d4cf34-44fd-11f0-ae58-fa163ec9592b\r\n    health: HEALTH_WARN\r\n            1 pools have many more objects per pg than average\r\n \r\n  services:\r\n    mon: 3 daemons, quorum ceph-bharath-rd-3i6q5s-node1-installer,ceph-bharath-rd-3i6q5s-node6,ceph-bharath-rd-3i6q5s-node2 (age 43h) [leader: ceph-bharath-rd-3i6q5s-node1-installer]\r\n    mgr: ceph-bharath-rd-3i6q5s-node1-installer.iwwqoa(active, since 44h), standbys: ceph-bharath-rd-3i6q5s-node2.xgcwdj, ceph-bharath-rd-3i6q5s-node6.izisxt\r\n    osd: 20 osds: 20 up (since 43h), 20 in (since 43h)\r\n \r\n  data:\r\n    pools:   4 pools, 66 pgs\r\n    objects: 241.14k objects, 236 MiB\r\n    usage:   18 GiB used, 482 GiB / 500 GiB avail\r\n    pgs:     66 active+clean\r\n \r\n[ceph: root@ceph-bharath-rd-3i6q5s-node1-installer /]#\r\n\r\n</pre>\r\n\r\n2.  Before initiating the scrub operations execute the \"ceph daemon osd.<id> dump_scrubs\" command.\r\n\r\n*Output from node3-*\r\n\r\n<pre>\r\n[ceph: root@ceph-bharath-rd-3i6q5s-node3 /]# ceph daemon osd.0 dump_scrubs\r\nceph daemon osd.4 dump_scrubs\r\nceph daemon osd.9 dump_scrubs\r\nceph daemon osd.13 dump_scrubs\r\nceph daemon osd.17 dump_scrubs\r\n[\r\n    {\r\n        \"pgid\": \"5.4\",\r\n        \"sched_time\": \"2025-06-11T02:23:35.741490+0000\",\r\n        \"orig_sched_time\": \"2025-06-11T02:23:35.741490+0000\",\r\n        \"forced\": false,\r\n        \"level\": \"shallow\",\r\n        \"urgency\": \"must-scrub\",\r\n        \"eligible\": true,\r\n        \"last_issue\": \"ok\"\r\n    },\r\n    {\r\n        \"pgid\": \"5.4\",\r\n        \"sched_time\": \"2025-06-11T02:23:48.635601+0000\",\r\n        \"orig_sched_time\": \"2025-06-11T02:23:48.635601+0000\",\r\n        \"forced\": false,\r\n        \"level\": \"deep\",\r\n        \"urgency\": \"periodic-regular\",\r\n        \"eligible\": true,\r\n        \"last_issue\": \"ok\"\r\n    }\r\n]\r\n[\r\n    {\r\n        \"pgid\": \"7.5\",\r\n        \"sched_time\": \"2025-06-11T02:05:39.334412+0000\",\r\n        \"orig_sched_time\": \"2025-06-11T02:05:39.334412+0000\",\r\n        \"forced\": false,\r\n        \"level\": \"shallow\",\r\n        \"urgency\": \"periodic-regular\",\r\n        \"eligible\": true,\r\n        \"last_issue\": \"ok\"\r\n    },\r\n    {\r\n        \"pgid\": \"7.16\",\r\n        \"sched_time\": \"2025-06-11T02:05:39.523706+0000\",\r\n        \"orig_sched_time\": \"2025-06-11T02:05:39.523706+0000\",\r\n        \"forced\": false,\r\n        \"level\": \"shallow\",\r\n        \"urgency\": \"periodic-regular\",\r\n        \"eligible\": true,\r\n        \"last_issue\": \"ok\"\r\n    },\r\n    {\r\n        \"pgid\": \"7.5\",\r\n        \"sched_time\": \"2025-06-11T02:37:53.519891+0000\",\r\n        \"orig_sched_time\": \"2025-06-11T02:37:53.519891+0000\",\r\n        \"forced\": false,\r\n        \"level\": \"deep\",\r\n        \"urgency\": \"periodic-regular\",\r\n        \"eligible\": true,\r\n        \"last_issue\": \"ok\"\r\n    },\r\n    {\r\n        \"pgid\": \"7.16\",\r\n        \"sched_time\": \"2025-06-11T02:38:50.270094+0000\",\r\n        \"orig_sched_time\": \"2025-06-11T02:38:50.270094+0000\",\r\n        \"forced\": false,\r\n        \"level\": \"deep\",\r\n        \"urgency\": \"periodic-regular\",\r\n        \"eligible\": true,\r\n        \"last_issue\": \"ok\"\r\n    }\r\n]\r\n[\r\n    {\r\n        \"pgid\": \"7.a\",\r\n        \"sched_time\": \"2025-06-11T02:05:39.031451+0000\",\r\n        \"orig_sched_time\": \"2025-06-11T02:05:39.031451+0000\",\r\n        \"forced\": false,\r\n        \"level\": \"shallow\",\r\n        \"urgency\": \"periodic-regular\",\r\n        \"eligible\": true,\r\n        \"last_issue\": \"ok\"\r\n    },\r\n    {\r\n        \"pgid\": \"7.a\",\r\n        \"sched_time\": \"2025-06-11T02:24:28.658170+0000\",\r\n        \"orig_sched_time\": \"2025-06-11T02:24:28.658170+0000\",\r\n        \"forced\": false,\r\n        \"level\": \"deep\",\r\n        \"urgency\": \"periodic-regular\",\r\n        \"eligible\": true,\r\n        \"last_issue\": \"ok\"\r\n    }\r\n]\r\n[\r\n    {\r\n        \"pgid\": \"5.12\",\r\n        \"sched_time\": \"2025-06-11T02:23:35.741119+0000\",\r\n        \"orig_sched_time\": \"2025-06-11T02:23:35.741119+0000\",\r\n        \"forced\": false,\r\n        \"level\": \"shallow\",\r\n        \"urgency\": \"must-scrub\",\r\n        \"eligible\": true,\r\n        \"last_issue\": \"ok\"\r\n    },\r\n    {\r\n        \"pgid\": \"7.1d\",\r\n        \"sched_time\": \"2025-06-11T02:05:38.527923+0000\",\r\n        \"orig_sched_time\": \"2025-06-11T02:05:38.527923+0000\",\r\n        \"forced\": false,\r\n        \"level\": \"shallow\",\r\n        \"urgency\": \"periodic-regular\",\r\n        \"eligible\": true,\r\n        \"last_issue\": \"ok\"\r\n    },\r\n    {\r\n        \"pgid\": \"5.12\",\r\n        \"sched_time\": \"2025-06-11T02:07:35.695573+0000\",\r\n        \"orig_sched_time\": \"2025-06-11T02:07:35.695573+0000\",\r\n        \"forced\": false,\r\n        \"level\": \"deep\",\r\n        \"urgency\": \"periodic-regular\",\r\n        \"eligible\": true,\r\n        \"last_issue\": \"ok\"\r\n    },\r\n    {\r\n        \"pgid\": \"7.1d\",\r\n        \"sched_time\": \"2025-06-11T02:38:23.765314+0000\",\r\n        \"orig_sched_time\": \"2025-06-11T02:38:23.765314+0000\",\r\n        \"forced\": false,\r\n        \"level\": \"deep\",\r\n        \"urgency\": \"periodic-regular\",\r\n        \"eligible\": true,\r\n        \"last_issue\": \"ok\"\r\n    }\r\n]\r\n[\r\n    {\r\n        \"pgid\": \"5.0\",\r\n        \"sched_time\": \"2025-06-11T02:23:35.757085+0000\",\r\n        \"orig_sched_time\": \"2025-06-11T02:23:35.757085+0000\",\r\n        \"forced\": false,\r\n        \"level\": \"shallow\",\r\n        \"urgency\": \"must-scrub\",\r\n        \"eligible\": true,\r\n        \"last_issue\": \"ok\"\r\n    },\r\n    {\r\n        \"pgid\": \"5.0\",\r\n        \"sched_time\": \"2025-06-11T02:11:37.798179+0000\",\r\n        \"orig_sched_time\": \"2025-06-11T02:11:37.798179+0000\",\r\n        \"forced\": false,\r\n        \"level\": \"deep\",\r\n        \"urgency\": \"periodic-regular\",\r\n        \"eligible\": true,\r\n        \"last_issue\": \"ok\"\r\n    }\r\n]\r\n[ceph: root@ceph-bharath-rd-3i6q5s-node3 /]#\r\n</pre>\r\n\r\n3. Initiate the schedule scrub\r\n\r\n<pre>\r\nceph config set osd osd_scrub_min_interval 3\r\nceph config set osd osd_scrub_max_interval 1800\r\nceph config set osd osd_deep_scrub_interval 1800\r\nceph config set osd osd_scrub_begin_week_day 4\r\nceph config set osd osd_scrub_end_week_day 4\r\nceph config set osd osd_scrub_begin_hour 3\r\nceph config set osd osd_scrub_end_hour 4\r\n</pre>\r\n\r\n4. After initiating the scrub operation, execute the command \"ceph daemon osd.<id> dump_scrubs\" to retrieve the current scrub-related details from the specified OSD.\r\n\r\n*Error output:*\r\n\r\n<pre>\r\n[ceph: root@ceph-bharath-rd-3i6q5s-node3 /]# ceph daemon osd.0 dump_scrubs\r\nceph daemon osd.4 dump_scrubs\r\nceph daemon osd.9 dump_scrubs\r\nceph daemon osd.13 dump_scrubs\r\nceph daemon osd.17 dump_scrubs\r\n[]\r\n[]\r\n[]\r\n[]\r\n[]\r\n[ceph: root@ceph-bharath-rd-3i6q5s-node3 /]#\r\n\r\n</pre>\r\n\r\nI verified the scenario on a pool with a single PG. The expected details were displayed only after the scrub operations had completed.\r\n\r\n+*CEPH Version-*+ \r\n\r\n<pre>\r\n[ceph: root@ceph-bharath-rd-3i6q5s-node1-installer /]# ceph -v\r\nceph version 20.0.0-2118-g15636479 (156364791a288e17fa0345f59194d19ba744890a) tentacle (dev)\r\n[ceph: root@ceph-bharath-rd-3i6q5s-node1-installer /]#\r\n</pre>",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 71632,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2025-06-11T03:48:05Z",
+   "details": [
+    {
+     "name": "priority_id",
+     "new_value": "4",
+     "old_value": "5",
+     "property": "attr"
+    },
+    {
+     "name": "4",
+     "new_value": "2 - major",
+     "old_value": "3 - minor",
+     "property": "cf"
+    }
+   ],
+   "id": 296870,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2025-06-11T03:48:05Z",
+   "user": {
+    "id": 10897,
+    "name": "Srinivasa Bharath Kanta"
+   }
+  },
+  {
+   "created_on": "2025-06-11T05:01:17Z",
+   "details": [],
+   "id": 296872,
+   "notes": "The logs with the debug_osd=20 are stored at - http://magna002.ceph.redhat.com/ceph-qe-logs/tracker%2371632/",
+   "private_notes": false,
+   "updated_on": "2025-06-11T05:01:17Z",
+   "user": {
+    "id": 10897,
+    "name": "Srinivasa Bharath Kanta"
+   }
+  },
+  {
+   "created_on": "2025-06-16T21:18:07Z",
+   "details": [],
+   "id": 297232,
+   "notes": "ping @rfriedma",
+   "private_notes": false,
+   "updated_on": "2025-06-16T21:18:07Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2025-06-17T13:00:25Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "6",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 297395,
+   "notes": "dump_scrubs 'works as designed'.\r\nSpecifically - this command dumps the 'scrub queue' of each OSD, i.e. the PGs waiting to be scrubbed. It does not dump any\r\ninformation about any PG that is currently being scrubbed.\r\n",
+   "private_notes": false,
+   "updated_on": "2025-06-17T13:00:25Z",
+   "user": {
+    "id": 10204,
+    "name": "Ronen Friedman"
+   }
+  },
+  {
+   "created_on": "2025-06-21T10:41:45Z",
+   "details": [],
+   "id": 297937,
+   "notes": "This is not the case with the Squid version-\r\n\r\n+*Squid Version-*+\r\n\r\n<pre>\r\n[ceph: root@ceph-bharath-8-1-waydcd-node1-installer /]# ceph -v\r\nceph version 19.2.2-1262-ga6884afb (a6884afbc0d7fd68ffbaf825f4b86c04db273964) squid (stable)\r\n[ceph: root@ceph-bharath-8-1-waydcd-node1-installer /]# \r\n\r\n</pre>\r\n\r\nHere is the output of before and during the user initiated scrub operation.\r\n\r\n+*Before scrub operation*+ \r\n\r\n<pre>\r\n[ceph: root@ceph-bharath-8-1-waydcd-node1-installer /]# ceph daemon osd.1 dump_scrubs\r\nceph daemon osd.5 dump_scrubs\r\nceph daemon osd.9 dump_scrubs\r\nceph daemon osd.13 dump_scrubs\r\nceph daemon osd.17 dump_scrubs\r\n[\r\n    {\r\n        \"pgid\": \"3.14\",\r\n        \"sched_time\": \"2025-06-21T09:28:23.144192+0000\",\r\n        \"orig_sched_time\": \"2025-06-21T09:28:23.144192+0000\",\r\n        \"deadline\": \"2025-06-21T09:58:23.144192+0000\",\r\n        \"forced\": false\r\n    }\r\n]\r\n[\r\n    {\r\n        \"pgid\": \"3.1c\",\r\n        \"sched_time\": \"2025-06-21T09:28:23.144192+0000\",\r\n        \"orig_sched_time\": \"2025-06-21T09:28:23.144192+0000\",\r\n        \"deadline\": \"2025-06-21T09:58:23.144192+0000\",\r\n        \"forced\": false\r\n    },\r\n    {\r\n        \"pgid\": \"3.c\",\r\n        \"sched_time\": \"2025-06-21T09:28:23.144192+0000\",\r\n        \"orig_sched_time\": \"2025-06-21T09:28:23.144192+0000\",\r\n        \"deadline\": \"2025-06-21T09:58:23.144192+0000\",\r\n        \"forced\": false\r\n    },\r\n    {\r\n        \"pgid\": \"3.5\",\r\n        \"sched_time\": \"2025-06-21T09:28:23.144192+0000\",\r\n        \"orig_sched_time\": \"2025-06-21T09:28:23.144192+0000\",\r\n        \"deadline\": \"2025-06-21T09:58:23.144192+0000\",\r\n        \"forced\": false\r\n    }\r\n]\r\n[]\r\n[\r\n    {\r\n        \"pgid\": \"3.a\",\r\n        \"sched_time\": \"2025-06-21T09:28:23.144192+0000\",\r\n        \"orig_sched_time\": \"2025-06-21T09:28:23.144192+0000\",\r\n        \"deadline\": \"2025-06-21T09:58:23.144192+0000\",\r\n        \"forced\": false\r\n    },\r\n    {\r\n        \"pgid\": \"3.f\",\r\n        \"sched_time\": \"2025-06-21T09:28:23.144192+0000\",\r\n        \"orig_sched_time\": \"2025-06-21T09:28:23.144192+0000\",\r\n        \"deadline\": \"2025-06-21T09:58:23.144192+0000\",\r\n        \"forced\": false\r\n    },\r\n    {\r\n        \"pgid\": \"3.d\",\r\n        \"sched_time\": \"2025-06-21T09:28:23.144192+0000\",\r\n        \"orig_sched_time\": \"2025-06-21T09:28:23.144192+0000\",\r\n        \"deadline\": \"2025-06-21T09:58:23.144192+0000\",\r\n        \"forced\": false\r\n    }\r\n]\r\n[\r\n    {\r\n        \"pgid\": \"3.16\",\r\n        \"sched_time\": \"2025-06-21T09:28:23.144192+0000\",\r\n        \"orig_sched_time\": \"2025-06-21T09:28:23.144192+0000\",\r\n        \"deadline\": \"2025-06-21T09:58:23.144192+0000\",\r\n        \"forced\": false\r\n    },\r\n    {\r\n        \"pgid\": \"3.13\",\r\n        \"sched_time\": \"2025-06-21T09:28:23.144192+0000\",\r\n        \"orig_sched_time\": \"2025-06-21T09:28:23.144192+0000\",\r\n        \"deadline\": \"2025-06-21T09:58:23.144192+0000\",\r\n        \"forced\": false\r\n    }\r\n]\r\n[ceph: root@ceph-bharath-8-1-waydcd-node1-installer /]#\r\n</pre> \r\n\r\n\r\n\r\n+*During scrub operation*+\r\n\r\n<pre>\r\n[ceph: root@ceph-bharath-8-1-waydcd-node1-installer /]# ceph daemon osd.1 dump_scrubs\r\nceph daemon osd.5 dump_scrubs\r\nceph daemon osd.9 dump_scrubs\r\nceph daemon osd.13 dump_scrubs\r\nceph daemon osd.17 dump_scrubs\r\n[\r\n    {\r\n        \"pgid\": \"3.14\",\r\n        \"sched_time\": \"2025-06-21T09:39:26.057596+0000\",\r\n        \"orig_sched_time\": \"2025-06-21T09:39:26.057596+0000\",\r\n        \"deadline\": \"2025-06-21T10:09:26.057596+0000\",\r\n        \"forced\": false\r\n    }\r\n]\r\n[\r\n    {\r\n        \"pgid\": \"3.1c\",\r\n        \"sched_time\": \"2025-06-21T09:39:23.136922+0000\",\r\n        \"orig_sched_time\": \"2025-06-21T09:39:23.136922+0000\",\r\n        \"deadline\": \"2025-06-21T10:09:23.136922+0000\",\r\n        \"forced\": false\r\n    },\r\n    {\r\n        \"pgid\": \"3.c\",\r\n        \"sched_time\": \"1.000000\",\r\n        \"orig_sched_time\": \"1.000000\",\r\n        \"deadline\": \"1.000000\",\r\n        \"forced\": true\r\n    },\r\n    {\r\n        \"pgid\": \"3.5\",\r\n        \"sched_time\": \"1.000000\",\r\n        \"orig_sched_time\": \"1.000000\",\r\n        \"deadline\": \"1.000000\",\r\n        \"forced\": true\r\n    }\r\n]\r\n[]\r\n[\r\n    {\r\n        \"pgid\": \"3.a\",\r\n        \"sched_time\": \"1.000000\",\r\n        \"orig_sched_time\": \"1.000000\",\r\n        \"deadline\": \"1.000000\",\r\n        \"forced\": true\r\n    },\r\n    {\r\n        \"pgid\": \"3.f\",\r\n        \"sched_time\": \"1.000000\",\r\n        \"orig_sched_time\": \"1.000000\",\r\n        \"deadline\": \"1.000000\",\r\n        \"forced\": true\r\n    },\r\n    {\r\n        \"pgid\": \"3.d\",\r\n        \"sched_time\": \"1.000000\",\r\n        \"orig_sched_time\": \"1.000000\",\r\n        \"deadline\": \"1.000000\",\r\n        \"forced\": true\r\n    }\r\n]\r\n[\r\n    {\r\n        \"pgid\": \"3.16\",\r\n        \"sched_time\": \"1.000000\",\r\n        \"orig_sched_time\": \"1.000000\",\r\n        \"deadline\": \"1.000000\",\r\n        \"forced\": true\r\n    },\r\n    {\r\n        \"pgid\": \"3.13\",\r\n        \"sched_time\": \"1.000000\",\r\n        \"orig_sched_time\": \"1.000000\",\r\n        \"deadline\": \"1.000000\",\r\n        \"forced\": true\r\n    }\r\n]\r\n[ceph: root@ceph-bharath-8-1-waydcd-node1-installer /]#\r\n\r\n</pre>\r\n\r\nHere is the output of before and during the scheduled scrub operation.\r\n\r\n\r\n+*Before the scrub operation*+\r\n\r\n<pre>\r\n[ceph: root@ceph-bharath-8-1-waydcd-node1-installer /]# ceph daemon osd.1 dump_scrubs\r\nceph daemon osd.5 dump_scrubs\r\nceph daemon osd.9 dump_scrubs\r\nceph daemon osd.13 dump_scrubs\r\nceph daemon osd.17 dump_scrubs\r\n[\r\n    {\r\n        \"pgid\": \"4.a\",\r\n        \"sched_time\": \"2025-06-21T09:50:48.776489+0000\",\r\n        \"orig_sched_time\": \"2025-06-21T09:50:48.776489+0000\",\r\n        \"deadline\": \"2025-06-21T10:20:48.776489+0000\",\r\n        \"forced\": false\r\n    }\r\n]\r\n[]\r\n[\r\n    {\r\n        \"pgid\": \"4.c\",\r\n        \"sched_time\": \"2025-06-21T09:50:48.776489+0000\",\r\n        \"orig_sched_time\": \"2025-06-21T09:50:48.776489+0000\",\r\n        \"deadline\": \"2025-06-21T10:20:48.776489+0000\",\r\n        \"forced\": false\r\n    },\r\n    {\r\n        \"pgid\": \"4.e\",\r\n        \"sched_time\": \"2025-06-21T09:50:48.776489+0000\",\r\n        \"orig_sched_time\": \"2025-06-21T09:50:48.776489+0000\",\r\n        \"deadline\": \"2025-06-21T10:20:48.776489+0000\",\r\n        \"forced\": false\r\n    },\r\n    {\r\n        \"pgid\": \"4.13\",\r\n        \"sched_time\": \"2025-06-21T09:50:48.776489+0000\",\r\n        \"orig_sched_time\": \"2025-06-21T09:50:48.776489+0000\",\r\n        \"deadline\": \"2025-06-21T10:20:48.776489+0000\",\r\n        \"forced\": false\r\n    }\r\n]\r\n[\r\n    {\r\n        \"pgid\": \"4.d\",\r\n        \"sched_time\": \"2025-06-21T09:50:48.776489+0000\",\r\n        \"orig_sched_time\": \"2025-06-21T09:50:48.776489+0000\",\r\n        \"deadline\": \"2025-06-21T10:20:48.776489+0000\",\r\n        \"forced\": false\r\n    },\r\n    {\r\n        \"pgid\": \"4.18\",\r\n        \"sched_time\": \"2025-06-21T09:50:48.776489+0000\",\r\n        \"orig_sched_time\": \"2025-06-21T09:50:48.776489+0000\",\r\n        \"deadline\": \"2025-06-21T10:20:48.776489+0000\",\r\n        \"forced\": false\r\n    }\r\n]\r\n[]\r\n[ceph: root@ceph-bharath-8-1-waydcd-node1-installer /]#\r\n</pre>\r\n\r\n+*During the scheduled scrub operation*+\r\n\r\n<pre>\r\nceph: root@ceph-bharath-8-1-waydcd-node1-installer /]# ceph pg dump | grep -i ^4.a\r\ndumped all\r\n4.a         3101                   0         0          0        0  3175424            0           0  3101         0      3101       active+clean+scrubbing  2025-06-21T10:23:20.533709+0000  3905'3101   5793:8472     [1,6,8]           1     [1,6,8]               1   3905'3101  2025-06-21T10:23:19.579462+0000        3905'3101  2025-06-21T10:22:02.298363+0000              0                   50  scrubbing for 5s                      699                0\r\n[ceph: root@ceph-bharath-8-1-waydcd-node1-installer /]#\r\n\r\n\r\n[ceph: root@ceph-bharath-8-1-waydcd-node1-installer /]# ceph daemon osd.1 dump_scrubs\r\nceph daemon osd.5 dump_scrubs\r\nceph daemon osd.9 dump_scrubs\r\nceph daemon osd.13 dump_scrubs\r\nceph daemon osd.17 dump_scrubs\r\n[\r\n    {\r\n        \"pgid\": \"4.a\",\r\n        \"sched_time\": \"2025-06-21T10:23:42.790289+0000\",\r\n        \"orig_sched_time\": \"2025-06-21T10:23:42.790289+0000\",\r\n        \"deadline\": \"2025-06-21T11:23:42.790289+0000\",\r\n        \"forced\": false\r\n    }\r\n]\r\n[]\r\n[\r\n    {\r\n        \"pgid\": \"4.c\",\r\n        \"sched_time\": \"2025-06-21T10:22:07.510714+0000\",\r\n        \"orig_sched_time\": \"2025-06-21T10:22:07.510714+0000\",\r\n        \"deadline\": \"2025-06-21T11:22:07.510714+0000\",\r\n        \"forced\": false\r\n    },\r\n    {\r\n        \"pgid\": \"4.e\",\r\n        \"sched_time\": \"2025-06-21T10:23:02.296427+0000\",\r\n        \"orig_sched_time\": \"2025-06-21T10:23:02.296427+0000\",\r\n        \"deadline\": \"2025-06-21T11:23:02.296427+0000\",\r\n        \"forced\": false\r\n    },\r\n    {\r\n        \"pgid\": \"4.13\",\r\n        \"sched_time\": \"2025-06-21T10:22:58.766438+0000\",\r\n        \"orig_sched_time\": \"2025-06-21T10:22:58.766438+0000\",\r\n        \"deadline\": \"2025-06-21T11:22:58.766438+0000\",\r\n        \"forced\": false\r\n    }\r\n]\r\n[\r\n    {\r\n        \"pgid\": \"4.d\",\r\n        \"sched_time\": \"2025-06-21T10:22:29.328672+0000\",\r\n        \"orig_sched_time\": \"2025-06-21T10:22:29.328672+0000\",\r\n        \"deadline\": \"2025-06-21T11:22:29.328672+0000\",\r\n        \"forced\": false\r\n    },\r\n    {\r\n        \"pgid\": \"4.18\",\r\n        \"sched_time\": \"2025-06-21T10:23:14.417439+0000\",\r\n        \"orig_sched_time\": \"2025-06-21T10:23:14.417439+0000\",\r\n        \"deadline\": \"2025-06-21T11:23:14.417439+0000\",\r\n        \"forced\": false\r\n    }\r\n]\r\n[]\r\n[ceph: root@ceph-bharath-8-1-waydcd-node1-installer /]#\r\n\r\n</pre>\r\n\r\nKindly confirm whether this is a regression issue or if the design has been intentionally modified in the Tentacle version.",
+   "private_notes": false,
+   "updated_on": "2025-06-21T10:41:45Z",
+   "user": {
+    "id": 10897,
+    "name": "Srinivasa Bharath Kanta"
+   }
+  },
+  {
+   "created_on": "2025-06-21T10:42:03Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "1",
+     "old_value": "6",
+     "property": "attr"
+    }
+   ],
+   "id": 297938,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2025-06-21T10:42:03Z",
+   "user": {
+    "id": 10897,
+    "name": "Srinivasa Bharath Kanta"
+   }
+  },
+  {
+   "created_on": "2025-06-26T03:32:28Z",
+   "details": [
+    {
+     "name": "1",
+     "new_value": "Q/A",
+     "old_value": "Community (dev)",
+     "property": "cf"
+    }
+   ],
+   "id": 298865,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2025-06-26T03:32:28Z",
+   "user": {
+    "id": 10897,
+    "name": "Srinivasa Bharath Kanta"
+   }
+  },
+  {
+   "created_on": "2025-06-30T17:53:57Z",
+   "details": [],
+   "id": 299321,
+   "notes": "No real change since last time; still NMI.",
+   "private_notes": false,
+   "updated_on": "2025-06-30T17:53:57Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "Empty output observed from dump_scrubs command during scrubbing operation",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2025-06-30T17:53:57Z"
+}

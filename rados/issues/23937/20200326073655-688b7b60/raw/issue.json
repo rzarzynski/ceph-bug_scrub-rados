@@ -1,0 +1,274 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 7270,
+  "name": "Rafal Wadolowski"
+ },
+ "category": {
+  "id": 113,
+  "name": "Correctness/Safety"
+ },
+ "closed_on": null,
+ "created_on": "2018-04-29T23:46:55Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "1 - critical"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "OSD"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "Two of our osds hit these assert and now they are down.\r\n\r\n<pre><code class=\"c\">\r\n   -10> 2018-04-29 23:18:01.237866 7fa8fbe08700  5 osd.33 pg_epoch: 157504 pg[6.3e9s1( v 49315'28553 (46049'27009,49315'28553] local-lis/les=157492/157503 n=7220 ec=488/66 lis/c 157492/137632 les/c/f 157503/137634/110032 157485/157492/151703) [146,33,975,252,861,231]/[146,33,416,252,68,574]p146(0) r=1 lpr=157503 pi=[137632,157492)/8 crt=49314'28552 lcod 0'0 unknown NOTIFY] enter Start\r\n    -9> 2018-04-29 23:18:01.237876 7fa8fbe08700  1 osd.33 pg_epoch: 157504 pg[6.3e9s1( v 49315'28553 (46049'27009,49315'28553] local-lis/les=157492/157503 n=7220 ec=488/66 lis/c 157492/137632 les/c/f 157503/137634/110032 157485/157492/151703) [146,33,975,252,861,231]/[146,33,416,252,68,574]p146(0) r=1 lpr=157503 pi=[137632,157492)/8 crt=49314'28552 lcod 0'0 unknown NOTIFY] state<Start>: transitioning to Stray\r\n    -8> 2018-04-29 23:18:01.237887 7fa8fbe08700  5 osd.33 pg_epoch: 157504 pg[6.3e9s1( v 49315'28553 (46049'27009,49315'28553] local-lis/les=157492/157503 n=7220 ec=488/66 lis/c 157492/137632 les/c/f 157503/137634/110032 157485/157492/151703) [146,33,975,252,861,231]/[146,33,416,252,68,574]p146(0) r=1 lpr=157503 pi=[137632,157492)/8 crt=49314'28552 lcod 0'0 unknown NOTIFY] exit Start 0.000021 0 0.000000\r\n    -7> 2018-04-29 23:18:01.237897 7fa8fbe08700  5 osd.33 pg_epoch: 157504 pg[6.3e9s1( v 49315'28553 (46049'27009,49315'28553] local-lis/les=157492/157503 n=7220 ec=488/66 lis/c 157492/137632 les/c/f 157503/137634/110032 157485/157492/151703) [146,33,975,252,861,231]/[146,33,416,252,68,574]p146(0) r=1 lpr=157503 pi=[137632,157492)/8 crt=49314'28552 lcod 0'0 unknown NOTIFY] enter Started/Stray\r\n    -6> 2018-04-29 23:18:01.238745 7fa8fbe08700  5 osd.33 pg_epoch: 157504 pg[6.6f0s0( v 49315'28967 (46049'27467,49315'28967] lb MIN (bitwise) local-lis/les=157082/157092 n=0 ec=2496/66 lis/c 157082/156477 les/c/f 157092/156538/110032 157424/157424/157424) [2147483647,28,554,167,601,331]p28(1) r=-1 lpr=157485 pi=[156477,157424)/2 crt=49315'28967 lcod 0'0 unknown NOTIFY] exit Reset 25.049585 20 0.000098\r\n    -5> 2018-04-29 23:18:01.238770 7fa8fbe08700  5 osd.33 pg_epoch: 157504 pg[6.6f0s0( v 49315'28967 (46049'27467,49315'28967] lb MIN (bitwise) local-lis/les=157082/157092 n=0 ec=2496/66 lis/c 157082/156477 les/c/f 157092/156538/110032 157424/157424/157424) [2147483647,28,554,167,601,331]p28(1) r=-1 lpr=157485 pi=[156477,157424)/2 crt=49315'28967 lcod 0'0 unknown NOTIFY] enter Started\r\n    -4> 2018-04-29 23:18:01.238782 7fa8fbe08700  5 osd.33 pg_epoch: 157504 pg[6.6f0s0( v 49315'28967 (46049'27467,49315'28967] lb MIN (bitwise) local-lis/les=157082/157092 n=0 ec=2496/66 lis/c 157082/156477 les/c/f 157092/156538/110032 157424/157424/157424) [2147483647,28,554,167,601,331]p28(1) r=-1 lpr=157485 pi=[156477,157424)/2 crt=49315'28967 lcod 0'0 unknown NOTIFY] enter Start\r\n    -3> 2018-04-29 23:18:01.238792 7fa8fbe08700  1 osd.33 pg_epoch: 157504 pg[6.6f0s0( v 49315'28967 (46049'27467,49315'28967] lb MIN (bitwise) local-lis/les=157082/157092 n=0 ec=2496/66 lis/c 157082/156477 les/c/f 157092/156538/110032 157424/157424/157424) [2147483647,28,554,167,601,331]p28(1) r=-1 lpr=157485 pi=[156477,157424)/2 crt=49315'28967 lcod 0'0 unknown NOTIFY] state<Start>: transitioning to Stray\r\n    -2> 2018-04-29 23:18:01.238803 7fa8fbe08700  5 osd.33 pg_epoch: 157504 pg[6.6f0s0( v 49315'28967 (46049'27467,49315'28967] lb MIN (bitwise) local-lis/les=157082/157092 n=0 ec=2496/66 lis/c 157082/156477 les/c/f 157092/156538/110032 157424/157424/157424) [2147483647,28,554,167,601,331]p28(1) r=-1 lpr=157485 pi=[156477,157424)/2 crt=49315'28967 lcod 0'0 unknown NOTIFY] exit Start 0.000021 0 0.000000\r\n    -1> 2018-04-29 23:18:01.238814 7fa8fbe08700  5 osd.33 pg_epoch: 157504 pg[6.6f0s0( v 49315'28967 (46049'27467,49315'28967] lb MIN (bitwise) local-lis/les=157082/157092 n=0 ec=2496/66 lis/c 157082/156477 les/c/f 157092/156538/110032 157424/157424/157424) [2147483647,28,554,167,601,331]p28(1) r=-1 lpr=157485 pi=[156477,157424)/2 crt=49315'28967 lcod 0'0 unknown NOTIFY] enter Started/Stray\r\n     0> 2018-04-29 23:18:01.239367 7fa8fc609700 -1 /build/ceph-12.2.4/src/osd/PG.cc: In function 'void PG::start_peering_interval(OSDMapRef, const std::vector<int>&, int, const std::vector<int>&, int, ObjectStore::Transaction*)' thread 7fa8fc609700 time 2018-04-29 23:18:01.235920\r\n/build/ceph-12.2.4/src/osd/PG.cc: 5450: FAILED assert(info.history.same_interval_since != 0)\r\n\r\n ceph version 12.2.4 (52085d5249a80c5f5121a76d6288429f35e4e77b) luminous (stable)\r\n 1: (ceph::__ceph_assert_fail(char const*, char const*, int, char const*)+0x102) [0x56502dfd6872]\r\n 2: (PG::start_peering_interval(std::shared_ptr<OSDMap const>, std::vector<int, std::allocator<int> > const&, int, std::vector<int, std::allocator<int> > const&, int, ObjectStore::Transaction*)+0x151e) [0x56502dab63fe]\r\n 3: (PG::RecoveryState::Reset::react(PG::AdvMap const&)+0x479) [0x56502dab69c9]\r\n 4: (boost::statechart::simple_state<PG::RecoveryState::Reset, PG::RecoveryState::RecoveryMachine, boost::mpl::list<mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na>, (boost::statechart::history_mode)0>::react_impl(boost::statechart::event_base const&, void const*)+0x166) [0x56502db02186]\r\n 5: (boost::statechart::state_machine<PG::RecoveryState::RecoveryMachine, PG::RecoveryState::Initial, std::allocator<void>, boost::statechart::null_exception_translator>::process_event(boost::statechart::event_base const&)+0x69) [0x56502dad7a69]\r\n 6: (PG::handle_advance_map(std::shared_ptr<OSDMap const>, std::shared_ptr<OSDMap const>, std::vector<int, std::allocator<int> >&, int, std::vector<int, std::allocator<int> >&, int, PG::RecoveryCtx*)+0x496) [0x56502da9b2e6]\r\n 7: (OSD::advance_pg(unsigned int, PG*, ThreadPool::TPHandle&, PG::RecoveryCtx*, std::set<boost::intrusive_ptr<PG>, std::less<boost::intrusive_ptr<PG> >, std::allocator<boost::intrusive_ptr<PG> > >*)+0x2e4) [0x56502d9dec74]\r\n 8: (OSD::process_peering_events(std::__cxx11::list<PG*, std::allocator<PG*> > const&, ThreadPool::TPHandle&)+0x1e4) [0x56502d9dfba4]\r\n 9: (ThreadPool::BatchWorkQueue<PG>::_void_process(void*, ThreadPool::TPHandle&)+0x27) [0x56502da535f7]\r\n 10: (ThreadPool::worker(ThreadPool::WorkThread*)+0xdb9) [0x56502dfdd779]\r\n 11: (ThreadPool::WorkThread::entry()+0x10) [0x56502dfde880]\r\n 12: (()+0x76ba) [0x7fa9289b96ba]\r\n 13: (clone()+0x6d) [0x7fa927a3041d]\r\n NOTE: a copy of the executable, or `objdump -rdS <executable>` is needed to interpret this.\r\n\r\n\r\n</code></pre>",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "fixed_version": {
+  "id": 550,
+  "name": "v12.2.4"
+ },
+ "id": 23937,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2018-04-30T13:12:41Z",
+   "details": [],
+   "id": 112344,
+   "notes": "I found a little more\r\n\r\n<pre>\r\n -56> 2018-04-30 13:07:55.839696 7f5a29a3d700 -1 log_channel(cluster) log [ERR] : 5.b56s3 required past_interval bounds are empty [138169,0) but past_intervals is not: ([143157,157232] intervals=([144599,144615] acting 4(3),113(1),345(2),412(5)),([144616,144649] acting 4(3),113(1),203(4),345(2),412(5)),([151499,151511] acting 4(3),113(1),203(4),345(2),375(0)),([156704,156883] acting 113(1),203(4),345(2),375(0),412(5)),([156884,157232] acting 4(3),113(1),203(4),345(2),375(0),412(5)))\r\n   -55> 2018-04-30 13:07:55.839705 7f5a29a3d700 -1 osd.33 pg_epoch: 157494 pg[5.b56s3( DNE empty local-lis/les=0/0 n=0 ec=0/0 lis/c 0/0 les/c/f 0/0/0 0/0/0) [375,113,345,2147483647,203,412]p375(0) r=-1 lpr=157491 pi=[143157,157233)/5 crt=0'0 unknown NOTIFY] 5.b56s3 required past_interval bounds are empty [138169,0) but past_intervals is not: ([143157,157232] intervals=([144599,144615] acting 4(3),113(1),345(2),412(5)),([144616,144649] acting 4(3),113(1),203(4),345(2),412(5)),([151499,151511] acting 4(3),113(1),203(4),345(2),375(0)),([156704,156883] acting 113(1),203(4),345(2),375(0),412(5)),([156884,157232] acting 4(3),113(1),203(4),345(2),375(0),412(5)))\r\n   -54> 2018-04-30 13:07:55.839874 7f5a29a3d700 -1 log_channel(cluster) log [ERR] : 5.b56s3 required past_interval bounds are empty [138169,0) but past_intervals is not: ([143157,157232] intervals=([144599,144615] acting 4(3),113(1),345(2),412(5)),([144616,144649] acting 4(3),113(1),203(4),345(2),412(5)),([151499,151511] acting 4(3),113(1),203(4),345(2),375(0)),([156704,156883] acting 113(1),203(4),345(2),375(0),412(5)),([156884,157232] acting 4(3),113(1),203(4),345(2),375(0),412(5)))\r\n   -53> 2018-04-30 13:07:55.839899 7f5a29a3d700 -1 osd.33 pg_epoch: 157495 pg[5.b56s3( DNE empty local-lis/les=0/0 n=0 ec=0/0 lis/c 0/0 les/c/f 0/0/0 0/0/0) [375,113,345,2147483647,203,412]p375(0) r=-1 lpr=157491 pi=[143157,157233)/5 crt=0'0 unknown NOTIFY] 5.b56s3 required past_interval bounds are empty [138169,0) but past_intervals is not: ([143157,157232] intervals=([144599,144615] acting 4(3),113(1),345(2),412(5)),([144616,144649] acting 4(3),113(1),203(4),345(2),412(5)),([151499,151511] acting 4(3),113(1),203(4),345(2),375(0)),([156704,156883] acting 113(1),203(4),345(2),375(0),412(5)),([156884,157232] acting 4(3),113(1),203(4),345(2),375(0),412(5)))\r\n   -52> 2018-04-30 13:07:55.840021 7f5a29a3d700 -1 log_channel(cluster) log [ERR] : 5.b56s3 required past_interval bounds are empty [138169,0) but past_intervals is not: ([143157,157232] intervals=([144599,144615] acting 4(3),113(1),345(2),412(5)),([144616,144649] acting 4(3),113(1),203(4),345(2),412(5)),([151499,151511] acting 4(3),113(1),203(4),345(2),375(0)),([156704,156883] acting 113(1),203(4),345(2),375(0),412(5)),([156884,157232] acting 4(3),113(1),203(4),345(2),375(0),412(5)))\r\n</pre>\r\n\r\nAny ideas?",
+   "private_notes": false,
+   "updated_on": "2018-04-30T13:12:41Z",
+   "user": {
+    "id": 7270,
+    "name": "Rafal Wadolowski"
+   }
+  },
+  {
+   "created_on": "2018-04-30T15:57:45Z",
+   "details": [],
+   "id": 112357,
+   "notes": "This pg has 0 value in same_interval_since. I checked this with following output:\r\nhttps://paste.fedoraproject.org/paste/Yf5Syb0TssYVIFBGava2yA\r\n",
+   "private_notes": false,
+   "updated_on": "2018-04-30T15:57:45Z",
+   "user": {
+    "id": 7270,
+    "name": "Rafal Wadolowski"
+   }
+  },
+  {
+   "created_on": "2018-04-30T17:16:59Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "category_id",
+     "new_value": "113",
+     "old_value": null,
+     "property": "attr"
+    },
+    {
+     "name": "19",
+     "new_value": "OSD",
+     "old_value": null,
+     "property": "cf"
+    }
+   ],
+   "id": 112362,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2018-04-30T17:16:59Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  },
+  {
+   "created_on": "2018-05-02T21:02:06Z",
+   "details": [],
+   "id": 112499,
+   "notes": "Did you import or export any PGs? The on-disk pg info from comment #2 indicates the pg doesn't exist on osd.33 yet.\r\n\r\nIs pool 5 recently created?",
+   "private_notes": false,
+   "updated_on": "2018-05-02T21:02:06Z",
+   "user": {
+    "id": 58,
+    "name": "Josh Durgin"
+   }
+  },
+  {
+   "created_on": "2018-05-03T11:27:17Z",
+   "details": [],
+   "id": 112549,
+   "notes": "I didn't import or export any pgs, that was working osd in the cluster. \r\nIs it possible that the restart of the osd process could cause this?\r\nRight now I have one pg down, so we can't access all of our data:\r\nhttps://paste.fedoraproject.org/paste/5grVsv4j~2U0uedfOke0HQ\r\nIt is strange, because I have 4+2 EC configuration and the cluster is waiting for one osd..\r\n\r\nThe pool was created weeks ago and this osd was working fine.\r\nMaybe there should be a command to abandon one shard in pg or any other solution?\r\n\r\n\r\n",
+   "private_notes": false,
+   "updated_on": "2018-05-03T11:27:17Z",
+   "user": {
+    "id": 7270,
+    "name": "Rafal Wadolowski"
+   }
+  },
+  {
+   "created_on": "2018-05-09T21:24:44Z",
+   "details": [],
+   "id": 112958,
+   "notes": "The pg is waiting for state from osd.33 - can you use ceph-post-file to upload the full log from the crash?\r\n\r\nYou might be able to export pg 5.c0as3 from osd.33, backing up the copy of that pg in osd.878, and importing it into osd.878. From the existing trace we can't tell which PG is hitting that crash, so this may or may not cause the same problem on osd.878.",
+   "private_notes": false,
+   "updated_on": "2018-05-09T21:24:44Z",
+   "user": {
+    "id": 58,
+    "name": "Josh Durgin"
+   }
+  },
+  {
+   "created_on": "2018-05-15T10:31:45Z",
+   "details": [],
+   "id": 113208,
+   "notes": "I can't post using ceph-post-file, so I uploaded file here https://eocloud.eu:8080/swift/v1/rwadolowski/ceph-osd.33.log.4.gz",
+   "private_notes": false,
+   "updated_on": "2018-05-15T10:31:45Z",
+   "user": {
+    "id": 7270,
+    "name": "Rafal Wadolowski"
+   }
+  },
+  {
+   "created_on": "2019-02-12T04:21:21Z",
+   "details": [],
+   "id": 129137,
+   "notes": "@rafal what the status of this issue now? did you resolve the problem?",
+   "private_notes": false,
+   "updated_on": "2019-02-12T04:21:21Z",
+   "user": {
+    "id": 1239,
+    "name": "huang jun"
+   }
+  },
+  {
+   "created_on": "2019-02-12T12:06:32Z",
+   "details": [],
+   "id": 129173,
+   "notes": "huang jun wrote:\r\n> @rafal what the status of this issue now? did you resolve the problem?\r\n\r\nI had to redeploy this drive. This issue happened 2 or 3 times during cluster live. Do you know what is the meaning behind this assert?",
+   "private_notes": false,
+   "updated_on": "2019-02-12T12:06:32Z",
+   "user": {
+    "id": 7270,
+    "name": "Rafal Wadolowski"
+   }
+  },
+  {
+   "created_on": "2019-02-13T01:15:29Z",
+   "details": [],
+   "id": 129259,
+   "notes": "I think it was resolved by this https://github.com/ceph/ceph/pull/20571\r\nand the related issue is http://tracker.ceph.com/issues/21833\r\n",
+   "private_notes": false,
+   "updated_on": "2019-02-13T01:15:29Z",
+   "user": {
+    "id": 1239,
+    "name": "huang jun"
+   }
+  },
+  {
+   "created_on": "2020-03-26T07:36:55Z",
+   "details": [],
+   "id": 161699,
+   "notes": "unfortunately, we still hit this after the patch (https://github.com/ceph/ceph/pull/20571) applied.\r\nwe didn't do export and import.\r\nit occurs when we expand cluster by adding osds to pool.\r\none osd get crashed 3 times caused by heartbeatmap suicide timeout,\r\nand the pg was migrated to other osds, that pg is stray. ",
+   "private_notes": false,
+   "updated_on": "2020-03-26T07:36:55Z",
+   "user": {
+    "id": 1239,
+    "name": "huang jun"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "FAILED assert(info.history.same_interval_since != 0)",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2020-03-26T07:36:55Z"
+}

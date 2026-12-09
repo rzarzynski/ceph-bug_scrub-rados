@@ -1,0 +1,286 @@
+{
+ "attachments": [
+  {
+   "author": {
+    "id": 9591,
+    "name": "Jonas Jelten"
+   },
+   "content_type": "text/x-log",
+   "content_url": "https://tracker.ceph.com/attachments/download/3750/osd9-crash-threadlog20.log",
+   "created_on": "2018-10-07T13:16:10Z",
+   "description": "log of osd.9 that has the crash",
+   "filename": "osd9-crash-threadlog20.log",
+   "filesize": 816140,
+   "id": 3750
+  },
+  {
+   "author": {
+    "id": 9591,
+    "name": "Jonas Jelten"
+   },
+   "content_type": null,
+   "content_url": "https://tracker.ceph.com/attachments/download/3751/pgdump",
+   "created_on": "2018-10-07T13:19:06Z",
+   "description": "ceph pg dump",
+   "filename": "pgdump",
+   "filesize": 87882,
+   "id": 3751
+  },
+  {
+   "author": {
+    "id": 9591,
+    "name": "Jonas Jelten"
+   },
+   "content_type": "text/x-log",
+   "content_url": "https://tracker.ceph.com/attachments/download/3752/ceph-osd.4.log",
+   "created_on": "2018-10-07T13:34:59Z",
+   "description": "osd4 log that peered with osd.9",
+   "filename": "ceph-osd.4.log",
+   "filesize": 321679,
+   "id": 3752
+  }
+ ],
+ "author": {
+  "id": 9591,
+  "name": "Jonas Jelten"
+ },
+ "closed_on": null,
+ "created_on": "2018-10-07T13:32:41Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Community (user)"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "562"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "Hello!\r\n\r\nUnfortunately, our single-node-\"Cluster\" with 11 OSDs is broken because some OSDs crash when they start peering.\r\nI'm on Ubuntu 18.04 with Ceph Mimic (13.2.2).\r\n\r\nThe problem seems to be created when RAM was filled up and OSD processes then crashed because of memory allocation failures.\r\n\r\nNo weird commands (e.g. force_create_pg) were used on this cluster and it was set up with 13.2.1 initially.\r\nThe affected pool seems to be a replicated pool with size=3 and min_size=2 (which haven't been changed).\r\n\r\nCrash log of osd.9 (only the crashed thread) is attached. It crashes with:\r\n\r\n     0> 2018-10-07 15:02:31.019 7f27b99a8700 -1 *** Caught signal (Aborted) **\r\n in thread 7f27b99a8700 thread_name:tp_osd_tp\r\n\r\n ceph version 13.2.2 (02899bfda814146b021136e9d8e80eba494e1126) mimic (stable)\r\n 1: (()+0x91b860) [0x55d747c9e860]\r\n 2: (()+0x12890) [0x7f27da05a890]\r\n 3: (gsignal()+0xc7) [0x7f27d8f1ee97]\r\n 4: (abort()+0x141) [0x7f27d8f20801]\r\n 5: (ceph::__ceph_assert_fail(char const*, char const*, int, char const*)+0x250) [0x7f27db96c970]\r\n 6: (()+0x26c9e7) [0x7f27db96c9e7]\r\n 7: (PGLog::merge_log(pg_info_t&, pg_log_t&, pg_shard_t, pg_info_t&, PGLog::LogEntryHandler*, bool&, bool&)+0x1ad0) [0x55d747865f50]\r\n 8: (PG::merge_log(ObjectStore::Transaction&, pg_info_t&, pg_log_t&, pg_shard_t)+0x64) [0x55d7477c3194]\r\n 9: (PG::proc_master_log(ObjectStore::Transaction&, pg_info_t&, pg_log_t&, pg_missing_set<false>&, pg_shard_t)+0x8b) [0x55d747804abb]\r\n 10: (PG::RecoveryState::GetLog::react(PG::RecoveryState::GotLog const&)+0xab) [0x55d747804e4b]\r\n 11: (boost::statechart::simple_state<PG::RecoveryState::GetLog, PG::RecoveryState::Peering, boost::mpl::list<mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mp\r\n 12: (boost::statechart::state_machine<PG::RecoveryState::RecoveryMachine, PG::RecoveryState::Initial, std::allocator<void>, boost::statechart::null_exception_translator>::process_queued_events()+0xb3) [0x55d7478\r\n 13: (boost::statechart::state_machine<PG::RecoveryState::RecoveryMachine, PG::RecoveryState::Initial, std::allocator<void>, boost::statechart::null_exception_translator>::process_event(boost::statechart::event_b\r\n 14: (PG::do_peering_event(std::shared_ptr<PGPeeringEvent>, PG::RecoveryCtx*)+0x143) [0x55d747811a53]\r\n 15: (OSD::dequeue_peering_evt(OSDShard*, PG*, std::shared_ptr<PGPeeringEvent>, ThreadPool::TPHandle&)+0xcf) [0x55d74775250f]\r\n 16: (PGPeeringItem::run(OSD*, OSDShard*, boost::intrusive_ptr<PG>&, ThreadPool::TPHandle&)+0x50) [0x55d7479be820]\r\n 17: (OSD::ShardedOpWQ::_process(unsigned int, ceph::heartbeat_handle_d*)+0x598) [0x55d747762148]\r\n 18: (ShardedThreadPool::shardedthreadpool_worker(unsigned int)+0x46e) [0x7f27db97175e]\r\n 19: (ShardedThreadPool::WorkThreadSharded::entry()+0x10) [0x7f27db9737e0]\r\n 20: (()+0x76db) [0x7f27da04f6db]\r\n 21: (clone()+0x3f) [0x7f27d900188f]\r\n\r\n     0> 2018-10-07 15:02:30.959 7f27b99a8700 -1 /home/jj/cephsrc/ceph-13.2.2/src/osd/PGLog.cc: In function 'void PGLog::merge_log(pg_info_t&, pg_log_t&, pg_shard_t, pg_info_t&, PGLog::LogEntryHandler*, bool\r\n/home/jj/cephsrc/ceph-13.2.2/src/osd/PGLog.cc: 345: FAILED assert(log.head >= olog.tail && olog.head >= log.tail)\r\n\r\nThe last hints are:\r\n\r\n  -485> 2018-10-07 15:02:30.955 7f27b99a8700 10 osd.9 pg_epoch: 13898 pg[4.2( v 3035'149287 (3035'146200,3035'149287] local-lis/les=3015/3016 n=6960 ec=140/140 lis/c 3161/3015 les/c/f 3162/3016/0 13898/13898/1389\r\n  -483> 2018-10-07 15:02:30.955 7f27b99a8700 10 merge_log log((3035'145746,3035'145746], crt=3035'145746) from osd.4 into log((3035'146200,3035'149287], crt=3035'149287)\r\n\r\nSo it seems the contact to osd.4 for pg 4.2 leads to the crash.\r\nThe logs do no longer overlap but ceph is still attempting to merge them.\r\nosd.4 has (3035'145746,3035'145746], osd.9 has (3035'146200,3035'149287], which don't overlap.\r\n\r\nI guess that it would be okay to get rid of the PG on osd.4 as its log is older there.\r\nIf that is true, Ceph should do this automatically.\r\n\r\n\r\npools:\r\n\r\npool 1 'xxx_data' erasure size 10 min_size 9 crush_rule 1 object_hash rjenkins pg_num 128 pgp_num 128 last_change 175 flags hashpspool,ec_overwrites stripe_width 32768 application cephfs\r\npool 3 'ssn_root' replicated size 3 min_size 2 crush_rule 0 object_hash rjenkins pg_num 32 pgp_num 32 last_change 147 flags hashpspool stripe_width 0 application cephfs\r\npool 4 'ssn_metadata' replicated size 3 min_size 2 crush_rule 0 object_hash rjenkins pg_num 32 pgp_num 32 last_change 147 flags hashpspool stripe_width 0 application cephfs\r\npool 5 'xxx_backup' erasure size 10 min_size 8 crush_rule 2 object_hash rjenkins pg_num 32 pgp_num 32 last_change 176 flags hashpspool,ec_overwrites stripe_width 28672 application cephfs\r\n\r\npg dump is attached.\r\n\r\n\r\npg 4.2 query says this:\r\n\r\n{\r\n  \"state\": \"recovery_wait+undersized+degraded+peered\",\r\n  \"snap_trimq\": \"[]\",\r\n  \"snap_trimq_len\": 0,\r\n  \"epoch\": 13902,\r\n  \"up\": [\r\n    4\r\n  ],\r\n  \"acting\": [\r\n    4\r\n  ],\r\n  \"acting_recovery_backfill\": [\r\n    \"4\"\r\n  ],\r\n[...]\r\n\r\n  \"recovery_state\": [\r\n    {\r\n      \"name\": \"Started/Primary/Active\",\r\n      \"enter_time\": \"2018-10-07 15:02:38.218711\",\r\n      \"might_have_unfound\": [\r\n        {\r\n          \"osd\": \"7\",\r\n          \"status\": \"osd is down\"\r\n        },\r\n        {\r\n          \"osd\": \"9\",\r\n          \"status\": \"osd is down\"\r\n        }\r\n      ],\r\n      \"recovery_progress\": {\r\n        \"backfill_targets\": [],\r\n        \"waiting_on_backfill\": [],\r\n        \"last_backfill_started\": \"MIN\",\r\n        \"backfill_info\": {\r\n          \"begin\": \"MIN\",\r\n          \"end\": \"MIN\",\r\n          \"objects\": []\r\n        },\r\n        \"peer_backfill_info\": [],\r\n        \"backfills_in_flight\": [],\r\n        \"recovering\": [],\r\n        \"pg_backend\": {\r\n          \"pull_from_peer\": [],\r\n          \"pushing\": []\r\n        }\r\n      },\r\n    },\r\n    {\r\n      \"name\": \"Started\",\r\n      \"enter_time\": \"2018-10-07 15:02:37.251392\"\r\n    }\r\n  ],\r\n\r\n\r\n\r\n\r\nMy current way of resolving this is ceph-objectstore-tool export-delete of the pg in the osd that has the broken and older log. In this case, I delete pg 4.2 from OSD.4.\r\n\r\n\r\nAfter I've done that until the cluster was completely healthy again (all PGs active+clean), I launched my MDS again, but this led to another corruption! Now, other PGs have the same log-overlap-issues and I have to delete the broken PGs again. My guess is that the cluster actually wasn't active+clean, and writes by the MDS just triggered log writes which led to syncs and crashes again.\r\n\r\nAny pointers what can be done to fix this from happening? And of course to either actually fix the corruption or fix it more efficiently?",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 36337,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2018-10-07T13:35:47Z",
+   "details": [
+    {
+     "name": "3752",
+     "new_value": "ceph-osd.4.log",
+     "old_value": null,
+     "property": "attachment"
+    }
+   ],
+   "id": 122194,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2018-10-07T13:35:47Z",
+   "user": {
+    "id": 9591,
+    "name": "Jonas Jelten"
+   }
+  },
+  {
+   "created_on": "2018-10-07T23:54:01Z",
+   "details": [],
+   "id": 122196,
+   "notes": "Because I had to delete many broken PGs (46 to date), I've created a tool that finds the broken PGs and their OSDs and removes only older PGs that have no overlap.\r\n\r\nhttps://gist.github.com/TheJJ/c6be62e612ac4782bd0aa279d8c82197\r\n\r\nMaybe it's helpful if anyone else encounters this kind of corruption.",
+   "private_notes": false,
+   "updated_on": "2018-10-07T23:54:01Z",
+   "user": {
+    "id": 9591,
+    "name": "Jonas Jelten"
+   }
+  },
+  {
+   "created_on": "2018-10-08T21:07:26Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "category_id",
+     "new_value": null,
+     "old_value": "2",
+     "property": "attr"
+    }
+   ],
+   "id": 122279,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2018-10-08T21:07:26Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  },
+  {
+   "created_on": "2019-02-22T13:10:08Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "12",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "priority_id",
+     "new_value": "5",
+     "old_value": "4",
+     "property": "attr"
+    }
+   ],
+   "id": 129871,
+   "notes": "<pre>\r\n2019-02-21T22:51:59.427 INFO:tasks.ceph.osd.0.smithi117.stderr:/home/jenkins-build/build/workspace/ceph-dev-new-build/ARCH/x86_64/AVAILABLE_ARCH/x86_64/AVAILABLE_DIST/centos7/DIST/centos7/MACHINE_SIZE/huge/release/14.0.1-4064-g29c3ee3/rpm/el7/BUILD/ceph-14.0.1-4064-g29c3ee3/src/osd/PGLog.cc: In function 'void PGLog::merge_log(pg_info_t&, pg_log_t&, pg_shard_t, pg_info_t&, PGLog::LogEntryHandler*, bool&, bool&)' thread 7f38bd4a3700 time 2019-02-21 22:51:59.445175\r\n2019-02-21T22:51:59.427 INFO:tasks.ceph.osd.0.smithi117.stderr:/home/jenkins-build/build/workspace/ceph-dev-new-build/ARCH/x86_64/AVAILABLE_ARCH/x86_64/AVAILABLE_DIST/centos7/DIST/centos7/MACHINE_SIZE/huge/release/14.0.1-4064-g29c3ee3/rpm/el7/BUILD/ceph-14.0.1-4064-g29c3ee3/src/osd/PGLog.cc: 359: FAILED ceph_assert(log.head >= olog.tail && olog.head >= log.tail)\r\n2019-02-21T22:51:59.433 INFO:tasks.ceph.osd.0.smithi117.stderr: ceph version 14.0.1-4064-g29c3ee3 (29c3ee3b2ff12b9c71f42161314be14bd122bbda) nautilus (dev)\r\n2019-02-21T22:51:59.434 INFO:tasks.ceph.osd.0.smithi117.stderr: 1: (ceph::__ceph_assert_fail(char const*, char const*, int, char const*)+0x14a) [0x556934106b4c]\r\n2019-02-21T22:51:59.434 INFO:tasks.ceph.osd.0.smithi117.stderr: 2: (ceph::__ceph_assertf_fail(char const*, char const*, int, char const*, char const*, ...)+0) [0x556934106d1a]\r\n2019-02-21T22:51:59.434 INFO:tasks.ceph.osd.0.smithi117.stderr: 3: (PGLog::merge_log(pg_info_t&, pg_log_t&, pg_shard_t, pg_info_t&, PGLog::LogEntryHandler*, bool&, bool&)+0x1bb4) [0x556934374ae4]\r\n2019-02-21T22:51:59.434 INFO:tasks.ceph.osd.0.smithi117.stderr: 4: (PG::merge_log(ObjectStore::Transaction&, pg_info_t&, pg_log_t&, pg_shard_t)+0x64) [0x5569342d4524]\r\n2019-02-21T22:51:59.434 INFO:tasks.ceph.osd.0.smithi117.stderr: 5: (PG::proc_master_log(ObjectStore::Transaction&, pg_info_t&, pg_log_t&, pg_missing_set<false>&, pg_shard_t)+0x94) [0x5569343043d4]\r\n2019-02-21T22:51:59.434 INFO:tasks.ceph.osd.0.smithi117.stderr: 6: (PG::RecoveryState::GetLog::react(PG::RecoveryState::GotLog const&)+0x97) [0x55693431fe67]\r\n2019-02-21T22:51:59.435 INFO:tasks.ceph.osd.0.smithi117.stderr: 7: (boost::statechart::simple_state<PG::RecoveryState::GetLog, PG::RecoveryState::Peering, boost::mpl::list<mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na>, (boost::statechart::history_mode)0>::react_impl(boost::statechart::event_base const&, void const*)+0x43) [0x55693435fc33]\r\n2019-02-21T22:51:59.435 INFO:tasks.ceph.osd.0.smithi117.stderr: 8: (boost::statechart::state_machine<PG::RecoveryState::RecoveryMachine, PG::RecoveryState::Initial, std::allocator<void>, boost::statechart::null_exception_translator>::process_event(boost::statechart::event_base const&)+0x136) [0x5569343406b6]\r\n2019-02-21T22:51:59.435 INFO:tasks.ceph.osd.0.smithi117.stderr: 9: (PG::do_peering_event(std::shared_ptr<PGPeeringEvent>, PG::RecoveryCtx*)+0x119) [0x55693432fb89]\r\n2019-02-21T22:51:59.435 INFO:tasks.ceph.osd.0.smithi117.stderr: 10: (OSD::dequeue_peering_evt(OSDShard*, PG*, std::shared_ptr<PGPeeringEvent>, ThreadPool::TPHandle&)+0x1b4) [0x55693426b7e4]\r\n2019-02-21T22:51:59.436 INFO:tasks.ceph.osd.0.smithi117.stderr: 11: (PGPeeringItem::run(OSD*, OSDShard*, boost::intrusive_ptr<PG>&, ThreadPool::TPHandle&)+0x50) [0x5569344d9f20]\r\n2019-02-21T22:51:59.437 INFO:tasks.ceph.osd.0.smithi117.stderr: 12: (OSD::ShardedOpWQ::_process(unsigned int, ceph::heartbeat_handle_d*)+0xa0c) [0x55693426025c]\r\n2019-02-21T22:51:59.437 INFO:tasks.ceph.osd.0.smithi117.stderr: 13: (ShardedThreadPool::shardedthreadpool_worker(unsigned int)+0x433) [0x556934852cf3]\r\n2019-02-21T22:51:59.437 INFO:tasks.ceph.osd.0.smithi117.stderr: 14: (ShardedThreadPool::WorkThreadSharded::entry()+0x10) [0x556934855d90]\r\n2019-02-21T22:51:59.437 INFO:tasks.ceph.osd.0.smithi117.stderr: 15: (()+0x7e25) [0x7f38e84dde25]\r\n</pre>\r\n/a/sage-2019-02-21_21:52:17-rados-wip-sage3-testing-2019-02-21-1359-distro-basic-smithi/3622514\r\n\r\nunfortunately no logs (dead test) :(",
+   "private_notes": false,
+   "updated_on": "2019-02-22T13:10:08Z",
+   "user": {
+    "id": 3,
+    "name": "Sage Weil"
+   }
+  },
+  {
+   "created_on": "2019-12-05T21:36:31Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "1",
+     "old_value": "12",
+     "property": "attr"
+    }
+   ],
+   "id": 153394,
+   "notes": null,
+   "private_notes": false,
+   "updated_on": "2019-12-05T21:36:31Z",
+   "user": {
+    "id": 3452,
+    "name": "Patrick Donnelly"
+   }
+  },
+  {
+   "created_on": "2020-06-09T14:41:46Z",
+   "details": [],
+   "id": 167908,
+   "notes": "<pre>\r\n2020-06-08T21:19:39.877 INFO:tasks.ceph.osd.4.smithi087.stderr:/home/jenkins-build/build/workspace/ceph-dev-build/ARCH/x86_64/AVAILABLE_ARCH/x86_64/AVAILABLE_DIST/centos8/DIST/centos8/MACHINE_SIZE/gigantic/release/16.0.0-2296-g9b3b804/rpm/el8/BUILD/ceph-16.0.0-2296-g9b3b804/src/osd/PGLog.cc: In function 'void PGLog::merge_log(pg_info_t&, pg_log_t&, pg_shard_t, pg_info_t&, PGLog::LogEntryHandler*, bool&, bool&)' thread 7fe20d22a700 time 2020-06-08T21:19:39.872282+0000\r\n2020-06-08T21:19:39.878 INFO:tasks.ceph.osd.4.smithi087.stderr:/home/jenkins-build/build/workspace/ceph-dev-build/ARCH/x86_64/AVAILABLE_ARCH/x86_64/AVAILABLE_DIST/centos8/DIST/centos8/MACHINE_SIZE/gigantic/release/16.0.0-2296-g9b3b804/rpm/el8/BUILD/ceph-16.0.0-2296-g9b3b804/src/osd/PGLog.cc: 371: FAILED ceph_assert(log.head >= olog.tail && olog.head >= log.tail)\r\n2020-06-08T21:19:39.893 INFO:tasks.ceph.osd.4.smithi087.stderr: ceph version 16.0.0-2296-g9b3b804 (9b3b8049a7c5ac552900c3ae709b6a88ade1bf7c) pacific (dev)\r\n2020-06-08T21:19:39.893 INFO:tasks.ceph.osd.4.smithi087.stderr: 1: (ceph::__ceph_assert_fail(char const*, char const*, int, char const*)+0x158) [0x561df6132bba]\r\n2020-06-08T21:19:39.893 INFO:tasks.ceph.osd.4.smithi087.stderr: 2: (()+0x545dd4) [0x561df6132dd4]\r\n2020-06-08T21:19:39.893 INFO:tasks.ceph.osd.4.smithi087.stderr: 3: (PGLog::merge_log(pg_info_t&, pg_log_t&, pg_shard_t, pg_info_t&, PGLog::LogEntryHandler*, bool&, bool&)+0x1ca1) [0x561df631b6f1]\r\n2020-06-08T21:19:39.894 INFO:tasks.ceph.osd.4.smithi087.stderr: 4: (PeeringState::merge_log(ceph::os::Transaction&, pg_info_t&, pg_log_t&, pg_shard_t)+0x75) [0x561df64a43b5]\r\n2020-06-08T21:19:39.894 INFO:tasks.ceph.osd.4.smithi087.stderr: 5: (PeeringState::Stray::react(MLogRec const&)+0xcc) [0x561df64df6cc]\r\n2020-06-08T21:19:39.894 INFO:tasks.ceph.osd.4.smithi087.stderr: 6: (boost::statechart::simple_state<PeeringState::Stray, PeeringState::Started, boost::mpl::list<mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na>, (boost::statechart::history_mode)0>::react_impl(boost::statechart::event_base const&, void const*)+0xa5) [0x561df650b135]\r\n2020-06-08T21:19:39.894 INFO:tasks.ceph.osd.4.smithi087.stderr: 7: (boost::statechart::state_machine<PeeringState::PeeringMachine, PeeringState::Initial, std::allocator<boost::statechart::none>, boost::statechart::null_exception_translator>::process_event(boost::statechart::event_base const&)+0x5b) [0x561df62fb5eb]\r\n2020-06-08T21:19:39.894 INFO:tasks.ceph.osd.4.smithi087.stderr: 8: (PG::do_peering_event(std::shared_ptr<PGPeeringEvent>, PeeringCtx&)+0x2d1) [0x561df62ee2d1]\r\n2020-06-08T21:19:39.895 INFO:tasks.ceph.osd.4.smithi087.stderr: 9: (OSD::dequeue_peering_evt(OSDShard*, PG*, std::shared_ptr<PGPeeringEvent>, ThreadPool::TPHandle&)+0x29c) [0x561df62603ec]\r\n2020-06-08T21:19:39.895 INFO:tasks.ceph.osd.4.smithi087.stderr: 10: (ceph::osd::scheduler::PGPeeringItem::run(OSD*, OSDShard*, boost::intrusive_ptr<PG>&, ThreadPool::TPHandle&)+0x56) [0x561df6498c36]\r\n2020-06-08T21:19:39.895 INFO:tasks.ceph.osd.4.smithi087.stderr: 11: (OSD::ShardedOpWQ::_process(unsigned int, ceph::heartbeat_handle_d*)+0x12ef) [0x561df625366f]\r\n2020-06-08T21:19:39.895 INFO:tasks.ceph.osd.4.smithi087.stderr: 12: (ShardedThreadPool::shardedthreadpool_worker(unsigned int)+0x5c4) [0x561df688eae4]\r\n2020-06-08T21:19:39.895 INFO:tasks.ceph.osd.4.smithi087.stderr: 13: (ShardedThreadPool::WorkThreadSharded::entry()+0x14) [0x561df6891744]\r\n2020-06-08T21:19:39.896 INFO:tasks.ceph.osd.4.smithi087.stderr: 14: (()+0x82de) [0x7fe23066c2de]\r\n2020-06-08T21:19:39.896 INFO:tasks.ceph.osd.4.smithi087.stderr: 15: (clone()+0x43) [0x7fe22f411133]\r\n</pre>\r\n\r\n/a/nojha-2020-06-08_18:28:32-rados:thrash-master-distro-basic-smithi/5130051 - dead job, no logs again :(",
+   "private_notes": false,
+   "updated_on": "2020-06-09T14:41:46Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  },
+  {
+   "created_on": "2020-10-02T21:44:07Z",
+   "details": [
+    {
+     "name": "priority_id",
+     "new_value": "4",
+     "old_value": "5",
+     "property": "attr"
+    }
+   ],
+   "id": 176538,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2020-10-02T21:44:07Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "OSDs crash with failed assertion in PGLog::merge_log as logs do not overlap",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2020-10-02T21:44:07Z"
+}

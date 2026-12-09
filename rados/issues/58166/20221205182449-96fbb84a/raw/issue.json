@@ -1,0 +1,176 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 7782,
+  "name": "Tobias Urdin"
+ },
+ "closed_on": null,
+ "created_on": "2022-12-05T14:52:49Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "653"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "Monitor"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "We have a cluster with most mon/mgr/osd are running 16.2.10 and some OSDs are running 16.2.9\r\n\r\nThe healthcheck does not properly work as it thinks 16.2.10 is older than 16.2.9\r\n\r\n$ ceph versions\r\n    \"mon\": {\r\n        \"ceph version 16.2.10 (45fa1a083152e41a408d15505f594ec5f1b4fe17) pacific (stable)\": 3\r\n    },\r\n    \"mgr\": {\r\n        \"ceph version 16.2.10 (45fa1a083152e41a408d15505f594ec5f1b4fe17) pacific (stable)\": 2\r\n    },\r\n    \"osd\": {\r\n        \"ceph version 16.2.10 (45fa1a083152e41a408d15505f594ec5f1b4fe17) pacific (stable)\": censored,\r\n        \"ceph version 16.2.9 (4c3647a322c0ff5a1dd2344e039859dcbd28c830) pacific (stable)\": censored\r\n    },\r\n\r\n$ ceph health detail\r\n(MUTED) [WRN] DAEMON_OLD_VERSION: There are daemons running an older version of ceph\r\n    mon.x mon.y mon.z osd.0 osd.1 osd.2 osd.3 <more OSDs in this list...> mgr.x mgr.y are running an older version of ceph: 16.2.10",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 58166,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2022-12-05T14:53:38Z",
+   "details": [],
+   "id": 228795,
+   "notes": "This was probably introduced in https://github.com/ceph/ceph/pull/36759",
+   "private_notes": false,
+   "updated_on": "2022-12-05T14:53:38Z",
+   "user": {
+    "id": 7782,
+    "name": "Tobias Urdin"
+   }
+  },
+  {
+   "created_on": "2022-12-05T18:24:49Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "11",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 228830,
+   "notes": "If your cluster is in the same state, can you please share mon logs with debug_mon=20? The following code snippet in check_for_older_version() does the version checking and it would be helpful to see the logs from here.\r\n\r\n<pre>\r\n    if (all_versions.size() > 1) {\r\n      dout(20) << __func__ << \" all_versions=\" << all_versions << dendl;\r\n      // The last entry has the largest version\r\n      dout(20) << __func__ << \" highest version daemon count \"\r\n               << all_versions.rbegin()->second.size() << dendl;\r\n      // Erase last element (the highest version running)\r\n      all_versions.erase(all_versions.rbegin()->first);\r\n      ceph_assert(all_versions.size() > 0);\r\n      ostringstream ss;\r\n      unsigned daemon_count = 0;\r\n      for (auto& g : all_versions) {\r\n        daemon_count += g.second.size();\r\n      }\r\n      int ver_count = all_versions.size();\r\n      ceph_assert(!(daemon_count == 1 && ver_count != 1)); \r\n      ss << \"There \" << (daemon_count == 1 ? \"is a daemon\" : \"are daemons\")\r\n         << \" running \" << (ver_count > 1 ? \"multiple old versions\" : \"an older version\")  << \" of ceph\";\r\n      health_status_t status;\r\n      if (ver_count > 1)\r\n        status = HEALTH_ERR;\r\n      else\r\n        status = HEALTH_WARN;\r\n      auto& d = checks->add(\"DAEMON_OLD_VERSION\", status, ss.str(), all_versions.size());\r\n      for (auto& g : all_versions) {\r\n        ostringstream ds;\r\n        for (auto& i : g.second) { // Daemon list\r\n          ds << i << \" \";\r\n        }\r\n        ds << (g.second.size() == 1 ? \"is\" : \"are\") \r\n           << \" running an older version of ceph: \" << g.first;\r\n        d.detail.push_back(ds.str());\r\n      }\r\n    } else {\r\n      old_version_first_time = ceph::coarse_mono_clock::zero();\r\n    }\r\n  }\r\n</pre>",
+   "private_notes": false,
+   "updated_on": "2022-12-05T18:24:49Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  },
+  {
+   "created_on": "2024-07-23T18:32:30Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "67093",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 269899,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-07-23T18:32:30Z",
+   "user": {
+    "id": 12136,
+    "name": "Aishwarya Mathuria"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "relations": [
+  {
+   "delay": null,
+   "id": 19726,
+   "issue_id": 58166,
+   "issue_to_id": 67093,
+   "relation_type": "relates"
+  }
+ ],
+ "start_date": null,
+ "status": {
+  "id": 11,
+  "is_closed": false,
+  "name": "Need More Info"
+ },
+ "subject": "mon:DAEMON_OLD_VERSION newer versions is considered older than earlier ",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2022-12-05T18:24:49Z"
+}

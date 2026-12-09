@@ -1,0 +1,35 @@
+2021-04-08T02:24:28Z Patrick Donnelly: description: <pre> 2021-04-07T05:00:34.818 INFO:tasks.ceph.osd.6.smithi066.stderr:2021-04-07T05:00:34.811+0000 7fe23d3a4700 -1 log_channel(cluster) log [ERR] : 5.2s0 deep-scrub : stat mismatch, got 0/1 objects, 0/0 clones, 0/1 dirty, 0/0 omap, 0/0 pinned, 0/0 hit_set_archive, 0/0 whiteouts, 0/4194304 bytes, 0/0 manifest objects, 0/0 hit_set_archive bytes. 2021-04-07T05:00:34.819 INFO:tasks.ceph.osd.6.smithi066.stderr:2021-04-07T05:00:34.811+0000 7fe23d3a4700 -1 log_channel(cluster) log [ERR] : 5.2 deep-scrub 1 errors 2021-04-07T05:00:39.489 INFO:tasks.ceph.mon.a.smithi049.stderr:2021-04-07T05:00:39.481+0000 7fa8e20b9700 -1 log_channel(cluster) log [ERR] : Health check failed: 1 scrub errors (OSD_SCRUB_ERRORS) 2021-04-07T05:00:39.490 INFO:tasks.ceph.mon.a.smithi049.stderr:2021-04-07T05:00:39.481+0000 7fa8e20b9700 -1 log_channel(cluster) log [ERR] : Health check failed: Possible data damage: 1 pg inconsistent (PG_DAMAGED) </pre> From: /ceph/teuthology-archive/pdonnell-2021-04-07_02:12:41-fs-wip-pdonnell-testing-20210406.213012-distro-basic-smithi/6025668/teuthology.log With osd thrashing and osd-mds msgr delays. -> <pre> 2021-04-07T05:00:34.818 INFO:tasks.ceph.osd.6.smithi066.stderr:2021-04-07T05:00:34.811+0000 7fe23d3a4700 -1 log_channel(cluster) log [ERR] : 5.2s0 deep-scrub : stat mismatch, got 0/1 objects, 0/0 clones, 0/1 dirty, 0/0 omap, 0/0 pinned, 0/0 hit_set_archive, 0/0 whiteouts, 0/4194304 bytes, 0/0 manifest objects, 0/0 hit_set_archive bytes. 2021-04-07T05:00:34.819 INFO:tasks.ceph.osd.6.smithi066.stderr:2021-04-07T05:00:34.811+0000 7fe23d3a4700 -1 log_channel(cluster) log [ERR] : 5.2 deep-scrub 1 errors 2021-04-07T05:00:39.489 INFO:tasks.ceph.mon.a.smithi049.stderr:2021-04-07T05:00:39.481+0000 7fa8e20b9700 -1 log_channel(cluster) log [ERR] : Health check failed: 1 scrub errors (OSD_SCRUB_ERRORS) 2021-04-07T05:00:39.490 INFO:tasks.ceph.mon.a.smithi049.stderr:2021-04-07T05:00:39.481+0000 7fa8e20b9700 -1 log_channel(cluster) log [ERR] : Health check failed: Possible data damage: 1 pg inconsistent (PG_DAMAGED) </pre> From: /ceph/teuthology-archive/pdonnell-2021-04-07_02:12:41-fs-wip-pdonnell-testing-20210406.213012-distro-basic-smithi/6025668/teuthology.log With osd thrashing, osd-mds msgr delays/failures, and EC pools.
+2021-04-16T02:55:51Z Patrick Donnelly: commented: https://pulpito.ceph.com/pdonnell-2021-04-15_01:35:57-fs-wip-pdonnell-testing-20210414.230315-distro-basic-smithi/6047582/
+2021-07-16T17:11:06Z Patrick Donnelly: relation duplicated:  -> 51706
+2022-02-15T19:15:14Z Laura Flores: commented: Looks similar, but different test. /a/yuriw-2022-02-09_22:52:18-rados-wip-yuri5-testing-2022-02-09-1322-pacific-distro-default-smithi/6672171 Description: rados/upgrade/nautilus-x-singleton/{0-cluster...
+2022-05-26T22:33:17Z Laura Flores: commented: /a/yuriw-2022-05-13_14:13:55-rados-wip-yuri3-testing-2022-05-12-1609-octopus-distro-default-smithi/6832544 Description: rados/thrash-erasure-code-big/{ceph cluster/{12-osds openstack} msgr-failures/os...
+2022-05-26T22:36:27Z Laura Flores: Backport: (none) -> quincy,pacific,octopus
+2022-06-13T22:26:41Z Laura Flores: commented: /a/yuriw-2022-06-07_19:48:58-rados-wip-yuri6-testing-2022-06-07-0955-pacific-distro-default-smithi/6866688
+2022-06-13T22:27:58Z Laura Flores: relation relates:  -> 52737
+2022-06-23T20:44:00Z Laura Flores: relation relates: 52737 ->
+2022-06-23T20:44:10Z Laura Flores: relation duplicated:  -> 52737
+2022-06-23T20:44:49Z Laura Flores: commented: /a/yuriw-2022-06-14_20:42:00-rados-wip-yuri2-testing-2022-06-14-0949-octopus-distro-default-smithi/6878271
+2022-06-29T18:29:40Z Radoslaw Zarzynski: assigned to: (none) -> 13065
+2022-06-29T18:29:40Z Radoslaw Zarzynski: commented: Not a terribly high priority.
+2022-07-19T16:11:19Z Rishabh Dave: commented: This error showed up in QA runs - http://pulpito.front.sepia.ceph.com/rishabh-2022-07-08_23:53:34-fs-wip-rishabh-testing-2022Jul08-1820-testing-default-smithi/6921153 http://pulpito.front.sepia.ceph.c...
+2022-07-19T16:24:13Z Laura Flores: status: New -> In Progress
+2022-07-19T16:24:13Z Laura Flores: commented: Thanks Rishabh, I am having a look into this.
+2022-07-26T15:14:57Z Laura Flores: commented: All the tests that this has failed on involve thrashing. Specifically, they all use thrashosds-health.yaml (https://github.com/ceph/ceph/blob/main/qa/tasks/thrashosds-health.yaml). The tests are faili...
+2022-09-29T19:31:13Z Kamoltat (Junior) Sirivadhna: commented: yuriw-2022-09-27_23:37:28-rados-wip-yuri2-testing-2022-09-27-1455-distro-default-smithi/7046253
+2022-10-05T18:46:18Z Radoslaw Zarzynski: commented: Hi Laura. In luck with verification of the hypothesis from the comment #17?
+2023-04-28T21:58:36Z Laura Flores: tag list: (none) -> test-failure
+2023-04-28T21:58:36Z Laura Flores: commented: Radoslaw Zarzynski wrote: > Hi Laura. In luck with verification of the hypothesis from the comment #17? I ran this solution by Ronen, but he said auto-repair wouldn't help with deep scrub errors. I wi...
+2023-06-07T07:02:19Z Milind Changire: commented: quincy: http://pulpito.front.sepia.ceph.com/yuriw-2023-05-31_21:56:15-fs-wip-yuri6-testing-2023-05-31-0933-quincy-distro-default-smithi/7292558
+2023-06-12T17:14:27Z Radoslaw Zarzynski: assigned to: 13065 -> 10204
+2023-07-28T16:01:49Z Laura Flores: commented: /a/yuriw-2023-07-19_14:33:14-rados-wip-yuri11-testing-2023-07-18-0927-pacific-distro-default-smithi/7343461
+2023-07-31T18:06:07Z Radoslaw Zarzynski: commented: bump up.
+2023-09-01T18:55:13Z Patrick Donnelly: commented: /teuthology/pdonnell-2023-08-31_15:31:51-fs-wip-batrick-testing-20230831.124848-pacific-distro-default-smithi/7385689/teuthology.log
+2024-04-10T05:40:27Z Nitzan Mordechai: commented: /a/yuriw-2024-04-02_15:39:50-rados-wip-yuri2-testing-2024-04-01-1235-quincy-distro-default-smithi/7636628
+2024-04-15T18:28:56Z Radoslaw Zarzynski: commented: Bump up.
+2024-08-11T16:18:02Z Konstantin Shalygin: Backport: quincy,pacific,octopus -> quincy,octopus
+2024-08-12T13:19:04Z Konstantin Shalygin: Backport: quincy,octopus -> quincy
+2025-01-08T21:47:05Z Laura Flores: commented: Looks like a case of this: /a/yuriw-2024-12-24_16:11:09-rados-squid-release-distro-default-smithi/8051603
+2025-01-08T21:47:18Z Laura Flores: Backport: quincy -> quincy,reef,squid
+2025-01-13T19:15:34Z Radoslaw Zarzynski: commented: scrub note: bump up. @rfriedma, what do you think about this?
+2025-02-19T10:30:18Z Konstantin Shalygin: Backport: quincy,reef,squid -> reef,squid
+2026-04-08T12:35:46Z Konstantin Shalygin: Backport: reef,squid -> squid

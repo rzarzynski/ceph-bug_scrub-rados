@@ -1,0 +1,497 @@
+{
+ "assigned_to": {
+  "id": 13065,
+  "name": "Laura Flores"
+ },
+ "attachments": [],
+ "author": {
+  "id": 13065,
+  "name": "Laura Flores"
+ },
+ "closed_on": null,
+ "created_on": "2024-09-10T18:32:46Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": "squid"
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": "61879"
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "/a/sangadi-2024-09-06_06:53:40-smoke-squid-release-distro-default-smithi/7891716\r\n\r\nIn the teuthology.log, we can see that the warning occurred in mon.a on smithi100:\r\n<pre>\r\n2024-09-06T08:06:15.563 INFO:teuthology.orchestra.run.smithi100.stdout:2024-09-06T07:57:42.942097+0000 mon.a (mon.0) 231 : cluster [WRN] Health check failed: Reduced data availability: 1 pg peering (PG_AVAILABILITY)\r\n</pre>\r\n\r\nChecking into the cluster log on smithi100, we can see that the osdmap changed epochs right before the PG_AVAILABILITY warning popped up. The warning stayed for 6 seconds before the cluster went back to a healthy state:\r\n<pre>\r\n2024-09-06T07:57:40.939334+0000 mon.a (mon.0) 229 : cluster [DBG] osdmap e37: 4 total, 4 up, 4 in\r\n2024-09-06T07:57:41.944173+0000 mon.a (mon.0) 230 : cluster [DBG] osdmap e38: 4 total, 4 up, 4 in\r\n2024-09-06T07:57:42.880113+0000 mgr.x (mgr.4104) 63 : cluster [DBG] pgmap v93: 393 pgs: 1 peering, 392 active+clean; 587 KiB data, 137 MiB used, 360 GiB / 360 GiB avail; 36 KiB/s rd, 0 B/s wr, 59 op/s\r\n2024-09-06T07:57:42.942097+0000 mon.a (mon.0) 231 : cluster [WRN] Health check failed: Reduced data availability: 1 pg peering (PG_AVAILABILITY)\r\n2024-09-06T07:57:44.880723+0000 mgr.x (mgr.4104) 64 : cluster [DBG] pgmap v94: 393 pgs: 1 peering, 392 active+clean; 587 KiB data, 137 MiB used, 360 GiB / 360 GiB avail; 36 KiB/s rd, 0 B/s wr, 59 op/s\r\n2024-09-06T07:57:46.881949+0000 mgr.x (mgr.4104) 65 : cluster [DBG] pgmap v95: 393 pgs: 393 active+clean; 587 KiB data, 137 MiB used, 360 GiB / 360 GiB avail; 36 KiB/s rd, 0 B/s wr, 59 op/s\r\n2024-09-06T07:57:46.932914+0000 mon.a (mon.0) 232 : cluster [INF] Health check cleared: PG_AVAILABILITY (was: Reduced data availability: 1 pg peering)\r\n2024-09-06T07:57:46.932956+0000 mon.a (mon.0) 233 : cluster [INF] Cluster is now healthy\r\n</pre>\r\n\r\nLooking into the mon.a log, we can see that the warning comes from pg 4.16, which was stuck peering for 63 seconds. This indicates that the OSDs involved in pg 4.16 (0 and 2 according to the last reported acting set) might not yet agree on their contents.\r\n<pre>\r\n2024-09-06T07:57:44.880+0000 7f169623f640 20 mon.a@0(leader).mgrstat health checks:\r\n{\r\n    \"PG_AVAILABILITY\": {\r\n        \"severity\": \"HEALTH_WARN\",\r\n        \"summary\": {\r\n            \"message\": \"Reduced data availability: 1 pg peering\",\r\n            \"count\": 1\r\n        },\r\n        \"detail\": [\r\n            {\r\n                \"message\": \"pg 4.19 is stuck peering for 63s, current state peering, last acting [0,2]\"\r\n            }\r\n        ]\r\n    }\r\n}\r\n</pre>\r\n\r\nFarther up in mon.a.log, we can see that `pg-upmpap-items`, from the balancer, was applied to pg 4.19, effectively changing the OSDs the acting set.\r\n<pre>\r\n2024-09-06T07:57:41.937+0000 7f1693a3a640  7 mon.a@0(leader).log v89 update_from_paxos applying incremental log 89 2024-09-06T07:57:40.879430+0000 mgr.x (mgr.4104) 62 : cluster [DBG] pgmap v90: 393 pgs: 393 active+clean; 587 KiB data, 137 MiB used, 360 GiB / 360 GiB avail; 24 KiB/s rd, 0 B/s wr, 39 op/s\r\n2024-09-06T07:57:41.937+0000 7f1693a3a640  7 mon.a@0(leader).log v89 update_from_paxos applying incremental log 89 2024-09-06T07:57:40.936977+0000 mon.a (mon.0) 228 : audit [INF] from='mgr.4104 172.21.15.100:0/2983478942' entity='mgr.x' cmd='[{\"prefix\": \"osd pg-upmap-items\", \"format\": \"json\", \"pgid\": \"4.19\", \"id\": [1, 2]}]': finished\r\n</pre>\r\n\r\nThis explains why PG_AVAILABILITY went down for a short time, while the new acting set got up to speed.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 68005,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2024-09-10T18:36:24Z",
+   "details": [],
+   "id": 276243,
+   "notes": "This has happened previously with Reef, so it is not a blocker for Squid 19.2.0:\r\n\r\n/a/teuthology-2024-09-08_05:16:02-smoke-reef-distro-default-smithi/7894222",
+   "private_notes": false,
+   "updated_on": "2024-09-10T18:36:24Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2024-09-16T19:13:05Z",
+   "details": [],
+   "id": 276544,
+   "notes": "Note from bug scrub: The pg in question likely exceeded the 60 second threshold before the PG_AVAILABILTY warning comes up, but it was really only stuck for 6 seconds. This falls in line with the pg-upmap-items mapping that was applied to it. The solution for this tracker would likely be to whitelist the warning in the smoke suite.",
+   "private_notes": false,
+   "updated_by": {
+    "id": 13065,
+    "name": "Laura Flores"
+   },
+   "updated_on": "2024-09-16T19:13:39Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2024-10-03T22:47:35Z",
+   "details": [
+    {
+     "name": "tag_list",
+     "new_value": "low-hanging-fruit",
+     "old_value": "",
+     "property": "attr"
+    }
+   ],
+   "id": 277881,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-10-03T22:47:35Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2024-11-19T21:58:03Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": "15054",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 281172,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-11-19T21:58:03Z",
+   "user": {
+    "id": 15054,
+    "name": "Ashrita Kollipara"
+   }
+  },
+  {
+   "created_on": "2024-12-02T23:15:38Z",
+   "details": [],
+   "id": 281719,
+   "notes": "Hey @kollia how are you doing on this issue? Do you need any help?",
+   "private_notes": false,
+   "updated_on": "2024-12-02T23:15:38Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2024-12-09T19:39:09Z",
+   "details": [],
+   "id": 282056,
+   "notes": "@kollia any update here?",
+   "private_notes": false,
+   "updated_on": "2024-12-09T19:39:09Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2024-12-16T19:38:24Z",
+   "details": [],
+   "id": 282669,
+   "notes": "Bump up",
+   "private_notes": false,
+   "updated_on": "2024-12-16T19:38:24Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2024-12-17T22:34:53Z",
+   "details": [],
+   "id": 282813,
+   "notes": "/a/yuriw-2024-12-13_17:07:44-smoke-squid-release-distro-default-smithi/8034622",
+   "private_notes": false,
+   "updated_on": "2024-12-17T22:34:53Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2025-01-12T12:35:55Z",
+   "details": [],
+   "id": 284092,
+   "notes": "@lflores \r\nWhat seems to me to be the same problems appears in the upgrade suite (not 'smoke'):\r\nhttps://pulpito.ceph.com/skanta-2024-12-20_03:35:31-rados-wip-bharath6-testing-2024-12-19-0956-squid-distro-default-smithi/8045472\r\n",
+   "private_notes": false,
+   "updated_on": "2025-01-12T12:35:55Z",
+   "user": {
+    "id": 10204,
+    "name": "Ronen Friedman"
+   }
+  },
+  {
+   "created_on": "2025-01-13T18:57:18Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": "13065",
+     "old_value": "15054",
+     "property": "attr"
+    }
+   ],
+   "id": 284235,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2025-01-13T18:57:18Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2025-01-13T18:57:40Z",
+   "details": [],
+   "id": 284236,
+   "notes": "@rfriedma let's file a new tracker for that one then.",
+   "private_notes": false,
+   "updated_on": "2025-01-13T18:57:40Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2025-02-18T17:56:31Z",
+   "details": [
+    {
+     "name": "2",
+     "new_value": "squid",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 287308,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2025-02-18T17:56:31Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2025-02-18T18:08:58Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "13",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "21",
+     "new_value": "61879",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 287309,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2025-02-18T18:08:58Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2025-02-18T21:33:23Z",
+   "details": [],
+   "id": 287324,
+   "notes": "Waiting for review..",
+   "private_notes": false,
+   "updated_on": "2025-02-18T21:33:23Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2025-02-24T19:17:44Z",
+   "details": [],
+   "id": 288363,
+   "notes": "scrub note: approved, sent to QA.",
+   "private_notes": false,
+   "updated_on": "2025-02-24T19:17:44Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2025-03-03T19:38:38Z",
+   "details": [],
+   "id": 289210,
+   "notes": "Still in QA...",
+   "private_notes": false,
+   "updated_on": "2025-03-03T19:38:38Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2025-03-10T19:12:21Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "2",
+     "old_value": "13",
+     "property": "attr"
+    }
+   ],
+   "id": 289842,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2025-03-10T19:12:21Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2025-03-17T18:24:56Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "13",
+     "old_value": "2",
+     "property": "attr"
+    }
+   ],
+   "id": 290623,
+   "notes": "scrub note: review in progress.",
+   "private_notes": false,
+   "updated_on": "2025-03-17T18:24:56Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2025-03-20T15:08:10Z",
+   "details": [
+    {
+     "name": "2",
+     "new_value": "squid,reef",
+     "old_value": "squid",
+     "property": "cf"
+    }
+   ],
+   "id": 291037,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2025-03-20T15:08:10Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2025-03-20T15:08:22Z",
+   "details": [
+    {
+     "name": "tag_list",
+     "new_value": "low-hanging-fruit, cluster-log-warning",
+     "old_value": "low-hanging-fruit",
+     "property": "attr"
+    }
+   ],
+   "id": 291038,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2025-03-20T15:08:22Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2025-03-24T18:11:31Z",
+   "details": [],
+   "id": 291298,
+   "notes": "Preparing backports...",
+   "private_notes": false,
+   "updated_on": "2025-03-24T18:11:31Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2025-05-02T19:02:27Z",
+   "details": [],
+   "id": 294543,
+   "notes": "/a/yuriw-2025-05-01_16:01:04-smoke-reef-release-distro-default-smithi/8267527",
+   "private_notes": false,
+   "updated_on": "2025-05-02T19:02:27Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2025-05-06T16:15:12Z",
+   "details": [],
+   "id": 294767,
+   "notes": "Bump up",
+   "private_notes": false,
+   "updated_on": "2025-05-06T16:15:12Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-01-26T22:29:35Z",
+   "details": [],
+   "id": 331020,
+   "notes": "/a/yuriw-2026-01-26_20:16:51-smoke-reef-release-distro-default-trial/18966",
+   "private_notes": false,
+   "updated_on": "2026-01-26T22:29:35Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-04-08T12:29:44Z",
+   "details": [
+    {
+     "name": "2",
+     "new_value": "squid",
+     "old_value": "squid,reef",
+     "property": "cf"
+    }
+   ],
+   "id": 339737,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-04-08T12:29:44Z",
+   "user": {
+    "id": 4673,
+    "name": "Konstantin Shalygin"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 13,
+  "is_closed": false,
+  "name": "Fix Under Review"
+ },
+ "subject": "smoke/basic: \"Health check failed: Reduced data availability: 1 pg peering (PG_AVAILABILITY)\" in cluster log",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2026-04-08T12:29:44Z"
+}

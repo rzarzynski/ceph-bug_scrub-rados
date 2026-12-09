@@ -1,0 +1,151 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 10543,
+  "name": "Deepika Upadhyay"
+ },
+ "closed_on": null,
+ "created_on": "2021-01-14T07:33:22Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "failure reason: \r\n<pre>\r\nfailure_reason: '\"2021-01-11 20:11:57.011650 osd.2 (osd.2) 1 : cluster [WRN] Monitor\r\n  daemon marked osd.2 down, but it is still running\" in cluster log'\r\n</pre>\r\n\r\ngdb traceback:\r\n<pre>\r\n2021-01-11T20:10:48.855 INFO:tasks.workunit.client.0.smithi026.stderr:Program terminated with signal SIGABRT, Aborted.\r\n2021-01-11T20:10:48.856 INFO:tasks.workunit.client.0.smithi026.stderr:#0  raise (sig=<optimized out>) at ../sysdeps/unix/sysv/linux/raise.c:51\r\n2021-01-11T20:10:48.856 INFO:tasks.workunit.client.0.smithi026.stderr:[Current thread is 1 (Thread 0x7f1ee902ac00 (LWP 10980))]\r\n2021-01-11T20:10:48.856 INFO:tasks.workunit.client.0.smithi026.stderr:(gdb)  .*terminated.*signal 6.*\r\n</pre>\r\n\r\n<pre>\r\n2021-01-11T20:10:41.116 INFO:tasks.ceph.osd.1.smithi026.stderr: ceph version 14.2.16-149-ga45d03d (a45d03d1f4274e5799c8f24743ee4f16aa657dff) nautilus (stable)\r\n2021-01-11T20:10:41.117 INFO:tasks.ceph.osd.1.smithi026.stderr: 1: (()+0x12980) [0x7f90a22e8980]\r\n2021-01-11T20:10:41.117 INFO:tasks.ceph.osd.1.smithi026.stderr: 2: (pthread_cond_wait()+0x243) [0x7f90a22e3ad3]\r\n2021-01-11T20:10:41.117 INFO:tasks.ceph.osd.1.smithi026.stderr: 3: (SimpleMessenger::wait()+0x3ef) [0x55830194631f]\r\n2021-01-11T20:10:41.117 INFO:tasks.ceph.osd.1.smithi026.stderr: 4: (main()+0x5310) [0x5583010de1a0]\r\n2021-01-11T20:10:41.118 INFO:tasks.ceph.osd.1.smithi026.stderr: 5: (__libc_start_main()+0xe7) [0x7f90a0f7dbf7]\r\n2021-01-11T20:10:41.118 INFO:tasks.ceph.osd.1.smithi026.stderr: 6: (_start()+0x2a) [0x55830110fc1a]\r\n2021-01-11T20:10:41.119 INFO:tasks.workunit.client.0.smithi026.stderr:+ sleep 5\r\n</pre>\r\n\r\nno core dump collected. \r\non rerun was not able to reproduce the issue.\r\n\r\nhttp://qa-proxy.ceph.com/teuthology/yuriw-2021-01-08_21:07:06-rados-wip-yuri8-testing-2021-01-08-0939-nautilus-distro-basic-smithi/5766842/teuthology.log",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 48871,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2021-01-22T18:46:25Z",
+   "details": [
+    {
+     "name": "subject",
+     "new_value": "nautilus: rados/test_crash.sh: \"kill ceph-osd\"  times out",
+     "old_value": "nautilus: rados/test_crash.sh fails with SIGABRT in SimpleMessenger::wait()",
+     "property": "attr"
+    }
+   ],
+   "id": 183143,
+   "notes": "<pre>\r\n2021-01-11T20:11:19.625 INFO:tasks.workunit.client.0.smithi026.stdout:RECENT_CRASH 3 daemons have recently crashed\r\n2021-01-11T20:11:19.626 INFO:tasks.workunit.client.0.smithi026.stderr:+ ceph crash archive-all\r\n2021-01-11T20:11:20.043 INFO:tasks.workunit.client.0.smithi026.stderr:+ sleep 30\r\n2021-01-11T20:11:50.043 INFO:tasks.workunit.client.0.smithi026.stderr:+ ceph health detail\r\n2021-01-11T20:11:50.044 INFO:tasks.workunit.client.0.smithi026.stderr:+ grep -c RECENT_CRASH\r\n2021-01-11T20:11:50.044 INFO:tasks.workunit.client.0.smithi026.stderr:+ grep 0\r\n2021-01-11T20:11:50.448 INFO:tasks.workunit.client.0.smithi026.stdout:0\r\n2021-01-11T20:11:50.449 INFO:teuthology.orchestra.run:Running command with timeout 3600\r\n2021-01-11T20:11:50.449 DEBUG:teuthology.orchestra.run.smithi026:> sudo rm -rf -- /home/ubuntu/cephtest/mnt.0/client.0/tmp\r\n2021-01-11T20:11:50.463 INFO:tasks.workunit:Stopping ['rados/test_crash.sh'] on client.0...\r\n2021-01-11T20:11:50.464 DEBUG:teuthology.orchestra.run.smithi026:> sudo rm -rf -- /home/ubuntu/cephtest/workunits.list.client.0 /home/ubuntu/cephtest/clone.client.0\r\n2021-01-11T20:11:50.695 DEBUG:teuthology.parallel:result is None\r\n2021-01-11T20:11:50.696 DEBUG:teuthology.orchestra.run.smithi026:> sudo rm -rf -- /home/ubuntu/cephtest/mnt.0/client.0\r\n2021-01-11T20:11:50.710 INFO:tasks.workunit:Deleted dir /home/ubuntu/cephtest/mnt.0/client.0\r\n2021-01-11T20:11:50.711 DEBUG:teuthology.orchestra.run.smithi026:> rmdir -- /home/ubuntu/cephtest/mnt.0\r\n2021-01-11T20:11:50.772 INFO:tasks.workunit:Deleted artificial mount point /home/ubuntu/cephtest/mnt.0/client.0\r\n2021-01-11T20:11:50.772 INFO:teuthology.run_tasks:Running task ceph.restart...\r\n2021-01-11T20:11:50.783 INFO:tasks.ceph.osd.0:Restarting daemon\r\n2021-01-11T20:11:50.784 INFO:tasks.ceph.osd.0:Stopping old one...\r\n2021-01-11T20:11:50.784 DEBUG:tasks.ceph.osd.0:waiting for process to exit\r\n2021-01-11T20:11:50.784 INFO:teuthology.orchestra.run:waiting for 300\r\n2021-01-11T20:11:50.785 DEBUG:teuthology.orchestra.run:got remote process result: 1\r\n2021-01-11T20:11:50.785 ERROR:teuthology.orchestra.daemon.state:Error while waiting for process to exit\r\nTraceback (most recent call last):\r\n  File \"/home/teuthworker/src/git.ceph.com_git_teuthology_master/teuthology/orchestra/daemon/state.py\", line 139, in stop\r\n    run.wait([self.proc], timeout=timeout)\r\n  File \"/home/teuthworker/src/git.ceph.com_git_teuthology_master/teuthology/orchestra/run.py\", line 479, in wait\r\n    proc.wait()\r\n  File \"/home/teuthworker/src/git.ceph.com_git_teuthology_master/teuthology/orchestra/run.py\", line 161, in wait\r\n    self._raise_for_status()\r\n  File \"/home/teuthworker/src/git.ceph.com_git_teuthology_master/teuthology/orchestra/run.py\", line 183, in _raise_for_status\r\n    node=self.hostname, label=self.label\r\nteuthology.exceptions.CommandFailedError: Command failed on smithi026 with status 1: 'sudo adjust-ulimits ceph-coverage /home/ubuntu/cephtest/archive/coverage daemon-helper kill ceph-osd -f --cluster ceph -i 0'\r\n</pre>\r\n\r\nThe Simple Messenger crash is expected, this is the problem.",
+   "private_notes": false,
+   "updated_on": "2021-01-22T18:46:25Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  },
+  {
+   "created_on": "2024-08-12T14:55:09Z",
+   "details": [
+    {
+     "name": "2",
+     "new_value": "",
+     "old_value": "nautilus",
+     "property": "cf"
+    }
+   ],
+   "id": 273310,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2024-08-12T14:55:09Z",
+   "user": {
+    "id": 4673,
+    "name": "Konstantin Shalygin"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "nautilus: rados/test_crash.sh: \"kill ceph-osd\"  times out",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2024-08-12T14:55:09Z"
+}

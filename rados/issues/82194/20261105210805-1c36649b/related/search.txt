@@ -1,0 +1,12 @@
+signature: function: PrimaryLogPG::rep_repair_primary_object
+query: PrimaryLogPG::rep_repair_primary_object
+found: 80821: QA Run #80821 (QA Closed): wip-bharath10-testing-20260924.010810-main
+excerpt: 80821: |_. PR |_. Author |_. Labels |_. Title | | "PR #71910":https://github.com/ceph/ceph/pull/71910 | bill-scales | common, core, tests | osd: Fix PrimaryLogPG::rep_repair_primary_object assert for Direct EC Read | | "PR #71884":https://github.com/ceph/ceph/pull/71884 | dvanders | cephfs, core, rbd, rgw,
+found: 79319: Bug #79319 (Backporting): int PrimaryLogPG::rep_repair_primary_object will assert when called through the do_sparse_read path for EC
+excerpt: 79319: The assert: <pre> ceph_assert(!pool.info.is_erasure()); </pre> can be hit when calling: <pre> int PrimaryLogPG::rep_repair_primary_object(const hobject_t& soid, OpContext *ctx) </pre> from: <pre> int PrimaryLogPG::do_sparse_read(OpContext *ctx, OSDOp& osd_op) { </pre> Reproduced with llm assistance 
+found: 76957: Bug #76957 (Backporting): FAILED ceph_assert(is_primary()) in PrimaryLogPG::rep_repair_primary_object() with rados_replica_read_policy = balanced
+excerpt: 76957: /a/yuriw-2026-05-15_14:18:16-rados-wip-yuri-testing-2026-05-14-1648-distro-default-trial/213348 Test description <pre> rados/singleton/{all/thrash-eio balance_reads/balance_reads_on mon_election/connectivity msgr-failures/few msgr/async objectstore/{bluestore/{alloc$/{bitmap} base mem$/{normal-1} on
+found: 75403: Bug #75403 (Resolved): osd: op out of order assert in PrimaryLogPG::do_op due to waitlist inversion between waiting_for_unreadable and waiting_for_readable (laggy queue)
+excerpt: 75403: *Environment:* * Branch: ec_direct_reads * Tests: teuthology (osd-dispatch-delay) * Component: OSD / PrimaryLogPG *Issue:* The OSD crashes with an op out of order assertion. This occurs when an older write operation is processed after a newer write operation for the same object. *Description:* The i
+found: 47508: Bug #47508 (In Progress): Multiple read errors cause repeated entry/exit recovery for each error
+excerpt: 47508: After looking at https://github.com/ceph/ceph/pull/36989 I realized that after the first read error all the other get saved by block_for_clean(). If backfill and recovery is already going, I assume that adding the information into the pg log will get it handled before leaving backfill or recovery. T

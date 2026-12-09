@@ -1,0 +1,1 @@
+This will probably require some new facilities in a client in order to do automatically, but we had a regression (I think a regression?) in our handling of misdirected operations. Implement tests to test this behavior.

@@ -1,0 +1,264 @@
+{
+ "assigned_to": {
+  "id": 16001,
+  "name": "Eric Zhang"
+ },
+ "attachments": [
+  {
+   "author": {
+    "id": 16072,
+    "name": "Damien Tournoud"
+   },
+   "content_type": "text/markdown",
+   "content_url": "https://tracker.ceph.com/attachments/download/8045/reproduction.md",
+   "created_on": "2026-03-27T23:48:21Z",
+   "description": "",
+   "filename": "reproduction.md",
+   "filesize": 8905,
+   "id": 8045
+  }
+ ],
+ "author": {
+  "id": 16072,
+  "name": "Damien Tournoud"
+ },
+ "category": {
+  "id": 113,
+  "name": "Correctness/Safety"
+ },
+ "closed_on": null,
+ "created_on": "2026-03-27T23:51:20Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Community (user)"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "698",
+    "699",
+    "701"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "Monitor",
+    "pgmap"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": "70000"
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": "low-hanging fruit"
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": ""
+  }
+ ],
+ "description": "I am writing on behalf of Upsun. We recently experienced a region-wide outage that exposed what I believe is a monitoring blind spot in the mgr/mon PG health pipeline: any PG that ends up with an empty acting set (@acting=[], acting_primary=-1@) is invisible to every health check. The cluster reports HEALTH_OK while I/O to those PGs hangs silently and indefinitely.\r\n\r\nh2. How we ended up there\r\n\r\nA CRUSH map misconfiguration (OSDs added directly to the root instead of into the appropriate intermediate buckets) resulted in a significant number of PGs with empty CRUSH mappings (no acting OSD at all). A significant amount of RBD activity blocked, but @ceph health@ still reported @HEALTH_OK@. No PGs were reported as stale or inactive. As soon as we fixed the CRUSH map, everything instantly recovered.\r\n\r\nh2. The bug\r\n\r\nOur understanding is that the mgr relies on two mechanisms to detect unhealthy PGs:\r\n\r\n# *OSD-reported stats*: An OSD that is primary for a PG reports its state (peering, down, incomplete, etc.). But when no OSD is primary, no OSD reports anything. The old stats persist in the PGMap.\r\n# \"check_down_pgs()\":https://github.com/ceph/ceph/blob/e2acaa5c8579e1ced4d71c7b14e0cd0d59a44fcf/src/mon/PGMap.cc#L3905-L3907: Marks a PG stale when @acting_primary != -1 && osdmap.is_down(acting_primary)@. This catches the case where a known primary goes down. But when the PG's acting_primary is -1 (no primary at all), the condition fails. And the old cached stats still reference the previous primary, which is still up \u2014 just no longer mapped to this PG.\r\n\r\nThe result is a gap: PGs whose CRUSH mapping returns an empty acting set are never flagged by any code path. The stale cached stats (showing active+clean from before the mapping changed) persist indefinitely. No OSD reports for them (\"publish_stats_to_osd()\":https://github.com/ceph/ceph/blob/e2acaa5c8579e1ced4d71c7b14e0cd0d59a44fcf/src/osd/PG.cc#L798-L799 gates on @is_primary()@; \"collect_pg_stats()\":https://github.com/ceph/ceph/blob/e2acaa5c8579e1ced4d71c7b14e0cd0d59a44fcf/src/osd/OSD.cc#L7917-L7919 skips non-primary PGs). The \"\\\"delayed and inverted\\\" ACTIVE check\":https://github.com/ceph/ceph/blob/e2acaa5c8579e1ced4d71c7b14e0cd0d59a44fcf/src/mon/PGMap.cc#L2513 sees the stale stats and raises no warning.\r\n\r\nThis affects any scenario where a PG ends up with no acting OSD. The specific trigger we hit was a CRUSH misconfiguration, but the monitoring gap is general.\r\n\r\nh2. Reproduction\r\n\r\nWe reproduced this in a containerized 3-OSD cluster on both Ceph v18 (Reef) and v20 (Tentacle). Full reproduction steps are attached. The outline:\r\n\r\n# Start a 3-OSD cluster via docker-compose, create a pool, write test objects, wait for all PGs to be active+clean\r\n# Inject a CRUSH map that places one OSD directly in the root while the rule requires @choose firstn 1 type host@\r\n# Observe: @ceph health detail@ reports HEALTH_OK, @ceph pg dump@ still shows affected PGs as active+clean, but @ceph pg map@ shows @up [] acting []@ for ~28% of PGs, and I/O to objects on those PGs hangs indefinitely\r\n# Fix: move the OSD into a host bucket \u2014 all PG mappings instantly restore and I/O unblocks\r\n\r\nh2. Suggested fix\r\n\r\nWhen the mgr processes a new OSD map, it could recalculate CRUSH mappings for PGs whose cached stats show a healthy state but whose current mapping returns an empty acting set. These PGs should be marked stale or inactive.\r\n\r\nWe understand that the trigger was a misconfiguration on our side. That said, the fact that the cluster reports HEALTH_OK while silently dropping I/O seems like a gap worth closing regardless of what caused the empty mapping.\r\n\r\nHappy to provide additional details or test patches if that would be useful.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 75767,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2026-03-31T18:42:02Z",
+   "details": [],
+   "id": 338554,
+   "notes": "Quite interesting enhancement. Maybe Eric could take a look? CC: @ksirivad (via gchat).",
+   "private_notes": false,
+   "updated_by": {
+    "id": 13065,
+    "name": "Laura Flores"
+   },
+   "updated_on": "2026-03-31T18:42:51Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2026-04-07T19:04:19Z",
+   "details": [],
+   "id": 339309,
+   "notes": "will talk to Eric about it",
+   "private_notes": false,
+   "updated_on": "2026-04-07T19:04:19Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2026-04-13T18:25:26Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": "16001",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 340334,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-04-13T18:25:26Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2026-04-13T18:28:36Z",
+   "details": [
+    {
+     "name": "4",
+     "new_value": "3 - minor",
+     "old_value": "2 - major",
+     "property": "cf"
+    },
+    {
+     "name": "31",
+     "new_value": "low-hanging fruit",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 340335,
+   "notes": "Will track this but Eric is currently busy with higher prio stuff.",
+   "private_notes": false,
+   "updated_on": "2026-04-13T18:28:36Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2026-04-20T18:33:10Z",
+   "details": [],
+   "id": 341190,
+   "notes": "Kamoltat (Junior) Sirivadhna wrote in #note-4:\r\n> Will track this but Eric is currently busy with higher prio stuff.\r\n\r\nACK",
+   "private_notes": false,
+   "updated_on": "2026-04-20T18:33:10Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-07-07T18:19:33Z",
+   "details": [
+    {
+     "name": "21",
+     "new_value": "70000",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 352225,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-07-07T18:19:33Z",
+   "user": {
+    "id": 16001,
+    "name": "Eric Zhang"
+   }
+  },
+  {
+   "created_on": "2026-07-07T19:19:48Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "13",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 352235,
+   "notes": "Fix under review: https://github.com/ceph/ceph/pull/70000",
+   "private_notes": false,
+   "updated_on": "2026-07-07T19:19:48Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 13,
+  "is_closed": false,
+  "name": "Fix Under Review"
+ },
+ "subject": "PGs with no acting OSD are invisible to health checks (HEALTH_OK while I/O hangs)",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2026-07-07T19:19:48Z"
+}

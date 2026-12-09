@@ -1,0 +1,116 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 13092,
+  "name": "Matan Breizman"
+ },
+ "category": {
+  "id": 118,
+  "name": "Snapshots"
+ },
+ "closed_on": null,
+ "created_on": "2023-03-21T15:08:49Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "The current implementation will not behave correctly for a rados operation consisting of a mutation followed by a rollback to a snapshot since the last mutation of the object.\r\nThe correct behavior would be for the rollback to undo the mutation earlier in the operation by resolving to the clone created at the start of the operation\r\n(see PrimaryLogPG::find_object_context).\r\nInstead, it will select HEAD leaving that mutation intact since the SnapSet won't yet contain that clone.  This behavior exists in Crimson as well.\r\n\r\nA test scenario is added to cover this case, see LibRadosSnapshotsSelfManagedPP.WriteRollback\r\nThe test will remain disabled until this case is supported.\r\nAFAIK, no clients make use of this kind of transaction. Therefore, this tracker is marked as low priority and is created for future reference.\r\n\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 59114,
+ "is_private": false,
+ "journals": [],
+ "priority": {
+  "id": 3,
+  "name": "Low"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "osd: Unsupported rollback case",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2023-03-21T15:08:49Z"
+}

@@ -1,0 +1,11 @@
+signature: function: OSDMap::check_pg_upmaps
+signature: function: CrushWrapper::verify_upmap
+query: OSDMap::check_pg_upmaps
+found: 79493: Bug #79493 (Fix Under Review): verify_upmap falsely rejects all upmaps for multi-take rules with device classes
+excerpt: 79493: CrushWrapper::verify_upmap() checks every choose/chooseleaf step of a rule against the whole `up` vector, not against the part of it that the step's take..emit scope actually produced. It also resolves each OSD's failure domain parent by searching all of the rule's take subtrees, which includes the 
+found: 78568: Enhancement #78568 (Duplicate): mon: minimize data movement when a pool's CRUSH rule is changed (preserve acting sets via pg-upmap-items)
+excerpt: 78568: h3. Problem Changing a pool's CRUSH rule to a different failure domain moves far more data than the new rule requires: CRUSH recomputes placement statelessly, and the monitors cancel or prune the balancer's pg_upmap_items (check_pg_upmaps/verify_upmap) without ever looking at the acting set — where 
+found: 63029: Bug #63029 (Resolved): Upmap balancer: output of "osdmaptool <file> --upmap" says no optimizations, even though there are change recommendations in the out file
+excerpt: 63029: Related BZ: https://bugzilla.redhat.com/show_bug.cgi?id=2241104
+found: 41016: Bug #41016 (Resolved): Improve upmap change reporting in logs
+excerpt: 41016: 1. do not silently skip mappings in _apply_upmap() or anywhere else, when they aren't going to be applied 2. maybe_remove_pg_upmaps() should report why upmap mappings are getting removed RHBZ - https://bugzilla.redhat.com/show_bug.cgi?id=1734583

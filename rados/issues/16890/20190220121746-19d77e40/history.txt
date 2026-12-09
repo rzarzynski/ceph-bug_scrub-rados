@@ -1,0 +1,13 @@
+2016-08-02T10:46:59Z Chao Zhao: commented: sorry, typo in the steps to reproduce: 2. with cache tier --> 2. without cache tier
+2016-08-02T14:57:23Z Samuel Just: commented: This looks like a bug with the object we choose to promote. The snap list operation is logically on SNAPDIR or something -- I bet we don't handle that case right.
+2016-08-03T10:26:47Z Chao Zhao: commented: Yes, the snap list operation is on SNAPDIR，but in ReplicatedPG::do_op, find_object_context finds out the head and snapdir are not exist in cache tier neither, so it makes the decision to promote the h...
+2016-08-12T11:27:17Z Chao Zhao: commented: https://github.com/ceph/ceph/pull/10626
+2017-04-26T10:44:48Z Kefu Chai: assigned to: (none) -> 2317
+2017-05-24T15:44:58Z Josh Durgin: status: New -> Fix Under Review
+2017-06-14T03:35:07Z Greg Farnum: project: 1 -> 9
+2017-06-14T03:35:07Z Greg Farnum: assigned to: 2317 -> 2027
+2017-06-14T03:35:07Z Greg Farnum: commented: Jason, can you make sure you expect this to work from an RBD perspective and throw it into the RADPS project if so? :)
+2017-06-14T13:44:49Z Jason Dillaman: project: 9 -> 36
+2017-06-14T13:44:49Z Jason Dillaman: assigned to: 2027 -> (none)
+2017-06-14T13:44:49Z Jason Dillaman: commented: RBD isn't doing anything special with regard to cache tiering. It sounds like the whiteout in the cache tier is not returning -ENOENT when the list-snaps op is invoked.
+2019-02-20T12:17:46Z Kefu Chai: commented: rebased PR posted at https://github.com/ceph/ceph/pull/26542

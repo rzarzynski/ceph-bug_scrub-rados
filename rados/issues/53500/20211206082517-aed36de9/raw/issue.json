@@ -1,0 +1,131 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 10344,
+  "name": "chunsong feng"
+ },
+ "closed_on": null,
+ "created_on": "2021-12-06T08:20:57Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Community (dev)"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "Messenger"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "The rte_eal_init returns a failure message and does not wake up the waiting msgr-worker thread. As a result, the waiting thread is always waiting and cannot exit abnormally.\r\n(gdb) info threads\r\n  Id   Target Id                                             Frame\r\n* 1    Thread 0xfffcba366ec0 (LWP 2408807) \"ceph-osd\"        0x0000fffcbaecda8c in pthread_cond_wait@@GLIBC_2.17 () from /lib64/libpthread.so.0\r\n  2    Thread 0xfffcba0bb680 (LWP 2408832) \"log\"             0x0000fffcbaecda8c in pthread_cond_wait@@GLIBC_2.17 () from /lib64/libpthread.so.0\r\n  3    Thread 0xfffcb984b680 (LWP 2408846) \"io_context_pool\" 0x0000fffcbaecda8c in pthread_cond_wait@@GLIBC_2.17 () from /lib64/libpthread.so.0\r\n  4    Thread 0xfffcb642b680 (LWP 2408897) \"eal-intr-thread\" 0x0000fffcba671900 in epoll_pwait () from /lib64/libc.so.6\r\n  5    Thread 0xfffcb5c1b680 (LWP 2409130) \"lcore-worker-25\" 0x0000fffcbaed1538 in read () from /lib64/libpthread.so.0\r\n  6    Thread 0xfffcb540b680 (LWP 2409131) \"lcore-worker-26\" 0x0000fffcbaed1538 in read () from /lib64/libpthread.so.0\r\n  7    Thread 0xfffcb4bfb680 (LWP 2409132) \"lcore-worker-27\" 0x0000fffcbaed1538 in read () from /lib64/libpthread.so.0\r\n(gdb) thread apply all bt\r\n\r\nThread 7 (Thread 0xfffcb4bfb680 (LWP 2409132)):\r\n#0  0x0000fffcbaed1538 in read () from /lib64/libpthread.so.0\r\n#1  0x0000fffcbad151d4 in eal_thread_loop (arg=0x0) at ../lib/librte_eal/linux/eal_thread.c:107\r\n#2  0x0000fffcbaec7800 in start_thread () from /lib64/libpthread.so.0\r\n#3  0x0000fffcba6717dc in thread_start () from /lib64/libc.so.6\r\n\r\nThread 6 (Thread 0xfffcb540b680 (LWP 2409131)):\r\n#0  0x0000fffcbaed1538 in read () from /lib64/libpthread.so.0\r\n#1  0x0000fffcbad151d4 in eal_thread_loop (arg=0x0) at ../lib/librte_eal/linux/eal_thread.c:107\r\n#2  0x0000fffcbaec7800 in start_thread () from /lib64/libpthread.so.0\r\n#3  0x0000fffcba6717dc in thread_start () from /lib64/libc.so.6\r\n\r\nThread 5 (Thread 0xfffcb5c1b680 (LWP 2409130)):\r\n#0  0x0000fffcbaed1538 in read () from /lib64/libpthread.so.0\r\n#1  0x0000fffcbad151d4 in eal_thread_loop (arg=0x0) at ../lib/librte_eal/linux/eal_thread.c:107\r\n#2  0x0000fffcbaec7800 in start_thread () from /lib64/libpthread.so.0\r\n#3  0x0000fffcba6717dc in thread_start () from /lib64/libc.so.6\r\n\r\nThread 4 (Thread 0xfffcb642b680 (LWP 2408897)):\r\n#0  0x0000fffcba671900 in epoll_pwait () from /lib64/libc.so.6\r\n#1  0x0000fffcbad0bc5c in eal_intr_handle_interrupts (pfd=9, totalfds=4) at ../lib/librte_eal/linux/eal_interrupts.c:1045\r\n#2  0x0000fffcbad0beb4 in eal_intr_thread_main (arg=0x0) at ../lib/librte_eal/linux/eal_interrupts.c:1130\r\n#3  0x0000fffcbacf1768 in ctrl_thread_init (arg=0xaaadb1ad6db0) at ../lib/librte_eal/common/eal_common_thread.c:193\r\n#4  0x0000fffcbaec7800 in start_thread () from /lib64/libpthread.so.0\r\n#5  0x0000fffcba6717dc in thread_start () from /lib64/libc.so.6\r\n\r\nThread 3 (Thread 0xfffcb984b680 (LWP 2408846)):\r\n#0  0x0000fffcbaecda8c in pthread_cond_wait@@GLIBC_2.17 () from /lib64/libpthread.so.0\r\n#1  0x0000aaad68094240 in boost::asio::detail::posix_event::wait<boost::asio::detail::conditionally_enabled_mutex::scoped_lock> (lock=..., this=<optimized out>)\r\n    at /home/rpmbuild/BUILD/ceph-16.2.6/build/boost/include/boost/asio/detail/conditionally_enabled_mutex.hpp:98\r\n#2  boost::asio::detail::conditionally_enabled_event::wait (lock=..., this=0xaaadb1bf0e70) at /home/rpmbuild/BUILD/ceph-16.2.6/build/boost/include/boost/asio/detail/conditionally_enabled_event.hpp:89\r\n#3  boost::asio::detail::scheduler::do_run_one (ec=..., this_thread=..., lock=..., this=0xaaadb1bf0e00) at /home/rpmbuild/BUILD/ceph-16.2.6/build/boost/include/boost/asio/detail/impl/scheduler.ipp:455\r\n#4  boost::asio::detail::scheduler::run (this=0xaaadb1bf0e00, ec=...) at /home/rpmbuild/BUILD/ceph-16.2.6/build/boost/include/boost/asio/detail/impl/scheduler.ipp:200\r\n#5  0x0000aaad68097a4c in boost::asio::io_context::run (this=<optimized out>) at /home/rpmbuild/BUILD/ceph-16.2.6/build/boost/include/boost/asio/impl/io_context.ipp:63\r\n#6  ceph::async::io_context_pool::start(short)::{lambda()#1}::operator()() const (__closure=0xaaadb1c44178) at /home/rpmbuild/BUILD/ceph-16.2.6/src/common/async/context_pool.h:68\r\n#7  std::__invoke_impl<void, ceph::async::io_context_pool::start(short)::{lambda()#1}>(std::__invoke_other, ceph::async::io_context_pool::start(short)::{lambda()#1}&&) (__f=...) at /usr/include/c++/8/bits/invoke.h:60\r\n#8  std::__invoke<ceph::async::io_context_pool::start(short)::{lambda()#1}>(std::__invoke_result&&, (ceph::async::io_context_pool::start(short)::{lambda()#1}&&)...) (__fn=...) at /usr/include/c++/8/bits/invoke.h:95\r\n#9  std::invoke<ceph::async::io_context_pool::start(short)::{lambda()#1}>(std::invoke_result&&, (ceph::async::io_context_pool::start(short)::{lambda()#1}&&)...) (__fn=...) at /usr/include/c++/8/functional:81\r\n#10 make_named_thread<ceph::async::io_context_pool::start(short)::{lambda()#1}>(std::basic_string_view<char, std::char_traits<char> >, ceph::async::io_context_pool::start(short)::{lambda()#1}&&)::{lambda(auto:1, auto:2&&)#1}::operator()<{lambda()#1}> (fun=..., this=0xaaadb1c44180) at /home/rpmbuild/BUILD/ceph-16.2.6/src/common/Thread.h:79\r\n#11 std::__invoke_impl<void, make_named_thread<ceph::async::io_context_pool::start(short)::{lambda()#1}>(std::basic_string_view<char, std::char_traits<char> >, ceph::async::io_context_pool::start(short)::{lambda()#1}&&)::{lambda(auto:1, auto:2&&)#1}, {lambda()#1}>(std::__invoke_other, make_named_thread<ceph::async::io_context_pool::start(short)::{lambda()#1}>(std::basic_string_view<char, std::char_traits<char> >, ceph::async::io_context_pool::start(short)::{lambda()#1}&&)::{lambda(auto:1, auto:2&&)#1}&&, {lambda()#1}&&) (__f=...) at /usr/include/c++/8/bits/invoke.h:60\r\n#12 std::__invoke<make_named_thread<ceph::async::io_context_pool::start(short)::{lambda()#1}>(std::basic_string_view<char, std::char_traits<char> >, ceph::async::io_context_pool::start(short)::{lambda()#1}&&)::{lambda(auto:1, auto:2&&)#1}, {lambda()#1}>(make_named_thread<ceph::async::io_context_pool::start(short)::{lambda()#1}>(std::basic_string_view<char, std::char_traits<char> >, ceph::async::io_context_pool::start(short)::{lambda()#1}&&)::{lambda(auto:1, auto:2&&)#1}, {lambda()#1}&&) (__fn=...) at /usr/include/c++/8/bits/invoke.h:95\r\n#13 std::thread::_Invoker<std::tuple<make_named_thread<ceph::async::io_context_pool::start(short)::{lambda()#1}>(std::basic_string_view<char, std::char_traits<char> >, ceph::async::io_context_pool::start(short)::{lambda()#1}&&)::{lambda(auto:1, auto:2&&)#1}, {lambda()#1}> >::_M_invoke<0ul, 1ul>(std::_Index_tuple<0ul, 1ul>) (this=0xaaadb1c44178) at /usr/include/c++/8/thread:244\r\n#14 std::thread::_Invoker<std::tuple<make_named_thread<ceph::async::io_context_pool::start(short)::{lambda()#1}>(std::basic_string_view<char, std::char_traits<char> >, ceph::async::io_context_pool::start(short)::{lambda()#1}&&)::{lambda(auto:1, auto:2&&)#1}, {lambda()#1}> >::operator()() (this=0xaaadb1c44178) at /usr/include/c++/8/thread:253\r\n#15 std::thread::_State_impl<std::thread::_Invoker<std::tuple<make_named_thread<ceph::async::io_context_pool::start(short)::{lambda()#1}>(std::basic_string_view<char, std::char_traits<char> >, ceph::async::io_context_pool::start(short)::{lambda()#1}&&)::{lambda(auto:1, auto:2&&)#1}, {lambda()#1}> > >::_M_run() (this=0xaaadb1c44170) at /usr/include/c++/8/thread:196\r\n#16 0x0000fffcba8eca3c in execute_native_thread_routine () from /lib64/libstdc++.so.6\r\n#17 0x0000fffcbaec7800 in start_thread () from /lib64/libpthread.so.0\r\n#18 0x0000fffcba6717dc in thread_start () from /lib64/libc.so.6\r\n\r\nThread 2 (Thread 0xfffcba0bb680 (LWP 2408832)):\r\n#0  0x0000fffcbaecda8c in pthread_cond_wait@@GLIBC_2.17 () from /lib64/libpthread.so.0\r\n#1  0x0000fffcba8e6580 in std::condition_variable::wait(std::unique_lock<std::mutex>&) () from /lib64/libstdc++.so.6\r\n#2  0x0000aaad688a8940 in ceph::logging::Log::entry (this=0xaaadb1be0b40) at /home/rpmbuild/BUILD/ceph-16.2.6/src/log/Log.cc:439\r\n#3  0x0000fffcbaec7800 in start_thread () from /lib64/libpthread.so.0\r\n#4  0x0000fffcba6717dc in thread_start () from /lib64/libc.so.6\r\n\r\nThread 1 (Thread 0xfffcba366ec0 (LWP 2408807)):\r\n#0  0x0000fffcbaecda8c in pthread_cond_wait@@GLIBC_2.17 () from /lib64/libpthread.so.0\r\n#1  0x0000fffcba8e6580 in std::condition_variable::wait(std::unique_lock<std::mutex>&) () from /lib64/libstdc++.so.6\r\n#2  0x0000aaad68daad54 in dpdk::eal::init (this=this@entry=0xaaadb1b01548) at /home/rpmbuild/BUILD/ceph-16.2.6/src/msg/async/dpdk/dpdk_rte.cc:176\r\n#3  0x0000aaad68d79138 in DPDKStack::spawn_worker(unsigned int, std::function<void ()>&&) (this=0xaaadb1b01340, i=0, func=...) at /home/rpmbuild/BUILD/ceph-16.2.6/src/msg/async/dpdk/DPDKStack.cc:324\r\n--Type <RET> for more, q to quit, c to continue without paging--\r\n#4  0x0000aaad688881b4 in NetworkStack::start (this=0xaaadb1b01340) at /home/rpmbuild/BUILD/ceph-16.2.6/src/msg/async/Stack.cc:227\r\n#5  0x0000aaad6887d5c0 in AsyncMessenger::AsyncMessenger (this=0xaaadb2910000, cct=<optimized out>, name=..., type=..., mname=..., _nonce=4818251162118563060) at /home/rpmbuild/BUILD/ceph-16.2.6/src/msg/async/AsyncMessenger.cc:296\r\n#6  0x0000aaad688707d4 in Messenger::create (cct=cct@entry=0xaaadb1e30000, type=\"async+dpdk\", name=..., lname=\"\", nonce=4818251162118563060) at /usr/include/c++/8/bits/char_traits.h:287\r\n#7  0x0000aaad68870bfc in Messenger::create_client_messenger (cct=cct@entry=0xaaadb1e30000, lname=\"\") at /usr/include/c++/8/bits/char_traits.h:287\r\n#8  0x0000aaad688ca9dc in MonClient::get_monmap_and_config (this=this@entry=0xfffffbd794e8) at /usr/include/c++/8/ext/new_allocator.h:79\r\n#9  0x0000aaad686b7aa8 in global_init (defaults=<optimized out>, args=..., module_type=<optimized out>, code_env=CODE_ENVIRONMENT_DAEMON, flags=0, run_pre_init=<optimized out>)\r\n    at /home/rpmbuild/BUILD/ceph-16.2.6/src/global/global_init.cc:363\r\n#10 0x0000aaad68038738 in main (argc=<optimized out>, argv=<optimized out>) at /home/rpmbuild/BUILD/ceph-16.2.6/src/ceph_osd.cc:137\r\n(gdb) f 2\r\n#2  0x0000aaad68daad54 in dpdk::eal::init (this=this@entry=0xaaadb1b01548) at /home/rpmbuild/BUILD/ceph-16.2.6/src/msg/async/dpdk/dpdk_rte.cc:176\r\n176           cond.wait(l);\r\n(gdb) l\r\n171             }\r\n172           }\r\n173         });\r\n174         std::unique_lock<std::mutex> l(lock);\r\n175         while (!done)\r\n176           cond.wait(l);\r\n177         return 0;\r\n178       }\r\n179\r\n180       size_t eal::mem_size(int num_cpus)\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "fixed_version": {
+  "id": 639,
+  "name": "v16.2.7"
+ },
+ "id": 53500,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2021-12-06T08:25:17Z",
+   "details": [],
+   "id": 207041,
+   "notes": "r\r\nThe program being debugged has been started already.\r\nStart it from the beginning? (y or n) y\r\nStarting program: /home/rpmbuild/BUILD/ceph-17.0.0-9454-g23e8f062a2e/aarch64-redhat-linux-gnu/bin/ceph_perf_msgr_client 172.19.36.152:4567 1 1 10000 1 41943\r\n[Thread debugging using libthread_db enabled]\r\nUsing host libthread_db library \"/lib64/libthread_db.so.1\".\r\n[New Thread 0xfffff5d9c8c0 (LWP 3676911)]\r\n[New Thread 0xfffff558c8c0 (LWP 3676912)]\r\n[New Thread 0xfffff4d7c8c0 (LWP 3676913)]\r\n using ms-public-type async+dpdk\r\n       server ip:port 172.19.36.152:4567\r\n       numjobs 1\r\n       concurrency 1\r\n       ios 10000\r\n       thinktime(us) 1\r\n       message data bytes 41943\r\n[New Thread 0xfffff456c8c0 (LWP 3676915)]\r\nEAL: Detected 96 lcore(s)\r\nEAL: Detected 4 NUMA nodes\r\nEAL: libmlx4.so.1: cannot open shared object file: No such file or directory\r\nEAL: FATAL: Cannot init plugins\r\nEAL: Cannot init plugins\r\n[Thread 0xfffff456c8c0 (LWP 3676915) exited]\r\n\r\nThread 1 \"ceph_perf_msgr_\" received signal SIGINT, Interrupt.\r\n0x0000fffff7f4da8c in pthread_cond_wait@@GLIBC_2.17 () from /lib64/libpthread.so.0\r\n(gdb) info threads\r\n  Id   Target Id                                             Frame\r\n* 1    Thread 0xfffff6066fc0 (LWP 3676910) \"ceph_perf_msgr_\" 0x0000fffff7f4da8c in pthread_cond_wait@@GLIBC_2.17 () from /lib64/libpthread.so.0\r\n  2    Thread 0xfffff5d9c8c0 (LWP 3676911) \"log\"             0x0000fffff7f4da8c in pthread_cond_wait@@GLIBC_2.17 () from /lib64/libpthread.so.0\r\n  3    Thread 0xfffff558c8c0 (LWP 3676912) \"service\"         0x0000fffff7f4dda4 in pthread_cond_timedwait@@GLIBC_2.17 () from /lib64/libpthread.so.0\r\n  4    Thread 0xfffff4d7c8c0 (LWP 3676913) \"admin_socket\"    0x0000fffff62e7dd8 in poll () from /lib64/libc.so.6\r\n(gdb) thread apply all bt\r\n\r\nThread 4 (Thread 0xfffff4d7c8c0 (LWP 3676913)):\r\n#0  0x0000fffff62e7dd8 in poll () from /lib64/libc.so.6\r\n#1  0x0000fffff7356bb4 in AdminSocket::entry (this=0xaaaaab440580) at /home/rpmbuild/BUILD/ceph-17.0.0-9454-g23e8f062a2e/src/common/admin_socket.cc:254\r\n#2  0x0000fffff656cd2c in execute_native_thread_routine () from /lib64/libstdc++.so.6\r\n#3  0x0000fffff7f47800 in start_thread () from /lib64/libpthread.so.0\r\n#4  0x0000fffff62f17dc in thread_start () from /lib64/libc.so.6\r\n\r\nThread 3 (Thread 0xfffff558c8c0 (LWP 3676912)):\r\n#0  0x0000fffff7f4dda4 in pthread_cond_timedwait@@GLIBC_2.17 () from /lib64/libpthread.so.0\r\n#1  0x0000fffff736eddc in __gthread_cond_timedwait (__abs_timeout=0xfffff558c088, __mutex=<optimized out>, __cond=0xaaaaab471c98) at /usr/include/c++/8/aarch64-redhat-linux/bits/gthr-default.h:871\r\n#2  std::condition_variable::__wait_until_impl<std::chrono::duration<long, std::ratio<1l, 1000000000l> > > (__atime=..., __lock=..., this=0xaaaaab471c98) at /usr/include/c++/8/condition_variable:178\r\n#3  std::condition_variable::wait_until<std::chrono::duration<long, std::ratio<1l, 1000000000l> > > (__atime=..., __lock=..., this=0xaaaaab471c98) at /usr/include/c++/8/condition_variable:106\r\n#4  std::condition_variable::wait_for<unsigned long, std::ratio<1l, 1000000000l> > (__rtime=<synthetic pointer>..., __lock=..., this=0xaaaaab471c98) at /usr/include/c++/8/condition_variable:143\r\n#5  ceph::common::CephContextServiceThread::entry (this=0xaaaaab471c30) at /home/rpmbuild/BUILD/ceph-17.0.0-9454-g23e8f062a2e/src/common/ceph_context.cc:221\r\n#6  0x0000fffff7f47800 in start_thread () from /lib64/libpthread.so.0\r\n#7  0x0000fffff62f17dc in thread_start () from /lib64/libc.so.6\r\n\r\nThread 2 (Thread 0xfffff5d9c8c0 (LWP 3676911)):\r\n#0  0x0000fffff7f4da8c in pthread_cond_wait@@GLIBC_2.17 () from /lib64/libpthread.so.0\r\n#1  0x0000fffff6566770 in std::condition_variable::wait(std::unique_lock<std::mutex>&) () from /lib64/libstdc++.so.6\r\n#2  0x0000fffff75eef74 in ceph::logging::Log::entry (this=0xaaaaab520d80) at /home/rpmbuild/BUILD/ceph-17.0.0-9454-g23e8f062a2e/src/log/Log.cc:473\r\n#3  0x0000fffff7f47800 in start_thread () from /lib64/libpthread.so.0\r\n#4  0x0000fffff62f17dc in thread_start () from /lib64/libc.so.6\r\n\r\nThread 1 (Thread 0xfffff6066fc0 (LWP 3676910)):\r\n#0  0x0000fffff7f4da8c in pthread_cond_wait@@GLIBC_2.17 () from /lib64/libpthread.so.0\r\n#1  0x0000fffff6566770 in std::condition_variable::wait(std::unique_lock<std::mutex>&) () from /lib64/libstdc++.so.6\r\n\r\n#2  0x0000fffff789ecbc in dpdk::eal::start (this=this@entry=0xaaaaab4e0d68) at /home/rpmbuild/BUILD/ceph-17.0.0-9454-g23e8f062a2e/src/msg/async/dpdk/dpdk_rte.cc:179\r\n#3  0x0000fffff7868024 in DPDKStack::spawn_worker(std::function<void ()>&&) (this=this@entry=0xaaaaab4e0d00, func=...) at /home/rpmbuild/BUILD/ceph-17.0.0-9454-g23e8f062a2e/src/msg/async/dpdk/DPDKStack.cc:265\r\n\r\n#4  0x0000fffff759cd00 in NetworkStack::start (this=0xaaaaab4e0d00) at /home/rpmbuild/BUILD/ceph-17.0.0-9454-g23e8f062a2e/src/msg/async/Stack.cc:126\r\n#5  0x0000fffff7545650 in AsyncMessenger::AsyncMessenger (this=0xaaaaac2a0900, cct=<optimized out>, name=..., type=..., mname=..., _nonce=3676910)\r\n    at /home/rpmbuild/BUILD/ceph-17.0.0-9454-g23e8f062a2e/src/msg/async/AsyncMessenger.cc:296\r\n#6  0x0000fffff752ba90 in Messenger::create (cct=0xaaaaab570000, type=\"async+dpdk\", name=..., lname=..., nonce=3676910) at /usr/include/c++/8/bits/char_traits.h:287\r\n#7  0x0000aaaaaaac0c5c in MessengerClient::ready (this=0xffffffffe640, c=<optimized out>, jobs=<optimized out>, ops=<optimized out>, msg_len=<optimized out>) at /usr/include/c++/8/bits/basic_string.h:256\r\n#8  0x0000aaaaaaaba200 in main (argc=<optimized out>, argv=<optimized out>) at /home/rpmbuild/BUILD/ceph-17.0.0-9454-g23e8f062a2e/src/test/msgr/perf_msgr_client.cc:211\r\n(gdb)",
+   "private_notes": false,
+   "updated_on": "2021-12-06T08:25:17Z",
+   "user": {
+    "id": 10344,
+    "name": "chunsong feng"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "rte_eal_init fail will waiting forever",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2021-12-06T08:25:17Z"
+}

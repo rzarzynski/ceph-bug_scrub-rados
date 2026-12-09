@@ -1,0 +1,171 @@
+{
+ "assigned_to": {
+  "id": 2566,
+  "name": "Brad Hubbard"
+ },
+ "attachments": [],
+ "author": {
+  "id": 9627,
+  "name": "Bernd Hennig"
+ },
+ "closed_on": null,
+ "created_on": "2018-09-25T07:33:01Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Community (user)"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "436"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": [
+    "ceph-disk"
+   ]
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": null
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "ceph version 0.94.9-9.el7cp \r\n\r\nA osd-drive died some days agoo and after a restart today again with the same error:\r\n\r\n= osd.115 10.24.53.152:6807/15666 566 ==== osd_ping(you_died e15168 stamp 2018-09-25 08:55:11.163988) v2 ==== 47+0+0 (923195720 0 0) 0x2ce00f600 con 0x2b95a42c0\r\n    -2> 2018-09-25 08:55:12.980462 7fc88a684700  1 heartbeat_map is_healthy 'OSD::osd_op_tp thread 0x7fc7e4492700' had timed out after 15\r\n    -1> 2018-09-25 08:55:12.980471 7fc88a684700  1 heartbeat_map is_healthy 'OSD::osd_op_tp thread 0x7fc7e4492700' had suicide timed out after 150\r\n     0> 2018-09-25 08:55:12.981683 7fc88a684700 -1 common/HeartbeatMap.cc: In function 'bool ceph::HeartbeatMap::_check(ceph::heartbeat_handle_d*, const char*, time_t)' thread 7fc88a684700 time 2018-09-25 08:55:12.980485\r\ncommon/HeartbeatMap.cc: 79: FAILED assert(0 == \"hit suicide timeout\")\r\n\r\n ceph version 0.94.9-9.el7cp (b83334e01379f267fb2f9ce729d74a0a8fa1e92c)\r\n 1: (ceph::__ceph_assert_fail(char const*, char const*, int, char const*)+0x85) [0xb12ef5]\r\n 2: (ceph::HeartbeatMap::_check(ceph::heartbeat_handle_d*, char const*, long)+0x2d9) [0xa46399]\r\n 3: (ceph::HeartbeatMap::is_healthy()+0xde) [0xa46c8e]\r\n 4: (ceph::HeartbeatMap::check_touch_file()+0x2c) [0xa473ac]\r\n 5: (CephContextServiceThread::entry()+0x15b) [0xb2333b]\r\n 6: (()+0x7dc5) [0x7fc88de8ddc5]\r\n 7: (clone()+0x6d) [0x7fc88c97073d]\r\n NOTE: a copy of the executable, or `objdump -rdS <executable>` is needed to interpret this.\r\n\r\n--- logging levels ---\r\n   0/ 5 none\r\n   0/ 1 lockdep\r\n   0/ 1 context\r\n   1/ 1 crush\r\n   1/ 5 mds\r\n   1/ 5 mds_balancer\r\n   1/ 5 mds_locker\r\n   1/ 5 mds_log\r\n   1/ 5 mds_log_expire\r\n   1/ 5 mds_migrator\r\n   0/ 1 buffer\r\n   0/ 1 timer\r\n   0/ 1 filer\r\n   0/ 1 striper\r\n   0/ 1 objecter\r\n   0/ 5 rados\r\n   0/ 5 rbd\r\n   0/ 5 rbd_replay\r\n   0/ 5 journaler\r\n   0/ 5 objectcacher\r\n   0/ 5 client\r\n   0/ 5 osd\r\n   0/ 5 optracker\r\n   0/ 5 objclass\r\n   1/ 3 filestore\r\n   1/ 3 keyvaluestore\r\n   1/ 3 journal\r\n   0/ 5 ms\r\n   1/ 5 mon\r\n   0/10 monc\r\n   1/ 5 paxos\r\n   0/ 5 tp\r\n   1/ 5 auth\r\n   1/ 5 crypto\r\n   1/ 1 finisher\r\n   1/ 5 heartbeatmap\r\n   1/ 5 perfcounter\r\n   1/ 5 rgw\r\n   1/10 civetweb\r\n   1/ 5 javaclient\r\n   1/ 5 asok\r\n   1/ 1 throttle\r\n   0/ 0 refs\r\n   1/ 5 xio\r\n  -2/-2 (syslog threshold)\r\n  -1/-1 (stderr threshold)\r\n  max_recent     10000\r\n  max_new         1000\r\n  log_file /var/log/ceph/ceph-osd.18.log\r\n--- end dump of recent events ---\r\n2018-09-25 08:55:13.015129 7fc88a684700 -1 *** Caught signal (Aborted) **\r\n in thread 7fc88a684700\r\n\r\n ceph version 0.94.9-9.el7cp (b83334e01379f267fb2f9ce729d74a0a8fa1e92c)\r\n 1: /usr/bin/ceph-osd() [0xa0f922]\r\n 2: (()+0xf370) [0x7fc88de95370]\r\n 3: (gsignal()+0x37) [0x7fc88c8ae1d7]\r\n 4: (abort()+0x148) [0x7fc88c8af8c8]\r\n 5: (__gnu_cxx::__verbose_terminate_handler()+0x165) [0x7fc88d1b2ab5]\r\n 6: (()+0x5ea26) [0x7fc88d1b0a26]\r\n 7: (()+0x5ea53) [0x7fc88d1b0a53]\r\n 8: (()+0x5ec73) [0x7fc88d1b0c73]\r\n 9: (ceph::__ceph_assert_fail(char const*, char const*, int, char const*)+0x27a) [0xb130ea]\r\n 10: (ceph::HeartbeatMap::_check(ceph::heartbeat_handle_d*, char const*, long)+0x2d9) [0xa46399]\r\n 11: (ceph::HeartbeatMap::is_healthy()+0xde) [0xa46c8e]\r\n 12: (ceph::HeartbeatMap::check_touch_file()+0x2c) [0xa473ac]\r\n 13: (CephContextServiceThread::entry()+0x15b) [0xb2333b]\r\n 14: (()+0x7dc5) [0x7fc88de8ddc5]\r\n 15: (clone()+0x6d) [0x7fc88c97073d]\r\n NOTE: a copy of the executable, or `objdump -rdS <executable>` is needed to interpret this.\r\n\r\n--- begin dump of recent events ---\r\n     0> 2018-09-25 08:55:13.015129 7fc88a684700 -1 *** Caught signal (Aborted) **\r\n in thread 7fc88a684700\r\n\r\n ceph version 0.94.9-9.el7cp (b83334e01379f267fb2f9ce729d74a0a8fa1e92c)\r\n 1: /usr/bin/ceph-osd() [0xa0f922]\r\n 2: (()+0xf370) [0x7fc88de95370]\r\n 3: (gsignal()+0x37) [0x7fc88c8ae1d7]\r\n 4: (abort()+0x148) [0x7fc88c8af8c8]\r\n 5: (__gnu_cxx::__verbose_terminate_handler()+0x165) [0x7fc88d1b2ab5]\r\n 6: (()+0x5ea26) [0x7fc88d1b0a26]\r\n 7: (()+0x5ea53) [0x7fc88d1b0a53]\r\n 8: (()+0x5ec73) [0x7fc88d1b0c73]\r\n 9: (ceph::__ceph_assert_fail(char const*, char const*, int, char const*)+0x27a) [0xb130ea]\r\n 10: (ceph::HeartbeatMap::_check(ceph::heartbeat_handle_d*, char const*, long)+0x2d9) [0xa46399]\r\n 11: (ceph::HeartbeatMap::is_healthy()+0xde) [0xa46c8e]\r\n 12: (ceph::HeartbeatMap::check_touch_file()+0x2c) [0xa473ac]\r\n 13: (CephContextServiceThread::entry()+0x15b) [0xb2333b]\r\n 14: (()+0x7dc5) [0x7fc88de8ddc5]\r\n 15: (clone()+0x6d) [0x7fc88c97073d]\r\n NOTE: a copy of the executable, or `objdump -rdS <executable>` is needed to interpret this.\r\n\r\n--- logging levels ---\r\n   0/ 5 none\r\n   0/ 1 lockdep\r\n   0/ 1 context\r\n   1/ 1 crush\r\n   1/ 5 mds\r\n   1/ 5 mds_balancer\r\n   1/ 5 mds_locker\r\n   1/ 5 mds_log\r\n   1/ 5 mds_log_expire\r\n   1/ 5 mds_migrator\r\n   0/ 1 buffer\r\n   0/ 1 timer\r\n   0/ 1 filer\r\n   0/ 1 striper\r\n   0/ 1 objecter\r\n   0/ 5 rados\r\n   0/ 5 rbd\r\n   0/ 5 rbd_replay\r\n   0/ 5 journaler\r\n   0/ 5 objectcacher\r\n   0/ 5 client\r\n   0/ 5 osd\r\n   0/ 5 optracker\r\n   0/ 5 objclass\r\n   1/ 3 filestore\r\n   1/ 3 keyvaluestore\r\n   1/ 3 journal\r\n   0/ 5 ms\r\n   1/ 5 mon\r\n   0/10 monc\r\n   1/ 5 paxos\r\n   0/ 5 tp\r\n   1/ 5 auth\r\n   1/ 5 crypto\r\n   1/ 1 finisher\r\n   1/ 5 heartbeatmap\r\n   1/ 5 perfcounter\r\n   1/ 5 rgw\r\n   1/10 civetweb\r\n   1/ 5 javaclient\r\n   1/ 5 asok\r\n   1/ 1 throttle\r\n   0/ 0 refs\r\n   1/ 5 xio\r\n  -2/-2 (syslog threshold)\r\n  -1/-1 (stderr threshold)\r\n  max_recent     10000\r\n  max_new         1000\r\n  log_file /var/log/ceph/ceph-osd.18.log\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 36172,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2018-09-25T09:56:08Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "subject",
+     "new_value": "osd: hit suicide timeout",
+     "old_value": "hit suicide timeout",
+     "property": "attr"
+    },
+    {
+     "name": "category_id",
+     "new_value": null,
+     "old_value": "2",
+     "property": "attr"
+    }
+   ],
+   "id": 121377,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2018-09-25T09:56:08Z",
+   "user": {
+    "id": 1235,
+    "name": "John Spray"
+   }
+  },
+  {
+   "created_on": "2018-09-26T05:15:42Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": "2566",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 121465,
+   "notes": "Most likely can't flush filestore output to the hardware. Can you thoroughly check the hardware is in perfect working order? BTW, Hammer has been EOL for over a year.",
+   "private_notes": false,
+   "updated_on": "2018-09-26T05:15:42Z",
+   "user": {
+    "id": 2566,
+    "name": "Brad Hubbard"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": "2018-09-25",
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "osd: hit suicide timeout",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2018-09-26T05:15:42Z"
+}

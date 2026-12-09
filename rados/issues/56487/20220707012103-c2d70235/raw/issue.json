@@ -1,0 +1,167 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 13554,
+  "name": "liqun zhang"
+ },
+ "closed_on": null,
+ "created_on": "2022-07-07T01:18:36Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "630"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "version 15.2.13\r\ndisable cephx, and excute \"ceph -s\" every 1 second,\r\nA great chance to reproduce this error. log as below:\r\n\r\nMon Jul 4 15:31:19 CST 2022\r\n2022-07-04T15:31:20.219+0800 7f8595551700 10 monclient: get_monmap_and_config\r\n2022-07-04T15:31:20.219+0800 7f8595551700 10 monclient: build_initial_monmap\r\n2022-07-04T15:31:20.219+0800 7f8595551700 10 monclient: monmap:\r\nepoch 0\r\nfsid 7a9e6d1a-fb5c-11ec-bf4c-0e03b1ba142b\r\nlast_changed 2022-07-04T15:31:20.220530+0800\r\ncreated 2022-07-04T15:31:20.220530+0800\r\nmin_mon_release 0 (unknown)\r\n0: v1:192.168.38.16:6789/0 mon.a\r\n1: v1:192.168.38.17:6789/0 mon.b\r\n2: v1:192.168.38.18:6789/0 mon.c\r\n\r\n2022-07-04T15:31:20.221+0800 7f8595551700 10 monclient: init\r\n2022-07-04T15:31:20.222+0800 7f8595551700 10 monclient: _reopen_session rank -1\r\n2022-07-04T15:31:20.222+0800 7f8595551700 10 monclient: _add_conns ranks=[1,2,0]\r\n2022-07-04T15:31:20.222+0800 7f8595551700 10 monclient(hunting): picked mon.b con 0x7f859006c640 addr v1:192.168.38.17:6789/0\r\n2022-07-04T15:31:20.222+0800 7f8595551700 10 monclient(hunting): picked mon.c con 0x7f859006f3b0 addr v1:192.168.38.18:6789/0\r\n2022-07-04T15:31:20.222+0800 7f8595551700 10 monclient(hunting): picked mon.a con 0x7f859007cbd0 addr v1:192.168.38.16:6789/0\r\n2022-07-04T15:31:20.222+0800 7f8595551700 10 monclient(hunting): _renew_subs\r\n2022-07-04T15:31:20.222+0800 7f8595551700 10 monclient(hunting): authenticate will time out at 2022-07-04T15:36:20.223898+0800\r\n2022-07-04T15:31:20.352+0800 7f858dffb700 10 monclient(hunting): _init_auth method 1\r\n2022-07-04T15:31:20.352+0800 7f858dffb700 10 monclient(hunting): _init_auth creating new auth\r\n2022-07-04T15:31:20.352+0800 7f858dffb700 10 monclient(hunting): my global_id is 152691\r\n2022-07-04T15:31:20.353+0800 7f858dffb700 10 monclient: _finish_hunting 0\r\n2022-07-04T15:31:20.353+0800 7f858dffb700 1 monclient: found mon.a\r\n2022-07-04T15:31:20.353+0800 7f858dffb700 20 monclient: _un_backoff reopen_interval_multipler now 1\r\n2022-07-04T15:31:20.353+0800 7f858dffb700 10 monclient: _send_mon_message to mon.a at v1:192.168.38.16:6789/0\r\n2022-07-04T15:31:20.353+0800 7f858dffb700 10 monclient: _finish_auth 0\r\n2022-07-04T15:31:20.353+0800 7f858dffb700 20 monclient: _check_auth_rotating not needed by client.admin\r\n2022-07-04T15:31:20.353+0800 7f858dffb700 10 monclient: handle_monmap mon_map magic: 0 v1\r\n2022-07-04T15:31:20.353+0800 7f858dffb700 10 monclient: got monmap 3 from mon.a (according to old e3)\r\n2022-07-04T15:31:20.353+0800 7f858dffb700 10 monclient: dump:\r\nepoch 3\r\nfsid 7a9e6d1a-fb5c-11ec-bf4c-0e03b1ba142b\r\nlast_changed 2022-07-04T13:45:31.648208+0800\r\ncreated 2022-07-04T13:45:16.451723+0800\r\nmin_mon_release 15 (octopus)\r\n0: v1:192.168.38.16:6789/0 mon.a\r\n1: v1:192.168.38.17:6789/0 mon.b\r\n2: v1:192.168.38.18:6789/0 mon.c\r\n\r\n2022-07-04T15:31:20.354+0800 7f8595551700 5 monclient: authenticate success, global_id 152691\r\n2022-07-04T15:31:20.354+0800 7f8595551700 20 monclient: get_monmap_and_config waiting for monmap|config\r\n2022-07-04T15:31:20.359+0800 7f858dffb700 10 monclient: handle_config config(0 keys) v1\r\n2022-07-04T15:31:20.359+0800 7f858dffb700 10 monclient: handle_monmap mon_map magic: 0 v1\r\n2022-07-04T15:31:20.359+0800 7f858dffb700 10 monclient: got monmap 3 from mon.a (according to old e3)\r\n2022-07-04T15:31:20.359+0800 7f858dffb700 10 monclient: dump:\r\nepoch 3\r\nfsid 7a9e6d1a-fb5c-11ec-bf4c-0e03b1ba142b\r\nlast_changed 2022-07-04T13:45:31.648208+0800\r\ncreated 2022-07-04T13:45:16.451723+0800\r\nmin_mon_release 15 (octopus)\r\n0: v1:192.168.38.16:6789/0 mon.a\r\n1: v1:192.168.38.17:6789/0 mon.b\r\n2: v1:192.168.38.18:6789/0 mon.c\r\n\r\n2022-07-04T15:31:20.359+0800 7f8595551700 10 monclient: get_monmap_and_config success\r\n2022-07-04T15:31:20.359+0800 7f8595551700 10 monclient: shutdown\r\n2022-07-04T15:31:20.359+0800 7f8595551700 20 monclient: shutdown discarding 0 pending message(s)\r\n2022-07-04T15:31:20.359+0800 7f857ffff700 4 set_mon_vals no callback set\r\n2022-07-04T15:31:20.369+0800 7f8595551700 10 monclient: build_initial_monmap\r\n2022-07-04T15:31:20.369+0800 7f8595551700 10 monclient: monmap:\r\nepoch 0\r\nfsid 00000000-0000-0000-0000-000000000000\r\nlast_changed 0.000000\r\ncreated 0.000000\r\nmin_mon_release 0 (unknown)\r\n0: v1:192.168.38.16:6789/0 mon.noname-a\r\n1: v1:192.168.38.17:6789/0 mon.noname-b\r\n2: v1:192.168.38.18:6789/0 mon.noname-c\r\n\r\n2022-07-04T15:31:20.369+0800 7f8595551700 1 librados: starting msgr at\r\n2022-07-04T15:31:20.370+0800 7f8595551700 1 librados: starting objecter\r\n2022-07-04T15:31:20.371+0800 7f8595551700 1 librados: setting wanted keys\r\n2022-07-04T15:31:20.371+0800 7f8595551700 1 librados: calling monclient init\r\n2022-07-04T15:31:20.371+0800 7f8595551700 10 monclient: init\r\n2022-07-04T15:31:20.371+0800 7f8595551700 10 monclient: _reopen_session rank -1\r\n2022-07-04T15:31:20.371+0800 7f8595551700 10 monclient: _add_conns ranks=[1,2,0]\r\n2022-07-04T15:31:20.371+0800 7f8595551700 10 monclient(hunting): picked mon.noname-b con 0x7f859006c640 addr v1:192.168.38.17:6789/0\r\n2022-07-04T15:31:20.371+0800 7f8595551700 10 monclient(hunting): picked mon.noname-c con 0x7f859006f3b0 addr v1:192.168.38.18:6789/0\r\n2022-07-04T15:31:20.371+0800 7f8595551700 10 monclient(hunting): picked mon.noname-a con 0x7f859007cbd0 addr v1:192.168.38.16:6789/0\r\n2022-07-04T15:31:20.371+0800 7f8595551700 10 monclient(hunting): _renew_subs\r\n2022-07-04T15:31:20.371+0800 7f8595551700 10 monclient(hunting): authenticate will time out at 2022-07-04T15:36:20.372880+0800\r\n2022-07-04T15:31:20.452+0800 7f857ffff700 10 monclient(hunting): _init_auth method 1\r\n2022-07-04T15:31:20.452+0800 7f857ffff700 10 monclient(hunting): _init_auth creating new auth\r\n2022-07-04T15:31:20.452+0800 7f857ffff700 10 monclient(hunting): my global_id is 152697\r\n2022-07-04T15:31:20.452+0800 7f857ffff700 10 monclient: _finish_hunting 0\r\n2022-07-04T15:31:20.452+0800 7f857ffff700 1 monclient: found mon.noname-a\r\n2022-07-04T15:31:20.452+0800 7f857ffff700 20 monclient: _un_backoff reopen_interval_multipler now 1\r\n2022-07-04T15:31:20.452+0800 7f857ffff700 10 monclient: _send_mon_message to mon.noname-a at v1:192.168.38.16:6789/0\r\n2022-07-04T15:31:20.452+0800 7f857ffff700 10 monclient: _finish_auth 0\r\n2022-07-04T15:31:20.452+0800 7f857ffff700 20 monclient: _check_auth_rotating not needed by client.admin\r\n2022-07-04T15:31:20.455+0800 7f8595551700 5 monclient: authenticate success, global_id 152697\r\n2022-07-04T15:31:20.455+0800 7f8595551700 10 monclient: _renew_subs\r\n2022-07-04T15:31:20.455+0800 7f8595551700 10 monclient: _send_mon_message to mon.noname-a at v1:192.168.38.16:6789/0\r\n2022-07-04T15:31:20.455+0800 7f8595551700 10 monclient: _renew_subs\r\n2022-07-04T15:31:20.455+0800 7f8595551700 10 monclient: _send_mon_message to mon.noname-a at v1:192.168.38.16:6789/0\r\n2022-07-04T15:31:20.455+0800 7f8595551700 1 librados: init done\r\n2022-07-04T15:31:20.457+0800 7f8595551700 10 monclient: start_mon_command cmd=[{\"prefix\": \"get_command_descriptions\"}]\r\n2022-07-04T15:31:20.457+0800 7f8595551700 10 monclient: _send_command 1 [{\"prefix\": \"get_command_descriptions\"}]\r\n2022-07-04T15:31:20.457+0800 7f8595551700 10 monclient: _send_mon_message to mon.noname-a at v1:192.168.38.16:6789/0\r\n2022-07-04T15:31:20.460+0800 7f857ffff700 10 monclient: handle_monmap mon_map magic: 0 v1\r\n2022-07-04T15:31:20.463+0800 7f857ffff700 10 monclient: got monmap 3 from mon.noname-a (according to old e3)\r\n2022-07-04T15:31:20.463+0800 7f857ffff700 10 monclient: dump:\r\nepoch 3\r\nfsid 7a9e6d1a-fb5c-11ec-bf4c-0e03b1ba142b\r\nlast_changed 2022-07-04T13:45:31.648208+0800\r\ncreated 2022-07-04T13:45:16.451723+0800\r\nmin_mon_release 15 (octopus)\r\n0: v1:192.168.38.16:6789/0 mon.a\r\n1: v1:192.168.38.17:6789/0 mon.b\r\n2: v1:192.168.38.18:6789/0 mon.c\r\n\r\n2022-07-04T15:31:20.488+0800 7f857ffff700 10 monclient: handle_config config(0 keys) v1\r\n2022-07-04T15:31:20.488+0800 7f857ffff700 10 monclient: handle_monmap mon_map magic: 0 v1\r\n2022-07-04T15:31:20.488+0800 7f857ffff700 10 monclient: got monmap 3 from mon.a (according to old e3)\r\n2022-07-04T15:31:20.488+0800 7f857ffff700 10 monclient: dump:\r\nepoch 3\r\nfsid 7a9e6d1a-fb5c-11ec-bf4c-0e03b1ba142b\r\nlast_changed 2022-07-04T13:45:31.648208+0800\r\ncreated 2022-07-04T13:45:16.451723+0800\r\nmin_mon_release 15 (octopus)\r\n0: v1:192.168.38.16:6789/0 mon.a\r\n1: v1:192.168.38.17:6789/0 mon.b\r\n2: v1:192.168.38.18:6789/0 mon.c\r\n\r\n2022-07-04T15:31:20.489+0800 7f857e7fc700 4 set_mon_vals no callback set\r\n2022-07-04T15:31:20.523+0800 7f857ffff700 10 monclient: handle_mon_command_ack 1 [{\"prefix\": \"get_command_descriptions\"}]\r\n2022-07-04T15:31:20.523+0800 7f857ffff700 10 monclient: _finish_command 1 = -1 wrong fsid\r\nError EPERM: problem getting command descriptions from mon.\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 56487,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2022-07-07T01:20:12Z",
+   "details": [],
+   "id": 219853,
+   "notes": "in the case, cephx is disabled. test script as below:\r\n\r\n#/usr/bin/bash\r\nwhile true\r\ndo\r\necho `date` >> /tmp/o.log\r\nret=`ceph s >> /tmp/o.log 2>&1 `\r\nsleep 1\r\necho '' >> /tmp/o.log\r\necho '---------------------------' >> /tmp/o.log\r\ndone",
+   "private_notes": false,
+   "updated_on": "2022-07-07T01:20:12Z",
+   "user": {
+    "id": 13554,
+    "name": "liqun zhang"
+   }
+  },
+  {
+   "created_on": "2022-07-07T01:21:03Z",
+   "details": [],
+   "id": 219854,
+   "notes": "similar issue as:\r\nhttps://tracker.ceph.com/issues/36300",
+   "private_notes": false,
+   "updated_on": "2022-07-07T01:21:03Z",
+   "user": {
+    "id": 13554,
+    "name": "liqun zhang"
+   }
+  },
+  {
+   "created_on": "2022-07-13T17:52:27Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "36300",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 220317,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2022-07-13T17:52:27Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "relations": [
+  {
+   "delay": null,
+   "id": 14880,
+   "issue_id": 56487,
+   "issue_to_id": 36300,
+   "relation_type": "relates"
+  }
+ ],
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "Error EPERM: problem getting command descriptions from mon, when execute \"ceph -s\".",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2022-07-07T01:21:03Z"
+}

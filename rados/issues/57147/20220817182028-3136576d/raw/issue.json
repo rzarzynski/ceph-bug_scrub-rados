@@ -1,0 +1,204 @@
+{
+ "assigned_to": {
+  "id": 3694,
+  "name": "Neha Ojha"
+ },
+ "attachments": [],
+ "author": {
+  "id": 10671,
+  "name": "Kotresh Hiremath Ravishankar"
+ },
+ "closed_on": null,
+ "created_on": "2022-08-16T13:36:55Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "The teuthology link https://pulpito.ceph.com/yuriw-2022-08-11_16:57:01-fs-wip-yuri3-testing-2022-08-11-0809-pacific-distro-default-smithi/6968267\r\n\r\nThe mds didn't become healthy and the test timed out.\r\n\r\n<pre>\r\n2022-08-11T23:44:41.536 INFO:tasks.cephfs_test_runner:======================================================================\r\n2022-08-11T23:44:41.536 INFO:tasks.cephfs_test_runner:ERROR: test_full_fsync (tasks.cephfs.test_full.TestClusterFull)\r\n2022-08-11T23:44:41.536 INFO:tasks.cephfs_test_runner:----------------------------------------------------------------------\r\n2022-08-11T23:44:41.537 INFO:tasks.cephfs_test_runner:Traceback (most recent call last):\r\n2022-08-11T23:44:41.537 INFO:tasks.cephfs_test_runner:  File \"/home/teuthworker/src/github.com_ceph_ceph-c_eb4319a2b19ca3fba01742173e97dd5b50b2f291/qa/tasks/cephfs/test_full.py\", line 395, in setUp\r\n2022-08-11T23:44:41.537 INFO:tasks.cephfs_test_runner:    super(TestClusterFull, self).setUp()\r\n2022-08-11T23:44:41.537 INFO:tasks.cephfs_test_runner:  File \"/home/teuthworker/src/github.com_ceph_ceph-c_eb4319a2b19ca3fba01742173e97dd5b50b2f291/qa/tasks/cephfs/test_full.py\", line 32, in setUp\r\n2022-08-11T23:44:41.538 INFO:tasks.cephfs_test_runner:    CephFSTestCase.setUp(self)\r\n2022-08-11T23:44:41.538 INFO:tasks.cephfs_test_runner:  File \"/home/teuthworker/src/github.com_ceph_ceph-c_eb4319a2b19ca3fba01742173e97dd5b50b2f291/qa/tasks/cephfs/cephfs_test_case.py\", line 169, in setUp\r\n2022-08-11T23:44:41.538 INFO:tasks.cephfs_test_runner:    self.fs.wait_for_daemons()\r\n2022-08-11T23:44:41.539 INFO:tasks.cephfs_test_runner:  File \"/home/teuthworker/src/github.com_ceph_ceph-c_eb4319a2b19ca3fba01742173e97dd5b50b2f291/qa/tasks/cephfs/filesystem.py\", line 1108, in wait_for_daemons\r\n2022-08-11T23:44:41.539 INFO:tasks.cephfs_test_runner:    raise RuntimeError(\"Timed out waiting for MDS daemons to become healthy\")\r\n2022-08-11T23:44:41.539 INFO:tasks.cephfs_test_runner:RuntimeError: Timed out waiting for MDS daemons to become healthy\r\n2022-08-11T23:44:41.539 INFO:tasks.cephfs_test_runner:\r\n2022-08-11T23:44:41.540 INFO:tasks.cephfs_test_runner:----------------------------------------------------------------------\r\n\r\n</pre>\r\n\r\nI think the osd which backed the mds crashed causing mds to stuck in up:creating state.\r\n\r\n<pre>\r\n ceph version 16.2.10-668-geb4319a2 (eb4319a2b19ca3fba01742173e97dd5b50b2f291) pacific (stable)\r\n 1: /lib64/libpthread.so.0(+0x12b20) [0x7f19659eeb20]\r\n 2: gsignal()\r\n 3: abort()\r\n 4: (ceph::__ceph_abort(char const*, int, char const*, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)+0x1b6) [0x556d542ce711]\r\n 5: (ReplicatedBackend::_do_push(boost::intrusive_ptr<OpRequest>)+0x198) [0x556d5477b758]\r\n 6: (ReplicatedBackend::_handle_message(boost::intrusive_ptr<OpRequest>)+0x2a8) [0x556d5477d8f8]\r\n 7: (PGBackend::handle_message(boost::intrusive_ptr<OpRequest>)+0x52) [0x556d545ad242]\r\n 8: (PrimaryLogPG::do_request(boost::intrusive_ptr<OpRequest>&, ThreadPool::TPHandle&)+0x5de) [0x556d545509fe]\r\n 9: (OSD::dequeue_op(boost::intrusive_ptr<PG>, boost::intrusive_ptr<OpRequest>, ThreadPool::TPHandle&)+0x309) [0x556d543d7b39]\r\n 10: (ceph::osd::scheduler::PGRecoveryMsg::run(OSD*, OSDShard*, boost::intrusive_ptr<PG>&, ThreadPool::TPHandle&)+0x68) [0x556d54637328]\r\n 11: (OSD::ShardedOpWQ::_process(unsigned int, ceph::heartbeat_handle_d*)+0xc28) [0x556d543f51b8]\r\n 12: (ShardedThreadPool::shardedthreadpool_worker(unsigned int)+0x5c4) [0x556d54a74a64]\r\n 13: (ShardedThreadPool::WorkThreadSharded::entry()+0x14) [0x556d54a77944]\r\n 14: /lib64/libpthread.so.0(+0x814a) [0x7f19659e414a]\r\n 15: clone()\r\n</pre>\r\n\r\nThe crash log can be found on teuthology at `/a/yuriw-2022-08-11_16:57:01-fs-wip-yuri3-testing-2022-08-11-0809-pacific-distro-default-smithi/6968267/remote/smithi163/crash/posted/2022-08-11T23:56:04.325332Z_e45de76b-08f9-4145-bc3c-5dd9acb3942d`\r\n\r\n\r\n\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 57147,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2022-08-17T14:08:20Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "13",
+     "property": "attr"
+    },
+    {
+     "name": "assigned_to_id",
+     "new_value": "3694",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 223655,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2022-08-17T14:08:20Z",
+   "user": {
+    "id": 1441,
+    "name": "Venky Shankar"
+   }
+  },
+  {
+   "created_on": "2022-08-17T14:25:05Z",
+   "details": [],
+   "id": 223658,
+   "notes": "How reproducible is this? Following logs indicate that we ran out of space.\r\n\r\n<pre>\r\n   -68> 2022-08-11T23:56:04.316+0000 7f194a5ff700 10 osd.0 94 maybe_share_map con 0x556d6030c000 v2:172.21.15.191:6826/77065 map epoch 93 -> 94 (as per caller)\r\n   -67> 2022-08-11T23:56:04.316+0000 7f194a5ff700 10 osd.0 pg_epoch: 94 pg[11.30( v 90'4 lc 90'1 (0'0,90'4] local-lis/les=92/93 n=2 ec=88/88 lis/c=92/88 les/c/f=93/89/0 sis=92) [4,0] r=1 lpr=92 pi=[88,92)/1 luod=0'0 crt=90'4 lcod 0'0 mlcod 0'0 active m=2 mbc={}] _handle_message: 0x556d82f2edc0\r\n   -66> 2022-08-11T23:56:04.316+0000 7f194a5ff700 10 osd.0 pg_epoch: 94 pg[11.30( v 90'4 lc 90'1 (0'0,90'4] local-lis/les=92/93 n=2 ec=88/88 lis/c=92/88 les/c/f=93/89/0 sis=92) [4,0] r=1 lpr=92 pi=[88,92)/1 luod=0'0 crt=90'4 lcod 0'0 mlcod 0'0 active m=2 mbc={}] _check_full current usage is 9.22337e+10 physical 9.22337e+10\r\n   -65> 2022-08-11T23:56:04.316+0000 7f194a5ff700 10 osd.0 pg_epoch: 94 pg[11.30( v 90'4 lc 90'1 (0'0,90'4] local-lis/les=92/93 n=2 ec=88/88 lis/c=92/88 les/c/f=93/89/0 sis=92) [4,0] r=1 lpr=92 pi=[88,92)/1 luod=0'0 crt=90'4 lcod 0'0 mlcod 0'0 active m=2 mbc={}] _do_push Out of space (failsafe) processing push request.\r\n...\r\n    -1> 2022-08-11T23:56:04.320+0000 7f194a5ff700 -1 /home/jenkins-build/build/workspace/ceph-dev-new-build/ARCH/x86_64/AVAILABLE_ARCH/x86_64/AVAILABLE_DIST/centos8/DIST/centos8/MACHINE_SIZE/gigantic/release/16.2.10-668-geb4319a2/rpm/el8/BUILD/ceph-16.2.10-668-geb4319a2/src/osd/ReplicatedBackend.cc: In function 'void ReplicatedBackend::_do_push(OpRequestRef)' thread 7f194a5ff700 time 2022-08-11T23:56:04.317976+0000\r\n/home/jenkins-build/build/workspace/ceph-dev-new-build/ARCH/x86_64/AVAILABLE_ARCH/x86_64/AVAILABLE_DIST/centos8/DIST/centos8/MACHINE_SIZE/gigantic/release/16.2.10-668-geb4319a2/rpm/el8/BUILD/ceph-16.2.10-668-geb4319a2/src/osd/ReplicatedBackend.cc: 789: ceph_abort_msg(\"abort() called\")\r\n</pre>\r\n",
+   "private_notes": false,
+   "updated_on": "2022-08-17T14:25:05Z",
+   "user": {
+    "id": 3694,
+    "name": "Neha Ojha"
+   }
+  },
+  {
+   "created_on": "2022-08-17T18:19:02Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "13",
+     "old_value": "36",
+     "property": "attr"
+    },
+    {
+     "name": "assigned_to_id",
+     "new_value": null,
+     "old_value": "3694",
+     "property": "attr"
+    }
+   ],
+   "id": 223681,
+   "notes": "Neha Ojha wrote:\r\n> How reproducible is this? Following logs indicate that we ran out of space.\r\n> \r\n\r\nWe have seen this only once. The subsequent re-run of the test passed.\r\n\r\n",
+   "private_notes": false,
+   "updated_on": "2022-08-17T18:19:02Z",
+   "user": {
+    "id": 10671,
+    "name": "Kotresh Hiremath Ravishankar"
+   }
+  },
+  {
+   "created_on": "2022-08-17T18:20:28Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "13",
+     "property": "attr"
+    },
+    {
+     "name": "assigned_to_id",
+     "new_value": "3694",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 223682,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2022-08-17T18:20:28Z",
+   "user": {
+    "id": 10671,
+    "name": "Kotresh Hiremath Ravishankar"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "qa: test_full_fsync (tasks.cephfs.test_full.TestClusterFull) failure",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2022-08-17T18:20:28Z"
+}

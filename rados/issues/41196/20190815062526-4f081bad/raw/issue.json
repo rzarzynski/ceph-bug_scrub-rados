@@ -1,0 +1,141 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 10041,
+  "name": "yu feng"
+ },
+ "closed_on": null,
+ "created_on": "2019-08-12T07:49:55Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "568"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "OSD"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "We are running ceph 13.2.5 on Centos Linux 7.5.1804, and got an issue about the watcher.\r\n\r\nFor the image fAEYXC in pool D6Z1QvgX(which is a replicated pool and got only one OSD, and the pool'size is set to one), we can see there is a watcher registered by client.85217. After all the client apps which may opened the image are not running for more than one day, the watcher still remains.\r\n\r\n[root@b01 3233621]#  rbd status D6Z1QvgX/fAEYXC                                 \r\nWatchers:\r\n        watcher=10.0.100.181:0/2636644228 client.85217 cookie=93848830076800\r\n\r\nWe know that the OSD will remove the watchers if it dose not receive CEPH_OSD_WATCH_OP_PING message after a 30s. Also, we tried add the client into blacklist, but it did not work.\r\n\r\n[root@b01 3233621]# ceph osd blacklist add \"10.0.100.181:0/2636644228\" 20;\r\nblacklisting 10.0.100.181:0/2636644228 until 2019-08-12 14:38:03.437125 (20 sec)\r\n[root@b01 3233621]# ceph osd blacklist ls\r\nlisted 1 entries\r\n10.0.100.181:0/2636644228 2019-08-12 14:38:03.437125\r\n\r\n[root@b01 3233621]#  rbd status D6Z1QvgX/fAEYXC                                 \r\nWatchers:\r\n        watcher=10.0.100.181:0/2636644228 client.85217 cookie=93848830076800\r\n\r\nThe watcher information return by command 'rbd status' is from obs.oi.watchers, while the PrimaryLogPG::check_blacklisted_obc_watchers function checks watcher in struct ObjectContext.watchers. I promted the 'debug_osd' to 30 and found that there are no watcher in ObjectContext.watchers. \r\n\r\nAnyone have any idea?\r\n\r\n\r\n\r\n\r\n\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 41196,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2019-08-14T21:23:09Z",
+   "details": [],
+   "id": 143016,
+   "notes": "Hmm, could we be failing to update the oi or the cache of it when removing the watcher?",
+   "private_notes": false,
+   "updated_on": "2019-08-14T21:23:09Z",
+   "user": {
+    "id": 58,
+    "name": "Josh Durgin"
+   }
+  },
+  {
+   "created_on": "2019-08-15T06:25:26Z",
+   "details": [],
+   "id": 143038,
+   "notes": "Josh Durgin wrote:\r\n> Hmm, could we be failing to update the oi or the cache of it when removing the watcher?\r\n\r\nI restarted the OSD, and in the log file, it can be seen that the watcher was populated into ObjectContext, and then after 30s it's removed. So I think the problem is that it failed to update the oi.\r\n\r\n",
+   "private_notes": false,
+   "updated_on": "2019-08-15T06:25:26Z",
+   "user": {
+    "id": 10041,
+    "name": "yu feng"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": "2019-08-12",
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "osd: there is no client app running but a watcher remains in OSD",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2019-08-15T06:25:26Z"
+}

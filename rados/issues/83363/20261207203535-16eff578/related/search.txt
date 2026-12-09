@@ -1,0 +1,6 @@
+signature: assert: ps->info.last_update >= pwlc.first
+signature: function: PeeringState::Stray::react
+signature: function: PGBackend::partial_write
+query: ps->info.last_update pwlc.first
+found: 79706: Bug #79706 (Backporting): osd/PeeringState: fix proc_master_log divergence check vs olog.head
+excerpt: 79706: The FastEC changes introduced in tentacle have a bug in proc_master_log which merges the definitive log into the primary's log during peering where it creates an iterator that points to the end sentinel of olog and then de-references it which is not allowed. The code was meant to be looking at the l

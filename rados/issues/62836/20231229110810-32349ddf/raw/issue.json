@@ -1,0 +1,357 @@
+{
+ "assigned_to": {
+  "id": 13065,
+  "name": "Laura Flores"
+ },
+ "attachments": [
+  {
+   "author": {
+    "id": 10953,
+    "name": "Mosharaf Hossain"
+   },
+   "content_type": "image/png",
+   "content_url": "https://tracker.ceph.com/attachments/download/6656/dashboard_CEPH-Reef.png",
+   "created_on": "2023-09-14T04:30:58Z",
+   "description": "",
+   "filename": "dashboard_CEPH-Reef.png",
+   "filesize": 95372,
+   "id": 6656,
+   "thumbnail_url": "https://tracker.ceph.com/attachments/thumbnail/6656"
+  },
+  {
+   "author": {
+    "id": 10953,
+    "name": "Mosharaf Hossain"
+   },
+   "content_type": "text/plain",
+   "content_url": "https://tracker.ceph.com/attachments/download/6657/osd_map_ceph2.txt",
+   "created_on": "2023-09-14T17:16:35Z",
+   "description": "",
+   "filename": "osd_map_ceph2.txt",
+   "filesize": 33266,
+   "id": 6657
+  }
+ ],
+ "author": {
+  "id": 10953,
+  "name": "Mosharaf Hossain"
+ },
+ "category": {
+  "id": 117,
+  "name": "Performance/Resource Usage"
+ },
+ "closed_on": null,
+ "created_on": "2023-09-14T04:31:20Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "We've recently performed an upgrade on our Cephadm cluster, transitioning from Ceph Quiency to Reef. However, following the manual implementation of a read balancer in the Reef cluster, we've experienced a significant slowdown in client I/O operations within the Ceph cluster, affecting both client bandwidth and overall cluster performance. \r\n\r\nThis slowdown has resulted in unresponsiveness across all virtual machines within the cluster, despite the fact that the cluster exclusively utilizes SSD storage.\"\r\n\r\nKindly guide us to move forward.\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 62836,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2023-09-14T09:47:00Z",
+   "details": [],
+   "id": 246242,
+   "notes": "@Mosharaf Hossain:\r\n\r\nDo you also have a performance overview when you were running Quincy? Quincy would then be the performance baseline.\r\n\r\nThe osdmap is something different than \"ceph osd tree\" overview. It's were ceph compiles all OSD related information about the cluster. It can be obtained in the following way:\r\n\r\nceph osd getmap -o om\r\n\r\nYou can view the contents with: osdmaptool --dump plain om\r\n\r\nYou can attach the file to this ticket.\r\n\r\n",
+   "private_notes": false,
+   "updated_on": "2023-09-14T09:47:00Z",
+   "user": {
+    "id": 3579,
+    "name": "Stefan Kooman"
+   }
+  },
+  {
+   "created_on": "2023-09-14T09:52:29Z",
+   "details": [],
+   "id": 246243,
+   "notes": "The dashboard values show all \"0\", but the graph indicates it's still doing IO, as does \"ceph -s\". It might (also) be a dashboard (related) issue.",
+   "private_notes": false,
+   "updated_on": "2023-09-14T09:52:29Z",
+   "user": {
+    "id": 3579,
+    "name": "Stefan Kooman"
+   }
+  },
+  {
+   "created_on": "2023-09-14T10:10:10Z",
+   "details": [],
+   "id": 246244,
+   "notes": "@Mosharaf Hossain:\r\n\r\nWhat kind of client do you use to access the VM storage (i.e. kernel client rbd, krbd, or librbd through qemu/libvirt or some other means (rbd-nbd)?\r\n\r\nWhat Ceph version do the clients (hypervisors) run?",
+   "private_notes": false,
+   "updated_on": "2023-09-14T10:10:10Z",
+   "user": {
+    "id": 3579,
+    "name": "Stefan Kooman"
+   }
+  },
+  {
+   "created_on": "2023-09-14T14:55:38Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": "13065",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 246307,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2023-09-14T14:55:38Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2023-09-14T15:13:32Z",
+   "details": [],
+   "id": 246308,
+   "notes": "Hi Mosharaf, as Stefan wrote above, you can get your osdmap file by running the following command, where \"osdmap\" is the osdmap file. If you could attach this map to the tracker, that would be great:\r\n<pre><code class=\"text\">\r\nceph osd getmap -o osdmap\r\n</code></pre>\r\n\r\nAlso, you may want to try running the following command on each pg to see if performance improves:\r\n<pre><code class=\"text\">\r\nceph osd rm-pg-upmap-primary <pgid>\r\n</code></pre>\r\n\r\nYou can run the following command to see which pgs to execute this command on:\r\n<pre><code class=\"text\">\r\nceph osd dump\r\n</code></pre>\r\n\r\n",
+   "private_notes": false,
+   "updated_on": "2023-09-14T15:13:32Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2023-09-14T15:36:40Z",
+   "details": [],
+   "id": 246309,
+   "notes": "After running `ceph osd dump`, you should see entries like this at the end of the output, which indicate each pg you should run the `ceph osd rm-pg-upmap-primary` command on:\r\n<pre><code class=\"text\">\r\npg_upmap_primary 4.0 2\r\n</code></pre>\r\n\r\nLet us know if your IO improves.",
+   "private_notes": false,
+   "updated_on": "2023-09-14T15:36:40Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2023-09-14T17:17:33Z",
+   "details": [
+    {
+     "name": "6657",
+     "new_value": "osd_map_ceph2.txt",
+     "old_value": null,
+     "property": "attachment"
+    }
+   ],
+   "id": 246316,
+   "notes": "\r\n\r\n\r\n\r\nStefan Kooman wrote:\r\n> @Mosharaf Hossain:\r\n> \r\n> Do you also have a performance overview when you were running Quincy? Quincy would then be the performance baseline.\r\n> \r\n> The osdmap is something different than \"ceph osd tree\" overview. It's were ceph compiles all OSD related information about the cluster. It can be obtained in the following way:\r\n> \r\n> ceph osd getmap -o om\r\n> \r\n> You can view the contents with: osdmaptool --dump plain om\r\n> \r\n> You can attach the file to this ticket.\r\n\r\n\r\nHello @Stefan\r\nI have attached the output as you have asked for. Please verify it. \r\n\r\n",
+   "private_notes": false,
+   "updated_on": "2023-09-14T17:17:33Z",
+   "user": {
+    "id": 10953,
+    "name": "Mosharaf Hossain"
+   }
+  },
+  {
+   "created_on": "2023-09-14T17:24:59Z",
+   "details": [],
+   "id": 246317,
+   "notes": "Mosharaf Hossain wrote:\r\n> Stefan Kooman wrote:\r\n> > @Mosharaf Hossain:\r\n> > \r\n> > Do you also have a performance overview when you were running Quincy? Quincy would then be the performance baseline.\r\n> > \r\n> > The osdmap is something different than \"ceph osd tree\" overview. It's were ceph compiles all OSD related information about the cluster. It can be obtained in the following way:\r\n> > \r\n> > ceph osd getmap -o om\r\n> > \r\n> > You can view the contents with: osdmaptool --dump plain om\r\n> > \r\n> > You can attach the file to this ticket.\r\n> \r\n> \r\n> Hello @Stefan\r\n> I have attached the output as you have asked for. Please verify it.\r\n\r\nThe output is fine; can you also please attach the osdmap file you used to generate the output?\r\n\r\nThanks,\r\nLaura\r\n\r\nEdit: The difference is that we can actually run the offline read balancer command on our end with that file, and see more debug output.",
+   "private_notes": false,
+   "updated_on": "2023-09-14T17:24:59Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2023-09-18T16:47:34Z",
+   "details": [],
+   "id": 246442,
+   "notes": "Hi Mosharaf,\r\n\r\nRegarding the traceback you got when trying to apply the rm-pg-upmap-primary command:\r\n<pre><code class=\"text\">\r\n root@ceph-node1:/# ceph osd rm-pg-upmap-primary \r\nTraceback (most recent call last):   File \"/usr/bin/ceph\", line 1327, in <module>     retval = main()   File \"/usr/bin/ceph\", line 1036, in main     retargs = run_in_thread(cluster_handle.conf_parse_argv, childargs)   File \"/usr/lib/python3.6/site-packages/ceph_argparse.py\", line 1538, in run_in_thread     raise t.exception   File \"/usr/lib/python3.6/site-packages/ceph_argparse.py\", line 1504, in run     self.retval = self.func(*self.args, **self.kwargs)   File \"rados.pyx\", line 551, in rados.Rados.conf_parse_argv   File \"rados.pyx\", line 314, in rados.cstr_list   File \"rados.pyx\", line 308, in rados.cstr UnicodeEncodeError: 'utf-8' codec can't encode characters in position 3-4: surrogates \r\n</code></pre>\r\n\r\nCan you paste the output of `which ceph` and `ceph versions` so we can check your python compatibility with the current running Ceph?",
+   "private_notes": false,
+   "updated_on": "2023-09-18T16:47:34Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2023-09-19T15:13:52Z",
+   "details": [],
+   "id": 246505,
+   "notes": "Hey Mosharaf, any updates on the state of your cluster?\r\n\r\nWe would still need a copy of your actual osdmap file (achieved with `ceph osd getmap -o om`) to look further.\r\n\r\nAlso, we would like to understand if this is a versioning problem. What version of Ceph did you upgrade to Reef from?",
+   "private_notes": false,
+   "updated_on": "2023-09-19T15:13:52Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2023-09-20T20:47:16Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "11",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 246727,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2023-09-20T20:47:16Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2023-09-25T11:14:35Z",
+   "details": [],
+   "id": 246996,
+   "notes": "Laura Flores wrote:\r\n> Hey Mosharaf, any updates on the state of your cluster?\r\n> \r\n> We would still need a copy of your actual osdmap file (achieved with `ceph osd getmap -o om`) to look further.\r\n> \r\n> Also, we would like to understand if this is a versioning problem. What version of Ceph did you upgrade to Reef from?\r\n\r\n\r\n\r\nGreetings Laura\r\n\r\nI executed the command today, and it effectively resolved the issue. Within moments, my pools became active, and read/write IOPS started to rise.\r\nFurthermore, the Hypervisor and VMs can now communicate seamlessly with the CEPH Cluster.\r\n\r\nCommand run:\r\nceph osd  rm-pg-upmap-primary <PG_ID>\r\n\r\nTo summarize our findings:\r\nEnabling the Ceph read balancer resulted in libvirtd from the hypervisor being unable to communicate with the CEPH cluster.\r\nDuring the case, using RBD command images on the pool was readable \r\n\r\nI'd like to express my gratitude to everyone involved, especially the forum contributors.\r\n",
+   "private_notes": false,
+   "updated_on": "2023-09-25T11:14:35Z",
+   "user": {
+    "id": 10953,
+    "name": "Mosharaf Hossain"
+   }
+  },
+  {
+   "created_on": "2023-09-25T17:58:29Z",
+   "details": [],
+   "id": 247018,
+   "notes": "Hello Mosharaf! Thanks for the update. It looks to the @rm-pg-upmap-primary@ has workarounded the problem.\r\n\r\n```\r\nceph osd rm-pg-upmap-primary <PG_ID>\r\n```\r\n\r\nHowever, what is still interesting is how balancer induced the IO stall. Would you be able to reproduce it again and collect @ceph -s@ (hypothesis: OSDMap propagation issue -> laggy PGs).\r\n\r\nAlso, the binary of OSDMap (requested in #8) would be still very useful.",
+   "private_notes": false,
+   "updated_on": "2023-09-25T17:58:29Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2023-09-26T14:55:22Z",
+   "details": [],
+   "id": 247069,
+   "notes": "Radoslaw Zarzynski wrote:\r\n> Hello Mosharaf! Thanks for the update. It looks to the @rm-pg-upmap-primary@ has workarounded the problem.\r\n> \r\n> ```\r\n> ceph osd rm-pg-upmap-primary <PG_ID>\r\n> ```\r\n> \r\n> However, what is still interesting is how balancer induced the IO stall. Would you be able to reproduce it again and collect @ceph -s@ (hypothesis: OSDMap propagation issue -> laggy PGs).\r\n> \r\n> Also, the binary of OSDMap (requested in #8) would be still very useful.\r\n\r\nYes, we would still like a copy of your osdmap, as well as the Ceph version before and after your upgrade.",
+   "private_notes": false,
+   "updated_on": "2023-09-26T14:55:22Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2023-12-29T11:08:10Z",
+   "details": [
+    {
+     "name": "fixed_version_id",
+     "new_value": null,
+     "old_value": "670",
+     "property": "attr"
+    }
+   ],
+   "id": 252201,
+   "notes": null,
+   "private_notes": false,
+   "updated_on": "2023-12-29T11:08:10Z",
+   "user": {
+    "id": 1296,
+    "name": "Ilya Dryomov"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 11,
+  "is_closed": false,
+  "name": "Need More Info"
+ },
+ "subject": "CEPH zero iops after upgrade to Reef and manual read balancer",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2023-12-29T11:08:10Z"
+}

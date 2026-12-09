@@ -1,0 +1,125 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 716,
+  "name": "David Zafman"
+ },
+ "closed_on": null,
+ "created_on": "2018-10-01T22:39:21Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Development"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": null
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "\r\n\r\n/a/dzafman-2018-09-26_22:31:44-rados-wip-zafman-testing-distro-basic-smithi/3074562\r\n\r\nThe portion of test shown here is nothing new.\r\n\r\n<pre>\r\n2018-09-27T11:28:37.353 INFO:tasks.workunit.client.0.smithi072.stderr://home/ubuntu/cephtest/clone.client.0/qa/workunits/cephtool/test.sh:2024: test_mon_osd_pool_set:  ceph osd pool get pool_getset pg_num\r\n2018-09-27T11:28:37.353 INFO:tasks.workunit.client.0.smithi072.stderr://home/ubuntu/cephtest/clone.client.0/qa/workunits/cephtool/test.sh:2024: test_mon_osd_pool_set:  sed -e 's/pg_num: //'\r\n2018-09-27T11:28:37.726 INFO:tasks.workunit.client.0.smithi072.stderr:/home/ubuntu/cephtest/clone.client.0/qa/workunits/cephtool/test.sh:2024: test_mon_osd_pool_set:  old_pgs=1\r\n2018-09-27T11:28:37.727 INFO:tasks.workunit.client.0.smithi072.stderr://home/ubuntu/cephtest/clone.client.0/qa/workunits/cephtool/test.sh:2025: test_mon_osd_pool_set:  ceph osd stat --format json\r\n2018-09-27T11:28:37.727 INFO:tasks.workunit.client.0.smithi072.stderr://home/ubuntu/cephtest/clone.client.0/qa/workunits/cephtool/test.sh:2025: test_mon_osd_pool_set:  jq .num_osds\r\n2018-09-27T11:28:38.084 INFO:tasks.workunit.client.0.smithi072.stderr:/home/ubuntu/cephtest/clone.client.0/qa/workunits/cephtool/test.sh:2025: test_mon_osd_pool_set:  new_pgs=97\r\n2018-09-27T11:28:38.084 INFO:tasks.workunit.client.0.smithi072.stderr:/home/ubuntu/cephtest/clone.client.0/qa/workunits/cephtool/test.sh:2026: test_mon_osd_pool_set:  ceph osd pool set pool_getset pg_num 97\r\n2018-09-27T11:28:38.357 INFO:tasks.workunit.client.0.smithi072.stderr:Error E2BIG: specified pg_num 97 is too large (creating 87 new PGs on ~1 OSDs exceeds per-OSD max with mon_osd_max_split_count of 32)\r\n</pre>",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 36285,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2018-10-03T21:18:37Z",
+   "details": [],
+   "id": 122001,
+   "notes": "Did all the OSDs actually come on? Note the last line there: specified pg_num 97 is too large (creating 87 new PGs on ~1 OSDs exceeds per-OSD max with mon_osd_max_split_count of 32)\r\n\r\nJosh suggests this might be because we shifted to creating pools with 1 PG following the pg-merging code, but I'm not sure that matches since it already has 10?",
+   "private_notes": false,
+   "updated_on": "2018-10-03T21:18:37Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": "2018-10-01",
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "qa/workunits/cephtool/test.sh test fails setting pg_num to 97",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2018-10-03T21:18:37Z"
+}

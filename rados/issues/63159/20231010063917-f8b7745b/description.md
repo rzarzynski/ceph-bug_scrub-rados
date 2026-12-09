@@ -1,0 +1,2 @@
+- Remove the checks for 'filestore' in the OSD code base.
+- Remove OSD::unsupported_objstore_for_qos().

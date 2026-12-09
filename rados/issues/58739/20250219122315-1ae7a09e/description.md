@@ -1,0 +1,136 @@
+/a/yuriw-2023-02-13_21:53:12-rados-wip-yuri-testing-2023-02-06-1155-quincy-distro-default-smithi/7171896/remote/smithi062/log/valgrind/mon.a.log.gz
+<pre><code class="text">
+<error>
+  <unique>0x5ea9382</unique>
+  <tid>1</tid>
+  <threadname>ceph-mon</threadname>
+  <kind>Leak_IndirectlyLost</kind>
+  <xwhat>
+    <text>24 bytes in 1 blocks are indirectly lost in loss record 7 of 39</text>
+    <leakedbytes>24</leakedbytes>
+    <leakedblocks>1</leakedblocks>
+  </xwhat>
+  <stack>
+    <frame>
+      <ip>0x4C38B6F</ip>
+      <obj>/usr/libexec/valgrind/vgpreload_memcheck-amd64-linux.so</obj>
+      <fn>operator new[](unsigned long)</fn>
+      <dir>/builddir/build/BUILD/valgrind-3.19.0/coregrind/m_replacemalloc</dir>
+      <file>vg_replace_malloc.c</file>
+      <line>640</line>
+    </frame>
+    <frame>
+      <ip>0x5416814</ip>
+      <obj>/usr/lib64/ceph/libceph-common.so.2</obj>
+      <fn>__shared_count&lt;AuthConnectionMeta*&gt;</fn>
+      <dir>/opt/rh/gcc-toolset-11/root/usr/include/c++/11/bits</dir>
+      <file>shared_ptr_base.h</file>
+      <line>596</line>
+    </frame>
+    <frame>
+      <ip>0x5416814</ip>
+      <obj>/usr/lib64/ceph/libceph-common.so.2</obj>
+      <fn>__shared_count&lt;AuthConnectionMeta*&gt;</fn>
+      <dir>/opt/rh/gcc-toolset-11/root/usr/include/c++/11/bits</dir>
+      <file>shared_ptr_base.h</file>
+      <line>607</line>
+    </frame>
+    <frame>
+      <ip>0x5416814</ip>
+      <obj>/usr/lib64/ceph/libceph-common.so.2</obj>
+      <fn>__shared_ptr&lt;AuthConnectionMeta&gt;</fn>
+      <dir>/opt/rh/gcc-toolset-11/root/usr/include/c++/11/bits</dir>
+      <file>shared_ptr_base.h</file>
+      <line>1099</line>
+    </frame>
+    <frame>
+      <ip>0x5416814</ip>
+      <obj>/usr/lib64/ceph/libceph-common.so.2</obj>
+      <fn>reset&lt;AuthConnectionMeta&gt;</fn>
+      <dir>/opt/rh/gcc-toolset-11/root/usr/include/c++/11/bits</dir>
+      <file>shared_ptr_base.h</file>
+      <line>1280</line>
+    </frame>
+    <frame>
+      <ip>0x5416814</ip>
+      <obj>/usr/lib64/ceph/libceph-common.so.2</obj>
+      <fn>ProtocolV2::reset_security()</fn>
+      <dir>/usr/src/debug/ceph-17.2.5-769.g2f82a08b.el8.x86_64/src/msg/async</dir>
+      <file>ProtocolV2.cc</file>
+      <line>236</line>
+    </frame>
+    <frame>
+      <ip>0x5416B6B</ip>
+      <obj>/usr/lib64/ceph/libceph-common.so.2</obj>
+      <fn>operator()</fn>
+      <dir>/usr/src/debug/ceph-17.2.5-769.g2f82a08b.el8.x86_64/src/msg/async</dir>
+      <file>ProtocolV2.cc</file>
+      <line>258</line>
+    </frame>
+    <frame>
+      <ip>0x5416B6B</ip>
+      <obj>/usr/lib64/ceph/libceph-common.so.2</obj>
+      <fn>EventCenter::C_submit_event&lt;ProtocolV2::reset_recv_state()::{lambda()#2}&gt;::do_request(unsigned long)</fn>
+      <dir>/usr/src/debug/ceph-17.2.5-769.g2f82a08b.el8.x86_64/src/msg/async</dir>
+      <file>Event.h</file>
+      <line>228</line>
+    </frame>
+    <frame>
+      <ip>0x543EA03</ip>
+      <obj>/usr/lib64/ceph/libceph-common.so.2</obj>
+      <fn>EventCenter::process_events(unsigned int, std::chrono::duration&lt;unsigned long, std::ratio&lt;1l, 1000000000l&gt; &gt;*)</fn>
+      <dir>/usr/src/debug/ceph-17.2.5-769.g2f82a08b.el8.x86_64/src/msg/async</dir>
+      <file>Event.cc</file>
+      <line>449</line>
+    </frame>
+    <frame>
+      <ip>0x54462D5</ip>
+      <obj>/usr/lib64/ceph/libceph-common.so.2</obj>
+      <fn>operator()</fn>
+      <dir>/usr/src/debug/ceph-17.2.5-769.g2f82a08b.el8.x86_64/src/msg/async</dir>
+      <file>Stack.cc</file>
+      <line>50</line>
+    </frame>
+    <frame>
+      <ip>0x54462D5</ip>
+      <obj>/usr/lib64/ceph/libceph-common.so.2</obj>
+      <fn>__invoke_impl&lt;void, NetworkStack::add_thread(Worker*)::&lt;lambda()&gt;&amp;&gt;</fn>
+      <dir>/opt/rh/gcc-toolset-11/root/usr/include/c++/11/bits</dir>
+      <file>invoke.h</file>
+      <line>61</line>
+    </frame>
+    <frame>
+      <ip>0x54462D5</ip>
+      <obj>/usr/lib64/ceph/libceph-common.so.2</obj>
+      <fn>__invoke_r&lt;void, NetworkStack::add_thread(Worker*)::&lt;lambda()&gt;&amp;&gt;</fn>
+      <dir>/opt/rh/gcc-toolset-11/root/usr/include/c++/11/bits</dir>
+      <file>invoke.h</file>
+      <line>111</line>
+    </frame>
+    <frame>
+      <ip>0x54462D5</ip>
+      <obj>/usr/lib64/ceph/libceph-common.so.2</obj>
+      <fn>std::_Function_handler&lt;void (), NetworkStack::add_thread(Worker*)::{lambda()#1}&gt;::_M_invoke(std::_Any_data const&amp;)</fn>
+      <dir>/opt/rh/gcc-toolset-11/root/usr/include/c++/11/bits</dir>
+      <file>std_function.h</file>
+      <line>290</line>
+    </frame>
+    <frame>
+      <ip>0x7F63BA2</ip>
+      <obj>/usr/lib64/libstdc++.so.6.0.25</obj>
+    </frame>
+    <frame>
+      <ip>0x75B61C9</ip>
+      <obj>/usr/lib64/libpthread-2.28.so</obj>
+      <fn>start_thread</fn>
+    </frame>
+    <frame>
+      <ip>0x8809E72</ip>
+      <obj>/usr/lib64/libc-2.28.so</obj>
+      <fn>clone</fn>
+    </frame>
+  </stack>
+</error>
+</code></pre>
+
+Doesn't seem to be any Ceph code involved.

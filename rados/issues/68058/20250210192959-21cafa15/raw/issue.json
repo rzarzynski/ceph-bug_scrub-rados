@@ -1,0 +1,194 @@
+{
+ "assigned_to": {
+  "id": 10217,
+  "name": "Kamoltat (Junior) Sirivadhna"
+ },
+ "attachments": [],
+ "author": {
+  "id": 10217,
+  "name": "Kamoltat (Junior) Sirivadhna"
+ },
+ "category": {
+  "id": 220,
+  "name": "Stretch Clusters"
+ },
+ "closed_on": null,
+ "created_on": "2024-09-12T18:26:54Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": "61371"
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "Problem:\r\n\r\n<pre>\r\n$ sudo bin/ceph mon dump\r\n*** DEVELOPER MODE: setting PATH, PYTHONPATH and LD_LIBRARY_PATH ***\r\n2024-09-12T18:12:46.501+0000 7f9e889db640 -1 WARNING: all dangerous and experimental features are enabled.\r\n2024-09-12T18:12:46.513+0000 7f9e889db640 -1 WARNING: all dangerous and experimental features are enabled.\r\nepoch 11\r\nfsid 8000c3d7-e5f2-4a2e-bbfa-ca2837143273\r\nlast_changed 2024-09-12T15:41:34.378372+0000\r\ncreated 2024-09-11T17:35:55.972832+0000\r\nmin_mon_release 19 (squid)\r\nelection_strategy: 3\r\nstretch_mode_enabled 1\r\ntiebreaker_mon e\r\ndisallowed_leaders e\r\n0: [v2:127.0.0.1:40427/0,v1:127.0.0.1:40428/0] mon.a; crush_location {datacenter=dc1,host=host01}\r\n1: [v2:127.0.0.1:40429/0,v1:127.0.0.1:40430/0] mon.b; crush_location {datacenter=dc1,host=host02}\r\n2: [v2:127.0.0.1:40431/0,v1:127.0.0.1:40432/0] mon.c; crush_location {datacenter=dc2,host=host03}\r\n3: [v2:127.0.0.1:40433/0,v1:127.0.0.1:40434/0] mon.d; crush_location {datacenter=dc2,host=host04}\r\n4: [v2:127.0.0.1:40435/0,v1:127.0.0.1:40436/0] mon.e; crush_location {datacenter=dc3,host=host05}\r\ndumped monmap epoch 11\r\n\r\n$ sudo /bin/ceph osd pool create new_pool\r\n2024-09-12T18:13:03.125+0000 7f38e206e640 -1 WARNING: all dangerous and experimental features are enabled.\r\n\r\n2024-09-12T18:13:03.137+0000 7f38e206e640 -1 WARNING: all dangerous and experimental features are enabled.\r\n\r\nError ENOENT: No suitable CRUSH rule exists, check 'osd pool default crush *' config options\r\n</pre>",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 68058,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2025-01-16T04:43:45Z",
+   "details": [],
+   "id": 284383,
+   "notes": "Problem lies within entering stretch mode without creating a pool. We currently don't store stretch rule anywhere therefore the code relies on this function: OSDMonitor::get_replicated_stretch_crush_rule() which basically Look at all the pools\r\nand count up how many times a given rule is used on stretch pools and then return the one with the most users.\r\nSince we don't have any pools to go on with when entering stretch mode without any pools, it returns -ENOENT.\r\n\r\nWhat the correct mechanics should be is:\r\n\r\n1. enter stretch mode with: ceph mon enable_stretch_mode TIEBREAKER_MON_NAME STRETCH_CRUSH_RULE STRETCH_BUCKET_TYPE\r\n2. stores the STRETCH_CRUSH_RULE in a value that gets persisted\r\n3. when creating a pool without stretch_crush_rule we now have a default STRETCH_CRUSH_RULE to choose from.\r\n\r\nTo override the STRETCH_CRUSH_RULE, one must use the comand ceph mon enable_stretch_mode TIEBREAKER_MON_NAME STRETCH_CRUSH_RULE STRETCH_BUCKET_TYPE\r\nagain.",
+   "private_notes": false,
+   "updated_on": "2025-01-16T04:43:45Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2025-01-20T08:50:21Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "13",
+     "old_value": "2",
+     "property": "attr"
+    },
+    {
+     "name": "21",
+     "new_value": "61371",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 284622,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2025-01-20T08:50:21Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2025-01-27T19:34:46Z",
+   "details": [],
+   "id": 285143,
+   "notes": "scrub node: fix ready for review, bumping up!",
+   "private_notes": false,
+   "updated_on": "2025-01-27T19:34:46Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2025-02-03T19:08:22Z",
+   "details": [],
+   "id": 285758,
+   "notes": "Scrub note: Waiting on reviews for fix.",
+   "private_notes": false,
+   "updated_on": "2025-02-03T19:08:22Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2025-02-10T19:29:59Z",
+   "details": [],
+   "id": 286460,
+   "notes": "Same update as last; waiting on reviews on the PR.",
+   "private_notes": false,
+   "updated_on": "2025-02-10T19:29:59Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 13,
+  "is_closed": false,
+  "name": "Fix Under Review"
+ },
+ "subject": "[stretch-mode] Creating a new pool without specifying crush rule post stretch mode returns an error ",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2025-02-10T19:29:59Z"
+}

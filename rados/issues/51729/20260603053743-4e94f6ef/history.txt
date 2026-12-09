@@ -1,0 +1,61 @@
+2021-07-23T21:38:25Z Neha Ojha: status: New -> Need More Info
+2021-07-23T21:38:25Z Neha Ojha: commented: Can you share copy of your binary osdmap?
+2021-07-23T22:10:15Z Andras Pataki: attached osdmap.bin.gz
+2021-07-23T22:10:15Z Andras Pataki: commented: Binary osd map attached.
+2022-10-14T18:47:29Z Chris Durham: commented: I am now seeing this issue on pacific, 16.2.10 on rocky8 linux. If I have a >2 level rule on an ec pool (6+2), such as: rule mypoolname { id -5 type erasure step take myroot step choose indep 4 type r...
+2022-10-14T20:48:45Z Andras Pataki: commented: Just to clarify - the error "verify_upmap number of buckets X exceeds desired Y" comes from the C++ code in ceph-mon that tries to validate a newly inserted upmap. It is in CrushWrapper::verify_upmap(...
+2022-10-14T21:13:41Z Chris Durham: commented: Andras, Thanks for the extra info. This needs to be addressed. Anyone?
+2022-10-17T17:43:08Z Radoslaw Zarzynski: commented: A note from bug scrub: this is going to be assigned tomorrow.
+2022-10-17T18:26:28Z Radoslaw Zarzynski: relation relates:  -> 57796
+2022-10-18T16:31:00Z Neha Ojha: assigned to: (none) -> 13065
+2022-10-18T16:31:00Z Neha Ojha: commented: Chris, can you please provide your osdmap binary?
+2022-10-25T23:14:35Z Chris Durham: attached osdmap.bad.bin
+2022-10-25T23:14:35Z Chris Durham: attached osdmap.good.bin
+2022-10-25T23:14:35Z Chris Durham: commented: I put together the following contrived example to illustrate the problem. Again, this is pacific 16.2.9 on rocky8 linux. 3 racks (as part of the default_test root bucket) 1 chassis in each rack 1 host...
+2022-11-07T18:36:18Z Radoslaw Zarzynski: status: Need More Info -> New
+2022-11-07T18:36:50Z Radoslaw Zarzynski: commented: Thanks for the info! Laura, would you mind retaking a look?
+2022-11-07T19:18:32Z Laura Flores: commented: Thanks Chris! @Radek I have been taking some time to analyze this scenario, and will post updates soon.
+2022-11-08T19:23:19Z Laura Flores: commented: I believe I've reproduced the issue using the osdmaps that Chris provided. First, I used the osdmaptool to run the upmap balancer on `osdmap.bad.bin`. I wanted it to create the same mapping Chris desc...
+2022-11-09T16:34:39Z Chris Durham: commented: Thanks again for looking at this. I haven't looked further, but I suspect the issue will come down to the variable 'numrep' in CrushWrapper:verify_upmap(...) that was posted above. (below for referenc...
+2022-11-16T19:06:29Z Radoslaw Zarzynski: commented: Thanks for formulating the hypothesis! Just updating to keep this ticket in the front of the tracker.
+2022-12-13T15:59:10Z Laura Flores: commented: Update on this Tracker: I am discussing this scenario with Josh Salomon, someone who is very knowledgeable about balancing. He and I recently did some work on the verify_upmaps() function, so I want t...
+2022-12-21T18:44:19Z Radoslaw Zarzynski: status: New -> In Progress
+2023-02-21T22:30:39Z Chris Durham: commented: Is there any news on this? Thanks.
+2023-02-23T20:44:56Z Laura Flores: commented: Hi Chris, yes, I will post another update soon with my findings.
+2023-04-21T16:06:50Z Chris Durham: commented: Laura Flores wrote: > Hi Chris, yes, I will post another update soon with my findings. Pinging for updates....
+2023-04-21T16:11:45Z Laura Flores: commented: Hi Chris, this issue was actually discussed at Cephalocon. Looking at the verify_upmap code, it seems that we may need to add another case to handle 3+ level crush rules. I am in progress working on a...
+2023-04-28T21:20:36Z Laura Flores: commented: I've landed on a potential fix for this problem. After evaluating the examples everyone provided and checking the verify_upmap logic, it looks like we need to multiply the "numrep" variable by the par...
+2023-05-17T21:43:41Z Laura Flores: commented: Hi Chris, If possible, can you try this change with your crush rule? https://github.com/ceph/ceph/compare/main...ljflores:ceph:wip-tracker-51729?expand=1 It would help to get some early feedback on th...
+2024-01-17T16:16:04Z Andras Pataki: commented: Hi Laura, I'm returning to this issue since not being able to use upmaps in our cluster has been causing some headaches. I've experimented with the patch above and needed to modify it. Mainly due to t...
+2024-01-17T18:37:29Z Laura Flores: commented: Hi Andras, Thanks for testing the patch with your test scenario. I will take a look at your additions to the patch.
+2024-04-19T23:20:18Z Laura Flores: commented: Update on this bug: We are pretty close to getting the fix out for this. Thanks all for waiting so long. In addition to multi-choose crush rules listed here, the changes to verify_upmap will also need...
+2024-04-19T23:20:41Z Laura Flores: done ratio: 0 -> 70
+2024-06-25T10:33:27Z Stefan Kooman: attached ceph-collect_20240625_101010_incorrect_upmaps.tar.gz
+2024-06-25T10:33:27Z Stefan Kooman: attached ceph-collect_20240625_090930_no_upmaps.tar.gz
+2024-06-25T10:33:27Z Stefan Kooman: commented: As discussed in user+dev meeting 2024-06-20, Here an example of a CRUSH rule used in a "stretch mode" setup on which it is possible to create upmaps that violate the CRUSH policy: rule stretch_replica...
+2024-07-01T18:57:43Z Laura Flores: commented: Thanks Stefan! I'll take a look and incorporate this into the fix.
+2024-07-08T18:43:49Z Radoslaw Zarzynski: commented: scrub note: bump up.
+2024-07-15T18:09:07Z Radoslaw Zarzynski: commented: scrub note: @lflores: any progress?
+2024-07-22T18:20:09Z Laura Flores: commented: Hi @rzarzynski, this is still in my queue. Bumping up
+2024-07-29T17:58:50Z Laura Flores: commented: Bump up
+2024-08-05T19:47:57Z Laura Flores: commented: Bump up
+2024-08-12T19:19:28Z Laura Flores: commented: bump up
+2024-08-13T04:10:05Z Konstantin Shalygin: fixed version: (none) -> 684
+2024-08-13T04:10:05Z Konstantin Shalygin: Source: (none) -> Community (user)
+2025-08-06T20:30:34Z Radoslaw Zarzynski: commented: Need to revisit.
+2025-08-08T09:17:45Z Andras Pataki: commented: I have a patch that I've tested on our use cases and have been running on our production systems for about a year now (on Pacific and Quincy). I can create PR out of it.
+2025-08-08T09:23:04Z Konstantin Shalygin: fixed version: 684 -> 695
+2025-08-08T09:23:04Z Konstantin Shalygin: Backport: (none) -> reef squid tentacle
+2025-08-18T18:20:10Z Laura Flores: commented: Andras Pataki wrote in #note-38: > I have a patch that I've tested on our use cases and have been running on our production systems for about a year now (on Pacific and Quincy). I can create PR out of...
+2025-08-25T18:08:02Z Laura Flores: commented: Bump up
+2025-09-08T18:48:14Z Radoslaw Zarzynski: commented: Bump up.
+2025-09-15T19:09:47Z Laura Flores: status: In Progress -> Need More Info
+2026-04-08T12:34:57Z Konstantin Shalygin: Backport: reef squid tentacle -> (none)
+2026-05-28T23:11:02Z Leon Gao: commented: Hi @ljflores @apataki — I hit this on a multi-level EC pool we internally arrived at a similar fix as your WIP patches. I opened a PR and realized this thread. The fix has been running internally at R...
+2026-06-01T19:04:39Z Laura Flores: commented: Leon Gao wrote in #note-45: > Hi @ljflores @apataki — I hit this on a multi-level EC pool we internally arrived at a similar fix as your WIP patches. I opened a PR and realized this thread. The fix ha...
+2026-06-02T17:57:01Z Leon Gao: commented: Thank you!
+2026-06-03T05:37:43Z Konstantin Shalygin: Affected Versions: 620 -> (none)
+2026-06-03T05:37:43Z Konstantin Shalygin: Affected Versions: (none) -> 698
+2026-06-03T05:37:43Z Konstantin Shalygin: Affected Versions: (none) -> 706
+2026-06-03T05:37:43Z Konstantin Shalygin: Affected Versions: (none) -> 707
+2026-06-03T05:37:43Z Konstantin Shalygin: Pull request ID: (none) -> 69151

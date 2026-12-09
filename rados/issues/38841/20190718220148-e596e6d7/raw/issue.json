@@ -1,0 +1,148 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 1730,
+  "name": "Simon Ironside"
+ },
+ "closed_on": null,
+ "created_on": "2019-03-21T18:05:55Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Community (user)"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "567",
+    "568",
+    "572"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "1. Working Mimic or Nautilus deployment with Bluestore (haven't tested with Filestore)\r\n2. All OSDs up, all PGs active+clean\r\n3. Remove or add an OSD\r\n4. Degraded objects above 100% during backfill/recovery\r\n\r\nExample output below from a Mimic 13.2.4 test cluster after removing an OSD:\r\n<pre>\r\n  cluster:\r\n    id:     MY ID\r\n    health: HEALTH_WARN\r\n            709/58572 objects misplaced (1.210%)\r\n            Degraded data redundancy: 90094/58572 objects degraded (153.818%), 49 pgs degraded, 51 pgs undersized\r\n\r\n  services:\r\n    mon: 3 daemons, quorum san2-mon1,san2-mon2,san2-mon3\r\n    mgr: san2-mon1(active), standbys: san2-mon2, san2-mon3\r\n    osd: 52 osds: 52 up, 52 in; 84 remapped pgs\r\n\r\n  data:\r\n    pools:   16 pools, 2016 pgs\r\n    objects: 19.52 k objects, 72 GiB\r\n    usage:   7.8 TiB used, 473 TiB / 481 TiB avail\r\n    pgs:     90094/58572 objects degraded (153.818%)\r\n             709/58572 objects misplaced (1.210%)\r\n             1932 active+clean\r\n             47   active+recovery_wait+undersized+degraded+remapped\r\n             33   active+remapped+backfill_wait\r\n             2    active+recovering+undersized+remapped\r\n             1    active+recovery_wait+undersized+degraded\r\n             1    active+recovering+undersized+degraded+remapped\r\n\r\n  io:\r\n    client:   24 KiB/s wr, 0 op/s rd, 3 op/s wr\r\n    recovery: 0 B/s, 126 objects/s\r\n</pre>",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 38841,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2019-04-15T21:16:28Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 134635,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2019-04-15T21:16:28Z",
+   "user": {
+    "id": 5,
+    "name": "Greg Farnum"
+   }
+  },
+  {
+   "created_on": "2019-07-18T22:01:48Z",
+   "details": [],
+   "id": 141009,
+   "notes": "\r\nThe number of degraded objects is based on object replicas not the number of objects.  So let's say every pool is has 3 replicas.  In that case the output could say:\r\n\r\n90094/175716 objects degraded (51.273%)\r\n709/175716 objects misplaced (0.403%)\r\n\r\nThough \"ceph pg dump pgs\" will show a total of 58572 if you add up the objects for all the PGs involved.",
+   "private_notes": false,
+   "updated_on": "2019-07-18T22:01:48Z",
+   "user": {
+    "id": 716,
+    "name": "David Zafman"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": "2019-03-21",
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "Objects degraded higher than 100%",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2019-07-18T22:01:48Z"
+}

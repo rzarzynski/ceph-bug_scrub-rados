@@ -1,0 +1,196 @@
+{
+ "assigned_to": {
+  "id": 14603,
+  "name": "Bill Scales"
+ },
+ "attachments": [],
+ "author": {
+  "id": 13065,
+  "name": "Laura Flores"
+ },
+ "closed_on": null,
+ "created_on": "2025-12-04T23:12:01Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": ""
+  }
+ ],
+ "description": "/a/lflores-2025-12-02_17:29:40-rados-wip-lflores-testing-4-2025-12-01-1527-distro-default-smithi/8635923\r\n<pre>\r\n2025-12-02T18:27:07.752 INFO:tasks.ceph.osd.13.smithi153.stderr:2025-12-02T18:27:07.748+0000 7f92b518a640 -1 log_channel(cluster) log [ERR] : 3.e scrub : stat mismatch, got 24/23 objects, 0/0 clones, 24/23 dirty, 0/0 omap, 0/0 pinned, 0/0 hit_set_archive, 0/0 whiteouts, 70041204/67603991 bytes, 0/0 manifest objects, 0/0 hit_set_archive bytes.\r\n2025-12-02T18:27:07.752 INFO:tasks.ceph.osd.13.smithi153.stderr:2025-12-02T18:27:07.748+0000 7f92b518a640 -1 log_channel(cluster) log [ERR] : 3.e scrub 1 errors\r\n...\r\n2025-12-02T18:30:53.615 INFO:teuthology.orchestra.run.smithi142.stdout:2025-12-02T18:27:07.751210+0000 osd.13 (osd.13) 19 : cluster [ERR] 3.e scrub : stat mismatch, got 24/23 objects, 0/0 clones, 24/23 dirty, 0/0 omap, 0/0 pinned, 0/0 hit_set_archive, 0/0 whiteouts, 70041204/67603991 bytes, 0/0 manifest objects, 0/0 hit_set_archive bytes.\r\n</pre>\r\n\r\nFirst mention of inconsistencies for pg 3.e on osd.13: \r\n<pre>\r\n2025-12-02T18:27:07.744+0000 7f92b1182640 15 osd.13 pg_epoch: 148 pg[3.e( v 142'256 (139'253,142'256] local-lis/les=95/96 n=23 ec=32/32 lis/c=95/95 les/c/f=96/96/0 sis=95) [13,11,10] r=0 lpr=95 crt=142'256 lcod 142'255 mlcod 142'255 active+clean+scrubbing(periodic-regular)] scrubber<Session/Act/WaitReplicas>:  b.e.: inconsistents: object errors #: 0  auth list #: 3  cur_missing #: 0  cur_incon #: 0\r\n</pre>\r\n\r\nec_optimizations was not part of this test:\r\n\r\ndescription: rados/thrash/{0-size-min-size-overrides/3-size-2-min-size 1-pg-log-overrides/short_pg_log\r\n    2-recovery-overrides/{more-active-recovery} 3-scrub-overrides/{max-simultaneous-scrubs-3}\r\n    backoff/peering_and_degraded ceph clusters/{fixed-4} crc-failures/default d-balancer/crush-compat\r\n    mon_election/connectivity msgr-failures/osd-dispatch-delay msgr/async objectstore/{bluestore/{alloc$/{stupid}\r\n    base mem$/{low} onode-segment$/{none} write$/{v1/{compr$/{no$/{no}} v1}}}} rados\r\n    supported-random-distro$/{ubuntu_latest} thrashers/default thrashosds-health workloads/write_fadvise_dontneed}",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 74109,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2025-12-04T23:12:52Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": "14603",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 328551,
+   "notes": "@bscales would this be in your realm? It does not look ec-related at a glance, as ec_optimizations is not turned on for the test. But I thought or someone on the EC team would be good to take a look.",
+   "private_notes": false,
+   "updated_on": "2025-12-04T23:12:52Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2025-12-08T18:50:27Z",
+   "details": [],
+   "id": 328764,
+   "notes": "CC: @rfriedma.",
+   "private_notes": false,
+   "updated_on": "2025-12-08T18:50:27Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2025-12-15T19:47:07Z",
+   "details": [],
+   "id": 329255,
+   "notes": "@rfriedma is aware.",
+   "private_notes": false,
+   "updated_on": "2025-12-15T19:47:07Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2026-01-08T20:40:30Z",
+   "details": [],
+   "id": 329833,
+   "notes": "Scrub note: bump up",
+   "private_notes": false,
+   "updated_on": "2026-01-08T20:40:30Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-01-12T19:19:21Z",
+   "details": [],
+   "id": 329965,
+   "notes": "@JonBailey1993 is working on similar scrub issues.",
+   "private_notes": false,
+   "updated_on": "2026-01-12T19:19:21Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2026-01-27T18:46:20Z",
+   "details": [],
+   "id": 331151,
+   "notes": "Scrub note: monitor for reoccurrences. The log is no longer available.",
+   "private_notes": false,
+   "updated_on": "2026-01-27T18:46:20Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "rados/thrash: mismatched object stat for pg during scrub operation",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2026-01-27T18:46:20Z"
+}

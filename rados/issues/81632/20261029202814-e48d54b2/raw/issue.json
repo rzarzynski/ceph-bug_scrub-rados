@@ -1,0 +1,172 @@
+{
+ "assigned_to": {
+  "id": 14637,
+  "name": "Alex Ainscow"
+ },
+ "attachments": [],
+ "author": {
+  "id": 14637,
+  "name": "Alex Ainscow"
+ },
+ "closed_on": null,
+ "created_on": "2026-10-12T08:16:33Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": "72584"
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": ""
+  }
+ ],
+ "description": "<pre>\r\nA PG whose merge is pending is peered but not active until it is clean and has merged, so every client\r\nop on it is backed off. If it needs backfill first, three problems in the backfill reservation code can\r\nkeep it waiting behind another PG's backfill indefinitely:\r\n\r\n1. No priority boost. PeeringState::get_backfill_priority() gives a merge-pending PG the normal backfill\r\n   priority, although it blocks I/O like a PG below min_size, which gets\r\n   OSD_BACKFILL_INACTIVE_PRIORITY_BASE. Its local and remote requests cannot preempt the backfill of a PG\r\n   that is only degraded.\r\n\r\n2. A local preempt is lost while waiting for a remote reservation. If the primary's local reservation is\r\n   preempted in WaitRemoteBackfillReserved, the preempt event (DeferBackfill) has no reaction in that\r\n   state and Active discards it. The PG goes on waiting for the remote reservation without holding a\r\n   local one, and never requests a local one again.\r\n\r\n3. ceph pg force-backfill does not raise a request that is already queued remotely. SetForceBackfill\r\n   raises the priority of the primary's local reservation, but the request queued on the backfill target\r\n   keeps its old priority, so forcing backfill does not help a PG queued behind another PG's remote\r\n   reservation.\r\n\r\nSeen in fault-injection testing of a two-zone EC 2+1 pool on a development branch (these code paths are\r\nthe same on main). pg_num was reduced from 16 to 8; while PGs 2.0 and 2.8 were waiting to merge, an OSD\r\nreturned and they became remapped+premerge+backfill_wait+peered. PG 2.1's backfill held that OSD's only\r\nremote backfill slot (priority 153) and was blocked on an object locked by a copy-from whose source object\r\nwas in 2.0; the copy-get to 2.0 was backed off because 2.0 was not active. The requests of 2.0 and 2.8\r\nwere queued behind it at priority 110, and the primary of 2.0 had lost its local reservation to a\r\npreempt as in (2). force-backfill did not change the queued requests (3). Nothing timed out and client\r\nops on 2.0 and 2.8 hung until the PGs were re-peered with force-backfill set: the new requests at\r\npriority 254 preempted 2.1, the backfill finished within a second, the merge completed and the copy-from\r\nfinished.\r\n\r\nReproducers: three tests in unittest_peeringstate (linked PR). On main (b8d62f134cb) all three fail:\r\n- MergePendingBackfillPriority: pg_num_pending drops from 2 to 1 and an OSD is swapped, so the merge\r\n  target needs backfill. The PG is premerge, peered and not active; its local and remote reservations are\r\n  requested at 110 (expected at least OSD_BACKFILL_INACTIVE_PRIORITY_BASE, 220).\r\n- LocalBackfillPreemptedWhileWaitingForRemote: the backfill target's grant is held and the primary's\r\n  local reservation is preempted; the PG stays in WaitRemoteBackfillReserved.\r\n- ForceBackfillWhileWaitingForRemote: the backfill target's grant is held and backfill is forced; the\r\n  local reservation is raised to 254 but the request on the target stays at 110.\r\n</pre>",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 81632,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2026-10-12T08:16:54Z",
+   "details": [
+    {
+     "name": "21",
+     "new_value": "72584",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 375317,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-10-12T08:16:54Z",
+   "user": {
+    "id": 14637,
+    "name": "Alex Ainscow"
+   }
+  },
+  {
+   "created_on": "2026-10-15T19:08:49Z",
+   "details": [],
+   "id": 376234,
+   "notes": "The linked PR is draft, so the @In progress@ fits.",
+   "private_notes": false,
+   "updated_on": "2026-10-15T19:08:49Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2026-10-21T20:03:03Z",
+   "details": [],
+   "id": 377177,
+   "notes": "same as above\r\n",
+   "private_notes": false,
+   "updated_on": "2026-10-21T20:03:03Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2026-10-29T20:28:14Z",
+   "details": [],
+   "id": 381028,
+   "notes": "same",
+   "private_notes": false,
+   "updated_on": "2026-10-29T20:28:14Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "PG merge can stall: a merge-pending PG that needs backfill cannot get its reservations",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2026-10-29T20:28:14Z"
+}

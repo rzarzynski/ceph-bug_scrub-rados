@@ -1,0 +1,232 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 3579,
+  "name": "Stefan Kooman"
+ },
+ "closed_on": null,
+ "created_on": "2018-09-12T08:05:06Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "551",
+    "559",
+    "560"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": null
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "I noticed the \"mon_outside_quorum' metric always returns \"0\", despite if there are mons outside quorum or not:\r\n\r\nceph_cluster_stats,fsid=fsid-here,type_instance=mon_outside_quorum\r\n> value=0i 1525173805588164096\r\n\r\nI asked Wido den Hollander about it, he debugged the ceph \"telegraf\" mgr but he told me he receives an empty list. This indicates a bug in the mgr code itself, and / or the monitor code.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 35947,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2018-09-12T10:53:58Z",
+   "details": [],
+   "id": 120481,
+   "notes": "The structure in question is the mon_status output, so it would be useful if you could look at the output of the mon_status command on a mon.",
+   "private_notes": false,
+   "updated_on": "2018-09-12T10:53:58Z",
+   "user": {
+    "id": 1235,
+    "name": "John Spray"
+   }
+  },
+  {
+   "created_on": "2018-09-12T11:50:10Z",
+   "details": [],
+   "id": 120493,
+   "notes": "ceph mon_status -f json | jq '.outside_quorum'\r\n[]\r\n\r\n^^ HEALTH_OK\r\n\r\nceph mon_status -f json | jq '.outside_quorum'\r\n[]\r\n\r\n^^ [WRN] overall HEALTH_WARN 1/3 mons down\r\n\r\nSo, the problem is that \"outside_quorum\" never gets set.\r\n\r\nThis is on a Ceph 12.2.8 (test) setup\r\n\r\n@John: your turn ;-)",
+   "private_notes": false,
+   "updated_on": "2018-09-12T11:50:10Z",
+   "user": {
+    "id": 3579,
+    "name": "Stefan Kooman"
+   }
+  },
+  {
+   "created_on": "2018-09-12T11:55:57Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "34",
+     "property": "attr"
+    },
+    {
+     "name": "subject",
+     "new_value": "mon_status doesn't populate outside_quorum when some mons are down",
+     "old_value": "mon_outside_quorum always returns \"0\", even when mons are outside quorum",
+     "property": "attr"
+    },
+    {
+     "name": "category_id",
+     "new_value": null,
+     "old_value": "103",
+     "property": "attr"
+    }
+   ],
+   "id": 120494,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2018-09-12T11:55:57Z",
+   "user": {
+    "id": 1235,
+    "name": "John Spray"
+   }
+  },
+  {
+   "created_on": "2018-09-12T12:45:53Z",
+   "details": [],
+   "id": 120497,
+   "notes": "`outside quorum` does not pertain to down monitors. We may change that if people think it's more obvious, but the main purpose of this structure is to help understanding which monitors have been responding to probes for election purposes. After a successful election, `outside_quorum` is cleared.",
+   "private_notes": false,
+   "updated_on": "2018-09-12T12:45:53Z",
+   "user": {
+    "id": 461,
+    "name": "Joao Eduardo Luis"
+   }
+  },
+  {
+   "created_on": "2018-09-12T12:52:09Z",
+   "details": [],
+   "id": 120502,
+   "notes": "Let me see if I get this right.\r\n\r\n'After a successful election, `outside_quorum` is cleared.\"\r\n\r\n^^ Do I understand correctly that \"outside_quorum\" gets cleared, even if there's is one monitor down (or more), when the _remaining_ monitors have held a succesful election?\r\n\r\nIf that's true, than yes, at least to me that is not obvious. I use that metric in a Ceph dashboard to indicate a mon outide quorum. If there would be another metric, i.e. mon_down, that would also be o.k.",
+   "private_notes": false,
+   "updated_on": "2018-09-12T12:52:09Z",
+   "user": {
+    "id": 3579,
+    "name": "Stefan Kooman"
+   }
+  },
+  {
+   "created_on": "2018-09-12T13:29:00Z",
+   "details": [],
+   "id": 120505,
+   "notes": "Yes, `outside quorum` is solely used to track which monitors are outside of the quorum during an election; once the election is over, that information is no longer relevant (for the intent it has been originally tracked).\r\n\r\nWe also have no other means of tracking which monitors are down: if they are not in quorum, they are presumed \"down\" (although we really have no idea, at the moment, whether they are dead, or unreachable, or not participating in the election).\r\n\r\nFollow up conversation on IRC has shown that more information being exposed, or (at least) changing the semantics of what is exposed in `outside quorum` would be useful.",
+   "private_notes": false,
+   "updated_on": "2018-09-12T13:29:00Z",
+   "user": {
+    "id": 461,
+    "name": "Joao Eduardo Luis"
+   }
+  },
+  {
+   "created_on": "2018-09-12T13:48:50Z",
+   "details": [],
+   "id": 120510,
+   "notes": "We could add a new field for monitors that are... not part of the quorum, but I'm not sure what I'd call it if not \"outside_quorum\".",
+   "private_notes": false,
+   "updated_on": "2018-09-12T13:48:50Z",
+   "user": {
+    "id": 3,
+    "name": "Sage Weil"
+   }
+  },
+  {
+   "created_on": "2018-09-12T14:04:32Z",
+   "details": [],
+   "id": 120516,
+   "notes": "@sage: indeed :-).\r\n\r\nMaybe rename the original use for \"outside_quorum\" to \"outside_election\" or something similar to indicate mons that do not play well with the rest of the monitors? And make \"outside_quorum\" a list of mon(s) that are not part of the quorum (but according to cluster config _should_ be in there). ",
+   "private_notes": false,
+   "updated_on": "2018-09-12T14:04:32Z",
+   "user": {
+    "id": 3579,
+    "name": "Stefan Kooman"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": "2018-09-12",
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "mon_status doesn't populate outside_quorum when some mons are down",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2018-09-12T14:04:32Z"
+}

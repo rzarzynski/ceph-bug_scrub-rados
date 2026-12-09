@@ -1,0 +1,100 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 8117,
+  "name": "Oshyn Song"
+ },
+ "closed_on": null,
+ "created_on": "2018-09-05T10:33:04Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": null
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": null
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": null
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": null
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": null
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": null
+  }
+ ],
+ "description": "There are problems for the current rgw usage data storing and reading implementation:\r\n\r\n1. The usage data will be accumulating to a large amount by time. If we delete the history usage data by the \"trim usage\" API, we will lost the history data permanently if the usage data of the rgw user or bucket is critical for the application(such as billing of each API).\r\n2. Current rgw usage data is storing in a record and accumulated by each hour, we can not get more details data or even real-time usage data to construct the monitoring system by prometheus and grafana.\r\n3. We can also use the current implementation to construct the monitoring facility by sum all each-hour data, but it will generate high overhead if the history data grows too large.\r\n\r\nIf we store the total usage data in a record, and support reading it by the \"read usage\" admin OP API, the monitoring system will be easily built with prometheus and grafana. I have implement the `radosgw_exporter`(https://github.com/oshynsong/radosgw_exporter), and it depends on the rgw \"read usage\" admin OP API.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "fixed_version": {
+  "id": 560,
+  "name": "v12.2.8"
+ },
+ "id": 35687,
+ "is_private": false,
+ "journals": [],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": "2018-09-05",
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "rgw: storing and reading total usage data to construct rgw service monitor by prometheus",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 2,
+  "name": "Feature"
+ },
+ "updated_on": "2018-09-05T10:33:04Z"
+}

@@ -1,0 +1,203 @@
+{
+ "assigned_to": {
+  "id": 14639,
+  "name": "Jamie Pryde"
+ },
+ "attachments": [],
+ "author": {
+  "id": 14637,
+  "name": "Alex Ainscow"
+ },
+ "category": {
+  "id": 116,
+  "name": "EC Pools"
+ },
+ "closed_on": null,
+ "created_on": "2026-11-23T08:49:55Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": "72783"
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": "scrubbed-2026-12-07"
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": ""
+  }
+ ],
+ "description": "<pre>\r\nAfter a pool migration completes, the peon monitors keep reporting slow ops for the OSDs' migration-completion messages,\r\nand the count and age only grow:\r\n\r\n    mon.b@1(peon) e4 get_health_metrics reporting 1 slow ops, oldest is osd_pg_migrate_pool( migration_target 4 pg 3.1c)\r\n    ...\r\n    HEALTH_WARN 20 slow ops, oldest one blocked for 1454 sec, daemons [mon.b,mon.c] have slow ops.\r\n\r\nFirst report 2 minutes after the migration started, still growing 25 minutes after it finished (26 ops, 1456 s); the\r\nleader is quiet. Seen in both jobs of a cephadm upgrade run on main 0cb54484949 (+ PR 73794, which does not touch this\r\npath), 2026-11-20:\r\n  http://pulpito.front.sepia.ceph.com/aainscow-2026-11-20_14:08:17-upgrade:umbrella-x:pool-migration-wip-aainscow-poolmig-bit54-qa3-261120-distro-default-smithi/775445/\r\n  http://pulpito.front.sepia.ceph.com/aainscow-2026-11-20_14:08:17-upgrade:umbrella-x:pool-migration-wip-aainscow-poolmig-bit54-qa3-261120-distro-default-smithi/775448/\r\n\r\nCause: OSDMonitor::prepare_pg_migrated_pool() updates pending_inc and returns true without wait_for_finished_proposal()\r\nor mon.no_reply(op). For a message that an OSD sent to a peon, the peon forwarded it to the leader and keeps the routed\r\nrequest until the leader replies or calls no_reply(); neither happens, so the request sits in the peon's op tracker and is\r\nreported as a slow op for good. preprocess_pg_migrated_pool() does call no_reply() on the paths it handles itself, which\r\nis why only the messages that reached prepare are stuck. Other one-way OSD messages (pg_created, pgtemp, beacons) end\r\ntheir prepare with wait_for_finished_proposal(op, ...) or no_reply().\r\n\r\nEffect: permanent SLOW_OPS warning on every cluster that has migrated a pool while an OSD talked to a peon, until the\r\nmonitors are restarted.\r\n</pre>\r\n\r\nRaised by Claude Code (https://claude.com/claude-code).",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 83435,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2026-11-23T09:53:35Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "13",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "21",
+     "new_value": "74180",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 387191,
+   "notes": "Fix: https://github.com/ceph/ceph/pull/74180 (draft). Raised by Claude Code (https://claude.com/claude-code).",
+   "private_notes": false,
+   "updated_on": "2026-11-23T09:53:35Z",
+   "user": {
+    "id": 14637,
+    "name": "Alex Ainscow"
+   }
+  },
+  {
+   "created_on": "2026-11-23T14:04:25Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": "14639",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 387267,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-11-23T14:04:25Z",
+   "user": {
+    "id": 14637,
+    "name": "Alex Ainscow"
+   }
+  },
+  {
+   "created_on": "2026-11-28T14:01:59Z",
+   "details": [
+    {
+     "name": "21",
+     "new_value": "72783",
+     "old_value": "74180",
+     "property": "cf"
+    }
+   ],
+   "id": 388578,
+   "notes": "Fix now in https://github.com/ceph/ceph/pull/72783 (Jamie's pool migration fix pack), which took the commits of https://github.com/ceph/ceph/pull/74180 on 2026-11-26; that PR is closed. Pull request ID updated.\n\nRaised by Claude Code (https://claude.com/claude-code).",
+   "private_notes": false,
+   "updated_on": "2026-11-28T14:01:59Z",
+   "user": {
+    "id": 14637,
+    "name": "Alex Ainscow"
+   }
+  },
+  {
+   "created_on": "2026-12-07T20:31:13Z",
+   "details": [
+    {
+     "name": "31",
+     "new_value": "scrubbed-2026-12-07",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 390674,
+   "notes": "Bug scrub: It is a bug with a fix, but its Backport field is empty: it should name the releases that need the fix, or say none do. Who should fix it: Jamie Pryde, as it is assigned to them",
+   "private_notes": false,
+   "updated_on": "2026-12-07T20:31:13Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 13,
+  "is_closed": false,
+  "name": "Fix Under Review"
+ },
+ "subject": "mon: MOSDPGMigratedPool forwarded by a peon is never answered, so peons report slow ops forever after a pool migration",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2026-12-07T20:31:13Z"
+}
