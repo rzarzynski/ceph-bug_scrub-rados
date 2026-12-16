@@ -1,0 +1,116 @@
+{
+ "assigned_to": {
+  "id": 14639,
+  "name": "Jamie Pryde"
+ },
+ "attachments": [],
+ "author": {
+  "id": 14639,
+  "name": "Jamie Pryde"
+ },
+ "closed_on": null,
+ "created_on": "2026-12-11T23:00:09Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": ""
+  }
+ ],
+ "description": "<pre>\r\nWhen a pool migration finishes, the source pool is kept as a .migrate-N stub so\r\nthat clients still holding its pool id are redirected to the new pool. The stub\r\nkeeps every PG it had. They are empty and nothing uses them for I/O once the\r\nmigration has finished, but they still peer, appear in 'ceph pg ls', count\r\ntowards mon_max_pg_per_osd, and use OSD resources. Every finished migration\r\nleaves another set, and the stub cannot be deleted on its own (by design: it is\r\nremoved with the target pool).\r\n\r\nReproduced on a vstart cluster (3 mons, 6 OSDs) built from PR 74952 (pool\r\nmigration fix pack 2, head f8d9389bf2d, which also contains the PR 72783\r\ncommits). The code paths below are the same on main.\r\n\r\n    ceph osd pool create pm_stub 8\r\n    ceph osd pool application enable pm_stub rados\r\n    (20 objects written)\r\n    ceph osd pool migrate pm_stub 8 replicated --size 2 --yes-i-really-mean-it\r\n    -> pool 2 is now '.migrate-1', pool 3 is 'pm_stub'\r\n    (migration finished after 17 s)\r\n\r\n    $ ceph df\r\n    .migrate-1   2    8      0 B        0      0 B      0    198 GiB\r\n    pm_stub      3    8    151 B       20  160 KiB      0    297 GiB\r\n\r\n    $ ceph pg ls-by-pool .migrate-1\r\n    8 PGs, 0 objects in total\r\n\r\n    $ ceph osd pool rm .migrate-1 .migrate-1 --yes-i-really-really-mean-it\r\n    Error EPERM: Pool '.migrate-1' is a pool migration source pool for pool\r\n    'pm_stub'. Delete that pool to remove the whole migration chain\r\n\r\n'rados -p .migrate-1 ls' still lists the 20 objects, but only because the client\r\nredirects the listing to the target (the client log shows 9 of the 10\r\nlist_nobjects calls going to pool 3), so no data is left behind in the stub.\r\n\r\nThe design doc (doc/dev/pool-migration-design.rst, \"End of Migration\") intended\r\nthe old pool to have no PGs: \"We will want to ensure that the old pool has no PGs\r\nassociated with it, we can do this by reducing the number of PGs it has to 0 and\r\nletting the same code that runs when PGs are merged clean up and delete the old\r\nPGs.\" This was not implemented, and nothing can reduce the stub's PG count today:\r\n\r\n  - pg_pool_t::is_migrating() is true for as long as migration_target is set,\r\n    which for a stub is forever, so OSDMonitor::prepare_command_pool_set()\r\n    refuses pg_num/pgp_num changes on the stub (\"change is disabled while the\r\n    pool is migrating\"), and the migration pins pg_num_target to pg_num.\r\n  - The migration sets nopgchange on the source pool.\r\n\r\n0 PGs is not reachable with the existing machinery: the monitor refuses\r\npg_num < 1, a merge folds PG N into its parent and PG 0 has none, and much of the\r\ncode assumes pg_num >= 1. Shrinking the stub to 1 PG after the migration has\r\nfinished would use the existing PG merge path and free almost all of the\r\nfootprint (32 -> 1 PG per stub for a 32 PG pool).\r\n\r\nThings a fix needs to handle:\r\n\r\n  - Telling a finished stub apart from an active migration source. A stub's\r\n    migration_target points at the newest pool, which may itself be migrating\r\n    from a different source, so the check should be \"this pool is not the\r\n    newest pool's migration_src\", not \"the newest pool is not migrating\".\r\n  - The stub's nopgchange flag.\r\n  - Timing: in PR 72783, Objecter::_calc_target() routes force-resent ops for a\r\n    finished migration to the source PG ('migrated = !force_resend') so it can\r\n    answer them from its pg_log dups. pg_log_t::merge_from() keeps dups but drops\r\n    log entries, so the merge should only start once that resend window has\r\n    passed (some epochs after the migration finishes).\r\n  - doc/rados/operations/pools.rst (PR 72783) says the stub is kept \"with its\r\n    placement group count fixed\", which would need updating.\r\n</pre>\r\n\r\nRaised by Claude Code (https://claude.com/claude-code).\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 84379,
+ "is_private": false,
+ "journals": [],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "pool migration: a finished migration leaves the .migrate-N stub with all of its PGs; shrink the stub to 1 PG",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2026-12-11T23:00:09Z"
+}

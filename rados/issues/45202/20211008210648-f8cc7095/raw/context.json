@@ -1,0 +1,70 @@
+{
+ "search": {
+  "found": [
+   {
+    "datetime": "2021-09-15T14:18:29Z",
+    "description": "2021-09-02 14:25:37.173453 7f2235baf700 -1 /home/jenkins-build/build/workspace/ceph-build/ARCH/x86_64/AVAILABLE_ARCH/x86_64/AVAILABLE_DIST/centos7/DIST/centos7/MACHINE_SIZE/huge/release/12.2.13/rpm/el7/BUILD/ceph-12.2.13/src/osd/PrimaryLogPG.cc: In function 'void PrimaryLogPG::hit_set_trim(PrimaryLogPG::OpContextUPtr&, unsigned int)' thread 7f2235baf700 time 2021-09-02 14:25:37.169840\r\n/home/jenkins-build/build/workspace/ceph-build/ARCH/x86_64/AVAILABLE_ARCH/x86_64/AVAILABLE_DIST/centos7/DIST/centos7/MACHINE_SIZE/huge/release/12.2.13/rpm/el7/BUILD/ceph-12.2.13/src/osd/PrimaryLogPG.cc: 13032: FAILED assert(obc)\r\n\r\n ceph version 12.2.13 (584a20eb0237c657dc0567da126be145106aa47e) luminous (stable)\r\n 1: (ceph::__ceph_assert_fail(char const*, char const*, int, char const*)+0x110) [0x563d9085bae0]\r\n 2: (PrimaryLogPG::hit_set_trim(std::unique_ptr<PrimaryLogPG::OpContext, std::default_delete<PrimaryLogPG::OpContext> >&, unsigned int)+0x3b6) [0x563d9044d996]\r\n 3: (PrimaryLogPG::hit_set_persist()+0xb40) [0x563d90451850]\r\n 4: (PrimaryLogPG::do_op(boost::intrusive_ptr<OpRequest>&)+0x2277) [0x563d90468467]\r\n 5: (PrimaryLogPG::do_request(boost::intrusive_ptr<OpRequest>&, ThreadPool::TPHandle&)+0xeaf) [0x563d904262cf]\r\n 6: (OSD::dequeue_op(boost::intrusive_ptr<PG>, boost::intrusive_ptr<OpRequest>, ThreadPool::TPHandle&)+0x3ec) [0x563d902983dc]\r\n 7: (PGQueueable::RunVis::operator()(boost::intrusive_ptr<OpRequest> const&)+0x57) [0x563d90535207]\r\n 8: (OSD::ShardedOpWQ::_process(unsigned int, ceph::heartbeat_handle_d*)+0xfce) [0x563d902cd56e]\r\n 9: (ShardedThreadPool::shardedthreadpool_worker(unsigned int)+0x839) [0x563d908615f9]\r\n 10: (ShardedThreadPool::WorkThreadSharded::entry()+0x10) [0x563d90863590]\r\n 11: (()+0x7ea5) [0x7f2259cacea5]\r\n 12: (clone()+0x6d) [0x7f2258d9c8dd]\r\n NOTE: a copy of the executable, or `objdump -rdS <executable>` is needed to interpret this.\r\n\r\nThis is error i am getting in ceph osd and have no idea to solve it, reason of this error don't know.....\r\n\r\nRequired immediate help since it's production outage\r\n\r\n\r\n1. we have nvme_cached_ssd tiering pool\r\n",
+    "id": 52618,
+    "title": "Bug #52618 (Won't Fix - EOL): Ceph Luminous 12.2.13 OSD assert message"
+   },
+   {
+    "datetime": "2020-02-06T23:26:53Z",
+    "description": "crash like\r\n<pre>\r\n   -54> 2020-02-06T23:12:05.771+0000 7f7a22b2d700 10 osd.23 pg_epoch: 335074 pg[2.7( v 78558'5820974 (31702'5816928,78558'5820974] local-lis/les=335073/335074 n=184311 ec=56/56 lis/c=335073/330021 les/c/f=335074/330022/1383 sis=335073 pruub=4.686772189s) [23,13,59] r=0 lpr=335073 pi=[330021,335073)/3 crt=78558'5820974 lcod 0'0 mlcod 0'0 active+undersized+degraded mbc={}] get_object_context: obc NOT found in cache: 2:e0000000:.ceph-internal::hit_set_2.7_archive_2020-01-27T20%3a17%3a12.620418Z_2020-01-27T21%3a17%3a12.750352Z:head\r\n   -52> 2020-02-06T23:12:05.771+0000 7f7a22b2d700 10 osd.23 pg_epoch: 335074 pg[2.7( v 78558'5820974 (31702'5816928,78558'5820974] local-lis/les=335073/335074 n=184311 ec=56/56 lis/c=335073/330021 les/c/f=335074/330022/1383 sis=335073 pruub=4.686772189s) [23,13,59] r=0 lpr=335073 pi=[330021,335073)/3 crt=78558'5820974 lcod 0'0 mlcod 0'0 active+undersized+degraded mbc={}] get_object_context: no obc for soid 2:e0000000:.ceph-internal::hit_set_2.7_archive_2020-01-27T20%3a17%3a12.620418Z_2020-01-27T21%3a17%3a12.750352Z:head and !can_create\r\n    -1> 2020-02-06T23:12:05.775+0000 7f7a22b2d700 -1 /home/jenkins-build/build/workspace/ceph-dev-build/ARCH/x86_64/AVAILABLE_ARCH/x86_64/AVAILABLE_DIST/centos8/DIST/centos8/MACHINE_SIZE/huge/release/15.0.0-10065-g48526b9/rpm/el8/BUILD/ceph-15.0.0-10065-g48526b9/src/osd/PrimaryLogPG.cc: In function 'void PrimaryLogPG::hit_set_trim(PrimaryLogPG::OpContextUPtr&, unsigned int)' thread 7f7a22b2d700 time 2020-02-06T23:12:05.774605+0000\r\n/home/jenkins-build/build/workspace/ceph-dev-build/ARCH/x86_64/AVAILABLE_ARCH/x86_64/AVAILABLE_DIST/centos8/DIST/centos8/MACHINE_SIZE/huge/release/15.0.0-10065-g48526b9/rpm/el8/BUILD/ceph-15.0.0-10065-g48526b9/src/osd/PrimaryLogPG.cc: 13860: FAILED ceph_assert(obc)\r\n\r\n ceph version 15.0.0-10065-g48526b9 (48526b90c7ea6a583ec014235d8ca7bd274747e7) octopus (rc)\r\n 1: (ceph::__ceph_assert_fail(char const*, char const*, int, char const*)+0x156) [0x5644fe7ecfc2]\r\n 2: (()+0x5051dc) [0x5644fe7ed1dc]\r\n 3: (PrimaryLogPG::hit_set_trim(std::unique_ptr<PrimaryLogPG::OpContext, std::default_delete<PrimaryLogPG::OpContext> >&, unsigned int)+0xca1) [0x5644fea1a9d1]\r\n 4: (PrimaryLogPG::hit_set_persist()+0xb98) [0x5644fea1cca8]\r\n 5: (PrimaryLogPG::do_op(boost::intrusive_ptr<OpRequest>&)+0x2704) [0x5644fea3c2b4]\r\n 6: (PrimaryLogPG::do_request(boost::intrusive_ptr<OpRequest>&, ThreadPool::TPHandle&)+0xd40) [0x5644fea4a930]\r\n 7: (OSD::dequeue_op(boost::intrusive_ptr<PG>, boost::intrusive_ptr<OpRequest>, ThreadPool::TPHandle&)+0x309) [0x5644fe8d1b29]\r\n 8: (ceph::osd::scheduler::PGOpItem::run(OSD*, OSDShard*, boost::intrusive_ptr<PG>&, ThreadPool::TPHandle&)+0x68) [0x5644feb2c7c8]\r\n 9: (OSD::ShardedOpWQ::_process(unsigned int, ceph::heartbeat_handle_d*)+0x12ef) [0x5644fe8ee62f]\r\n 10: (ShardedThreadPool::shardedthreadpool_worker(unsigned int)+0x5c4) [0x5644fef1c094]\r\n 11: (ShardedThreadPool::WorkThreadSharded::entry()+0x14) [0x5644fef1ecf4]\r\n 12: (()+0x82de) [0x7f7a463462de]\r\n 13: (clone()+0x43) [0x7f7a450f04b3]\r\n</pre>\r\nbut the object name is\r\n<pre>\r\n#2:e0000000:.ceph-internal::hit_set_2.7_archive_2020-01-27 20%3a17%3a12.620418Z_2020-01-27 21%3a17%3a12.750352Z:head#\r\n</pre>\r\n(note the space instead of 'T' in the timestamp portion)\r\n</pre>",
+    "id": 44024,
+    "title": "Bug #44024 (Resolved): change in utime_t rendering ('T' separator) conflicts with cache tiering hitset object naming"
+   },
+   {
+    "datetime": "2019-06-16T17:44:30Z",
+    "description": "Bug #19185 still happen on Mimic (v13.2.6). I must remove entire cache pool to have affected OSDs normal again. Itis happen on Jewel (v10.2.7) and Luminous (v12.2.8) too.",
+    "id": 40388,
+    "title": "Bug #40388 (Can't reproduce): Mimic: osd crashes during hit_set_trim and hit_set_remove_all if hit set object doesn't exist"
+   }
+  ],
+  "query": "PrimaryLogPG::hit_set_trim",
+  "signatures": [
+   [
+    "function",
+    "PrimaryLogPG::hit_set_trim"
+   ],
+   [
+    "function",
+    "PrimaryLogPG::OpContext"
+   ],
+   [
+    "function",
+    "PrimaryLogPG::hit_set_persist"
+   ],
+   [
+    "function",
+    "PrimaryLogPG::do_request"
+   ],
+   [
+    "function",
+    "ThreadPool::TPHandle"
+   ],
+   [
+    "function",
+    "OSD::dequeue_op"
+   ],
+   [
+    "function",
+    "PGOpItem::run"
+   ],
+   [
+    "function",
+    "OSD::ShardedOpWQ::_process"
+   ],
+   [
+    "function",
+    "ShardedThreadPool::shardedthreadpool_worker"
+   ],
+   [
+    "function",
+    "ShardedThreadPool::WorkThreadSharded::entry"
+   ]
+  ]
+ },
+ "seen": [],
+ "since": "2026-11-09T00:00:00Z",
+ "tags": []
+}

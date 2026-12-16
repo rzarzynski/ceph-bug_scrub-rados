@@ -1,0 +1,230 @@
+{
+ "assigned_to": {
+  "id": 10490,
+  "name": "Xiubo Li"
+ },
+ "attachments": [],
+ "author": {
+  "id": 10490,
+  "name": "Xiubo Li"
+ },
+ "closed_on": null,
+ "created_on": "2026-12-10T11:32:25Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Community (dev)"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": "tentacle, squid, umbrella"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "Messenger"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": "74488"
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": ""
+  }
+ ],
+ "description": "h3. Problem\r\n\r\nmsgr2 @secure@ mode encrypts every connection with AES-128-GCM, and there is no way to choose a longer key.  Some deployments have a policy that requires 256-bit keys for data in transit (government and regulated users; BSI TR-02102 \"advisable\" for long-term protection), so today they cannot meet it with msgr2 at all.\r\n\r\nh3. Proposal\r\n\r\nAdd a connection mode @secure-aes256@ (@CEPH_CON_MODE_SECURE_AES256@, 0x3) that uses AES-256-GCM.  It is self-contained and does not depend on the key exchange or key update work of #83664, so it can be backported on its own.\r\n\r\n* Only the key length differs from @secure@: nonce, tag and block size are the same, so the frame format, padding and epilogue do not change.The 64-byte connection secret is laid out as key || rx nonce || tx nonce (32 + 12 + 12 bytes).\r\n* Each direction gets its own key, derived from the key in the connection secret: @K(0) = HKDF-SHA384(salt = 0^32, ikm = K, \"ceph msgr2 key update\" || direction || le64(0))@ (direction 0 = client to server, 1 = server to client).  The two nonce sequences of a connection start at independent random values; with a key per direction the counter alone keeps every (key, nonce) pair unique, as NIST SP 800-38D 8.2.1 and BSI TR-02102-1 3.1.2 ask.  This derivation is part of the wire format of the mode, so every implementation (userspace, kernel client) must do it from the start. @secure@ keeps its shared key.\r\n* No new feature bit.  A peer that does not know the mode never offers or picks it, so @ms_*_mode = secure-aes256 secure crc@ falls back to @secure@ against older daemons and clients, and a cluster that lists only @secure-aes256@ refuses them.\r\n* The mode id 0x3 was agreed with the TLS-mode work (which moves to 0x4).\r\n* Kernel client: @ms_mode=secure-aes256@ and @prefer-secure-aes256@ (rbd map accepts the same values); the libceph patch follows separately.\r\n* For 256-bit strength end to end, the entity keys must be @aes256k@ CephX keys too (the connection secret is sent wrapped by the CephX session key).\r\n\r\nh3. Changes (PR 74488, first five commits)\r\n\r\n# msg/async: add the secure-aes256 connection mode\r\n# rbd: accept secure-aes256 for kernel maps\r\n# test: cover the secure-aes256 connection mode (unittest_crypto_onwire, unittest_frames_v2, unittest_auth, a secure-aes256 variant of ceph_test_msgr)\r\n# qa: test the secure-aes256 connection mode (msgr2-secure-modes suite, workunit rados/test_msgr2_secure_modes.sh)\r\n# doc: document the secure-aes256 connection mode\r\n\r\nh3. Testing\r\n\r\nOn these five commits alone (no key exchange, no key update):\r\n\r\n* unit tests, ceph_test_msgr including the secure-aes256 variant, make check\r\n* userspace clusters with every mode secure-aes256, secure only, the mixed list and defaults; clients and daemons checked from the admin socket to use AES-256-GCM in both directions\r\n* interoperation with main (older peers fall back to secure, or are refused by a secure-aes256-only cluster) and with the full PR (key exchange and key update on both sides)\r\n* kernel client (cephfs and krbd) with every ms_mode, restarts, socket failure injection, xfstests -g quick",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "fixed_version": {
+  "id": 705,
+  "name": "v22.0.0"
+ },
+ "id": 84312,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2026-12-10T11:32:25Z",
+   "details": [
+    {
+     "name": "copied_from",
+     "new_value": "83664",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 391659,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-12-10T11:32:25Z",
+   "user": {
+    "id": 10490,
+    "name": "Xiubo Li"
+   }
+  },
+  {
+   "created_on": "2026-12-10T11:32:42Z",
+   "details": [
+    {
+     "name": "9150",
+     "new_value": null,
+     "old_value": "1-key-derivation.png",
+     "property": "attachment"
+    }
+   ],
+   "id": 391660,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-12-10T11:32:42Z",
+   "user": {
+    "id": 10490,
+    "name": "Xiubo Li"
+   }
+  },
+  {
+   "created_on": "2026-12-10T11:32:49Z",
+   "details": [
+    {
+     "name": "9151",
+     "new_value": null,
+     "old_value": "2-handshake.png",
+     "property": "attachment"
+    }
+   ],
+   "id": 391661,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-12-10T11:32:49Z",
+   "user": {
+    "id": 10490,
+    "name": "Xiubo Li"
+   }
+  },
+  {
+   "created_on": "2026-12-10T11:32:55Z",
+   "details": [
+    {
+     "name": "9152",
+     "new_value": null,
+     "old_value": "3-xwing-kem.png",
+     "property": "attachment"
+    }
+   ],
+   "id": 391662,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-12-10T11:32:55Z",
+   "user": {
+    "id": 10490,
+    "name": "Xiubo Li"
+   }
+  },
+  {
+   "created_on": "2026-12-10T11:33:01Z",
+   "details": [
+    {
+     "name": "9153",
+     "new_value": null,
+     "old_value": "5-handshake-cost.png",
+     "property": "attachment"
+    }
+   ],
+   "id": 391663,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-12-10T11:33:01Z",
+   "user": {
+    "id": 10490,
+    "name": "Xiubo Li"
+   }
+  },
+  {
+   "created_on": "2026-12-10T11:33:08Z",
+   "details": [
+    {
+     "name": "9154",
+     "new_value": null,
+     "old_value": "4-negotiation.png",
+     "property": "attachment"
+    }
+   ],
+   "id": 391664,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-12-10T11:33:08Z",
+   "user": {
+    "id": 10490,
+    "name": "Xiubo Li"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "relations": [
+  {
+   "delay": null,
+   "id": 27624,
+   "issue_id": 83664,
+   "issue_to_id": 84312,
+   "relation_type": "copied_to"
+  }
+ ],
+ "start_date": null,
+ "status": {
+  "id": 13,
+  "is_closed": false,
+  "name": "Fix Under Review"
+ },
+ "subject": "msgr2: add a secure-aes256 connection mode (AES-256-GCM)",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 2,
+  "name": "Feature"
+ },
+ "updated_on": "2026-12-10T11:32:25Z"
+}

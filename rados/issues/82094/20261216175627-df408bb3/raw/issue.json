@@ -1,0 +1,334 @@
+{
+ "assigned_to": {
+  "id": 4644,
+  "name": "Anthony D'Atri"
+ },
+ "attachments": [],
+ "author": {
+  "id": 4644,
+  "name": "Anthony D'Atri"
+ },
+ "category": {
+  "id": 218,
+  "name": "Monitor"
+ },
+ "closed_on": null,
+ "created_on": "2026-10-25T21:44:27Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": "umbrella,tentacle"
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "2 - major"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": "73081"
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": ""
+  }
+ ],
+ "description": "After a pool's PGs merge, the monitor can stop trimming osdmaps until the leader mon restarts.\r\n\r\n@LastEpochClean::Lec::report@ truncates @epoch_by_pg@ to the pool's new pg_num, as #48212 added, but keeps the cached @floor@. The floor is recomputed only when the reporting PG's previous value equals it. If the PG that held the floor was merged away, no remaining PG ever matches it again, so the floor stays at that PG's last epoch. @get_lower_bound_by_pool@ keeps returning it and @osdmap_first_committed@ stops moving. The state lives only in the leader's memory, so restarting the leader mon clears it, and the next merge can stick it again. The code on main is the same.\r\n\r\nSeen on Reef 18.2.8 after shrinking seven pools on one cluster:\r\n* @osdmap_first_committed@ stayed at 4,119,868 for almost nine days while @last_committed@ passed 4,172,000, so the mons kept about 52,600 maps.\r\n* The per-pool floors in @ceph report@ were exactly the shrunk pools, each below every current PG's last_epoch_clean. For one pool the floor was 4,119,986 while the lowest last_epoch_clean among its PGs was 4,134,041.\r\n* No OSD was behind on @osd_epochs@ and no PGs were creating.\r\n* A second cluster stuck the same way the morning a pool finished merging to 16 PGs.\r\n\r\nThe backlog also makes any stale client's catch-up much larger, see #43421.\r\n\r\nThe same truncation also leaves @next_missing@ past the end of @epoch_by_pg@. If the pool later splits again, the new PGs are treated as already reported, so the floor can be computed without them.\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 82094,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2026-10-25T21:44:34Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "48212",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 379708,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-10-25T21:44:34Z",
+   "user": {
+    "id": 4644,
+    "name": "Anthony D'Atri"
+   }
+  },
+  {
+   "created_on": "2026-10-25T21:44:38Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "43421",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 379710,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-10-25T21:44:38Z",
+   "user": {
+    "id": 4644,
+    "name": "Anthony D'Atri"
+   }
+  },
+  {
+   "created_on": "2026-10-25T21:51:07Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "13",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "21",
+     "new_value": "73081",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 379712,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-10-25T21:51:07Z",
+   "user": {
+    "id": 4644,
+    "name": "Anthony D'Atri"
+   }
+  },
+  {
+   "created_on": "2026-10-26T02:51:02Z",
+   "details": [
+    {
+     "name": "2",
+     "new_value": "tentacle, umbrella, squid",
+     "old_value": "tentacle, umbrella",
+     "property": "cf"
+    }
+   ],
+   "id": 379731,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-10-26T02:51:02Z",
+   "user": {
+    "id": 4644,
+    "name": "Anthony D'Atri"
+   }
+  },
+  {
+   "created_on": "2026-11-05T21:29:41Z",
+   "details": [],
+   "id": 383416,
+   "notes": "PR under-review",
+   "private_notes": false,
+   "updated_on": "2026-11-05T21:29:41Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2026-11-07T18:13:57Z",
+   "details": [
+    {
+     "name": "2",
+     "new_value": "umbrella,tentacle",
+     "old_value": "tentacle, umbrella, squid",
+     "property": "cf"
+    }
+   ],
+   "id": 383772,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-11-07T18:13:57Z",
+   "user": {
+    "id": 4644,
+    "name": "Anthony D'Atri"
+   }
+  },
+  {
+   "created_on": "2026-11-12T21:15:45Z",
+   "details": [],
+   "id": 385135,
+   "notes": "Kamoltat (Junior) Sirivadhna wrote in #note-5:\r\n> PR under-review\r\n\r\nSame",
+   "private_notes": false,
+   "updated_on": "2026-11-12T21:15:45Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-11-19T21:14:11Z",
+   "details": [],
+   "id": 386693,
+   "notes": "Re-review needed.",
+   "private_notes": false,
+   "updated_on": "2026-11-19T21:14:11Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2026-11-19T21:17:42Z",
+   "details": [],
+   "id": 386698,
+   "notes": "Added my approval.",
+   "private_notes": false,
+   "updated_on": "2026-11-19T21:17:42Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-11-30T20:58:58Z",
+   "details": [],
+   "id": 389026,
+   "notes": "Waiting for QA review.",
+   "private_notes": false,
+   "updated_on": "2026-11-30T20:58:58Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2026-12-03T20:53:22Z",
+   "details": [],
+   "id": 389910,
+   "notes": "Ditto",
+   "private_notes": false,
+   "updated_on": "2026-12-03T20:53:22Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2026-12-16T15:22:34Z",
+   "details": [],
+   "id": 393115,
+   "notes": "We hit what looks like the same bug on Squid 19.2.3 (Ubuntu packages, 3 mons, 144 OSDs, 30 pools, 5405 PGs, HEALTH_OK, all PGs active+clean).\n\n* @osdmap_first_committed@ was stuck at 751 while @last_committed@ reached 17165, so the mons kept about 16,400 epochs, with 1592 pinned full maps.\n* Six pools had old per-pool floors in @ceph report@ (931, 1205, 1304, 2043, 9048 and 9223). @min_last_epoch_clean@ was 931. No OSD was behind.\n* For the pool at 931, we ran @ceph pg repeer@ on all 128 PGs. Their @last_epoch_clean@ moved to the current epoch (about 17170), but the pool's floor stayed at 931. A mgr failover didn't move it either.\n* After a rolling mon restart (leader last), the floors recovered and the maps were trimmed: about 540 epochs kept, 5 pinned maps.\n\nThe pg_autoscaler was on. We believe it had merged PGs in those pools, but we didn't confirm that from the logs.\n\n@LastEpochClean::Lec::report@ is the same in 19.2.3, 19.2.7 and the current squid branch, so Squid is still affected. Could squid be added to the backports, if another Squid release is planned?",
+   "private_notes": false,
+   "updated_on": "2026-12-16T15:22:34Z",
+   "user": {
+    "id": 16571,
+    "name": "Ciro Iriarte"
+   }
+  },
+  {
+   "created_on": "2026-12-16T17:56:27Z",
+   "details": [],
+   "id": 393133,
+   "notes": "Thanks for the detailed report, that matches what we saw on Reef. We're only backporting to tentacle and umbrella now, so squid won't get this one. Until you're on a release with the fix, a rolling mon restart with the leader last clears it, as you found.",
+   "private_notes": false,
+   "updated_on": "2026-12-16T17:56:27Z",
+   "user": {
+    "id": 4644,
+    "name": "Anthony D'Atri"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "relations": [
+  {
+   "delay": null,
+   "id": 26589,
+   "issue_id": 48212,
+   "issue_to_id": 82094,
+   "relation_type": "relates"
+  },
+  {
+   "delay": null,
+   "id": 26590,
+   "issue_id": 43421,
+   "issue_to_id": 82094,
+   "relation_type": "relates"
+  }
+ ],
+ "start_date": null,
+ "status": {
+  "id": 13,
+  "is_closed": false,
+  "name": "Fix Under Review"
+ },
+ "subject": "mon: osdmap trim stops after PG merge until the leader mon restarts",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2026-12-16T17:56:27Z"
+}

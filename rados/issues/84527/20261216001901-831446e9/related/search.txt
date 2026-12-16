@@ -1,0 +1,20 @@
+signature: function: Processor::accept
+query: Processor::accept
+found: 78408: Bug #78408 (Resolved): DaemonServer::ms_handle_reset() never releases daemon_connections refs for non-OSD peers — unbounded AsyncConnection leak
+excerpt: 78408: ceph-mgr RSS grows linearly and indefinitely until it is OOMKilled (or manually restarted), independent of cluster load or client activity. Heap profiling attributes ~92% of the growth to AsyncConnection objects allocated in AsyncMessenger::add_accept() that are never freed. The growth is driven by 
+found: 77547: Bug #77547 (Resolved): ms_async_rdma: OSD aborts under load when a connection's eventfd is -1
+excerpt: 77547: h2. Summary With the async RDMA messenger (@ms_cluster_type = async+rdma@), an OSD establishes RoCEv2 connections, begins PG peering, then aborts under connection load. The RDMA @ConnectedSocket@ reports its per-connection eventfd (@notify_fd@) as its @fd()@. When @notify_fd@ is -1, that socket reac
+found: 66544: Bug #66544 (Rejected): mon: array OOB crash caused by misconfigured monmap
+excerpt: 66544: We recently encountered monitor crashes while trying to recover a cluster that had expierenced a catastrophic monitor failure using the procedure described here: https://docs.ceph.com/en/latest/rados/troubleshooting/troubleshooting-mon/#recovery-using-osds The recovery procedure resulted in a monmap
+found: 59797: Bug #59797 (New): crash: tc_new()
+excerpt: 59797: http://telemetry.front.sepia.ceph.com:4000/d/jByk5HaMz/crash-spec-x-ray?orgId=1&var-sig_v2=3598302912715137826672ffcbf8dc26accecc75e28dba5e2c08f03f268aeabd Sanitized backtrace: <pre> tc_new() AsyncConnection::AsyncConnection(ceph::common::CephContext*, AsyncMessenger*, DispatchQueue*, Worker*, bool,
+found: 59763: Bug #59763 (New): crash: void Processor::accept(): abort
+excerpt: 59763: http://telemetry.front.sepia.ceph.com:4000/d/jByk5HaMz/crash-spec-x-ray?orgId=1&var-sig_v2=605dd32cb2d5a5404ead70d9a667ba63fb27873216b68047b0d4d8607a4b4586 Assert condition: abort Assert function: void Processor::accept() Sanitized backtrace: <pre> Processor::accept() EventCenter::process_events(uns
+found: 57674: Bug #57674 (Closed): fuse mount crashes the standby MDSes
+excerpt: 57674: fuse mount fs to large number of clients crashes standby MDSes and hangs df. Thus a 2000 fuse clients cannot be achieved. This happens more accurately when using a single filesystem (the default one). If the default fs 'a' is mounted 1000 times, <pre>for i in {1..1000}; do sudo ./bin/ceph-fuse --cli
+found: 48381: Bug #48381 (Resolved): Memory leak ceph-mon in ConfigMonitor::load_config
+excerpt: 48381: Hello everyone! I have a memory leak on 2 clusters: QAS, PROD after update from Ceph version 13.2.5 to 15.2.5 in ceph-mon process. One hour uptime statistics: <pre><code class="php"> # ceph tell mon.service01-qas heap dump mon.service01-qas dumping heap profile now. ---------------------------------
+found: 48163: Bug #48163 (Closed): osd: osd crash due to FAILED ceph_assert(current_best)
+excerpt: 48163: More than 90 osds crash in my cluster, crash info is as follows: "os_version_id": "7", "assert_condition": "current_best", "utsname_release": "4.16.13-1.el7.elrepo.x86_64", "os_name": "CentOS Linux", "entity_name": "osd.751", "assert_file": "/home/jenkins-build/build/workspace/ceph-build/ARCH/x86_64
+found: 46658: Bug #46658 (Rejected): Ceph-OSD nautilus/octopus memory leak ?
+excerpt: 46658: Hi everyone, I'm operating a Ceph cluster (Octopus 15.2.4 7447c15c6ff58d7fce91843b705a268a1917325c) upgraded from Nautilus, Mimic and Luminous year after year and since I upgraded it to Nautilus and now Octopus I'm facing something that appear to be a memory leak. My issue : hour after hour memory u

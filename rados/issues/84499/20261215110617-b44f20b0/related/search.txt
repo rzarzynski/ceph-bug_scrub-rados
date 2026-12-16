@@ -1,0 +1,14 @@
+signature: function: OSD::scrub_purged_snaps
+signature: function: SnapMapper::Scrubber::run
+signature: function: PG::queue_snap_retrim
+signature: function: OSDMonitor::insert_new_removed_snap
+signature: function: SnapMapper::_lookup_purged_snap
+query: OSD::scrub_purged_snaps
+found: 83260: Bug #83260 (Duplicate): osd: crash during fast shutdown while an admin-socket scrub_purged_snaps is still running (use of closed RocksDB)
+excerpt: 83260: h2. Summary @ceph tell osd.N scrub_purged_snaps@ runs SnapMapper::Scrubber::run() synchronously on the admin-socket thread. If the OSD receives SIGTERM while the scrub is still running, osd_fast_shutdown unmounts BlueStore and closes RocksDB underneath it. The scrub's next RocksDB access then crashe
+found: 72412: Bug #72412 (Backporting): last_purged_snaps_scrub updates can cause high frequency OSDMap updates leading to performance issues
+excerpt: 72412: When the osd sends a beacon to the monitor it includes superblock.last_purged_snaps_scrub and when the monitor handles the beacon and sees this value is updated it issues a new OSDMap. In large scale environments where there are a lot of purged snaps that can lead to a lot of new OSDMaps (20 a minut
+found: 70491: QA Run #70491 (QA Closed): wip-bharath10-testing-2025-03-27-0430(wip-bharath10-testing-2025-03-23-2240(wip-bharath10-testing-2025-03-15-0515))
+excerpt: 70491: New PR List ----------- The following PRs were included: https://github.com/ceph/ceph/pull/61461 - erasure-code: clay wrong d calculation https://github.com/ceph/ceph/pull/62223 - osd: Add ability to switch EC optimizations on Excluded the - https://github.com/ceph/ceph/pull/62197 Old PR List ------
+found: 54921: Bug #54921 (New): crash: int64_t BlueFS::_read(BlueFS::FileReader*, uint64_t, size_t, ceph::bufferlist*, char*): assert(r == 0)
+excerpt: 54921: http://telemetry.front.sepia.ceph.com:4000/d/jByk5HaMz/crash-spec-x-ray?orgId=1&var-sig_v2=cbae7de3b19ea17f58201c6d2c8cfe2281b79bcbfc854a5304c168be141297ed Assert condition: r == 0 Assert function: int64_t BlueFS::_read(BlueFS::FileReader*, uint64_t, size_t, ceph::bufferlist*, char*) Sanitized backt

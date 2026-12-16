@@ -1,0 +1,60 @@
+{
+ "search": {
+  "found": [
+   {
+    "datetime": "2020-07-21T13:26:49Z",
+    "description": "Hi everyone,\r\n\r\nI'm operating a Ceph cluster (Octopus 15.2.4 7447c15c6ff58d7fce91843b705a268a1917325c) upgraded from Nautilus, Mimic and Luminous year after year and since I upgraded it to Nautilus and now Octopus I'm facing something that appear to be a memory leak.\r\n\r\nMy issue : hour after hour memory used by ceph-osd daemon grows until it crash due to OOM. It starts with ~2GB of ram and crashed when it consumed ~16GB.\r\n\r\nTechnical details : \r\n- Cluster is ~2 year old and upgrade from Luminous, Mimic and Nautilus\r\n- My cluster is running ceph Octopus 15.2.4 7447c15c6ff58d7fce91843b705a268a1917325c (including OSD, monitors, MGR, MDS)\r\n- All my servers are running up to date Debian 10 with kernel 4.19.0-9-amd64\r\n- I'm operating a small cluster with 4 only OSDs on SSD disks\r\n- ~100 IOPS and 2MB/s \r\n- I export all rados images every nights, and memory used by OSD grows very quickly during this operation\r\n- This issue appeared just after upgrade from Mimic to Nautilus.\r\n\r\nWhat I checked : \r\n- osd_memory_target = 23546088652 (2GB) setted by osd class (ceph config set osd/class:ssd osd_memory_target 23546088652), I checked with \"ceph config get osd.X osd_memory_target\"\r\n- ceph daemon osd.X dump_mempools => total memory used is ~1-2GB according to previous setting\r\n- before crash due to OOM memory used by ceph-OSD is > 16GB but \"ceph daemon osd.X dump_mempools\" stull shows memory usage at ~2GB\r\n\r\nI join a graph that show memory free on my 4 servers, I restart ceph-osd daemons twice a night and now consumption is between 2GB and 7GB.\r\n\r\nLogs when it crashed : \r\n\r\nJul 20 00:00:00 [SERVER NAME] ceph-osd[3996874]: 2020-07-20T00:00:00.624+0000 7f6289a79700 -1 Fail to open '/proc/2600629/cmdline' error = (2) No such file or directory\r\nJul 20 00:00:00 [SERVER NAME] ceph-osd[3996874]: 2020-07-20T00:00:00.628+0000 7f6289a79700 -1 received  signal: Hangup from <unknown> (PID: 2600629) UID: 0\r\nJul 20 00:00:00 [SERVER NAME] ceph-osd[3996874]: 2020-07-20T00:00:00.684+0000 7f6289a79700 -1 received  signal: Hangup from pkill -1 -x ceph-mon|ceph-mgr|ceph-mds|ceph-osd|ceph-fuse|radosgw|rbd-mirror  (PID: 2600630) UID: 0\r\nJul 20 00:06:49 [SERVER NAME] systemd[1]: ceph-osd@0.service: Main process exited, code=killed, status=6/ABRT\r\nJul 20 00:06:49 [SERVER NAME] systemd[1]: ceph-osd@0.service: Failed with result 'signal'.\r\nJul 20 00:07:00 [SERVER NAME] systemd[1]: ceph-osd@0.service: Service RestartSec=10s expired, scheduling restart.\r\nJul 20 00:07:00 [SERVER NAME] systemd[1]: ceph-osd@0.service: Scheduled restart job, restart counter is at 1.\r\nJul 20 00:07:00 [SERVER NAME] systemd[1]: Stopped Ceph object storage daemon osd.0.\r\nJul 20 00:07:00 [SERVER NAME] systemd[1]: Starting Ceph object storage daemon osd.0...\r\nJul 20 00:07:00 [SERVER NAME] systemd[1]: Started Ceph object storage daemon osd.0.\r\nJul 20 00:07:21 [SERVER NAME] ceph-osd[2618153]: 2020-07-20T00:07:21.170+0000 7fad1273ae00 -1 osd.0 9901 log_to_monitors {default=true}\r\nJul 20 00:07:21 [SERVER NAME] ceph-osd[2618153]: 2020-07-20T00:07:21.206+0000 7fad0bc4b700 -1 osd.0 9901 set_numa_affinity unable to identify public interface 'enp3s0' numa node: (0) Success\r\n\r\nMy questions : \r\n- How can I confirm memory leak ? Is \"ceph daemon osd.X dump_mempools\" supposed to show total memory used by ceph-osd daemon ?\r\n- Is there something wrong in my configuration ? (I just setted osd_memory_target to 2GB)\r\n\r\nI'll try to reproduce this issue on a install from scratch on a test deployment.\r\n\r\nThanks for your help :)",
+    "id": 46658,
+    "title": "Bug #46658 (Rejected): Ceph-OSD nautilus/octopus memory leak ?"
+   },
+   {
+    "datetime": "2019-02-14T11:23:17Z",
+    "description": "<pre>\r\n<error>\r\n  <unique>0x5e</unique>\r\n  <tid>1</tid>\r\n  <kind>Leak_DefinitelyLost</kind>\r\n  <xwhat>\r\n    <text>17,144 (488 direct, 16,656 indirect) bytes in 1 blocks are definitely lost in loss record 95 of 109</text>\r\n    <leakedbytes>17144</leakedbytes>\r\n    <leakedblocks>1</leakedblocks>\r\n  </xwhat>\r\n  <stack>\r\n    <frame>\r\n      <ip>0xA887243</ip>\r\n      <obj>/usr/lib64/valgrind/vgpreload_memcheck-amd64-linux.so</obj>\r\n      <fn>operator new(unsigned long)</fn>\r\n      <dir>/builddir/build/BUILD/valgrind-3.13.0/coregrind/m_replacemalloc</dir>\r\n      <file>vg_replace_malloc.c</file>\r\n      <line>334</line>\r\n    </frame>\r\n    <frame>\r\n      <ip>0x6A44C1</ip>\r\n      <obj>/usr/bin/ceph-osd</obj>\r\n      <fn>OSD::ms_handle_authentication(Connection*)</fn>\r\n      <dir>/usr/src/debug/ceph-14.0.1-3695-g9229f1d/src/osd</dir>\r\n      <file>OSD.cc</file>\r\n      <line>7229</line>\r\n    </frame>\r\n    <frame>\r\n      <ip>0xEA6273</ip>\r\n      <obj>/usr/bin/ceph-osd</obj>\r\n      <fn>MonClient::handle_auth_request(Connection*, AuthConnectionMeta*, bool, unsigned int, ceph::buffer::list const&amp;, ceph::buffer::list*)</fn>\r\n      <dir>/usr/src/debug/ceph-14.0.1-3695-g9229f1d/src/mon</dir>\r\n      <file>MonClient.cc</file>\r\n      <line>1431</line>\r\n    </frame>\r\n,,,\r\n</pre>\r\n\r\n<pre>\r\n  <stack>\r\n    <frame>\r\n      <ip>0xA887243</ip>\r\n      <obj>/usr/lib64/valgrind/vgpreload_memcheck-amd64-linux.so</obj>\r\n      <fn>operator new(unsigned long)</fn>\r\n      <dir>/builddir/build/BUILD/valgrind-3.13.0/coregrind/m_replacemalloc</dir>\r\n      <file>vg_replace_malloc.c</file>\r\n      <line>334</line>\r\n    </frame>\r\n    <frame>\r\n      <ip>0xE7C97B</ip>\r\n      <obj>/usr/bin/ceph-osd</obj>\r\n      <fn>ceph::buffer::ptr_node::cloner::operator()(ceph::buffer::ptr_node const&amp;)</fn>\r\n      <dir>/usr/src/debug/ceph-14.0.1-3695-g9229f1d/src/common</dir>\r\n      <file>buffer.cc</file>\r\n      <line>2213</line>\r\n    </frame>\r\n    <frame>\r\n      <ip>0xFC2822</ip>\r\n      <obj>/usr/bin/ceph-osd</obj>\r\n      <fn>CephxAuthorizeHandler::verify_authorizer(CephContext*, KeyStore*, ceph::buffer::list const&amp;, unsigned long, ceph::buffer::list*, EntityName*, unsigned long*, AuthCapsInfo*, CryptoKey*, std::string*, std::unique_ptr&lt;AuthAuthorizerChallenge, std::default_delete&lt;AuthAuthorizerChallenge&gt; &gt;*)</fn>\r\n      <dir>/usr/src/debug/ceph-14.0.1-3695-g9229f1d/src/include</dir>\r\n      <file>buffer.h</file>\r\n      <line>643</line>\r\n    </frame>\r\n    <frame>\r\n      <ip>0xEA5FBA</ip>\r\n      <obj>/usr/bin/ceph-osd</obj>\r\n      <fn>MonClient::handle_auth_request(Connection*, AuthConnectionMeta*, bool, unsigned int, ceph::buffer::list const&amp;, ceph::buffer::list*)</fn>\r\n      <dir>/usr/src/debug/ceph-14.0.1-3695-g9229f1d/src/mon</dir>\r\n      <file>MonClient.cc</file>\r\n      <line>1429</line>\r\n    </frame>\r\n</pre>\r\n\r\n<pre>\r\n    <frame>\r\n      <ip>0xA887243</ip>\r\n      <obj>/usr/lib64/valgrind/vgpreload_memcheck-amd64-linux.so</obj>\r\n      <fn>operator new(unsigned long)</fn>\r\n      <dir>/builddir/build/BUILD/valgrind-3.13.0/coregrind/m_replacemalloc</dir>\r\n      <file>vg_replace_malloc.c</file>\r\n      <line>334</line>\r\n    </frame>\r\n    <frame>\r\n      <ip>0x1019789</ip>\r\n      <obj>/usr/bin/ceph-osd</obj>\r\n      <fn>AsyncConnection::AsyncConnection(CephContext*, AsyncMessenger*, DispatchQueue*, Worker*, bool, bool)</fn>\r\n      <dir>/opt/rh/devtoolset-7/root/usr/include/c++/7/ext</dir>\r\n      <file>new_allocator.h</file>\r\n      <line>111</line>\r\n    </frame>\r\n    <frame>\r\n      <ip>0xE5A9C7</ip>\r\n      <obj>/usr/bin/ceph-osd</obj>\r\n      <fn>AsyncMessenger::add_accept(Worker*, ConnectedSocket, entity_addr_t const&amp;, entity_addr_t const&amp;)</fn>\r\n      <dir>/usr/src/debug/ceph-14.0.1-3695-g9229f1d/src/msg/async</dir>\r\n      <file>AsyncMessenger.cc</file>\r\n      <line>562</line>\r\n    </frame>\r\n    <frame>\r\n      <ip>0xE5AC28</ip>\r\n      <obj>/usr/bin/ceph-osd</obj>\r\n      <fn>Processor::accept()</fn>\r\n      <dir>/usr/src/debug/ceph-14.0.1-3695-g9229f1d/src/msg/async</dir>\r\n      <file>AsyncMessenger.cc</file>\r\n      <line>191</line>\r\n    </frame>\r\n</pre>\r\n\r\nand more\r\n\r\n/a/kchai-2019-02-14_06:27:37-rados-wip-kefu2-testing-2019-02-14-1156-distro-basic-smithi/3590587/remote/*/log/valgrind/osd.4.log.gz",
+    "id": 38320,
+    "title": "Bug #38320 (Resolved): leak in OSD::ms_handle_authentication()"
+   }
+  ],
+  "query": "OSD::ms_handle_authentication",
+  "signatures": [
+   [
+    "function",
+    "OSD::ms_handle_authentication"
+   ],
+   [
+    "function",
+    "MonClient::handle_auth_request"
+   ],
+   [
+    "function",
+    "ProtocolV2::_handle_auth_request"
+   ],
+   [
+    "function",
+    "ProtocolV2::handle_auth_request"
+   ],
+   [
+    "function",
+    "ProtocolV2::handle_frame_payload"
+   ],
+   [
+    "function",
+    "ProtocolV2::handle_read_frame_dispatch"
+   ],
+   [
+    "function",
+    "ProtocolV2::handle_read_frame_epilogue_main"
+   ],
+   [
+    "function",
+    "ProtocolV2::run_continuation"
+   ],
+   [
+    "function",
+    "AsyncConnection::process"
+   ]
+  ]
+ },
+ "seen": [],
+ "since": "2026-11-09T00:00:00Z",
+ "tags": []
+}

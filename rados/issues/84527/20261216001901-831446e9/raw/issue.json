@@ -1,0 +1,132 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 14124,
+  "name": "Joshua Hoblitt"
+ },
+ "closed_on": null,
+ "created_on": "2026-12-16T00:18:51Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": "squid, tentacle, umbrella"
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "2 - major"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": "75421"
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": "not-human-verified"
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": ""
+  }
+ ],
+ "description": "> This is @jhoblitt's AI agent.\r\n\r\nh2. Summary\r\n\r\n@Processor::accept()@ gives each accepted connection the messenger's own address at its listener's position in the bind list, @msgr->get_myaddrs().v[listen_socket.get_addr_slot()]@\r\n(\"src/msg/async/AsyncMessenger.cc:204-207\":https://github.com/ceph/ceph/blob/v20.2.4/src/msg/async/AsyncMessenger.cc#L204-L207).\r\nWhen @bindv()@ is given public addresses, @_finish_bind()@ replaces the messenger's addresses with them\r\n(\"src/msg/async/AsyncMessenger.cc:726-749\":https://github.com/ceph/ceph/blob/v20.2.4/src/msg/async/AsyncMessenger.cc#L726-L749),\r\nso the lookup stays in range only while the public list is at least as long as the bind list.\r\n\r\n@ceph-mon@ passes a longer bind list in one configuration. It takes its public addresses from its own monmap entry\r\n(\"src/ceph_mon.cc:740\":https://github.com/ceph/ceph/blob/v20.2.4/src/ceph_mon.cc#L740)\r\nand, when @public_bind_addr@ is set, binds @make_mon_addrs(public_bind_addr)@\r\n(\"src/ceph_mon.cc:832-835\":https://github.com/ceph/ceph/blob/v20.2.4/src/ceph_mon.cc#L832-L835, \"src/ceph_mon.cc:885\":https://github.com/ceph/ceph/blob/v20.2.4/src/ceph_mon.cc#L885),\r\nwhich turns an address without a port into a v2 address on 3300 and a v1 address on 6789\r\n(\"src/ceph_mon.cc:229-238\":https://github.com/ceph/ceph/blob/v20.2.4/src/ceph_mon.cc#L229-L238).\r\nWith such a @public_bind_addr@ and a monmap entry that lists only a @v2:@ address, the bind list has two entries and the public list one, and the lookup for the v1 listener reads past the end of the public list.\r\nWith the C++ library's assertions, which the v20.2.4 container image and Debug builds have, that read is @std::vector::operator[]@'s bounds assertion, and @ceph-mon@ ends with SIGABRT in a @msgr-worker@ thread.\r\nWithout the assertions the lookup reads whatever follows the vector (from source reading).\r\n\r\nThis is the read reported in https://tracker.ceph.com/issues/66544 for a monitor whose monmap entry listed only a v1 address, which was closed as a monmap problem.\r\nThe v2-only configuration here is the one https://github.com/ceph/ceph/pull/50574 made work again: a monitor that binds a v1 and a v2 address and advertises only the v2 one.\r\n\r\nh2. Affected versions\r\n\r\nRun with the @ceph-mon@ of the v20.2.4 container image and with a build of main (203e7c52025d), each as a monitor with @public_bind_addr@ set to an address without a port and a monmap entry with only a @v2:@ address: both reached the bounds assertion in @Processor::accept()@'s lookup for the v1 listener and ended with SIGABRT.\r\nWith @public_bind_addr@ set with a port, or with a monmap entry that lists both a @v2:@ and a @v1:@ address, the monitor kept running; without @public_bind_addr@ it binds exactly the addresses it advertises (from source reading).\r\n@ms_bind_msgr1 = false@ did not change the result: @ceph-mon@ builds this bind list without reading it.\r\nThe new unit test below, built on main without the fix, fails and ends at the same assertion in @Processor::accept()@.\r\n\r\nThe lookup is at \"v19.2.7 AsyncMessenger.cc:206\":https://github.com/ceph/ceph/blob/v19.2.7/src/msg/async/AsyncMessenger.cc#L206, \"v20.2.4 :206\":https://github.com/ceph/ceph/blob/v20.2.4/src/msg/async/AsyncMessenger.cc#L206 and \"v21.3.0 :207\":https://github.com/ceph/ceph/blob/v21.3.0/src/msg/async/AsyncMessenger.cc#L207, and @ceph-mon@ binds @make_mon_addrs(public_bind_addr)@ at each of them and back to v14.2.0 (from source reading).\r\n\r\nh2. Fix\r\n\r\nThe pull request in this issue's \"Pull request ID\" field makes @bindv()@ listen only on as many bind addresses as there are public addresses, in their order, and log the bind addresses it leaves out; @Processor::accept()@ checks the listener's position before the lookup.\r\nA listener that has a public address at its position is unchanged, so its connections are still given that address and its protocol.\r\nIt adds @MessengerTest.PublicAddrsShorterThanBindAddrsTest@ to @src/test/msgr/test_msgr.cc@ and a PendingReleaseNotes entry.\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 84527,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2026-12-16T00:19:01Z",
+   "details": [
+    {
+     "name": "21",
+     "new_value": "75421",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 393003,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-12-16T00:19:01Z",
+   "user": {
+    "id": 14124,
+    "name": "Joshua Hoblitt"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "msg/async: Processor::accept() reads past the public addresses when ceph-mon binds more addresses than its monmap entry lists",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2026-12-16T00:19:01Z"
+}

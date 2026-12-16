@@ -1,0 +1,9 @@
+signature: assert: len == s.length(v)
+signature: assert: r == 0
+signature: function: ClientReadCompleter::finish_single_request
+signature: function: ECBackend::objects_read_async
+query: len s.length(v) ClientReadCompleter::finish_single_request
+found: 84449: Bug #84449 (New): crimson/osd: Fast EC reads abort in ECCommon::ReadPipeline::complete_read_op with interval_map.h:177 ceph_assert(len == s.length(v)): ECBackend::_read rounds the read up to a whole stripe past the end of the object
+excerpt: 84449: h3. Summary On Fast EC pools (allow_ec_optimizations, 16 KiB stripe_unit) crimson OSDs abort when a client reads an object whose last stripe holds at most 12 KiB of data (with 16 KiB chunks: the object ends in chunk 0 of its last stripe, short of that chunk's last 4 KiB page): <pre> src/common/inter
+found: 78400: Bug #78400 (Duplicate): FastEC (allow_ec_optimizations): OSD ceph_assert(r == 0) after decode() on reconstruct-read; crash-loops OSDs and takes EC pool inactive; persists in v20.2.2
+excerpt: 78400: h2. Summary On erasure-coded CephFS data pools with @allow_ec_optimizations@ (FastEC) enabled, OSDs abort with @ceph_assert(r == 0)@ immediately after an EC @decode()@ in the reconstruct-read path (and a related @interval_map.h@ assertion via @complete_read_op@). It triggers on recovery/backfill rea

@@ -1,0 +1,18 @@
+signature: function: Monitor::handle_auth_request
+signature: function: ProtocolV2::_handle_auth_request
+signature: function: Monitor::shutdown
+signature: function: Monitor::ms_handle_reset
+signature: function: Monitor::lock
+query: Monitor::handle_auth_request
+found: 84543: Bug #84543 (New): mon: "ceph ping mon.X" times out when mon.X is out of quorum (msgr2): qa/workunits/mon/ping.py fails
+excerpt: 84543: "ceph ping mon.X" to a monitor that is not in quorum gets no reply and fails after mon_client_ping_timeout (30 s) with "[errno 110] RADOS timed out (error calling ping_monitor)". Pings to monitors in quorum answer in about 0.2 s. qa/workunits/mon/ping.py (added in 2013) tests exactly this. After "ce
+found: 84309: Bug #84309 (New): mon: verify authorizers with the monitor key only
+excerpt: 84309: h2. Current state Only monitors authenticate to a monitor with a CephX authorizer, and they seal its ticket with the monitor key, as the comment in "Monitor::get_authorizer()":https://github.com/ceph/ceph/blob/822f554890ddca53db063af34fa67a08a3395514/src/mon/Monitor.cc#L6638-L6639 says. @Monitor::ha
+found: 75738: Bug #75738 (In Progress): ceph-mon segfault (probably during shutdown)
+excerpt: 75738: - https://pulpito.ceph.com/yuriw-2026-03-23_14:35:00-fs-wip-rocky10-branch-of-the-day-2026-03-22-1774160434-tentacle-distro-default-trial/117815/ This was seen in a fs suite test jobs with rocky10. From @./remote/trial195/log/ceph-mon.c.log.gz@: <pre> -8> 2026-03-23T17:33:35.284+0000 7f319c5236c0 1 
+found: 54603: Bug #54603 (New): Valgrind reports memory "Leak_IndirectlyLost" errors on ceph-mon in "buffer::ptr_node::create_hypercombined".
+excerpt: 54603: /a/yuriw-2022-03-16_20:38:07-rados-wip-yuri3-testing-2022-03-16-1030-distro-default-smithi/6739491 Valgrind reports Leak_IndirectlyLost error on mon.a: <pre> <error> <unique>0x2c9d840</unique> <tid>1</tid> <threadname>ceph-mon</threadname> <kind>Leak_IndirectlyLost</kind> <xwhat> <text>24 bytes in 1
+found: 41429: Bug #41429 (Resolved): Incorrect logical operator in Monitor::handle_auth_request()
+excerpt: 41429: When checking auth_mode against AUTH_MODE_MON and AUTH_MODE_MON_MAX in Monitor::handle_auth_request(), a logical AND (&&) operator produces a contradiction.
+found: 38372: Bug #38372 (Resolved): segfault in "AuthMonitor::increase_max_global_id()"
+excerpt: 38372: <pre> 2019-02-18T20:26:29.795 INFO:tasks.ceph.mon.a.smithi029.stderr:*** Caught signal (Segmentation fault) ** 2019-02-18T20:26:29.796 INFO:tasks.ceph.mon.a.smithi029.stderr: in thread 7fc7f92ef700 thread_name:msgr-worker-2 2019-02-18T20:26:29.816 INFO:tasks.ceph.mon.a.smithi029.stderr: ceph version

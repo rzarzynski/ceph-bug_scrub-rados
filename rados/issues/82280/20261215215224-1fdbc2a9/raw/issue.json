@@ -1,0 +1,252 @@
+{
+ "assigned_to": {
+  "id": 4848,
+  "name": "Fr\u00e9d\u00e9ric NASS"
+ },
+ "attachments": [],
+ "author": {
+  "id": 4848,
+  "name": "Fr\u00e9d\u00e9ric NASS"
+ },
+ "category": {
+  "id": 117,
+  "name": "Performance/Resource Usage"
+ },
+ "closed_on": null,
+ "created_on": "2026-10-29T09:15:05Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": "umbrella,tentacle"
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": "73232"
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": "scrubbed-2026-12-07"
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": ""
+  }
+ ],
+ "description": "h3. Summary\r\n\r\nWhen the upmap balancer has to move a significant number of PG shards into a CRUSH bucket, the shards it moves land at position 0 of the PG (the primary, shard 0 for EC pools) far more often than at any other position. PG counts end up perfectly balanced, but the OSDs in that bucket end up with several times the average number of primaries, so they take several times the average client read load.\r\n\r\nh3. Observed in production\r\n\r\nReef 18.2.7, 1,600 NVMe OSDs, EC 6+2 pool with 16,384 PGs, failure domain rack (80 racks x 2 hosts), identical CRUSH weights, balancer in upmap mode, no primary affinity or pg_upmap_primary set.\r\n\r\n* PG counts are balanced: ~84 shards per OSD.\r\n* Primaries in the EC pool are not: mean 10 per OSD, but ~50 per OSD on the two hosts of one rack, and 22-25 on the next five hosts.\r\n* 94% of the primaries on those two hosts (953 of 1,019) were placed there by pg_upmap_items, against 28% across the pool.\r\n* One of these two hosts was added to the cluster after the others.\r\n* Host read load follows primary count, and the two hosts hit osd_client_message_cap first during read bursts (see #62512).\r\n\r\nh3. Cause\r\n\r\nTwo places in the upmap code always scan PG positions from 0 upwards and keep the first candidate:\r\n\r\n# @CrushWrapper::_choose_type_stack()@, in the loop after \"check if any buckets have overfull leaves but no underfull candidates\": when an intermediate bucket (e.g. a rack) has overfull leaves but no underfull candidates, the first alternative bucket that has underfull OSDs is handed to the lowest position whose leaves are overfull. That is usually position 0.\r\n# @OSDMap::find_best_remap()@ keeps the position whose original OSD has the largest deviation, using a strict @>@. Deviations are integer PG counts minus a common target, so ties are frequent, and a tie always goes to the lowest position.\r\n\r\nNeither function looks at primaries. The effect is a systematic bias in which shard the balancer moves. It stays mild in normal operation but becomes extreme when the balancer, rather than CRUSH, has to fill a bucket from other buckets. One way to get there is a rack whose bucket weight is lower than the sum of its OSD weights: @calc_pg_upmaps()@ targets leaf weights (@_get_take_weight_osd_map()@), while CRUSH follows bucket weights.\r\n\r\nThe code is unchanged in Reef, Squid, Tentacle and main.\r\n\r\nh3. Reproduction\r\n\r\nOffline with osdmaptool 19.2.3 (function bodies identical to Reef):\r\n* 40 racks x 2 hosts x 4 OSDs.\r\n* A pool of size 8 with \"chooseleaf indep 0 type rack\" (EC 6+2 stand-in).\r\n* rack00 starts with one host. The second host is added later, with rack00 at a bucket weight of 2 instead of 8.\r\n\r\nAfter @osdmaptool --upmap --upmap-deviation 1 --upmap-active@:\r\n\r\n|_. |_. stock |_. patched |\r\n| primaries per OSD in rack00 (pool mean 8.0) | 23-36 | 3-14 |\r\n| share of rack00 primaries placed by upmap | 94% | 76-82% |\r\n| shards moved between racks that land at position 0 | 39-42% | 12-15% |\r\n| shards moved within a rack that land at position 0 | 20% | 14% |\r\n| PGs per OSD after balancing | 63 everywhere | 63 everywhere |\r\n\r\nAn unbiased distribution would put 12.5% of moves at each position.\r\n\r\nThe new unit test @OSDMapTest.calc_pg_upmaps_no_primary_bias@ (20 racks x 2 hosts x 4 OSDs, size-8 EC pool, rack-0 at 1/4 of its weight):\r\n* Without the fix: 34.6% of remapped shards at position 0, and 19.4 primaries per OSD in rack-0 against a mean of 6.4.\r\n* With the fix: 13.8% at position 0, and 7.5 primaries per OSD in rack-0.\r\n\r\nh3. Proposed fix\r\n\r\nSeed both scans with @pg.ps()@: start at position @seed % size@ instead of 0 and wrap around. The balancer still does not consider primaries, but moved shards are spread evenly over positions, so the primary distribution keeps following CRUSH. In the tests above it makes the same number of changes and reaches the same PG distribution.\r\n\r\nExisting pg_upmap_items are not touched. Only new balancer moves are affected, so an upgrade causes no data movement, and existing skews are not corrected by themselves.\r\n\r\nWorkaround: primary affinity on the affected OSDs.\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 82280,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2026-10-29T09:15:54Z",
+   "details": [
+    {
+     "name": "21",
+     "new_value": "73232",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 380784,
+   "notes": "Fix proposed in https://github.com/ceph/ceph/pull/73232",
+   "private_notes": false,
+   "updated_on": "2026-10-29T09:15:54Z",
+   "user": {
+    "id": 4848,
+    "name": "Fr\u00e9d\u00e9ric NASS"
+   }
+  },
+  {
+   "created_on": "2026-11-05T21:33:53Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "13",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 383427,
+   "notes": "ACK; will take a look.",
+   "private_notes": false,
+   "updated_on": "2026-11-05T21:33:53Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-11-12T22:10:55Z",
+   "details": [],
+   "id": 385197,
+   "notes": "Bump up",
+   "private_notes": false,
+   "updated_on": "2026-11-12T22:10:55Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-11-19T20:48:05Z",
+   "details": [],
+   "id": 386655,
+   "notes": "Bump up (need to review)",
+   "private_notes": false,
+   "updated_on": "2026-11-19T20:48:05Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-11-25T21:10:03Z",
+   "details": [],
+   "id": 387988,
+   "notes": "Bump up (needs careful review)",
+   "private_notes": false,
+   "updated_on": "2026-11-25T21:10:03Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-12-07T20:25:07Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": "4848",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 390666,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-12-07T20:25:07Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2026-12-07T20:25:31Z",
+   "details": [
+    {
+     "name": "31",
+     "new_value": "scrubbed-2026-12-07",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 390668,
+   "notes": "Bug scrub: It is a bug with a fix, but its Backport field is empty: it should name the releases that need the fix, or say none do; PR 73232 fixes it, but nobody is assigned to it. Who should fix it: FredNass (on GitHub), as they wrote PR 73232",
+   "private_notes": false,
+   "updated_on": "2026-12-07T20:25:31Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2026-12-15T21:52:24Z",
+   "details": [
+    {
+     "name": "2",
+     "new_value": "umbrella,tentacle",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 392998,
+   "notes": "Thanks Junior, I'm adding the backports to this tracker.",
+   "private_notes": false,
+   "updated_on": "2026-12-15T21:52:24Z",
+   "user": {
+    "id": 4848,
+    "name": "Fr\u00e9d\u00e9ric NASS"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 13,
+  "is_closed": false,
+  "name": "Fix Under Review"
+ },
+ "subject": "mgr/balancer: upmap balancer biases remapped shards towards position 0, skewing primaries (EC shard 0)",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2026-12-15T21:52:24Z"
+}

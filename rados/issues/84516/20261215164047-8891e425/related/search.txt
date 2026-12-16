@@ -1,0 +1,6 @@
+signature: function: MigratingSource::suspend_migration
+signature: function: PrimaryLogPG::on_change
+signature: function: MigratingSource::exit
+query: MigratingSource::suspend_migration
+found: 82962: Bug #82962 (Fix Under Review): pool migration: a source PG reserved again while its suspension drains never finishes migrating
+excerpt: 82962: <pre> Pool migration (https://github.com/ceph/ceph/pull/69112, not merged yet) suspends a source PG's migration in `MigratingSource::suspend_migration()`. If copies are still in flight, `PrimaryLogPG::on_pool_migration_source_suspended()` sets the quiesce reason SUSPEND_NEEDED and returns. When the 

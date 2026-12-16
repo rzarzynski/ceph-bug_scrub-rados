@@ -1,0 +1,76 @@
+{
+ "reporter": {
+  "issues": 73,
+  "name": "Yite Gu"
+ },
+ "search": {
+  "found": [
+   {
+    "datetime": "2022-03-01T06:09:59Z",
+    "description": "Whenever I try to perform any cluster-interaction with the <pre>rbd</pre> tool on Windows Server 2019, I get the following error:\r\n\r\n<pre>\r\n2022-02-28T16:17:06.511Eastern Standard Time 4 -1 ../src/msg/msg_types.h: In function 'void entity_addr_t::set_port(int)' thread 4 time 2022-02-28T16:17:06.495704Eastern Standard Time\r\n../src/msg/msg_types.h: 364: ceph_abort_msg(\"abort() called\")\r\n\r\n ceph version 16.2.5 (0883bdea7337b95e4b611c768c0279868462204a) pacific (stable)\r\n</pre>\r\n\r\n(and, of course, a failure to actually connect) - leaving Windows hosts completely unusable in the cluster as clients.\r\n\r\nIn particular, I am testing with <pre>rbd ls [POOLNAME]</pre>, which works perfectly fine on a cluster node and lists my test image in the specific pool:\r\n\r\n<pre>\r\n[00:50:29] root@[REDACTED_H1]:~ # rbd ls [REDACTED_P1]_rbd_hyperv_0\r\ntest\r\n</pre>\r\n\r\nThe key has been generated with, I believe, the proper capabilities needed:\r\n\r\n<pre>\r\nclient.[REDACTED_H2]\r\n        key: [REDACTED_K1]\r\n        caps: [mgr] profile rbd pool=[REDACTED_P1]_rbd_hyperv_0 network [REDACTED_PREFIX1]:10:12:64:82/128\r\n        caps: [mon] profile rbd network [REDACTED_PREFIX1]:10:12:64:82/128\r\n        caps: [osd] profile rbd pool=[REDACTED_P1]_rbd_hyperv_0 network [REDACTED_PREFIX1]:10:12:64:82/128\r\n</pre>\r\n\r\nThe Windows MSI installer was used, using the latest build available from the Cloudbase page (https://cloudbase.it/ceph-for-windows/) at the time, on February 24, 2022.\r\n\r\nThe ceph.conf file used on the client is as follows:\r\n\r\n<pre>\r\n[global]\r\n    log to stderr = true\r\n    ; Uncomment the following in order to use the Windows Event Log\r\n    ;log to syslog = true\r\n\r\n    run dir = C:/ProgramData/ceph/out\r\n    crash dir = C:/ProgramData/ceph/out\r\n\r\n    ; Use the following to change the cephfs client log level\r\n    ; debug client = 2\r\n[client]\r\n    keyring = C:/ProgramData/ceph/keyring\r\n    ;log file = C:/ProgramData/ceph/out/$name.$pid.log\r\n    admin socket = C:/ProgramData/ceph/out/$name.$pid.asok\r\n\r\n    ;client_permissions = true\r\n    ; client_mount_uid = 1000\r\n    ; client_mount_gid = 1000\r\n[global]\r\n    ; None of these apparently works.\r\n    ;mon host = [[REDACTED_PREFIX1]:10:12:64:14]\r\n    ;mon host = [REDACTED_H1]:3300,\r\n    mon host = [[REDACTED_H1]]\r\n    ms_bind_ipv6 = true\r\n    ms_bind_ipv4 = false\r\n    ;public_network = [REDACTED_PREFIX1]::/64\r\n</pre>\r\n\r\nInterestingly, though perhaps unrelated to this issue, the log is created with \"client.admin.\" prefix, despite the client name being wholly different in the keyring file. Specifying \"id\" (either at runtime via --id or in the configuration file itself) has no change in this behavior.\r\n\r\nPlease let me know if you would like me to run any further tests.",
+    "id": 54431,
+    "title": "Bug #54431 (Resolved): set_port() fails on Windows rbd clients on IPv6-only clusters"
+   },
+   {
+    "datetime": "2020-11-24T05:01:30Z",
+    "description": "It's incorrect usage of the command since an IP address is required but we should not abort IMHO.\r\n\r\n<pre>\r\n$ monmaptool --create --add nodeA --clobber monmap                                                                                                                             \r\nmonmaptool: monmap file monmap                                                                                                                                                                                                               \r\nmonmaptool: generated fsid cff848fa-b3b4-4f8b-a026-0ae94c694ee9                                                                                                                                                                              \r\n/home/brad/working/src/ceph/src/msg/msg_types.h: In function 'void entity_addr_t::set_port(int)' thread 7fc74a2fcc00 time 2020-11-24T15:00:36.670929+1000                                                                                    \r\n/home/brad/working/src/ceph/src/msg/msg_types.h: 364: ceph_abort_msg(\"abort() called\")                                                                                                                                                       \r\n ceph version 16.0.0-7474-ge0240b9af46 (e0240b9af46ce20afaca15c10d81bae77b2c1fa3) pacific (dev)                                                                                                                                              \r\n 1: (ceph::__ceph_abort(char const*, int, char const*, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)+0xf6) [0x7fc74c3cc9e0]                                                                        \r\n 2: (entity_addr_t::set_port(int)+0xa6) [0x563af35ebff0]                                                                                                                                                                                     \r\n 3: main()                                                                                                                                                                                                                                   \r\n 4: __libc_start_main()                                                                                                                                                                                                                      \r\n 5: _start()                                                                                                                                                                                                                                 \r\n*** Caught signal (Aborted) **                                                                                                                                                                                                               \r\n in thread 7fc74a2fcc00 thread_name:monmaptool                                                                        \r\n2020-11-24T15:00:36.671+1000 7fc74a2fcc00 -1 /home/brad/working/src/ceph/src/msg/msg_types.h: In function 'void entity_addr_t::set_port(int)' thread 7fc74a2fcc00 time 2020-11-24T15:00:36.670929+1000                                       \r\n/home/brad/working/src/ceph/src/msg/msg_types.h: 364: ceph_abort_msg(\"abort() called\")\r\n</pre>",
+    "id": 48336,
+    "title": "Bug #48336 (Resolved): monmaptool --create --add nodeA --clobber monmap aborts in entity_addr_t::set_port()"
+   }
+  ],
+  "query": "abort() called entity_addr_t::set_port",
+  "signatures": [
+   [
+    "abort",
+    "abort() called"
+   ],
+   [
+    "function",
+    "entity_addr_t::set_port"
+   ],
+   [
+    "function",
+    "ProtocolV2::handle_hello"
+   ],
+   [
+    "function",
+    "ProtocolV2::handle_frame_payload"
+   ],
+   [
+    "function",
+    "ProtocolV2::handle_read_frame_dispatch"
+   ],
+   [
+    "function",
+    "ProtocolV2::_handle_read_frame_epilogue_main"
+   ],
+   [
+    "function",
+    "ProtocolV2::_handle_read_frame_segment"
+   ],
+   [
+    "function",
+    "ProtocolV2::run_continuation"
+   ],
+   [
+    "function",
+    "AsyncConnection::process"
+   ],
+   [
+    "function",
+    "EventCenter::process_events"
+   ],
+   [
+    "function",
+    "entity_addrvec_t::decode"
+   ],
+   [
+    "function",
+    "ProtocolV1::handle_server_banner_and_identify"
+   ]
+  ]
+ },
+ "seen": [],
+ "since": "2026-11-09T00:00:00Z",
+ "tags": []
+}

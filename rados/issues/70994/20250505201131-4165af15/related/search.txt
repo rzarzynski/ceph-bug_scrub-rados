@@ -1,0 +1,21 @@
+signature: function: PeeringState::append_log
+signature: function: PeeringState::add_log_entry
+query: PeeringState::append_log
+found: 84447: Bug #84447 (New): crimson/osd: EC primary sends sub-writes to a shard out of version order (PG::send_message_osd_cluster yields mid-batch); replica aborts in PeeringState::add_log_entry ceph_assert(e.version > info.last_update)
+excerpt: 84447: h3. Summary On a crimson EC pool, the primary sent the sub-writes for two consecutive PG log versions to one shard in reverse order: 35'228 first, then 35'227. The replica applies sub-writes in the order they arrive, so @PeeringState::add_log_entry()@ received 35'227 with @last_update@ already at 35
+found: 82581: Bug #82581 (Fix Under Review): optimized EC: pwlc rolled back in peering is re-adopted from a peer's stale copy; replicas assert PGLog.h:673 on the first write after activation
+excerpt: 82581: After a whole-cluster restart of an optimized EC pool, replicas abort on the first write of the new interval at <pre>PGLog.h:673 ceph_assert(head.version == 0 || e.version.version > head.version)</pre> through @PGLog::IndexedLog::add <- PeeringState::add_log_entry <- PeeringState::append_log <- ECBa
+found: 80205: Bug #80205 (Resolved): bool PeeringState::append_log_entries_update_missing(..) ceph_assert(entries.begin()->version > info.last_update)
+excerpt: 80205: * Seen recently in https://pulpito.ceph.com/jjperez-2026-09-01_13:33:40-crimson-rados-wip-perezjos-crimson-only-01-09-2026-PR71057-distro-debug-trial/527944 * osd.1: <pre><code class="shell"> ERROR 2026-09-01 22:10:57,170 [shard 1:main] osd - /ceph/rpmbuild/BUILD/ceph-21.3.0-2647-g9636a944/src/osd/P
+found: 76287: Bug #76287 (Resolved): SeaStore: keys not removed in omap_rm_keys
+excerpt: 76287: http://pulpito.ceph.com/xuxuehan-2026-04-27_04:29:46-crimson-rados:thrash-wip-new-128-distro-debug-trial/179259/ *pg log 34'38, 34'39 and 34'40 should have been removed while it's not* <pre> DEBUG 2026-04-27 05:56:54,730 [shard 0:main] osd - pg_epoch 38 pg[3.a( v 38'43 (34'37,38'43] local-lis/les=37
+found: 75816: Bug #75816 (New): rados/mgr/ PeeringState::add_log_entry - src/osd/PeeringState.cc: 4682: FAILED ceph_assert(e.version > info.last_update) assert
+excerpt: 75816: This issue was discovered as part of the Watcher Role - as documented here: https://tracker.ceph.com/projects/rados/wiki/Watcher_Role#2026-03-30-Lee Issue 4 on the list at first I thought might be a deuplicate of https://tracker.ceph.com/issues/58417 and after analysis from @bscales it turns out thi
+found: 73997: Bug #73997 (Resolved): tentacle: file contents fail to get flushed between container restarts
+excerpt: 73997: Ceph-CSI contains a test that does the following: 1. create a container 2. have the container create a new file and write a few bytes of data to it 3. exit the container 4. create a new container 5. read the contents of the just created file When step 5 is performed, the file is read (correct size),
+found: 73978: Bug #73978 (Need More Info): SIGABRT on SeaStoreS::on_error: (op_omap_rmkeyrange)
+excerpt: 73978: * Though it was a duplicate of https://tracker.ceph.com/issues/69402 but it is closed, so opening this instead, * First seen in https://pulpito.ceph.com/jjperez-2025-11-21_10:26:28-crimson-rados-wip-perezjos-crimson-only-20-11-2025-PR66336-distro-crimson-debug-smithi/8617982 * osd.1 <pre><code class
+found: 73314: Bug #73314 (Resolved): PeeringState::PeeringMachine abort(we got a bad state machine event)
+excerpt: 73314: Found in https://pulpito.ceph.com/jjperez-2025-09-29_11:43:50-crimson-rados-wip-perezjos-crimson-only-29-09-2025-PR65707-distro-crimson-debug-smithi/8524850/ <pre><code class="shell"> # zgrep -A 3 -B 3 -e Aborting /a/jjperez-2025-09-29_11:43:50-crimson-rados-wip-perezjos-crimson-only-29-09-2025-PR65
+found: 71204: Bug #71204 (Resolved): thrash_simple: waiting on 1 (due to racing error request replies)
+excerpt: 71204: needs investigation/info Note: this is *not* recovery related https://pulpito.ceph.com/matan-2025-05-05_09:22:41-crimson-rados-wip-matanb-crimson-only-do_recovery-distro-crimson-smithi/8271051 <pre> 2025-05-05T11:14:29.571 INFO:tasks.rados.rados.0.smithi028.stdout:3999: finishing write tid 4 to smit

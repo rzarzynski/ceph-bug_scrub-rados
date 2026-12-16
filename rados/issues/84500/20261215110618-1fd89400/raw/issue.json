@@ -1,0 +1,136 @@
+{
+ "assigned_to": {
+  "id": 14639,
+  "name": "Jamie Pryde"
+ },
+ "attachments": [],
+ "author": {
+  "id": 14637,
+  "name": "Alex Ainscow"
+ },
+ "closed_on": null,
+ "created_on": "2026-12-15T11:04:49Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": ""
+  }
+ ],
+ "description": "<pre>\r\nPrimaryLogPG::on_shutdown() (src/osd/PrimaryLogPG.cc:13880) clears the pool migration state\r\n(cancel_pool_migration_copy_ops(), PrimaryLogPG.cc:11319: pool_migration_copy_tids,\r\npool_migrations_in_flight, pool_migration_head_copy_in_flight,\r\npool_migration_clones_in_flight), cancels the copy ops with op_cancel(tids, -ECANCELED), and\r\nzeroes recovery_ops_active (cancel_recovery()). It does not change last_peering_reset or\r\npool_migration_quiesce_reason.\r\n\r\nC_Migrate::finish() (PrimaryLogPG.cc:15956) checks the in-flight set only when\r\nr == -ECANCELED:\r\n\r\n    if (r == -ECANCELED) {\r\n      if (!pg->pool_migrations_in_flight.count(oid)) {\r\n        // Objecter/OSD shutdown path\r\n        return;\r\n      }\r\n\r\nA copy whose reply the Objecter handled just before op_cancel() is not cancelled: its\r\nC_Migrate is already queued on the Objecter finisher (C_OnFinisher) with r=0, waiting for the\r\nPG lock. When on_shutdown() releases the lock, it runs with stale == false (the interval has\r\nnot changed) and no quiesce reason, so it carries on as if the PG were still migrating:\r\n\r\n* COPY_HEAD: finish_recovery_op() hits ceph_assert(recovery_ops_active > 0)\r\n  (src/osd/PG.cc:506).\r\n* COPY_DELETE_NEXT for an object that is not the watermark:\r\n  pool_migration_source_start_delete() hits\r\n  ceph_assert(pool_migrations_in_flight.contains(pool_migration_watermark))\r\n  (PrimaryLogPG.cc:16115).\r\n* COPY_DELETE_NEXT for the watermark object: it submits a source delete on the shut-down PG,\r\n  and for a clone then hits ceph_assert(pg->pool_migration_clones_in_flight.count(head))\r\n  (PrimaryLogPG.cc:16015).\r\n\r\nThis needs a slow shutdown (osd_fast_shutdown=false, as vstart clusters and the\r\nrados/verify valgrind jobs use). With the default fast shutdown the OSD exits before\r\non_shutdown() runs. It would show as an OSD abort at stop in a run that migrates a pool.\r\n\r\nFound by reading the code while reviewing PR 74799 (osd: wait for the last commits of the PGs\r\nbefore the op threads stop), whose new wait does not cover a transaction queued this way; not\r\nreproduced. Line numbers are at main 27dbfbb50df. PR 74952 (pool migration fix pack 2, head\r\nf8d9389bf2d) reworks the r=0 COPY_DELETE_NEXT path (batch clone deletion) but still checks the\r\nin-flight set only for -ECANCELED.\r\n\r\nPossible fix: in C_Migrate::finish(), return for any r once the PG has shut down\r\n(pg->is_deleting(), set by PeeringState::shutdown()), or when oid is no longer in\r\npool_migrations_in_flight.\r\n</pre>",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 84500,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2026-12-15T11:06:18Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": "14639",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 392757,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-12-15T11:06:18Z",
+   "user": {
+    "id": 14637,
+    "name": "Alex Ainscow"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "osd: pool migration: a copy that completes as a PG shuts down runs C_Migrate::finish() with r=0 and can hit an assert (slow shutdown only)",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2026-12-15T11:06:18Z"
+}

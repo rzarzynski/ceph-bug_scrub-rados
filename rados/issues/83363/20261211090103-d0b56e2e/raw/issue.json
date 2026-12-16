@@ -1,0 +1,212 @@
+{
+ "assigned_to": {
+  "id": 14637,
+  "name": "Alex Ainscow"
+ },
+ "attachments": [],
+ "author": {
+  "id": 14637,
+  "name": "Alex Ainscow"
+ },
+ "closed_on": null,
+ "created_on": "2026-11-20T14:35:58Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Q/A"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": "tentacle,umbrella"
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "2 - major"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": "75175"
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": "scrubbed-2026-12-07"
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": ""
+  }
+ ],
+ "description": "<pre>\r\nIn https://github.com/ceph/ceph/pull/72643 (pools over zones), an optimized EC pool can change num_zones. If num_zones\r\ndrops and rises again while partial writes are in flight, a nonprimary shard asserts during peering:\r\n\r\n  ./src/osd/PeeringState.cc: 8616: FAILED ceph_assert(ps->info.last_update >= pwlc.first)\r\n   in PeeringState::Stray::react(const MInfoRec&)\r\n\r\nSeen in https://pulpito.ceph.com/aainscow-2026-11-20_08:09:56-rados:thrash-erasure-code-stretch-wip-aainscow-stretch-fixpack-261119-distro-default-smithi/774990/\r\n(num-zones-flip thrasher, isa k=2 m=1, num_zones 2), 1 of the 12 num_zones-flip jobs with EC optimizations in that run.\r\nPG 3.e, shards 0-2 in one zone and 3-5 in the other, nonprimary shards 1 and 4, primary osd.7:\r\n\r\n- e771, num_zones 2 -> 1: partial writes 770'1617 and 770'1618, which skip shards 1 and 4, are in flight.\r\n- e772: proc_master_log() keeps both, and PGBackend::partial_write() advances pwlc for pool.nonprimary_shards,\r\n  which is now shard 1 only: shard 1 reaches 770'1618, shard 4 stays at 767'1616. The PG does not go active.\r\n- e774, num_zones 1 -> 2: shard 4's range ends earliest, so osd.11(4) supplies the authoritative log, head\r\n  767'1616. consider_adjusting_pwlc(767'1616) logs \"shard 1 pwlc rolled backward to 767'1616,767'1616\", although\r\n  shard 1 (osd.4) is at 766'1607. Keeping 1617 and 1618 makes its range 767'1616..770'1618, and the primary\r\n  sends it with last_update 770'1618.\r\n- osd.4 is at 766'1607, below 767'1616, and asserts.\r\n\r\nThe shard missed no write that touched it; only the range is wrong.\r\n\r\nconsider_adjusting_pwlc() sets a range that ends past the head to (head, head), so it also moves the start\r\npast a shard still below the head. consider_rollback_pwlc() keeps the start in the same case. While num_zones\r\ndoes not change, every nonprimary shard's range moves together, so the head never falls inside another shard's\r\nrange; the num_zones change is what separates them.\r\n\r\nIt needs partial writes in flight when num_zones drops, and num_zones raised again before the PG goes active at\r\nthe lower count. The num-zones-flip thrasher (https://github.com/ceph/ceph/pull/74061) raised it 2.6 s after lowering\r\nit, while PG 3.e was still in WaitUpThru; main's QA only changes num_zones with no I/O in flight and waits for\r\nactive+clean in between.\r\n\r\nFix: roll back only the end of the range, and move the start only when the head is below it. Unit test\r\nPeeringStateTest.PartialWriteNumZonesFlip (2+1 over two zones, num_zones 2 -> 1 -> 2) fails with the assert above\r\non main (a62dfc246c3) and passes with the fix.\r\n</pre>\r\n\r\nRaised by Claude Code (https://claude.com/claude-code).",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 83363,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2026-11-30T20:37:21Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "13",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 389003,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-11-30T20:37:21Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2026-12-07T20:35:35Z",
+   "details": [
+    {
+     "name": "31",
+     "new_value": "scrubbed-2026-12-07",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 390687,
+   "notes": "Bug scrub: It is a bug with a fix, but its Backport field is empty: it should name the releases that need the fix, or say none do. Who should fix it: Alex Ainscow, as it is assigned to them",
+   "private_notes": false,
+   "updated_on": "2026-12-07T20:35:35Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2026-12-10T15:55:36Z",
+   "details": [
+    {
+     "name": "2",
+     "new_value": "tentacle,umbrella",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 391758,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-12-10T15:55:36Z",
+   "user": {
+    "id": 14637,
+    "name": "Alex Ainscow"
+   }
+  },
+  {
+   "created_on": "2026-12-11T08:59:45Z",
+   "details": [
+    {
+     "name": "21",
+     "new_value": "75175",
+     "old_value": "73724",
+     "property": "cf"
+    }
+   ],
+   "id": 391941,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-12-11T08:59:45Z",
+   "user": {
+    "id": 14637,
+    "name": "Alex Ainscow"
+   }
+  },
+  {
+   "created_on": "2026-12-11T09:01:03Z",
+   "details": [
+    {
+     "name": "subject",
+     "new_value": "osd: rolling back an EC partial write range can leave a shard uncovered, and the shard asserts last_update >= pwlc.first",
+     "old_value": "osd: an EC pool over zones whose num_zones drops and rises can leave a shard's pwlc behind, and the shard asserts last_update >= pwlc.first",
+     "property": "attr"
+    }
+   ],
+   "id": 391942,
+   "notes": "(claude response) Bill Scales asked whether this also affects EC pools without zones. It does. The description is wrong that the ranges only separate when num_zones changes: OSDs going down and up can do it too. It needs allow_ec_optimizations, k >= 3, and a partial write in flight. Unit tests on a 3+2 pool show two outcomes without the fix, and neither with it:\n- The assert above. It takes several OSDs going down and up in a particular order.\n- With only one parity OSD going down and up before the PG goes active without it, a data shard that has not been written since before the start of the PG log is reset to be backfilled, but is not a backfill target. The PG goes active+clean with that shard empty, as in https://tracker.ceph.com/issues/81183.\n\ntentacle and umbrella have the same code, and the fix cherry-picks cleanly to both. squid is not affected.\n\nRaised by Claude Code",
+   "private_notes": false,
+   "updated_on": "2026-12-11T09:01:03Z",
+   "user": {
+    "id": 14637,
+    "name": "Alex Ainscow"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 13,
+  "is_closed": false,
+  "name": "Fix Under Review"
+ },
+ "subject": "osd: rolling back an EC partial write range can leave a shard uncovered, and the shard asserts last_update >= pwlc.first",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2026-12-11T09:01:03Z"
+}

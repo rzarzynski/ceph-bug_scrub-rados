@@ -1,0 +1,20 @@
+2023-10-23T17:30:57Z Radoslaw Zarzynski: commented: How about bring this to Ceph Perf Weekly call? I'm going to ping Mark Nelson as well.
+2023-10-24T06:08:08Z Eugen Block: commented: Radoslaw Zarzynski wrote: > How about bring this to Ceph Perf Weekly call? > I'm going to ping Mark Nelson as well. Sure, why not. According to https://ceph.io/en/community/meetups/ it's this Thursday...
+2026-11-04T10:01:58Z Eugen Block: commented: we've been using these configs for three years now in production, one of our customers also set these values in October 2023: paxos_service_trim_max = 1000 (default 500) paxos_service_trim_min = 500 (...
+2026-11-04T21:20:53Z Radoslaw Zarzynski: commented: How about creating a PR to discuss this broader?
+2026-11-05T14:05:05Z Eugen Block: commented: I just had a discussion with Anthony about this, maybe it makes more sense to repeat the tests with a multi-mon cluster first to have more reliable numbers.
+2026-11-05T15:05:40Z Anthony D'Atri: commented: I'm running that test right now.
+2026-11-05T15:06:40Z Anthony D'Atri: assigned to: (none) -> 4644
+2026-11-05T16:34:57Z Anthony D'Atri: status: New -> In Progress
+2026-11-12T21:28:46Z Laura Flores: commented: Eugen Block wrote in #note-5: > I just had a discussion with Anthony about this, maybe it makes more sense to repeat the tests with a multi-mon cluster first to have more reliable numbers. ack
+2026-11-19T21:27:18Z Kamoltat (Junior) Sirivadhna: commented: bump
+2026-11-19T23:30:22Z Anthony D'Atri: commented: Here are the multi-mon numbers asked for in #note-5. Setup: Ceph 20.2.5, 3 mons, 1 mgr and 3 memstore OSDs on one host. Each mon store is XFS on dm-delay over a loop file, so its writes can be slowed....
+2026-11-20T14:57:59Z Anthony D'Atri: commented: Draft: https://github.com/ceph/ceph/pull/74089
+2026-11-22T11:58:27Z Anthony D'Atri: Pull request ID: (none) -> 74089
+2026-11-22T23:31:54Z Anthony D'Atri: status: In Progress -> Fix Under Review
+2026-11-30T20:24:32Z Kamoltat (Junior) Sirivadhna: commented: Radek and I took a quick look at the PR.
+2026-12-07T20:34:30Z Kamoltat (Junior) Sirivadhna: Tags (freeform): (none) -> scrubbed-2026-12-07
+2026-12-07T20:34:30Z Kamoltat (Junior) Sirivadhna: commented: Bug scrub: It is a bug with a fix, but its Backport field is empty: it should name the releases that need the fix, or say none do. Who should fix it: Anthony D'Atri, as it is assigned to them
+2026-12-10T03:57:45Z Anthony D'Atri: Backport: (none) -> umbrella,tentacle
+2026-12-10T22:47:25Z Laura Flores: Tags (freeform): scrubbed-2026-12-07 -> scrubbed-2026-12-10
+2026-12-10T22:47:25Z Laura Flores: commented: PR has been added to a QA batch.

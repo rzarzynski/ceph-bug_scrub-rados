@@ -1,0 +1,95 @@
+{
+ "assigned_to": {
+  "id": 14637,
+  "name": "Alex Ainscow"
+ },
+ "attachments": [],
+ "author": {
+  "id": 14637,
+  "name": "Alex Ainscow"
+ },
+ "closed_on": null,
+ "created_on": "2026-12-10T15:57:02Z",
+ "custom_fields": [
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": ""
+  }
+ ],
+ "description": "When a PG of an EC pool over zones peers, calc_ec_acting_stretch() tries every way of assigning blocks to zones, and for each one calls acting_set_writeable(), which finds each OSD's zone by walking every OSD under the pool's CRUSH rule. So choosing an acting set costs one cluster-wide walk per candidate layout: 7 for 2 zones, 34 for 3, 209 for 4, and each choose_acting() searches twice. After a zone failure every PG peers again, so this may add up on a cluster with thousands of OSDs. The cost has not been measured.\r\n\r\nWorking out each OSD's zone once per calc_ec_acting_stretch() call, and counting current shards per zone from that, would avoid it.\r\n\r\nhttps://github.com/ceph/ceph/pull/73724 adds the writeable check per layout.\r\n\r\nRaised by Claude Code",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 84323,
+ "is_private": false,
+ "journals": [],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "osd: peering an EC pool over zones walks the whole CRUSH rule once per candidate layout",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 4,
+  "name": "Cleanup"
+ },
+ "updated_on": "2026-12-10T15:57:02Z"
+}

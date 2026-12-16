@@ -1,0 +1,102 @@
+{
+ "search": {
+  "found": [
+   {
+    "datetime": "2019-09-17T10:30:25Z",
+    "description": "Hi,\r\nduring routine host maintenance, I've encountered massive osd crash across entire cluster. The sequence of events was:\r\n\r\nCeph is newest nautilus (14.2.3) recently upgraded from luminous.\r\n\r\n1. Restart OSDs on one of the hosts (systemctl restar ceph-osd.target)\r\n2. These OSDs marked themself down \r\n3. Multiple OSDs on different hosts crashed 1-2s later\r\n\r\nBacktrace of crashing OSDs:\r\n     0> 2019-09-17 12:05:07.449 7f1f13555700 -1 *** Caught signal (Aborted) **\r\n in thread 7f1f13555700 thread_name:safe_timer\r\n\r\n ceph version 14.2.3 (0f776cf838a1ae3130b2b73dc26be9c95c6ccc39) nautilus (stable)\r\n 1: (()+0x11390) [0x7f1f2d608390]\r\n 2: (gsignal()+0x38) [0x7f1f2cb33428]\r\n 3: (abort()+0x16a) [0x7f1f2cb3502a]\r\n 4: (__gnu_cxx::__verbose_terminate_handler()+0x135) [0x1654965]\r\n 5: (__cxxabiv1::__terminate(void (*)())+0x6) [0x16489b6]\r\n 6: /usr/bin/ceph-osd() [0x1648a01]\r\n 7: /usr/bin/ceph-osd() [0x1654bb4]\r\n 8: (std::__throw_out_of_range(char const*)+0x3f) [0x16602cf]\r\n 9: (DynamicPerfStats::add_to_reports(std::map<OSDPerfMetricQuery, std::set<OSDPerfMetricLimit, std::less<OSDPerfMetricLimit>, std::allocator<OSDPerfMetricLimit> >, std::less<OSDPerfMetricQuery>, std::allocator<std::pair<OSDPerfMetricQuery const, std::set<OSDPerfMetricLimit, std::less<OSDPerfMetricLimit>, std::allocator<OSDPerfMetricLimit> > > > > const&, std::map<OSDPerfMetricQuery, OSDPerfMetricReport, std::less<OSDPerfMetricQuery>, std::allocator<std::pair<OSDPerfMetricQuery const, OSDPerfMetricReport> > >*)+0x54d) [0x94becd]\r\n 10: (OSD::get_perf_reports(std::map<OSDPerfMetricQuery, OSDPerfMetricReport, std::less<OSDPerfMetricQuery>, std::allocator<std::pair<OSDPerfMetricQuery const, OSDPerfMetricReport> > >*)+0xb38) [0x8f19c8]\r\n 11: (MgrClient::_send_report()+0x39a) [0x114051a]\r\n 12: (MgrClient::_send_stats()+0x22) [0x1140942]\r\n 13: (FunctionContext::finish(int)+0x2c) [0x929abc]\r\n 14: (Context::complete(int)+0x9) [0x916599]\r\n 15: (SafeTimer::timer_thread()+0x190) [0xf21eb0]\r\n 16: (SafeTimerThread::entry()+0xd) [0xf2377d]\r\n 17: (()+0x76ba) [0x7f1f2d5fe6ba]\r\n 18: (clone()+0x6d) [0x7f1f2cc0541d]\r\n\r\n\r\nCluster status:\r\n\r\n2019-09-17 12:05:01.216878 mon.hv-ceph-01 [INF] osd.200 marked itself down\r\n2019-09-17 12:05:01.230932 mon.hv-ceph-01 [INF] osd.217 marked itself down\r\n2019-09-17 12:05:01.234446 mon.hv-ceph-01 [INF] osd.198 marked itself down\r\n2019-09-17 12:05:01.234785 mon.hv-ceph-01 [INF] osd.204 marked itself down\r\n2019-09-17 12:05:01.235130 mon.hv-ceph-01 [INF] osd.202 marked itself down\r\n2019-09-17 12:05:01.235447 mon.hv-ceph-01 [INF] osd.203 marked itself down\r\n2019-09-17 12:05:01.235793 mon.hv-ceph-01 [INF] osd.195 marked itself down\r\n2019-09-17 12:05:01.236136 mon.hv-ceph-01 [INF] osd.201 marked itself down\r\n2019-09-17 12:05:01.236342 mon.hv-ceph-01 [INF] osd.197 marked itself down\r\n2019-09-17 12:05:01.239945 mon.hv-ceph-01 [INF] osd.199 marked itself down\r\n2019-09-17 12:05:01.242013 mon.hv-ceph-01 [INF] osd.196 marked itself down\r\n2019-09-17 12:05:01.243770 mon.hv-ceph-01 [INF] osd.194 marked itself down\r\n2019-09-17 12:05:01.866272 mon.hv-ceph-01 [WRN] Health check failed: 12 osds down (OSD_DOWN)\r\n2019-09-17 12:05:01.866297 mon.hv-ceph-01 [WRN] Health check failed: 2 hosts (12 osds) down (OSD_HOST_DOWN) <== one host in reality, two different crush trees \r\n2019-09-17 12:05:02.893107 mon.hv-ceph-01 [WRN] Health check failed: Reduced data availability: 3 pgs inactive, 69 pgs peering (PG_AVAILABILITY)\r\n2019-09-17 12:05:03.372306 mon.hv-ceph-01 [INF] osd.134 failed (root=hdd1-root,host=ceph-hdd-08-hdd1) (connection refused reported by osd.95)\r\n2019-09-17 12:05:03.396364 mon.hv-ceph-01 [INF] osd.166 failed (root=hdd1-root,host=ceph-hdd-05-hdd1) (connection refused reported by osd.212)\r\n2019-09-17 12:05:03.396432 mon.hv-ceph-01 [INF] osd.140 failed (root=hdd1-root,host=ceph-hdd-09-hdd1) (connection refused reported by osd.188)\r\n2019-09-17 12:05:03.397809 mon.hv-ceph-01 [INF] osd.177 failed (root=hdd1-root,host=ceph-hdd-08-hdd1) (connection refused reported by osd.244)\r\n2019-09-17 12:05:03.451098 mon.hv-ceph-01 [INF] osd.80 failed (root=hdd1-root,host=ceph-hdd-06-hdd1) (connection refused reported by osd.184)\r\n2019-09-17 12:05:03.474105 mon.hv-ceph-01 [INF] osd.40 failed (root=hdd1-root,host=ceph-hdd-04-hdd1) (connection refused reported by osd.99)\r\n2019-09-17 12:05:03.516318 mon.hv-ceph-01 [INF] osd.153 failed (root=hdd1-root,host=ceph-hdd-09-hdd1) (connection refused reported by osd.210)\r\n2019-09-17 12:05:03.531219 mon.hv-ceph-01 [INF] osd.154 failed (root=hdd1-root,host=ceph-hdd-09-hdd1) (connection refused reported by osd.239)\r\n2019-09-17 12:05:03.536304 mon.hv-ceph-01 [INF] osd.77 failed (root=hdd1-root,host=ceph-hdd-06-hdd1) (connection refused reported by osd.240)\r\n2019-09-17 12:05:03.545708 mon.hv-ceph-01 [INF] osd.74 failed (root=hdd1-root,host=ceph-hdd-05-hdd1) (connection refused reported by osd.246)\r\n2019-09-17 12:05:03.558471 mon.hv-ceph-01 [INF] osd.130 failed (root=hdd1-root,host=ceph-hdd-08-hdd1) (connection refused reported by osd.191)\r\n2019-09-17 12:05:03.589367 mon.hv-ceph-01 [INF] osd.50 failed (root=hdd1-root,host=ceph-hdd-04-hdd1) (connection refused reported by osd.213)\r\n2019-09-17 12:05:03.598871 mon.hv-ceph-01 [INF] osd.133 failed (root=hdd1-root,host=ceph-hdd-08-hdd1) (connection refused reported by osd.240)\r\n2019-09-17 12:05:03.601311 mon.hv-ceph-01 [INF] osd.155 failed (root=hdd1-root,host=ceph-hdd-09-hdd1) (connection refused reported by osd.72)\r\n2019-09-17 12:05:03.725224 mon.hv-ceph-01 [INF] osd.148 failed (root=hdd1-root,host=ceph-hdd-09-hdd1) (connection refused reported by osd.47)\r\n\r\nAfter OSD came back up, the cluster seems stable.\r\n",
+    "id": 41891,
+    "title": "Bug #41891 (Resolved): global osd crash in DynamicPerfStats::add_to_reports"
+   }
+  ],
+  "query": "DynamicPerfStats::add",
+  "signatures": [
+   [
+    "function",
+    "DynamicPerfStats::add"
+   ],
+   [
+    "function",
+    "PrimaryLogPG::get_snapset_context"
+   ],
+   [
+    "function",
+    "PrimaryLogPG::get_object_context"
+   ],
+   [
+    "function",
+    "PrimaryLogPG::find_object_context"
+   ],
+   [
+    "function",
+    "PrimaryLogPG::do_request"
+   ],
+   [
+    "function",
+    "ThreadPool::TPHandle"
+   ],
+   [
+    "function",
+    "OSD::dequeue_op"
+   ],
+   [
+    "function",
+    "OSD::ShardedOpWQ::_process"
+   ],
+   [
+    "function",
+    "ShardedThreadPool::shardedthreadpool_worker"
+   ],
+   [
+    "function",
+    "ShardedThreadPool::WorkThreadSharded::entry"
+   ],
+   [
+    "function",
+    "tcmalloc::Log"
+   ],
+   [
+    "function",
+    "tcmalloc::LogMode"
+   ],
+   [
+    "function",
+    "tcmalloc::LogItem"
+   ],
+   [
+    "function",
+    "impl::~impl"
+   ],
+   [
+    "function",
+    "uuid_d::generate_random"
+   ],
+   [
+    "function",
+    "__gnu_cxx::new_allocator"
+   ],
+   [
+    "function",
+    "OSDPerfMetricQuery::get_key"
+   ],
+   [
+    "function",
+    "PrimaryLogPG::log_op_stats"
+   ],
+   [
+    "function",
+    "PrimaryLogPG::complete_read_ctx"
+   ],
+   [
+    "function",
+    "PrimaryLogPG::execute_ctx"
+   ],
+   [
+    "function",
+    "SnapSet::decode"
+   ]
+  ]
+ },
+ "seen": [],
+ "since": "2026-11-09T00:00:00Z",
+ "tags": []
+}

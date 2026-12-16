@@ -1,0 +1,138 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 14637,
+  "name": "Alex Ainscow"
+ },
+ "closed_on": null,
+ "created_on": "2026-12-15T10:56:12Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": "75389"
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": "2026-12-15T10:57:21+00:00"
+  }
+ ],
+ "description": "Running 'ceph osd require-osd-release vampire' on a tentacle cluster raises the release past umbrella and to NUM_ZONES_RELEASE in one OSDMap update. In that update, copy_default_profile_to_pools() moves every erasure coded pool on profile 'default' to a copy of it, <pool>-k<k>-m<m>, which is only pending in pending_inc. The same update is the first umbrella+ epoch. Its block in OSDMonitor::encode_pending() looks up each pool's profile with get_erasure_code(), which returns -EAGAIN for the pending copy. So for those pools:\r\n- no EC shard counts are stored, and the mon logs \"encode_pending Warning: could not parse erasure code profile for pool N\";\r\n- maybe_enable_pool_split_ops() returns early, so a FastEC pool never gets split_reads (no EC direct reads).\r\n\r\nNothing sets either later. Pools on named profiles are not affected. This is the case left open by https://github.com/ceph/ceph/pull/73541 (#82537).\r\n\r\nReproducer, on one mon at tentacle:\r\nceph osd pool create ecdefault 8 8 erasure\r\nceph osd pool set ecdefault allow_ec_optimizations true\r\nceph osd require-osd-release vampire --yes-i-really-mean-it\r\nceph osd pool ls detail shows ecdefault on profile ecdefault-k2-m2, without split_reads, and the mon log has the warning above.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 84498,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2026-12-15T10:57:21Z",
+   "details": [
+    {
+     "name": "21",
+     "new_value": "75389",
+     "old_value": "",
+     "property": "cf"
+    },
+    {
+     "name": "37",
+     "new_value": "2026-12-15T10:57:21+00:00",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 392755,
+   "notes": "Set \"Pull Request ID\" to \"PR #75389\":https://github.com/ceph/ceph/pull/75389. The @Fixes:@ line in commit f10b1cd597 of the pull request refers to this ticket.\n\nUpdate Log: https://github.com/ceph/ceph/actions/runs/49524020105",
+   "private_notes": false,
+   "updated_on": "2026-12-15T10:57:21Z",
+   "user": {
+    "id": 12172,
+    "name": "Upkeep Bot"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "mon: EC pools on profile 'default' get no split_reads or EC shard counts when require_osd_release goes from tentacle straight to vampire",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2026-12-15T10:57:21Z"
+}

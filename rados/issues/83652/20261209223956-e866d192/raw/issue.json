@@ -1,0 +1,305 @@
+{
+ "assigned_to": {
+  "id": 14639,
+  "name": "Jamie Pryde"
+ },
+ "attachments": [],
+ "author": {
+  "id": 14639,
+  "name": "Jamie Pryde"
+ },
+ "closed_on": null,
+ "created_on": "2026-11-27T11:34:44Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": "scrubbed-2026-12-09"
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": ""
+  }
+ ],
+ "description": "<pre>\r\nUnder OSD thrashing, a migration copied 7 of 334 objects in 4 hours:\r\nhttps://pulpito.ceph.com/jamiepryde-2026-11-26_23:00:57-rados-wip-jamiepryde-pool-migration-fix-pack-1-261126-distro-default-trial/798898/\r\nrados/thrash, replicated 2/2, thrashers/pggrow, workloads/dedup-io-snaps, with pool migration\r\nenabled. The same job without migration passed in 7.5 minutes:\r\nhttps://pulpito.ceph.com/jamiepryde-2026-11-26_22:40:44-rados-wip-jamiepryde-pool-migration-fix-pack-1-261126-distro-default-trial/798796/\r\n\r\nBuild 1cd35513b0a = main 40e758bb5bf + pool migration fix pack 1.\r\n\r\nSource PG 4.16 (8 objects) migrates to target PG 5.16. Its primary, osd.10, logged 40 copy\r\nfailures with -EBUSY and 306 copies drained with -EIO as a result. Two things feed this.\r\n\r\n1. Stale copy-from ops count as failures of the current attempt.\r\nWhen the target PG changes interval it cancels its copies and requeues the source's copy-from\r\nops instead of dropping them (osd.4, 5.16 primary, e125):\r\n    cancel_copy 5:697adba2:::trial17629886-41:head from 4:697adba2:::trial17629886-41:head @4 v6\r\n    requeue_op osd_op(osd.10.21:15 5.16 5:697adba2:::trial17629886-41:head [copy-from ver 6 in=54b] ... e45)\r\nAt e126 they run before any new reservation exists:\r\n    copy_from with pool migration flag but target is not in migrating state\r\n    do_osd_ops error: (16) Device or resource busy\r\nThe source counts each of these as a failure of its current migration: it quiesces, drains\r\nevery copy in flight, and asks for a new reservation:\r\n    handle_pool_migration_copy_failure 4:6ae1a57d:::trial17629886-4:head failed with -16\r\n    handle_pool_migration_copy_failure entering quiesce mode for retry (error (16) Device or resource busy), draining 4 in-flight migrations and 0 pending deletes\r\n\r\n2. Recovery preempts the migration reservation as soon as it is granted.\r\nMigration reserves remote recovery slots at priority 70, so recovery at priority 190 preempts\r\nit. At 03:57:07 replica osd.13 granted the target's reservation for 5.16 and revoked it in the\r\nsame millisecond, after osd.15 asked it for recovery reservations for 4.f and 4.17:\r\n    03:57:07.186 <== osd.15 MRecoveryReserve(4.f REQUEST prio: 190 e126/126)\r\n    03:57:07.186 <== osd.15 MRecoveryReserve(4.17 REQUEST prio: 190 e126/126)\r\n    03:57:07.193 --> osd.4 MPoolMigrationReserve(5.16 GRANT e126/126)\r\n    03:57:07.193 --> osd.4 MPoolMigrationReserve(5.16 REVOKE e126/126)\r\nThe revoke is the preempt callback that RepNotRecovering::react(RemotePoolMigrationRequest)\r\npasses to request_remote_recovery_reservation(). The target left MigratingTarget 0.1 ms after\r\nentering it, and the source's next copy-from (osd.10.21:25, e126) got EBUSY again. The source\r\nre-requests the reservation straight away, with no backoff.\r\n\r\nWith the thrasher running, a recovery request is nearly always pending on one of the target's\r\nOSDs, so the cycle (grant, preempt, EBUSY, quiesce, re-request) repeats for hours. In the\r\nlonger windows a copy can also stall: osd.4 held copy-from osd.10.21:78\r\n(trial17629886-41:2, sent at e644) until it dropped it at e747 (04:13:25), about 15 minutes\r\nlater. That part is not root-caused yet.\r\n\r\nTo decide:\r\n* Stale requeued copy-from ops should not fail the current attempt. Either the target drops\r\n  them on an interval change (as it already does for ops from before an interval change:\r\n  \"changed after 644, dropping\"), or the source ignores EBUSY replies to ops sent before its\r\n  latest reservation request.\r\n* Whether migration should be preemptible by recovery at all. If it is, a preempted migration\r\n  should back off before re-requesting, and not drain and restart all its in-flight copies.\r\n\r\nRelated: in the same job the migration started 2 s after the thrasher raised pg_num from 24\r\nto 26, so the source's pgp_num stayed at 24 (#83644). 5.16 and 4.16 are below pgp_num, so\r\nthat is not what stalled this PG.\r\n</pre>\r\n\r\nRaised by Claude Code (https://claude.com/claude-code).\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 83652,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2026-11-27T11:35:13Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "83651",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 388434,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-11-27T11:35:13Z",
+   "user": {
+    "id": 14639,
+    "name": "Jamie Pryde"
+   }
+  },
+  {
+   "created_on": "2026-11-27T11:35:16Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "83644",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 388436,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-11-27T11:35:16Z",
+   "user": {
+    "id": 14639,
+    "name": "Jamie Pryde"
+   }
+  },
+  {
+   "created_on": "2026-11-27T11:37:02Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": "14639",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 388438,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-11-27T11:37:02Z",
+   "user": {
+    "id": 14639,
+    "name": "Jamie Pryde"
+   }
+  },
+  {
+   "created_on": "2026-12-01T07:50:01Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "83843",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 389229,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-12-01T07:50:01Z",
+   "user": {
+    "id": 14637,
+    "name": "Alex Ainscow"
+   }
+  },
+  {
+   "created_on": "2026-12-03T21:08:34Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "18",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "31",
+     "new_value": "scrubbed-2026-12-03",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 389920,
+   "notes": "Bug scrub: It is New, and assigned to Jamie Pryde, who can confirm it as Triaged or In Progress",
+   "private_notes": false,
+   "updated_on": "2026-12-03T21:08:34Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-12-09T16:38:41Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "2",
+     "old_value": "18",
+     "property": "attr"
+    }
+   ],
+   "id": 391369,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-12-09T16:38:41Z",
+   "user": {
+    "id": 14639,
+    "name": "Jamie Pryde"
+   }
+  },
+  {
+   "created_on": "2026-12-09T22:39:56Z",
+   "details": [
+    {
+     "name": "31",
+     "new_value": "scrubbed-2026-12-09",
+     "old_value": "scrubbed-2026-12-03",
+     "property": "cf"
+    }
+   ],
+   "id": 391463,
+   "notes": "Bump up",
+   "private_notes": false,
+   "updated_on": "2026-12-09T22:39:56Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-12-15T15:32:42Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "84516",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 392871,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-12-15T15:32:42Z",
+   "user": {
+    "id": 14639,
+    "name": "Jamie Pryde"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "relations": [
+  {
+   "delay": null,
+   "id": 27278,
+   "issue_id": 83651,
+   "issue_to_id": 83652,
+   "relation_type": "relates"
+  },
+  {
+   "delay": null,
+   "id": 27279,
+   "issue_id": 83644,
+   "issue_to_id": 83652,
+   "relation_type": "relates"
+  },
+  {
+   "delay": null,
+   "id": 27374,
+   "issue_id": 83652,
+   "issue_to_id": 83843,
+   "relation_type": "relates"
+  },
+  {
+   "delay": null,
+   "id": 27715,
+   "issue_id": 83652,
+   "issue_to_id": 84516,
+   "relation_type": "relates"
+  }
+ ],
+ "start_date": null,
+ "status": {
+  "id": 2,
+  "is_closed": false,
+  "name": "In Progress"
+ },
+ "subject": "osd: pool migration makes almost no progress while recovery runs: preempted reservations and stale copy-from replies keep restarting it",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2026-12-09T22:39:56Z"
+}

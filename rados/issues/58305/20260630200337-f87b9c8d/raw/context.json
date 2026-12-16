@@ -1,0 +1,70 @@
+{
+ "search": {
+  "found": [
+   {
+    "datetime": "2025-07-01T08:53:32Z",
+    "description": "```console\r\n{\r\n    \"archived\": \"2025-06-28 00:37:17.528698\",\r\n    \"assert_condition\": \"version > keys_ver\",\r\n    \"assert_file\": \"/home/jenkins-build/build/workspace/ceph-build/ARCH/x86_64/AVAILABLE_ARCH/x86_64/AVAILABLE_DIST/centos8/DIST/centos8/MACHINE_SIZE/gigantic/release/16.2.14/rpm/el8/BUILD/ceph-16.2.14/src/mon/AuthMonitor.cc\",\r\n    \"assert_func\": \"virtual void AuthMonitor::update_from_paxos(bool*)\",\r\n    \"assert_line\": 287,\r\n    \"assert_msg\": \"/home/jenkins-build/build/workspace/ceph-build/ARCH/x86_64/AVAILABLE_ARCH/x86_64/AVAILABLE_DIST/centos8/DIST/centos8/MACHINE_SIZE/gigantic/release/16.2.14/rpm/el8/BUILD/ceph-16.2.14/src/mon/AuthMonitor.cc: In function 'virtual void AuthMonitor::update_from_paxos(bool*)' thread 7fbe47941700 time 2025-06-27T22:22:22.230858+0000\\n/home/jenkins-build/build/workspace/ceph-build/ARCH/x86_64/AVAILABLE_ARCH/x86_64/AVAILABLE_DIST/centos8/DIST/centos8/MACHINE_SIZE/gigantic/release/16.2.14/rpm/el8/BUILD/ceph-16.2.14/src/mon/AuthMonitor.cc: 287: FAILED ceph_assert(version > keys_ver)\\n\",\r\n    \"assert_thread_name\": \"fn_monstore\",\r\n    \"backtrace\": [\r\n        \"/lib64/libpthread.so.0(+0x12cf0) [0x7fbe549decf0]\",\r\n        \"gsignal()\",\r\n        \"abort()\",\r\n        \"(ceph::__ceph_assert_fail(char const*, char const*, int, char const*)+0x1a9) [0x7fbe56ca85f5]\",\r\n        \"/usr/lib64/ceph/libceph-common.so.2(+0x2797be) [0x7fbe56ca87be]\",\r\n        \"(AuthMonitor::update_from_paxos(bool*)+0x270f) [0x5574916d95af]\",\r\n        \"(PaxosService::refresh(bool*)+0x10e) [0x55749179cc0e]\",\r\n        \"(Monitor::refresh_from_paxos(bool*)+0x18c) [0x55749164663c]\",\r\n        \"(Paxos::do_refresh()+0x57) [0x55749178f0c7]\",\r\n        \"(Paxos::commit_finish()+0x753) [0x557491798313]\",\r\n        \"(C_Committed::finish(int)+0x45) [0x55749179c165]\",\r\n        \"(Context::complete(int)+0xd) [0x5574916851bd]\",\r\n        \"(MonitorDBStore::C_DoTransaction::finish(int)+0x98) [0x55749179be88]\",\r\n        \"(Context::complete(int)+0xd) [0x5574916851bd]\",\r\n        \"(Finisher::finisher_thread_entry()+0x1a5) [0x7fbe56d4a425]\",\r\n        \"/lib64/libpthread.so.0(+0x81ca) [0x7fbe549d41ca]\",\r\n        \"clone()\"\r\n    ],\r\n    \"ceph_version\": \"16.2.14\",\r\n    \"crash_id\": \"2025-06-27T22:22:22.238131Z_01129d94-0991-4815-a2a2-5aaaa2cdfb5a\",\r\n    \"entity_name\": \"mon.a\",\r\n    \"os_id\": \"centos\",\r\n    \"os_name\": \"CentOS Stream\",\r\n    \"os_version\": \"8\",\r\n    \"os_version_id\": \"8\",\r\n    \"process_name\": \"ceph-mon\",\r\n    \"stack_sig\": \"516d38dd40d7aaac042ee26d2026e50e2d387d23562265a3e54c0f378b42e3cd\",\r\n    \"timestamp\": \"2025-06-27T22:22:22.238131Z\",\r\n    \"utsname_hostname\": \"bd-ssd11-node13\",\r\n    \"utsname_machine\": \"x86_64\",\r\n    \"utsname_release\": \"4.18.0-348.el8.x86_64\",\r\n    \"utsname_sysname\": \"Linux\",\r\n    \"utsname_version\": \"#1 SMP Tue Oct 19 15:14:17 UTC 2021\"\r\n}\r\n```",
+    "id": 71918,
+    "title": "Bug #71918 (Duplicate): ceph mon crash with \"version > keys_ver\""
+   },
+   {
+    "datetime": "2023-05-15T02:46:47Z",
+    "description": "\r\nhttp://telemetry.front.sepia.ceph.com:4000/d/jByk5HaMz/crash-spec-x-ray?orgId=1&var-sig_v2=c47c433b97365f96695a9a9f48d6d4320752a76b7c65335066435a3aee350761\r\n\r\nAssert condition: version > keys_ver\r\nAssert function: virtual void AuthMonitor::update_from_paxos(bool*)\r\n\r\nSanitized backtrace:\r\n<pre>    AuthMonitor::update_from_paxos(bool*)\r\n    Monitor::refresh_from_paxos(bool*)\r\n    Paxos::do_refresh()\r\n    Paxos::dispatch(boost::intrusive_ptr<MonOpRequest>)\r\n    Monitor::dispatch_op(boost::intrusive_ptr<MonOpRequest>)\r\n    Monitor::_ms_dispatch(Message*)\r\n    Dispatcher::ms_dispatch2(boost::intrusive_ptr<Message> const&)\r\n    DispatchQueue::entry()\r\n    DispatchQueue::DispatchThread::entry()\r\n</pre>\r\nCrash dump sample:\r\n<pre>{\r\n    \"assert_condition\": \"version > keys_ver\",\r\n    \"assert_file\": \"mon/AuthMonitor.cc\",\r\n    \"assert_func\": \"virtual void AuthMonitor::update_from_paxos(bool*)\",\r\n    \"assert_line\": 287,\r\n    \"assert_msg\": \"mon/AuthMonitor.cc: In function 'virtual void AuthMonitor::update_from_paxos(bool*)' thread 7f93d80bf700 time 2023-02-18T07:48:31.851061+0000\\nmon/AuthMonitor.cc: 287: FAILED ceph_assert(version > keys_ver)\",\r\n    \"assert_thread_name\": \"ms_dispatch\",\r\n    \"backtrace\": [\r\n        \"/lib64/libpthread.so.0(+0x12cf0) [0x7f93e22d1cf0]\",\r\n        \"gsignal()\",\r\n        \"abort()\",\r\n        \"(ceph::__ceph_assert_fail(char const*, char const*, int, char const*)+0x18f) [0x7f93e4326499]\",\r\n        \"/usr/lib64/ceph/libceph-common.so.2(+0x269605) [0x7f93e4326605]\",\r\n        \"(AuthMonitor::update_from_paxos(bool*)+0x1d9f) [0x5598c76d75df]\",\r\n        \"(Monitor::refresh_from_paxos(bool*)+0x104) [0x5598c7613ed4]\",\r\n        \"(Paxos::do_refresh()+0x52) [0x5598c77957b2]\",\r\n        \"(Paxos::dispatch(boost::intrusive_ptr<MonOpRequest>)+0x3ab) [0x5598c779dfeb]\",\r\n        \"(Monitor::dispatch_op(boost::intrusive_ptr<MonOpRequest>)+0x122e) [0x5598c764cf1e]\",\r\n        \"(Monitor::_ms_dispatch(Message*)+0x406) [0x5598c764d5e6]\",\r\n        \"(Dispatcher::ms_dispatch2(boost::intrusive_ptr<Message> const&)+0x5d) [0x5598c767ddad]\",\r\n        \"(Messenger::ms_deliver_dispatch(boost::intrusive_ptr<Message> const&)+0x478) [0x7f93e45a0c88]\",\r\n        \"(DispatchQueue::entry()+0x50f) [0x7f93e459e0cf]\",\r\n        \"(DispatchQueue::DispatchThread::entry()+0x11) [0x7f93e46658f1]\",\r\n        \"/lib64/libpthread.so.0(+0x81ca) [0x7f93e22c71ca]\",\r\n        \"clone()\"\r\n    ],\r\n    \"ceph_version\": \"17.2.5\",\r\n    \"crash_id\": \"2023-02-18T07:48:31.853004Z_849c0c86-866c-410e-b9ff-9c6c70d5a696\",\r\n    \"entity_name\": \"mon.20fb6748fc61bbfed76de968010e3061de542fca\",\r\n    \"os_id\": \"centos\",\r\n    \"os_name\": \"CentOS Stream\",\r\n    \"os_version\": \"8\",\r\n    \"os_version_id\": \"8\",\r\n    \"process_name\": \"ceph-mon\",\r\n    \"stack_sig\": \"135cefd52def30ad64eea9f8308c7393404121cbaf188b7248a161438c24f2a8\",\r\n    \"timestamp\": \"2023-02-18T07:48:31.853004Z\",\r\n    \"utsname_machine\": \"x86_64\",\r\n    \"utsname_release\": \"5.15.85-1-pve\",\r\n    \"utsname_sysname\": \"Linux\",\r\n    \"utsname_version\": \"#1 SMP PVE 5.15.85-1 (2023-02-01T00:00Z)\"\r\n}</pre>",
+    "id": 60590,
+    "title": "Bug #60590 (Duplicate): crash: virtual void AuthMonitor::update_from_paxos(bool*): assert(version > keys_ver)"
+   },
+   {
+    "datetime": "2022-07-28T02:16:51Z",
+    "description": "\r\nhttp://telemetry.front.sepia.ceph.com:4000/d/jByk5HaMz/crash-spec-x-ray?orgId=1&var-sig_v2=11756492895a3349dfb227aa925eb6684d6c49894aa30d8b58b78ee50c389a3b\r\n\r\nAssert condition: version > keys_ver\r\nAssert function: virtual void AuthMonitor::update_from_paxos(bool*)\r\n\r\nSanitized backtrace:\r\n<pre>    AuthMonitor::update_from_paxos(bool*)\r\n    PaxosService::refresh(bool*)\r\n    Monitor::refresh_from_paxos(bool*)\r\n    Monitor::init_paxos()\r\n    Monitor::sync_finish(unsigned long)\r\n    Monitor::handle_sync_chunk(boost::intrusive_ptr<MonOpRequest>)\r\n    Monitor::handle_sync(boost::intrusive_ptr<MonOpRequest>)\r\n    Monitor::dispatch_op(boost::intrusive_ptr<MonOpRequest>)\r\n    Monitor::_ms_dispatch(Message*)\r\n    Dispatcher::ms_dispatch2(boost::intrusive_ptr<Message> const&)\r\n    DispatchQueue::entry()\r\n    DispatchQueue::DispatchThread::entry()\r\n</pre>\r\nCrash dump sample:\r\n<pre>{\r\n    \"assert_condition\": \"version > keys_ver\",\r\n    \"assert_file\": \"mon/AuthMonitor.cc\",\r\n    \"assert_func\": \"virtual void AuthMonitor::update_from_paxos(bool*)\",\r\n    \"assert_line\": 287,\r\n    \"assert_msg\": \"mon/AuthMonitor.cc: In function 'virtual void AuthMonitor::update_from_paxos(bool*)' thread 7f1871aaf700 time 2022-07-25T00:50:36.598200+0000\\nmon/AuthMonitor.cc: 287: FAILED ceph_assert(version > keys_ver)\",\r\n    \"assert_thread_name\": \"ms_dispatch\",\r\n    \"backtrace\": [\r\n        \"/lib64/libpthread.so.0(+0x12ce0) [0x7f187d12dce0]\",\r\n        \"gsignal()\",\r\n        \"abort()\",\r\n        \"(ceph::__ceph_assert_fail(char const*, char const*, int, char const*)+0x1a9) [0x7f187f3f2d99]\",\r\n        \"/usr/lib64/ceph/libceph-common.so.2(+0x276f62) [0x7f187f3f2f62]\",\r\n        \"(AuthMonitor::update_from_paxos(bool*)+0x270f) [0x55556054252f]\",\r\n        \"(PaxosService::refresh(bool*)+0x10e) [0x5555605ff8be]\",\r\n        \"(Monitor::refresh_from_paxos(bool*)+0x18c) [0x5555604b03ac]\",\r\n        \"(Monitor::init_paxos()+0x10c) [0x5555604b06bc]\",\r\n        \"(Monitor::sync_finish(unsigned long)+0x325) [0x5555604d6755]\",\r\n        \"(Monitor::handle_sync_chunk(boost::intrusive_ptr<MonOpRequest>)+0x917) [0x5555604d7407]\",\r\n        \"(Monitor::handle_sync(boost::intrusive_ptr<MonOpRequest>)+0x26e) [0x5555604d793e]\",\r\n        \"(Monitor::dispatch_op(boost::intrusive_ptr<MonOpRequest>)+0x1270) [0x5555604ebac0]\",\r\n        \"(Monitor::_ms_dispatch(Message*)+0x670) [0x5555604ec600]\",\r\n        \"(Dispatcher::ms_dispatch2(boost::intrusive_ptr<Message> const&)+0x5c) [0x55556051b4fc]\",\r\n        \"(DispatchQueue::entry()+0x126a) [0x7f187f638b6a]\",\r\n        \"(DispatchQueue::DispatchThread::entry()+0x11) [0x7f187f6ea8f1]\",\r\n        \"/lib64/libpthread.so.0(+0x81ca) [0x7f187d1231ca]\",\r\n        \"clone()\"\r\n    ],\r\n    \"ceph_version\": \"16.2.9\",\r\n    \"crash_id\": \"2022-07-25T00:50:36.605832Z_4f0c2cd1-1d31-434e-84ad-4301f0e52e82\",\r\n    \"entity_name\": \"mon.e76582b1a734c7ae9f4ed4bef8a804d5f13f2bcc\",\r\n    \"os_id\": \"centos\",\r\n    \"os_name\": \"CentOS Stream\",\r\n    \"os_version\": \"8\",\r\n    \"os_version_id\": \"8\",\r\n    \"process_name\": \"ceph-mon\",\r\n    \"stack_sig\": \"3b43309708c11c507aed3517194e40b6903510adb83acff9ba0f3c84e4f9efc9\",\r\n    \"timestamp\": \"2022-07-25T00:50:36.605832Z\",\r\n    \"utsname_machine\": \"x86_64\",\r\n    \"utsname_release\": \"5.15.54-talos\",\r\n    \"utsname_sysname\": \"Linux\",\r\n    \"utsname_version\": \"#1 SMP Wed Jul 13 06:55:07 UTC 2022\"\r\n}</pre>",
+    "id": 56780,
+    "title": "Bug #56780 (Duplicate): crash: virtual void AuthMonitor::update_from_paxos(bool*): assert(version > keys_ver)"
+   }
+  ],
+  "query": "version keys_ver",
+  "signatures": [
+   [
+    "assert",
+    "version > keys_ver"
+   ],
+   [
+    "function",
+    "AuthMonitor::update_from_paxos"
+   ],
+   [
+    "function",
+    "PaxosService::refresh"
+   ],
+   [
+    "function",
+    "Monitor::refresh_from_paxos"
+   ],
+   [
+    "function",
+    "Paxos::do_refresh"
+   ],
+   [
+    "function",
+    "Paxos::commit_finish"
+   ],
+   [
+    "function",
+    "C_Committed::finish"
+   ],
+   [
+    "function",
+    "Context::complete"
+   ],
+   [
+    "function",
+    "MonitorDBStore::C_DoTransaction::finish"
+   ],
+   [
+    "function",
+    "Finisher::finisher_thread_entry"
+   ]
+  ]
+ },
+ "seen": [],
+ "since": "2026-11-09T00:00:00Z",
+ "tags": []
+}

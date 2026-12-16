@@ -1,0 +1,68 @@
+{
+ "search": {
+  "found": [
+   {
+    "datetime": "2016-09-27T02:13:29Z",
+    "description": "<pre>\r\n2016-09-27 10:00 GMT+08:00 huang jun <hjwsm1989@gmail.com>:\r\n> hi, you can create an issue on website:\r\n> http://tracker.ceph.com/projects/ceph/issues\r\n> we have notice some osd_tp timeout suicide situation, maybe have the\r\n> same reason with your post.\r\n>\r\n> 2016-09-27 9:47 GMT+08:00 Jeegn Chen <jeegnchen@gmail.com>:\r\n>> Hi all,\r\n>>\r\n>> I noticed a deadlock phenomenon in Hammer OSD (Strictly speaking,\r\n>> starvation related to locks may be more precise since there is no lock\r\n>> circle).\r\n>> Although I found the threads locking each other, I have not figured\r\n>> out why they came to the state. Any hint will be appreciate.\r\n>>\r\n>> As you see in the following inspection through gdb\r\n>> * thread 11 has taken osd_lock but is waiting for heartbeat_lock\r\n>> * thread 37 has taken heartbeat_lock but is waiting for a PipeConnection's lock\r\n>> * thread 286 has taken the PipeConnection's lock needed by thread 37,\r\n>> but it never returns from Pipe::tcp_read_nonblocking() to\r\n>> Pipe::read_message(); As a result, the PipeConnection's lock is never\r\n>> released by Pipe::read_message()\r\n>> * Since osd_lock and heartbeat_lock are reserved, most of the OSD's\r\n>> lock cannot move ahead and looks deadlock\r\n>>\r\n>> More detailed check on thread 286 shows that,EAGAIN error is always\r\n>> received when recv() is invoked in Pipe::do_recv(). Thus,\r\n>> Pipe::do_recv() logic retries forever, which is why\r\n>> Pipe::tcp_read_nonblocking() cannot finish.\r\n>>\r\n>> I examined the Pipe object with gdb  and know it is a connection from\r\n>> 192.168.30.41:63805 to 192.168.30.105:6805. So I used \"lsof\" and\r\n>> \"netstat\" to check both servers (See the result following the gdb\r\n>> content). It seems that 192.168.30.41:63805->192.168.30.105:6805 is\r\n>> still ESTABILISHED on 192.168.30.41 but the TCP connection does not\r\n>> exist in 192.168.30.105's perspective.\r\n>> My understanding is that even if a connection is half-closed on one\r\n>> side, recv() on the other side should return 0 and give no error. But\r\n>> why does recv() give EAGAIN constantly?\r\n>>\r\n>> Any idea on how this happen or any explanation? Some bug in kernel TCP\r\n>> stack (2.6.32)?\r\n>>\r\n>>\r\n>> (gdb) thread 11\r\n>> [Switching to thread 11 (Thread 0x7fcebcd2f700 (LWP 29061))]#0\r\n>> 0x00000032a260e334 in __lll_lock_wait () from /lib64/libpthread.so.0\r\n>> (gdb) bt\r\n>> #0  0x00000032a260e334 in __lll_lock_wait () from /lib64/libpthread.so.0\r\n>> #1  0x00000032a26095d8 in _L_lock_854 () from /lib64/libpthread.so.0\r\n>> #2  0x00000032a26094a7 in pthread_mutex_lock () from /lib64/libpthread.so.0\r\n>> #3  0x0000000000c0ba3b in Mutex::Lock (this=0x5bb0ce8,\r\n>> no_lockdep=Unhandled dwarf expression opcode 0xf3) at\r\n>> common/Mutex.cc:91\r\n>> #4  0x0000000000795c29 in Locker (this=0x5bb0000) at common/Mutex.h:115\r\n>> #5  OSD::maybe_update_heartbeat_peers (this=0x5bb0000) at osd/OSD.cc:3432\r\n>> #6  0x00000000007bad13 in OSD::tick (this=0x5bb0000) at osd/OSD.cc:3863\r\n>> #7  0x00000000007cb299 in Context::complete (this=0x5988a60,\r\n>> r=Unhandled dwarf expression opcode 0xf3) at include/Context.h:65\r\n>> #8  0x0000000000c21bbf in SafeTimer::timer_thread (this=0x5bb0070) at\r\n>> common/Timer.cc:105\r\n>> #9  0x0000000000c2317d in SafeTimerThread::entry (this=Unhandled dwarf\r\n>> expression opcode 0xf3) at common/Timer.cc:38\r\n>> #10 0x00000032a2607aa1 in start_thread () from /lib64/libpthread.so.0\r\n>> #11 0x00000032a22e893d in clone () from /lib64/libc.so.6\r\n>> (gdb) frame 8\r\n>> #8  0x0000000000c21bbf in SafeTimer::timer_thread (this=0x5bb0070) at\r\n>> common/Timer.cc:105\r\n>> 105           callback->complete(0);\r\n>> (gdb) p &lock\r\n>> $1 = (Mutex *) 0x5bb0018\r\n>> (gdb) frame 5\r\n>> #5  OSD::maybe_update_heartbeat_peers (this=0x5bb0000) at osd/OSD.cc:3432\r\n>> 3432      Mutex::Locker l(heartbeat_lock);\r\n>> (gdb) p &heartbeat_lock\r\n>> $2 = (Mutex *) 0x5bb0ce8\r\n>>\r\n>> (gdb) thread 37\r\n>> [Switching to thread 37 (Thread 0x7fceaa4e4700 (LWP 29763))]#0\r\n>> 0x00000032a260e334 in __lll_lock_wait () from /lib64/libpthread.so.0\r\n>> (gdb) bt\r\n>> #0  0x00000032a260e334 in __lll_lock_wait () from /lib64/libpthread.so.0\r\n>> #1  0x00000032a26095d8 in _L_lock_854 () from /lib64/libpthread.so.0\r\n>> #2  0x00000032a26094a7 in pthread_mutex_lock () from /lib64/libpthread.so.0\r\n>> #3  0x0000000000c0ba3b in Mutex::Lock (this=0x49c38b18,\r\n>> no_lockdep=Unhandled dwarf expression opcode 0xf3\r\n>> ) at common/Mutex.cc:91\r\n>> #4  0x0000000000ddeecb in Locker (this=0x49c38b00, p=0x7fceaa4e2c60)\r\n>> at common/Mutex.h:115\r\n>> #5  PipeConnection::try_get_pipe (this=0x49c38b00, p=0x7fceaa4e2c60)\r\n>> at msg/simple/PipeConnection.cc:38\r\n>> #6  0x0000000000db52dc in SimpleMessenger::submit_message\r\n>> (this=0x5aa8e00, m=0x2c6d0b40, con=0x49c38b00, dest_addr=...,\r\n>> dest_type=4, already_locked=false)\r\n>>     at msg/simple/SimpleMessenger.cc:443\r\n>> #7  0x0000000000db5da7 in SimpleMessenger::_send_message\r\n>> (this=0x5aa8e00, m=0x2c6d0b40, con=0x49c38b00) at\r\n>> msg/simple/SimpleMessenger.cc:136\r\n>> #8  0x00000000007a27e0 in OSDService::send_incremental_map\r\n>> (this=0x5bb16c8, since=58626, con=0x49c38b00, osdmap=Unhandled dwarf\r\n>> expression opcode 0xf3\r\n>> ) at osd/OSD.cc:1087\r\n>> #9  0x00000000007a2a89 in OSDService::share_map_peer (this=0x5bb16c8,\r\n>> peer=28, con=0x49c38b00, map=std::tr1::shared_ptr (count 562)\r\n>> 0x5b367500) at osd/OSD.cc:887\r\n>> #10 0x00000000007a8324 in OSD::handle_osd_ping (this=0x5bb0000,\r\n>> m=0x6861f600) at osd/OSD.cc:3599\r\n>> #11 0x00000000007a8b2b in OSD::heartbeat_dispatch (this=0x5bb0000,\r\n>> m=0x6861f600) at osd/OSD.cc:5254\r\n>> #12 0x0000000000de07ab in ms_deliver_dispatch (this=0x5aa9dc8) at\r\n>> msg/Messenger.h:567\r\n>> #13 DispatchQueue::entry (this=0x5aa9dc8) at msg/simple/DispatchQueue.cc:185\r\n>> #14 0x0000000000db86dd in DispatchQueue::DispatchThread::entry\r\n>> (this=Unhandled dwarf expression opcode 0xf3\r\n>> ) at msg/simple/DispatchQueue.h:103\r\n>> #15 0x00000032a2607aa1 in start_thread () from /lib64/libpthread.so.0\r\n>> #16 0x00000032a22e893d in clone () from /lib64/libc.so.6\r\n>> (gdb) frame 10\r\n>> #10 0x00000000007a8324 in OSD::handle_osd_ping (this=0x5bb0000,\r\n>> m=0x6861f600) at osd/OSD.cc:3599\r\n>> 3599                service.share_map_peer(from, con.get());\r\n>> (gdb) p &heartbeat_lock\r\n>> $6 = (Mutex *) 0x5bb0ce8\r\n>> (gdb) frame 5\r\n>> #5  PipeConnection::try_get_pipe (this=0x49c38b00, p=0x7fceaa4e2c60)\r\n>> at msg/simple/PipeConnection.cc:38\r\n>> 38        Mutex::Locker l(lock);\r\n>> (gdb) p &lock\r\n>> $8 = (Mutex *) 0x49c38b18\r\n>> (gdb)\r\n>> (gdb) thread 286\r\n>> [Switching to thread 286 (Thread 0x7fce7a9d9700 (LWP 15873))]#0\r\n>> 0x00000032a260ec2c in recv () from /lib64/libpthread.so.0\r\n>> (gdb) bt\r\n>> #0  0x00000032a260ec2c in recv () from /lib64/libpthread.so.0\r\n>> #1  0x0000000000dc8724 in recv (this=0x52fec800,\r\n>>     buf=0xe27c000\r\n>> \"\\235\\302\u00f3H[\\002\\220R1\\035\\251\\334,-(\\353L\\rJ\\247\\232i\\210._j\\001\\375\\357\\351U\\211\u2938}\\322}8\\250\\\\\\374\\325W\\020f\\237\\037\\314\\300Ty\\251-\\307%\\277\\ni\\205\\213\\031\\245\\024\\314\u0482j\\223\\025\\207\\212Z`4\\340E5!\\016\\006\\227\\064\\320h\\334*\\224\\204\\061\\037r\\017\u028d\\325\\f/\\202G\\257\\065&j%\\\"\\222\\027\\064\\204\\322n\\244\\315K\\220\\354.i\\255\\206\\004z\\320M&j\\\\\\200\\256x\u241a|\\343\\r\\237_\\347Q\\023I\\261\\216\\315Y\\202M\\361\\217Q\\301\\252\\224\\370$\\330\\370\\354\\334T\\261\\226\\263E%!\\245pC\\262)\\r%\\031\\244\\061\\262(u*{\\325B\\n\\222\\017QW*+\\230\\262\\067\\216\\335~\\224\"...,\r\n>> len=4096, flags=64) at /usr/include/bits/socket2.h:45\r\n>> #2  Pipe::do_recv (this=0x52fec800,\r\n>>     buf=0xe27c000\r\n>> \"\\235\\302\u00f3H[\\002\\220R1\\035\\251\\334,-(\\353L\\rJ\\247\\232i\\210._j\\001\\375\\357\\351U\\211\u2938}\\322}8\\250\\\\\\374\\325W\\020f\\237\\037\\314\\300Ty\\251-\\307%\\277\\ni\\205\\213\\031\\245\\024\\314\u0482j\\223\\025\\207\\212Z`4\\340E5!\\016\\006\\227\\064\\320h\\334*\\224\\204\\061\\037r\\017\u028d\\325\\f/\\202G\\257\\065&j%\\\"\\222\\027\\064\\204\\322n\\244\\315K\\220\\354.i\\255\\206\\004z\\320M&j\\\\\\200\\256x\u241a|\\343\\r\\237_\\347Q\\023I\\261\\216\\315Y\\202M\\361\\217Q\\301\\252\\224\\370$\\330\\370\\354\\334T\\261\\226\\263E%!\\245pC\\262)\\r%\\031\\244\\061\\262(u*{\\325B\\n\\222\\017QW*+\\230\\262\\067\\216\\335~\\224\"...,\r\n>> len=4096, flags=64) at msg/simple/Pipe.cc:2430\r\n>> #3  0x0000000000dc8990 in Pipe::buffered_recv (this=0x52fec800,\r\n>> buf=0x4d29e3e1 \"\", len=3823, flags=Unhandled dwarf expression opcode\r\n>> 0xf3\r\n>> ) at msg/simple/Pipe.cc:2476\r\n>> #4  0x0000000000dc8a90 in Pipe::tcp_read_nonblocking (this=0x52fec800,\r\n>> buf=Unhandled dwarf expression opcode 0xf3\r\n>> ) at msg/simple/Pipe.cc:2494\r\n>> #5  0x0000000000dc9b36 in Pipe::read_message (this=0x52fec800,\r\n>> pm=0x7fce7a9d8b98, auth_handler=0x5d22ef60) at msg/simple/Pipe.cc:2034\r\n>> #6  0x0000000000ddbcc7 in Pipe::reader (this=0x52fec800) at\r\n>> msg/simple/Pipe.cc:1581\r\n>> #7  0x0000000000dded6d in Pipe::Reader::entry (this=Unhandled dwarf\r\n>> expression opcode 0xf3\r\n>> ) at msg/simple/Pipe.h:50\r\n>> #8  0x00000032a2607aa1 in start_thread () from /lib64/libpthread.so.0\r\n>> #9  0x00000032a22e893d in clone () from /lib64/libc.so.6\r\n>> (gdb) frame 5\r\n>> #5  0x0000000000dc9b36 in Pipe::read_message (this=0x52fec800,\r\n>> pm=0x7fce7a9d8b98, auth_handler=0x5d22ef60) at msg/simple/Pipe.cc:2034\r\n>> 2034          int got = tcp_read_nonblocking(bp.c_str(), read);\r\n>> (gdb) p connection_state\r\n>> $3 = {px = 0x49c38b00}\r\n>> (gdb) p &((PipeConnection*)0x49c38b00)->lock\r\n>> $5 = (Mutex *) 0x49c38b18\r\n>> (gdb) p this->port\r\n>> $11 = 63805\r\n>> (gdb) p this->peer_type\r\n>> $12 = 4\r\n>> (gdb) printf \"%d.%d.%d.%d\\n\",\r\n>> this->peer_addr.addr4.sin_addr.s_addr&0xFF,\r\n>> this->peer_addr.addr4.sin_addr.s_addr>>8&0xFF ,\r\n>> this->peer_addr.addr4.sin_addr.s_addr>>16&0xFF,\r\n>> this->peer_addr.addr4.sin_addr.s_addr>>24&0xFF\r\n>> 192.168.30.105\r\n>> (gdb) printf \"%d\\n\", (this->peer_addr.addr4.sin_port<<8&0xFF00) |\r\n>> (this->peer_addr.addr4.sin_port>>8&0x00FF)\r\n>> 6805\r\n>>\r\n>>\r\n>> [root@192.168.30.41 ~]# lsof -i :63805\r\n>> COMMAND    PID USER   FD   TYPE    DEVICE SIZE/OFF NODE NAME\r\n>> ceph-osd 29007 root  647u  IPv4 150861496      0t0  TCP\r\n>> 192.168.30.41:63805->192.168.30.105:6805 (ESTABLISHED)\r\n>>\r\n>> [root@192.168.30.105 ~]# netstat -nap | grep 63805\r\n>> [root@192.168.30.105 ~]#\r\n>> --\r\n>> To unsubscribe from this list: send the line \"unsubscribe ceph-devel\" in\r\n>> the body of a message to majordomo@vger.kernel.org\r\n>> More majordomo info at  http://vger.kernel.org/majordomo-info.html\r\n>\r\n>\r\n>\r\n> --\r\n> Thank you!\r\n> HuangJun\r\n</pre>",
+    "id": 17411,
+    "title": "Bug #17411 (Resolved): Wierd deadlock in OSD"
+   },
+   {
+    "datetime": "2015-07-22T19:23:34Z",
+    "description": "This occured during a trial run of cbt's ceph_test_rados benchmark while OSD 3 was marked out/down or up/in in a loop.  State transitions occured when \"ceph health\" no longer reported degraded, peering, recovery_wait, stuck, inactive, unclean, or recovery warnings.\r\n\r\n<pre>\r\n     0> 2015-07-22 13:36:47.217698 7fed761ba700 -1 common/Mutex.cc: In function 'void Mutex::Lock(bool)' thread 7fed761ba700 time 2015-07-22 13:36:47.213562\r\ncommon/Mutex.cc: 95: FAILED assert(r == 0)\r\n\r\n ceph version 0.94.2-108-g45beb86 (45beb86423c3bd74dbafd36c6822e71ad9680e17)\r\n 1: (ceph::__ceph_assert_fail(char const*, char const*, int, char const*)+0x78) [0xbc9578]\r\n 2: (Mutex::Lock(bool)+0x105) [0xb79ff5]\r\n 3: (PipeConnection::try_get_pipe(Pipe**)+0x18) [0xca9828]\r\n 4: (SimpleMessenger::submit_message(Message*, PipeConnection*, entity_addr_t const&, int, bool)+0x66) [0xba5a96]\r\n 5: (SimpleMessenger::submit_message(Message*, PipeConnection*, entity_addr_t const&, int, bool)+0x427) [0xba5e57]\r\n 6: (SimpleMessenger::_send_message(Message*, Connection*)+0x97) [0xba7977]\r\n 7: (OSDService::send_message_osd_cluster(int, Message*, unsigned int)+0x1fe) [0x6aca9e]\r\n 8: (PG::share_pg_info()+0x4d1) [0x7ed341]\r\n 9: (ReplicatedPG::snap_trimmer()+0x603) [0x84f953]\r\n 10: (OSD::SnapTrimWQ::_process(PG*)+0x1a) [0x6d709a]\r\n 11: (ThreadPool::worker(ThreadPool::WorkThread*)+0xa56) [0xbba226]\r\n 12: (ThreadPool::WorkThread::entry()+0x10) [0xbbb2d0]\r\n 13: (()+0x7ee5) [0x7fed95ee7ee5]\r\n 14: (clone()+0x6d) [0x7fed949c5b8d]\r\n NOTE: a copy of the executable, or `objdump -rdS <executable>` is needed to interpret this.\r\n</pre>\r\n",
+    "id": 12437,
+    "title": "Bug #12437 (Resolved): Mutex Assert from PipeConnection::try_get_pipe"
+   }
+  ],
+  "query": "PipeConnection::try_get_pipe",
+  "signatures": [
+   [
+    "function",
+    "PipeConnection::try_get_pipe"
+   ],
+   [
+    "function",
+    "OSD::do_command"
+   ],
+   [
+    "function",
+    "Mutex::Lock"
+   ],
+   [
+    "function",
+    "SimpleMessenger::submit_message"
+   ],
+   [
+    "function",
+    "SimpleMessenger::_send_message"
+   ],
+   [
+    "function",
+    "ThreadPool::WorkQueue"
+   ],
+   [
+    "function",
+    "OSD::Command"
+   ],
+   [
+    "function",
+    "ThreadPool::TPHandle"
+   ],
+   [
+    "function",
+    "ThreadPool::worker"
+   ],
+   [
+    "function",
+    "ThreadPool::WorkThread"
+   ],
+   [
+    "function",
+    "ThreadPool::WorkThread::entry"
+   ]
+  ]
+ },
+ "seen": [],
+ "since": "2026-11-09T00:00:00Z",
+ "tags": []
+}

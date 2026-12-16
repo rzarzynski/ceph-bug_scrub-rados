@@ -1,0 +1,850 @@
+{
+ "assigned_to": {
+  "id": 10490,
+  "name": "Xiubo Li"
+ },
+ "attachments": [
+  {
+   "author": {
+    "id": 10490,
+    "name": "Xiubo Li"
+   },
+   "content_type": "image/png",
+   "content_url": "https://tracker.ceph.com/attachments/download/9167/2-handshake.png",
+   "created_on": "2026-12-13T14:06:25Z",
+   "description": "",
+   "filename": "2-handshake.png",
+   "filesize": 162839,
+   "id": 9167,
+   "thumbnail_url": "https://tracker.ceph.com/attachments/thumbnail/9167"
+  },
+  {
+   "author": {
+    "id": 10490,
+    "name": "Xiubo Li"
+   },
+   "content_type": "image/png",
+   "content_url": "https://tracker.ceph.com/attachments/download/9168/1-key-derivation.png",
+   "created_on": "2026-12-13T14:06:25Z",
+   "description": "",
+   "filename": "1-key-derivation.png",
+   "filesize": 149885,
+   "id": 9168,
+   "thumbnail_url": "https://tracker.ceph.com/attachments/thumbnail/9168"
+  },
+  {
+   "author": {
+    "id": 10490,
+    "name": "Xiubo Li"
+   },
+   "content_type": "image/png",
+   "content_url": "https://tracker.ceph.com/attachments/download/9169/3-hybrid-kem.png",
+   "created_on": "2026-12-13T14:06:26Z",
+   "description": "",
+   "filename": "3-hybrid-kem.png",
+   "filesize": 99313,
+   "id": 9169,
+   "thumbnail_url": "https://tracker.ceph.com/attachments/thumbnail/9169"
+  },
+  {
+   "author": {
+    "id": 10490,
+    "name": "Xiubo Li"
+   },
+   "content_type": "image/png",
+   "content_url": "https://tracker.ceph.com/attachments/download/9170/4-negotiation.png",
+   "created_on": "2026-12-13T14:06:26Z",
+   "description": "",
+   "filename": "4-negotiation.png",
+   "filesize": 85730,
+   "id": 9170,
+   "thumbnail_url": "https://tracker.ceph.com/attachments/thumbnail/9170"
+  },
+  {
+   "author": {
+    "id": 10490,
+    "name": "Xiubo Li"
+   },
+   "content_type": "image/png",
+   "content_url": "https://tracker.ceph.com/attachments/download/9171/5-handshake-cost.png",
+   "created_on": "2026-12-13T14:06:26Z",
+   "description": "",
+   "filename": "5-handshake-cost.png",
+   "filesize": 72648,
+   "id": 9171,
+   "thumbnail_url": "https://tracker.ceph.com/attachments/thumbnail/9171"
+  },
+  {
+   "author": {
+    "id": 10490,
+    "name": "Xiubo Li"
+   },
+   "content_type": "image/png",
+   "content_url": "https://tracker.ceph.com/attachments/download/9172/6-key-update.png",
+   "created_on": "2026-12-13T14:06:27Z",
+   "description": "",
+   "filename": "6-key-update.png",
+   "filesize": 77751,
+   "id": 9172,
+   "thumbnail_url": "https://tracker.ceph.com/attachments/thumbnail/9172"
+  }
+ ],
+ "author": {
+  "id": 10490,
+  "name": "Xiubo Li"
+ },
+ "closed_on": null,
+ "created_on": "2026-11-28T03:01:58Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Community (dev)"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": "tentacle, squid, umbrella"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "Messenger"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": "74488"
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": ""
+  }
+ ],
+ "description": "h3. Problem\r\n\r\nmsgr2 secure mode has gaps that operators with strict data-in-transit policies (government and regulated users, BSI TR-02102, CNSA 2.0) keep asking about:\r\n\r\n# There is no forward secrecy. The server picks the connection secret and sends it encrypted with the CephX session key, which in turn is protected by service secrets and entity keys. Anyone who records traffic and later obtains an entity key or a service's rotating secret can walk that chain offline and decrypt everything recorded.\r\n# A forward-secret exchange based on classical elliptic curves alone does not protect recorded traffic against a future quantum computer (\"harvest now, decrypt later\"). CephX is purely symmetric, so a quantum computer by itself does not reveal msgr2 traffic, but it would remove a classical forward-secrecy layer.\r\n# A secure connection keeps one key for its whole life, which can be days for the connections between daemons. TLS 1.3 has KeyUpdate for this, and BSI TR-02102-1 (section 3.3) recommends a key update scheme for long-lived keys.\r\n# A review of CephX against BSI TR-02102-1 found authenticators that are too short (a 64-bit challenge response, 64-bit challenges), MAC checks that are not constant-time, authenticators in logs, and challenges from a non-cryptographic generator.\r\n\r\nThe AES-256-GCM connection mode @secure-aes256@ is tracked separately in #84312, so that it can be backported on its own.\r\n\r\nh3. Proposal\r\n\r\nKeep CephX and the frame format, and add negotiated, opt-in pieces.\r\n\r\n*1. A forward-secret, post-quantum key exchange in AUTH_REQUEST / AUTH_DONE*, gated by a new msgr2 banner feature bit (@KEY_SHARE@, bit 2). The client sends a fresh key share of every group it accepts; the server picks one and answers with a single share. The shared secret Z is mixed into the CephX connection secret S with CatKDF (ETSI TS 103 744, clause 8.2.3, HKDF instantiation), so the result is never weaker than today's key, and the stream key needs both S and Z.\r\n\r\n!1-key-derivation.png!\r\n\r\nThe banners and all key shares are pre-auth frames covered by AUTH_SIGNATURE, so a man in the middle cannot strip the bit or remove or replace a share unnoticed. No extra round trip:\r\n\r\n!2-handshake.png!\r\n\r\n*2. Groups negotiated by id.* Each key share carries a u16 group id. The server takes the first group of its own @ms_pfs_groups@ that the client offered and ignores the rest, including groups it does not know, so a new group needs no new feature bit and a weakened group can be dropped by configuration alone.\r\n\r\n|_. id |_. name |_. client / server share |_. shared secret |_. notes |\r\n| 1 | @mlkem1024@ | 1568 / 1568 bytes | 32 bytes | ML-KEM-1024 alone (FIPS 203), as CNSA 2.0 names it; opt-in, userspace only |\r\n| 2 | @secp384r1mlkem1024@ | 1665 / 1665 bytes | 80 bytes | P-384 + ML-KEM-1024, the TLS 1.3 group of the same name (draft-ietf-tls-ecdhe-mlkem); FIPS-approved algorithms only; *default* |\r\n| 3 | @secp256r1mlkem768@ | 1249 / 1153 bytes | 64 bytes | P-256 + ML-KEM-768, the TLS 1.3 group of the same name; FIPS-approved algorithms only; opt-in, userspace only |\r\n\r\nA hybrid stays secure as long as either half holds. CatKDF uses the hash of the ETSI parameter set for the hybrids, SHA-384 for @secp384r1mlkem1024@ (HKDFwSHA384_P384_ML-KEM-1024) and SHA-256 for @secp256r1mlkem768@ (HKDFwSHA256_P256_ML-KEM-768), and, for @mlkem1024@, SHA-384 in @secure-aes256@ and SHA-256 in @secure@ mode. Userspace uses OpenSSL >= 3.5; groups the build cannot use are skipped, and with an older OpenSSL @prefer@ connects without a key exchange and @require@ refuses. The kernel client implements only @secp384r1mlkem1024@, on top of the lib/crypto P-384 and ML-KEM hybrid API that Eric Biggers plans (libceph would be its first in-kernel user).\r\n\r\n!3-hybrid-kem.png!\r\n\r\n*3. Key update*, gated by a second banner bit (@KEY_UPDATE@, bit 3). Either side of a secure connection replaces the key of the direction it sends in with a @KEY_UPDATE {period, salt}@ control frame, without a new handshake: @K(t+1) = HKDF-H(salt, K(t), \"ceph msgr2 key update\" || direction || t)@, the TR-02102-1 scheme, with H = SHA-384 for AES-256-GCM and SHA-256 for AES-128-GCM. The old key is wiped, the nonce counter goes on, and peers without the bit keep one key per connection.\r\n\r\n!6-key-update.png!\r\n\r\n*4. CephX hardening.*\r\n\r\n* MAC checks (aes256k HMAC tags, msgr2 AUTH_SIGNATURE) compare in constant time; failed checks no longer log the correct authenticator; the monitor and client challenges come from the CSPRNG instead of @std::default_random_engine@.\r\n* @cephx_require_version@ (and the @cluster@ / @service@ variants) take a new value 3: the monitor then requires the full HMAC-SHA256 challenge response instead of the 64-bit folded one, sends 128-bit challenges, and every service challenges authorizers with 128 bits too. The default stays 2, so older clients and kernels keep working; at 3 they, and entities with legacy @aes@ keys, are refused. Set it in the global section so that every daemon reads it.\r\n\r\nNew options (startup only):\r\n\r\n* @ms_pfs = off (default) | prefer | require@\r\n* @ms_pfs_groups@: groups in order of preference, default @secp384r1mlkem1024@; @mlkem1024@ for deployments that must not use a hybrid, @secp256r1mlkem768@ for those that ask for it by name (less CPU, but not CNSA 2.0).\r\n* @ms_key_update_bytes@ (default 64 GiB) and @ms_key_update_interval@ (default 1 hour); 0 turns a trigger off.\r\n* @cephx_require_version = 3@ (see above).\r\n\r\nKernel client / @rbd device map@: @ms_pfs=@ and @ms_pfs_groups=secp384r1mlkem1024@; @rbd device map@ refuses other group names.\r\n\r\nThe messenger dump shows the negotiated mode, cipher, key exchange group, key update support and key periods per connection.\r\n\r\nh3. Compatibility\r\n\r\nEverything is negotiated per connection. Old and new daemons, clients and kernels interoperate; @require@ refuses only secure connections that end up without a key exchange, crc connections are never affected. Default configuration behaves exactly as today: @ms_pfs@ is off and @cephx_require_version@ stays 2.\r\n\r\n!4-negotiation.png!\r\n\r\nThe key exchange costs CPU once per connection and 2.4 to 3.3 KB on the wire; the data path is unchanged. The P-384 half of the default group is the expensive part; for comparison, the key agreement of each scheme, both sides, on one core:\r\n\r\n!5-handshake-cost.png!\r\n\r\nh3. Status\r\n\r\nPR https://github.com/ceph/ceph/pull/74488: 5 commits for @secure-aes256@ (#84312), then 9 commits for this tracker (key exchange, key update, CephX hardening x3, rbd, tests, qa, doc). The libceph patches follow on the kernel list once the lib/crypto P-384 / hybrid API is available.\r\n\r\nTested on KVM guests (KASAN + lockdep kernel for the kernel client): unit tests incl. ETSI CatKDF known-answer tests, group-id and old-name checks and a key-share fuzz; @ceph_test_msgr@ in a secure variant with key updates; group choice by the server's preference, no common group under @prefer@ and @require@, old group names, OLD (main) clients and clusters; man-in-the-middle rewriting of the banners and key shares (dropping the P-384 hybrid share, keeping only ML-KEM-1024, adding an unknown group, a short or cut share): all refused; 30-minute soaks with socket failure injection and key updates every 64 KiB (userspace and kernel, CephFS and krbd, no corruption); xfstests on the kernel client; @cephx_require_version@ 3 with old and new clients.\r\n\r\nh3. Open questions\r\n\r\n* Kernel dependency on the planned lib/crypto P-384 and hybrid API.\r\n* AUTH_SIGNATURE stays HMAC-SHA256 (128-bit security after the exchange); a SHA-384 variant could follow.\r\n* Relation to a future TLS 1.3 or PSP transport: this does not block either.\r\n\r\nRelated: #84312 (msgr2 secure-aes256), #11049 (msgr: optionally encrypt messenger session, 2015)",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "fixed_version": {
+  "id": 705,
+  "name": "v22.0.0"
+ },
+ "id": 83664,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2026-11-30T00:42:24Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "13",
+     "old_value": "2",
+     "property": "attr"
+    },
+    {
+     "name": "21",
+     "new_value": "74488",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 388745,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-11-30T00:42:24Z",
+   "user": {
+    "id": 10490,
+    "name": "Xiubo Li"
+   }
+  },
+  {
+   "created_on": "2026-12-02T00:07:00Z",
+   "details": [
+    {
+     "name": "description",
+     "new_value": "h3. Problem\r\n\r\nmsgr2 secure mode has two gaps that operators with strict data-in-transit policies keep asking about:\r\n\r\n# The stream cipher is AES-128-GCM only. Some compliance regimes (government and regulated users) require 256-bit keys for data in transit.\r\n# There is no forward secrecy. The server picks the connection secret and sends it encrypted with the CephX session key, which in turn is protected by service secrets and entity keys. Anyone who records traffic and later obtains an entity key or a service's rotating secret can walk that chain offline and decrypt everything recorded.\r\n\r\nA third concern was raised in review: an ephemeral key exchange based on X25519 alone is not safe against a future quantum computer. CephX is purely symmetric, so a quantum computer by itself does not reveal msgr2 traffic, but it would remove the forward-secrecy layer that an X25519 exchange adds.\r\n\r\nh3. Proposal\r\n\r\nKeep CephX and the frame format, and add three negotiated, opt-in pieces.\r\n\r\n*1. A connection mode @secure-aes256@ (AES-256-GCM).* Same 64-byte connection secret, nonce and tag sizes as @secure@, so the frame layout does not change. A peer that does not know the mode never picks it, so @secure-aes256 secure crc@ falls back to @secure@ against older peers without a feature bit.\r\n\r\n*2. Ephemeral key shares in AUTH_REQUEST / AUTH_DONE*, gated by a new msgr2 banner feature bit (@KEY_SHARE@). The client sends one key share per group it accepts; the server picks one and answers with a single share. The shared secret is mixed into the CephX connection secret with HKDF-SHA256 (the CephX secret is the salt), so the result is never weaker than today's key.\r\n\r\n!1-key-derivation.png!\r\n\r\nThe banners and all key shares are pre-auth frames covered by AUTH_SIGNATURE, so a man in the middle cannot strip the bit or remove or replace a share unnoticed. No extra round trip:\r\n\r\n!2-handshake.png!\r\n\r\n*3. Key exchange groups negotiated by id, including post-quantum hybrids.* Each key share carries a u16 group id. The server takes the first group of its own @ms_pfs_groups@ that the client offered and ignores the rest, including groups it does not know, so a new group needs no new feature bit and a weakened group can be dropped by configuration alone.\r\n\r\n|_. id |_. name |_. client / server share |_. notes |\r\n| 1 | @x25519@ | 32 / 32 bytes | classical only |\r\n| 2 | @xwing@ | 1216 / 1120 bytes | X25519 + ML-KEM-768, draft-connolly-cfrg-xwing-kem |\r\n| 3 | @secp256r1mlkem768@ | 1249 / 1153 bytes | P-256 + ML-KEM-768, the TLS 1.3 group of the same name (draft-ietf-tls-ecdhe-mlkem); FIPS-approved algorithms only |\r\n\r\nBoth hybrids stay secure as long as either half holds. Userspace uses OpenSSL >= 3.5 (X-Wing built from its primitives, SecP256r1MLKEM768 from OpenSSL's TLS implementation); groups the build cannot use are skipped. The kernel client offers X25519 and, with the lib/crypto ML-KEM/X-Wing series posted by Eric Biggers (not merged yet; libceph would be its first in-kernel user), X-Wing.\r\n\r\n!3-xwing-kem.png!\r\n\r\nNew options (startup only):\r\n\r\n* @ms_*_mode@ lists accept @secure-aes256@.\r\n* @ms_pfs = off (default) | prefer | require@\r\n* @ms_pfs_groups@: groups in order of preference, default @xwing x25519@. Listing only hybrids together with @ms_pfs = require@ accepts only post-quantum key exchanges; FIPS deployments use @secp256r1mlkem768@.\r\n\r\nKernel client / @rbd device map@: @ms_mode=secure-aes256@ and @prefer-secure-aes256@, @ms_pfs=@, @ms_pfs_groups=@ (groups separated by @:@).\r\n\r\nThe messenger dump shows the negotiated mode, cipher and key exchange per connection.\r\n\r\nh3. Compatibility\r\n\r\nEverything is negotiated per connection. Old and new daemons, clients and kernels interoperate; @require@ refuses only secure connections that end up without a key exchange, crc connections are never affected. Default configuration behaves exactly as today.\r\n\r\n!4-negotiation.png!\r\n\r\nh3. Status\r\n\r\nPR https://github.com/ceph/ceph/pull/74488 (userspace, 10 commits); the libceph patches will be posted to the kernel list. Tested on a VM (KASAN + lockdep kernel for the kernel client): unit tests incl. the X-Wing test vectors, a SecP256r1MLKEM768 cross-check and a key-share fuzz, @ceph_test_msgr@ in a new secure variant, group choice by the server's preference, unknown and duplicate group names, post-quantum-only and FIPS-only servers, rolling-upgrade and old-client/old-kernel interop, 30-minute soaks with socket failure injection (userspace and kernel, CephFS and krbd, no corruption), and man-in-the-middle rewriting of the banners and the key shares (removing the X-Wing share, keeping only X25519, adding an unknown group): all refused.\r\n\r\nThe hybrids cost under 0.1 ms of CPU more than X25519 once per connection, and 2.3-2.4 KB on the wire; the data path is unchanged apart from the cipher. For comparison, the key agreement each system uses per connection (OpenSSL 3.5.5, one core, both sides):\r\n\r\n!5-handshake-cost.png!\r\n\r\nh3. Open questions\r\n\r\n* Key lifetime: like @secure@, a connection keeps one key for its whole life. Rekeying long-lived connections (e.g. a KEY_UPDATE frame ratcheting the key with HKDF) is left to a follow-up.\r\n* Kernel dependency on the unmerged lib/crypto ML-KEM/X-Wing series.\r\n* Relation to a future TLS 1.3 or PSP transport: this does not block either.\r\n\r\nRelated: #11049 (msgr: optionally encrypt messenger session, 2015; the basic encryption it asked for became msgr2 secure mode)",
+     "old_value": "h3. Problem\r\n\r\nmsgr2 secure mode has two gaps that operators with strict data-in-transit policies keep asking about:\r\n\r\n# The stream cipher is AES-128-GCM only. Some compliance regimes (government and regulated users) require 256-bit keys for data in transit.\r\n# There is no forward secrecy. The server picks the connection secret and sends it encrypted with the CephX session key, which in turn is protected by service secrets and entity keys. Anyone who records traffic and later obtains an entity key or a service's rotating secret can walk that chain offline and decrypt everything recorded.\r\n\r\nA third concern was raised in review: an ephemeral key exchange based on X25519 alone is not safe against a future quantum computer. CephX is purely symmetric, so a quantum computer by itself does not reveal msgr2 traffic, but it would remove the forward-secrecy layer that an X25519 exchange adds.\r\n\r\nh3. Proposal\r\n\r\nKeep CephX and the frame format, and add three negotiated, opt-in pieces.\r\n\r\n*1. A connection mode @secure-aes256@ (AES-256-GCM).* Same 64-byte connection secret, nonce and tag sizes as @secure@, so the frame layout does not change. A peer that does not know the mode never picks it, so @secure-aes256 secure crc@ falls back to @secure@ against older peers without a feature bit.\r\n\r\n*2. An ephemeral key share in AUTH_REQUEST / AUTH_DONE*, gated by a new msgr2 banner feature bit (@KEY_SHARE@). The shared secret is mixed into the CephX connection secret with HKDF-SHA256 (the CephX secret is the salt), so the result is never weaker than today's key.\r\n\r\n!1-key-derivation.png!\r\n\r\nThe banners and the key shares are pre-auth frames covered by AUTH_SIGNATURE, so a man in the middle cannot strip or replace them unnoticed. No extra round trip:\r\n\r\n!2-handshake.png!\r\n\r\n*3. A post-quantum hybrid group for that exchange: X-Wing* (X25519 + ML-KEM-768, draft-connolly-cfrg-xwing-kem), gated by a second feature bit (@KEY_SHARE_XWING@). Userspace builds it from OpenSSL >= 3.5 primitives; the kernel client would use the lib/crypto ML-KEM/X-Wing series posted by Eric Biggers (not merged yet; libceph would be its first in-kernel user). Without either, X25519 is used.\r\n\r\n!3-xwing-kem.png!\r\n\r\nNew options (startup only):\r\n\r\n* @ms_*_mode@ lists accept @secure-aes256@.\r\n* @ms_pfs = off (default) | prefer | require@\r\n* @ms_pfs_pq = off | prefer (default) | require@ (no effect when @ms_pfs@ is off)\r\n\r\nKernel client / @rbd device map@: @ms_mode=secure-aes256@ and @prefer-secure-aes256@, @ms_pfs=@, @ms_pfs_pq=@.\r\n\r\nThe messenger dump shows the negotiated mode, cipher and key exchange per connection.\r\n\r\nh3. Compatibility\r\n\r\nEverything is negotiated per connection. Old and new daemons, clients and kernels interoperate; @require@ settings refuse only secure connections to peers that cannot meet them, crc connections are never affected. Default configuration behaves exactly as today.\r\n\r\n!4-negotiation.png!\r\n\r\nh3. Status\r\n\r\nA prototype exists for userspace Ceph (10 commits) and libceph, tested on a VM: unit tests incl. the X-Wing test vectors and a key-share fuzz, @ceph_test_msgr@ in a new secure variant, cluster, rolling-upgrade and old-client/old-kernel interop, xfstests (no new failures), 30-minute soaks with socket failure injection (userspace and kernel), and banner-rewriting downgrade attacks (all refused).\r\n\r\nX-Wing costs about 0.1-0.2 ms of CPU and 2.3 KB once per connection; the data path is unchanged apart from the cipher. For comparison, the key agreement each system uses per connection (OpenSSL, one core, both sides):\r\n\r\n!5-handshake-cost.png!\r\n\r\nh3. Open questions\r\n\r\n* Connection mode id: the prototype uses 0x3, which the PSP RFC (https://github.com/ceph/ceph/pull/70638) also uses for @secure-psp@. The ids need to be agreed.\r\n* Kernel dependency on the unmerged lib/crypto ML-KEM/X-Wing series.\r\n* Relation to a future TLS 1.3 or PSP transport: this does not block either.\r\n\r\nRelated: #11049 (msgr: optionally encrypt messenger session, 2015; the basic encryption it asked for became msgr2 secure mode)",
+     "property": "attr"
+    }
+   ],
+   "id": 389460,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-12-02T00:07:00Z",
+   "user": {
+    "id": 10490,
+    "name": "Xiubo Li"
+   }
+  },
+  {
+   "created_on": "2026-12-02T00:07:43Z",
+   "details": [
+    {
+     "name": "9106",
+     "new_value": null,
+     "old_value": "2-handshake.png",
+     "property": "attachment"
+    }
+   ],
+   "id": 389461,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-12-02T00:07:43Z",
+   "user": {
+    "id": 10490,
+    "name": "Xiubo Li"
+   }
+  },
+  {
+   "created_on": "2026-12-02T00:07:50Z",
+   "details": [
+    {
+     "name": "9107",
+     "new_value": null,
+     "old_value": "1-key-derivation.png",
+     "property": "attachment"
+    }
+   ],
+   "id": 389462,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-12-02T00:07:50Z",
+   "user": {
+    "id": 10490,
+    "name": "Xiubo Li"
+   }
+  },
+  {
+   "created_on": "2026-12-02T00:07:56Z",
+   "details": [
+    {
+     "name": "9108",
+     "new_value": null,
+     "old_value": "3-xwing-kem.png",
+     "property": "attachment"
+    }
+   ],
+   "id": 389463,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-12-02T00:07:56Z",
+   "user": {
+    "id": 10490,
+    "name": "Xiubo Li"
+   }
+  },
+  {
+   "created_on": "2026-12-02T00:08:03Z",
+   "details": [
+    {
+     "name": "9109",
+     "new_value": null,
+     "old_value": "4-negotiation.png",
+     "property": "attachment"
+    }
+   ],
+   "id": 389464,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-12-02T00:08:03Z",
+   "user": {
+    "id": 10490,
+    "name": "Xiubo Li"
+   }
+  },
+  {
+   "created_on": "2026-12-02T00:08:10Z",
+   "details": [
+    {
+     "name": "9110",
+     "new_value": null,
+     "old_value": "5-handshake-cost.png",
+     "property": "attachment"
+    }
+   ],
+   "id": 389465,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-12-02T00:08:10Z",
+   "user": {
+    "id": 10490,
+    "name": "Xiubo Li"
+   }
+  },
+  {
+   "created_on": "2026-12-02T00:09:16Z",
+   "details": [
+    {
+     "name": "9118",
+     "new_value": "1-key-derivation.png",
+     "old_value": null,
+     "property": "attachment"
+    },
+    {
+     "name": "9119",
+     "new_value": "2-handshake.png",
+     "old_value": null,
+     "property": "attachment"
+    },
+    {
+     "name": "9120",
+     "new_value": "3-xwing-kem.png",
+     "old_value": null,
+     "property": "attachment"
+    },
+    {
+     "name": "9122",
+     "new_value": "4-negotiation.png",
+     "old_value": null,
+     "property": "attachment"
+    },
+    {
+     "name": "9121",
+     "new_value": "5-handshake-cost.png",
+     "old_value": null,
+     "property": "attachment"
+    }
+   ],
+   "id": 389466,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-12-02T00:09:16Z",
+   "user": {
+    "id": 10490,
+    "name": "Xiubo Li"
+   }
+  },
+  {
+   "created_on": "2026-12-03T20:52:54Z",
+   "details": [],
+   "id": 389909,
+   "notes": "Kyle commented on it",
+   "private_notes": false,
+   "updated_on": "2026-12-03T20:52:54Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2026-12-04T10:40:54Z",
+   "details": [
+    {
+     "name": "fixed_version_id",
+     "new_value": "705",
+     "old_value": null,
+     "property": "attr"
+    },
+    {
+     "name": "1",
+     "new_value": "Community (dev)",
+     "old_value": "",
+     "property": "cf"
+    },
+    {
+     "name": "2",
+     "new_value": "tentacle, squid, umbrella",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 390052,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-12-04T10:40:54Z",
+   "user": {
+    "id": 10490,
+    "name": "Xiubo Li"
+   }
+  },
+  {
+   "created_on": "2026-12-10T11:32:25Z",
+   "details": [
+    {
+     "name": "copied_to",
+     "new_value": "84312",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 391658,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-12-10T11:32:25Z",
+   "user": {
+    "id": 10490,
+    "name": "Xiubo Li"
+   }
+  },
+  {
+   "created_on": "2026-12-13T13:01:36Z",
+   "details": [
+    {
+     "name": "9118",
+     "new_value": null,
+     "old_value": "1-key-derivation.png",
+     "property": "attachment"
+    }
+   ],
+   "id": 392247,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-12-13T13:01:36Z",
+   "user": {
+    "id": 10490,
+    "name": "Xiubo Li"
+   }
+  },
+  {
+   "created_on": "2026-12-13T13:01:52Z",
+   "details": [
+    {
+     "name": "description",
+     "new_value": "h3. Problem\r\n\r\nmsgr2 secure mode has gaps that operators with strict data-in-transit policies (government and regulated users, BSI TR-02102, CNSA 2.0) keep asking about:\r\n\r\n# There is no forward secrecy. The server picks the connection secret and sends it encrypted with the CephX session key, which in turn is protected by service secrets and entity keys. Anyone who records traffic and later obtains an entity key or a service's rotating secret can walk that chain offline and decrypt everything recorded.\r\n# A forward-secret exchange based on classical elliptic curves alone does not protect recorded traffic against a future quantum computer (\"harvest now, decrypt later\"). CephX is purely symmetric, so a quantum computer by itself does not reveal msgr2 traffic, but it would remove a classical forward-secrecy layer.\r\n# A secure connection keeps one key for its whole life, which can be days for the connections between daemons. TLS 1.3 has KeyUpdate for this, and BSI TR-02102-1 (section 3.3) recommends a key update scheme for long-lived keys.\r\n# A review of CephX against BSI TR-02102-1 found authenticators that are too short (a 64-bit challenge response, 64-bit challenges), MAC checks that are not constant-time, authenticators in logs, and challenges from a non-cryptographic generator.\r\n\r\nThe AES-256-GCM connection mode @secure-aes256@ is tracked separately in #84312, so that it can be backported on its own.\r\n\r\nh3. Proposal\r\n\r\nKeep CephX and the frame format, and add negotiated, opt-in pieces.\r\n\r\n*1. A forward-secret, post-quantum key exchange in AUTH_REQUEST / AUTH_DONE*, gated by a new msgr2 banner feature bit (@KEY_SHARE@, bit 2). The client sends a fresh key share of every group it accepts; the server picks one and answers with a single share. The shared secret Z is mixed into the CephX connection secret S with CatKDF (ETSI TS 103 744, clause 8.2.3, HKDF instantiation), so the result is never weaker than today's key, and the stream key needs both S and Z.\r\n\r\n!1-key-derivation.png!\r\n\r\nThe banners and all key shares are pre-auth frames covered by AUTH_SIGNATURE, so a man in the middle cannot strip the bit or remove or replace a share unnoticed. No extra round trip:\r\n\r\n!2-handshake.png!\r\n\r\n*2. Groups negotiated by id.* Each key share carries a u16 group id. The server takes the first group of its own @ms_pfs_groups@ that the client offered and ignores the rest, including groups it does not know, so a new group needs no new feature bit and a weakened group can be dropped by configuration alone.\r\n\r\n|_. id |_. name |_. client / server share |_. shared secret |_. notes |\r\n| 1 | @mlkem1024@ | 1568 / 1568 bytes | 32 bytes | ML-KEM-1024 alone (FIPS 203), as CNSA 2.0 names it; opt-in, userspace only |\r\n| 2 | @secp384r1mlkem1024@ | 1665 / 1665 bytes | 80 bytes | P-384 + ML-KEM-1024, the TLS 1.3 group of the same name (draft-ietf-tls-ecdhe-mlkem); FIPS-approved algorithms only; *default* |\r\n\r\nThe hybrid stays secure as long as either half holds. CatKDF uses SHA-384 for @secp384r1mlkem1024@ (its ETSI parameter set HKDFwSHA384_P384_ML-KEM-1024) and, for @mlkem1024@, SHA-384 in @secure-aes256@ and SHA-256 in @secure@ mode. Userspace uses OpenSSL >= 3.5; groups the build cannot use are skipped, and with an older OpenSSL @prefer@ connects without a key exchange and @require@ refuses. The kernel client implements only @secp384r1mlkem1024@, on top of the lib/crypto P-384 and ML-KEM hybrid API that Eric Biggers plans (libceph would be its first in-kernel user).\r\n\r\n!3-hybrid-kem.png!\r\n\r\n*3. Key update*, gated by a second banner bit (@KEY_UPDATE@, bit 3). Either side of a secure connection replaces the key of the direction it sends in with a @KEY_UPDATE {period, salt}@ control frame, without a new handshake: @K(t+1) = HKDF-H(salt, K(t), \"ceph msgr2 key update\" || direction || t)@, the TR-02102-1 scheme, with H = SHA-384 for AES-256-GCM and SHA-256 for AES-128-GCM. The old key is wiped, the nonce counter goes on, and peers without the bit keep one key per connection.\r\n\r\n!6-key-update.png!\r\n\r\n*4. CephX hardening.*\r\n\r\n* MAC checks (aes256k HMAC tags, msgr2 AUTH_SIGNATURE) compare in constant time; failed checks no longer log the correct authenticator; the monitor and client challenges come from the CSPRNG instead of @std::default_random_engine@.\r\n* @cephx_require_version@ (and the @cluster@ / @service@ variants) take a new value 3: the monitor then requires the full HMAC-SHA256 challenge response instead of the 64-bit folded one, sends 128-bit challenges, and every service challenges authorizers with 128 bits too. The default stays 2, so older clients and kernels keep working; at 3 they, and entities with legacy @aes@ keys, are refused. Set it in the global section so that every daemon reads it.\r\n\r\nNew options (startup only):\r\n\r\n* @ms_pfs = off (default) | prefer | require@\r\n* @ms_pfs_groups@: groups in order of preference, default @secp384r1mlkem1024@; @mlkem1024@ for deployments that must not use a hybrid.\r\n* @ms_key_update_bytes@ (default 64 GiB) and @ms_key_update_interval@ (default 1 hour); 0 turns a trigger off.\r\n* @cephx_require_version = 3@ (see above).\r\n\r\nKernel client / @rbd device map@: @ms_pfs=@ and @ms_pfs_groups=secp384r1mlkem1024@; @rbd device map@ refuses other group names.\r\n\r\nThe messenger dump shows the negotiated mode, cipher, key exchange group, key update support and key periods per connection.\r\n\r\nh3. Compatibility\r\n\r\nEverything is negotiated per connection. Old and new daemons, clients and kernels interoperate; @require@ refuses only secure connections that end up without a key exchange, crc connections are never affected. Default configuration behaves exactly as today: @ms_pfs@ is off and @cephx_require_version@ stays 2.\r\n\r\n!4-negotiation.png!\r\n\r\nThe key exchange costs CPU once per connection and about 3.3 KB on the wire; the data path is unchanged. The P-384 half of the default group is the expensive part; for comparison, the key agreement of each scheme, both sides, on one core:\r\n\r\n!5-handshake-cost.png!\r\n\r\nh3. Status\r\n\r\nPR https://github.com/ceph/ceph/pull/74488: 5 commits for @secure-aes256@ (#84312), then 9 commits for this tracker (key exchange, key update, CephX hardening x3, rbd, tests, qa, doc). The libceph patches follow on the kernel list once the lib/crypto P-384 / hybrid API is available.\r\n\r\nTested on KVM guests (KASAN + lockdep kernel for the kernel client): unit tests incl. ETSI CatKDF known-answer tests, group-id and old-name checks and a key-share fuzz; @ceph_test_msgr@ in a secure variant with key updates; group choice by the server's preference, no common group under @prefer@ and @require@, old group names, OLD (main) clients and clusters; man-in-the-middle rewriting of the banners and key shares (dropping the P-384 hybrid share, keeping only ML-KEM-1024, adding an unknown group, a short or cut share): all refused; 30-minute soaks with socket failure injection and key updates every 64 KiB (userspace and kernel, CephFS and krbd, no corruption); xfstests on the kernel client; @cephx_require_version@ 3 with old and new clients.\r\n\r\nh3. Open questions\r\n\r\n* Kernel dependency on the planned lib/crypto P-384 and hybrid API.\r\n* AUTH_SIGNATURE stays HMAC-SHA256 (128-bit security after the exchange); a SHA-384 variant could follow.\r\n* Relation to a future TLS 1.3 or PSP transport: this does not block either.\r\n\r\nRelated: #84312 (msgr2 secure-aes256), #11049 (msgr: optionally encrypt messenger session, 2015)",
+     "old_value": "h3. Problem\r\n\r\nmsgr2 secure mode has two gaps that operators with strict data-in-transit policies keep asking about:\r\n\r\n# The stream cipher is AES-128-GCM only. Some compliance regimes (government and regulated users) require 256-bit keys for data in transit.\r\n# There is no forward secrecy. The server picks the connection secret and sends it encrypted with the CephX session key, which in turn is protected by service secrets and entity keys. Anyone who records traffic and later obtains an entity key or a service's rotating secret can walk that chain offline and decrypt everything recorded.\r\n\r\nA third concern was raised in review: an ephemeral key exchange based on X25519 alone is not safe against a future quantum computer. CephX is purely symmetric, so a quantum computer by itself does not reveal msgr2 traffic, but it would remove the forward-secrecy layer that an X25519 exchange adds.\r\n\r\nh3. Proposal\r\n\r\nKeep CephX and the frame format, and add three negotiated, opt-in pieces.\r\n\r\n*1. A connection mode @secure-aes256@ (AES-256-GCM).* Same 64-byte connection secret, nonce and tag sizes as @secure@, so the frame layout does not change. A peer that does not know the mode never picks it, so @secure-aes256 secure crc@ falls back to @secure@ against older peers without a feature bit.\r\n\r\n*2. Ephemeral key shares in AUTH_REQUEST / AUTH_DONE*, gated by a new msgr2 banner feature bit (@KEY_SHARE@). The client sends one key share per group it accepts; the server picks one and answers with a single share. The shared secret is mixed into the CephX connection secret with HKDF-SHA256 (the CephX secret is the salt), so the result is never weaker than today's key.\r\n\r\n!1-key-derivation.png!\r\n\r\nThe banners and all key shares are pre-auth frames covered by AUTH_SIGNATURE, so a man in the middle cannot strip the bit or remove or replace a share unnoticed. No extra round trip:\r\n\r\n!2-handshake.png!\r\n\r\n*3. Key exchange groups negotiated by id, including post-quantum hybrids.* Each key share carries a u16 group id. The server takes the first group of its own @ms_pfs_groups@ that the client offered and ignores the rest, including groups it does not know, so a new group needs no new feature bit and a weakened group can be dropped by configuration alone.\r\n\r\n|_. id |_. name |_. client / server share |_. notes |\r\n| 1 | @x25519@ | 32 / 32 bytes | classical only |\r\n| 2 | @xwing@ | 1216 / 1120 bytes | X25519 + ML-KEM-768, draft-connolly-cfrg-xwing-kem |\r\n| 3 | @secp256r1mlkem768@ | 1249 / 1153 bytes | P-256 + ML-KEM-768, the TLS 1.3 group of the same name (draft-ietf-tls-ecdhe-mlkem); FIPS-approved algorithms only |\r\n\r\nBoth hybrids stay secure as long as either half holds. Userspace uses OpenSSL >= 3.5 (X-Wing built from its primitives, SecP256r1MLKEM768 from OpenSSL's TLS implementation); groups the build cannot use are skipped. The kernel client offers X25519 and, with the lib/crypto ML-KEM/X-Wing series posted by Eric Biggers (not merged yet; libceph would be its first in-kernel user), X-Wing.\r\n\r\n!3-xwing-kem.png!\r\n\r\nNew options (startup only):\r\n\r\n* @ms_*_mode@ lists accept @secure-aes256@.\r\n* @ms_pfs = off (default) | prefer | require@\r\n* @ms_pfs_groups@: groups in order of preference, default @xwing x25519@. Listing only hybrids together with @ms_pfs = require@ accepts only post-quantum key exchanges; FIPS deployments use @secp256r1mlkem768@.\r\n\r\nKernel client / @rbd device map@: @ms_mode=secure-aes256@ and @prefer-secure-aes256@, @ms_pfs=@, @ms_pfs_groups=@ (groups separated by @:@).\r\n\r\nThe messenger dump shows the negotiated mode, cipher and key exchange per connection.\r\n\r\nh3. Compatibility\r\n\r\nEverything is negotiated per connection. Old and new daemons, clients and kernels interoperate; @require@ refuses only secure connections that end up without a key exchange, crc connections are never affected. Default configuration behaves exactly as today.\r\n\r\n!4-negotiation.png!\r\n\r\nh3. Status\r\n\r\nPR https://github.com/ceph/ceph/pull/74488 (userspace, 10 commits); the libceph patches will be posted to the kernel list. Tested on a VM (KASAN + lockdep kernel for the kernel client): unit tests incl. the X-Wing test vectors, a SecP256r1MLKEM768 cross-check and a key-share fuzz, @ceph_test_msgr@ in a new secure variant, group choice by the server's preference, unknown and duplicate group names, post-quantum-only and FIPS-only servers, rolling-upgrade and old-client/old-kernel interop, 30-minute soaks with socket failure injection (userspace and kernel, CephFS and krbd, no corruption), and man-in-the-middle rewriting of the banners and the key shares (removing the X-Wing share, keeping only X25519, adding an unknown group): all refused.\r\n\r\nThe hybrids cost under 0.1 ms of CPU more than X25519 once per connection, and 2.3-2.4 KB on the wire; the data path is unchanged apart from the cipher. For comparison, the key agreement each system uses per connection (OpenSSL 3.5.5, one core, both sides):\r\n\r\n!5-handshake-cost.png!\r\n\r\nh3. Open questions\r\n\r\n* Key lifetime: like @secure@, a connection keeps one key for its whole life. Rekeying long-lived connections (e.g. a KEY_UPDATE frame ratcheting the key with HKDF) is left to a follow-up.\r\n* Kernel dependency on the unmerged lib/crypto ML-KEM/X-Wing series.\r\n* Relation to a future TLS 1.3 or PSP transport: this does not block either.\r\n\r\nRelated: #11049 (msgr: optionally encrypt messenger session, 2015; the basic encryption it asked for became msgr2 secure mode)",
+     "property": "attr"
+    }
+   ],
+   "id": 392248,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-12-13T13:01:52Z",
+   "user": {
+    "id": 10490,
+    "name": "Xiubo Li"
+   }
+  },
+  {
+   "created_on": "2026-12-13T13:02:05Z",
+   "details": [
+    {
+     "name": "9119",
+     "new_value": null,
+     "old_value": "2-handshake.png",
+     "property": "attachment"
+    }
+   ],
+   "id": 392249,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-12-13T13:02:05Z",
+   "user": {
+    "id": 10490,
+    "name": "Xiubo Li"
+   }
+  },
+  {
+   "created_on": "2026-12-13T13:02:15Z",
+   "details": [
+    {
+     "name": "9120",
+     "new_value": null,
+     "old_value": "3-xwing-kem.png",
+     "property": "attachment"
+    }
+   ],
+   "id": 392250,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-12-13T13:02:15Z",
+   "user": {
+    "id": 10490,
+    "name": "Xiubo Li"
+   }
+  },
+  {
+   "created_on": "2026-12-13T13:02:23Z",
+   "details": [
+    {
+     "name": "9121",
+     "new_value": null,
+     "old_value": "5-handshake-cost.png",
+     "property": "attachment"
+    }
+   ],
+   "id": 392251,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-12-13T13:02:23Z",
+   "user": {
+    "id": 10490,
+    "name": "Xiubo Li"
+   }
+  },
+  {
+   "created_on": "2026-12-13T13:02:30Z",
+   "details": [
+    {
+     "name": "9122",
+     "new_value": null,
+     "old_value": "4-negotiation.png",
+     "property": "attachment"
+    }
+   ],
+   "id": 392252,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-12-13T13:02:30Z",
+   "user": {
+    "id": 10490,
+    "name": "Xiubo Li"
+   }
+  },
+  {
+   "created_on": "2026-12-13T13:04:11Z",
+   "details": [
+    {
+     "name": "9158",
+     "new_value": "1-key-derivation.png",
+     "old_value": null,
+     "property": "attachment"
+    },
+    {
+     "name": "9159",
+     "new_value": "2-handshake.png",
+     "old_value": null,
+     "property": "attachment"
+    },
+    {
+     "name": "9160",
+     "new_value": "3-hybrid-kem.png",
+     "old_value": null,
+     "property": "attachment"
+    },
+    {
+     "name": "9161",
+     "new_value": "4-negotiation.png",
+     "old_value": null,
+     "property": "attachment"
+    },
+    {
+     "name": "9162",
+     "new_value": "5-handshake-cost.png",
+     "old_value": null,
+     "property": "attachment"
+    },
+    {
+     "name": "9163",
+     "new_value": "6-key-update.png",
+     "old_value": null,
+     "property": "attachment"
+    }
+   ],
+   "id": 392253,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-12-13T13:04:11Z",
+   "user": {
+    "id": 10490,
+    "name": "Xiubo Li"
+   }
+  },
+  {
+   "created_on": "2026-12-13T13:14:29Z",
+   "details": [
+    {
+     "name": "9164",
+     "new_value": "5-handshake-cost.png",
+     "old_value": null,
+     "property": "attachment"
+    }
+   ],
+   "id": 392254,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-12-13T13:14:29Z",
+   "user": {
+    "id": 10490,
+    "name": "Xiubo Li"
+   }
+  },
+  {
+   "created_on": "2026-12-13T13:15:08Z",
+   "details": [
+    {
+     "name": "9162",
+     "new_value": null,
+     "old_value": "5-handshake-cost.png",
+     "property": "attachment"
+    }
+   ],
+   "id": 392266,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-12-13T13:15:08Z",
+   "user": {
+    "id": 10490,
+    "name": "Xiubo Li"
+   }
+  },
+  {
+   "created_on": "2026-12-13T13:30:30Z",
+   "details": [
+    {
+     "name": "subject",
+     "new_value": "msgr2: forward-secret post-quantum key exchange, key update and CephX hardening",
+     "old_value": "msgr2: AES-256-GCM secure mode, forward secrecy and a post-quantum (X-Wing) key exchange",
+     "property": "attr"
+    }
+   ],
+   "id": 392268,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-12-13T13:30:30Z",
+   "user": {
+    "id": 10490,
+    "name": "Xiubo Li"
+   }
+  },
+  {
+   "created_on": "2026-12-13T14:05:02Z",
+   "details": [
+    {
+     "name": "9164",
+     "new_value": null,
+     "old_value": "5-handshake-cost.png",
+     "property": "attachment"
+    }
+   ],
+   "id": 392272,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-12-13T14:05:02Z",
+   "user": {
+    "id": 10490,
+    "name": "Xiubo Li"
+   }
+  },
+  {
+   "created_on": "2026-12-13T14:05:17Z",
+   "details": [
+    {
+     "name": "9158",
+     "new_value": null,
+     "old_value": "1-key-derivation.png",
+     "property": "attachment"
+    }
+   ],
+   "id": 392273,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-12-13T14:05:17Z",
+   "user": {
+    "id": 10490,
+    "name": "Xiubo Li"
+   }
+  },
+  {
+   "created_on": "2026-12-13T14:05:21Z",
+   "details": [
+    {
+     "name": "9159",
+     "new_value": null,
+     "old_value": "2-handshake.png",
+     "property": "attachment"
+    }
+   ],
+   "id": 392274,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-12-13T14:05:21Z",
+   "user": {
+    "id": 10490,
+    "name": "Xiubo Li"
+   }
+  },
+  {
+   "created_on": "2026-12-13T14:05:26Z",
+   "details": [
+    {
+     "name": "9161",
+     "new_value": null,
+     "old_value": "4-negotiation.png",
+     "property": "attachment"
+    }
+   ],
+   "id": 392275,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-12-13T14:05:26Z",
+   "user": {
+    "id": 10490,
+    "name": "Xiubo Li"
+   }
+  },
+  {
+   "created_on": "2026-12-13T14:05:34Z",
+   "details": [
+    {
+     "name": "9160",
+     "new_value": null,
+     "old_value": "3-hybrid-kem.png",
+     "property": "attachment"
+    }
+   ],
+   "id": 392276,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-12-13T14:05:34Z",
+   "user": {
+    "id": 10490,
+    "name": "Xiubo Li"
+   }
+  },
+  {
+   "created_on": "2026-12-13T14:05:44Z",
+   "details": [
+    {
+     "name": "9163",
+     "new_value": null,
+     "old_value": "6-key-update.png",
+     "property": "attachment"
+    }
+   ],
+   "id": 392277,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-12-13T14:05:44Z",
+   "user": {
+    "id": 10490,
+    "name": "Xiubo Li"
+   }
+  },
+  {
+   "created_on": "2026-12-13T14:06:30Z",
+   "details": [
+    {
+     "name": "9168",
+     "new_value": "1-key-derivation.png",
+     "old_value": null,
+     "property": "attachment"
+    },
+    {
+     "name": "9167",
+     "new_value": "2-handshake.png",
+     "old_value": null,
+     "property": "attachment"
+    },
+    {
+     "name": "9169",
+     "new_value": "3-hybrid-kem.png",
+     "old_value": null,
+     "property": "attachment"
+    },
+    {
+     "name": "9170",
+     "new_value": "4-negotiation.png",
+     "old_value": null,
+     "property": "attachment"
+    },
+    {
+     "name": "9171",
+     "new_value": "5-handshake-cost.png",
+     "old_value": null,
+     "property": "attachment"
+    },
+    {
+     "name": "9172",
+     "new_value": "6-key-update.png",
+     "old_value": null,
+     "property": "attachment"
+    },
+    {
+     "name": "description",
+     "new_value": "h3. Problem\r\n\r\nmsgr2 secure mode has gaps that operators with strict data-in-transit policies (government and regulated users, BSI TR-02102, CNSA 2.0) keep asking about:\r\n\r\n# There is no forward secrecy. The server picks the connection secret and sends it encrypted with the CephX session key, which in turn is protected by service secrets and entity keys. Anyone who records traffic and later obtains an entity key or a service's rotating secret can walk that chain offline and decrypt everything recorded.\r\n# A forward-secret exchange based on classical elliptic curves alone does not protect recorded traffic against a future quantum computer (\"harvest now, decrypt later\"). CephX is purely symmetric, so a quantum computer by itself does not reveal msgr2 traffic, but it would remove a classical forward-secrecy layer.\r\n# A secure connection keeps one key for its whole life, which can be days for the connections between daemons. TLS 1.3 has KeyUpdate for this, and BSI TR-02102-1 (section 3.3) recommends a key update scheme for long-lived keys.\r\n# A review of CephX against BSI TR-02102-1 found authenticators that are too short (a 64-bit challenge response, 64-bit challenges), MAC checks that are not constant-time, authenticators in logs, and challenges from a non-cryptographic generator.\r\n\r\nThe AES-256-GCM connection mode @secure-aes256@ is tracked separately in #84312, so that it can be backported on its own.\r\n\r\nh3. Proposal\r\n\r\nKeep CephX and the frame format, and add negotiated, opt-in pieces.\r\n\r\n*1. A forward-secret, post-quantum key exchange in AUTH_REQUEST / AUTH_DONE*, gated by a new msgr2 banner feature bit (@KEY_SHARE@, bit 2). The client sends a fresh key share of every group it accepts; the server picks one and answers with a single share. The shared secret Z is mixed into the CephX connection secret S with CatKDF (ETSI TS 103 744, clause 8.2.3, HKDF instantiation), so the result is never weaker than today's key, and the stream key needs both S and Z.\r\n\r\n!1-key-derivation.png!\r\n\r\nThe banners and all key shares are pre-auth frames covered by AUTH_SIGNATURE, so a man in the middle cannot strip the bit or remove or replace a share unnoticed. No extra round trip:\r\n\r\n!2-handshake.png!\r\n\r\n*2. Groups negotiated by id.* Each key share carries a u16 group id. The server takes the first group of its own @ms_pfs_groups@ that the client offered and ignores the rest, including groups it does not know, so a new group needs no new feature bit and a weakened group can be dropped by configuration alone.\r\n\r\n|_. id |_. name |_. client / server share |_. shared secret |_. notes |\r\n| 1 | @mlkem1024@ | 1568 / 1568 bytes | 32 bytes | ML-KEM-1024 alone (FIPS 203), as CNSA 2.0 names it; opt-in, userspace only |\r\n| 2 | @secp384r1mlkem1024@ | 1665 / 1665 bytes | 80 bytes | P-384 + ML-KEM-1024, the TLS 1.3 group of the same name (draft-ietf-tls-ecdhe-mlkem); FIPS-approved algorithms only; *default* |\r\n| 3 | @secp256r1mlkem768@ | 1249 / 1153 bytes | 64 bytes | P-256 + ML-KEM-768, the TLS 1.3 group of the same name; FIPS-approved algorithms only; opt-in, userspace only |\r\n\r\nA hybrid stays secure as long as either half holds. CatKDF uses the hash of the ETSI parameter set for the hybrids, SHA-384 for @secp384r1mlkem1024@ (HKDFwSHA384_P384_ML-KEM-1024) and SHA-256 for @secp256r1mlkem768@ (HKDFwSHA256_P256_ML-KEM-768), and, for @mlkem1024@, SHA-384 in @secure-aes256@ and SHA-256 in @secure@ mode. Userspace uses OpenSSL >= 3.5; groups the build cannot use are skipped, and with an older OpenSSL @prefer@ connects without a key exchange and @require@ refuses. The kernel client implements only @secp384r1mlkem1024@, on top of the lib/crypto P-384 and ML-KEM hybrid API that Eric Biggers plans (libceph would be its first in-kernel user).\r\n\r\n!3-hybrid-kem.png!\r\n\r\n*3. Key update*, gated by a second banner bit (@KEY_UPDATE@, bit 3). Either side of a secure connection replaces the key of the direction it sends in with a @KEY_UPDATE {period, salt}@ control frame, without a new handshake: @K(t+1) = HKDF-H(salt, K(t), \"ceph msgr2 key update\" || direction || t)@, the TR-02102-1 scheme, with H = SHA-384 for AES-256-GCM and SHA-256 for AES-128-GCM. The old key is wiped, the nonce counter goes on, and peers without the bit keep one key per connection.\r\n\r\n!6-key-update.png!\r\n\r\n*4. CephX hardening.*\r\n\r\n* MAC checks (aes256k HMAC tags, msgr2 AUTH_SIGNATURE) compare in constant time; failed checks no longer log the correct authenticator; the monitor and client challenges come from the CSPRNG instead of @std::default_random_engine@.\r\n* @cephx_require_version@ (and the @cluster@ / @service@ variants) take a new value 3: the monitor then requires the full HMAC-SHA256 challenge response instead of the 64-bit folded one, sends 128-bit challenges, and every service challenges authorizers with 128 bits too. The default stays 2, so older clients and kernels keep working; at 3 they, and entities with legacy @aes@ keys, are refused. Set it in the global section so that every daemon reads it.\r\n\r\nNew options (startup only):\r\n\r\n* @ms_pfs = off (default) | prefer | require@\r\n* @ms_pfs_groups@: groups in order of preference, default @secp384r1mlkem1024@; @mlkem1024@ for deployments that must not use a hybrid, @secp256r1mlkem768@ for those that ask for it by name (less CPU, but not CNSA 2.0).\r\n* @ms_key_update_bytes@ (default 64 GiB) and @ms_key_update_interval@ (default 1 hour); 0 turns a trigger off.\r\n* @cephx_require_version = 3@ (see above).\r\n\r\nKernel client / @rbd device map@: @ms_pfs=@ and @ms_pfs_groups=secp384r1mlkem1024@; @rbd device map@ refuses other group names.\r\n\r\nThe messenger dump shows the negotiated mode, cipher, key exchange group, key update support and key periods per connection.\r\n\r\nh3. Compatibility\r\n\r\nEverything is negotiated per connection. Old and new daemons, clients and kernels interoperate; @require@ refuses only secure connections that end up without a key exchange, crc connections are never affected. Default configuration behaves exactly as today: @ms_pfs@ is off and @cephx_require_version@ stays 2.\r\n\r\n!4-negotiation.png!\r\n\r\nThe key exchange costs CPU once per connection and 2.4 to 3.3 KB on the wire; the data path is unchanged. The P-384 half of the default group is the expensive part; for comparison, the key agreement of each scheme, both sides, on one core:\r\n\r\n!5-handshake-cost.png!\r\n\r\nh3. Status\r\n\r\nPR https://github.com/ceph/ceph/pull/74488: 5 commits for @secure-aes256@ (#84312), then 9 commits for this tracker (key exchange, key update, CephX hardening x3, rbd, tests, qa, doc). The libceph patches follow on the kernel list once the lib/crypto P-384 / hybrid API is available.\r\n\r\nTested on KVM guests (KASAN + lockdep kernel for the kernel client): unit tests incl. ETSI CatKDF known-answer tests, group-id and old-name checks and a key-share fuzz; @ceph_test_msgr@ in a secure variant with key updates; group choice by the server's preference, no common group under @prefer@ and @require@, old group names, OLD (main) clients and clusters; man-in-the-middle rewriting of the banners and key shares (dropping the P-384 hybrid share, keeping only ML-KEM-1024, adding an unknown group, a short or cut share): all refused; 30-minute soaks with socket failure injection and key updates every 64 KiB (userspace and kernel, CephFS and krbd, no corruption); xfstests on the kernel client; @cephx_require_version@ 3 with old and new clients.\r\n\r\nh3. Open questions\r\n\r\n* Kernel dependency on the planned lib/crypto P-384 and hybrid API.\r\n* AUTH_SIGNATURE stays HMAC-SHA256 (128-bit security after the exchange); a SHA-384 variant could follow.\r\n* Relation to a future TLS 1.3 or PSP transport: this does not block either.\r\n\r\nRelated: #84312 (msgr2 secure-aes256), #11049 (msgr: optionally encrypt messenger session, 2015)",
+     "old_value": "h3. Problem\r\n\r\nmsgr2 secure mode has gaps that operators with strict data-in-transit policies (government and regulated users, BSI TR-02102, CNSA 2.0) keep asking about:\r\n\r\n# There is no forward secrecy. The server picks the connection secret and sends it encrypted with the CephX session key, which in turn is protected by service secrets and entity keys. Anyone who records traffic and later obtains an entity key or a service's rotating secret can walk that chain offline and decrypt everything recorded.\r\n# A forward-secret exchange based on classical elliptic curves alone does not protect recorded traffic against a future quantum computer (\"harvest now, decrypt later\"). CephX is purely symmetric, so a quantum computer by itself does not reveal msgr2 traffic, but it would remove a classical forward-secrecy layer.\r\n# A secure connection keeps one key for its whole life, which can be days for the connections between daemons. TLS 1.3 has KeyUpdate for this, and BSI TR-02102-1 (section 3.3) recommends a key update scheme for long-lived keys.\r\n# A review of CephX against BSI TR-02102-1 found authenticators that are too short (a 64-bit challenge response, 64-bit challenges), MAC checks that are not constant-time, authenticators in logs, and challenges from a non-cryptographic generator.\r\n\r\nThe AES-256-GCM connection mode @secure-aes256@ is tracked separately in #84312, so that it can be backported on its own.\r\n\r\nh3. Proposal\r\n\r\nKeep CephX and the frame format, and add negotiated, opt-in pieces.\r\n\r\n*1. A forward-secret, post-quantum key exchange in AUTH_REQUEST / AUTH_DONE*, gated by a new msgr2 banner feature bit (@KEY_SHARE@, bit 2). The client sends a fresh key share of every group it accepts; the server picks one and answers with a single share. The shared secret Z is mixed into the CephX connection secret S with CatKDF (ETSI TS 103 744, clause 8.2.3, HKDF instantiation), so the result is never weaker than today's key, and the stream key needs both S and Z.\r\n\r\n!1-key-derivation.png!\r\n\r\nThe banners and all key shares are pre-auth frames covered by AUTH_SIGNATURE, so a man in the middle cannot strip the bit or remove or replace a share unnoticed. No extra round trip:\r\n\r\n!2-handshake.png!\r\n\r\n*2. Groups negotiated by id.* Each key share carries a u16 group id. The server takes the first group of its own @ms_pfs_groups@ that the client offered and ignores the rest, including groups it does not know, so a new group needs no new feature bit and a weakened group can be dropped by configuration alone.\r\n\r\n|_. id |_. name |_. client / server share |_. shared secret |_. notes |\r\n| 1 | @mlkem1024@ | 1568 / 1568 bytes | 32 bytes | ML-KEM-1024 alone (FIPS 203), as CNSA 2.0 names it; opt-in, userspace only |\r\n| 2 | @secp384r1mlkem1024@ | 1665 / 1665 bytes | 80 bytes | P-384 + ML-KEM-1024, the TLS 1.3 group of the same name (draft-ietf-tls-ecdhe-mlkem); FIPS-approved algorithms only; *default* |\r\n\r\nThe hybrid stays secure as long as either half holds. CatKDF uses SHA-384 for @secp384r1mlkem1024@ (its ETSI parameter set HKDFwSHA384_P384_ML-KEM-1024) and, for @mlkem1024@, SHA-384 in @secure-aes256@ and SHA-256 in @secure@ mode. Userspace uses OpenSSL >= 3.5; groups the build cannot use are skipped, and with an older OpenSSL @prefer@ connects without a key exchange and @require@ refuses. The kernel client implements only @secp384r1mlkem1024@, on top of the lib/crypto P-384 and ML-KEM hybrid API that Eric Biggers plans (libceph would be its first in-kernel user).\r\n\r\n!3-hybrid-kem.png!\r\n\r\n*3. Key update*, gated by a second banner bit (@KEY_UPDATE@, bit 3). Either side of a secure connection replaces the key of the direction it sends in with a @KEY_UPDATE {period, salt}@ control frame, without a new handshake: @K(t+1) = HKDF-H(salt, K(t), \"ceph msgr2 key update\" || direction || t)@, the TR-02102-1 scheme, with H = SHA-384 for AES-256-GCM and SHA-256 for AES-128-GCM. The old key is wiped, the nonce counter goes on, and peers without the bit keep one key per connection.\r\n\r\n!6-key-update.png!\r\n\r\n*4. CephX hardening.*\r\n\r\n* MAC checks (aes256k HMAC tags, msgr2 AUTH_SIGNATURE) compare in constant time; failed checks no longer log the correct authenticator; the monitor and client challenges come from the CSPRNG instead of @std::default_random_engine@.\r\n* @cephx_require_version@ (and the @cluster@ / @service@ variants) take a new value 3: the monitor then requires the full HMAC-SHA256 challenge response instead of the 64-bit folded one, sends 128-bit challenges, and every service challenges authorizers with 128 bits too. The default stays 2, so older clients and kernels keep working; at 3 they, and entities with legacy @aes@ keys, are refused. Set it in the global section so that every daemon reads it.\r\n\r\nNew options (startup only):\r\n\r\n* @ms_pfs = off (default) | prefer | require@\r\n* @ms_pfs_groups@: groups in order of preference, default @secp384r1mlkem1024@; @mlkem1024@ for deployments that must not use a hybrid.\r\n* @ms_key_update_bytes@ (default 64 GiB) and @ms_key_update_interval@ (default 1 hour); 0 turns a trigger off.\r\n* @cephx_require_version = 3@ (see above).\r\n\r\nKernel client / @rbd device map@: @ms_pfs=@ and @ms_pfs_groups=secp384r1mlkem1024@; @rbd device map@ refuses other group names.\r\n\r\nThe messenger dump shows the negotiated mode, cipher, key exchange group, key update support and key periods per connection.\r\n\r\nh3. Compatibility\r\n\r\nEverything is negotiated per connection. Old and new daemons, clients and kernels interoperate; @require@ refuses only secure connections that end up without a key exchange, crc connections are never affected. Default configuration behaves exactly as today: @ms_pfs@ is off and @cephx_require_version@ stays 2.\r\n\r\n!4-negotiation.png!\r\n\r\nThe key exchange costs CPU once per connection and about 3.3 KB on the wire; the data path is unchanged. The P-384 half of the default group is the expensive part; for comparison, the key agreement of each scheme, both sides, on one core:\r\n\r\n!5-handshake-cost.png!\r\n\r\nh3. Status\r\n\r\nPR https://github.com/ceph/ceph/pull/74488: 5 commits for @secure-aes256@ (#84312), then 9 commits for this tracker (key exchange, key update, CephX hardening x3, rbd, tests, qa, doc). The libceph patches follow on the kernel list once the lib/crypto P-384 / hybrid API is available.\r\n\r\nTested on KVM guests (KASAN + lockdep kernel for the kernel client): unit tests incl. ETSI CatKDF known-answer tests, group-id and old-name checks and a key-share fuzz; @ceph_test_msgr@ in a secure variant with key updates; group choice by the server's preference, no common group under @prefer@ and @require@, old group names, OLD (main) clients and clusters; man-in-the-middle rewriting of the banners and key shares (dropping the P-384 hybrid share, keeping only ML-KEM-1024, adding an unknown group, a short or cut share): all refused; 30-minute soaks with socket failure injection and key updates every 64 KiB (userspace and kernel, CephFS and krbd, no corruption); xfstests on the kernel client; @cephx_require_version@ 3 with old and new clients.\r\n\r\nh3. Open questions\r\n\r\n* Kernel dependency on the planned lib/crypto P-384 and hybrid API.\r\n* AUTH_SIGNATURE stays HMAC-SHA256 (128-bit security after the exchange); a SHA-384 variant could follow.\r\n* Relation to a future TLS 1.3 or PSP transport: this does not block either.\r\n\r\nRelated: #84312 (msgr2 secure-aes256), #11049 (msgr: optionally encrypt messenger session, 2015)",
+     "property": "attr"
+    }
+   ],
+   "id": 392278,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-12-13T14:06:30Z",
+   "user": {
+    "id": 10490,
+    "name": "Xiubo Li"
+   }
+  },
+  {
+   "created_on": "2026-12-13T14:13:41Z",
+   "details": [],
+   "id": 392279,
+   "notes": "h3. Update: X25519 and X-Wing removed, groups ML-KEM-1024, SecP384r1MLKEM1024 and SecP256r1MLKEM768\n\nThe description above has been rewritten for the current design of https://github.com/ceph/ceph/pull/74488. This note explains what changed since the first version and why.\n\nh4. Why X25519 and X-Wing were removed\n\n* *X25519 alone* is not safe against a future quantum computer. CephX is purely symmetric, so a quantum computer by itself does not reveal msgr2 traffic, but traffic recorded today would lose the forward-secrecy layer that the key exchange adds. Offering a classical-only group, and having it as the default fallback, defeats the purpose of the feature. BSI TR-02102-2 also does not list X25519 among its recommended TLS groups.\n* *X-Wing* (X25519 + ML-KEM-768) is not on the BSI TR-02102 or CNSA 2.0 lists, it is not built from FIPS-approved algorithms only, and its specification is still an IRTF draft. *In the review of the kernel side on linux-crypto, the lib/crypto maintainers decided not to merge the ML-KEM/X-Wing patches the kernel client depended on*  , and to provide a P-384 + ML-KEM hybrid API instead. Without that kernel support the kernel client could not offer X-Wing anyway.\n* Every remaining group is post-quantum and built only from FIPS-approved algorithms, so there is no classical fallback to downgrade to, and FIPS deployments can use any of them.\n\nNothing had been released, so the group ids were renumbered and no compatibility is lost.\n\nh4. Groups now\n\n* 1 = @mlkem1024@: ML-KEM-1024 alone, opt-in, userspace only, for deployments that follow CNSA 2.0 and must not use a hybrid.\n* 2 = @secp384r1mlkem1024@: P-384 + ML-KEM-1024, the default. It meets CNSA 2.0 (ML-KEM-1024, P-384) and BSI TR-02102, and it is the only group the kernel client will implement, on top of the planned lib/crypto P-384 + ML-KEM hybrid API.\n* 3 = @secp256r1mlkem768@: P-256 + ML-KEM-768, opt-in, userspace only. It is the TLS 1.3 hybrid of the same name, built from FIPS-approved algorithms only; BSI TR-02102 names it as well, and it was asked for in review for FIPS deployments. It costs less CPU than group 2 but does not meet CNSA 2.0, so it is not the default.\n\nh4. What else the current version changes, and why\n\n* *Default:* @ms_pfs_groups@ defaults to @secp384r1mlkem1024@ instead of @xwing x25519@, so every key exchange is post-quantum by default.\n* *Kernel client and rbd:* @rbd device map@ accepts only @secp384r1mlkem1024@, the group the kernel client will implement.\n* *Key combiner:* the shared secret is now combined with the CephX connection secret by CatKDF of ETSI TS 103 744, the hybrid combiner that BSI TR-02102-1 recommends, instead of an ad-hoc HKDF construction. It is checked against the test vectors of the ETSI reference implementation. CatKDF uses the hash of the ETSI parameter set for the hybrids (SHA-384 for @secp384r1mlkem1024@, SHA-256 for @secp256r1mlkem768@). For @mlkem1024@ it uses SHA-384 in @secure-aes256@ and SHA-256 in @secure@.\n* *Key update:* new KEY_UPDATE frame (feature bit @KEY_UPDATE@). Each direction derives a new key after @ms_key_update_bytes@ (default 64 GiB) or @ms_key_update_interval@ (default 1 hour), following TR-02102-1 section 3.3. Before, a connection kept one key for its whole life, which can be days for connections between daemons.\n* *Per-direction keys in secure-aes256:* each direction now starts with its own key, so the two nonce sequences of a connection never meet under one key (TR-02102-1 3.1.2, SP 800-38D 8.2.1).\n* *CephX hardening* found in a review against TR-02102-1: MACs compared in constant time; challenges taken from the CSPRNG instead of @std::default_random_engine@; expected authenticators no longer logged. A new @cephx_require_version = 3@ requires the full HMAC challenge response instead of its 64-bit fold, and makes the monitor and authorizer challenges 128 bits wide.\n* *Split for backport:* @secure-aes256@ alone moved to #84312 so that it can be backported on its own. This tracker covers the key exchange, key update and CephX parts.\n\nCost: both sides of one exchange on one core of a 2017 Xeon (OpenSSL 3.5, p50) take 0.29 ms for ML-KEM-1024, 1.85 ms for SecP384r1MLKEM1024 and 0.51 ms for SecP256r1MLKEM768. RSA-2048 key transport takes 0.68 ms for comparison. This happens once per connection; the data path is unchanged apart from the cipher.\n\nOne side effect: every group now needs OpenSSL >= 3.5. Builds with an older OpenSSL have no key exchange group, so @ms_pfs = prefer@ connects without forward secrecy and @ms_pfs = require@ refuses secure connections.",
+   "private_notes": false,
+   "updated_by": {
+    "id": 10490,
+    "name": "Xiubo Li"
+   },
+   "updated_on": "2026-12-13T14:14:22Z",
+   "user": {
+    "id": 10490,
+    "name": "Xiubo Li"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "relations": [
+  {
+   "delay": null,
+   "id": 27624,
+   "issue_id": 83664,
+   "issue_to_id": 84312,
+   "relation_type": "copied_to"
+  }
+ ],
+ "start_date": null,
+ "status": {
+  "id": 13,
+  "is_closed": false,
+  "name": "Fix Under Review"
+ },
+ "subject": "msgr2: forward-secret post-quantum key exchange, key update and CephX hardening",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 2,
+  "name": "Feature"
+ },
+ "updated_on": "2026-12-13T14:13:41Z"
+}

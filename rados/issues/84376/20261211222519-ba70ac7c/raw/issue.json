@@ -1,0 +1,116 @@
+{
+ "assigned_to": {
+  "id": 14639,
+  "name": "Jamie Pryde"
+ },
+ "attachments": [],
+ "author": {
+  "id": 14639,
+  "name": "Jamie Pryde"
+ },
+ "closed_on": null,
+ "created_on": "2026-12-11T22:25:19Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": ""
+  }
+ ],
+ "description": "<pre>\r\nAfter 'ceph osd pool migrate', 'rados rmsnap' cannot remove a pool snapshot that\r\n'rados lssnap' still lists. It fails with ENOENT, while 'ceph osd pool rmsnap' on\r\nthe same snapshot works. This happens both for snapshots taken before the\r\nmigration and for snapshots taken with 'rados mksnap' after it.\r\n\r\nReproduced on a vstart cluster (3 mons, 6 OSDs) built from PR 74952 (pool\r\nmigration fix pack 2, head f8d9389bf2d, which also contains the PR 72783\r\ncommits). The code paths below are the same on main.\r\n\r\n    ceph osd pool create pm_snap 8\r\n    ceph osd pool application enable pm_snap rados\r\n    echo x | rados -p pm_snap put o -\r\n    rados -p pm_snap mksnap s1\r\n    ceph osd erasure-code-profile set pm_isa_k2m2 plugin=isa technique=reed_sol_van \\\r\n        k=2 m=2 crush-failure-domain=osd\r\n    ceph osd pool migrate pm_snap 8 erasure pm_isa_k2m2 --enable-ec-optimizations \\\r\n        --yes-i-really-mean-it\r\n    (wait for the migration to finish)\r\n    -> pool 2 is now '.migrate-1' (migration_target 3),\r\n       pool 3 is 'pm_snap' (migration_root 2)\r\n\r\n    $ rados -p pm_snap lssnap\r\n    1   s1   ...\r\n    1 snaps\r\n\r\n    $ rados -p pm_snap rmsnap s1\r\n    error removing pool pm_snap snapshot s1: (2) No such file or directory\r\n\r\n    $ ceph osd pool rmsnap pm_snap s1\r\n    removed pool pm_snap snap s1\r\n\r\n    $ rados -p pm_snap mksnap post\r\n    $ rados -p pm_snap rmsnap post\r\n    error removing pool pm_snap snapshot post: (2) No such file or directory\r\n\r\nThe client log (--debug-objecter=20) shows the check is made against the target\r\npool, and no pool op is sent to the monitor:\r\n\r\n    client.4393.objecter delete_pool_snap; pool: 3; snap: s1\r\n    error removing pool pm_snap snapshot s1: (2) No such file or directory\r\n    (no pool_op_submit)\r\n\r\nThe OSDMap has the snapshot on the root (the stub), not on the target:\r\n\r\n    ceph osd pool ls detail --show-all -f json\r\n      pool 2 .migrate-1  pool_snaps: ['s1']\r\n      pool 3 pm_snap     pool_snaps: []\r\n\r\nCause: after a migration, pool snapshot metadata (snap_seq, snap ids and the pool\r\nsnaps) lives on the migration root. The monitor redirects every snap pool op to\r\nthe root (OSDMonitor::preprocess_pool_op() and prepare_pool_op(), \"redirecting\r\nsnap op\"), and the Objecter reads from the root via get_pool_migration_root() in\r\npool_snap_by_name(), pool_snap_get_info() and pool_snap_list(). That is why\r\nlssnap, mksnap and 'ceph osd pool rmsnap' work. But Objecter::delete_pool_snap()\r\n(src/osdc/Objecter.cc ~4898 on main) checks p->snap_exists(snap_name) on the pool\r\nid it is given. A client that opened the pool by name holds the target's id, the\r\ntarget has no pool snaps, and the op is completed locally with snapshot_dne\r\n(ENOENT) before it reaches the monitor.\r\n\r\nObjecter::create_pool_snap() (~4829) has the same pre-check on the target, so a\r\nduplicate snap name is not caught on the client and is left to the monitor.\r\n\r\nExpected: delete_pool_snap() and create_pool_snap() resolve the pool with\r\nget_pool_migration_root() before the snap_exists() check, as the other pool snap\r\nlookups do. librados and neorados both go through these functions.\r\n\r\nWorkaround: 'ceph osd pool rmsnap POOL SNAP'.\r\n</pre>\r\n\r\nRaised by Claude Code (https://claude.com/claude-code).\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 84376,
+ "is_private": false,
+ "journals": [],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "pool migration: rados rmsnap returns ENOENT after a migration because the Objecter looks for the snap on the target pool",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2026-12-11T22:25:19Z"
+}

@@ -1,0 +1,112 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 14637,
+  "name": "Alex Ainscow"
+ },
+ "closed_on": null,
+ "created_on": "2026-12-10T16:00:48Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": ""
+  }
+ ],
+ "description": "h2. Failure\r\n\r\nkrbd:thrash with an EC 4+2 data pool (allow_ec_overwrites, not optimized) and\r\nmsgr-failures/osd-delay. Two jobs aborted the same way:\r\n\r\n<pre>\r\n/a/aainscow-2026-12-09_13:08:06-krbd:thrash-wip-aainscow-kport-pr3-qa-261208-wip-aainscow-kport-pr3-counters-261208-default-smithi/837504\r\n  osd.5 pg[3.5s0] bad op order, already applied 536 > this 510\r\n/a/aainscow-2026-12-09_13:08:06-krbd:thrash-wip-aainscow-kport-pr3-qa-261208-wip-aainscow-kport-pr3-counters-261208-default-smithi/837506\r\n  osd.3 pg[3.2s0] bad op order, already applied 131 > this 130\r\n</pre>\r\n\r\nceph_abort_msg(\"out of order op\") in PrimaryLogPG::execute_ctx.\r\n\r\nh2. Sequence (837504)\r\n\r\n<pre>\r\n13:58:33.854  osd_op(client.14310.0:510 3.5s0 3.3a3aef45 ondisk+write) 408+0+0\r\n13:58:33.910  osd_op(client.14310.0:536 3.5s0 3.3a3aef45 ondisk+write) 408+0+0\r\n13:58:33.922  client session closed (injected socket failure)\r\n13:58:33.998  osd_op(client.14310.0:510 ... ondisk+retry+write), then :536 retry\r\n13:58:33.998  bad op order, already applied 536 > this 510\r\n</pre>\r\n\r\nNeither op produced a sub-write or a pg_update_log_missing message, and the PG\r\nversion did not move. Both were update_log_only (no-op or error) writes. The\r\nclient resent in tid order. The OSD ran 510 a second time.\r\n\r\nh2. Cause\r\n\r\nupdate_log_only writes are logged by submit_log_entries(). That function sets\r\nprojected_last_update but never adds the entries to projected_log. Only\r\nissue_repop() does that. merge_new_log_entries(), the peer messages and the\r\nlocal transaction all run inside pgbackend->call_write_ordered(). On\r\nReplicatedBackend that runs at once. On EC (both ECCommonL::RMWPipeline and\r\nthe optimized ECCommon via ECExtentCache::add_on_write) it is deferred until\r\nearlier in-flight writes move on. Until then the entry is in neither\r\nprojected_log nor the pg log. A resent copy of the op therefore passes\r\ncheck_in_progress_op() and runs again, after newer ops from the same client.\r\n\r\nEffect without osd_debug_op_order: a client op runs again after newer ops.\r\nExample (from code reading, not reproduced): a delete that fails with ENOENT,\r\nthen a write that creates the object. After a resend the delete is not seen\r\nas a dup and removes the new object. The write is seen as a dup and is acked\r\nwithout running again.\r\n\r\nInjected osd-to-osd delays keep EC writes uncommitted for longer, which widens\r\nthe window. Socket failures cause the resends. osd_debug_op_order is on in all\r\nteuthology jobs and is not ignorelisted. The rados EC thrash suites use the\r\nsame msgr-failures facets.\r\n\r\nh2. Possible fix direction\r\n\r\nMake log-only entries visible to dup detection when they are submitted. For\r\nexample, add them to projected_log in submit_log_entries() as issue_repop()\r\ndoes, or have check_in_progress_op() consult log_entry_update_waiting_on.\r\nThen a resent copy waits in waiting_for_ondisk instead of running again.\r\n\r\nAffected versions: observed on main (v22.0.0-1625-g9ac345a9, test build on\r\nv22.0.0-1612-ga5e1edf83a9). From code reading, the gap exists for EC pools\r\nwith overwrites in all supported releases.\r\n\r\nRelated: #64192, #60596.\r\n\r\nRaised by Claude Code\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 84324,
+ "is_private": false,
+ "journals": [],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "osd: EC log-only (no-op/error) writes are invisible to dup detection until earlier writes progress; a resent op re-executes out of order (\"out of order op\")",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2026-12-10T16:00:48Z"
+}

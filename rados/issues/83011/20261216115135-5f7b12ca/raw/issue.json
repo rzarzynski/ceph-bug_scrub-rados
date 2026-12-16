@@ -1,0 +1,167 @@
+{
+ "assigned_to": {
+  "id": 14637,
+  "name": "Alex Ainscow"
+ },
+ "attachments": [],
+ "author": {
+  "id": 14637,
+  "name": "Alex Ainscow"
+ },
+ "closed_on": null,
+ "created_on": "2026-11-10T18:44:49Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": "umbrella"
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": "73740"
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": "scrubbed-2026-12-10"
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": "2026-12-16T11:51:35+00:00"
+  }
+ ],
+ "description": "<pre>\r\nIn src/test/librados/test.cc and test_cxx.cc (since 1f95daac471), when create_ec_pool() or\r\ncreate_ec_pool_pp() cannot set allow_ec_optimizations on the pool it created, the error path shuts the\r\ncluster down and then sends another mon command on it:\r\n- C: destroy_one_pool() calls rados_shutdown(), which deletes the RadosClient. destroy_ec_profile() then\r\n  uses the freed handle, and rados_shutdown() runs a second time.\r\n- C++: destroy_one_ec_pool_pp() shuts the cluster down, which sets its client to NULL.\r\n  destroy_ec_profile_pp() then calls mon_command through the null client.\r\nThe pool delete on that path also fails with ENOENT, because the client's osdmap does not have the new\r\npool yet, so the pool is left behind. Most other error paths of create_ec_pool() and create_ec_pool_pp()\r\nalso shut down a cluster that the caller (RadosTestEC::SetUpTestCase, RadosTestECPP::SetUpTestCase and\r\nTearDown) keeps using.\r\n\r\nSeen in https://pulpito.ceph.com/lflores-2026-11-10_03:03:20-rados-wip-lflores-testing-3-2026-11-09-2115-distro-default-gibba/\r\n(main + https://github.com/ceph/ceph/pull/69112). In jobs 738433 (api_aio) and 738574 (api_aio,\r\napi_io_pp, api_watch_notify) the test binaries segfaulted right after \"librados: shutdown\". There the\r\nset failed with ENOENT because of https://tracker.ceph.com/issues/82290.\r\n\r\nReproduced on main 3c026fd31d6 with one mon whose osd_pool_default_erasure_code_profile is jerasure\r\ncauchy_good, so the set fails with EINVAL. ceph_test_rados_api_io_pp segfaults in\r\nRadosClient::mon_command (this=0x0) called from create_ec_pool_pp (test_cxx.cc:192). Under valgrind,\r\napi_aio and api_watch_notify read a RadosClient that rados_shutdown() freed in destroy_one_pool()\r\n(test.cc:164).\r\n</pre>\r\nRaised by Claude Code (https://claude.com/claude-code).",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 83011,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2026-12-10T23:05:42Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "18",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "31",
+     "new_value": "scrubbed-2026-12-10",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 391861,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-12-10T23:05:42Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-12-16T11:51:35Z",
+   "details": [
+    {
+     "name": "21",
+     "new_value": "73740",
+     "old_value": "",
+     "property": "cf"
+    },
+    {
+     "name": "37",
+     "new_value": "2026-12-16T11:51:35+00:00",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 393079,
+   "notes": "Set \"Pull Request ID\" to \"PR #73740\":https://github.com/ceph/ceph/pull/73740. The @Fixes:@ line in commit 45c852820e of the pull request refers to this ticket.\n\nUpdate Log: https://github.com/ceph/ceph/actions/runs/49789991444",
+   "private_notes": false,
+   "updated_on": "2026-12-16T11:51:35Z",
+   "user": {
+    "id": 12172,
+    "name": "Upkeep Bot"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 18,
+  "is_closed": false,
+  "name": "Triaged"
+ },
+ "subject": "test/librados: EC test helpers use a shut-down cluster when \"osd pool set allow_ec_optimizations\" fails",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2026-12-16T11:51:35Z"
+}

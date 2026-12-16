@@ -1,0 +1,146 @@
+{
+ "assigned_to": {
+  "id": 10490,
+  "name": "Xiubo Li"
+ },
+ "attachments": [],
+ "author": {
+  "id": 10490,
+  "name": "Xiubo Li"
+ },
+ "closed_on": null,
+ "created_on": "2026-12-14T05:44:20Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Community (dev)"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": "tentacle,umbrella"
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": "75310"
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": "2026-12-14T05:46:07+00:00"
+  }
+ ],
+ "description": "h3. Problem\r\n\r\nceph_test_msgr under valgrind --leak-check=full reports \"definitely lost\" AsyncConnection blocks, so a valgrind run with --error-exitcode fails, and the leaked connections (with their buffers) add to the test's memory use:\r\n\r\n<pre>\r\n134,752 (1,512 direct, 133,240 indirect) bytes in 1 blocks are definitely lost\r\n138,896 (984 direct, 137,912 indirect) bytes in 1 blocks are definitely lost\r\n138,896 (5,944 direct, 132,952 indirect) bytes in 1 blocks are definitely lost\r\ndefinitely lost: 8,440 bytes in 3 blocks\r\n</pre>\r\n\r\nThe leaks are in the test, not in the messenger. There are two causes:\r\n\r\n# FakeDispatcher::Session holds a ConnectionRef, while the connection holds the session in its priv. The cycle is broken only in ms_handle_reset() and ms_handle_remote_reset(), which a connection that is marked down locally, or the loopback connection, never sees.\r\n# The synthetic tests (SyntheticStressTest, SyntheticStressTest1, SyntheticInjectTest, SyntheticInjectTest2-5) never start the fixture messengers server_msgr and client_msgr. Every AsyncConnection holds a ref to itself through its tick handler until it is marked down, and ~AsyncMessenger never marks down the loopback connection. So the loopback connections of these never-started messengers are never freed. Every other test starts and shuts down the fixture messengers.\r\n\r\nThe Session ref has been there since the test was written; main, tentacle, squid and reef all have both causes.\r\n\r\nh3. How to reproduce\r\n\r\n<pre>\r\nvalgrind --leak-check=full ceph_test_msgr --gtest_filter='*SyntheticInjectTest/*'\r\n</pre>\r\n\r\nvalgrind reports AsyncConnection blocks as definitely lost, allocated in MessengerTest::SetUp() (the loopback connections) and in create_connect().\r\n\r\nh3. Fix\r\n\r\nDrop the ConnectionRef from Session: nothing in the test uses it. In TearDown(), start and shut down a fixture messenger that was never started, before deleting it, as the other tests do. This is skipped when the test has failed, so a failed test ends in TearDown() as before.\r\n\r\nThe fix applies cleanly to tentacle and squid.\r\n\r\nh3. Test results\r\n\r\nvalgrind --leak-check=full, secure mode, \"definitely lost\":\r\n\r\n|_. test |_. before |_. after |\r\n| secure subset (one run) | 8,440 bytes in 3 blocks | |\r\n| SimpleTest | | 0 bytes in 0 blocks |\r\n| SyntheticInjectTest | 1,968 bytes in 2 blocks (Session fix alone) | 0 bytes in 0 blocks |\r\n| SyntheticStressTest | | 0 bytes in 0 blocks |\r\n\r\nAll three tests pass with the fix.\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "fixed_version": {
+  "id": 705,
+  "name": "v22.0.0"
+ },
+ "id": 84422,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2026-12-14T05:46:07Z",
+   "details": [
+    {
+     "name": "21",
+     "new_value": "75310",
+     "old_value": "",
+     "property": "cf"
+    },
+    {
+     "name": "37",
+     "new_value": "2026-12-14T05:46:07+00:00",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 392400,
+   "notes": "Set \"Pull Request ID\" to \"PR #75310\":https://github.com/ceph/ceph/pull/75310. The @Fixes:@ line in commit d9737b4576 of the pull request refers to this ticket.\n\nUpdate Log: https://github.com/ceph/ceph/actions/runs/49221872771",
+   "private_notes": false,
+   "updated_on": "2026-12-14T05:46:07Z",
+   "user": {
+    "id": 12172,
+    "name": "Upkeep Bot"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 13,
+  "is_closed": false,
+  "name": "Fix Under Review"
+ },
+ "subject": "test/msgr: ceph_test_msgr leaks connections (valgrind \"definitely lost\")",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2026-12-14T05:46:07Z"
+}

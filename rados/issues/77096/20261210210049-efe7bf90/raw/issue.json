@@ -1,0 +1,192 @@
+{
+ "assigned_to": {
+  "id": 15904,
+  "name": "yulong shi"
+ },
+ "attachments": [],
+ "author": {
+  "id": 14603,
+  "name": "Bill Scales"
+ },
+ "closed_on": null,
+ "created_on": "2026-06-03T13:10:16Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": "74340"
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": "scrubbed-2026-12-10"
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": ""
+  }
+ ],
+ "description": "https://pulpito.ceph.com/skanta-2026-06-02_04:58:02-rados-wip-bharath3-testing-2026-06-02-0837-distro-default-trial/253356\r\n\r\nDescription: rados/thrash-erasure-code-isa/{arch/x86_64 ceph clusters/{fixed-4} ec_optimizations/ec_optimizations_on mon_election/connectivity msgr-failures/osd-dispatch-delay objectstore/{bluestore/{alloc$/{stupid} base mem$/{normal-2} onode-segment$/{1M} write$/{v2/{compr$/{yes$/{zlib}} v2}}}} rados recovery-overrides/{more-active-recovery} supported-random-distro/{rocky_10} thrashers/careful_host thrashosds-health workloads/ec-rados-plugin=isa-k=8-m=6-technique=cauchy} \r\n\r\nRelated to https://tracker.ceph.com/issues/76751 in that both of these issues are caused by backfill reservation stimuli causing a crash in the peering state machine, but the stimuli and state involved are different.\r\n\r\nAnother race hazard in the Peering State Machine for backfill reservations\r\n\r\nIn this case there were 5 backfilling shards, 3 successfully completed the reserve, one revoked it which causes the attempt to backfill to stop. The code then starts another attempt at backfilling and starts making its local reservation, it is in this state when it receives the reply from the 5th shard about the previous attempt to backfill which was a rejection with toofull.\r\n\r\n<pre>\r\nenter Started/Primary/Active/WaitRemoteBackfillReserved\r\ndo_peering_event: epoch_sent: 1903 epoch_requested: 1903 RemoteBackfillReserved\r\ndo_peering_event: epoch_sent: 1903 epoch_requested: 1903 RemoteBackfillReserved\r\ndo_peering_event: epoch_sent: 1903 epoch_requested: 1903 RemoteBackfillReserved\r\ndo_peering_event: epoch_sent: 1906 epoch_requested: 1906 RemoteReservationRevoked\r\nexit Started/Primary/Active/WaitRemoteBackfillReserved 9.984450 40 0.002663\r\nenter Started/Primary/Active/NotBackfilling\r\ndo_peering_event: epoch_sent: 1906 epoch_requested: 1906 RequestBackfill\r\nexit Started/Primary/Active/NotBackfilling 30.179865 82 0.004852\r\nenter Started/Primary/Active/WaitLocalBackfillReserved\r\ndo_peering_event: epoch_sent: 1923 epoch_requested: 1923 RemoteReservationRejectedTooFull\r\nexit Started/Primary/Active/WaitLocalBackfillReserved 15.113135 50 0.002579\r\nexit Started/Primary/Active 194.206745 0 0.000000\r\nexit Started/Primary 202.245563 0 0.000000\r\nexit Started 202.245610 0 0.000000\r\nenter Crashed\r\n</pre>\r\n\r\nA weakness with the backfill reservations is that the Primary releasing reservations can race with the backfilling shards rejecting the reservation. There is no ack to the release, and consequently the reservation rejections can be received several state transitions later - especially in teuthology tests like this one that were injecting messenger/dispatch delays.\r\n\r\nNote that the fact there were so many backfilling shards increases the likelihood of this problem being seen.\r\n\r\nFix is to simply ignore this stimuli in this state. Probably need to review all of the backfill reservations part of the state machine for other similar race hazards as there are 4 messages (GRANT, REJECT_TOOFULL, REVOKE_TOOFULL and REVOKE) that can all be sent from the Backfilling shard to the Primary and can race with the Primary sending a RELEASE.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 77096,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2026-11-26T06:03:28Z",
+   "details": [],
+   "id": 388157,
+   "notes": "I put up a fix: https://github.com/ceph/ceph/pull/74340\r\n\r\nGRANT and REJECT_TOOFULL are now discarded in Active, like REVOKE_TOOFULL and REVOKE already are, so any Active state that isn't waiting for them ignores a stale one. While looking at this I noticed WaitLocalBackfillReserved used to discard GRANT (#44248), but its custom_reaction was dropped in 899f7e6d97e (pool migration), so main is also exposed to that older crash again.\r\n\r\nThe new TestPeeringState case reproduces the abort from this ticket without the fix.",
+   "private_notes": false,
+   "updated_on": "2026-11-26T06:03:28Z",
+   "user": {
+    "id": 15904,
+    "name": "yulong shi"
+   }
+  },
+  {
+   "created_on": "2026-12-07T21:49:57Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "13",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "21",
+     "new_value": "74340",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 390771,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-12-07T21:49:57Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2026-12-10T21:00:24Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": "15904",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 391812,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-12-10T21:00:24Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-12-10T21:00:49Z",
+   "details": [
+    {
+     "name": "31",
+     "new_value": "scrubbed-2026-12-10",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 391813,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-12-10T21:00:49Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 13,
+  "is_closed": false,
+  "name": "Fix Under Review"
+ },
+ "subject": "RemoteReservationRejectedTooFull in state WaitLocalBackfillReserved causes src/osd/PeeringState.cc: 5264: ceph_abort_msg(\"we got a bad state machine event\")",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2026-12-10T21:00:49Z"
+}

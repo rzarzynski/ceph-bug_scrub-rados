@@ -1,0 +1,251 @@
+{
+ "assigned_to": {
+  "id": 15787,
+  "name": "Tom Sollers"
+ },
+ "attachments": [],
+ "author": {
+  "id": 14639,
+  "name": "Jamie Pryde"
+ },
+ "closed_on": null,
+ "created_on": "2026-12-09T16:32:36Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": ""
+  }
+ ],
+ "description": "<pre>\r\nAfter 'ceph osd pool migrate' of a CephFS data pool, the commands that look up the\r\nfile system's pools by the MDSMap pool id find the migration stub instead of the\r\npool that now holds the data. Test on vstart, with the fix for #83434 (PR 72783)\r\napplied so the target pool keeps the cephfs application. The code paths below are\r\nthe same on main:\r\n\r\n    ceph fs volume create pmv\r\n    (50 objects written to cephfs.pmv.data)\r\n    ceph osd pool migrate cephfs.pmv.data 32 replicated --size 2\r\n    -> pool 3 is now '.migrate-1' (migration_target 4),\r\n       pool 4 is 'cephfs.pmv.data' (migration_root 3) and holds the data\r\n\r\nThe MDSMap keeps data_pools [3]. This is correct: every inode's file layout stores\r\npool 3, and clients redirect that I/O to pool 4. The MDSMap must not be repointed.\r\nBut:\r\n\r\n1. 'ceph fs ls' (MDSMonitor) names the stub:\r\n       name: pmv, metadata pool: cephfs.pmv.meta, data pools: [.migrate-1 ]\r\n\r\n2. 'ceph fs status' (mgr/status) shows the stub's name and stats:\r\n            POOL         TYPE     USED  AVAIL\r\n       cephfs.pmv.meta  metadata   136k   131G\r\n          .migrate-1      data       0    131G\r\n   while 'ceph df' shows the data in pool 4:\r\n       .migrate-1        3   32      0 B        0      0 B      0    132 GiB\r\n       cephfs.pmv.data   4   32   33 MiB       50   66 MiB   0.02    198 GiB\r\n\r\n3. 'ceph fs volume info' (mgr/volumes) does the same:\r\n       \"data\": [{\"avail\": 141687144448, \"name\": \".migrate-1\", \"used\": 0}]\r\n\r\n4. 'ceph fs volume rename pmv pmv2' renames the stub, not the data pool:\r\n       3 cephfs.pmv2.data  {'cephfs': {'data': 'pmv2'}}  migration_target 4\r\n       4 cephfs.pmv.data   {'cephfs': {'data': 'pmv'}}   migration_root 3\r\n   The pool holding the data keeps the old volume's name and application metadata,\r\n   and the stub, normally hidden as .migrate-N, gets an ordinary name.\r\n\r\n5. 'ceph fs volume rm pmv2' removes the file system and the metadata pool, then fails:\r\n       Error EPERM: Pool 'cephfs.pmv2.data' is a pool migration source pool for pool\r\n       'cephfs.pmv.data'. Delete that pool to remove the whole migration chain\r\n   Both data pools are left behind, and running 'fs volume rm' again returns ENOENT\r\n   (the volume is gone). 'ceph osd pool rm cephfs.pmv.data cephfs.pmv.data\r\n   --yes-i-really-really-mean-it' removes the chain.\r\n\r\nNot tested, but the same lookup exists in: the dashboard (controllers/cephfs.py, the\r\npool usage table and the pool list), and prometheus ceph_fs_metadata, which exports\r\nthe stub's pool id in its data_pools label.\r\n\r\nCause: each of these takes mdsmap['data_pools'] and looks the id up directly in the\r\nOSDMap (status/module.py ~189, volumes/fs/volume.py volume_info,\r\nvolumes/fs/operations/volume.py get_pool_names(), MDSMonitor 'fs ls'). After a\r\nmigration that id is the stub.\r\n\r\nExpected: resolve a pool id to the current pool before display or pool operations.\r\nA stub has migration_target, and every stub in a migration chain points at the\r\nnewest pool, so one hop is enough. While a migration is running, USED should be the\r\nstub's plus the target's (unmigrated objects are still in the stub) and AVAIL the\r\ntarget's. A shared helper (mgr_util for the mgr modules, an OSDMap helper next to\r\nget_pool_migration_root() for the mon) keeps them consistent. Raw ids in JSON output\r\n(data_pool_ids) and 'fs dump'/'fs get' should stay as the MDSMap's ids. With the\r\npool resolved, 'fs volume rm' deletes the target and with it the whole chain, and\r\n'fs volume rename' renames the pool holding the data.\r\n</pre>\r\n\r\nRaised by Claude Code (https://claude.com/claude-code).\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 84269,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2026-12-09T16:32:42Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "83434",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 391361,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-12-09T16:32:42Z",
+   "user": {
+    "id": 14639,
+    "name": "Jamie Pryde"
+   }
+  },
+  {
+   "created_on": "2026-12-09T16:34:06Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "2",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 391362,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-12-09T16:34:06Z",
+   "user": {
+    "id": 14639,
+    "name": "Jamie Pryde"
+   }
+  },
+  {
+   "created_on": "2026-12-11T14:49:53Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": "15787",
+     "old_value": "14639",
+     "property": "attr"
+    }
+   ],
+   "id": 392010,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-12-11T14:49:53Z",
+   "user": {
+    "id": 14639,
+    "name": "Jamie Pryde"
+   }
+  },
+  {
+   "created_on": "2026-12-11T22:53:29Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "84378",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 392083,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-12-11T22:53:29Z",
+   "user": {
+    "id": 14639,
+    "name": "Jamie Pryde"
+   }
+  },
+  {
+   "created_on": "2026-12-12T12:41:32Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "84390",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 392141,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-12-12T12:41:32Z",
+   "user": {
+    "id": 14639,
+    "name": "Jamie Pryde"
+   }
+  },
+  {
+   "created_on": "2026-12-13T23:51:47Z",
+   "details": [],
+   "id": 392367,
+   "notes": "Written with Claude Code (https://claude.com/claude-code).\n\n<pre>\nTom, while looking for other places with the same problem as this issue and\n#84378, I found a number of them across RBD, CephFS, mon, librados and mgr, and\nwrote a reproducer and a candidate fix. Posting them here in case they help:\nhappy for you to take any or all of it, or to hand it over, whichever suits.\n\nBranch: https://github.com/jamiepryde/ceph/tree/pool-migration-wrong-pool-fixes\n- based on PR 74952 (pool migration fix pack 2) at f8d9389bf2d\n- 9 fix commits, plus a DNM (do not merge) commit with the reproducer:\n  src/test/pool_migration/test-pool-migration-wrong-pool.sh (one vstart\n  cluster) and test-wrongpool-cephfs.c (a small libcephfs helper)\n\nThe cause is the same everywhere. Pool ids stored before a migration (MDSMap,\nfile layouts, RBD parent specs, child and group records, schedules) are the\nstub's, while a lookup by name, or IoCtx::get_id() of an ioctx opened by name,\ngives the target's id. The Objecter routes I/O correctly either way; it is the\ncomparisons, the names shown and the properties read (size, full flag,\napplications, free space) that go wrong.\n\nThe fix: compare and store pool ids by the root of the migration chain, and\nfor names and properties use the pool the stub points at (the target).\n\nReproducer results, 36 checks (some rows below have more than one check):\n\n  check                   on f8d9389bf2d                        with the fix\n  RBD\n  R1  snap unprotect      allowed with a format 1 clone         refused; the clone\n      (v1 clone)          present; snap rm then changed the     is listed\n                          clone's data\n  R2  v2 clone removed    ghost child left on the parent snap;  child record removed\n                          rbd children errors\n  R3  group, pool         group image remove: EBADF;            both work\n      migrated            group snap rm left the image snaps\n  R4  rbd info            parent and data_pool name the stub    target names\n      (= #84378)          (rbd-mirror looks up these names)\n  R9  rbd_support         trash purge schedule shown under      one pool id\n                          .migrate-N; mirror snapshots\n                          scheduled under both pool ids\n  R10 mirror pool enable  EINVAL \"mirroring is not enabled      enabled\n                          for the parent\" (same-pool clone)\n  R11 migration prepare   ESTALE \"parent is not source image\",  prepared\n      of a parent with    then rbd segfaults (see below)\n      clones\n  R12 trash purge         image with a migrated data pool       purged\n      --threshold         not purged\n  CephFS\n  C5  layout by pool      EINVAL from the layout xattr,         accepted; target\n      name                ceph_open_layout and subvolume        name shown\n                          create --pool_layout; getxattr and\n                          subvolume info show .migrate-N\n  C6  add/rm_data_pool    add: EINVAL; rm: returns 0 and        add: already on the\n      by name             removes nothing                       fs; rm: removed\n  C7  df (statfs)         0 KiB used for 20 MiB of files        20480 KiB\n  C8  full checks         client gets no ENOSPC on a full       ENOSPC; MDS sees\n                          pool; MDS never sees its full         the full pool\n                          metadata pool\n  C15 cephfs-data-scan    refuses the data pool by name         runs\n  C16 libcephfs file      pool name .migrate-N, replication 2   target's name, 3,\n      info                (target has 3), the stub's OSDs       target's OSDs\n  T84269 (this issue)     fs ls, fs status, fs volume info      target names; tags\n                          show .migrate-N; fs rename tags only  the whole chain;\n                          the stub; fs volume rm: EPERM         removes the chain\n  Mon / librados\n  C13 pool snapshots      mksnap allowed on a CephFS pool;      both refused\n                          fs new accepts a pool with pool snaps\n  C14 selfmanaged snaps   pool_is_in_selfmanaged_snaps_mode     detected\n                          misses the original pool's snaps\n  M17 pool rename         a stub can be renamed                 refused (EPERM)\n\nAll 36 checks show the bug on f8d9389bf2d and pass with the fix.\n\nCommits:\n  osd/OSDMap: add helpers to compare and resolve pool ids of a migration chain\n  librados: name a migration stub by its target; add pool_get_migration_root()\n  osdc: count the migration target's full flag in osdmap_pool_full()\n  mon: resolve pool migration chains for CephFS pools, statfs and renames\n  mds: take layouts by a migrated pool's name, and show its name\n  client: show a migrated pool's name and size, and where its data is\n  tools/cephfs: let cephfs-data-scan take a migrated data pool by name\n  librbd: store chain root pool ids and compare pools across a pool migration\n  mgr: show and act on the pool that holds the data after a pool migration\n\nTested on the branch: make check (no failures from these changes; the seastar\ntests and unittest_bluefs failed only because the test host's fs.aio-max-nr is\ntoo low, and bluefs passes when run alone), ceph_test_librbd with RBD_FEATURES\nunset, 1 and 61, test_rbd.py, the librados API tests, and the 8 qa/standalone\npool migration scripts. Not tested: the dashboard and prometheus at runtime,\nand rbd-mirror across two clusters (R4 only checks the names it would use).\n\nFor discussion:\n- librados: IoCtx::get_pool_name() and pool_reverse_lookup() now return the\n  target's name for a stub's id, and there is a new\n  Rados::pool_get_migration_root(). This changes what every librados user\n  sees, so it needs agreement.\n- .migrate-N names are reused for unrelated pools once a chain is deleted, so\n  anything that stores a stub's name can later point at the wrong pool.\n- R11 also hit an older librbd bug: rbd migration prepare segfaults in\n  Migration::abort() when a late step fails. Filed separately as #84416.\n</pre>\n\nWritten with Claude Code (https://claude.com/claude-code).\n",
+   "private_notes": false,
+   "updated_by": {
+    "id": 14639,
+    "name": "Jamie Pryde"
+   },
+   "updated_on": "2026-12-13T23:52:27Z",
+   "user": {
+    "id": 14639,
+    "name": "Jamie Pryde"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "relations": [
+  {
+   "delay": null,
+   "id": 27596,
+   "issue_id": 83434,
+   "issue_to_id": 84269,
+   "relation_type": "relates"
+  },
+  {
+   "delay": null,
+   "id": 27652,
+   "issue_id": 84269,
+   "issue_to_id": 84378,
+   "relation_type": "relates"
+  },
+  {
+   "delay": null,
+   "id": 27657,
+   "issue_id": 84269,
+   "issue_to_id": 84390,
+   "relation_type": "relates"
+  }
+ ],
+ "start_date": null,
+ "status": {
+  "id": 2,
+  "is_closed": false,
+  "name": "In Progress"
+ },
+ "subject": "pool migration: after a CephFS data pool migration, fs status/fs ls/fs volume info show the .migrate-N stub, and fs volume rename/rm act on the stub",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2026-12-13T23:51:47Z"
+}

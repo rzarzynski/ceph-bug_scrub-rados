@@ -1,0 +1,21 @@
+signature: function: PrimaryLogPG::process_copy_chunk
+signature: function: PrimaryLogPG::handle_pool_migration_copy_failure
+query: PrimaryLogPG::process_copy_chunk
+found: 71353: Bug #71353 (Resolved): BlueStore: assert (pos == data_end) failure in bluestore/Writer.cc:1464
+excerpt: 71353: rfriedma-2025-05-17_18:32:20-rados:thrash-wip-rf-load2-mclock-distro-default-gibba/8287341 <pre> { "crash_id": "2025-05-17T20:40:50.481295Z_cb103ad9-cfc1-4178-81a1-2012915245c8", "timestamp": "2025-05-17T20:40:50.481295Z", "process_name": "ceph-osd", "entity_name": "osd.4", "ceph_version": "20.3.0-3
+found: 60671: Bug #60671 (Duplicate): crash: void ObjectContext::stop_block(): assert(blocked)
+excerpt: 60671: http://telemetry.front.sepia.ceph.com:4000/d/jByk5HaMz/crash-spec-x-ray?orgId=1&var-sig_v2=3e2e8f22f22f76bde155e39cf6fe8b311ca3694ba5bf71ae78f3ee86d5840796 Assert condition: blocked Assert function: void ObjectContext::stop_block() Sanitized backtrace: <pre> PrimaryLogPG::kick_object_context_blocked
+found: 56661: Bug #56661 (Need More Info): Quincy: OSD crashing one after another with data loss with ceph_assert_fail
+excerpt: 56661: After two weeks after an upgrade to quincy from a octopus setup, the SSD pool reported one OSD down in the middle of the night while the weekly cleanup cronjobs of the application on top were running. The OSD was an Datacenter NVME-SSD (8x4TB) with a 3 replica writeback cache overlay pool in it. Str
+found: 56346: Bug #56346 (New): crash: BlueStore::_txc_create(BlueStore::Collection*, BlueStore::OpSequencer*, std::list<Context*, std::allocator<Context*> >*, boost::intrusive_ptr<TrackedOp>)
+excerpt: 56346: http://telemetry.front.sepia.ceph.com:4000/d/jByk5HaMz/crash-spec-x-ray?orgId=1&var-sig_v2=7911a4e6e2f7947d0b5be9104cf5f70b8ed519760b4b84caa71957e7fbfd2b7b Sanitized backtrace: <pre> BlueStore::_txc_create(BlueStore::Collection*, BlueStore::OpSequencer*, std::list<Context*, std::allocator<Context*> 
+found: 53498: Bug #53498 (Rejected): Ceph OSD FAILED Assert Error
+excerpt: 53498: T_MSG_AUTH pgs=0 cs=0 l=0).handle_connect_msg accept connect_seq 0 vs existing csq=0 existing_state=STATE_CONNECTING -8> 2021-12-04 13:41:36.654079 7f3aaf43f700 0 osd.52 62645 crush map has features 1018115161036439552, adjusting msgr requires for osds -7> 2021-12-04 13:41:37.223931 7f3abcc2a700 0 -
+found: 22641: Bug #22641 (Resolved): uninit condition in PrimaryLogPG::process_copy_chunk_manifest
+excerpt: 22641: <pre> <error> <unique>0x0</unique> <tid>68</tid> <threadname>finisher</threadname> <kind>UninitCondition</kind> <what>Conditional jump or move depends on uninitialised value(s)</what> <stack> <frame> <ip>0x756840</ip> <obj>/usr/bin/ceph-osd</obj> <fn>PrimaryLogPG::process_copy_chunk_manifest(hobject
+found: 21756: Bug #21756 (New): /usr/src/ceph/src/osd/ECTransaction.h: 179: FAILED assert(plan.to_read.count(i.first) == 0 || (!plan.to_read.at(i.first).empty() && !i.second.has_source()))
+excerpt: 21756: steps to reproduce: <pre> ../src/vstart.sh -X -n --mon_num 1 --osd_num 4 --mds_num 0 ./bin/ceph osd erasure-code-profile set huangjun k=3 m=1 ./bin/ceph osd pool create rbd 1 1 erasure huangjun ./bin/ceph osd pool set rbd allow_ec_overwrites true # comment out "osd copyfrom max chunk = 524288" in ce
+found: 20919: Bug #20919 (Resolved): osd: replica read can trigger cache promotion
+excerpt: 20919: <pre> 2017-08-04T17:36:21.692 INFO:tasks.ceph.osd.0.smithi037.stderr:/home/jenkins-build/build/workspace/ceph-dev-new-build/ARCH/x86_64/AVAILABLE_ARCH/x86_64/AVAILABLE_DIST/centos7/DIST/centos7/MACHINE_SIZE/huge/release/12.1.2-163-g554a790/rpm/el7/BUILD/ceph-12.1.2-163-g554a790/src/osd/PG.h: In func
+found: 20301: Bug #20301 (Can't reproduce): "/src/osd/SnapMapper.cc: 231: FAILED assert(r == -2)" in rados
+excerpt: 20301: Run: http://pulpito.ceph.com/yuriw-2017-06-14_15:02:07-rados-master_2017_6_14-distro-basic-smithi/ Job: 1285768 Logs: http://qa-proxy.ceph.com/teuthology/yuriw-2017-06-14_15:02:07-rados-master_2017_6_14-distro-basic-smithi/1285768/teuthology.log <pre> 2017-06-14T15:40:54.792 INFO:teuthology.orchestr

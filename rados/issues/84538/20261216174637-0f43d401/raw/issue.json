@@ -1,0 +1,173 @@
+{
+ "assigned_to": {
+  "id": 14637,
+  "name": "Alex Ainscow"
+ },
+ "attachments": [],
+ "author": {
+  "id": 14637,
+  "name": "Alex Ainscow"
+ },
+ "closed_on": null,
+ "created_on": "2026-12-16T09:47:07Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": "umbrella, tentacle, squid"
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": ""
+  }
+ ],
+ "description": "<pre>\r\nSince https://github.com/ceph/ceph/pull/72713 (https://tracker.ceph.com/issues/79814), Elector::dead_ping() sends a new MMonPing to a dead peer every mon_elector_ping_timeout (2 s by default). Mon-to-mon connections are lossless, so while the peer is down none of these probes is delivered or dropped: each one stays queued on the connection, holding its own encoded copy of the ConnectionTracker (about 4 KB).\r\n\r\nMeasured on a 3-mon vstart cluster with the umbrella backport (https://github.com/ceph/ceph/pull/73167), with mon.c killed: buffer_anon on each surviving mon grows linearly by about 150 items and 600 KB every 5 minutes (about 160 MiB a day), one buffer per probe. Without the change it stays flat.\r\n\r\nEverything is freed within a minute of mon.c coming back, so it is not a leak. But it grows for as long as the peer stays down:\r\n- a stretch cluster that loses a data site (two mons) for a week holds about 2 GB extra on each surviving mon;\r\n- a dead mon that is never removed from the monmap keeps it growing.\r\n\r\nExpected: at most one probe per dead peer waiting in the messenger. dead_ping() should send a new probe only once the messenger has let go of the previous one, either delivered or discarded by a session reset (the 79814 case), so that the 79814 fix keeps working.\r\n\r\nmain has this since dcfa98c069 (v21.3.0-5039). The backports of 79814 (82187, 82188, 82189; umbrella PR https://github.com/ceph/ceph/pull/73167 is still open) would carry it.\r\n</pre>\r\n\r\nRaised by Claude Code (https://claude.com/claude-code).",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 84538,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2026-12-16T09:47:08Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "79814",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 393069,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-12-16T09:47:08Z",
+   "user": {
+    "id": 14637,
+    "name": "Alex Ainscow"
+   }
+  },
+  {
+   "created_on": "2026-12-16T13:14:21Z",
+   "details": [],
+   "id": 393089,
+   "notes": "(claude response)\nReproduced on main (c3642111597) with a 3-mon vstart cluster (mons only), sampling buffer_anon on mon.a and mon.b every 30 s:\n\n- mon.c killed for 6 minutes: buffer_anon grows by 30 items and 116 KB a minute on each surviving mon, one probe every 2 s. It drops back to its baseline when mon.c restarts, because the session reset discards the queued probes.\n- mon.c stopped with SIGSTOP for 5 minutes (like a network partition: the TCP session survives): 60 items and 235 KB a minute, because each probe is written to the socket and kept until the peer acks it. When mon.c resumes, the whole backlog is delivered: mon.c handled 614 pings in the first second (normally 4), about 300 from each peer, and answered every one. Each of those replies is older than ping_timeout/2, so handle_ping() sends another ping for each of them: mon.a received 306 replies and sent 153 new pings in that second. After a day-long partition that would be about 170,000 messages between each surviving mon and the returning one, each carrying a ConnectionTracker of about 4 KB.\n\nProposed fix, with tests: https://github.com/aainscow/ceph/tree/wip-mon-dead-probe-1216 (commits 51256f82198 and 867e56ae469).\nThe Elector keeps a reference to the last MMonPing it sent to each peer, with the address it went to. On a lossless connection the messenger holds its own reference to a message until the peer acks it, and drops it at once when a session reset or mark_down discards it. dead_ping() sends a new probe only when the Elector's reference is the last one (the previous probe was delivered or discarded), or when the peer's address has changed. A probe discarded by a session reset, as in 79814, is still replaced at the next dead_ping(), within ping_timeout.\n\nSame runs with the fix:\n- buffer_anon stays flat in both cases. While mon.c was down, mon.a logged \"last ping to peer 2 is still queued\" 160 times and sent no new probe.\n- mon.c is marked alive again after the restart and after SIGCONT; HEALTH_OK, quorum a,b,c.\n- At SIGCONT only one old probe per peer was delivered; mon.c handled 8 pings in that second.\n\nUnit tests (src/test/mon/test_election.cc): ElectorPingTest's messenger now uses the lossless mon policy, as ceph-mon does. The new OneQueuedProbeToDeadPeer fails on main and passes with the fix; ProbeDeadPeerAtNewAddress covers a peer whose address changes. RetryLostPingToDeadPeer now marks the connection down, which discards the queued probe as a session reset does, before it checks for a new probe. If the fix is changed to keep one probe outstanding until a reply arrives, RetryLostPingToDeadPeer fails, so it guards against a 79814 regression. All 23 tests in unittest_mon_election pass with the fix.\n\nThe 79814 backports (umbrella PR https://github.com/ceph/ceph/pull/73167 is still open) would carry the growth, so this fix should go with them.",
+   "private_notes": false,
+   "updated_on": "2026-12-16T13:14:21Z",
+   "user": {
+    "id": 14637,
+    "name": "Alex Ainscow"
+   }
+  },
+  {
+   "created_on": "2026-12-16T17:46:37Z",
+   "details": [],
+   "id": 393132,
+   "notes": "Looked at the fix in https://github.com/ceph/ceph/commit/51256f82198ad1e8ceca15c32144692c0df0f5f0, had to read up what ping->get_nref() does, pretty neat, 1 means only Elector, 2 means both Elector and messenger, assuming that only the messenger can be the other that holds ref. Overall, I think this should fix the memory leak problem.",
+   "private_notes": false,
+   "updated_by": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   },
+   "updated_on": "2026-12-16T17:47:01Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "relations": [
+  {
+   "delay": null,
+   "id": 27727,
+   "issue_id": 79814,
+   "issue_to_id": 84538,
+   "relation_type": "relates"
+  }
+ ],
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "mon: dead_ping queues a new MMonPing to a down mon every ping_timeout, growing buffer_anon until the mon returns",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2026-12-16T17:46:37Z"
+}

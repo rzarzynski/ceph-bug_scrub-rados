@@ -1,0 +1,142 @@
+{
+ "assigned_to": {
+  "id": 9953,
+  "name": "Yite Gu"
+ },
+ "attachments": [],
+ "author": {
+  "id": 9953,
+  "name": "Yite Gu"
+ },
+ "closed_on": null,
+ "created_on": "2026-12-15T14:20:37Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": "75399"
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": "2026-12-15T14:23:28+00:00"
+  }
+ ],
+ "description": "h2. Summary\r\n\r\nCeph clients running on macOS fail to connect to Linux-based Ceph clusters over IPv6 due to inconsistent address family encoding and decoding between platforms.\r\n\r\nThe issue affects both Messenger v1 and Messenger v2, with different failure modes:\r\n\r\n* Messenger v1 repeatedly reconnects until authentication times out.\r\n* Messenger v2 aborts during the HELLO handshake in entity_addr_t::set_port().\r\n\r\nThe issue was discovered while using native macOS builds of librados and librbd with QEMU to access an existing Ceph cluster over IPv6.\r\n\r\nh2. Environment\r\n\r\n* Client OS: macOS 26.6.2 (Apple Silicon, arm64)\r\n* Compiler: Apple Clang 21.0.0\r\n* Ceph client: Development branch (vampire), based on commit 2b5de74aa8d with macOS portability patches\r\n* Server OS: Linux\r\n* Network: IPv6\r\n* Messenger protocols: msgr1 and msgr2\r\n* Client application: qemu-img with native librbd support\r\n\r\nh2. Steps to reproduce\r\n\r\n# Build librados and librbd natively on macOS.\r\n# Configure ceph.conf with an IPv6 monitor address.\r\n# Attempt to access an RBD image using a client linked against these libraries.\r\n\r\nFor Messenger v1:\r\n\r\n<pre>\r\n[global]\r\nmon_host = v1:[2001:db8::1]:6789\r\n</pre>\r\n\r\nFor Messenger v2:\r\n\r\n<pre>\r\n[global]\r\nmon_host = v2:[2001:db8::1]:3300\r\n</pre>\r\n\r\nRun the following command with a valid Ceph configuration and credentials:\r\n\r\n<pre>\r\nqemu-img info -f rbd \\\r\n'rbd:rbd/test-image:id=test:conf=/etc/ceph/ceph.conf:keyring=/etc/ceph/ceph.client.test.keyring:client_mount_timeout=10:log_to_stderr=true:debug_monc=10:debug_ms=10'\r\n</pre>\r\n\r\nh2. Actual behavior\r\n\r\nh3. Messenger v1\r\n\r\nThe TCP connection succeeds and the client sends its banner. However, the client fails to decode the IPv6 address advertised by the monitor and rejects the connection during peer address validation.\r\n\r\nRepresentative log output:\r\n\r\n<pre>\r\nhandle_client_banner_write connect write banner done: v1:[2001:db8::1]:6789/0\r\n\r\nhandle_server_banner_and_identify connect claims to be - not v1:[2001:db8::1]:6789/0\r\n\r\nmonclient(hunting): continuing hunt\r\nmonclient(hunting): authenticate timed out after 10\r\n\r\nerror connecting: Operation timed out\r\n</pre>\r\n\r\nIn the observed environment, all three monitors were reachable over TCP. All 45 connection attempts failed at the same peer address validation step within a 10-second interval.\r\n\r\nh3. Messenger v2\r\n\r\nThe client aborts while processing the HELLO frame received from the monitor.\r\n\r\nRepresentative crash output:\r\n\r\n<pre>\r\nsrc/msg/msg_types.h: In function 'void entity_addr_t::set_port(int)'\r\nsrc/msg/msg_types.h: 373: ceph_abort_msg(\"abort() called\")\r\n\r\n1: ProtocolV2::handle_hello()\r\n2: ProtocolV2::handle_frame_payload()\r\n3: ProtocolV2::handle_read_frame_dispatch()\r\n4: ProtocolV2::_handle_read_frame_epilogue_main()\r\n5: ProtocolV2::_handle_read_frame_segment()\r\n6: ProtocolV2::run_continuation()\r\n7: AsyncConnection::process()\r\n8: EventCenter::process_events()\r\n\r\nAbort trap: 6\r\n</pre>\r\n\r\nh2. Expected behavior\r\n\r\nCeph clients on macOS should correctly encode and decode IPv6 addresses when communicating with Linux peers, complete the Messenger handshake, authenticate successfully, and access the cluster using either Messenger protocol.\r\n\r\nh2. Root cause\r\n\r\nThe numeric value of AF_INET6 differs across operating systems.\r\n\r\n|_. Platform |_. AF_INET |_. AF_INET6 |\r\n| Linux | 2 | 10 |\r\n| macOS | 2 | 30 |\r\n| Windows | 2 | 23 |\r\n| FreeBSD | 2 | 28 |\r\n\r\nCeph uses Linux address family values in its wire format.\r\n\r\nThe existing implementation already handles the IPv6 address family mismatch in several Windows-specific code paths. However, the equivalent conversion is missing on macOS and FreeBSD.\r\n\r\nFor legacy address encoding, the BSD/macOS implementation handles the different sockaddr layout, including the additional ss_len field, but copies the native address family value without translating it to the Linux wire representation.\r\n\r\nFor MSG_ADDR2 encoding, the address family translation is guarded by _WIN32. The single-address decoding path in entity_addrvec_t::decode() also assigns the wire address family directly.\r\n\r\nConsequently, when a macOS client receives an IPv6 address encoded by a Linux peer, it interprets the wire value 10 directly instead of translating it to the native AF_INET6 value 30.\r\n\r\nThis results in two different failure modes:\r\n\r\n* In ProtocolV1::handle_server_banner_and_identify(), the decoded peer address is invalid and fails the peer address comparison.\r\n* In ProtocolV2::handle_hello(), the decoded address reaches entity_addr_t::set_port() with an unrecognized address family, triggering ceph_abort().\r\n\r\nThe same mismatch also affects outgoing IPv6 addresses encoded by macOS clients.\r\n\r\nh2. Affected source files\r\n\r\n* src/msg/msg_types.h\r\n* src/msg/msg_types.cc\r\n\r\nh2. Proposed fix\r\n\r\nIntroduce shared address family conversion helpers to translate between native address family values and the Linux wire representation.\r\n\r\nApply the conversion consistently to:\r\n\r\n* Legacy sockaddr_storage encoding and decoding.\r\n* MSG_ADDR2 entity_addr_t encoding and decoding.\r\n* Single-address decoding in entity_addrvec_t::decode().\r\n\r\nPreserve the existing Linux wire format and IPv4 behavior.\r\n\r\nh2. Verification\r\n\r\nA local fix has been implemented and tested.\r\n\r\n* All 11 address unit tests passed, including a new regression test that verifies the exact IPv6 wire family bytes for both legacy and MSG_ADDR2 encoding.\r\n* The original macOS client reproduced the Messenger v1 IPv6 handshake failure against a simulated Linux peer.\r\n* The patched client successfully completed the IPv6 address exchange.\r\n* Messenger v2.0 and v2.1 HELLO handshake tests successfully reached the authentication request stage without aborting.\r\n* The patched macOS client successfully connected to a real Linux-based Ceph cluster over IPv6 and retrieved RBD image metadata.\r\n* qemu-nbd successfully exported an RBD image through a Unix domain socket, and an NBD client successfully queried the image metadata.\r\n\r\nIPv4 handshake tests also continued to pass.\r\n\r\nh2. Additional information\r\n\r\nThe issue is likely to affect other non-Linux platforms where the native AF_INET6 value differs from Linux and the corresponding address family translation is missing.\r\n\r\nFreeBSD is potentially affected based on source code inspection, although runtime verification has only been performed on macOS.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 84514,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2026-12-15T14:23:28Z",
+   "details": [
+    {
+     "name": "21",
+     "new_value": "75399",
+     "old_value": "",
+     "property": "cf"
+    },
+    {
+     "name": "37",
+     "new_value": "2026-12-15T14:23:28+00:00",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 392838,
+   "notes": "Set \"Pull Request ID\" to \"PR #75399\":https://github.com/ceph/ceph/pull/75399. The @Fixes:@ line in commit 9f2c61b52a of the pull request refers to this ticket.\n\nUpdate Log: https://github.com/ceph/ceph/actions/runs/49562126243",
+   "private_notes": false,
+   "updated_on": "2026-12-15T14:23:28Z",
+   "user": {
+    "id": 12172,
+    "name": "Upkeep Bot"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "msg: IPv6 address family mismatch causes msgr1 connection timeouts and msgr2 crashes on macOS",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2026-12-15T14:23:28Z"
+}

@@ -1,0 +1,112 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 14637,
+  "name": "Alex Ainscow"
+ },
+ "closed_on": null,
+ "created_on": "2026-12-10T16:03:43Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": ""
+  }
+ ],
+ "description": "h2. Failure\r\n\r\n<pre>\r\n/a/aainscow-2026-12-09_13:08:06-krbd:thrash-wip-aainscow-kport-pr3-qa-261208-wip-aainscow-kport-pr3-counters-261208-default-smithi/837511\r\n</pre>\r\n\r\nkrbd:thrash, EC 4+2 with allow_ec_optimizations, msgr-failures/fastclose,\r\nmapgap thrasher.\r\n\r\nosd.1 (primary of pg 3.3s4, PG backfilling):\r\n<pre>\r\n  PrimaryLogPG.cc: 12318: FAILED ceph_assert(waiting_for_ondisk.begin()->first == repop->v)\r\n  eval_repop <- ECCommon::RMWPipeline::finish_rmw <- try_finish_rmw\r\n             <- ECBackend::handle_sub_write_reply <- do_request\r\n</pre>\r\n\r\nh2. Sequence\r\n\r\n<pre>\r\n37.402  client.13111 sends tids 72..95 on one session\r\n37.810  session closed (injected socket failure)\r\n37.814  tid 81 (delete, ENOENT) -> log-only entry 757'10774, rep_tid 65302, sent to all 5 peer shards\r\n37.814  tid 82 (zero 159744~4096) -> partial write 757'10775, sub-write 65303 sent to shards 0, 3, 5 only\r\n37.830  client resends tids 72..95 (retry); 37.938: do_op_impl dup ...:81 version 757'10774, ...:82 version 757'10775\r\n        -> both go into waiting_for_ondisk\r\n37.822-37.858  shards 0, 3 and 5 ack both 65302 and 65303\r\n38.058  shard 2 acks 65302\r\n38.150  shard 1 (about 430 ms behind) acks older ops; finish_rmw completes 10772, 10773 and then 10775\r\n38.153  eval_repop(10775): waiting_for_ondisk front is 10774 (dup of tid 81) -> assert\r\n38.158  shard 1's ack for 65302 arrives\r\n</pre>\r\n\r\nh2. Cause\r\n\r\nLog-only entries from submit_log_entries() complete when every\r\nacting/backfill shard has replied (log_entry_update_waiting_on).\r\nRMW-pipeline writes complete in pipeline order, but a Fast EC partial write\r\nonly waits for the shards it writes to. With replicated pools and legacy EC,\r\nevery write goes to every shard, so per-connection ordering keeps log-only\r\nand write completions in version order. With Fast EC partial writes it does\r\nnot. A later partial write can commit before an earlier log-only entry that\r\nis still waiting on a slow, unrelated shard. eval_repop() assumes\r\nwaiting_for_ondisk is drained in version order, so it asserts whenever a\r\nresent op is waiting on the earlier version.\r\n\r\nWithout dup waiters, the same reordering only changes the order of client\r\nreplies.\r\n\r\nh2. Possible fix direction\r\n\r\nEither order log-only completions with the RMW pipeline on Fast EC, or have\r\neval_repop() release waiting_for_ondisk only up to the oldest uncommitted\r\nrepop (for example, from the repop_queue front loop).\r\n\r\nAffected versions: observed on main (v22.0.0-1625-g9ac345a9). The same assert\r\nand backtrace were reported on 20.2.4 Tentacle with Fast EC RBD pools (note\r\nof 2026-10-29 on #81754). Likely all releases with allow_ec_optimizations.\r\n\r\nRelated: #60596 (same assert, replicated backend, telemetry), #81754.\r\n\r\nRaised by Claude Code\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 84325,
+ "is_private": false,
+ "journals": [],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "osd: Fast EC: eval_repop assert(waiting_for_ondisk.begin()->first == repop->v) when a partial write commits before an earlier log-only entry",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2026-12-10T16:03:43Z"
+}

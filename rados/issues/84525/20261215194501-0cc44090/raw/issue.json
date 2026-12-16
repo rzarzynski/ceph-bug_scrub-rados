@@ -1,0 +1,118 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 16566,
+  "name": "Sebastian Feustel"
+ },
+ "category": {
+  "id": 114,
+  "name": "Scrub/Repair"
+ },
+ "closed_on": null,
+ "created_on": "2026-12-15T19:45:01Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Community (user)"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": "2026-11-15"
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": [
+    "698"
+   ]
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": ""
+  }
+ ],
+ "description": "When a replicated PG's acting set consists of the primary only (pool `size=1`, or a degraded\r\nPG with all replicas down), deep scrub does not compare the object data against\r\n`object_info.data_digest`.\r\n\r\nAn object whose data was altered underneath RADOS while the BlueStore checksums stayed valid\r\n(reproduced with `ceph-objectstore-tool set-bytes`, standing in for a software or firmware\r\nfault) shows the following:\r\n\r\n- `deep-scrub` reports `ok`, `rados list-inconsistent-obj` is empty and no `OSD_SCRUB_ERRORS`\r\n  are raised.\r\n- `pg repair` reports `0 fixed`.\r\n- The first full-object read detects the corruption (`full-object read crc 0x... != expected 0x...`).\r\n  With no replica to recover from, the object then becomes **unfound**: the PG goes\r\n  `recovery_unfound`, the cluster goes `HEALTH_ERR` (`OBJECT_UNFOUND`, `PG_DAMAGED`, `SLOW_OPS`)\r\n  and client reads block indefinitely.\r\n\r\nThe read path therefore detects the corruption reliably, but the background check meant to find\r\nit before a client does (deep scrub) does not. The cluster reports a clean scrub on corrupted data.\r\n\r\nThe comparison against `object_info` does not need a second copy: the digest is stored in the\r\nobject_info and the primary computes the data digest during deep scrub anyway. With replicas,\r\nthe same check reports `data_digest_mismatch_info` as expected (see the related issues).\r\n\r\nh3. Environment\r\n\r\n```\r\nceph version 18.2.8 (efac5a54607c13fa50d4822e50242b86e6e446df) reef (stable)\r\n```\r\n- Deployment: cephadm, 1 host, 1 OSD (BlueStore, `bluestore_csum_type = crc32c`)\r\n- `osd_skip_data_digest = false` (default)\r\n- Defaults otherwise\r\n\r\n## Steps to reproduce\r\n\r\nRun on a **test cluster only**. The steps stop an OSD and corrupt one object.\r\n\r\nTerminal 1 is an admin shell (`cephadm shell`) \r\nTerminal 2 is a root shell on the OSD host. Replace `osd.0` / `ceph-0` with your OSD id.\r\n\r\n**1. Create a size=1 pool and write one object (Terminal 1)**\r\n\r\n```bash\r\nceph osd pool create scrubrepro 1 1\r\nceph config set mon mon_allow_pool_size_one true\r\nceph osd pool set scrubrepro size 1 --yes-i-really-mean-it\r\nceph config set mon mon_allow_pool_size_one false\r\nceph osd pool application enable scrubrepro rados\r\ndd if=/dev/urandom of=/tmp/obj bs=1M count=1\r\nrados -p scrubrepro put testobj /tmp/obj\r\nceph osd map scrubrepro testobj          # note the PG id\r\nPG=<pgid>\r\n```\r\n\r\n**2. Flip one byte while the OSD is stopped (Terminal 2)**\r\n\r\n```bash\r\nFSID=$(ls /var/lib/ceph | grep -E '^[0-9a-f-]{36}$')\r\ncephadm shell -- ceph osd set noout\r\nsystemctl stop ceph-$FSID@osd.0.service\r\ncephadm shell --name osd.0\r\n```\r\n\r\nInside the OSD container:\r\n\r\n```bash\r\nPG=<pgid>\r\nT=\"ceph-objectstore-tool --data-path /var/lib/ceph/osd/ceph-0 --pgid $PG testobj\"\r\n$T dump | grep -iE 'digest|flags'     # object_info has data_digest set (flag \"data_digest\")\r\n$T get-bytes /tmp/before\r\npython3 -c \"d=bytearray(open('/tmp/before','rb').read()); d[524288]^=0xFF; open('/tmp/after','wb').write(d)\"\r\n$T set-bytes /tmp/after\r\n$T get-bytes /tmp/check && sha256sum /tmp/before /tmp/check   # hashes differ\r\nexit\r\n```\r\n\r\nBack on the host:\r\n\r\n```bash\r\nsystemctl start ceph-$FSID@osd.0.service\r\ncephadm shell -- ceph osd unset noout\r\n```\r\n\r\n**3. Deep scrub (Terminal 1)**\r\n\r\n```bash\r\nceph pg ls | grep \"^$PG \"                         # wait for active+clean\r\nceph pg $PG query | grep last_deep_scrub_stamp\r\nceph config set osd.0 debug_osd 10\r\nceph pg deep-scrub $PG\r\n# wait until last_deep_scrub_stamp changes\r\nrados list-inconsistent-obj $PG --format=json-pretty\r\nceph health detail\r\nceph config rm osd.0 debug_osd\r\n```\r\n\r\n**4. Repair (Terminal 1)**\r\n\r\n```bash\r\nceph pg repair $PG\r\n# wait until last_deep_scrub_stamp changes again\r\nrados list-inconsistent-obj $PG --format=json-pretty\r\n```\r\n\r\n**5. Read (Terminal 1)**\r\n\r\n```bash\r\ntimeout 60 rados -p scrubrepro get testobj /tmp/out; echo \"exit=$?\"\r\nceph health detail\r\nceph pg $PG list_unfound\r\n```\r\n\r\n**Cleanup**\r\n\r\n```bash\r\nceph pg $PG mark_unfound_lost delete\r\nceph config set mon mon_allow_pool_delete true\r\nceph osd pool delete scrubrepro scrubrepro --yes-i-really-really-mean-it\r\nceph config set mon mon_allow_pool_delete false\r\n```\r\n\r\nh3. Expected result\r\n\r\nAt step 3, deep scrub reports `data_digest_mismatch_info` for `testobj`.\r\nThe PG becomes `inconsistent`, `OSD_SCRUB_ERRORS` / `PG_DAMAGED` are raised and `list-inconsistent-obj` lists the object.\r\nRepair cannot fix it, because there is no other copy, but the operator learns about the\r\ncorruption before a client reads the object.\r\n\r\nh3. Actual result\r\n\r\nPool and PG mapping:\r\n```\r\nosdmap e402 pool 'scrubrepro' (11) object 'testobj' -> pg 11.780569b (11.1b) -> up ([0], p0) acting ([0], p0)\r\n\r\n```\r\n\r\n`ceph-objectstore-tool ... testobj dump` (step 2), showing that the digest is present in object_info:\r\n```\r\n\"flags\": [ \"data_digest\" ],\r\n\"data_digest\": \"0x8557e162\",\r\n\"omap_digest\": \"0xffffffff\",\r\n```\r\n\r\nDeep scrub (step 3), OSD log:\r\n```\r\nlog_channel(cluster) log [DBG] : 11.1b deep-scrub starts\r\nlog_channel(cluster) log [DBG] : 11.1b deep-scrub ok\r\n```\r\n`rados list-inconsistent-obj 11.1b`:\r\n```\r\n{\r\n    \"epoch\": 406,\r\n    \"inconsistents\": []\r\n}\r\n```\r\n`ceph health detail` shows no scrub errors (only `POOL_NO_REDUNDANCY` and `TOO_MANY_PGS`, the latter\r\ncaused by the autoscaled test pool).\r\n\r\nRepair (step 4), OSD log:\r\n```\r\nlog_channel(cluster) log [DBG] : 11.1b repair starts\r\nlog_channel(cluster) log [DBG] : 11.1b repair ok, 0 fixed\r\n```\r\n\r\nRead (step 5): `rados get` blocks; `timeout` ends it with `exit=124`. OSD log:\r\n```\r\nlog_channel(cluster) log [ERR] : 11.1b full-object read crc 0x99c08341 != expected 0x8557e162 on 11:d96a01e0:::testobj:head\r\nosd.0 pg_epoch: 408 pg[11.1b( ... active+clean m=1 u=1] rep_repair_primary_object No other replicas available for 11:d96a01e0:::testobj:head\r\n```\r\nThe `expected` value is the `data_digest` from object_info shown above, i.e. the digest deep scrub\r\ncould have checked.\r\n\r\n`ceph health detail` after the read (pool list shortened):\r\n```\r\nHEALTH_ERR 1/6396 objects unfound (0.016%); Possible data damage: 1 pg recovery_unfound; Degraded data redundancy: 1/6396 objects degraded (0.016%), 1 pg degraded; 10 pool(s) have no replicas configured; 1 slow ops, oldest one blocked for 185 sec, osd.0 has slow ops; too many PGs per OSD (385 > max 250)\r\n[WRN] OBJECT_UNFOUND: 1/6396 objects unfound (0.016%)\r\n    pg 11.1b has 1 unfound objects\r\n[ERR] PG_DAMAGED: Possible data damage: 1 pg recovery_unfound\r\n    pg 11.1b is active+recovery_unfound+degraded, acting [0], 1 unfound\r\n[WRN] PG_DEGRADED: Degraded data redundancy: 1/6396 objects degraded (0.016%), 1 pg degraded\r\n    pg 11.1b is active+recovery_unfound+degraded, acting [0], 1 unfound\r\n[WRN] SLOW_OPS: 1 slow ops, oldest one blocked for 185 sec, osd.0 has slow ops\r\n```\r\n\r\nThe same behaviour was observed in 7 earlier runs on the same version, where the object was an\r\nRGW data object (1 MB, versioned bucket) read through S3; RGW requests then hung until the client\r\ntimed out.\r\n\r\nh3. AI Analysis\r\n\r\n`src/osd/scrubber/scrub_backend.cc` (reef):\r\n\r\n```cpp\r\nvoid ScrubBackend::update_authoritative()\r\n{\r\n  dout(10) << __func__ << dendl;\r\n\r\n  if (m_acting_but_me.empty()) {\r\n    return;\r\n  }\r\n\r\n  compare_smaps();  // note: might cluster-log errors\r\n```\r\n\r\n`m_acting_but_me` is the acting set minus the primary. It is built in the primary's\r\n`ScrubBackend` constructor from `m_pg->get_actingset()` (`PgScrubber::on_init()`). With a\r\nprimary-only acting set it is empty, so this whole chain is skipped:\r\n\r\n`compare_smaps()` \u2192 `compare_obj_in_maps()` \u2192 `select_auth_object()` / `match_in_shards()` \u2192\r\n`compare_obj_details()`\r\n\r\n`compare_obj_details()` holds the only object_info digest check:\r\n\r\n```cpp\r\nif (auth_oi.is_data_digest() && candidate.digest_present &&\r\n    auth_oi.data_digest != candidate.digest) {\r\n  ...\r\n  shard_result.set_data_digest_mismatch_info();\r\n}\r\n```\r\n\r\n`scrub_snapshot_metadata()` still runs, but it checks only object_info presence and size, not\r\nthe digest.\r\n\r\nThe gate depends on the acting set, not on the pool size. A `size=3` PG that is temporarily\r\ndown to its primary would skip the check as well, so this is not limited to `size=1` setups.\r\n\r\nPossible fix: when `m_acting_but_me` is empty, still compare each object's computed digest in the\r\nprimary's scrub map against `object_info.data_digest` (and `omap_digest`), and report\r\n`data_digest_mismatch_info` / `omap_digest_mismatch_info`.\r\n\r\nh3. Related issues\r\n\r\n- #24875: the read path tries to recover from replicas instead of returning EIO on a checksum\r\n  error. With no replica the object becomes unfound and client ops block, which is the\r\n  behaviour seen in step 5. That consequence is accepted here; the issue is that scrub does\r\n  not report the corruption before a read does.\r\n- #21388 / #25085: with 3 replicas, deep scrub does report `data_digest != data_digest from auth oi`.\r\n  The check exists and works when replicas are present.\r\n- #10534: deep scrub detects a single bad replica against the digest (multi-replica).\r\n- #53240: another cause of `full-object read crc` mismatch that leads to unfound (truncate bug,\r\n  fixed). Not the same cause.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 84525,
+ "is_private": false,
+ "journals": [],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "Deep scrub does not detect object_info data_digest mismatch when the acting set contains only the primary (size=1)",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2026-12-15T19:45:01Z"
+}

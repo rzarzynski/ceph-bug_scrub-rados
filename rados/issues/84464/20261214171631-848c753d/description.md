@@ -1,0 +1,1 @@
+When a direct read re-uses the original op, and the shard chosen for its read is not the primary's, a CALL op that is in the same op will get sent to that non-primary. I have created a PR to fix this which I will add the ID to this ticket later.

@@ -1,0 +1,20 @@
+signature: assert: waiting_for_ondisk.begin()->first == repop->v
+signature: function: ECCommon::RMWPipeline::finish_rmw
+signature: function: ECBackend::handle_sub_write_reply
+query: waiting_for_ondisk.begin()->first repop->v
+found: 81754: Bug #81754 (Backporting): Fast EC: writes queued behind a cache invalidation read the old object, and growth holes are lost early
+excerpt: 81754: <pre> On pools with allow_ec_optimizations, the EC extent cache (ECExtentCache) can give a read-modify-write the wrong data, or crash the primary with FAILED ceph_assert(reads_sent) in ECCommon::ReadPipeline::do_read_op. There are two defects. 1. Reads replayed after a cache invalidation overtake th
+found: 64192: Bug #64192 (Resolved): Incorrect behavior on combined cmpext+write ops in the face of session resets
+excerpt: 64192: There seems to be an expectation mismatch between the OSD and the Objecter (or at least the neorados bit of the Objecter). Based on a quick look, I'm inclined to say that this is an OSD bug. 1. A combined cmpext+write op arrives on the OSD: <pre> 2024-01-26T10:52:24.783-0500 7f6a861a1700 1 -- [v2:17
+found: 60596: Bug #60596 (New): crash: void PrimaryLogPG::eval_repop(PrimaryLogPG::RepGather*): assert(waiting_for_ondisk.begin()->first == repop->v)
+excerpt: 60596: http://telemetry.front.sepia.ceph.com:4000/d/jByk5HaMz/crash-spec-x-ray?orgId=1&var-sig_v2=862550c2d0acbaa001c27e63862101d0d0a9d48bfe935efa5c3964fc105ff4d7 Assert condition: waiting_for_ondisk.begin()->first == repop->v Assert function: void PrimaryLogPG::eval_repop(PrimaryLogPG::RepGather*) Sanitiz
+found: 7682: Bug #7682 (Resolved): osd/ReplicatedPG.cc: 6268: FAILED assert(waiting_for_ondisk.begin()->first == repop->v)
+excerpt: 7682: http://qa-proxy.ceph.com/teuthology/teuthology-2014-03-10_02:30:02-rados-firefly-testing-basic-plana/124761/teuthology.log 2014-03-10 09:07:12.258444 7f35a9295700 -1 osd/ReplicatedPG.cc: In function 'void ReplicatedPG::eval_repop(ReplicatedPG::RepGather*)' thread 7f35a9295700 time 2014-03-10 09:07:1
+found: 4627: Bug #4627 (Resolved): ReplicatedPG: ooo sub op
+excerpt: 4627: -3> 2013-04-01 14:11:17.935826 7fe1427fc700 5 --OSD::tracker-- reqid: client.4131.0:27330, seq: 66006, time: 2013-04-01 14:11:17.935826, event: commit_sent, request: osd_sub_op(client.4131.0:273 30 0.31 62635eb1/benchmark_data_plana50_12264_object6533/head//0 [] v 113'479 snapset=0=[]:[] snapc=0=[])
+found: 3072: Bug #3072 (Resolved): osd/ReplicatedPG.cc: 3548: FAILED assert(waiting_for_ondisk.begin()->first == repop->v)
+excerpt: 3072: <pre> 2012-09-03 16:55:13.818212 7f41c1ce8700 -1 osd/ReplicatedPG.cc: In function 'void ReplicatedPG::eval_repop(ReplicatedPG::RepGather*)' thread 7f41c1ce8700 time 2012-09-03 16:55:13.816130 osd/ReplicatedPG.cc: 3548: FAILED assert(waiting_for_ondisk.begin()->first == repop->v) ceph version 0.51-39
+found: 2956: Bug #2956 (Resolved): osd:FAILED assert(waiting_for_ondisk.begin()->first == repop->v)
+excerpt: 2956: Logs: ubuntu@teuthology:/a/teuthology-2012-08-15_19:00:16-regression-master-testing-gcov/1878 <pre> 2012-08-15 21:35:20.030298 7ff87c176700 -1 osd/ReplicatedPG.cc: In function 'void ReplicatedPG::eval_repo p(ReplicatedPG::RepGather*)' thread 7ff87c176700 time 2012-08-15 21:35:19.853043 osd/Replicate
+found: 2800: Bug #2800 (Resolved): osd/ReplicatedPG.cc: 3537: FAILED assert(waiting_for_ondisk.begin()->first == repop->v)
+excerpt: 2800: ceph-sha1: 508bf3fb96929dc6e91ee83a915a7f30df23eeeb description: collection:thrash clusters:6-osd-3-machine.yaml fs:xfs.yaml thrashers:default.yaml workloads:snaps-many-objects.yaml duration: 1587.2994379997253 failure_reason: 'Command failed with status 1: ''/tmp/cephtest/enable-coredump /tmp/cepht

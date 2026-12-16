@@ -1,0 +1,136 @@
+{
+ "assigned_to": {
+  "id": 14639,
+  "name": "Jamie Pryde"
+ },
+ "attachments": [],
+ "author": {
+  "id": 14637,
+  "name": "Alex Ainscow"
+ },
+ "closed_on": null,
+ "created_on": "2026-12-15T11:04:49Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": ""
+  }
+ ],
+ "description": "<pre>\r\nA stray clone is a clone that is still in the store although the snaps it belongs to have\r\nbeen purged: they have left removed_snaps_queue and are in the OSD's purged_snaps rows. The\r\npurged_snaps scrub (OSD::scrub_purged_snaps(), SnapMapper::Scrubber::run()) finds such clones\r\nand calls PG::queue_snap_retrim() so the PG trims them again. Pool migration loses them:\r\n\r\n1. A migration source PG that has not migrated yet does not trim\r\n   (NotTrimming, src/osd/PrimaryLogPG.cc:18338):\r\n\r\n     (pg->pool.info.is_migration_src() &&\r\n      !pg->pool.info.has_pg_migrated(pg->info.pgid.pgid))\r\n\r\n   so the retrim the scrub queues waits until the PG has migrated.\r\n\r\n2. When the PG migrates, the copy drops a clone's snaps only if they are still in the source\r\n   pool's removed_snaps_queue (process_copy_chunk(), PrimaryLogPG.cc:10379, and the snapset\r\n   filter in finish_copyfrom(), PrimaryLogPG.cc:10904). A stray's snaps have already left the\r\n   queue, so the clone is copied to the target with them, and the target's SnapMapper gets\r\n   mappings for them. The source object is then deleted, so the queued retrim on the source\r\n   PG finds nothing.\r\n\r\n3. The target pool has no purged_snaps rows for those snaps. The monitor adds a removal to the\r\n   target only for snaps removed after the migration started\r\n   (OSDMonitor::insert_new_removed_snap(), src/mon/OSDMonitor.cc:4629), and never copies the\r\n   source's earlier purged intervals. The target's snap_trimq comes from its own removed snaps.\r\n   So neither the snap trimmer nor the purged_snaps scrub on the target ever looks at these\r\n   snaps, and the clone stays in the target pool for good. A chain of migrations has the same\r\n   gap at each step.\r\n\r\nEffect: a silent space leak, only for objects that already had a stray clone when the\r\nmigration reached their PG. It matters more now that 43ce7a9acc0 (PR 72544) makes the\r\npurged_snaps scrub find strays it used to miss: the retrim it queues works for pools that are\r\nnot migrating and for target pools, but not for a source PG that has not migrated yet.\r\n\r\nFound by reading the code while reviewing PR 74289 (the umbrella backport of PR 72544); not\r\nreproduced. Line numbers are at main 27dbfbb50df. Neither PR 72783 (pool migration fix pack 1)\r\nnor PR 74952 (fix pack 2, head f8d9389bf2d) changes the trimmer gate or these copy filters.\r\n\r\nPossible fixes:\r\n* Make the migration copy also drop clone snaps that the source pool has already purged (the\r\n  OSD has them in its purged_snaps object, see SnapMapper::_lookup_purged_snap()), and drop a\r\n  clone left with no snaps, as the removed_snaps_queue case already does.\r\n* Or have the purged_snaps scrub check a target pool's mappings against the purged rows of\r\n  its migration chain's root pool, since snap ids are allocated only at the root.\r\n</pre>",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 84499,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2026-12-15T11:06:17Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": "14639",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 392756,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-12-15T11:06:17Z",
+   "user": {
+    "id": 14637,
+    "name": "Alex Ainscow"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "osd: pool migration: a stray clone on a source PG is copied to the target pool, where the purged_snaps scrub cannot find it",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2026-12-15T11:06:17Z"
+}

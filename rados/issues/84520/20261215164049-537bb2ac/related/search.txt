@@ -1,0 +1,25 @@
+signature: function: Objecter::tick
+signature: function: OSD::osdmap_subscribe
+signature: function: OSD::handle_osd_map
+signature: function: Objecter::handle_osd_map
+signature: function: Monitor::handle_subscribe
+signature: function: MonClient::_renew_subs
+query: Objecter::tick
+found: 82887: Bug #82887 (Resolved): crimson/osd: client MPing messages are logged as unhandled-message errors
+excerpt: 82887: A crimson OSD logs "ms_dispatch unhandled message ping" at error level whenever a connected client sends an MPing. The message is discarded after the log entry and the OSD continues to run; no other functional effect was observed. A client's Objecter sends MPing from its periodic tick, once per OSD 
+found: 71931: Bug #71931 (Backporting): rados/test_health_warnings.sh: OSD got stuck down and never came back up
+excerpt: 71931: /a/yuriw-2025-06-25_18:29:16-rados-wip-yuri-testing-2025-06-25-0715-distro-default-smithi/8349833 <pre> 2025-06-25T19:03:35.396 INFO:tasks.workunit.client.0.smithi050.stderr:noup is unset 2025-06-25T19:03:35.428 INFO:tasks.workunit.client.0.smithi050.stderr:+ wait_for_healthy 2025-06-25T19:03:35.428
+found: 64438: Bug #64438 (New): NeoRadosWatchNotify.WatchNotifyTimeout times out along with FAILED ceph_assert(op->session)
+excerpt: 64438: /a/lflores-2024-02-13_05:06:48-rados-wip-yuri5-testing-2024-02-12-1152-distro-default-smithi/7557540 <pre><code class="text"> 2024-02-13T06:59:28.976 INFO:tasks.workunit.client.0.smithi121.stdout: watch_notify: [ RUN ] NeoRadosWatchNotify.WatchNotifyTimeout 2024-02-13T06:59:28.976 INFO:tasks.workuni
+found: 47910: Bug #47910 (Resolved): radosgw crash on objecter operations
+excerpt: 47910: After upgrading from 12.2.12 to 14.2.11 radosgw can't handle any request. Application without client traffic works stable. When we test it with simple curl IP:PORT, it crashes. It fails with several different backtraces <pre> Thread 21 "radosgw" received signal SIGBUS, Bus error. [Switching to Threa
+found: 42102: Bug #42102 (Can't reproduce): use-after-free in Objecter timer handing
+excerpt: 42102: While hunting a crash in tracker #42026, I ran across this bug when testing with ASAN: <pre> ==20840==ERROR: AddressSanitizer: heap-use-after-free on address 0x60b0007debc0 at pc 0x7f3aac813b37 bp 0x7f395063b3e0 sp 0x7f395063b3d0 READ of size 8 at 0x60b0007debc0 thread T27841 #0 0x7f3aac813b36 in ce
+found: 18042: Bug #18042 (Resolved): SimpleMessenger debug delay injection deadlock
+excerpt: 18042: <pre> Thread 86 (Thread 0x7fbad7b56700 (LWP 21174)): #0 0x00007fbb03e22f4d in __lll_lock_wait () from /lib64/libpthread.so.0 #1 0x00007fbb03e1ed02 in _L_lock_791 () from /lib64/libpthread.so.0 #2 0x00007fbb03e1ec08 in pthread_mutex_lock () from /lib64/libpthread.so.0 #3 0x00007fbb060b47d8 in Mutex::
+found: 14750: Bug #14750 (Resolved): Objecter: do not mark OSD ops as laggy based on osd_timeout value
+excerpt: 14750: We are currently looking at Objecter::osd_timeout when determining if OSD ops are laggy in Objecter::tick(). This happened in commit ecf2bebe9, which mistakenly switched it from looking at the config option objecter_timeout. Since the osd_timeout is usually zero, meaning we don't want to get ETIMEDO
+found: 13812: Bug #13812 (Resolved): pgs stuck creating in upgrade test hammer->hammer.?->jewel
+excerpt: 13812: http://pulpito.ceph.com/teuthology-2015-11-09_17:02:01-upgrade:hammer-x-jewel-distro-basic-multi/1143830/
+found: 13356: Tasks #13356 (Resolved): hammer v0.94.6
+excerpt: 13356: h3. Workflow * "Preparing the release":http://ceph.com/docs/master/dev/development-workflow/#preparing-a-new-release * "Cutting the release":http://ceph.com/docs/master/dev/development-workflow/#cutting-a-new-stable-release ** Nathan asks Sage if a point release should be published "YES":http://thre

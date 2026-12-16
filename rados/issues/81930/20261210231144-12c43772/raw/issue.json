@@ -1,0 +1,238 @@
+{
+ "assigned_to": {
+  "id": 10217,
+  "name": "Kamoltat (Junior) Sirivadhna"
+ },
+ "attachments": [],
+ "author": {
+  "id": 10217,
+  "name": "Kamoltat (Junior) Sirivadhna"
+ },
+ "closed_on": null,
+ "created_on": "2026-10-20T17:46:38Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": "72700"
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": "scrubbed-2026-12-10"
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": ""
+  }
+ ],
+ "description": "A MonMap update that changes the elector\u2019s disallowed leaders can initiate an election while Monitor::refresh_from_paxos() is still applying committed state. This interrupts successful command completion, even though the operation has already committed.\r\n\r\nMonmapMonitor::update_from_paxos() calls notify_new_monmap(true), which allows set_elector_disallowed_leaders() to initiate an election immediately. The election calls Monitor::_reset(), restarting the Paxos services and completing outstanding commit waiters with -EAGAIN.\r\n\r\nSince commit a2230c9b0d2 (\u201cmon: complete wait_for_commit after all services apply\u201d), successful commit waiters run from post_refresh(). The election therefore resets those waiters before they can acknowledge the committed operation.\r\n\r\nFor a command forwarded through a peon, redispatch can then discard the request because it belongs to an older election epoch. The peon resends its outstanding request after quorum reforms.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 81930,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2026-10-20T17:48:46Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "81136",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 376869,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-10-20T17:48:46Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2026-10-20T17:49:12Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "13",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 376870,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-10-20T17:49:12Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2026-10-21T19:42:24Z",
+   "details": [],
+   "id": 377149,
+   "notes": "fix under review",
+   "private_notes": false,
+   "updated_on": "2026-10-21T19:42:24Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2026-10-29T20:20:04Z",
+   "details": [],
+   "id": 381010,
+   "notes": "fix under review",
+   "private_notes": false,
+   "updated_on": "2026-10-29T20:20:04Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2026-10-29T20:20:21Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": "10217",
+     "old_value": "14637",
+     "property": "attr"
+    }
+   ],
+   "id": 381011,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-10-29T20:20:21Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2026-11-05T21:23:51Z",
+   "details": [],
+   "id": 383403,
+   "notes": "Under review.",
+   "private_notes": false,
+   "updated_on": "2026-11-05T21:23:51Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2026-12-10T23:11:44Z",
+   "details": [
+    {
+     "name": "31",
+     "new_value": "scrubbed-2026-12-10",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 391868,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-12-10T23:11:44Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "relations": [
+  {
+   "delay": null,
+   "id": 26523,
+   "issue_id": 81136,
+   "issue_to_id": 81930,
+   "relation_type": "relates"
+  }
+ ],
+ "start_date": null,
+ "status": {
+  "id": 13,
+  "is_closed": false,
+  "name": "Fix Under Review"
+ },
+ "subject": "mon: election during MonMap refresh loses committed command replies",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2026-12-10T23:11:44Z"
+}

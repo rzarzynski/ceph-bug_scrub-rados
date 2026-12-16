@@ -1,0 +1,253 @@
+{
+ "assigned_to": {
+  "id": 14639,
+  "name": "Jamie Pryde"
+ },
+ "attachments": [],
+ "author": {
+  "id": 14639,
+  "name": "Jamie Pryde"
+ },
+ "closed_on": null,
+ "created_on": "2026-11-27T11:34:43Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": "scrubbed-2026-12-16"
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": ""
+  }
+ ],
+ "description": "<pre>\r\nAt the start of each interval, a migration source PG blocks writes to the object at its\r\nmigration watermark (is_degraded_or_backfilling_object(), src/osd/PrimaryLogPG.cc:702):\r\n\r\n  if (pool_migration_watermark == soid && new_pool_migration_interval)\r\n    return true;\r\n\r\nnew_pool_migration_interval is only cleared in recover_pool_migration() when a copy starts\r\n(PrimaryLogPG.cc:16995), which needs a granted target reservation. When the source cannot\r\nget one (the target is too full, the migration is suspended, or the reservation keeps\r\nfailing), the flag stays set and a client write to the watermark object waits in\r\nwaiting_for_degraded_object until the migration resumes and that object has migrated.\r\nd9c9ddefcc5 (\"don't block or strand client writes while pool migration is stalled\") stopped\r\nthis for the in-progress range, but not for this start-of-interval case.\r\n\r\nBuild 1cd35513b0a = main 40e758bb5bf + pool migration fix pack 1 (line numbers are at that build).\r\n\r\nSeen in\r\nhttps://pulpito.ceph.com/jamiepryde-2026-11-26_23:00:57-rados-wip-jamiepryde-pool-migration-fix-pack-1-261126-distro-default-trial/798881/\r\nrados/thrash-erasure-code, isa k=6 m=3, thrashers/minsize_recovery, workloads/rados-default,\r\nwith pool migration enabled in every job:\r\n\r\n* 03:48:37 ceph_test_rados starts migrating the pool.\r\n* 03:48:40 op 74, client.4823.0:270 \"rollback 2\" on trial11917929-36, is sent. The object is\r\n  the lowest in source PG 1.f, so it is the PG's watermark.\r\n* PG 1.f changes interval 87 times in the next 44 minutes, and restarts at that watermark\r\n  each time:\r\n    _on_activate_committed pool_migration_info.begin=1:f1c96fa4:::trial11917929-36:head pool_migration_watermark=1:f1c96fa4:::trial11917929-36:head\r\n* The op waits in \"waiting for degraded object\", resent 36 times (RETRY=36 by 04:26).\r\n* 04:20:32 the target refuses the source's reservation, and the source suspends:\r\n    C_PoolMigrationReservationCallback::finish() ERROR: reservation failed with r=-28\r\n    on_pool_migration_source_suspended in_flight=0 pending_deletes=0\r\n    enter Started/Primary/Active/NotMigrating\r\n* 04:32:53 (e2256) trial11917929-36 finally migrates to target PG 2.f, and client.4823.0:269,\r\n  :270 and :271 are applied there. Op 74 completes after 44 minutes.\r\n\r\nThe control run, the same job without migration, passed:\r\nhttps://pulpito.ceph.com/jamiepryde-2026-11-26_22:40:44-rados-wip-jamiepryde-pool-migration-fix-pack-1-261126-distro-default-trial/798779/\r\n\r\nIn this job the reservations kept failing because 'osd debug reject backfill probability: .3'\r\n(set by thrashers/minsize_recovery, careful, default and fastread) is applied in\r\ntry_reserve_recovery_space(), which RepNotRecovering::react(RemotePoolMigrationRequest)\r\ncalls on every target shard (src/osd/PeeringState.cc:7171). For a 6+3 pool all 8 other shards\r\nmust pass, about 6% per attempt. That is test injection, but a target that is genuinely too\r\nfull blocks writes the same way.\r\n\r\nWhy the block exists: a client delete of the watermark object advances the watermark\r\n(consider_updating_migration_watermark()) before the target has removed a partial copy left\r\nby the interrupted attempt. The target's cleanup on the next reservation\r\n(pool_migration_target_delete()) starts from the new watermark, so that copy would survive\r\nbelow the watermark and the deleted object would come back. Only a delete is a problem: other\r\nwrites leave the watermark where it is, and the cleanup removes the stale copy.\r\n\r\nA possible fix: don't advance the watermark while new_pool_migration_interval is set, and\r\ndrop the write block. While the flag is set no copy has started in the interval, so a delete\r\nof the watermark object can only come from a client, and the migration's own source deletes\r\nare unaffected. The target's cleanup then starts from the deleted object's position and\r\nremoves the stale copy. It still needs checking that recover_pool_migration() handles a\r\nwatermark object that no longer exists. Blocking only deletes is not enough on its own: a\r\nrollback (_rollback_to) or a cls method can delete the head, so whether an op deletes is not\r\nknown before it runs.\r\n</pre>\r\n\r\nRaised by Claude Code (https://claude.com/claude-code).\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 83651,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2026-11-27T11:35:13Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "83652",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 388433,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-11-27T11:35:13Z",
+   "user": {
+    "id": 14639,
+    "name": "Jamie Pryde"
+   }
+  },
+  {
+   "created_on": "2026-11-27T11:35:47Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": "14639",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 388437,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-11-27T11:35:47Z",
+   "user": {
+    "id": 14639,
+    "name": "Jamie Pryde"
+   }
+  },
+  {
+   "created_on": "2026-12-03T21:09:14Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "18",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "31",
+     "new_value": "scrubbed-2026-12-03",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 389921,
+   "notes": "Bug scrub: It is New, and assigned to Jamie Pryde, who can confirm it as Triaged or In Progress",
+   "private_notes": false,
+   "updated_on": "2026-12-03T21:09:14Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-12-04T21:10:04Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "84012",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 390202,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-12-04T21:10:04Z",
+   "user": {
+    "id": 14639,
+    "name": "Jamie Pryde"
+   }
+  },
+  {
+   "created_on": "2026-12-09T16:38:30Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "2",
+     "old_value": "18",
+     "property": "attr"
+    }
+   ],
+   "id": 391368,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-12-09T16:38:30Z",
+   "user": {
+    "id": 14639,
+    "name": "Jamie Pryde"
+   }
+  },
+  {
+   "created_on": "2026-12-16T18:53:52Z",
+   "details": [
+    {
+     "name": "31",
+     "new_value": "scrubbed-2026-12-16",
+     "old_value": "scrubbed-2026-12-03",
+     "property": "cf"
+    }
+   ],
+   "id": 393138,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-12-16T18:53:52Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "relations": [
+  {
+   "delay": null,
+   "id": 27278,
+   "issue_id": 83651,
+   "issue_to_id": 83652,
+   "relation_type": "relates"
+  },
+  {
+   "delay": null,
+   "id": 27478,
+   "issue_id": 83651,
+   "issue_to_id": 84012,
+   "relation_type": "relates"
+  }
+ ],
+ "start_date": null,
+ "status": {
+  "id": 2,
+  "is_closed": false,
+  "name": "In Progress"
+ },
+ "subject": "osd: a client write to the pool migration watermark object waits until the migration resumes, possibly forever",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2026-12-16T18:53:52Z"
+}

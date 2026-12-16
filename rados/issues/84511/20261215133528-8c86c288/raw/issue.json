@@ -1,0 +1,138 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 16538,
+  "name": "Ali Doosti"
+ },
+ "closed_on": null,
+ "created_on": "2026-12-15T13:30:58Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": "75397"
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": "2026-12-15T13:35:28+00:00"
+  }
+ ],
+ "description": "@PG::requeue_ops()@ walks a waiting list back to front and calls @requeue_op()@ for each op. That keeps the batch's order only where @requeue_op()@ prepends.\r\n\r\nSince @ace5dda8c8a@ (#72673, issue 81661), @requeue_op()@ appends an op to @waiting_for_readable@ or @waiting_for_coro_op@ when the batch comes from a waiting list examined before that gate. A batch @[a, b, c]@ requeued that way lands as @[c, b, a]@. Before that commit the same ops went through the op queue and were appended in order.\r\n\r\nReachability: @do_op()@ parks ops on @waiting_for_coro_op@ before @check_laggy()@ is consulted, and the peered, flush and active lists cannot hold ops while @waiting_for_readable@ does. So this is latent. With @osd_debug_op_order=false@ (the default) a reversed batch would be applied silently.\r\n\r\n@unittest_pg_requeue@ drives @requeue_ops()@ on a real @PrimaryLogPG@: the two append cases fail on current main and pass with the fix.\r\n\r\nFix: walk the batch front to back when its ops are appended.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 84511,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2026-12-15T13:35:28Z",
+   "details": [
+    {
+     "name": "21",
+     "new_value": "75397",
+     "old_value": "",
+     "property": "cf"
+    },
+    {
+     "name": "37",
+     "new_value": "2026-12-15T13:35:28+00:00",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 392817,
+   "notes": "Set \"Pull Request ID\" to \"PR #75397\":https://github.com/ceph/ceph/pull/75397. The @Fixes:@ line in commit 92b911caeb of the pull request refers to this ticket.\n\nUpdate Log: https://github.com/ceph/ceph/actions/runs/49552506219",
+   "private_notes": false,
+   "updated_on": "2026-12-15T13:35:28Z",
+   "user": {
+    "id": 12172,
+    "name": "Upkeep Bot"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "osd: PG::requeue_ops() reverses a batch of ops when they are appended to a waiting list",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2026-12-15T13:35:28Z"
+}

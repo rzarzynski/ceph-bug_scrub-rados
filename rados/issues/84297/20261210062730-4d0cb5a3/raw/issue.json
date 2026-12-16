@@ -1,0 +1,136 @@
+{
+ "assigned_to": {
+  "id": 15948,
+  "name": "David Mohren"
+ },
+ "attachments": [],
+ "author": {
+  "id": 15948,
+  "name": "David Mohren"
+ },
+ "closed_on": null,
+ "created_on": "2026-12-10T06:13:04Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": "umbrella,tentacle,squid"
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": "75075"
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": ""
+  }
+ ],
+ "description": "h2. Current state\r\n\r\nA @CEPHX_GET_PRINCIPAL_SESSION_KEY@ request asks the monitor for service tickets (OSD, MDS, MGR) and carries the auth ticket of the entity, as \"doc/dev/cephx.rst\":https://github.com/ceph/ceph/blob/417e42094ffa26b8c3630fcbdd47f3344c37f144/doc/dev/cephx.rst#L193-L227 describes. Two places in this path are looser than the protocol needs.\r\n\r\n* The handler can use any key of the KeyServer to unlock the presented ticket, not only the rotating AUTH keys that seal auth tickets.\r\n* @KeyServerData::get_caps()@ resets @allow_all@ but leaves the caps string untouched when the entity has no caps for the requested service type, so the result depends on what the caller passed in.\r\n\r\nh2. Goal\r\n\r\nThe handler unlocks the presented ticket with the rotating AUTH keys only, and @get_caps()@ returns the caps stored for the given entity and service type, or none.\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 84297,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2026-12-10T06:27:30Z",
+   "details": [
+    {
+     "name": "21",
+     "new_value": "75075",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 391557,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-12-10T06:27:30Z",
+   "user": {
+    "id": 15948,
+    "name": "David Mohren"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "auth/cephx: harden CEPHX_GET_PRINCIPAL_SESSION_KEY",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2026-12-10T06:27:30Z"
+}

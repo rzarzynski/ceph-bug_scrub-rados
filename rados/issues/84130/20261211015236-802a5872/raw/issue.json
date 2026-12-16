@@ -1,0 +1,313 @@
+{
+ "assigned_to": {
+  "id": 16515,
+  "name": "mounika potladurthi"
+ },
+ "attachments": [
+  {
+   "author": {
+    "id": 13065,
+    "name": "Laura Flores"
+   },
+   "content_type": "application/gzip",
+   "content_url": "https://tracker.ceph.com/attachments/download/9155/teuthology.log.gz",
+   "created_on": "2026-12-10T20:11:46Z",
+   "description": "",
+   "filename": "teuthology.log.gz",
+   "filesize": 4617442,
+   "id": 9155
+  }
+ ],
+ "author": {
+  "id": 10181,
+  "name": "Sridhar Seshasayee"
+ },
+ "closed_on": null,
+ "created_on": "2026-12-08T04:18:23Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "OSD"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": "75153"
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": "scrubbed-2026-12-10"
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": "2026-12-11T01:48:49+00:00"
+  }
+ ],
+ "description": "/a/skanta-2026-11-26_06:23:16-rados-wip-bharath37-testing-20261125.115806-main-distro-default-trial/795441\r\n\r\n*Description:*\r\nrados/verify/{ceph clusters/fixed-2 d-thrash/default/{default thrashosds-health} mon_election/classic msgr-failures/few msgr/async-v2only objectstore/{bluestore/{alloc$/{bitmap} base mem$/{normal-2} onode-segment$/{512K-onoff} write$/{v1/{compr$/{no$/{no}} v1}}}} rados read-affinity/default rpm_latest tasks/rados_cls_all validater/lockdep}\r\n\r\n*Failure*\r\n\r\nqa/workunits/cls/test_cls_lock.sh: of all the test cases, only @TestClsLock.TestExclusiveEphemeralStealEphemeral/FastEC@ failed (Replicated passed).\r\n\r\n<pre>\r\n[ RUN      ] TestClsLock.TestExclusiveEphemeralStealEphemeral/FastEC\r\nsrc/test/cls_lock/test_cls_lock.cc:463: Failure\r\nExpected equality of these values:\r\n  0\r\n  l2.unlock(&ioctx, oid1)\r\n    Which is: -2\r\n[  FAILED  ] TestClsLock.TestExclusiveEphemeralStealEphemeral/FastEC, where GetParam() = 4-byte object <01-00 00-00> (7635 ms)\r\n\r\n</pre>\r\nThe test takes a 3 s @lock_exclusive_ephemeral@ as @l2@ , sleeps 1 s, and expects @unlock()@ to return 0 but it got @-ENOENT@ .\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 84130,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2026-12-09T12:41:24Z",
+   "details": [],
+   "id": 391321,
+   "notes": "Sridhar Seshasayee wrote:\r\n> /a/skanta-2026-11-26_06:23:16-rados-wip-bharath37-testing-20261125.115806-main-distro-default-trial/795441\r\n> \r\n> *Description:*\r\n> rados/verify/{ceph clusters/fixed-2 d-thrash/default/{default thrashosds-health} mon_election/classic msgr-failures/few msgr/async-v2only objectstore/{bluestore/{alloc$/{bitmap} base mem$/{normal-2} onode-segment$/{512K-onoff} write$/{v1/{compr$/{no$/{no}} v1}}}} rados read-affinity/default rpm_latest tasks/rados_cls_all validater/lockdep}\r\n> \r\n> *Failure*\r\n> \r\n> qa/workunits/cls/test_cls_lock.sh: of all the test cases, only @TestClsLock.TestExclusiveEphemeralStealEphemeral/FastEC@ failed (Replicated passed).\r\n> \r\n> [...]\r\n> The test takes a 3 s @lock_exclusive_ephemeral@ as @l2@ , sleeps 1 s, and expects @unlock()@ to return 0 but it got @-ENOENT@ .\r\nHi, I'd like to look into this. From reading test_cls_lock.cc, the failing unlock in TestExclusiveEphemeralStealEphemeral comes 1s after a 3s lock, so a delay of more than 2s under thrashing would make the lock expire and give -ENOENT. Another possibility is a resent unlock after msgr failures (msgr-failures/few) in the FastEC pool. Could someone tell me whether the OSD log shows a delayed or resent unlock op? If it's only the timing margin, I can send a test change that lengthens the l2 duration; if it's a resend issue, I'll leave it to the RADOS developers.\r\n\r\n",
+   "private_notes": false,
+   "updated_on": "2026-12-09T12:41:24Z",
+   "user": {
+    "id": 16515,
+    "name": "mounika potladurthi"
+   }
+  },
+  {
+   "created_on": "2026-12-10T20:05:53Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "10",
+     "old_value": "36",
+     "property": "attr"
+    },
+    {
+     "name": "category_id",
+     "new_value": null,
+     "old_value": "123",
+     "property": "attr"
+    },
+    {
+     "name": "assigned_to_id",
+     "new_value": "16515",
+     "old_value": null,
+     "property": "attr"
+    },
+    {
+     "name": "19",
+     "new_value": null,
+     "old_value": "OSD",
+     "property": "cf"
+    }
+   ],
+   "id": 391788,
+   "notes": "Hey @mounika43711@gmail.com, feel free to take a look! Which OSD log do you need? The files are large, so I can't attach all of them, but I can try to attach the relevant information.",
+   "private_notes": false,
+   "updated_on": "2026-12-10T20:05:53Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-12-10T20:06:25Z",
+   "details": [
+    {
+     "name": "project_id",
+     "new_value": "36",
+     "old_value": "10",
+     "property": "attr"
+    },
+    {
+     "name": "19",
+     "new_value": "OSD",
+     "old_value": null,
+     "property": "cf"
+    }
+   ],
+   "id": 391789,
+   "notes": "Oops didn't mean to change some of the fields.",
+   "private_notes": false,
+   "updated_on": "2026-12-10T20:06:25Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-12-10T20:11:56Z",
+   "details": [
+    {
+     "name": "9155",
+     "new_value": "teuthology.log.gz",
+     "old_value": null,
+     "property": "attachment"
+    }
+   ],
+   "id": 391790,
+   "notes": "Attached the teuthology log.",
+   "private_notes": false,
+   "updated_on": "2026-12-10T20:11:56Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-12-10T20:13:56Z",
+   "details": [
+    {
+     "name": "31",
+     "new_value": "scrubbed-2026-12-10",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 391792,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-12-10T20:13:56Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-12-10T20:14:04Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "18",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 391793,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-12-10T20:14:04Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-12-11T01:36:47Z",
+   "details": [],
+   "id": 391890,
+   "notes": "Laura Flores wrote in #note-4:\r\n> Attached the teuthology log.\r\n\r\nThanks Laura. I read teuthology.log. TestExclusiveEphemeralStealEphemeral/FastEC took 7635 ms, while the other lock tests in this run took ~5.0 s (the sleeps add up to 5 s). At 10:23:59.857 the thrasher ran \"Removing osd 0\" / `ceph osd out 0` (marked out at 10:24:00.591), which is right when the test takes its 3 s lock l2 (test started 10:23:55.969, sleep(4) ends ~10:23:59.97). The map change re-peers the PGs, so a request can be blocked for a couple of seconds, and the test only leaves 2 s of margin (3 s lock, unlock about 1 s later), so the lock expires and unlock returns -ENOENT. This looks like a timing problem in the test rather than an OSD bug, but it would be good to confirm. Laura, could you attach lines from the primary OSD log for the FastEC pool PG containing \"foo1\" between 10:23:59 and 10:24:03 (zgrep -n foo1 ceph-osd.<id>.log.gz) to confirm the op was blocked by peering? If that matches, I'll send a PR that raises the l2 duration in this test (and the same weak margin in TestExclusiveEphemeralStealExclusive and ExpiredReadOnly) from 3 s to 30 s.",
+   "private_notes": false,
+   "updated_on": "2026-12-11T01:36:47Z",
+   "user": {
+    "id": 16515,
+    "name": "mounika potladurthi"
+   }
+  },
+  {
+   "created_on": "2026-12-11T01:48:49Z",
+   "details": [
+    {
+     "name": "21",
+     "new_value": "75153",
+     "old_value": "",
+     "property": "cf"
+    },
+    {
+     "name": "37",
+     "new_value": "2026-12-11T01:48:49+00:00",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 391891,
+   "notes": "Set \"Pull Request ID\" to \"PR #75153\":https://github.com/ceph/ceph/pull/75153. The @Fixes:@ line in commit 6c31b0fcd2 of the pull request refers to this ticket.\n\nUpdate Log: https://github.com/ceph/ceph/actions/runs/48693113393",
+   "private_notes": false,
+   "updated_on": "2026-12-11T01:48:49Z",
+   "user": {
+    "id": 12172,
+    "name": "Upkeep Bot"
+   }
+  },
+  {
+   "created_on": "2026-12-11T01:52:36Z",
+   "details": [],
+   "id": 391892,
+   "notes": "mounika potladurthi wrote in #note-7:\r\n> Laura Flores wrote in #note-4:\r\n> > Attached the teuthology log.\r\n> \r\n> Thanks Laura. I read teuthology.log. TestExclusiveEphemeralStealEphemeral/FastEC took 7635 ms, while the other lock tests in this run took ~5.0 s (the sleeps add up to 5 s). At 10:23:59.857 the thrasher ran \"Removing osd 0\" / `ceph osd out 0` (marked out at 10:24:00.591), which is right when the test takes its 3 s lock l2 (test started 10:23:55.969, sleep(4) ends ~10:23:59.97). The map change re-peers the PGs, so a request can be blocked for a couple of seconds, and the test only leaves 2 s of margin (3 s lock, unlock about 1 s later), so the lock expires and unlock returns -ENOENT. This looks like a timing problem in the test rather than an OSD bug, but it would be good to confirm. Laura, could you attach lines from the primary OSD log for the FastEC pool PG containing \"foo1\" between 10:23:59 and 10:24:03 (zgrep -n foo1 ceph-osd.<id>.log.gz) to confirm the op was blocked by peering? If that matches, I'll update a PR that the l2 duration in this test (and the same weak margin in TestExclusiveEphemeralStealExclusive and ExpiredReadOnly) from 3 s to 30 s.\r\n\r\n",
+   "private_notes": false,
+   "updated_on": "2026-12-11T01:52:36Z",
+   "user": {
+    "id": 16515,
+    "name": "mounika potladurthi"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 18,
+  "is_closed": false,
+  "name": "Triaged"
+ },
+ "subject": "test_cls_lock: TestExclusiveEphemeralStealEphemeral/FastEC fails with -ENOENT on unlock under OSD thrashing",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2026-12-11T01:52:36Z"
+}

@@ -1,0 +1,31 @@
+signature: function: ReplicatedBackend::do_repop
+signature: function: ReplicatedBackend::_handle_message
+signature: function: PGBackend::handle_message
+signature: function: PrimaryLogPG::do_request
+signature: function: ThreadPool::TPHandle
+signature: function: OSD::dequeue_op
+signature: function: PGOpItem::run
+signature: function: OSD::ShardedOpWQ::_process
+signature: function: ShardedThreadPool::shardedthreadpool_worker
+signature: function: ShardedThreadPool::WorkThreadSharded::entry
+query: ReplicatedBackend::do_repop
+found: 83645: Bug #83645 (Triaged): osd: under mclock a replica can apply a backfill_remove after later repops of the same object, then abort on ENOENT
+excerpt: 83645: <pre> A backfill target applied osd_repops for an object before an earlier MOSDPGBackfillRemove of the same object. The remove then deleted the object the repops had just written, and the next repop (truncate + setattrs) aborted the OSD: bluestore(...) _txc_add_transaction error (2) No such file or 
+found: 76600: Bug #76600 (Resolved): qa/suites/upgrade: `cluster [WRN] daemon osd.5 on trial179 is in unknown state" in cluster log'
+excerpt: 76600: https://pulpito.ceph.com/pdonnell-2026-05-14_00:04:32-upgrade-wip-pdonnell-testing-20260513.183829-main-distro-default-trial/210940/
+found: 75816: Bug #75816 (New): rados/mgr/ PeeringState::add_log_entry - src/osd/PeeringState.cc: 4682: FAILED ceph_assert(e.version > info.last_update) assert
+excerpt: 75816: This issue was discovered as part of the Watcher Role - as documented here: https://tracker.ceph.com/projects/rados/wiki/Watcher_Role#2026-03-30-Lee Issue 4 on the list at first I thought might be a deuplicate of https://tracker.ceph.com/issues/58417 and after analysis from @bscales it turns out thi
+found: 71353: Bug #71353 (Resolved): BlueStore: assert (pos == data_end) failure in bluestore/Writer.cc:1464
+excerpt: 71353: rfriedma-2025-05-17_18:32:20-rados:thrash-wip-rf-load2-mclock-distro-default-gibba/8287341 <pre> { "crash_id": "2025-05-17T20:40:50.481295Z_cb103ad9-cfc1-4178-81a1-2012915245c8", "timestamp": "2025-05-17T20:40:50.481295Z", "process_name": "ceph-osd", "entity_name": "osd.4", "ceph_version": "20.3.0-3
+found: 66940: Bug #66940 (Need More Info): BlueStore.cc: 15128: ceph_abort_msg("unexpected error")
+excerpt: 66940: /a/yuriw-2024-06-20_13:40:24-rados-wip-yuri10-testing-2024-06-19-1225-distro-default-smithi/7765377 please check osd.7: <pre> 2024-06-21T04:59:07.163+0000 7f85b840e640 20 bluefs _flush_data h 0x563cf3fc9200 pos now 0x6030f0 2024-06-21T04:59:07.163+0000 7f85b840e640 10 bluefs _claim_completed_aios go
+found: 66128: Bug #66128 (New): osd crash in DynamicPerfStats::add
+excerpt: 66128: Hi, We encountered ceph osd crash when using ceph rbd. The cluster has been running for a year and a half, and this is the first time such a crash has occurred. Crash info <pre> { "archived": "2024-05-20 05:37:04.012673", "backtrace": [ "/lib64/libpthread.so.0(+0x12ce0) [0x7fdbbf097ce0]", "(PrimaryL
+found: 62857: Bug #62857 (Resolved): crimson osd fails to reboot
+excerpt: 62857: <pre> #7 __pthread_kill_implementation (no_tid=0, signo=6, threadid=139684504424128) at ./nptl/pthread_kill.c:44 #8 __pthread_kill_internal (signo=6, threadid=139684504424128) at ./nptl/pthread_kill.c:78 #9 __GI___pthread_kill (threadid=139684504424128, signo=signo@entry=6) at ./nptl/pthread_kill.c:
+found: 60971: Bug #60971 (New): crash: void BlueStore::_do_write_small(BlueStore::TransContext*, BlueStore::CollectionRef&, BlueStore::OnodeRef&, uint64_t, uint64_t, ceph::buffer::v15_2_0::list::iterator&, BlueStore::WriteContext*): assert(r >= 0 && r <= (int)tail_read)
+excerpt: 60971: http://telemetry.front.sepia.ceph.com:4000/d/jByk5HaMz/crash-spec-x-ray?orgId=1&var-sig_v2=473a345510b3f90492042f1ad26ec5cfb12b31ad1f7edae9dd30986eb7c324c4 Assert condition: r >= 0 && r <= (int)tail_read Assert function: void BlueStore::_do_write_small(BlueStore::TransContext*, BlueStore::Collection
+found: 60965: Bug #60965 (New): crash: BlueStore::_wctx_finish(BlueStore::TransContext*, boost::intrusive_ptr<BlueStore::Collection>&, boost::intrusive_ptr<BlueStore::Onode>, BlueStore::WriteContext*, std::set<BlueStore::SharedBlob*, std::less<BlueStore::SharedBlob*>, std::allocator<Blu
+excerpt: 60965: http://telemetry.front.sepia.ceph.com:4000/d/jByk5HaMz/crash-spec-x-ray?orgId=1&var-sig_v2=cd211b8f2088b78886100c449022aa1234816719236dc9b4ccd82fa286a31ab8 Sanitized backtrace: <pre> BlueStore::_wctx_finish(BlueStore::TransContext*, boost::intrusive_ptr<BlueStore::Collection>&, boost::intrusive_ptr<
+found: 60936: Bug #60936 (New): crash: int64_t BlueFS::_read_random(BlueFS::FileReader*, uint64_t, uint64_t, char*): assert(r == 0)
+excerpt: 60936: http://telemetry.front.sepia.ceph.com:4000/d/jByk5HaMz/crash-spec-x-ray?orgId=1&var-sig_v2=3cec141f831ec123157c53018e52c55c568ea68379387f57debe4565139e472e Assert condition: r == 0 Assert function: int64_t BlueFS::_read_random(BlueFS::FileReader*, uint64_t, uint64_t, char*) Sanitized backtrace: <pre

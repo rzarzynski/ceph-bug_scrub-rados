@@ -1,0 +1,152 @@
+{
+ "assigned_to": {
+  "id": 10490,
+  "name": "Xiubo Li"
+ },
+ "attachments": [],
+ "author": {
+  "id": 10490,
+  "name": "Xiubo Li"
+ },
+ "category": {
+  "id": 113,
+  "name": "Correctness/Safety"
+ },
+ "closed_on": null,
+ "created_on": "2026-12-14T03:19:31Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": "Community (dev)"
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": "tentacle, squid, umbrella"
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "librados"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": "75305"
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": "2026-12-14T03:20:44+00:00"
+  }
+ ],
+ "description": "h3. Problem\r\n\r\nrados_aio_exec() and the C rados_aio_read() take a caller buffer. When the reply arrives, IoCtxImpl::C_aio_Complete::finish() is meant to return -ERANGE if the reply does not fit. Since the fix for #23964 it decides that from whether the reply bufferlist is contiguous, not from its length:\r\n\r\n<pre>\r\nif (c->out_buf && !c->blp->is_contiguous()) {\r\n  c->rval = -ERANGE;\r\n} else {\r\n  ...copy c->blp->length() bytes into c->out_buf...\r\n</pre>\r\n\r\nThe layout of the reply says nothing about its length, so this goes wrong both ways:\r\n\r\n* With ms_mode secure the reply is decrypted into several buffers. Every rados_aio_exec() that returns data then fails with -ERANGE, although the data fits. LibRadosAio.ExecuteClass fails in secure mode and passes in crc mode.\r\n* With ms_mode crc a reply that is longer than the buffer usually arrives in one buffer and is copied whole into the caller's buffer. A class method that returns 13 bytes into a 5 byte buffer writes 8 bytes past its end.\r\n\r\nrados_exec() (the sync call) is not affected: it compares the length.\r\n\r\nh3. How to reproduce\r\n\r\nOn a vstart cluster with ms_cluster_mode, ms_service_mode and ms_client_mode set to secure:\r\n\r\n<pre>\r\nceph_test_rados_api_aio --gtest_filter='LibRadosAio.ExecuteClass'\r\n</pre>\r\n\r\nExecuteClass fails: the completion returns -34 instead of 13.\r\n\r\nFor the overflow, call hello.say_hello with rados_aio_exec() and a 5 byte output buffer on a crc connection: the call returns 13 and the bytes after the buffer are overwritten.\r\n\r\nh3. Test results\r\n\r\nceph_test_rados_api_aio, main with and without the fix:\r\n\r\n|_. ms_mode |_. main |_. main + fix |\r\n| crc | ExecuteClassSmallBuffer: returns 13 and overwrites 8 bytes past the buffer | 16/16 passed |\r\n| secure | ExecuteClass: -34 (ERANGE) | 16/16 passed |\r\n\r\nh3. Fix\r\n\r\nKeep the caller's buffer length in the completion, return -ERANGE when the reply is longer than it (as rados_exec() does), and copy with an iterator, which handles a reply in several buffers. A new test, LibRadosAio.ExecuteClassSmallBuffer, checks that a too small buffer gets -ERANGE with nothing written past it, and that an exact fit works.",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "fixed_version": {
+  "id": 705,
+  "name": "v22.0.0"
+ },
+ "id": 84418,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2026-12-14T03:20:44Z",
+   "details": [
+    {
+     "name": "21",
+     "new_value": "75305",
+     "old_value": "",
+     "property": "cf"
+    },
+    {
+     "name": "37",
+     "new_value": "2026-12-14T03:20:44+00:00",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 392386,
+   "notes": "Set \"Pull Request ID\" to \"PR #75305\":https://github.com/ceph/ceph/pull/75305. The @Fixes:@ line in commit 2d05f61871 of the pull request refers to this ticket.\n\nUpdate Log: https://github.com/ceph/ceph/actions/runs/49204648581",
+   "private_notes": false,
+   "updated_on": "2026-12-14T03:20:44Z",
+   "user": {
+    "id": 12172,
+    "name": "Upkeep Bot"
+   }
+  }
+ ],
+ "priority": {
+  "id": 5,
+  "name": "High"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 13,
+  "is_closed": false,
+  "name": "Fix Under Review"
+ },
+ "subject": "librados: rados_aio_exec() fails with -ERANGE in secure mode and overflows the output buffer in crc mode",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2026-12-14T03:20:44Z"
+}

@@ -1,0 +1,232 @@
+{
+ "assigned_to": {
+  "id": 13065,
+  "name": "Laura Flores"
+ },
+ "attachments": [],
+ "author": {
+  "id": 864,
+  "name": "Dan van der Ster"
+ },
+ "closed_on": null,
+ "created_on": "2025-12-12T20:55:20Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": [
+    "ceph cli"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": "lowhangingfruit, scrubbed-2026-12-10"
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": ""
+  }
+ ],
+ "description": "external tools such as upmap-remapped create upmaps using the cli. \r\nthey need to throttle themselves, because creating upmaps this way churns through lots of osdmaps.\r\n\r\nit would be better if we could add many upmaps in one command, e.g.\r\n<pre>\r\nceph osd pg-upmap-items <pgid> <id|osd.id> <id|osd.id> ... <pgid2> <id|osd.id> <id|osd.id> ...\r\nceph osd rm-pg-upmap-items <pgid> <pgid2> ...\r\n</pre>\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 74206,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2025-12-12T22:53:28Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": "13065",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 329127,
+   "notes": "I can look into it.",
+   "private_notes": false,
+   "updated_on": "2025-12-12T22:53:28Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2025-12-15T18:58:36Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "2",
+     "old_value": "1",
+     "property": "attr"
+    }
+   ],
+   "id": 329207,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2025-12-15T18:58:36Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-01-08T21:05:08Z",
+   "details": [],
+   "id": 329854,
+   "notes": "Added to the agenda to discuss at the next RADOS call.",
+   "private_notes": false,
+   "updated_on": "2026-01-08T21:05:08Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-01-12T18:43:01Z",
+   "details": [],
+   "id": 329944,
+   "notes": "Bump up.",
+   "private_notes": false,
+   "updated_on": "2026-01-12T18:43:01Z",
+   "user": {
+    "id": 2321,
+    "name": "Radoslaw Zarzynski"
+   }
+  },
+  {
+   "created_on": "2026-01-26T19:30:19Z",
+   "details": [],
+   "id": 330986,
+   "notes": "We discussed this at the RADOS call, and we agreed as a team that this is a reasonable enhancement to request. @dvanders are there any other commands that might benefit from this type of enhancement?",
+   "private_notes": false,
+   "updated_on": "2026-01-26T19:30:19Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-10-22T23:00:59Z",
+   "details": [],
+   "id": 377421,
+   "notes": "@lflores Here are some other examples I can think of:\r\n<pre>\r\nceph osd pg-upmap <pgid1> <osd.id> <osd.id> ... <pgid2> <osd.id> <osd.id> ...\r\nceph osd rm-pg-upmap <pgid1> <pgid2> ...\r\n\r\nceph osd pg-upmap-primary <pgid1> <osd.id> <pgid2> <osd.id> ...\r\nceph osd rm-pg-upmap-primary <pgid1> <pgid2> ...\r\n\r\nceph osd crush reweight <osd.id> <weight> <osd.id> <weight> ...\r\n\r\nceph osd primary-affinity <osd.id> <weight> <osd.id> <weight> ...\r\n</pre>\r\n\r\nInterestingly enough, something like this already exists in the code:\r\n<pre>\r\nceph osd reweightn {<id>: <weight>,...}\r\n</pre>\r\n\r\nMaybe sticking with the JSON style like 'osd reweightn' does would be the best solution.",
+   "private_notes": false,
+   "updated_on": "2026-10-22T23:00:59Z",
+   "user": {
+    "id": 3323,
+    "name": "Bryan Stillwell"
+   }
+  },
+  {
+   "created_on": "2026-10-29T19:30:11Z",
+   "details": [],
+   "id": 380964,
+   "notes": "Bump up",
+   "private_notes": false,
+   "updated_on": "2026-10-29T19:30:11Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-11-05T21:14:01Z",
+   "details": [],
+   "id": 383378,
+   "notes": "Bump up",
+   "private_notes": false,
+   "updated_on": "2026-11-05T21:14:01Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  },
+  {
+   "created_on": "2026-12-10T23:12:01Z",
+   "details": [
+    {
+     "name": "31",
+     "new_value": "lowhangingfruit, scrubbed-2026-12-10",
+     "old_value": "lowhangingfruit",
+     "property": "cf"
+    }
+   ],
+   "id": 391869,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-12-10T23:12:01Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "start_date": null,
+ "status": {
+  "id": 2,
+  "is_closed": false,
+  "name": "In Progress"
+ },
+ "subject": "ceph osd pg-upmap-items / rm-pg-upmap-items -- many pgs",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 2,
+  "name": "Feature"
+ },
+ "updated_on": "2026-12-10T23:12:01Z"
+}

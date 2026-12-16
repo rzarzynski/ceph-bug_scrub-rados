@@ -1,0 +1,202 @@
+{
+ "assigned_to": {
+  "id": 15787,
+  "name": "Tom Sollers"
+ },
+ "attachments": [],
+ "author": {
+  "id": 14639,
+  "name": "Jamie Pryde"
+ },
+ "closed_on": null,
+ "created_on": "2026-12-11T22:53:19Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": ""
+  }
+ ],
+ "description": "<pre>\r\nAfter 'ceph osd pool migrate' of an RBD image's data pool, or of the pool that\r\nholds a clone's parent, 'rbd info' names the .migrate-N stub instead of the pool\r\nthat now holds the data: \"data_pool: .migrate-1\" for the image and\r\n\"parent: .migrate-2/par@s\" for the clone. I/O is not affected: reads of the image\r\nand of the clone work after the migrations, because the stub redirects them to\r\nthe new pool. This is the RBD counterpart of #84269 (CephFS).\r\n\r\nReproduced on a vstart cluster (3 mons, 6 OSDs) built from PR 74952 (pool\r\nmigration fix pack 2, head f8d9389bf2d, which also contains the PR 72783\r\ncommits). The code paths below are the same on main.\r\n\r\n    ceph osd erasure-code-profile set pm_isa_k2m2 plugin=isa technique=reed_sol_van \\\r\n        k=2 m=2 crush-failure-domain=osd\r\n    ceph osd pool create pm_rbd_meta 8\r\n    ceph osd pool create pm_rbd_data 8\r\n    ceph osd pool application enable pm_rbd_meta rbd\r\n    ceph osd pool application enable pm_rbd_data rbd\r\n    rbd create --size 64 --data-pool pm_rbd_data pm_rbd_meta/dpimg\r\n    rbd bench --io-type write --io-size 4K --io-total 4M pm_rbd_meta/dpimg\r\n    rbd snap create pm_rbd_meta/dpimg@s1\r\n\r\n    ceph osd pool create pm_rbd_par 8\r\n    ceph osd pool create pm_rbd_child 8\r\n    ceph osd pool application enable pm_rbd_par rbd\r\n    ceph osd pool application enable pm_rbd_child rbd\r\n    rbd create --size 32 pm_rbd_par/par\r\n    rbd bench --io-type write --io-size 4K --io-total 1M pm_rbd_par/par\r\n    rbd snap create pm_rbd_par/par@s\r\n    rbd snap protect pm_rbd_par/par@s\r\n    rbd clone pm_rbd_par/par@s pm_rbd_child/ch\r\n\r\n    ceph osd pool migrate pm_rbd_data 8 erasure pm_isa_k2m2 --enable-ec-optimizations \\\r\n        --yes-i-really-mean-it\r\n    (wait for the migration to finish)\r\n    -> pool 3 is now '.migrate-1', pool 6 is 'pm_rbd_data'\r\n    ceph osd pool migrate pm_rbd_par 8 erasure pm_isa_k2m2 --enable-ec-optimizations \\\r\n        --yes-i-really-mean-it\r\n    (wait for the migration to finish)\r\n    -> pool 4 is now '.migrate-2', pool 7 is 'pm_rbd_par'\r\n\r\n    $ rbd info pm_rbd_meta/dpimg | grep data_pool\r\n        data_pool: .migrate-1\r\n    $ rbd info pm_rbd_child/ch | grep parent\r\n        parent: .migrate-2/par@s\r\n\r\n    $ rbd bench --io-type read --io-size 4K --io-total 2M pm_rbd_meta/dpimg\r\n    elapsed: 0   ops: 512   ops/sec: 8827.61   bytes/sec: 34 MiB/s\r\n    $ rbd bench --io-type read --io-size 4K --io-total 512K pm_rbd_child/ch\r\n    elapsed: 0   ops: 128   ops/sec: 2723.41   bytes/sec: 11 MiB/s\r\n\r\nThe image header still stores the original data pool id, which is now the stub's:\r\n\r\n    $ rados -p pm_rbd_meta getomapval rbd_header.IMAGE_ID data_pool_id\r\n    00000000  03 00 00 00 00 00 00 00                           |........|\r\n\r\nCause: RBD stores pool ids, not names: the data pool id in the image header and\r\nthe parent pool id in the clone's parent spec. After a migration those ids belong\r\nto the stub. This is correct for I/O (the stub has migration_target and clients\r\nredirect to it) and the stored ids must not be rewritten. But the display looks\r\nthe id up directly:\r\n\r\n  - 'rbd info' data_pool: src/tools/rbd/action/Info.cc (~126-134 on main) opens\r\n    the data pool with ioctx_create2(image.get_data_pool_id()) and prints\r\n    data_io_ctx.get_pool_name().\r\n  - clone parent: librbd::api::Image::get_parent() (src/librbd/api/Image.cc\r\n    ~260 on main) fills pool_name from parent->md_ctx.get_pool_name(), and the\r\n    parent's md_ctx was opened by the stored parent pool id.\r\n\r\nExpected: display the pool that now holds the data (the stub's\r\nmigration_target; every stub in a chain points at the newest pool, so one hop is\r\nenough), as proposed for CephFS in #84269, while leaving the stored ids and the\r\nI/O path unchanged.\r\n\r\nNot tested: other places that turn a stored RBD pool id into a name (for example\r\n'rbd children', 'rbd migration status', rbd-mirror and the dashboard) may show the\r\nstub in the same way.\r\n</pre>\r\n\r\nRaised by Claude Code (https://claude.com/claude-code).\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 84378,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2026-12-11T22:53:29Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "84269",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 392084,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-12-11T22:53:29Z",
+   "user": {
+    "id": 14639,
+    "name": "Jamie Pryde"
+   }
+  },
+  {
+   "created_on": "2026-12-11T22:55:29Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": "15787",
+     "old_value": "14639",
+     "property": "attr"
+    }
+   ],
+   "id": 392085,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-12-11T22:55:29Z",
+   "user": {
+    "id": 14639,
+    "name": "Jamie Pryde"
+   }
+  },
+  {
+   "created_on": "2026-12-13T23:51:35Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "84416",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 392365,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-12-13T23:51:35Z",
+   "user": {
+    "id": 14639,
+    "name": "Jamie Pryde"
+   }
+  },
+  {
+   "created_on": "2026-12-13T23:51:49Z",
+   "details": [],
+   "id": 392368,
+   "notes": "Written with Claude Code (https://claude.com/claude-code).\n\n<pre>\nThere's a candidate fix for this on\nhttps://github.com/jamiepryde/ceph/tree/pool-migration-wrong-pool-fixes\n(based on PR 74952 at f8d9389bf2d), together with fixes for other places in\nRBD (and in CephFS, mon, librados and mgr) that use the stub's pool id or name.\nThe full list, a reproducer and the test results are in\nhttps://tracker.ceph.com/issues/84269#note-6; the RBD ones:\n\n  R1  rbd snap unprotect misses format 1 clones of a parent whose pool has\n      migrated, so it allows unprotect, and a later snap rm destroys data the\n      clone still needs\n  R2  removing a format 2 clone after its pool migrates leaves a ghost child\n      on the parent snapshot; rbd children then errors\n  R3  after a group's pool migrates, rbd group image remove fails with EBADF\n      and rbd group snap rm leaves the image snapshots behind\n  R4  this issue: rbd info's parent and data_pool name the stub, and\n      rbd-mirror looks up the same names on the remote cluster\n  R9  rbd_support treats stubs as RBD pools: trash purge schedules show under\n      .migrate-N, and mirror snapshots are scheduled under both pool ids\n  R10 rbd mirror pool enable fails (\"mirroring is not enabled for the parent\")\n      for a clone whose parent is in the same migrated pool\n  R11 rbd migration prepare of an image with clones fails with ESTALE\n      (\"parent is not source image\"), and then rbd segfaults (#84416)\n  R12 rbd trash purge --threshold skips images whose data pool has migrated\n\nlibrbd now writes the migration chain's root pool id into new parent specs and\nchild and group records, and looks up existing records under both the root and\nthe current id. librados names a stub by its target, which fixes the names\nthis issue shows.\n</pre>\n\nWritten with Claude Code (https://claude.com/claude-code).\n",
+   "private_notes": false,
+   "updated_on": "2026-12-13T23:51:49Z",
+   "user": {
+    "id": 14639,
+    "name": "Jamie Pryde"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "relations": [
+  {
+   "delay": null,
+   "id": 27652,
+   "issue_id": 84269,
+   "issue_to_id": 84378,
+   "relation_type": "relates"
+  },
+  {
+   "delay": null,
+   "id": 27666,
+   "issue_id": 84378,
+   "issue_to_id": 84416,
+   "relation_type": "relates"
+  }
+ ],
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "pool migration: after migrating an RBD data pool or a clone parent pool, rbd info shows the .migrate-N stub as data_pool and parent",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2026-12-13T23:51:49Z"
+}

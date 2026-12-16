@@ -1,0 +1,166 @@
+{
+ "attachments": [],
+ "author": {
+  "id": 14637,
+  "name": "Alex Ainscow"
+ },
+ "closed_on": null,
+ "created_on": "2026-12-15T11:18:35Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": "tentacle,umbrella"
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": "75390"
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": "2026-12-15T11:20:17+00:00"
+  }
+ ],
+ "description": "h3. Summary\r\n\r\nOn EC pools with @allow_ec_optimizations@, an OSD with @osd_ec_partial_reads = false@ aborts on a client read of an object whose last stripe ends in chunk 0, short of that chunk's last page (with a 16 KiB chunk, a tail of at most 12 KiB):\r\n\r\n<pre>\r\nsrc/common/interval_map.h:177 : In function 'void interval_map<...>::insert(K, K, V&&)', ceph_assert(len == s.length(v))\r\n</pre>\r\n\r\nWith that shard missing, it aborts in the decode instead: @ECCommon.cc ClientReadCompleter::finish_single_request() ceph_assert(r == 0)@.\r\n\r\nh3. Cause\r\n\r\nWith the option off, @ECBackend::objects_read_async()@ (src/osd/ECBackend.cc:1370 on main) rounds each read up to whole stripes, which can run past the end of the object. The read pipeline stops the shard reads and the zero padding for decode at the end of the object, so it holds less than it was asked to return.\r\n\r\nFast EC was never intended to work with partial reads disabled: the option is there to turn off partial reads on legacy EC pools. It is set per OSD, not per pool, so turning it off for legacy pools also affects every Fast EC pool on those OSDs.\r\n\r\nh3. Reproducer\r\n\r\n3 classic OSDs with @osd_ec_partial_reads = false@ and a k=2 m=1 pool with @stripe_unit=16384@ and @allow_ec_optimizations@: write and read back 16 objects of 9306 bytes. On main (c3642111597) two OSDs abort.\r\n\r\nh3. Affected\r\n\r\nmain, umbrella and tentacle, which have the same rounding code. The crimson OSD rounded every read this way, without the option: https://tracker.ceph.com/issues/84449.\r\n",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 84502,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2026-12-15T11:18:36Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "84449",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 392762,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-12-15T11:18:36Z",
+   "user": {
+    "id": 14637,
+    "name": "Alex Ainscow"
+   }
+  },
+  {
+   "created_on": "2026-12-15T11:20:17Z",
+   "details": [
+    {
+     "name": "21",
+     "new_value": "75390",
+     "old_value": "",
+     "property": "cf"
+    },
+    {
+     "name": "37",
+     "new_value": "2026-12-15T11:20:17+00:00",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 392764,
+   "notes": "Set \"Pull Request ID\" to \"PR #75390\":https://github.com/ceph/ceph/pull/75390. The @Fixes:@ line in commit bfd8b9dcfa of the pull request refers to this ticket.\n\nUpdate Log: https://github.com/ceph/ceph/actions/runs/49528096521",
+   "private_notes": false,
+   "updated_on": "2026-12-15T11:20:17Z",
+   "user": {
+    "id": 12172,
+    "name": "Upkeep Bot"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "relations": [
+  {
+   "delay": null,
+   "id": 27712,
+   "issue_id": 84449,
+   "issue_to_id": 84502,
+   "relation_type": "relates"
+  }
+ ],
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "osd: Fast EC reads abort with osd_ec_partial_reads=false: objects_read_async() rounds the read to whole stripes past the end of the object",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2026-12-15T11:20:17Z"
+}

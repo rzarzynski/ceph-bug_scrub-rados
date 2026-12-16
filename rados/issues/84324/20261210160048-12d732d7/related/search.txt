@@ -1,0 +1,23 @@
+signature: abort: out of order op
+signature: function: PrimaryLogPG::execute_ctx
+signature: function: ECCommonL::RMWPipeline
+signature: function: ECExtentCache::add_on_write
+query: out order PrimaryLogPG::execute_ctx
+found: 81661: Bug #81661 (Backporting): osd: "out of order op" assert in execute_ctx for same-oid Cls call ops in Fast EC
+excerpt: 81661: h2. Failure: /a/mattywilliams-2026-09-16_14:35:09-rbd-main-distro-default-trial/560984/ This job was run with a suite branch that tests RBD with different pool configurations that aren't available on main. The pool configuration for this test had an EC metadata pool, and a separate EC data pool. Dur
+found: 80806: Bug #80806 (New): osd: snap rollback deferred on a degraded clone breaks per-object op ordering (ceph_abort "out of order op")
+excerpt: 80806: rados/thrash with workloads/dedup-io-snaps: osd.0 aborts with ./src/osd/PrimaryLogPG.cc: 4454: ceph_abort_msg("out of order op"), and ceph_test_rados then fails with ./src/test/osd/RadosModel.h: 2033: FAILED ceph_assert((int)(info->id) > last_finished). Job: /a/rfriedma-2026-09-22_18:15:40-rados-wip
+found: 78137: Bug #78137 (Backporting): qa/cephfs_mirror: osd crashed with ceph_abort (out of order op)
+excerpt: 78137: Seen in this qa run: https://pulpito.ceph.com/vshankar-2026-07-09_06:06:55-fs-wip-khiremat-testing-20260708.130204-umbrella-distro-default-trial/348210/ <pre> "assert_msg": "/ceph/rpmbuild/BUILD/ceph-21.0.1-92-g0555fe4e/src/osd/PrimaryLogPG.cc: In function 'void PrimaryLogPG::execute_ctx(OpContext*)
+found: 70708: QA Run #70708 (QA Approved): aclamk-wip-ifed-fix-bluefs-reserved2
+excerpt: 70708: https://github.com/ceph/ceph/pull/62174 os/bluestore: use block size (4K) as minimal allocation unit for dedicated DB/WAL volumes
+found: 70697: Bug #70697 (Need More Info): PrimaryLogPG::do_recover_adjacent_clones may cause other writes on the same object to reorder ahead of a rollback to a manifest object
+excerpt: 70697: Note, this bug requires manifest objects: From teuthology.log in the below run: <pre> ... tasks: ... - rados: clients: - client.0 dedup_chunk_algo: fastcdc dedup_chunk_size: '131072' enable_dedup: true low_tier_pool: low_tier ... set_chunk: true </pre> client.4658.0:1989 blocks because the most rece
+found: 64192: Bug #64192 (Resolved): Incorrect behavior on combined cmpext+write ops in the face of session resets
+excerpt: 64192: There seems to be an expectation mismatch between the OSD and the Objecter (or at least the neorados bit of the Objecter). Based on a quick look, I'm inclined to say that this is an OSD bug. 1. A combined cmpext+write op arrives on the OSD: <pre> 2024-01-26T10:52:24.783-0500 7f6a861a1700 1 -- [v2:17
+found: 58940: Bug #58940 (Resolved): src/osd/PrimaryLogPG.cc: 4284: ceph_abort_msg("out of order op")
+excerpt: 58940: This looks similar to https://tracker.ceph.com/issues/48793, but since that tracker is from a couple of years ago, I thought of creating a fresh one. I'm seeing the following OSD crash for a job in fs suite: https://pulpito.ceph.com/vshankar-2023-03-08_15:12:36-fs-wip-vshankar-testing-20230308.11205
+found: 55448: Bug #55448 (New): OSD failing
+excerpt: 55448: Hi, We run small OpenStack cluster, using CEPH for images, backups and VM disks. CEPH is installed in containers, on 3 physical servers (same servers which run OpenStack, also in containers) Few days ago, all VMs that had their root disks from the openstack disks pool became unresponsive, and failed
+found: 48793: Bug #48793 (Resolved): out of order op
+excerpt: 48793: <pre> 2021-01-07T01:57:26.031 INFO:tasks.ceph.osd.5.smithi105.stderr:2021-01-07T01:57:26.020+0000 7f4e73168700 -1 osd.5 pg_epoch: 77 pg[3.16( v 77'4158 (77'4155,77'4158] local-lis/les=57/58 n=325 ec=50/20 lis/c=57/57 les/c/f=58/58/0 sis=57) [5,7,1] r=0 lpr=57 luod=77'4155 crt=77'4158 lcod 77'4154 ml

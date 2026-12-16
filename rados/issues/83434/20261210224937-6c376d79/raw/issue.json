@@ -1,0 +1,250 @@
+{
+ "assigned_to": {
+  "id": 14639,
+  "name": "Jamie Pryde"
+ },
+ "attachments": [],
+ "author": {
+  "id": 14637,
+  "name": "Alex Ainscow"
+ },
+ "category": {
+  "id": 116,
+  "name": "EC Pools"
+ },
+ "closed_on": null,
+ "created_on": "2026-11-23T08:49:54Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": "72783"
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": "scrubbed-2026-12-10"
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": ""
+  }
+ ],
+ "description": "<pre>\r\nAfter 'ceph osd pool migrate data 64' on a replicated pool created with 'ceph osd pool application enable data rados',\r\nthe pool that ends up named 'data' has no application:\r\n\r\n    pool 3 'data' replicated size 3 min_size 2 crush_rule 1 object_hash rjenkins pg_num 64 pgp_num 64 autoscale_mode on\r\n        last_change 174 flags hashpspool,split_reads,supports_omap stripe_width 0 read_balance_score 2.00\r\n    HEALTH_WARN 1 pool(s) do not have an application enabled\r\n    [WRN] POOL_APP_NOT_ENABLED: application not enabled on pool 'data'\r\n\r\nThe cluster was HEALTH_OK just before the migration. Seen in both jobs of a cephadm upgrade run on main 0cb54484949 (+ PR 73794,\r\nwhich does not touch this path), 2026-11-20:\r\n  http://pulpito.front.sepia.ceph.com/aainscow-2026-11-20_14:08:17-upgrade:umbrella-x:pool-migration-wip-aainscow-poolmig-bit54-qa3-261120-distro-default-smithi/775445/\r\n  http://pulpito.front.sepia.ceph.com/aainscow-2026-11-20_14:08:17-upgrade:umbrella-x:pool-migration-wip-aainscow-poolmig-bit54-qa3-261120-distro-default-smithi/775448/\r\n\r\nCause: 'osd pool migrate' builds the target with prepare_new_pool() from the command's parameters (OSDMonitor.cc, the\r\nis_migrate branch of prepare_command_pool_create), which starts from a fresh pg_pool_t; the source's application_metadata\r\nis never copied, and the same is probably true of other per-pool state that is not a creation parameter (pool options\r\nsuch as compression settings, quotas, snapshot metadata should be checked). When the target takes over the source's name,\r\nclients see a pool with no application, and the health warning appears on every migrated pool.\r\n\r\nExpected: the target inherits the source's application metadata (and whatever other metadata a migration is meant to\r\npreserve); a migration with no layout change should leave 'osd pool ls detail' identical apart from the pool id.\r\n</pre>\r\n\r\nRaised by Claude Code (https://claude.com/claude-code).",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 83434,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2026-11-23T09:53:34Z",
+   "details": [
+    {
+     "name": "status_id",
+     "new_value": "13",
+     "old_value": "1",
+     "property": "attr"
+    },
+    {
+     "name": "21",
+     "new_value": "74180",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 387190,
+   "notes": "Fix: https://github.com/ceph/ceph/pull/74180 (draft). Raised by Claude Code (https://claude.com/claude-code).",
+   "private_notes": false,
+   "updated_on": "2026-11-23T09:53:34Z",
+   "user": {
+    "id": 14637,
+    "name": "Alex Ainscow"
+   }
+  },
+  {
+   "created_on": "2026-11-23T14:04:24Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": "14639",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 387266,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-11-23T14:04:24Z",
+   "user": {
+    "id": 14637,
+    "name": "Alex Ainscow"
+   }
+  },
+  {
+   "created_on": "2026-11-28T14:01:57Z",
+   "details": [
+    {
+     "name": "21",
+     "new_value": "72783",
+     "old_value": "74180",
+     "property": "cf"
+    }
+   ],
+   "id": 388577,
+   "notes": "Fix now in https://github.com/ceph/ceph/pull/72783 (Jamie's pool migration fix pack), which took the commits of https://github.com/ceph/ceph/pull/74180 on 2026-11-26; that PR is closed. Pull request ID updated.\n\nRaised by Claude Code (https://claude.com/claude-code).",
+   "private_notes": false,
+   "updated_on": "2026-11-28T14:01:57Z",
+   "user": {
+    "id": 14637,
+    "name": "Alex Ainscow"
+   }
+  },
+  {
+   "created_on": "2026-12-07T20:30:13Z",
+   "details": [
+    {
+     "name": "31",
+     "new_value": "scrubbed-2026-12-07",
+     "old_value": "",
+     "property": "cf"
+    }
+   ],
+   "id": 390673,
+   "notes": "Bug scrub: It is a bug with a fix, but its Backport field is empty: it should name the releases that need the fix, or say none do. Who should fix it: Jamie Pryde, as it is assigned to them",
+   "private_notes": false,
+   "updated_on": "2026-12-07T20:30:13Z",
+   "user": {
+    "id": 10217,
+    "name": "Kamoltat (Junior) Sirivadhna"
+   }
+  },
+  {
+   "created_on": "2026-12-09T16:32:42Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "84269",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 391360,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-12-09T16:32:42Z",
+   "user": {
+    "id": 14639,
+    "name": "Jamie Pryde"
+   }
+  },
+  {
+   "created_on": "2026-12-10T22:49:37Z",
+   "details": [
+    {
+     "name": "31",
+     "new_value": "scrubbed-2026-12-10",
+     "old_value": "scrubbed-2026-12-07",
+     "property": "cf"
+    }
+   ],
+   "id": 391846,
+   "notes": "PR staged for \"needs-qa\".",
+   "private_notes": false,
+   "updated_on": "2026-12-10T22:49:37Z",
+   "user": {
+    "id": 13065,
+    "name": "Laura Flores"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "relations": [
+  {
+   "delay": null,
+   "id": 27596,
+   "issue_id": 83434,
+   "issue_to_id": 84269,
+   "relation_type": "relates"
+  }
+ ],
+ "start_date": null,
+ "status": {
+  "id": 13,
+  "is_closed": false,
+  "name": "Fix Under Review"
+ },
+ "subject": "mon: a pool migration's target does not inherit the source pool's application metadata (POOL_APP_NOT_ENABLED after the migration)",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2026-12-10T22:49:37Z"
+}

@@ -1,0 +1,209 @@
+{
+ "assigned_to": {
+  "id": 14644,
+  "name": "Connor Fawcett"
+ },
+ "attachments": [],
+ "author": {
+  "id": 14639,
+  "name": "Jamie Pryde"
+ },
+ "closed_on": null,
+ "created_on": "2026-12-15T15:32:37Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": ""
+  }
+ ],
+ "description": "<pre>\r\nA source PG that has sent a reservation request to its target PG and then\r\nchanges interval does not withdraw the request. The target grants it later and\r\nholds its reservations in MigratingTarget for a source that has given it up.\r\nWith osd_max_backfills = 1 this closes a cycle of reservations and the\r\nmigration stops for good.\r\n\r\nc7433fccdb0 (on Connor's pool-migration-fix-pack-2 branch) already sends a\r\nRELEASE for a request that has not been granted yet, but only from\r\npool_migration_release_target_reservation(): on suspension or deferral\r\n(MigratingSource::suspend_migration()), on a switch to another target PG and at\r\nthe end of the migration. An interval change does not go there.\r\nPrimaryLogPG::on_change() only calls cancel_pool_migration_reservation_op(),\r\nwhich cancels the source OSD's own Objecter op, and MigratingSource::exit()\r\nsends nothing.\r\n\r\nSeen in a vstart cluster on vossi01 (6 OSDs, osd_max_backfills 1, a 16-PG\r\nreplicated pool migrating to 16 PGs, mon_pool_migration_max_pg_ratio 0.5),\r\nmarking a random OSD down every few seconds for 120s while the pool migrates:\r\n- pool migration fix pack 1 (05bb79265fb): 3 of 15 runs\r\n- fix pack 1 + Connor's fix pack 2 (f8d9389bf2d): 1 of 12 runs\r\n\r\nThe fix pack 2 run, source PG 2.5 and target PG 3.5 (primary osd.5):\r\n\r\n  14:52:36.193 osd.3 2.5  sending reservation request to pg 3.5 (e106)\r\n  14:52:36.193 osd.5 3.5  do_pg_op target CEPH_OSD_OP_PG_POOL_MIGRATION_RESERVE\r\n  14:52:36.193 osd.5 3.5  enter Started/Primary/Active/WaitRemotePoolMigrationReserved\r\n  14:52:41.221 osd.3 2.5  new interval (e111): an OSD of its acting set marked down\r\n  14:52:41.229 osd.5 3.5  enter Started/Primary/Active/MigratingTarget\r\n  14:52:41.229 osd.5 3.5  on_pool_migration_target_reserved\r\n  14:52:42.278 osd.3 2.5  enter Started/Primary/Active/WaitLocalPoolMigrationReserved\r\n  (no RELEASE from 2.5 reaches 3.5; nothing changes until the cluster is\r\n  stopped)\r\n\r\nThe recovery reservations at the end (dump_recovery_reservations):\r\n\r\n  osd.3 local:   held 2.b   queued 2.5, 2.7\r\n  osd.3 remote:  held 3.5   queued 3.b\r\n  osd.4 remote:  held 3.5\r\n  osd.5 remote:  held 3.5\r\n\r\n  2.5 waits for osd.3's local slot, held by 2.b\r\n  2.b waits for its target 3.b\r\n  3.b waits for osd.3's remote slot, held by 3.5\r\n  3.5 holds a grant for 2.5\r\n\r\nFix pack 1 fails the same way (there, source 2.c changed interval twice while\r\nits request to 3.c was queued, and 3.c granted it ten seconds later).\r\n\r\nPossible fix: withdraw the request on an interval change too, the way\r\npool_migration_release_target_reservation() does on a suspension: send the\r\nRELEASE from on_change() (or from MigratingSource::exit()) while\r\npool_migration_target_pg is set. c7433fccdb0 notes that a RELEASE that overtakes\r\nits RESERVE is not fenced; a per-request id, or the source's interval in the\r\nrequest, would cover both.\r\n\r\nReproducer: check i06 of pool-migration-test-scripts/test-fix-pack-1-verify.sh.\r\nLogs are kept on vossi01.\r\n</pre>\r\n\r\nRaised by Claude Code (https://claude.com/claude-code).",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 84516,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2026-12-15T15:32:42Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "83652",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 392872,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-12-15T15:32:42Z",
+   "user": {
+    "id": 14639,
+    "name": "Jamie Pryde"
+   }
+  },
+  {
+   "created_on": "2026-12-15T15:32:46Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "83843",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 392874,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-12-15T15:32:46Z",
+   "user": {
+    "id": 14639,
+    "name": "Jamie Pryde"
+   }
+  },
+  {
+   "created_on": "2026-12-15T15:34:38Z",
+   "details": [
+    {
+     "name": "assigned_to_id",
+     "new_value": "14644",
+     "old_value": null,
+     "property": "attr"
+    }
+   ],
+   "id": 392877,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-12-15T15:34:38Z",
+   "user": {
+    "id": 14639,
+    "name": "Jamie Pryde"
+   }
+  },
+  {
+   "created_on": "2026-12-15T16:40:47Z",
+   "details": [
+    {
+     "name": "description",
+     "new_value": "<pre>\r\nA source PG that has sent a reservation request to its target PG and then\r\nchanges interval does not withdraw the request. The target grants it later and\r\nholds its reservations in MigratingTarget for a source that has given it up.\r\nWith osd_max_backfills = 1 this closes a cycle of reservations and the\r\nmigration stops for good.\r\n\r\nc7433fccdb0 (on Connor's pool-migration-fix-pack-2 branch) already sends a\r\nRELEASE for a request that has not been granted yet, but only from\r\npool_migration_release_target_reservation(): on suspension or deferral\r\n(MigratingSource::suspend_migration()), on a switch to another target PG and at\r\nthe end of the migration. An interval change does not go there.\r\nPrimaryLogPG::on_change() only calls cancel_pool_migration_reservation_op(),\r\nwhich cancels the source OSD's own Objecter op, and MigratingSource::exit()\r\nsends nothing.\r\n\r\nSeen in a vstart cluster on vossi01 (6 OSDs, osd_max_backfills 1, a 16-PG\r\nreplicated pool migrating to 16 PGs, mon_pool_migration_max_pg_ratio 0.5),\r\nmarking a random OSD down every few seconds for 120s while the pool migrates:\r\n- pool migration fix pack 1 (05bb79265fb): 3 of 15 runs\r\n- fix pack 1 + Connor's fix pack 2 (f8d9389bf2d): 1 of 12 runs\r\n\r\nThe fix pack 2 run, source PG 2.5 and target PG 3.5 (primary osd.5):\r\n\r\n  14:52:36.193 osd.3 2.5  sending reservation request to pg 3.5 (e106)\r\n  14:52:36.193 osd.5 3.5  do_pg_op target CEPH_OSD_OP_PG_POOL_MIGRATION_RESERVE\r\n  14:52:36.193 osd.5 3.5  enter Started/Primary/Active/WaitRemotePoolMigrationReserved\r\n  14:52:41.221 osd.3 2.5  new interval (e111): an OSD of its acting set marked down\r\n  14:52:41.229 osd.5 3.5  enter Started/Primary/Active/MigratingTarget\r\n  14:52:41.229 osd.5 3.5  on_pool_migration_target_reserved\r\n  14:52:42.278 osd.3 2.5  enter Started/Primary/Active/WaitLocalPoolMigrationReserved\r\n  (no RELEASE from 2.5 reaches 3.5; nothing changes until the cluster is\r\n  stopped)\r\n\r\nThe recovery reservations at the end (dump_recovery_reservations):\r\n\r\n  osd.3 local:   held 2.b   queued 2.5, 2.7\r\n  osd.3 remote:  held 3.5   queued 3.b\r\n  osd.4 remote:  held 3.5\r\n  osd.5 remote:  held 3.5\r\n\r\n  2.5 waits for osd.3's local slot, held by 2.b\r\n  2.b waits for its target 3.b\r\n  3.b waits for osd.3's remote slot, held by 3.5\r\n  3.5 holds a grant for 2.5\r\n\r\nFix pack 1 fails the same way (there, source 2.c changed interval twice while\r\nits request to 3.c was queued, and 3.c granted it ten seconds later).\r\n\r\nPossible fix: withdraw the request on an interval change too, the way\r\npool_migration_release_target_reservation() does on a suspension: send the\r\nRELEASE from on_change() (or from MigratingSource::exit()) while\r\npool_migration_target_pg is set. c7433fccdb0 notes that a RELEASE that overtakes\r\nits RESERVE is not fenced; a per-request id, or the source's interval in the\r\nrequest, would cover both.\r\n\r\nReproducer: check i06 of pool-migration-test-scripts/test-fix-pack-1-verify.sh.\r\nLogs are kept on vossi01.\r\n</pre>\r\n\r\nRaised by Claude Code (https://claude.com/claude-code).",
+     "old_value": "<pre>\r\nA source PG that has sent a reservation request to its target PG and then\r\nchanges interval does not withdraw the request. The target grants it later and\r\nholds its reservations in MigratingTarget for a source that has given it up.\r\nWith osd_max_backfills = 1 this closes a cycle of reservations and the\r\nmigration stops for good.\r\n\r\nc7433fccdb0 (on Connor's pool-migration-fix-pack-2 branch) already sends a\r\nRELEASE for a request that has not been granted yet, but only from\r\npool_migration_release_target_reservation(): on suspension or deferral\r\n(MigratingSource::suspend_migration()), on a switch to another target PG and at\r\nthe end of the migration. An interval change does not go there.\r\nPrimaryLogPG::on_change() only calls cancel_pool_migration_reservation_op(),\r\nwhich cancels the source OSD's own Objecter op, and MigratingSource::exit()\r\nsends nothing.\r\n\r\nSeen in a vstart cluster on vossi01 (6 OSDs, osd_max_backfills 1, a 16-PG\r\nreplicated pool migrating to 16 PGs, mon_pool_migration_max_pg_ratio 0.5),\r\nmarking a random OSD down every few seconds for 120s while the pool migrates:\r\n- pool migration fix pack 1 (05bb79265fb): 3 of 15 runs\r\n- fix pack 1 + Connor's fix pack 2 (f8d9389bf2d): 1 of 12 runs\r\n\r\nThe fix pack 2 run, source PG 2.5 and target PG 3.5 (primary osd.5):\r\n\r\n  14:52:36.193 osd.3 2.5  sending reservation request to pg 3.5 (e106)\r\n  14:52:36.193 osd.5 3.5  do_pg_op target CEPH_OSD_OP_PG_POOL_MIGRATION_RESERVE\r\n  14:52:36.193 osd.5 3.5  enter Started/Primary/Active/WaitRemotePoolMigrationReserved\r\n  14:52:41.221 osd.3 2.5  new interval (e111): an OSD of its acting set marked down\r\n  14:52:41.229 osd.5 3.5  enter Started/Primary/Active/MigratingTarget\r\n  14:52:41.229 osd.5 3.5  on_pool_migration_target_reserved\r\n  14:52:42.278 osd.3 2.5  enter Started/Primary/Active/WaitLocalPoolMigrationReserved\r\n  (no RELEASE from 2.5 reaches 3.5; nothing changes until the cluster is\r\n  stopped)\r\n\r\nThe recovery reservations at the end (dump_recovery_reservations):\r\n\r\n  osd.3 local:   held 2.b   queued 2.5, 2.7\r\n  osd.3 remote:  held 3.5   queued 3.b\r\n  osd.4 remote:  held 3.5\r\n  osd.5 remote:  held 3.5\r\n\r\n  2.5 waits for osd.3's local slot, held by 2.b\r\n  2.b waits for its target 3.b\r\n  3.b waits for osd.3's remote slot, held by 3.5\r\n  3.5 holds a grant for 2.5\r\n\r\nFix pack 1 fails the same way (there, source 2.c changed interval twice while\r\nits request to 3.c was queued, and 3.c granted it ten seconds later).\r\n\r\nPossible fix: withdraw the request on an interval change too, the way\r\npool_migration_release_target_reservation() does on a suspension: send the\r\nRELEASE from on_change() (or from MigratingSource::exit()) while\r\npool_migration_target_pg is set. c7433fccdb0 notes that a RELEASE that overtakes\r\nits RESERVE is not fenced; a per-request id, or the source's interval in the\r\nrequest, would cover both.\r\n\r\nReproducer: check i06 of pool-migration-test-scripts/test-fix-pack-1-verify.sh.\r\nLogs are kept on vossi01.\r\n\r\nRaised by Claude Code (https://claude.com/claude-code).\r\n</pre>",
+     "property": "attr"
+    }
+   ],
+   "id": 392907,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-12-15T16:40:47Z",
+   "user": {
+    "id": 14639,
+    "name": "Jamie Pryde"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "relations": [
+  {
+   "delay": null,
+   "id": 27715,
+   "issue_id": 83652,
+   "issue_to_id": 84516,
+   "relation_type": "relates"
+  },
+  {
+   "delay": null,
+   "id": 27716,
+   "issue_id": 83843,
+   "issue_to_id": 84516,
+   "relation_type": "relates"
+  }
+ ],
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "osd: pool migration: a source PG that changes interval leaves its reservation request queued on the target, and the reservations can deadlock",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2026-12-15T16:40:47Z"
+}

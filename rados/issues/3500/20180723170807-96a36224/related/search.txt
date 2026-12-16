@@ -1,0 +1,22 @@
+signature: function: Monitor::_ms_dispatch
+query: Monitor::_ms_dispatch
+found: 84543: Bug #84543 (New): mon: "ceph ping mon.X" times out when mon.X is out of quorum (msgr2): qa/workunits/mon/ping.py fails
+excerpt: 84543: "ceph ping mon.X" to a monitor that is not in quorum gets no reply and fails after mon_client_ping_timeout (30 s) with "[errno 110] RADOS timed out (error calling ping_monitor)". Pings to monitors in quorum answer in about 0.2 s. qa/workunits/mon/ping.py (added in 2013) tests exactly this. After "ce
+found: 82655: Bug #82655 (Duplicate): ceph fs new with multiple options crashes monitor
+excerpt: 82655: I tried to use multiple options during fs creation as described here [0]: > The set option allows to set multiple options supported by fs set atomically with the creation of the file system. So I tried this command: <pre> ceph fs new test-cephfs test-cephfs-meta test-cephfs-data set allow_standby_re
+found: 80550: Bug #80550 (Backporting): using 'set allow_standby_replay true' option withing 'ceph fs new' command caused monitor crash
+excerpt: 80550: Here is a backtrace: <pre> -1> 2026-09-15T19:05:44.162+0300 7f12656006c0 7 mon.a@0(leader).mds e6 prepare_update mon_command({"prefix": "fs new", "fs_name": "cephfs_ad", " metadata": "cephfs_metadata_ad", "data": "cephfs_data_hdd_ec_ad", "set": ["set", "max_mds", "2", "allow_standby_replay", "true"]
+found: 77423: Bug #77423 (Resolved): Ceph MON crash in ConnectionTracker::notify_rank_removed(int, int) function
+excerpt: 77423: <pre> sh-5.1$ ceph crash info 2026-05-26T16:45:26.672747Z_f162d5f6-0b43-44d5-ac67-8543d19fbcd4 { "assert_condition": "rank == new_rank", "assert_file": "/builddir/build/BUILD/ceph-19.2.1/src/mon/ConnectionTracker.cc", "assert_func": "void ConnectionTracker::notify_rank_removed(int, int)", "assert_li
+found: 76341: Bug #76341 (New): nvmeof upgrade issue
+excerpt: 76341: squid-nvmeof -> tentacle <pre> 0> 2026-04-30T04:11:31.677+0000 7f6b1ae6a640 -1 *** Caught signal (Aborted) ** in thread 7f6b1ae6a640 thread_name:ms_dispatch ceph version 20.2.1-230-g5d3e2e60 (5d3e2e60d9ce955896ea80d8942a2d08746e980c) tentacle (stable - RelWithDebInfo) 1: /lib64/libc.so.6(+0x3fc30) [
+found: 73529: QA Run #73529 (QA Closed): wip-yuri4-testing-2025-11-12-1416 (wip-yuri4-testing-2025-11-03-0730 (wip-yuri4-testing-2025-10-29-1142 (wip-yuri4-testing-2025-10-13-1202)))
+excerpt: 73529: --- done. these PRs were included: https://github.com/ceph/ceph/pull/65274 - os/bluestore: track max latencies for key bluestore/bluefs perf counters OLD --- done. these PRs were included: https://github.com/ceph/ceph/pull/65274 - os/bluestore: track max latencies for key bluestore/bluefs perf count
+found: 72895: Bug #72895 (Fix Under Review): MDS crashes with out-of-range exception in (MDSMonitor::maybe_resize_cluster
+excerpt: 72895: Full backtrace is: 2025-09-04T13:14:43.796+0000 7fd335eae6c0 20 mon.snowball1-ceph-vlan107@0(leader).mds e311690 maybe_resize_cluster in 5 max 1 2025-09-04T13:14:43.800+0000 7fd335eae6c0 -1 *** Caught signal (Aborted) ** in thread 7fd335eae6c0 thread_name:ms_dispatch ceph version 19.2.3 (c92aebb2798
+found: 71435: Bug #71435 (Resolved): Revert ceph PR 61624 "mon: Add nvmeof group/gateway name in "ceph -s""
+excerpt: 71435: This PR introduced a regression in "ceph status" command (for a particular case where all gateways of one of the NVMeoF gateway group is down but other groups are up, and the down group's service name string is longer than other working groups). Explanation of the bug: `maxlen` is calculated by loop
+found: 71271: Bug #71271 (Backporting): valgrind error: Invalid read size 8
+excerpt: 71271: It happened on tentacle branch test: /a/skanta-2025-05-09_23:59:10-rados-wip-bharath10-testing-2025-05-08-0549-tentacle-distro-default-smithi/8278717 all mons showing that valgrind error: <pre> <error> <unique>0x486f</unique> <tid>20</tid> <threadname>ms_dispatch</threadname> <kind>InvalidRead</kind
+found: 71259: Bug #71259 (Backporting): [MON]: monitor crashes with "assert_condition": "m < ranks.size()" when monitor remove is performed
+excerpt: 71259: h3. Scenario 1: Description of problem: Observing Mon daemon crash upon removal of mon daemon. ceph mon stat before removal : {"epoch":9,"min_mon_release_name":"reef","num_mons":5,"leader":"ceph-weekly-7xz713-mweuoc-node1-installer","quorum":[{"rank":0,"name":"ceph-weekly-7xz713-mweuoc-node1-install

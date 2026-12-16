@@ -1,0 +1,197 @@
+{
+ "assigned_to": {
+  "id": 14639,
+  "name": "Jamie Pryde"
+ },
+ "attachments": [],
+ "author": {
+  "id": 14639,
+  "name": "Jamie Pryde"
+ },
+ "closed_on": null,
+ "created_on": "2026-12-12T12:41:24Z",
+ "custom_fields": [
+  {
+   "id": 1,
+   "name": "Source",
+   "value": ""
+  },
+  {
+   "id": 2,
+   "name": "Backport",
+   "value": ""
+  },
+  {
+   "id": 13,
+   "name": "Regression",
+   "value": "0"
+  },
+  {
+   "id": 4,
+   "name": "Severity",
+   "value": "3 - minor"
+  },
+  {
+   "id": 5,
+   "name": "Reviewed",
+   "value": ""
+  },
+  {
+   "id": 9,
+   "multiple": true,
+   "name": "Affected Versions",
+   "value": []
+  },
+  {
+   "id": 10,
+   "multiple": true,
+   "name": "ceph-qa-suite",
+   "value": []
+  },
+  {
+   "id": 19,
+   "multiple": true,
+   "name": "Component(RADOS)",
+   "value": []
+  },
+  {
+   "id": 21,
+   "name": "Pull request ID",
+   "value": ""
+  },
+  {
+   "id": 31,
+   "name": "Tags (freeform)",
+   "value": ""
+  },
+  {
+   "id": 33,
+   "name": "Merge Commit",
+   "value": ""
+  },
+  {
+   "id": 34,
+   "name": "Fixed In",
+   "value": ""
+  },
+  {
+   "id": 35,
+   "name": "Released In",
+   "value": ""
+  },
+  {
+   "id": 37,
+   "name": "Upkeep Timestamp",
+   "value": ""
+  }
+ ],
+ "description": "<pre>\r\nThis depends on PR 71817 (#75062), which must merge first:\r\nhttps://github.com/ceph/ceph/pull/71817\r\n\r\nPR 71817 lets 'ceph fs new' use an erasure-coded metadata pool if the pool\r\nsupports omap, with --yes-i-really-really-mean-it, and only with EC data pools\r\n('fs add_data_pool' refuses a replicated data pool for a file system whose\r\nmetadata pool is EC). 'ceph osd pool migrate' does not check whether a file\r\nsystem uses the pool, so it can change a CephFS pool's type without any of these\r\nchecks, for example:\r\n\r\n    ceph osd pool migrate cephfs.a.meta 8 erasure &lt;profile&gt; --enable-ec-optimizations \\\r\n        --yes-i-really-mean-it\r\n\r\nPool migration should allow a CephFS metadata pool to move to a FastEC pool,\r\nunder the same rules as fs new:\r\n- the target must have supports_omap (pools with EC optimizations get it\r\n  automatically since umbrella; a target without it stops the migration with\r\n  EOPNOTSUPP, see #84377)\r\n- the same confirmation as fs new (--yes-i-really-really-mean-it)\r\n- the rule that an EC metadata pool needs EC data pools, in both directions:\r\n  refuse migrating a metadata pool to EC while any of the file system's data\r\n  pools is replicated, and refuse migrating a data pool to replicated while the\r\n  metadata pool is EC\r\n- a default data pool moving to EC needs the confirmation that fs new asks for\r\n  (--force)\r\n\r\nThese checks must find the file system's pools across the migration chain. The\r\nMDSMap keeps the pool ids from before a migration (the .migrate-N stub), while a\r\npool's name gives the migration target's id (see #84269). PR 71817's own new\r\nchecks in fs new and fs add_data_pool read the pool type through the MDSMap ids,\r\nso after a migration they see the stub's old type; they need the same chain-aware\r\nlookup.\r\n\r\nFound by reading the code on main (6b78e828dc7), the pool migration fix pack 2\r\nbranch (f8d9389bf2d) and PR 71817; not tested.\r\n</pre>\r\n\r\nRaised by Claude Code (https://claude.com/claude-code).",
+ "done_ratio": 0,
+ "due_date": null,
+ "estimated_hours": null,
+ "id": 84390,
+ "is_private": false,
+ "journals": [
+  {
+   "created_on": "2026-12-12T12:41:25Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "75062",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 392138,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-12-12T12:41:25Z",
+   "user": {
+    "id": 14639,
+    "name": "Jamie Pryde"
+   }
+  },
+  {
+   "created_on": "2026-12-12T12:41:29Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "84377",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 392140,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-12-12T12:41:29Z",
+   "user": {
+    "id": 14639,
+    "name": "Jamie Pryde"
+   }
+  },
+  {
+   "created_on": "2026-12-12T12:41:32Z",
+   "details": [
+    {
+     "name": "relates",
+     "new_value": "84269",
+     "old_value": null,
+     "property": "relation"
+    }
+   ],
+   "id": 392142,
+   "notes": "",
+   "private_notes": false,
+   "updated_on": "2026-12-12T12:41:32Z",
+   "user": {
+    "id": 14639,
+    "name": "Jamie Pryde"
+   }
+  }
+ ],
+ "priority": {
+  "id": 4,
+  "name": "Normal"
+ },
+ "project": {
+  "id": 36,
+  "name": "RADOS"
+ },
+ "relations": [
+  {
+   "delay": null,
+   "id": 27655,
+   "issue_id": 75062,
+   "issue_to_id": 84390,
+   "relation_type": "relates"
+  },
+  {
+   "delay": null,
+   "id": 27656,
+   "issue_id": 84377,
+   "issue_to_id": 84390,
+   "relation_type": "relates"
+  },
+  {
+   "delay": null,
+   "id": 27657,
+   "issue_id": 84269,
+   "issue_to_id": 84390,
+   "relation_type": "relates"
+  }
+ ],
+ "start_date": null,
+ "status": {
+  "id": 1,
+  "is_closed": false,
+  "name": "New"
+ },
+ "subject": "pool migration: osd pool migrate must apply fs new's rules for EC metadata pools (after PR 71817)",
+ "total_estimated_hours": null,
+ "tracker": {
+  "id": 1,
+  "name": "Bug"
+ },
+ "updated_on": "2026-12-12T12:41:24Z"
+}

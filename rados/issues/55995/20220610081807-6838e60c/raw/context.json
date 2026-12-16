@@ -1,0 +1,128 @@
+{
+ "search": {
+  "found": [
+   {
+    "datetime": "2022-03-19T01:25:10Z",
+    "description": "\r\nhttp://telemetry.front.sepia.ceph.com:4000/d/jByk5HaMz/crash-spec-x-ray?orgId=1&var-sig_v2=b19a39f40e44343f0daad52a2bcf2e0e7f23a31e3851ebd8ec23b1866b0a4afc\r\n\r\nSanitized backtrace:\r\n<pre>    PGLog::IndexedLog::index(unsigned short) const\r\n    PGLog::IndexedLog::rewind_from_head(eversion_t)\r\n    PGLog::merge_log(pg_info_t&, pg_log_t&&, pg_shard_t, pg_info_t&, PGLog::LogEntryHandler*, bool&, bool&)\r\n    PeeringState::merge_log(ceph::os::Transaction&, pg_info_t&, pg_log_t&&, pg_shard_t)\r\n    PeeringState::proc_master_log(ceph::os::Transaction&, pg_info_t&, pg_log_t&&, pg_missing_set<false>&&, pg_shard_t)\r\n    PeeringState::GetLog::react(PeeringState::GotLog const&)\r\n    boost::statechart::detail::reaction_result boost::statechart::simple_state<PeeringState::GetLog, PeeringState::Peering, boost::mpl::list<mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na>, (boost::statechart::history_mode)>::local_react_impl_non_empty::local_react_impl<boost::mpl::list5<boost::statechart::custom_reaction<MLogRec>, boost::statechart::custom_reaction<PeeringState::GotLog>, boost::statechart::custom_reaction<PeeringState::AdvMap>, boost::statechart::transition<PeeringState::NeedActingChange, PeeringState::WaitActingChange, boost::statechart::detail::no_context<PeeringState::NeedActingChange>, &boost::statechart::detail::no_context<PeeringState::NeedActingChange>::no_function>, boost::statechart::transition<PeeringState::IsIncomplete, PeeringState::Incomplete, boost::statechart::detail::no_context<PeeringState::IsIncomplete>, &boost::statechart::detail::no_context<PeeringState::IsIncomplete>::no_function> >, boost::statechart::simple_state<PeeringState::GetLog, PeeringState::Peering, boost::mpl::list<mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na>, (boost::statechart::history_mode)> >(boost::statechart::simple_state<PeeringState::GetLog, PeeringState::Peering, boost::mpl::list<mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na>, (boost::statechart::history_mode)>&, boost::statechart::event_base const&, void const*)\r\n    boost::statechart::simple_state<PeeringState::GetLog, PeeringState::Peering, boost::mpl::list<mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na>, (boost::statechart::history_mode)>::react_impl(boost::statechart::event_base const&, void const*)\r\n    boost::statechart::state_machine<PeeringState::PeeringMachine, PeeringState::Initial, std::allocator<boost::statechart::none>, boost::statechart::null_exception_translator>::process_event(boost::statechart::event_base const&)\r\n    PG::do_peering_event(std::shared_ptr<PGPeeringEvent>, PeeringCtx&)\r\n    OSD::dequeue_peering_evt(OSDShard*, PG*, std::shared_ptr<PGPeeringEvent>, ThreadPool::TPHandle&)\r\n    ceph::osd::scheduler::PGPeeringItem::run(OSD*, OSDShard*, boost::intrusive_ptr<PG>&, ThreadPool::TPHandle&)\r\n    OSD::ShardedOpWQ::_process(unsigned int, ceph::heartbeat_handle_d*)\r\n    ShardedThreadPool::shardedthreadpool_worker(unsigned int)\r\n    ShardedThreadPool::WorkThreadSharded::entry()\r\n</pre>\r\nCrash dump sample:\r\n<pre>{\r\n    \"backtrace\": [\r\n        \"/lib/x86_64-linux-gnu/libpthread.so.0(+0x14140) [0x7f3448103140]\",\r\n        \"(PGLog::IndexedLog::index(unsigned short) const+0x21b) [0x559ae150450b]\",\r\n        \"(PGLog::IndexedLog::rewind_from_head[abi:cxx11](eversion_t)+0x141) [0x559ae151d8f1]\",\r\n        \"(PGLog::merge_log(pg_info_t&, pg_log_t&&, pg_shard_t, pg_info_t&, PGLog::LogEntryHandler*, bool&, bool&)+0x5d0) [0x559ae151a110]\",\r\n        \"(PeeringState::merge_log(ceph::os::Transaction&, pg_info_t&, pg_log_t&&, pg_shard_t)+0x76) [0x559ae16bd6e6]\",\r\n        \"(PeeringState::proc_master_log(ceph::os::Transaction&, pg_info_t&, pg_log_t&&, pg_missing_set<false>&&, pg_shard_t)+0x98) [0x559ae16da128]\",\r\n        \"(PeeringState::GetLog::react(PeeringState::GotLog const&)+0x1be) [0x559ae16fd70e]\",\r\n        \"(boost::statechart::detail::reaction_result boost::statechart::simple_state<PeeringState::GetLog, PeeringState::Peering, boost::mpl::list<mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na>, (boost::statechart::history_mode)0>::local_react_impl_non_empty::local_react_impl<boost::mpl::list5<boost::statechart::custom_reaction<MLogRec>, boost::statechart::custom_reaction<PeeringState::GotLog>, boost::statechart::custom_reaction<PeeringState::AdvMap>, boost::statechart::transition<PeeringState::NeedActingChange, PeeringState::WaitActingChange, boost::statechart::detail::no_context<PeeringState::NeedActingChange>, &boost::statechart::detail::no_context<PeeringState::NeedActingChange>::no_function>, boost::statechart::transition<PeeringState::IsIncomplete, PeeringState::Incomplete, boost::statechart::detail::no_context<PeeringState::IsIncomplete>, &boost::statechart::detail::no_context<PeeringState::IsIncomplete>::no_function> >, boost::statechart::simple_state<PeeringState::GetLog, PeeringState::Peering, boost::mpl::list<mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na>, (boost::statechart::history_mode)0> >(boost::statechart::simple_state<PeeringState::GetLog, PeeringState::Peering, boost::mpl::list<mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na>, (boost::statechart::history_mode)0>&, boost::statechart::event_base const&, void const*)+0x224) [0x559ae1730d64]\",\r\n        \"(boost::statechart::simple_state<PeeringState::GetLog, PeeringState::Peering, boost::mpl::list<mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na, mpl_::na>, (boost::statechart::history_mode)0>::react_impl(boost::statechart::event_base const&, void const*)+0x67) [0x559ae1731287]\",\r\n        \"(boost::statechart::state_machine<PeeringState::PeeringMachine, PeeringState::Initial, std::allocator<boost::statechart::none>, boost::statechart::null_exception_translator>::process_event(boost::statechart::event_base const&)+0x1c1) [0x559ae1501c51]\",\r\n        \"(PG::do_peering_event(std::shared_ptr<PGPeeringEvent>, PeeringCtx&)+0xe8) [0x559ae14e6358]\",\r\n        \"(OSD::dequeue_peering_evt(OSDShard*, PG*, std::shared_ptr<PGPeeringEvent>, ThreadPool::TPHandle&)+0x1b4) [0x559ae1448e44]\",\r\n        \"(ceph::osd::scheduler::PGPeeringItem::run(OSD*, OSDShard*, boost::intrusive_ptr<PG>&, ThreadPool::TPHandle&)+0x55) [0x559ae16a60b5]\",\r\n        \"(OSD::ShardedOpWQ::_process(unsigned int, ceph::heartbeat_handle_d*)+0xa27) [0x559ae145b417]\",\r\n        \"(ShardedThreadPool::shardedthreadpool_worker(unsigned int)+0x41a) [0x559ae1af54ca]\",\r\n        \"(ShardedThreadPool::WorkThreadSharded::entry()+0x10) [0x559ae1af7830]\",\r\n        \"/lib/x86_64-linux-gnu/libpthread.so.0(+0x8ea7) [0x7f34480f7ea7]\",\r\n        \"clone()\"\r\n    ],\r\n    \"ceph_version\": \"16.2.7\",\r\n    \"crash_id\": \"2022-02-07T18:56:05.979967Z_43302209-3220-494a-95d5-a61de1c9453b\",\r\n    \"entity_name\": \"osd.79c52a1796cc3bf8282dfc13f1314a0260ab5beb\",\r\n    \"os_id\": \"11\",\r\n    \"os_name\": \"Debian GNU/Linux 11 (bullseye)\",\r\n    \"os_version\": \"11 (bullseye)\",\r\n    \"os_version_id\": \"11\",\r\n    \"process_name\": \"ceph-osd\",\r\n    \"stack_sig\": \"265191e16b55cc772d7b9e082893ed950732d83d9a78051eb076855c183fd5da\",\r\n    \"timestamp\": \"2022-02-07T18:56:05.979967Z\",\r\n    \"utsname_machine\": \"x86_64\",\r\n    \"utsname_release\": \"5.13.19-2-pve\",\r\n    \"utsname_sysname\": \"Linux\",\r\n    \"utsname_version\": \"#1 SMP PVE 5.13.19-4 (Mon, 29 Nov 2021 12:10:09 +0100)\"\r\n}</pre>",
+    "id": 54821,
+    "title": "Bug #54821 (New): crash: PGLog::IndexedLog::index(unsigned short) const"
+   },
+   {
+    "datetime": "2022-03-19T01:23:33Z",
+    "description": "\r\nhttp://telemetry.front.sepia.ceph.com:4000/d/jByk5HaMz/crash-spec-x-ray?orgId=1&var-sig_v2=76afc4b185078394810d946e339e15ba8707b48d4ff0785d6fba44f2bcb304cf\r\n\r\nSanitized backtrace:\r\n<pre>    PGLog::IndexedLog::index(unsigned short) const\r\n    PGLog::IndexedLog::IndexedLog(PGLog::IndexedLog const&)\r\n    PG::read_state(ObjectStore*)\r\n    OSD::load_pgs()\r\n    OSD::init()\r\n</pre>\r\nCrash dump sample:\r\n<pre>{\r\n    \"backtrace\": [\r\n        \"/lib/x86_64-linux-gnu/libpthread.so.0(+0x14140) [0x7fe53343d140]\",\r\n        \"(PGLog::IndexedLog::index(unsigned short) const+0x138) [0x555df613e428]\",\r\n        \"(PGLog::IndexedLog::IndexedLog(PGLog::IndexedLog const&)+0x544) [0x555df61403b4]\",\r\n        \"/usr/bin/ceph-osd(+0xc3b78a) [0x555df612678a]\",\r\n        \"(PG::read_state(ObjectStore*)+0x150a) [0x555df612c3fa]\",\r\n        \"(OSD::load_pgs()+0x700) [0x555df6090730]\",\r\n        \"(OSD::init()+0x1fda) [0x555df609f03a]\",\r\n        \"main()\",\r\n        \"__libc_start_main()\",\r\n        \"_start()\"\r\n    ],\r\n    \"ceph_version\": \"16.2.7\",\r\n    \"crash_id\": \"2022-01-06T07:57:37.516253Z_8d210f12-8de4-4e04-bb8a-90c6ae1fcee3\",\r\n    \"entity_name\": \"osd.135910001fdd2eb271059a20a710a9fae180906a\",\r\n    \"os_id\": \"11\",\r\n    \"os_name\": \"Debian GNU/Linux 11 (bullseye)\",\r\n    \"os_version\": \"11 (bullseye)\",\r\n    \"os_version_id\": \"11\",\r\n    \"process_name\": \"ceph-osd\",\r\n    \"stack_sig\": \"a7690b2e79689c45d1bd60684c85e6caaadf67d6465d0532b478d274fa377007\",\r\n    \"timestamp\": \"2022-01-06T07:57:37.516253Z\",\r\n    \"utsname_machine\": \"x86_64\",\r\n    \"utsname_release\": \"5.13.19-2-pve\",\r\n    \"utsname_sysname\": \"Linux\",\r\n    \"utsname_version\": \"#1 SMP PVE 5.13.19-4 (Mon, 29 Nov 2021 12:10:09 +0100)\"\r\n}</pre>",
+    "id": 54777,
+    "title": "Bug #54777 (New): crash: PGLog::IndexedLog::index(unsigned short) const"
+   },
+   {
+    "datetime": "2022-03-19T01:23:32Z",
+    "description": "\r\nhttp://telemetry.front.sepia.ceph.com:4000/d/jByk5HaMz/crash-spec-x-ray?orgId=1&var-sig_v2=b1c2a89917ac52f780ca7c8f8cc0a620bcfc2dbcff423d4f3d692c41d5b4458c\r\n\r\nSanitized backtrace:\r\n<pre>    std::__detail::_Map_base<hobject_t, std::pair<hobject_t const, pg_log_entry_t*>, std::allocator<std::pair<hobject_t const, pg_log_entry_t*> >, std::__detail::_Select1st, std::equal_to<hobject_t>, std::hash<hobject_t>, std::__detail::_Mod_range_hashing, std::__detail::_Default_ranged_hash, std::__detail::_Prime_rehash_policy, std::__detail::_Hashtable_traits<true, false, true>, true>::operator[](hobject_t const&)\r\n    PGLog::IndexedLog::index(unsigned short) const\r\n    PGLog::IndexedLog::IndexedLog(PGLog::IndexedLog const&)\r\n    PG::read_state(ObjectStore*)\r\n    OSD::load_pgs()\r\n    OSD::init()\r\n</pre>\r\nCrash dump sample:\r\n<pre>{\r\n    \"backtrace\": [\r\n        \"/lib/x86_64-linux-gnu/libpthread.so.0(+0x14140) [0x7f49bdf12140]\",\r\n        \"(std::__detail::_Map_base<hobject_t, std::pair<hobject_t const, pg_log_entry_t*>, std::allocator<std::pair<hobject_t const, pg_log_entry_t*> >, std::__detail::_Select1st, std::equal_to<hobject_t>, std::hash<hobject_t>, std::__detail::_Mod_range_hashing, std::__detail::_Default_ranged_hash, std::__detail::_Prime_rehash_policy, std::__detail::_Hashtable_traits<true, false, true>, true>::operator[](hobject_t const&)+0x16) [0x5647b8bbfbf6]\",\r\n        \"(PGLog::IndexedLog::index(unsigned short) const+0xda) [0x5647b8bc13ca]\",\r\n        \"(PGLog::IndexedLog::IndexedLog(PGLog::IndexedLog const&)+0x544) [0x5647b8bc33b4]\",\r\n        \"/usr/bin/ceph-osd(+0xc3b78a) [0x5647b8ba978a]\",\r\n        \"(PG::read_state(ObjectStore*)+0x150a) [0x5647b8baf3fa]\",\r\n        \"(OSD::load_pgs()+0x700) [0x5647b8b13730]\",\r\n        \"(OSD::init()+0x1fda) [0x5647b8b2203a]\",\r\n        \"main()\",\r\n        \"__libc_start_main()\",\r\n        \"_start()\"\r\n    ],\r\n    \"ceph_version\": \"16.2.7\",\r\n    \"crash_id\": \"2022-01-06T07:57:37.160229Z_63587ac5-f3a3-435e-853d-580176733823\",\r\n    \"entity_name\": \"osd.ba7711aa8c4ad9861540f69c94910582f9635dc8\",\r\n    \"os_id\": \"11\",\r\n    \"os_name\": \"Debian GNU/Linux 11 (bullseye)\",\r\n    \"os_version\": \"11 (bullseye)\",\r\n    \"os_version_id\": \"11\",\r\n    \"process_name\": \"ceph-osd\",\r\n    \"stack_sig\": \"305e9afbf77e16959fbb2b0488d7bf7e6036ebe6330670a3338905e0e3f71a16\",\r\n    \"timestamp\": \"2022-01-06T07:57:37.160229Z\",\r\n    \"utsname_machine\": \"x86_64\",\r\n    \"utsname_release\": \"5.13.19-2-pve\",\r\n    \"utsname_sysname\": \"Linux\",\r\n    \"utsname_version\": \"#1 SMP PVE 5.13.19-4 (Mon, 29 Nov 2021 12:10:09 +0100)\"\r\n}</pre>",
+    "id": 54776,
+    "title": "Bug #54776 (New): crash: std::__detail::_Map_base<hobject_t, std::pair<hobject_t const, pg_log_entry_t*>, std::allocator<std::pair<hobject_t const, pg_log_entry_t*> >, std::__detail::_Select1st, std::equal_to<hobject_t>, std::hash<hobject_t>, std::__detail::_Mod_range_hash"
+   },
+   {
+    "datetime": "2021-12-25T21:30:40Z",
+    "description": "Hi, I cannot boot half of my OSD all of them die by oom killed. \r\n\r\nIt seems they are taking all the memory. Everything goes right until logs \"logging to monitors\" in the osd LOG then it takes available memory + swap. \r\nI added a big swapfile to let it run:\r\n\r\nSeems to be similar to this bug: https://tracker.ceph.com/issues/51609 but I don't see splitting stuff.\r\n\r\n<pre>\r\nMiB Mem :  15905,5 total,    203,3 libre,  15511,0 usado,    191,2 b\u00fafer/cach\u00e9\r\nMiB Intercambio:  35630,0 total,  17065,5 libre,  18564,5 usado.    130,2 dispon Mem \r\n\r\n    PID USUARIO   PR  NI    VIRT    RES    SHR S  %CPU  %MEM     HORA+ ORDEN                                            \r\n 222720 ceph      20   0   34,5g  13,9g      0 S   2,9  89,7   2:31.37 ceph-osd    \r\n\r\n</pre>\r\n\r\nLast lines of the log are:\r\n\r\n<pre>\r\n2021-12-25T22:09:11.078+0100 7fdc2b4a7640  1 osd.6 pg_epoch: 1492087 pg[9.e( v 1492033'2437243 lc 0'0 (1491849'2435049,1492033'2437243] local-lis/les=1389428/1389429 n=521 ec=417/417 lis/c=1389428/1389428 les/c/f=1389429/1389429/11759 sis=1492087) [] r=-1 lpr=1492087 pi=[1389428,1492087)/1 crt=1492033'2437243 mlcod 0'0 unknown NOTIFY mbc={}] start_peering_interval up [13] -> [], acting [13] -> [], acting_primary 13 -> -1, up_primary 13 -> -1, role -1 -> -1, features acting 4540138297136906239 upacting 4540138297136906239\r\n2021-12-25T22:09:11.146+0100 7fdc2b4a7640 10 filestore(/var/lib/ceph/osd/ceph-6) read(3471): meta/#-1:b31b205f:::osdmap.1492088:0# 0~11375/11375\r\n2021-12-25T22:09:11.234+0100 7fdc2b4a7640 10 filestore(/var/lib/ceph/osd/ceph-6) read(3471): meta/#-1:b99b205f:::osdmap.1492089:0# 0~11375/11375\r\n2021-12-25T22:09:11.358+0100 7fdc2b4a7640 10 filestore(/var/lib/ceph/osd/ceph-6) read(3471): meta/#-1:bf7b205f:::osdmap.1492090:0# 0~11375/11375\r\n2021-12-25T22:09:11.442+0100 7fdc2b4a7640 10 filestore(/var/lib/ceph/osd/ceph-6) read(3471): meta/#-1:b1fb205f:::osdmap.1492091:0# 0~11375/11375\r\n2021-12-25T22:09:11.498+0100 7fdc2b4a7640 10 filestore(/var/lib/ceph/osd/ceph-6) read(3471): meta/#-1:bafb205f:::osdmap.1492092:0# 0~11375/11375\r\n2021-12-25T22:09:11.606+0100 7fdc2b4a7640  1 osd.6 pg_epoch: 1492093 pg[9.e( v 1492033'2437243 lc 0'0 (1491849'2435049,1492033'2437243] local-lis/les=1389428/1389429 n=521 ec=417/417 lis/c=1389428/1389428 les/c/f=1389429/1389429/11759 sis=1492087) [] r=-1 lpr=1492087 pi=[1389428,1492087)/1 crt=1492033'2437243 mlcod 0'0 unknown NOTIFY mbc={}] state<Start>: transitioning to Stray\r\n2021-12-25T22:09:11.634+0100 7fdc2b4a7640  5 filestore(/var/lib/ceph/osd/ceph-6) queue_transactions(2324): osr 0x5640b8bb1b50 osr(9.e_head)\r\n2021-12-25T22:21:12.083+0100 7fdc69ffb640 10 filestore(/var/lib/ceph/osd/ceph-6) sync_entry(4271): commit took 1.194381356s, interval was 1001.232788086s\r\n\r\n</pre>\r\nThen it start to be much slow and it finally fails...\r\n\r\nWhen it starts to take memory I can see in the cosole the log_to_monitors line... \r\n\r\n<pre>\r\n2021-12-25T22:04:28.407+0100 7fdc843ed2c0 -1 Falling back to public interface\r\n2021-12-25T22:04:30.943+0100 7fdc843ed2c0 -1 journal do_read_entry(2006315008): bad header magic\r\n2021-12-25T22:04:30.943+0100 7fdc843ed2c0 -1 journal do_read_entry(2006315008): bad header magic\r\n2021-12-25T22:05:26.490+0100 7fdc843ed2c0 -1 osd.6 1492093 log_to_monitors {default=true}\r\n\r\n</pre>\r\nVersion here is: \r\nceph version 16.2.6 (ee28fb57e47e9f88813e24bbf4c14496ca299d31) pacific (stable)\r\n\r\n\r\nMempools...\r\n...\r\n\r\n<pre><code class=\"json\">\r\n{{{\r\n\r\n            \"bluestore_fsck\": {\r\n                \"items\": 0,\r\n                \"bytes\": 0\r\n            },\r\n            \"bluestore_txc\": {\r\n                \"items\": 0,\r\n                \"bytes\": 0\r\n            },\r\n            \"bluestore_writing_deferred\": {\r\n                \"items\": 0,\r\n                \"bytes\": 0\r\n            },\r\n            \"bluestore_writing\": {\r\n                \"items\": 0,\r\n                \"bytes\": 0\r\n            },\r\n            \"bluefs\": {\r\n                \"items\": 0,\r\n                \"bytes\": 0\r\n            },\r\n            \"bluefs_file_reader\": {\r\n                \"items\": 0,\r\n                \"bytes\": 0\r\n            },\r\n            \"bluefs_file_writer\": {\r\n                \"items\": 0,\r\n                \"bytes\": 0\r\n            },\r\n            \"buffer_anon\": {\r\n                \"items\": 6790059,\r\n                \"bytes\": 27660504904\r\n            },\r\n            \"buffer_meta\": {\r\n                \"items\": 8906,\r\n                \"bytes\": 783728\r\n            },\r\n            \"osd\": {\r\n                \"items\": 188,\r\n                \"bytes\": 2126656\r\n            },\r\n            \"osd_mapbl\": {\r\n                \"items\": 52,\r\n                \"bytes\": 631590\r\n            },\r\n            \"osd_pglog\": {\r\n                \"items\": 23889940,\r\n                \"bytes\": 2541361472\r\n            },\r\n            \"osdmap\": {\r\n                \"items\": 8479,\r\n                \"bytes\": 726184\r\n            },\r\n            \"osdmap_mapping\": {\r\n                \"items\": 0,\r\n                \"bytes\": 0\r\n            },\r\n            \"pgmap\": {\r\n                \"items\": 0,\r\n                \"bytes\": 0\r\n            },\r\n            \"mds_co\": {\r\n                \"items\": 0,\r\n                \"bytes\": 0\r\n            },\r\n            \"unittest_1\": {\r\n                \"items\": 0,\r\n                \"bytes\": 0\r\n            },\r\n            \"unittest_2\": {\r\n                \"items\": 0,\r\n                \"bytes\": 0\r\n            }\r\n        },\r\n        \"total\": {\r\n            \"items\": 30697624,\r\n            \"bytes\": 30206134534\r\n        }\r\n    }\r\n}\r\n</code></pre>\r\n\r\n\r\n\r\nThe osd's that are failing are the ones with filestore + leveldb. That's weird... Maybe it's related to that backend...\r\n\r\n",
+    "id": 53729,
+    "title": "Bug #53729 (Resolved): ceph-osd takes all memory before oom on boot"
+   }
+  ],
+  "query": "PGLog::IndexedLog::index",
+  "signatures": [
+   [
+    "function",
+    "PGLog::IndexedLog::index"
+   ],
+   [
+    "function",
+    "PGLog::proc_replica_log"
+   ],
+   [
+    "function",
+    "PeeringState::proc_replica_log"
+   ],
+   [
+    "function",
+    "PeeringState::GetMissing::react"
+   ],
+   [
+    "function",
+    "PeeringState::GetMissing"
+   ],
+   [
+    "function",
+    "PeeringState::Peering"
+   ],
+   [
+    "function",
+    "PeeringState::PeeringMachine"
+   ],
+   [
+    "function",
+    "PeeringState::Initial"
+   ],
+   [
+    "function",
+    "PG::do_peering_event"
+   ],
+   [
+    "function",
+    "OSD::dequeue_peering_evt"
+   ],
+   [
+    "function",
+    "ThreadPool::TPHandle"
+   ],
+   [
+    "function",
+    "OSD::ShardedOpWQ::_process"
+   ],
+   [
+    "function",
+    "ShardedThreadPool::shardedthreadpool_worker"
+   ],
+   [
+    "function",
+    "ShardedThreadPool::WorkThreadSharded::entry"
+   ],
+   [
+    "function",
+    "PGLog::IndexedLog::trim"
+   ],
+   [
+    "function",
+    "PGLog::trim"
+   ],
+   [
+    "function",
+    "PeeringState::append_log"
+   ],
+   [
+    "function",
+    "PrimaryLogPG::log_operation"
+   ],
+   [
+    "function",
+    "ReplicatedBackend::do_repop"
+   ],
+   [
+    "function",
+    "ReplicatedBackend::_handle_message"
+   ],
+   [
+    "function",
+    "PGBackend::handle_message"
+   ],
+   [
+    "function",
+    "PrimaryLogPG::do_request"
+   ],
+   [
+    "function",
+    "OSD::dequeue_op"
+   ]
+  ]
+ },
+ "seen": [],
+ "since": "2026-11-09T00:00:00Z",
+ "tags": []
+}
